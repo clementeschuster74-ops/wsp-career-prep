@@ -123,6 +123,17 @@ import Observation
         return "Your interview on \(when) has passed. Update the date."
     }
 
+    /// The interview's day, short, for the end of Home's road: "Oct 31".
+    nonisolated static func interviewDay(_ date: String) -> String {
+        let calendar = localCalendar()
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "MMM d"
+        return formatter.string(from: localDate(date, calendar))
+    }
+
     /// The Gregorian calendar where the student is, as JavaScript's `Date` uses.
     private nonisolated static func localCalendar() -> Calendar {
         var calendar = Calendar(identifier: .gregorian)

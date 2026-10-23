@@ -160,7 +160,7 @@ private struct PathStage: View {
             .background(Color.brandSoft, in: .capsule)
         return HStack(alignment: .top, spacing: 12) {
             if isRegularWidth {
-                DuotoneIcon(Self.icon(stage.id), fill: Curriculum.iconFill(row: n - 1))
+                DuotoneIcon(stage.id.icon, fill: stage.id.iconFill)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: stage.name)
@@ -182,22 +182,11 @@ private struct PathStage: View {
             if here && isRegularWidth { pill }
         }
     }
-
-    /// Each stage's Phosphor glyph.
-    private static func icon(_ id: ReadyPath.StageId) -> String {
-        switch id {
-        case .story: "user-check"
-        case .core: "target"
-        case .depth: "stack"
-        case .stories: "book-open-user"
-        case .mocks: "chats-circle"
-        }
-    }
 }
 
 /// An item as one row of its stage's checklist, the whole row the button: a check on the left
 /// (empty until done), its title, where it stands, then the arrow (Home.tsx:560-600).
-private struct ChecklistRow: View {
+struct ChecklistRow: View {
     let item: ReadyPath.Item
 
     @Environment(Router.self) private var router
@@ -242,30 +231,29 @@ private struct ChecklistRow: View {
     @ViewBuilder private var check: some View {
         if item.done {
             Image(icon: "lucide.check")
-                .font(.system(size: 10, weight: .heavy))
+                .font(.system(size: 12, weight: .heavy))
                 .foregroundStyle(.onInk)
-                .frame(width: 16, height: 16)
+                .frame(width: 22, height: 22)
                 .background(Color.progress, in: .circle)
                 .accessibilityHidden(true)
         } else {
             Circle().strokeBorder(Color.iconFaint, lineWidth: 2)
-                .frame(width: 16, height: 16)
+                .frame(width: 22, height: 22)
                 .accessibilityHidden(true)
         }
     }
 
     private var title: some View {
         Text(verbatim: item.title)
-            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+            .font(.inter(.medium, size: 15, relativeTo: .subheadline))
             .foregroundStyle(.inkStrong)
-            .lineLimit(2)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private var detail: some View {
         Text(verbatim: item.detail)
-            .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .monospacedDigit()
             .foregroundStyle(.cardBody)
             .multilineTextAlignment(.leading)

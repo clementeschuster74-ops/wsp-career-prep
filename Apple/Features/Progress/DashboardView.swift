@@ -4,7 +4,7 @@ import SwiftUI
 /// against the student's goal (with the Edit goals form). Each panel is a heading over one card, like
 /// every section on the page; `Panel`, `PanelRows` and `Bar` are that section, its rows and the thin
 /// meter, which HomeCards, ScoreTrendView and PlacementTestView use too. The Mock interviews panel
-/// that sat here is Home's own now (HomeCards `MockHistory`).
+/// that sat here is a Home tile now (HomeTiles `MockTile`), its list on Mock interviews.
 ///
 /// iPhone layout (compared with the web at 375 px): the web's phone layout is already one column,
 /// heading over card, and nothing in the card is secondary, so order and hierarchy stay:
@@ -64,7 +64,7 @@ struct Panel<Action: View, Content: View>: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, rows ? 4 : 16)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .homeCardSurface()
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
@@ -102,7 +102,7 @@ struct Panel<Action: View, Content: View>: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Text(title)
-                .font(bento ? .inter(.semibold, size: 15, relativeTo: .subheadline) : TextStyle.title.font)
+                .font(bento ? .inter(.semibold, size: 17, relativeTo: .headline) : TextStyle.title.font)
                 .foregroundStyle(Color.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,10 +131,10 @@ extension Panel where Action == EmptyView {
 }
 
 extension View {
-    /// A Home card's face: Surface, a Card Border hairline, 20 pt continuous corners.
+    /// A Home card's face: Surface, a Card Border hairline, 24 pt continuous corners.
     func homeCardSurface() -> some View {
-        background(Color.surface, in: .rect(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.cardBorder))
+        background(Color.surface, in: .rect(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.cardBorder))
     }
 }
 
@@ -203,6 +203,9 @@ struct ThisWeek: View {
     @Environment(Router.self) private var router
 
     @Environment(\.panelsInList) private var inList
+    @Environment(\.bentoTiles) private var bento
+    /// The week's ring, growing with the count inside it.
+    @ScaledMetric(relativeTo: .headline) private var ring: CGFloat = 54
     @State private var editing = false
     /// Counts saves, for the one success haptic.
     @State private var saves = 0
@@ -218,14 +221,7 @@ struct ThisWeek: View {
         Panel(title: "This week") {
             Button("Edit goals", action: open)
                 .pillButton(.quiet)
-                .focused($editFocused)
-                .sensoryFeedback(.success, trigger: saves)
-                // A popover on iPad and Mac; where the width is compact (iPhone, iPad Slide Over)
-                // the system shows it as a sheet.
-                .popover(isPresented: $editing, arrowEdge: .bottom) {
-                    GoalsForm(onSave: save, onCancel: close)
-                        .presentationDetents([.medium, .large])
-                }
+                .goalsForm(self)
         } content: {
             summary(goals: goals, done: done)
                 .listRowInsets(inList ? .homeCard : nil)
@@ -235,65 +231,117 @@ struct ThisWeek: View {
     @ViewBuilder
     private func summary(goals: GoalsStore.Goals, done: Int) -> some View {
         let left = goals.weeklyGoal - done
+        let toGo = left > 0 ? "\(left) to go by Saturday." : "Weekly goal reached."
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(Text(String(done)).font(.inter(.semibold, size: 20, relativeTo: .title3)).foregroundStyle(.inkStrong)) of \(String(goals.weeklyGoal)) questions and concepts")
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.cardBody)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .fixedSize(horizontal: false, vertical: true)
-            Bar(value: Double(done) / Double(goals.weeklyGoal))
-                .padding(.top, 8)
-            Text(left > 0 ? "\(left) to go by Saturday." : "Weekly goal reached.")
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .foregroundStyle(.cardBody)
-                .monospacedDigit()
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(icon: "lucide.calendar-days")
-                        .font(.system(size: 14, weight: .medium))
-                        .frame(width: 16, height: 16)
-                        .foregroundStyle(.iconMuted)
-                        .accessibilityHidden(true)
-                    if let date = goals.interviewDate {
-                        Text(GoalsStore.interviewLine(date, goals.bank))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(minHeight: 32, alignment: .leading)
-                    } else {
-                        // The web's underlined text link, opening the same form.
-                        Button(action: open) {
-                            Text("Add your interview: role, bank and date")
-                                .underline(color: .cardBorderHover)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                                // index.css: buttons are 44 tall on phones and touch screens.
-                                #if os(iOS)
-                                .frame(minHeight: 44)
-                                #endif
-                        }
-                        .buttonStyle(.borderless)
-                        .tint(.ink)
+            if bento {
+                // Home's tile: the count in a Progress Green ring beside the goal (owner, 2026-10-23).
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().stroke(Color.tab, lineWidth: 6)
+                        Circle()
+                            .trim(from: 0, to: min(1, Double(done) / Double(max(1, goals.weeklyGoal))))
+                            .stroke(Color.progress, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text(String(done))
+                            .font(.inter(.bold, size: 18, relativeTo: .headline))
+                            .monospacedDigit()
+                            .foregroundStyle(.inkStrong)
+                            .fixedSize()
+                            .contentTransition(.numericText())
                     }
+                    .padding(3)
+                    .frame(width: ring, height: ring)
+                    .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(String(done)) of \(String(goals.weeklyGoal)) questions and concepts")
+                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(.inkStrong)
+                        Text(toGo)
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                            .foregroundStyle(.muted)
+                    }
+                    .monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                // The plan dialog is the window's /home?plan, so a link or the placement
-                // test's "See your plan" opens it too.
-                PlanLine(showsPlan: Bindable(router).showsPlan)
+            } else {
+                Text("\(Text(String(done)).font(.inter(.semibold, size: 20, relativeTo: .title3)).foregroundStyle(.inkStrong)) of \(String(goals.weeklyGoal)) questions and concepts")
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.cardBody)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .fixedSize(horizontal: false, vertical: true)
+                Bar(value: Double(done) / Double(goals.weeklyGoal))
+                    .padding(.top, 8)
+                Text(toGo)
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .foregroundStyle(.cardBody)
+                    .monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-            .foregroundStyle(.ink)
-            .padding(.top, 12)
-            .overlay(alignment: .top) {
-                Rectangle().fill(.cardBorder).frame(height: 1)
+            interviewAndPlan(goals: goals)
+                .font(.inter(.regular, size: bento ? 14 : 13, relativeTo: .footnote))
+                .foregroundStyle(.ink)
+                .padding(.top, bento ? 10 : 12)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(.cardBorder).frame(height: 1)
+                }
+                .padding(.top, bento ? 14 : 16)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The interview (or the link to add it) and the week's plan.
+    private func interviewAndPlan(goals: GoalsStore.Goals) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(icon: "lucide.calendar-days")
+                    .font(.system(size: 16, weight: .medium))
+                    .frame(width: 18, height: 18)
+                    .foregroundStyle(.iconMuted)
+                    .accessibilityHidden(true)
+                if let date = goals.interviewDate {
+                    Text(GoalsStore.interviewLine(date, goals.bank))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 32, alignment: .leading)
+                } else {
+                    // The web's underlined text link, opening the same form.
+                    Button(action: open) {
+                        Text("Add your interview: role, bank and date")
+                            .underline(color: .cardBorderHover)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            // index.css: buttons are 44 tall on phones and touch screens.
+                            #if os(iOS)
+                            .frame(minHeight: 44)
+                            #endif
+                    }
+                    .buttonStyle(.borderless)
+                    .tint(.ink)
+                }
             }
-            .padding(.top, 16)
+            // The plan dialog is the window's /home?plan, so a link or the placement
+            // test's "See your plan" opens it too.
+            PlanLine(showsPlan: Bindable(router).showsPlan)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func open() {
         editing = true
+    }
+
+    /// The Edit goals form on what opens it: a popover on iPad and Mac; where the width is compact
+    /// (iPhone, iPad Slide Over) the system shows it as a sheet. Focus comes back to it on close.
+    fileprivate func attachForm<V: View>(_ view: V) -> some View {
+        view
+            .focused($editFocused)
+            .sensoryFeedback(.success, trigger: saves)
+            .popover(isPresented: $editing, arrowEdge: .bottom) {
+                GoalsForm(onSave: save, onCancel: close)
+                    .presentationDetents([.medium, .large])
+            }
     }
 
     /// Closing the form puts focus back on Edit goals, which opened it.
@@ -496,4 +544,11 @@ enum DashboardRules {
     .environment(RoleStore(defaults: nil))
     .environment(Plan.Builder(progress: progress, goals: goals, client: .shared))
     .environment(Router())
+}
+
+private extension View {
+    /// ThisWeek's Edit goals form, on this view.
+    func goalsForm(_ week: ThisWeek) -> some View {
+        week.attachForm(self)
+    }
 }

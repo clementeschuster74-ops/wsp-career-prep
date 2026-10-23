@@ -271,7 +271,23 @@ from weight and size, never a new face or a fixed size that ignores Dynamic Type
   navigation change in `Apple/docs/web-fixes.md`.
 
 **The Real Container Rule.** A container marks a real object, boundary or state: the question card,
-sheets, menus, charts. No panels inside panels, no boxed rows, no floating dashboard tiles.
+sheets, menus, charts. No panels inside panels, no boxed rows, no floating dashboard tiles. Home is
+the one exception (owner, 2026-10-23): a dense bento in four phases (Today, Your path, Where you
+stand, Your record), each tile one job, read in a Z, top left to bottom right.
+
+**The Whole Words Rule.** Text is never clipped by default (owner, 2026-10-23). On Home above all,
+every line shows in full: no line limits, no "…", no scaling text down to fit. Words wrap and the
+tile grows; if that makes the page longer, the page scrolls. Something too long for its place
+moves to a page of its own behind a tap, never gets cut. Scroll areas end at a visible edge or a
+fade, never mid-line.
+
+**The First Screen Rule.** Always (owner, 2026-10-23): a dashboard's first screen, as it loads, is a
+complete composition that fits the visible viewport on every device and orientation. It ends at a
+natural stopping point, the end of a section, never with a tile or section cut off at the bottom
+edge. Scrolling is fine once the student starts interacting; what lies below starts below the fold,
+not half on screen. Get there with the initial layout, density and spacing (columns that suit the
+width, sections sized to the screen), never by hiding content or clipping text (The Whole Words
+Rule). Home does this by measuring the viewport and starting the next phase just below the fold.
 
 ## Elevation & Depth
 

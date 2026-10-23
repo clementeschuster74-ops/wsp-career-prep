@@ -47,7 +47,12 @@ private struct TopicRow: View {
                 meta(concepts)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            next(NextStep.topicAction(t))
+            // The level at a glance over the one next step, so the name keeps the width.
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+                LevelMeter(index: t.practiced > 0 ? Readiness.LEVELS.firstIndex(of: t.level) : nil)
+                    .padding(.top, 4)
+                next(NextStep.topicAction(t))
+            }
         }
         .padding(.vertical, 8)
         .frame(minHeight: 52)
@@ -70,7 +75,7 @@ private struct TopicRow: View {
     private var name: some View {
         Button(action: openTopic) {
             Text(verbatim: t.topic)
-                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -146,5 +151,23 @@ private struct TopicRow: View {
             }
             .frame(minHeight: 44)
         }
+    }
+}
+
+/// A topic's level at a glance: the four levels as short rungs, Progress Green up to the one it has
+/// reached, all grey when it isn't tested. Decorative; the meta line says the level in words.
+struct LevelMeter: View {
+    /// The level's place in `Readiness.LEVELS`, nil when not tested.
+    let index: Int?
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Readiness.LEVELS.indices, id: \.self) { i in
+                Capsule()
+                    .fill(index.map { i <= $0 } == true ? Color.progress : Color.tab)
+                    .frame(width: 14, height: 6)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

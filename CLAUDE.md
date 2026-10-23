@@ -56,6 +56,9 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 - UI: follow `DESIGN.md` and reuse existing components and `--color-*` tokens. Use Impeccable
   commands (`/critique`, `/polish`, `/audit`, ...). Must work light and dark, 320px to desktop,
   200% zoom, keyboard, visible focus, 44px targets, reduced motion.
+- Always: a dashboard's first screen fits the viewport as a complete composition, ending at the end
+  of a section, never cut off mid-tile at the bottom; scrolling after that is fine. Never clip
+  text. Details in `Apple/DESIGN.md` (The First Screen Rule, The Whole Words Rule).
 - AI model changes: compare with `npm run qa` first. App AI is DeepSeek only (`server/deepseek.ts`).
 - Subagents: cheapest model that does the job; avoid low effort on Opus/Sonnet.
 

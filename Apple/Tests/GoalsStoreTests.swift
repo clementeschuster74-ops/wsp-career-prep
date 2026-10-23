@@ -127,4 +127,12 @@ struct GoalsStoreTests {
         #expect(GoalsStore.interviewLine("2027-01-05", "", at) == "Interview in 83 days · Tue, Jan 5")
         #expect(GoalsStore.interviewLine("0050-01-01", "", at) == "Your interview on Sun, Jan 1 has passed. Update the date.")
     }
+
+    /// The day at the end of Home's road.
+    @Test func interviewDayIsShort() {
+        #expect(GoalsStore.interviewDay("2026-10-31") == "Oct 31")
+        #expect(GoalsStore.interviewDay("2027-01-05") == "Jan 5")
+        // new Date(2026, 9, 32) rolls over to Nov 1, as the countdown reads it.
+        #expect(GoalsStore.interviewDay("2026-10-32") == "Nov 1")
+    }
 }
