@@ -974,9 +974,9 @@ struct QuestionBankView: View {
         }
     }
 
-    /// The marks' 24 pt glyph in the prototype's 44 pt circle, which is also the target (the toggle
-    /// draws no padding of its own here), growing with the text as the rows' marks do.
-    @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 24
+    /// The marks' 28 pt glyph (the rows' size) in a 44 pt circle, which is also the target (the
+    /// toggle draws no padding of its own here), growing with the text as the rows' marks do.
+    @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 28
     @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 44
 
     private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, fill: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
