@@ -27,6 +27,7 @@
     "Check job match lists keyword gaps (after Resume-Matcher)",
     "Resume score is the ATS read-back; AI grades quality and spelling beside it",
     "Resume AI is DeepSeek only and the Coach reads the ATS misses and quality findings (resume-score.patch)",
+    "Resume analysis adds a deterministic banker's score beside the ATS score (resume-banker.patch)",
     "Bounded paid transports, redacted request logs and background Gemini admission",
     "Resume Arial falls back to Liberation Sans where Arial is not installed",
     "Resume lockfile takes source-map-js 1.2.2"
@@ -105,7 +106,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "3c0076c9e0c8c0683aa85955b4994fb4b0997479dd384c1629e3ed6a67c3f76d"
+      "packagedSha256": "09be8f93582d55d756f2ea259c2e5b22bd14cf8c4d3de508ea52611926e35020"
     },
     {
       "path": "resume/tailor_service.py",
@@ -316,6 +317,11 @@
       "path": "resume/content_checks.py",
       "sourceSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a",
       "packagedSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a"
+    },
+    {
+      "path": "resume/banker_score.py",
+      "sourceSha256": "71bbefa10a2ef8dd9aa82d539660a551c0068ac19b5f5e97a46d2bbbc256e7db",
+      "packagedSha256": "71bbefa10a2ef8dd9aa82d539660a551c0068ac19b5f5e97a46d2bbbc256e7db"
     },
     {
       "path": "resume/quality_review.py",

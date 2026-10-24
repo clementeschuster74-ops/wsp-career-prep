@@ -264,6 +264,10 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-lock
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-score.patch'], {
   cwd: root,
 })
+// /api/analyze also returns the banker's score (banker_score.py) beside the ATS score.
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-banker.patch'], {
+  cwd: root,
+})
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
 for (const file of [
@@ -272,6 +276,7 @@ for (const file of [
   'ai_privacy.py',
   'ats_score.py',
   'content_checks.py',
+  'banker_score.py',
   'resume_import.py',
   'keyword_gaps.py',
   'quality_review.py',
@@ -322,6 +327,7 @@ await writeFile(
         'Check job match lists keyword gaps (after Resume-Matcher)',
         'Resume score is the ATS read-back; AI grades quality and spelling beside it',
         'Resume AI is DeepSeek only and the Coach reads the ATS misses and quality findings (resume-score.patch)',
+        "Resume analysis adds a deterministic banker's score beside the ATS score (resume-banker.patch)",
         'Bounded paid transports, redacted request logs and background Gemini admission',
         'Resume Arial falls back to Liberation Sans where Arial is not installed',
         'Resume lockfile takes source-map-js 1.2.2',
