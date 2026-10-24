@@ -67,10 +67,10 @@ const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const byFirm = (a: Row, b: Row) =>
   collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
 
-// The status's mark and text: a ring before applying, Prep Cyan while it's in play, green for an
-// offer, grey once rejected.
+// The status's mark and text: red before applying (still to do), Prep Cyan while it's in play,
+// green for an offer, grey once rejected.
 const DOT: Record<Stage, string> = {
-  'not-applied': 'border-[1.5px] border-status',
+  'not-applied': 'border-[1.5px] border-weak',
   applied: 'bg-brand',
   'online-test': 'bg-brand',
   interview: 'bg-brand',
@@ -79,7 +79,7 @@ const DOT: Record<Stage, string> = {
   rejected: 'bg-icon-faint',
 }
 const TEXT: Record<Stage, string> = {
-  'not-applied': 'text-muted',
+  'not-applied': 'text-weak',
   applied: 'text-brand',
   'online-test': 'text-brand',
   interview: 'text-brand',
@@ -101,10 +101,10 @@ const dayLabel = (date: string) => {
 // Column headings, with widths the dates and short fields keep while Program takes what's left.
 const COLUMNS = [
   ['My status', 'w-[148px] text-left'],
-  ['Company', 'w-[170px]'],
+  ['Company', 'w-[200px]'],
   ['Program', ''],
-  ['Opens', 'w-[92px]'],
-  ['Closes', 'w-[92px]'],
+  ['Opens', 'w-[96px]'],
+  ['Closes', 'w-[96px]'],
   ['Latest stage', 'w-[116px]'],
   ['Locations', 'w-[116px]'],
   ['Last year opened', 'w-[132px]'],
@@ -112,6 +112,10 @@ const COLUMNS = [
 
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
 const cell = 'border-t border-l border-card-border px-3 py-1.5 text-center break-words'
+const fill = {
+  open: 'bg-date-open font-semibold text-on-date-open',
+  soon: 'bg-date-soon font-semibold text-on-date-soon',
+}
 
 function ApplicationRow({
   row,
@@ -135,7 +139,7 @@ function ApplicationRow({
   }
   const open = app && openStatus(app)
   return (
-    <tr className="group/row text-card-body">
+    <tr className="text-[13.5px] text-ink-strong even:bg-row/50 hover:bg-row">
       <td className="relative border-t border-card-border p-0">
         <span
           aria-hidden="true"
@@ -149,7 +153,8 @@ function ApplicationRow({
           value={stage}
           onChange={(e) => setStage(e.target.value as Stage)}
           className={cn(
-            'min-h-9 w-full cursor-pointer appearance-none bg-transparent py-1.5 pr-8 pl-7 text-[13px] font-medium group-hover/row:bg-row/60 hover:bg-row',
+            // The focus ring sits inside the cell, so it never covers the next one.
+            'block min-h-9 w-full cursor-pointer appearance-none bg-transparent py-1.5 pr-8 pl-7 text-[13px] font-semibold focus-visible:outline-offset-[-3px]!',
             TEXT[stage],
           )}
         >
@@ -160,23 +165,23 @@ function ApplicationRow({
           ))}
         </select>
       </td>
-      <th scope="row" className={cn(cell, 'p-0 font-normal group-hover/row:bg-row/60')}>
+      <th scope="row" className={cn(cell, 'p-0 font-normal')}>
         <button
           type="button"
           onClick={onOpen}
-          className="min-h-9 w-full px-3 py-1.5 text-[13.5px] font-medium text-ink-strong hover:text-brand hover:underline"
+          className="min-h-9 w-full px-3 py-1.5 font-semibold text-brand hover:underline focus-visible:outline-offset-[-3px]!"
         >
           <span className="sr-only">Details for </span>
           {firm}
         </button>
       </th>
-      <td className={cn(cell, 'group-hover/row:bg-row/60')}>
+      <td className={cell}>
         {app?.link ? (
           <a
             href={app.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded text-brand hover:underline"
+            className="rounded font-medium text-brand underline-offset-2 hover:underline"
           >
             {app.role || 'Posting'}
             <ExternalLink
@@ -187,7 +192,7 @@ function ApplicationRow({
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         ) : (
-          <span className="text-ink-strong">{app?.role}</span>
+          app?.role
         )}
       </td>
       {/* The opening day is green once open and cyan while it's still to come; the closing day is
@@ -195,10 +200,9 @@ function ApplicationRow({
       <td
         className={cn(
           cell,
-          'tabular-nums',
-          app?.opens && open === 'open' && 'bg-progress-soft font-medium text-progress',
-          app?.opens && open === 'upcoming' && 'bg-brand-soft font-medium text-brand',
-          !(app?.opens && (open === 'open' || open === 'upcoming')) && 'group-hover/row:bg-row/60',
+          'whitespace-nowrap tabular-nums',
+          app?.opens && open === 'open' && fill.open,
+          app?.opens && open === 'upcoming' && fill.soon,
         )}
       >
         {app?.opens && dayLabel(app.opens)}
@@ -207,19 +211,17 @@ function ApplicationRow({
       <td
         className={cn(
           cell,
-          'tabular-nums',
-          app?.closes && open === 'open'
-            ? 'bg-progress-soft font-medium text-progress'
-            : 'group-hover/row:bg-row/60',
+          'whitespace-nowrap tabular-nums',
+          app?.closes && open === 'open' && fill.open,
           open === 'closed' && 'text-muted',
         )}
       >
         {app?.closes && dayLabel(app.closes)}
         {app?.closes && open === 'open' && <span className="sr-only"> (open now)</span>}
       </td>
-      <td className={cn(cell, 'group-hover/row:bg-row/60')}>{app?.latest}</td>
-      <td className={cn(cell, 'group-hover/row:bg-row/60')}>{app?.locations}</td>
-      <td className={cn(cell, 'tabular-nums group-hover/row:bg-row/60')}>
+      <td className={cell}>{app?.latest}</td>
+      <td className={cell}>{app?.locations}</td>
+      <td className={cn(cell, 'whitespace-nowrap tabular-nums')}>
         {app?.lastYear && dayLabel(app.lastYear)}
       </td>
     </tr>
@@ -460,7 +462,7 @@ export function Applications() {
                     key={c}
                     scope="col"
                     className={cn(
-                      'sticky top-0 z-10 bg-ink-strong px-3 py-2.5 text-center text-[12.5px] font-semibold whitespace-nowrap text-on-ink',
+                      'sticky top-0 z-20 h-9 bg-grid-head px-3 text-center text-[12.5px] font-semibold whitespace-nowrap text-on-grid',
                       width,
                       i === 0 && 'rounded-tl-[11px] pl-7',
                       i === COLUMNS.length - 1 && 'rounded-tr-[11px]',
@@ -477,24 +479,24 @@ export function Applications() {
                   <th
                     colSpan={COLUMNS.length}
                     scope="rowgroup"
-                    className="border-t border-card-border bg-tab p-0 text-left font-normal"
+                    className="sticky top-9 z-10 bg-grid-band p-0 text-left font-normal"
                   >
                     <button
                       type="button"
                       aria-expanded={!folded(g.id)}
                       onClick={() => setFold((f) => ({ ...f, [g.id]: !folded(g.id) }))}
-                      className="flex min-h-9 w-full items-center gap-2 px-3 text-left hover:bg-row"
+                      className="flex min-h-8 w-full items-center gap-2 px-3 text-left text-on-grid hover:bg-grid-head focus-visible:outline-offset-[-3px]!"
                     >
                       <ChevronDown
                         aria-hidden="true"
                         className={cn(
-                          'size-4 shrink-0 text-icon-muted transition-transform motion-reduce:transition-none',
+                          'size-4 shrink-0 transition-transform motion-reduce:transition-none',
                           folded(g.id) && '-rotate-90',
                         )}
                         strokeWidth={2}
                       />
-                      <span className="text-[13.5px] font-semibold text-ink-strong">{g.label}</span>
-                      <span className="text-[12px] text-muted tabular-nums">{g.rows.length}</span>
+                      <span className="text-[13.5px] font-semibold">{g.label}</span>
+                      <span className="text-[12px] tabular-nums opacity-70">{g.rows.length}</span>
                     </button>
                   </th>
                 </tr>

@@ -31,6 +31,15 @@
   /* Progress is the one place green stays: mastered, understood, done, correct, your level. */
   --color-progress: #1f744c;
   --color-progress-soft: #e3f1ea;
+  /* The tracker's date cells: open (green) and still to come (cyan), strong enough to scan. */
+  --color-date-open: #a3d9b5;
+  --color-on-date-open: #0b3d24;
+  --color-date-soon: #a9d9f1;
+  --color-on-date-soon: #063a52;
+  /* Its column header and tier bands: dark in both themes, the header darker. */
+  --color-grid-head: #0f1318;
+  --color-grid-band: #2b3239;
+  --color-on-grid: #ffffff;
 
   --color-search-border: #e1e5e8;
   --color-search-border-focus: var(--color-focus);
@@ -104,6 +113,13 @@
   --color-chart: #4aaee3;
   --color-progress: #8cd6ab;
   --color-progress-soft: #1d3a2c;
+  --color-date-open: #2f6e4a;
+  --color-on-date-open: #ecf9f1;
+  --color-date-soon: #1f5f80;
+  --color-on-date-soon: #e8f5fc;
+  --color-grid-head: #07090b;
+  --color-grid-band: #2f363e;
+  --color-on-grid: #f2f4f6;
 
   --color-search-border: #2e343b;
   --color-search-icon: #bcc4cb;
