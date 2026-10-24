@@ -72,17 +72,21 @@ flow and the design system.
     Up, a week of days and an archive, results in `progress.games`.
   - The question page's card keeps one fixed frame (`--question-card-h`); the last result is a chip
     and the note is a docked panel that autosaves (`src/components/questions/QuestionDetail.tsx`).
-- **Applications** (`/applications`, `src/components/applications/`): the application tracker. Banks
-  grouped Bulge Bracket, Elite Boutique, Middle Market, then More banks (folded until opened) and
-  Your firms (any firm the student adds), from `src/data/firms.ts` (names only, after Wall Street
-  Prep's own bank lists). Each row has a status set in place (Not applied, Applied, Online test,
-  Interview, Superday, Offer, Rejected) and opens the role, applied and next dates, posting link
-  and notes. A strip counts each stage and picks what's shown; search and sort (firm, furthest
-  along, next date, last updated) sit under it, all in the URL. Saved in
-  `localStorage['applications']` (`src/data/applications.ts`): checked entry by entry on read, each
-  write starts from what's saved (two tabs keep each other's entries), and text that isn't JSON is
-  kept under `applications-unreadable` before anything is written over it. Not in the progress
-  backup.
+- **Applications** (`/applications`, `src/components/applications/`): the application tracker, a
+  spreadsheet-style table modelled on Trackr's finance tracker (our own UI and data). Tabs per
+  program (Summer Analyst 2027, Full-Time Programs 2027, Summer Analyst 2028, Full-Time Programs
+  2028, Insight Programs); filters for search, My status, Open status, Location and Cover letter;
+  rows grouped Bulge Bracket, Elite Boutique, Middle Market, then More banks (folded until opened)
+  and Your firms, from `src/data/firms.ts` (names only, after Wall Street Prep's own bank lists).
+  Columns: My status (set in place, default Not applied), Company (opens the details), Program
+  (a link when there is a posting), Opens, Closes (green while open), Latest stage, Locations, Last
+  year opened. Every date, location and stage is one the student enters; we have no listings feed,
+  so those cells stay empty until they do. The program, search and filters are in the URL. Saved
+  in `localStorage['applications']` as `{ v: 2, items }` (`src/data/applications.ts`; a v1 entry
+  goes under the first program, its next date kept in its notes): checked entry by entry on read,
+  each write starts from what's saved (two tabs keep each other's entries), and text that isn't
+  JSON is kept under `applications-unreadable` before anything is written over it. Not in the
+  progress backup.
 - **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx`).
   Chat is the embedded Coach (`/ask`); Study starts a study session (`/sessions/<id>`) or a mock
   interview's setup (`/mock-interviews/new`).
