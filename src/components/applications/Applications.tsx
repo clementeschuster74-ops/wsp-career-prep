@@ -125,7 +125,8 @@ function ApplicationRow({
   return (
     // Each row paints its own background so the pinned status cell can take it (bg-inherit).
     <tr className="bg-surface text-[14px] text-ink-strong even:bg-row hover:bg-brand-soft">
-      <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit p-0">
+      {/* Pinned left; raised over the rows below while its menu is open. */}
+      <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit p-0 has-[[aria-expanded=true]]:z-[15]">
         <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
       </td>
       <th scope="row" className={cn(cell, 'p-0 font-normal')}>
@@ -418,7 +419,7 @@ export function Applications() {
                     scope="col"
                     className={cn(
                       'sticky top-0 z-20 h-8 bg-grid-head px-3 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
-                      i === 0 && 'left-0 z-30 w-[160px]',
+                      i === 0 && 'left-0 z-30 w-[200px] min-w-[200px]',
                       i === 0 && 'rounded-tl-lg',
                       i === COLUMNS.length - 1 && 'rounded-tr-lg',
                     )}
