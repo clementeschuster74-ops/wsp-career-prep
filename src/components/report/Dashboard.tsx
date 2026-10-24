@@ -1,16 +1,13 @@
-import { CalendarDays, ChevronDown } from 'lucide-react'
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
-import { practiceThisWeek } from '@/data/activity'
+import { ChevronDown } from 'lucide-react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import { practiceDays, practiceThisWeek } from '@/data/activity'
+import { useGoalsEditor } from '@/lib/goalsEditor'
 import type { Progress } from '@/data/progress'
-import { saveGoals } from '@/data/plan'
 import { ROLES, type Role } from '@/data/curriculum'
-import { interviewLine, MAX_BANK, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
-import { setRole, useRole } from '@/lib/role'
-import { useHeightShift } from '@/lib/motion'
+import { MAX_BANK, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
+import { useRole } from '@/lib/role'
 import { cn } from '@/lib/utils'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
-import { PlanLine } from './StudyPlan'
 
 // Home's cards: a heading inside a card, with an optional action at its right, like every
 // section on the page.
@@ -59,80 +56,48 @@ export function Bar({ value, className }: { value: number; className?: string })
   )
 }
 
-export function ThisWeek({ progress, className }: { progress: Progress; className?: string }) {
+// The weekly goal: questions and concepts this week against it, and what's left by Saturday.
+// On day one, a line on what lights the first flame of the practice streak.
+export function WeeklyGoal({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
-  const role = useRole()
-  const [editing, setEditing] = useState(false)
-  const editButton = useRef<HTMLButtonElement>(null)
-  // The card eases to the form's height and back, so the page below doesn't jump.
-  const body = useHeightShift<HTMLDivElement>(editing)
-  // Closing the form puts focus back on Edit goals, which it replaced.
-  const close = () => {
-    flushSync(() => setEditing(false))
-    editButton.current?.focus()
-  }
-  // A new role, bank, date or weekly goal rebuilds the plan from that role's test.
-  const save = (next: Goals, nextRole: Role) => {
-    setRole(nextRole)
-    saveGoals(goals, next, nextRole, progress, nextRole !== role)
-    close()
-  }
+  const { editing, open, close, save, opener, body } = useGoalsEditor(progress)
   const done = practiceThisWeek(progress)
   const left = goals.weeklyGoal - done
+  const never = practiceDays(progress).size === 0
   return (
     <Panel
       id="week-title"
-      title="This week"
-      className={cn('@container', className)}
+      title="Weekly goal"
+      className={className}
       action={
         !editing && (
-          <button
-            ref={editButton}
-            type="button"
-            onClick={() => setEditing(true)}
-            className={quietButton}
-          >
-            Edit goals
-          </button>
+          <span className="text-[12.5px] text-card-body tabular-nums">
+            <span className="font-semibold text-ink-strong">{done}</span>
+            {` of ${goals.weeklyGoal} questions and concepts`}
+          </span>
         )
       }
     >
-      <div ref={body}>
+      <div ref={body} className="flex flex-1 flex-col">
         {editing ? (
           <GoalsForm onSave={save} onCancel={close} />
         ) : (
-          // The goal; the interview and the plan beside it once the card is wide, else under it
-          <div className="grid gap-4 @lg:grid-cols-2 @lg:gap-6">
-            <div>
-              <p className="text-[13px] text-card-body">
-                <span className="text-[28px] leading-8 font-bold text-ink-strong tabular-nums">
-                  {done}
-                </span>
-                {` of ${goals.weeklyGoal} questions and concepts`}
-              </p>
-              <Bar value={done / goals.weeklyGoal} className="mt-2.5 h-2" />
-              <p className="mt-2 text-[12px] text-card-body">
+          <>
+            <Bar value={done / goals.weeklyGoal} className="mt-1 h-2" />
+            <div className="mt-1.5 flex items-center justify-between gap-3">
+              <p className="text-[12.5px] text-card-body">
                 {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
               </p>
+              <button ref={opener} type="button" onClick={open} className={quietButton}>
+                Edit
+              </button>
             </div>
-            <div className="space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink @lg:border-t-0 @lg:border-l @lg:pt-1 @lg:pl-6">
-              <div className="flex items-center gap-2">
-                <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-                {goals.interviewDate ? (
-                  <span>{interviewLine(goals.interviewDate, goals.bank)}</span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setEditing(true)}
-                    className="text-left underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink"
-                  >
-                    Add your interview: role, bank and date
-                  </button>
-                )}
-              </div>
-              <PlanLine />
-            </div>
-          </div>
+            {never && (
+              <p className="mt-auto border-t border-card-border pt-2.5 text-[12.5px] text-card-body">
+                One answer today lights your first flame.
+              </p>
+            )}
+          </>
         )}
       </div>
     </Panel>
@@ -142,7 +107,7 @@ export function ThisWeek({ progress, className }: { progress: Progress; classNam
 // What the plan is tailored to (the role, which is the app's one role setting, and the bank), then
 // the date and the weekly goal: a two-column grid of equal fields (one column when the card is narrow), with
 // Cancel and Save under it on the right. Selects look like the role picker's.
-function GoalsForm({
+export function GoalsForm({
   onSave,
   onCancel,
 }: {
@@ -225,7 +190,15 @@ const FIELD =
   'block min-h-11 w-full min-w-0 rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink-strong placeholder:text-muted-faint hover:border-card-border-hover'
 
 // A labeled field: the label (and a quiet hint beside it) over the control.
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string
+  hint?: string
+  children: ReactNode
+}) {
   return (
     <label className="block min-w-0">
       <span className="mb-1.5 flex items-baseline gap-1.5 text-[12.5px] font-medium text-ink">
@@ -237,8 +210,13 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   )
 }
 
+// A text or date input drawn like the role picker.
+export function Input(props: ComponentProps<'input'>) {
+  return <input {...props} className={cn(FIELD, props.className)} />
+}
+
 // A select drawn like the role picker's: no native arrow, a muted chevron in its place.
-function Select(props: ComponentProps<'select'>) {
+export function Select(props: ComponentProps<'select'>) {
   return (
     <span className="relative block">
       <select {...props} className={cn(FIELD, 'cursor-pointer appearance-none truncate pr-9')} />

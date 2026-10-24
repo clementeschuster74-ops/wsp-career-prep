@@ -279,7 +279,7 @@ never delays a result: state changes at once and the animation runs on top.
   selected. Used by the Question Bank's view tabs, the Score trend's week marker, the AI
   Coach's Chat | Study switch and the study rail's current concept. Labels keep one weight so nothing shifts under it.
 - **Height** changes ease with the `.answer-reveal` grid-rows pattern (answers, wordings) or, when
-  content is swapped, `useHeightShift` (This week's goals form) with the new
+  content is swapped, `useHeightShift` (Home's goals form) with the new
   content fading in. Content-sized controls never move while something opens below them.
 - **Entrances** play once on mount, never on re-render: `.enter-fade`, `.enter-rise` (8px, a drill
   or answer card), `.enter-message` (6px; the learner's bubble comes from the right), `.enter-pop`
@@ -541,26 +541,35 @@ attached question when there's one.
 
 ### Home
 
-A dense dashboard laid out as a bento grid (`src/components/home/Home.tsx`, `/home`), like the
-native app's Home: the user asked for everything key to be visible at once. The greeting row
-carries the interview countdown, with the practice streak, the role picker and the data menu at its
-right. Under it, one grid of tiles (`Panel`: 12px corners, hairline border, Surface, a 14px
-semibold title with one optional action at the right) with 12px gaps: two columns on phones, four
-once the page is 896px wide (a container query on `.home`). In reading order:
+A dense dashboard (`src/components/home/Home.tsx`, `/home`), as designed in Claude Design
+(2026-10-24, the "Interview Prep Home" canvas): the key things on the first screen, the rest a
+scroll below, and no tile stretched into empty space. The greeting row carries the practice
+streak, the role picker and the data menu at its right. Tiles are `Panel`s (12px corners, hairline
+border, Surface, a 14px semibold title with one optional action at the right) with 12px gaps. In
+reading order:
 
-- **Up next**, the hero: full width on phones, two columns by two rows on desktop with Your level
-  and This week stacked beside it (side by side between). The whole tile is the link, with a round
-  Prep Cyan Continue pill; the title grows to 32px when the tile is large. A reason and "Picked by
-  AI" show only when the AI chose.
-- **Your level** (the Intern to Managing Director ladder) and **This week**.
-- **Four numbers** as small tiles (two by two on phones, one row from 576px), then **Your path**,
-  full width, as a strip of five stages joined by a hairline (stacked on phones). A stage is a
-  circle: a Progress Green check when done, Ink Strong when it is the one you are on, a hairline
-  outline otherwise, with a thin meter under its name.
-- **Achievements** and **Jump back in** (a quarter each on desktop), **Weak spots**, **Mock
-  interviews**, **Score trend** (in bands; a half each), then **By topic** full width. On phones
-  each is full width. Jump back in is left out when nothing is started or starred, and
-  Achievements takes its place.
+- **Where you stand**, one strip under the greeting (wrapping on narrow screens): the stage you
+  are on (a Prep Cyan ring, opening Your path at it), your level with how many questions the next
+  takes and the (i) that explains it, then four counts (drilled, nailed, study sessions, mocks
+  passed), each opening what it counts. No timeline of stages on Home.
+- **Three columns** once the page is 896px wide (a container query on `.home`), each as tall as
+  the tallest, its last tile taking the rest:
+  - **Up next**: the pick as a card (the whole card the link, "Picked by AI" and its reason only
+    when the AI chose, Continue in Prep Cyan text, the stage's progress at its foot), then "Also in"
+    the stage's other items (a Progress Green check once done), then Your path.
+  - **Achievements** (the count beside the latest three; before any is earned, the first three to
+    earn, greyed, and what earns the first) over **Quick actions** (rows: Jump back in, or Drill a
+    topic before anything is started; a mock, or yours in progress; starred questions, or Ask AI
+    Coach before any are starred; Resume Builder).
+  - **Upcoming** (`Upcoming.tsx`): the interview first (the bank, the day and the countdown, with
+    the study plan line), else "When is your interview?"; then the application dates still ahead,
+    soonest first (`src/lib/applicationDates.ts`, opens or closes, each row opening to edit or
+    delete) over **Weekly goal** (the count, the bar, what's left by Saturday; on day one, what
+    lights the first flame).
+- **Narrower pages**: from 576px Up next spans the top with the other four two by two; narrower,
+  one column: Up next, Upcoming, Achievements, Quick actions, Weekly goal.
+- **Your progress** below: Weak spots and Mock interviews beside Score trend (in bands), then By
+  topic full width, where each topic fits its table's row. Each card keeps its own height.
 
 **Practice streak** sits in the app's top bar, as Duolingo shows it: on phones and tablets the
 closed menu bar's right end (the sidebar keeps an element for it), else the greeting row. It is

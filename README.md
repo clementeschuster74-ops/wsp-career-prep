@@ -69,7 +69,7 @@ tutor says it can't be reached instead of replying.
 - `src/components/`
   - `home/`: Home (the dashboard, Your path), Achievements and the badge toast, and Study Sessions'
     cards and topic tabs (the topics as one scrolling segmented row)
-  - `report/`: Home's cards (This week, Score trend, By topic, Your level's ladder), the study plan
+  - `report/`: Home's cards (Weekly goal and the goals form, Score trend, By topic), the study plan
     and the placement test
   - `questions/`: Question Bank, the question page, and drills
   - `session/`: a study session with the AI tutor

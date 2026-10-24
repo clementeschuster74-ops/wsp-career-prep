@@ -120,6 +120,14 @@ function measure(always: Question[], usually: Question[], drills: Record<string,
 }
 export type Measure = ReturnType<typeof measure>
 
+// How many more of the always- and often-asked questions to practice for the next level (Home's
+// "18 questions to Associate"); 0 at the top, or when only the average holds it back.
+export function questionsToNext(m: Measure) {
+  if (m.done) return 0
+  if (m.levelIndex === NEEDS.length - 1) return m.toGoal.more
+  return Math.max(0, Math.ceil(NEEDS[m.levelIndex + 1].coverage * m.total) - m.practiced)
+}
+
 export type TopicGrade = Measure &
   ListTopic & {
     // Always- and often-asked questions not practiced yet, and practiced ones by latest band: Shaky,
