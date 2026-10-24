@@ -96,6 +96,16 @@ test('open status follows the dates the student has', async () => {
   expect(openStatus({ opens: null, closes: null }, today)).toBe('unknown')
 })
 
+test('recently opened is open, and opened within the last week', async () => {
+  const { recentlyOpened } = await load()
+  const today = '2026-10-24'
+  expect(recentlyOpened({ opens: '2026-10-24', closes: null }, today)).toBe(true)
+  expect(recentlyOpened({ opens: '2026-10-18', closes: null }, today)).toBe(true)
+  expect(recentlyOpened({ opens: '2026-10-17', closes: null }, today)).toBe(false)
+  expect(recentlyOpened({ opens: '2026-10-20', closes: '2026-10-22' }, today)).toBe(false)
+  expect(recentlyOpened({ opens: '2026-10-30', closes: null }, today)).toBe(false)
+})
+
 test('text that is not JSON is set aside, not written over', async () => {
   localStorage.setItem(KEY, '{not json')
   const { currentApplications, saveApplication } = await load()

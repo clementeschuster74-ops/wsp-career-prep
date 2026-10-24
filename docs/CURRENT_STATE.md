@@ -75,15 +75,16 @@ flow and the design system.
 - **Applications** (`/applications`, `src/components/applications/`): the application tracker, a
   spreadsheet modelled on Trackr's finance tracker (our own UI and data). Centered title, pill tabs
   per program (Summer Analyst 2027, Full-Time Programs 2027, Summer Analyst 2028, Full-Time Programs
-  2028, Insight Programs; the open one navy), labelled filters (search, My status, Open status,
-  Location, Cover letter) and Add application; a wide page (`.page-wide`, up to 1600px). The table
+  2028, Insight Programs; the open one navy), labelled filters (search, My status and Location
+  multi-select, Open status: open or opened in the last 7 days, Cover letter) and Add application; a wide page (`.page-wide`, up to 1600px). The table
   scrolls inside its frame with a navy header and black tier bands pinned at its top: Bulge
   Bracket, Elite Boutique, Middle Market, More banks (folded until opened), Your firms, from
   `src/data/firms.ts` (names only). Columns: My status (`StatusMenu.tsx`, its own menu: Not
   applied in red italic, Offer received bold green), Company name (opens the details), Contacts
   (who the student has been in touch with there, from Networking), Program
-  name (a link when there is a posting), Opening date (green once open, blue before), Closing date
-  (green while open), Latest stage, Locations, Last year opening. Every date, location and stage
+  name (a link when there is a posting), Opening date, Closing date (green while open), Latest stage, Locations, Last year opening, Materials (CL when a cover letter is required), Notes (first line). Opening
+  date green once open, blue in its first week (a legend says so). Several locations show as "N
+  locations". The status column stays pinned as the table scrolls sideways. Every date, location and stage
   is one the student enters; we have no listings feed, so those cells stay empty until they do.
   Networking's people come from `localStorage['wsp-recruiting-crm:v1']` (same site as the embedded
   Resume Builder; `src/data/networking.ts` reads it, never writes, and follows its storage events);

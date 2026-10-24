@@ -1,6 +1,7 @@
 import { ExternalLink, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { ApplicationDialog } from './ApplicationDialog'
+import { filterControl, filterLabel, Filter, MultiFilter } from './Filters'
 import { StatusMenu } from './StatusMenu'
 import { Confirm } from '@/components/report/ProgressMenu'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
@@ -10,6 +11,8 @@ import {
   openStatus,
   placesOf,
   PROGRAMS,
+  RECENT_DAYS,
+  recentlyOpened,
   blankApplication,
   removeApplication,
   saveApplication,
@@ -17,7 +20,6 @@ import {
   useApplications,
   type Application,
   type CoverLetter,
-  type OpenStatus,
   type ProgramId,
   type Stage,
 } from '@/data/applications'
@@ -35,27 +37,27 @@ import { cn, rovingTabs } from '@/lib/utils'
 // year's opening. A cell they haven't filled stays empty; the company opens the rest. The program,
 // search and filters are in the URL (/applications?program=sa-2028&status=applied&q=lazard).
 
-const OPEN: { id: OpenStatus; label: string }[] = [
-  { id: 'open', label: 'Open' },
-  { id: 'upcoming', label: 'Not open yet' },
-  { id: 'closed', label: 'Closed' },
-  { id: 'unknown', label: 'No opening date' },
-]
+const OPEN = [
+  { id: 'open', label: 'Open programs only' },
+  { id: 'recent', label: 'Recently opened only' },
+] as const
+type OpenFilter = (typeof OPEN)[number]['id']
 type View = {
   program: ProgramId
   q: string
-  status: Stage | ''
-  open: OpenStatus | ''
-  loc: string
+  status: Stage[]
+  open: OpenFilter | ''
+  loc: string[]
   cover: CoverLetter
 }
 
+// Several statuses or places go in the address comma-separated (a place never holds a comma).
 const viewUrl = ({ program, q, status, open, loc, cover }: View) => {
   const params = new URLSearchParams({
     ...(program !== PROGRAMS[0].id && { program }),
-    ...(status && { status }),
+    ...(status.length && { status: status.join(',') }),
     ...(open && { open }),
-    ...(loc && { loc }),
+    ...(loc.length && { loc: loc.join(',') }),
     ...(cover && { cover }),
     ...(q && { q }),
   })
@@ -65,6 +67,7 @@ const viewUrl = ({ program, q, status, open, loc, cover }: View) => {
 // A row: a listed firm not tracked in this program yet, or one application.
 type Row = { key: string; firm: string; app?: Application }
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
+const list = (param: string | null) => (param ? param.split(',').filter(Boolean) : [])
 const byFirm = (a: Row, b: Row) =>
   collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
 
@@ -79,15 +82,18 @@ const COLUMNS = [
   'Latest stage',
   'Locations',
   'Last year opening',
+  'Materials',
+  'Notes',
 ] as const
 
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
 const cell = 'border-t border-l border-card-border px-3 py-0.5 text-center whitespace-nowrap'
 // Text columns (program, latest stage, locations) wrap only when the table runs out of room.
 const text = cn(cell, 'min-w-[100px] whitespace-normal')
+// Date cells: green while open, blue when it opened in the last week (bold, it's news).
 const fill = {
   open: 'bg-date-open text-on-date-open',
-  soon: 'bg-date-soon font-semibold text-on-date-soon',
+  recent: 'bg-date-soon font-semibold text-on-date-soon',
 }
 
 function ApplicationRow({
@@ -114,9 +120,12 @@ function ApplicationRow({
     saveApplication(app ? { ...app, stage } : { ...blankApplication(firm, program), stage })
   }
   const open = app && openStatus(app)
+  const recent = !!app && recentlyOpened(app)
+  const places = placesOf(app?.locations ?? '')
   return (
-    <tr className="text-[14px] text-ink-strong even:bg-row hover:bg-brand-soft">
-      <td className="border-t border-card-border p-0">
+    // Each row paints its own background so the pinned status cell can take it (bg-inherit).
+    <tr className="bg-surface text-[14px] text-ink-strong even:bg-row hover:bg-brand-soft">
+      <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit p-0">
         <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
       </td>
       <th scope="row" className={cn(cell, 'p-0 font-normal')}>
@@ -156,18 +165,17 @@ function ApplicationRow({
           app?.role
         )}
       </td>
-      {/* The opening day is green once open and cyan while it's still to come; the closing day is
-          green while open. */}
       <td
         className={cn(
           cell,
           'whitespace-nowrap tabular-nums',
-          app?.opens && open === 'open' && fill.open,
-          app?.opens && open === 'upcoming' && fill.soon,
+          open === 'open' && (recent ? fill.recent : fill.open),
         )}
       >
         {app?.opens && dayLabel(app.opens)}
-        {app?.opens && open === 'upcoming' && <span className="sr-only"> (not open yet)</span>}
+        {open === 'open' && (
+          <span className="sr-only">{recent ? ' (recently opened)' : ' (open now)'}</span>
+        )}
       </td>
       <td
         className={cn(
@@ -181,52 +189,31 @@ function ApplicationRow({
         {app?.closes && open === 'open' && <span className="sr-only"> (open now)</span>}
       </td>
       <td className={text}>{app?.latest}</td>
-      <td className={text}>{app?.locations}</td>
+      {/* One place by name; several as a count, listed on hover and to screen readers. */}
+      <td className={text} title={places.length > 1 ? places.join(', ') : undefined}>
+        {places.length > 1 ? (
+          <>
+            <span aria-hidden="true">{places.length} locations</span>
+            <span className="sr-only">{places.join(', ')}</span>
+          </>
+        ) : (
+          places[0]
+        )}
+      </td>
       <td className={cn(cell, 'whitespace-nowrap tabular-nums')}>
         {app?.lastYear && dayLabel(app.lastYear)}
       </td>
-    </tr>
-  )
-}
-
-// The filter bar's pieces: a bold name above a plain control, like a spreadsheet's toolbar.
-const filterLabel = 'flex flex-col items-center gap-1 text-[14px] font-bold text-ink-strong'
-const filterControl =
-  'min-h-8 rounded-md border border-control-border bg-surface text-[14px] font-normal text-ink-strong'
-
-function Filter<T extends string>({
-  label,
-  value,
-  any,
-  options,
-  onChange,
-}: {
-  label: string
-  value: T | ''
-  any: string
-  options: readonly { id: T; label: string }[]
-  onChange: (value: T | '') => void
-}) {
-  return (
-    <label className={filterLabel}>
-      {label}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T | '')}
-        className={cn(
-          filterControl,
-          'w-[180px] cursor-pointer appearance-none py-1 pr-8 pl-2.5',
-          value ? 'border-brand bg-brand-soft text-brand' : 'text-muted',
+      {/* What to send beyond a resume: CL when a cover letter is required. */}
+      <td className={cell}>
+        {app?.coverLetter === 'required' && (
+          <abbr title="Cover letter required" className="no-underline">
+            CL
+          </abbr>
         )}
-      >
-        <option value="">{any}</option>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+      </td>
+      {/* The notes' first line; the details hold the rest. */}
+      <td className={cn(text, 'min-w-[240px] text-left')}>{app?.notes.split('\n')[0]}</td>
+    </tr>
   )
 }
 
@@ -237,9 +224,9 @@ export function Applications() {
   const view: View = {
     program: PROGRAMS.find((p) => p.id === params.get('program'))?.id ?? PROGRAMS[0].id,
     q: params.get('q') ?? '',
-    status: STAGES.find((s) => s.id === params.get('status'))?.id ?? '',
+    status: STAGES.map((s) => s.id).filter((id) => list(params.get('status')).includes(id)),
     open: OPEN.find((o) => o.id === params.get('open'))?.id ?? '',
-    loc: params.get('loc') ?? '',
+    loc: list(params.get('loc')),
     cover: COVER_LETTER.find((c) => c.id === params.get('cover'))?.id ?? '',
   }
   const setView = (patch: Partial<View>) =>
@@ -280,22 +267,24 @@ export function Applications() {
   // The places the student has written in this program, once each, A to Z (and the one in the
   // address, so the filter shows it even when nothing there has it any more).
   const places = new Map<string, string>()
-  for (const p of [...inProgram.flatMap((a) => placesOf(a.locations)), view.loc].filter(Boolean))
+  for (const p of [...inProgram.flatMap((a) => placesOf(a.locations)), ...view.loc])
     if (!places.has(p.toLowerCase())) places.set(p.toLowerCase(), p)
   const locations = [...places.values()].sort(collator.compare).map((p) => ({ id: p, label: p }))
 
   const query = firmKey(view.q)
-  const loc = view.loc.toLowerCase()
+  const loc = view.loc.map((p) => p.toLowerCase())
   const matches = ({ firm, app }: Row) =>
-    (!view.status || (app?.stage ?? 'not-applied') === view.status) &&
-    (!view.open || (app ? openStatus(app) : 'unknown') === view.open) &&
-    (!loc || (!!app && placesOf(app.locations).some((p) => p.toLowerCase() === loc))) &&
+    (!view.status.length || view.status.includes(app?.stage ?? 'not-applied')) &&
+    (!view.open ||
+      (!!app && (view.open === 'recent' ? recentlyOpened(app) : openStatus(app) === 'open'))) &&
+    (!loc.length ||
+      (!!app && placesOf(app.locations).some((p) => loc.includes(p.toLowerCase())))) &&
     (!view.cover || app?.coverLetter === view.cover) &&
     firmKey(`${firm} ${app?.role ?? ''} ${app?.locations ?? ''}`).includes(query)
   const shown = groups
     .map((g) => ({ ...g, rows: g.rows.filter(matches).sort(byFirm) }))
     .filter((g) => g.rows.length)
-  const filtering = !!(view.status || view.open || view.loc || view.cover || query)
+  const filtering = !!(view.status.length || view.open || view.loc.length || view.cover || query)
   const folded = (id: FirmGroupId) => fold[id] ?? (id === 'more' && !filtering)
   const program = PROGRAMS.find((p) => p.id === view.program)!
 
@@ -311,7 +300,7 @@ export function Applications() {
         in this browser.
       </p>
 
-      {/* The programs: pill tabs, the open one navy. */}
+      {/* The programs: pill tabs, the open one standing out. */}
       <div className="mt-5">
         <div
           role="tablist"
@@ -330,8 +319,10 @@ export function Applications() {
                 tabIndex={on ? 0 : -1}
                 onClick={() => setView({ program: p.id })}
                 className={cn(
-                  'min-h-8 rounded-full px-5 text-[13px] font-medium whitespace-nowrap text-on-grid transition-colors motion-reduce:transition-none',
-                  on ? 'bg-grid-head' : 'bg-brand hover:bg-grid-head/80',
+                  'min-h-8 rounded-full px-5 text-[13px] font-medium whitespace-nowrap transition-colors motion-reduce:transition-none',
+                  on
+                    ? 'bg-pill-on text-on-pill-on'
+                    : 'bg-pill text-on-pill hover:bg-pill-on hover:text-on-pill-on',
                 )}
               >
                 {p.label}
@@ -351,33 +342,33 @@ export function Applications() {
             onChange={(e) => setView({ q: e.target.value })}
             onKeyDown={(e) => e.key === 'Escape' && setView({ q: '' })}
             placeholder="Firm or program"
-            className={cn(filterControl, 'w-[200px] px-2.5 placeholder:text-placeholder')}
+            className={cn(filterControl, 'px-2.5 placeholder:text-placeholder')}
           />
         </label>
-        <Filter
+        <MultiFilter
           label="My status"
-          any="No filter"
           value={view.status}
           options={STAGES}
-          onChange={(status) => setView({ status })}
+          // In stage order, whatever order they were ticked in.
+          onChange={(status) =>
+            setView({ status: STAGES.map((s) => s.id).filter((id) => status.includes(id)) })
+          }
         />
         <Filter
           label="Open status"
-          any="No filter"
           value={view.open}
           options={OPEN}
           onChange={(open) => setView({ open })}
         />
-        <Filter
+        <MultiFilter
           label="Location"
-          any="No filter"
           value={view.loc}
           options={locations}
+          empty="Locations you add to a firm show here"
           onChange={(loc) => setView({ loc })}
         />
         <Filter
           label="Cover letter"
-          any="No filter"
           value={view.cover}
           options={COVER_LETTER}
           onChange={(cover) => setView({ cover })}
@@ -385,7 +376,7 @@ export function Applications() {
         {filtering && (
           <button
             type="button"
-            onClick={() => setView({ q: '', status: '', open: '', loc: '', cover: '' })}
+            onClick={() => setView({ q: '', status: [], open: '', loc: [], cover: '' })}
             className="min-h-8 rounded-md px-2 text-[14px] font-medium text-brand hover:underline"
           >
             Clear filters
@@ -401,10 +392,22 @@ export function Applications() {
         </button>
       </div>
 
+      {/* What the date colors mean. */}
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[13px] text-card-body">
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-3 rounded-[3px] bg-date-open" />
+          Open
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-3 rounded-[3px] bg-date-soon" />
+          Opened in the last {RECENT_DAYS} days
+        </span>
+      </p>
+
       {shown.length ? (
         // A spreadsheet: one line per row, the table scrolling inside its frame (both ways) with
         // the column headings and the tier band pinned at its top.
-        <div className="relative mt-5 max-h-[calc(100dvh-64px)] overflow-auto overscroll-contain rounded-t-lg">
+        <div className="relative mt-2 max-h-[calc(100dvh-64px)] overflow-auto overscroll-contain rounded-t-lg">
           <table className="w-full border-separate border-spacing-0 border-b border-card-border bg-surface">
             <caption className="sr-only">{program.label}</caption>
             <thead>
@@ -415,7 +418,7 @@ export function Applications() {
                     scope="col"
                     className={cn(
                       'sticky top-0 z-20 h-8 bg-grid-head px-3 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
-                      i === 0 && 'w-[160px]',
+                      i === 0 && 'left-0 z-30 w-[160px]',
                       i === 0 && 'rounded-tl-lg',
                       i === COLUMNS.length - 1 && 'rounded-tr-lg',
                     )}
@@ -437,16 +440,19 @@ export function Applications() {
                       type="button"
                       aria-expanded={!folded(g.id)}
                       onClick={() => setFold((f) => ({ ...f, [g.id]: !folded(g.id) }))}
-                      className="flex min-h-6 w-full items-center gap-2 px-3 text-left text-[14px] text-on-grid hover:bg-grid-head focus-visible:outline-offset-[-3px]!"
+                      className="flex min-h-6 w-full items-center text-left text-[14px] text-on-grid hover:bg-grid-head focus-visible:outline-offset-[-3px]!"
                     >
-                      {folded(g.id) ? (
-                        <Plus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
-                      ) : (
-                        <Minus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
-                      )}
-                      {g.label}
-                      <span className="text-[12px] text-on-grid/70 tabular-nums">
-                        {g.rows.length}
+                      {/* Pinned left, so the label stays in view as the table scrolls sideways. */}
+                      <span className="sticky left-3 flex items-center gap-2">
+                        {folded(g.id) ? (
+                          <Plus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
+                        ) : (
+                          <Minus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
+                        )}
+                        {g.label}
+                        <span className="text-[12px] text-on-grid/70 tabular-nums">
+                          {g.rows.length}
+                        </span>
                       </span>
                     </button>
                   </th>
@@ -477,7 +483,7 @@ export function Applications() {
           </p>
           <button
             type="button"
-            onClick={() => setView({ q: '', status: '', open: '', loc: '', cover: '' })}
+            onClick={() => setView({ q: '', status: [], open: '', loc: [], cover: '' })}
             className={cn(quietButton, 'mx-auto mt-3 min-h-11 px-4 text-[13.5px] font-medium')}
           >
             Clear filters

@@ -170,6 +170,17 @@ export function openStatus(
   return opens ? 'open' : 'unknown'
 }
 
+// Opened in the last week (and still open): what "Recently opened" means in the tracker.
+export const RECENT_DAYS = 7
+export function recentlyOpened(
+  app: Pick<Application, 'opens' | 'closes'>,
+  today = dayKey(Date.now()),
+): boolean {
+  if (openStatus(app, today) !== 'open' || !app.opens) return false
+  const [y, m, d] = today.split('-').map(Number)
+  return app.opens > dayKey(new Date(y, m - 1, d - RECENT_DAYS).getTime())
+}
+
 // A day as "23 Oct 26": one width for every date, so the date columns line up.
 export const dayLabel = (date: string) => {
   const [y, m, d] = date.split('-').map(Number)
