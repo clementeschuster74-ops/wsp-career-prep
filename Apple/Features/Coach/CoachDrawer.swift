@@ -5,15 +5,14 @@ import UIKit
 // The AI Coach's Chats drawer on iPhone, after ChatGPT's iOS app (owner, 2026-10-23: "as similar as
 // possible to ChatGPT in terms of UX and icons, keep our color scheme"; Design canvas, "AI Coach,
 // after ChatGPT"). The bar's leading sidebar button, or a swipe from the screen's left edge on the
-// empty chat or a conversation, slides it in from the left and pushes the whole app aside under a
-// scrim; a tap on the scrim, a swipe back or VoiceOver's escape closes it. It
+// empty chat or a conversation, slides it in from the left over the app, under a scrim; the sidebar
+// button, a tap on the scrim, a swipe back or VoiceOver's escape closes it. It
 // replaces the Chats sheet. iPad and the Mac keep the system sidebar, which is ChatGPT's drawer
 // there too.
 //
 // Top to bottom, mapped onto what the Coach has (ChatGPT's piece → here):
-// - "ChatGPT ⌄", search → "Coach" (no chevron: there is nothing to switch), Search (the Search tab,
-//   which already finds chats, study sessions and mocks). No close button: the screen's sidebar
-//   button shows beside the drawer.
+// - "ChatGPT ⌄", search, sidebar → "Coach" (no chevron: there is nothing to switch), Search (the
+//   Search tab, which already finds chats, study sessions and mocks), the sidebar button closing it.
 // - New chat, highlighted while the empty chat shows → New chat (the shell's New conversation).
 // - Scheduled, Library, Plugins, Explore → Study sessions and Mock interviews, the Coach's two
 //   libraries.
@@ -56,7 +55,27 @@ struct CoachDrawerItem: ToolbarContent {
     }
 }
 
-/// Wraps the iPhone shell: the drawer over it, the shell pushed aside while it shows.
+/// ChatGPT's top-right corner on the empty chat: Temporary chat, a dashed bubble that turns into
+/// a checked one while on. A temporary chat isn't saved to the history.
+struct TemporaryChatItem: ToolbarContent {
+    let on: Bool
+    let toggle: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button(action: toggle) {
+                Image(icon: on ? "lucide.message-circle-check" : "lucide.message-circle-dashed")
+                    .foregroundStyle(.inkStrong)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .accessibilityLabel("Temporary chat")
+            .accessibilityValue(on ? "On" : "Off")
+            .help(on ? "Turn off temporary chat" : "Temporary chat: not saved to your history")
+        }
+    }
+}
+
+/// Wraps the iPhone shell: the drawer sliding over it under a scrim.
 struct CoachDrawerHost<Content: View>: View {
     /// A swipe from the left edge opens it (the AI Coach's empty chat and conversation, where no
     /// system Back owns that edge).
@@ -86,7 +105,8 @@ struct CoachDrawerHost<Content: View>: View {
                     .gesture(closing)
                     .accessibilityHidden(true)
             }
-            .offset(x: reduceMotion ? 0 : panel * progress)
+            // The drawer slides over the screen, as ChatGPT's: the screen stays, its top-right
+            // button showing beside the drawer (owner, 2026-10-24).
             .accessibilityHidden(isOpen)
             .overlay(alignment: .leading) {
                 if edgeSwipe && !isOpen {
@@ -239,9 +259,8 @@ struct CoachDrawer: View {
 
     // MARK: Pieces
 
-    /// ChatGPT's header: the title, then Search as a plain 44 pt icon. No sidebar button of its own:
-    /// the screen's, beside the drawer, already shows (owner, 2026-10-23: not both); a tap there or
-    /// on the scrim, a swipe back or VoiceOver's escape closes it.
+    /// ChatGPT's header: the title, then Search and the sidebar button (closing it) as plain 44 pt
+    /// icons. The drawer covers the screen's own sidebar button, so only one shows.
     private var header: some View {
         HStack(spacing: 0) {
             Text("Coach")
@@ -256,6 +275,7 @@ struct CoachDrawer: View {
                 close()
                 router.searching = true
             }
+            headerButton("sidebar.left", label: "Close chats", action: close)
         }
         .padding(.leading, 22)
         .padding(.trailing, 8)
