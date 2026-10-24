@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Applications } from './Applications'
 
-test('a status set on a listed firm is saved, counted and kept when shown alone', async () => {
+test('a status set in one program is saved there, filtered by, and gone when set back', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/applications')
   render(<Applications />)
@@ -11,21 +11,34 @@ test('a status set on a listed firm is saved, counted and kept when shown alone'
     'aria-expanded',
     'false',
   )
-  const bulge = within(screen.getByRole('region', { name: 'Bulge Bracket' }))
-  await user.selectOptions(bulge.getByRole('combobox', { name: 'Status, Goldman Sachs' }), 'offer')
-  expect(JSON.parse(localStorage.getItem('applications')!).items).toMatchObject([
-    { firm: 'Goldman Sachs', stage: 'offer' },
-  ])
-  await user.click(screen.getByRole('tab', { name: /^Offer/ }))
-  expect(window.location.search).toBe('?show=offer')
-  expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
-    'Bulge Bracket',
-  ])
-  // Back to Not applied with nothing else written, the entry goes
+  await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2028' }))
+  expect(window.location.search).toBe('?program=sa-2028')
   await user.selectOptions(
-    screen.getByRole('combobox', { name: 'Status, Goldman Sachs' }),
+    screen.getByRole('combobox', { name: 'My status, Goldman Sachs' }),
+    'offer',
+  )
+  expect(JSON.parse(localStorage.getItem('applications')!).items).toMatchObject([
+    { firm: 'Goldman Sachs', program: 'sa-2028', stage: 'offer' },
+  ])
+  // Filtered to Offer, only that firm's tier is left
+  await user.selectOptions(screen.getByRole('combobox', { name: 'My status' }), 'offer')
+  expect(window.location.search).toBe('?program=sa-2028&status=offer')
+  const table = screen.getByRole('table', { name: 'Summer Analyst 2028' })
+  expect(
+    within(table)
+      .getAllByRole('rowheader')
+      .map((h) => h.textContent),
+  ).toEqual(['Bulge Bracket1', 'Details for Goldman Sachs'])
+  // Another program has its own statuses
+  await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2027' }))
+  expect(
+    screen.getByRole('heading', { name: /Nothing in Summer Analyst 2027/ }),
+  ).toBeInTheDocument()
+  // Back to Not applied with nothing else written, the entry goes
+  await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2028' }))
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'My status, Goldman Sachs' }),
     'not-applied',
   )
   expect(JSON.parse(localStorage.getItem('applications')!).items).toEqual([])
-  expect(screen.getByRole('heading', { name: 'None at Offer yet' })).toBeInTheDocument()
 })

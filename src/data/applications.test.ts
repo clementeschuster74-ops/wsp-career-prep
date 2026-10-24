@@ -4,10 +4,16 @@ const KEY = 'applications'
 const load = () => import('./applications')
 const draft = {
   firm: 'Goldman Sachs',
-  role: '2028 Summer Analyst',
+  program: 'sa-2028' as const,
+  role: 'Investment Banking Summer Analyst',
   stage: 'applied' as const,
+  opens: '2026-09-15',
+  closes: null,
+  lastYear: null,
   applied: '2026-10-01',
-  next: null,
+  latest: '',
+  locations: 'New York',
+  coverLetter: '' as const,
   link: '',
   notes: '',
 }
@@ -28,9 +34,11 @@ test('a damaged entry is dropped or repaired without costing the others', async 
         {
           id: 'repaired',
           firm: '  Evercore  ',
+          program: 'sa-2099',
           stage: 'hired',
           applied: '2026-02-30',
-          next: 'soon',
+          closes: 'soon',
+          coverLetter: 'maybe',
           link: 'javascript:alert(1)',
           notes: 7,
           updated: Infinity,
@@ -44,15 +52,48 @@ test('a damaged entry is dropped or repaired without costing the others', async 
     {
       id: 'repaired',
       firm: 'Evercore',
+      program: 'sa-2027',
       role: '',
       stage: 'not-applied',
+      opens: null,
+      closes: null,
+      lastYear: null,
       applied: null,
-      next: null,
+      latest: '',
+      locations: '',
+      coverLetter: '',
       link: '',
       notes: '',
       updated: 0,
     },
   ])
+})
+
+test('a first-version entry goes under the first program and keeps its next date in its notes', async () => {
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      v: 1,
+      items: [{ id: 'old', firm: 'Lazard', stage: 'interview', next: '2026-11-03', notes: 'Call' }],
+    }),
+  )
+  const { currentApplications } = await load()
+  expect(currentApplications()[0]).toMatchObject({
+    program: 'sa-2027',
+    stage: 'interview',
+    notes: 'Call\nNext date: 2026-11-03',
+  })
+})
+
+test('open status follows the dates the student has', async () => {
+  const { openStatus } = await load()
+  const today = '2026-10-24'
+  expect(openStatus({ opens: '2026-10-01', closes: '2026-11-01' }, today)).toBe('open')
+  expect(openStatus({ opens: '2026-10-24', closes: '2026-10-24' }, today)).toBe('open')
+  expect(openStatus({ opens: '2026-11-01', closes: null }, today)).toBe('upcoming')
+  expect(openStatus({ opens: '2026-09-01', closes: '2026-10-23' }, today)).toBe('closed')
+  expect(openStatus({ opens: null, closes: '2026-11-01' }, today)).toBe('unknown')
+  expect(openStatus({ opens: null, closes: null }, today)).toBe('unknown')
 })
 
 test('text that is not JSON is set aside, not written over', async () => {
@@ -68,16 +109,16 @@ test('saving adds, edits by id and removes; a bad link or no firm saves nothing'
   const { saveApplication, removeApplication, currentApplications } = await load()
   const added = saveApplication({ ...draft, link: 'goldmansachs.com/careers' }, 10)!
   expect(added.link).toBe('https://goldmansachs.com/careers')
-  saveApplication({ ...added, stage: 'interview', next: '2026-11-03' }, 20)
+  saveApplication({ ...added, stage: 'interview', closes: '2026-11-03' }, 20)
   expect(currentApplications()).toEqual([
-    { ...added, stage: 'interview', next: '2026-11-03', updated: 20 },
+    { ...added, stage: 'interview', closes: '2026-11-03', updated: 20 },
   ])
   expect(saveApplication({ ...draft, link: 'javascript:alert(1)' })).toBeNull()
   expect(saveApplication({ ...draft, firm: ' ' })).toBeNull()
   expect(currentApplications()).toHaveLength(1)
   removeApplication(added.id)
   expect(currentApplications()).toEqual([])
-  expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 1, items: [] })
+  expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ v: 2, items: [] })
 })
 
 test("a change starts from what's saved, so another tab's entries stay", async () => {

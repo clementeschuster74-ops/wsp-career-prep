@@ -3,35 +3,57 @@ import { DialogCard } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import {
   cleanLink,
+  COVER_LETTER,
   FIELD_LIMITS,
+  PROGRAMS,
   saveApplication,
   STAGES,
   type Application,
+  type CoverLetter,
+  type ProgramId,
   type Stage,
 } from '@/data/applications'
 import { ALL_FIRMS } from '@/data/firms'
 import { cn } from '@/lib/utils'
 
+const DATES = [
+  ['opens', 'Opens'],
+  ['closes', 'Closes'],
+  ['lastYear', 'Last year opened'],
+  ['applied', 'Applied on'],
+] as const
+
 // Add application, or one application's details (a listed firm the student hasn't tracked yet
-// opens with its name filled in): the firm and role, where it stands, its dates, the posting and
-// notes. Remove is here too, for one already saved.
+// opens with its name and the open tab's program filled in): the firm, program and status, the
+// posting, the dates, latest stage, locations and cover letter they've found, and notes. Remove is
+// here too, for one already saved.
 export function ApplicationDialog({
   app,
   firm: listed = '',
+  program: tab,
   onClose,
   onRemove,
 }: {
   app?: Application
   firm?: string
+  program: ProgramId
   onClose: () => void
   onRemove?: () => void
 }) {
   const [firm, setFirm] = useState(app?.firm ?? listed)
+  const [program, setProgram] = useState<ProgramId>(app?.program ?? tab)
   const [role, setRole] = useState(app?.role ?? '')
   // A listed firm opens as its row shows it (Not applied); Add application assumes it's in.
   const [stage, setStage] = useState<Stage>(app?.stage ?? (listed ? 'not-applied' : 'applied'))
-  const [applied, setApplied] = useState(app?.applied ?? '')
-  const [next, setNext] = useState(app?.next ?? '')
+  const [dates, setDates] = useState({
+    opens: app?.opens ?? '',
+    closes: app?.closes ?? '',
+    lastYear: app?.lastYear ?? '',
+    applied: app?.applied ?? '',
+  })
+  const [latest, setLatest] = useState(app?.latest ?? '')
+  const [locations, setLocations] = useState(app?.locations ?? '')
+  const [coverLetter, setCoverLetter] = useState<CoverLetter>(app?.coverLetter ?? '')
   const [link, setLink] = useState(app?.link ?? '')
   const [notes, setNotes] = useState(app?.notes ?? '')
   const [errors, setErrors] = useState<Partial<Record<'firm' | 'link' | 'save', string>>>({})
@@ -50,10 +72,16 @@ export function ApplicationDialog({
     const saved = saveApplication({
       id: app?.id,
       firm,
+      program,
       role,
       stage,
-      applied: applied || null,
-      next: next || null,
+      opens: dates.opens || null,
+      closes: dates.closes || null,
+      lastYear: dates.lastYear || null,
+      applied: dates.applied || null,
+      latest,
+      locations,
+      coverLetter,
       link,
       notes,
     })
@@ -69,6 +97,7 @@ export function ApplicationDialog({
     'mt-1.5 block min-h-11 w-full rounded-lg border bg-surface px-3 py-2 text-[14px] leading-normal text-ink placeholder:text-placeholder'
   const border = (bad?: string) => (bad ? 'border-weak' : 'border-control-border')
   const label = 'block text-[13px] font-semibold text-ink-strong'
+  const pair = 'grid grid-cols-2 gap-3 max-[460px]:grid-cols-1'
   const optional = <span className="font-normal text-muted">(optional)</span>
   const error = (key: keyof typeof errors) =>
     errors[key] && (
@@ -84,13 +113,13 @@ export function ApplicationDialog({
   return (
     <DialogCard
       title={app?.firm ?? (listed || 'Add application')}
-      width={520}
+      width={560}
       noValidate
       onSubmit={save}
       onClose={onClose}
     >
       <div className="mt-3 space-y-4">
-        <div className="grid grid-cols-2 gap-3 max-[460px]:grid-cols-1">
+        <div className={pair}>
           <div>
             <label htmlFor={`${id}-firm`} className={label}>
               Firm
@@ -115,7 +144,7 @@ export function ApplicationDialog({
           </div>
           <div>
             <label htmlFor={`${id}-stage`} className={label}>
-              Status
+              My status
             </label>
             <select
               id={`${id}-stage`}
@@ -131,47 +160,36 @@ export function ApplicationDialog({
             </select>
           </div>
         </div>
-        <div>
-          <label htmlFor={`${id}-role`} className={label}>
-            Role {optional}
-          </label>
-          <input
-            id={`${id}-role`}
-            value={role}
-            maxLength={FIELD_LIMITS.role}
-            placeholder="2028 Investment Banking Summer Analyst"
-            onChange={(e) => setRole(e.target.value)}
-            className={cn(field, border())}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3 max-[460px]:grid-cols-1">
+        <div className={pair}>
           <div>
-            <label htmlFor={`${id}-applied`} className={label}>
-              Applied on {optional}
+            <label htmlFor={`${id}-program`} className={label}>
+              Recruiting for
             </label>
-            <input
-              id={`${id}-applied`}
-              type="date"
-              value={applied}
-              onChange={(e) => setApplied(e.target.value)}
+            <select
+              id={`${id}-program`}
+              value={program}
+              onChange={(e) => setProgram(e.target.value as ProgramId)}
               className={cn(field, border())}
-            />
+            >
+              {PROGRAMS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
-            <label htmlFor={`${id}-next`} className={label}>
-              Next date {optional}
+            <label htmlFor={`${id}-role`} className={label}>
+              Program name {optional}
             </label>
             <input
-              id={`${id}-next`}
-              type="date"
-              value={next}
-              aria-describedby={`${id}-next-hint`}
-              onChange={(e) => setNext(e.target.value)}
+              id={`${id}-role`}
+              value={role}
+              maxLength={FIELD_LIMITS.role}
+              placeholder="Investment Banking Analyst"
+              onChange={(e) => setRole(e.target.value)}
               className={cn(field, border())}
             />
-            <p id={`${id}-next-hint`} className="mt-1.5 text-[12px] text-muted">
-              A deadline, test or interview.
-            </p>
           </div>
         </div>
         <div>
@@ -190,6 +208,72 @@ export function ApplicationDialog({
             className={cn(field, border(errors.link))}
           />
           {error('link')}
+        </div>
+        <div className={pair}>
+          {DATES.map(([key, name]) => (
+            <div key={key}>
+              <label htmlFor={`${id}-${key}`} className={label}>
+                {name} {optional}
+              </label>
+              <input
+                id={`${id}-${key}`}
+                type="date"
+                value={dates[key]}
+                onChange={(e) => setDates((d) => ({ ...d, [key]: e.target.value }))}
+                className={cn(field, border())}
+              />
+            </div>
+          ))}
+        </div>
+        <div>
+          <label htmlFor={`${id}-latest`} className={label}>
+            Latest stage {optional}
+          </label>
+          <input
+            id={`${id}-latest`}
+            value={latest}
+            maxLength={FIELD_LIMITS.latest}
+            placeholder="First-round interviews"
+            aria-describedby={`${id}-latest-hint`}
+            onChange={(e) => setLatest(e.target.value)}
+            className={cn(field, border())}
+          />
+          <p id={`${id}-latest-hint`} className="mt-1.5 text-[12px] text-muted">
+            How far the firm’s process has got this cycle.
+          </p>
+        </div>
+        <div className={pair}>
+          <div>
+            <label htmlFor={`${id}-locations`} className={label}>
+              Locations {optional}
+            </label>
+            <input
+              id={`${id}-locations`}
+              value={locations}
+              maxLength={FIELD_LIMITS.locations}
+              placeholder="New York, London"
+              onChange={(e) => setLocations(e.target.value)}
+              className={cn(field, border())}
+            />
+          </div>
+          <div>
+            <label htmlFor={`${id}-cover`} className={label}>
+              Cover letter
+            </label>
+            <select
+              id={`${id}-cover`}
+              value={coverLetter}
+              onChange={(e) => setCoverLetter(e.target.value as CoverLetter)}
+              className={cn(field, border())}
+            >
+              <option value="">Not known</option>
+              {COVER_LETTER.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <div>
           <label htmlFor={`${id}-notes`} className={label}>
