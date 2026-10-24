@@ -40,6 +40,11 @@
   --color-grid-head: #1c244b;
   --color-grid-band: #000000;
   --color-on-grid: #ffffff;
+  /* The program pills: teal, the open one navy (light); quiet teal, the open one bright (dark). */
+  --color-pill: #06709e;
+  --color-on-pill: #ffffff;
+  --color-pill-on: #1c244b;
+  --color-on-pill-on: #ffffff;
 
   --color-search-border: #e1e5e8;
   --color-search-border-focus: var(--color-focus);
@@ -120,6 +125,10 @@
   --color-grid-head: #1c244b;
   --color-grid-band: #000000;
   --color-on-grid: #ffffff;
+  --color-pill: #183a4c;
+  --color-on-pill: #d7e9f3;
+  --color-pill-on: #86d3f7;
+  --color-on-pill-on: #0f1318;
 
   --color-search-border: #2e343b;
   --color-search-icon: #bcc4cb;

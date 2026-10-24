@@ -23,8 +23,11 @@ test('a status set in one program is saved there, filtered by, and gone when set
     { firm: 'Goldman Sachs', program: 'sa-2028', stage: 'offer' },
   ])
   // Filtered to Offer, only that firm's tier is left
-  await user.selectOptions(screen.getByRole('combobox', { name: 'My status' }), 'offer')
-  expect(window.location.search).toBe('?program=sa-2028&status=offer')
+  await user.click(screen.getByRole('button', { name: 'My status No filters applied' }))
+  await user.click(screen.getByRole('menuitemcheckbox', { name: 'Offer received' }))
+  await user.click(screen.getByRole('menuitemcheckbox', { name: 'Superday' }))
+  await user.keyboard('{Escape}')
+  expect(window.location.search).toBe('?program=sa-2028&status=superday%2Coffer')
   const table = screen.getByRole('table', { name: 'Summer Analyst 2028' })
   expect(
     within(table)
