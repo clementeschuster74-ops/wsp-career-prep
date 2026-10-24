@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { FirmField } from './FirmField'
 import { DialogCard } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import {
@@ -13,7 +14,6 @@ import {
   type ProgramId,
   type Stage,
 } from '@/data/applications'
-import { ALL_FIRMS } from '@/data/firms'
 import { cn } from '@/lib/utils'
 
 const DATES = [
@@ -124,22 +124,15 @@ export function ApplicationDialog({
             <label htmlFor={`${id}-firm`} className={label}>
               Firm
             </label>
-            <input
+            <FirmField
               id={`${id}-firm`}
               value={firm}
               maxLength={FIELD_LIMITS.firm}
-              list={`${id}-firms`}
-              autoComplete="off"
               placeholder="Goldman Sachs"
-              onChange={(e) => edit('firm', setFirm, e.target.value)}
+              onChange={(v) => edit('firm', setFirm, v)}
               {...described('firm')}
               className={cn(field, border(errors.firm))}
             />
-            <datalist id={`${id}-firms`}>
-              {ALL_FIRMS.map((f) => (
-                <option key={f} value={f} />
-              ))}
-            </datalist>
             {error('firm')}
           </div>
           <div>

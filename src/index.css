@@ -193,6 +193,18 @@ body:has(.workspace-modal[open], .app-sidebar[aria-modal='true']) {
 dialog:focus-visible {
   outline: none;
 }
+/* A field with suggestions (a datalist) shows no browser arrow, and a field the browser filled in
+   keeps the app's own colors instead of its blue tint. */
+input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  transition: background-color 9999s;
+}
 input,
 textarea {
   caret-color: var(--color-brand);
