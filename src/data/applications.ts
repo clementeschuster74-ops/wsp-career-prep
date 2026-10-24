@@ -175,7 +175,7 @@ export function openStatus(
 }
 
 // Opened in the last week (and still open): what "Recently opened" means in the tracker.
-export const RECENT_DAYS = 7
+const RECENT_DAYS = 7
 export function recentlyOpened(
   app: Pick<Application, 'opens' | 'closes'>,
   today = dayKey(Date.now()),

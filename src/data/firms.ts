@@ -1,10 +1,9 @@
-// The banks the application tracker lists before the student adds anything: the bulge brackets,
-// the elite boutiques and the main middle-market banks, then better-known regional, international
-// and specialist banks under More banks (folded at first). Names only, A to Z in each group; the
-// first three groups follow Wall Street Prep's own lists (wallstreetprep.com/knowledge: bulge
-// bracket, investment banking, middle-market banks), without firms since merged away (Credit
-// Suisse, Greenhill); More banks adds other banks with US investment banking teams. A firm the
-// student adds that isn't here goes under Your firms.
+// The banks the application tracker lists: the bulge brackets, the elite boutiques and the main
+// middle-market banks, then better-known regional, international and specialist banks under More
+// banks. Names only, A to Z in each group; the first three groups follow Wall Street Prep's own
+// lists (wallstreetprep.com/knowledge: bulge bracket, investment banking, middle-market banks),
+// without firms since merged away (Credit Suisse, Greenhill); More banks adds other banks with US
+// investment banking teams.
 export const FIRM_GROUPS = [
   {
     id: 'bulge-bracket',
@@ -102,8 +101,7 @@ export const FIRM_GROUPS = [
   },
 ] as const
 
-export type FirmGroupId = (typeof FIRM_GROUPS)[number]['id'] | 'yours'
-export const ALL_FIRMS: readonly string[] = FIRM_GROUPS.flatMap((g) => g.firms)
+export type FirmGroupId = (typeof FIRM_GROUPS)[number]['id']
 
 // A firm's name as typed and as listed match when only case, spacing and punctuation differ
 // ("JP Morgan" is J.P. Morgan, "Moelis and Company" is Moelis & Company).
