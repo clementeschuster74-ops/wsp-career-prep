@@ -228,7 +228,28 @@ import Foundation
     }
 
     /// The score ring's tone, now the meter's: good from 80, okay from 60.
-    enum Tone { case good, okay, poor }
+    enum Tone {
+        case good, okay, poor
+
+        /// What the student reads, as every result in the app: a band, never the number (owner,
+        /// 2026-10-23, on "82 of 100").
+        var band: String {
+            switch self {
+            case .good: "Nailed It"
+            case .okay: "Almost There"
+            case .poor: "Shaky"
+            }
+        }
+    }
 
     static func tone(_ score: Int) -> Tone { score >= 80 ? .good : score >= 60 ? .okay : .poor }
+
+    /// A 0–100 score's band.
+    static func band(_ score: Int) -> String { tone(score).band }
+
+    /// A part's band from its points (earned of maximum, or a rating out of 5); nil without a
+    /// maximum.
+    static func band(_ earned: Double, of maximum: Double) -> String? {
+        maximum > 0 ? band(Int((min(max(earned, 0), maximum) / maximum * 100).rounded())) : nil
+    }
 }
