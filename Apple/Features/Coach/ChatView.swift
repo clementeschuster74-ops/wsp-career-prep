@@ -716,7 +716,7 @@ struct ChatView: View {
 
     /// "AI Coach", where ChatGPT's bar names ChatGPT: a chat's own title would be cut with "…" in
     /// the bar (the Whole Words Rule); the drawer shows it whole.
-    private let title = "AI Coach"
+    private let title = "Coach"
 
     /// The open chat, once it is listed (a first message makes it so).
     private var listedChat: CoachChats.Chat? {
@@ -1004,7 +1004,7 @@ struct ChatView: View {
                 // The empty chat's composer (CoachStartView), so the first message changes nothing
                 // under the thumb.
                 style: .surface)
-            Text("AI Coach can make mistakes. Double-check important answers.")
+            Text("Coach can make mistakes. Double-check important answers.")
                 .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
                 .multilineTextAlignment(.center)

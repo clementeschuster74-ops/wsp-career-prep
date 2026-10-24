@@ -355,3 +355,106 @@ struct ChecklistFold: View {
         .help(open ? "Hide the checklist" : "Show the checklist")
     }
 }
+
+// MARK: - Your path at a glance
+
+/// Home's iPhone path tile (owner, 2026-10-23, "Today"): the five stages as the web's numbered
+/// marks on a line, each with its meter, then the stage the student is on and where it stands. The
+/// whole tile opens Your path, where every stage's checklist is.
+struct PathGlance: View {
+    let path: [ReadyPath.Stage]
+    let here: ReadyPath.Stage?
+
+    @Environment(Router.self) private var router
+    @ScaledMetric(relativeTo: .body) private var mark: CGFloat = 32
+
+    var body: some View {
+        Button {
+            router.open(.yourPath())
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        title
+                        Spacer(minLength: 8)
+                        open
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        title
+                        open
+                    }
+                }
+                marks.padding(.top, 14)
+                if let here {
+                    let next = path.first { !$0.done && $0.id != here.id && $0.fill > 0 }
+                    HStack(spacing: 6) {
+                        Text(verbatim: here.name)
+                            .font(.inter(.semibold, size: 13, relativeTo: .footnote))
+                            .foregroundStyle(.inkStrong)
+                        Text(verbatim: "You’re here")
+                            .font(.inter(.medium, size: 11.5, relativeTo: .caption2))
+                            .foregroundStyle(.brand)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 2)
+                            .background(Color.brandSoft, in: .capsule)
+                            .fixedSize()
+                    }
+                    .padding(.top, 12)
+                    Text(verbatim: here.status + (next.map { " · then \($0.name), \($0.status)" } ?? ""))
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
+                        .monospacedDigit()
+                        .foregroundStyle(.cardBody)
+                        .padding(.top, 2)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(16)
+        .homeCardSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Your path, \(HomeRules.pathCount(path))")
+        .accessibilityValue(here.map { "You’re here: \($0.name), \($0.status)" } ?? "")
+        .accessibilityHint("Opens Your path")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var title: some View {
+        Text("Your path")
+            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+            .foregroundStyle(.inkStrong)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var open: some View {
+        HStack(spacing: 4) {
+            Text(verbatim: HomeRules.pathCount(path) + " · Open")
+            Image(icon: "lucide.arrow-right").accessibilityHidden(true)
+        }
+        .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+        .foregroundStyle(.brand)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The marks spread across the tile on a hairline, each over its stage's meter.
+    private var marks: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(Array(path.enumerated()), id: \.element.id) { i, stage in
+                if i > 0 { Spacer(minLength: 4) }
+                VStack(spacing: 8) {
+                    StageMark(stage: stage, n: i + 1, here: stage.id == here?.id)
+                    Bar(value: stage.fill, height: 4).frame(width: mark + 8)
+                }
+            }
+        }
+        .background(alignment: .top) {
+            Rectangle().fill(Color.cardBorder).frame(height: 2)
+                .padding(.horizontal, mark / 2)
+                .padding(.top, mark / 2 - 1)
+        }
+        .accessibilityHidden(true)
+    }
+}

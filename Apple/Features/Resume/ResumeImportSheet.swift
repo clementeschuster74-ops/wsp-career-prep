@@ -128,7 +128,7 @@ struct ResumeImportSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", role: .cancel) { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
             .safeAreaBar(edge: .bottom) {

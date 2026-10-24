@@ -6,13 +6,14 @@ import UIKit
 // possible to ChatGPT in terms of UX and icons, keep our color scheme"; Design canvas, "AI Coach,
 // after ChatGPT"). The bar's leading sidebar button, or a swipe from the screen's left edge on the
 // empty chat or a conversation, slides it in from the left and pushes the whole app aside under a
-// scrim; the close button, a tap on the scrim, a swipe back or VoiceOver's escape closes it. It
+// scrim; a tap on the scrim, a swipe back or VoiceOver's escape closes it. It
 // replaces the Chats sheet. iPad and the Mac keep the system sidebar, which is ChatGPT's drawer
 // there too.
 //
 // Top to bottom, mapped onto what the Coach has (ChatGPT's piece → here):
-// - "ChatGPT ⌄", search, close → "AI Coach" (no chevron: there is nothing to switch), Search (the
-//   Search tab, which already finds chats, study sessions and mocks), close.
+// - "ChatGPT ⌄", search → "Coach" (no chevron: there is nothing to switch), Search (the Search tab,
+//   which already finds chats, study sessions and mocks). No close button: the screen's sidebar
+//   button shows beside the drawer.
 // - New chat, highlighted while the empty chat shows → New chat (the shell's New conversation).
 // - Scheduled, Library, Plugins, Explore → Study sessions and Mock interviews, the Coach's two
 //   libraries.
@@ -238,10 +239,12 @@ struct CoachDrawer: View {
 
     // MARK: Pieces
 
-    /// ChatGPT's header: the title, then Search and Close as plain 44 pt icons.
+    /// ChatGPT's header: the title, then Search as a plain 44 pt icon. No sidebar button of its own:
+    /// the screen's, beside the drawer, already shows (owner, 2026-10-23: not both); a tap there or
+    /// on the scrim, a swipe back or VoiceOver's escape closes it.
     private var header: some View {
         HStack(spacing: 0) {
-            Text("AI Coach")
+            Text("Coach")
                 .font(.inter(.semibold, size: 22, relativeTo: .title2))
                 .tracking(-0.3)
                 .foregroundStyle(.inkStrong)
@@ -253,7 +256,6 @@ struct CoachDrawer: View {
                 close()
                 router.searching = true
             }
-            headerButton("sidebar.left", label: "Close chats", action: close)
         }
         .padding(.leading, 22)
         .padding(.trailing, 8)

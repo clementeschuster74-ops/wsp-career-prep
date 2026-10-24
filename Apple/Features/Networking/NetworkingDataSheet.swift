@@ -90,7 +90,7 @@ struct CrmDataSheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }
             .navigationDestination(for: Step.self) { step in
                 switch step {
                 case .mapping: mappingForm

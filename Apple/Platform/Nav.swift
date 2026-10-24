@@ -15,7 +15,7 @@ extension Page {
         switch self {
         case .progress: "Home"
         case .questions: "Questions"
-        case .coach: "AI Coach"
+        case .coach: "Coach"
         case .resume: "Resume Builder"
         case .networking: "Networking"
         case .applications: "Applications"

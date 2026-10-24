@@ -61,7 +61,7 @@ struct ResumeJobsSheet: View {
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", role: .cancel) { dismiss() }
+                        Button(role: .close) { dismiss() }
                     }
                     if scope != .saved {
                         ToolbarItem(placement: .primaryAction) {
@@ -130,12 +130,16 @@ struct ResumeJobsSheet: View {
         return ResumeJobCatalog.levels.filter(present.contains)
     }
 
-    private func group(_ name: String) -> String { ResumeJobCatalog.group(name, sources: sources, jobs: jobs) }
+    /// Every company's group, worked out once per pass: with the feed's thousand openings, asking
+    /// for each company's group one at a time made the sheet take seconds to appear.
+    private var groupOf: [String: String] { ResumeJobCatalog.groups(sources: sources, jobs: jobs) }
 
     private var selectedSource: JSONValue? { sources.first { $0.text("company") == company } }
 
     private var list: some View {
         let shown = visible
+        let companies = self.companies
+        let groupOf = self.groupOf
         return List {
             Section {
                 Picker("Jobs", selection: $scope) {
@@ -144,7 +148,7 @@ struct ResumeJobsSheet: View {
                 Picker("Company", selection: $company) {
                     Text("All companies").tag("")
                     ForEach(ResumeJobCatalog.groups, id: \.key) { group in
-                        let members = companies.filter { self.group($0) == group.key }
+                        let members = companies.filter { groupOf[$0, default: "saved"] == group.key }
                         if !members.isEmpty {
                             Section(group.label) {
                                 if ["bb", "eb", "mm"].contains(group.key) {
@@ -208,8 +212,9 @@ struct ResumeJobsSheet: View {
         }
         if loading != nil { return "Loading openings…" }
         if let catalogError { return catalogError }
+        let groupOf = self.groupOf
         let unavailable = sources.filter { source in
-            (company.isEmpty || company == source.text("company") || company == "group:\(group(source.text("company")))")
+            (company.isEmpty || company == source.text("company") || company == "group:\(groupOf[source.text("company"), default: "saved"])")
                 && (Self.truthy(source["error"]) || Self.truthy(source["stale"]))
         }
         guard !unavailable.isEmpty else { return nil }
@@ -251,6 +256,8 @@ struct ResumeJobsSheet: View {
                         .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .foregroundStyle(.muted)
                 }
+                // A button centers a title that wraps; the rows read from the leading edge.
+                .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }

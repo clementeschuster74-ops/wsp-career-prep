@@ -7,8 +7,11 @@ import Foundation
 /// and `/api/job-match` (with a job description). Each answer is kept with the library generation
 /// it was asked for, so a stale one reads as "Updating after your edit…".
 ///
-/// The number shown is the ATS score (the PDF read-back plus the content checks), AI on or off; the
-/// AI quality grade sits beside it and never changes it (`displayedScore`).
+/// The score shown is the banker's Resume score when the engine sends one (`/api/analyze`'s
+/// `banker` block, runtime/resume/banker_score.py: how a first-round screener reads the resume),
+/// else the ATS score (the PDF read-back plus the content checks), AI on or off; the AI quality
+/// grade sits beside it and never changes it (`displayedScore`). A gateway that hasn't been
+/// deployed with the banker block answers without it, and Review then reads as it always has.
 ///
 /// The AI assessment (`assessCurrentResume`, AI on only) is Coach's run in its "grade" mode
 /// (`ResumeCoach.assess`), kept in the chat it came from as on the web, so it lasts with the chats
@@ -25,6 +28,13 @@ import Foundation
     private(set) var matchError: String?
 
     init() {}
+
+    /// A review that already holds the answer to a check, for the generation it was asked at
+    /// (what `refresh` leaves; previews and tests start here).
+    init(analysis: JSONValue, analyzed generation: Int) {
+        self.analysis = analysis
+        analyzed = generation
+    }
 
     /// Checks `resume` (at `generation`) after a pause, so typing checks once it settles. Run from
     /// `.task(id:)`, so a newer change cancels it. The web waits 250 ms for the read-back; the app
@@ -124,6 +134,33 @@ import Foundation
 
     /// `displayedScore`: the ATS score, with AI on or off.
     var score: Int? { analysis?["ats"]?["score"].flatMap(Self.number).map { Int($0.rounded()) } }
+
+    /// The banker's block of the last check, or nil from an engine that doesn't send it.
+    var banker: JSONValue? { analysis?["banker"]?.fields != nil ? analysis?["banker"] : nil }
+
+    /// The score the headline and the Preview's pill show: the banker's when the engine sends one,
+    /// else the ATS score. The banker's is nil while it isn't scored (`notScored`).
+    var headline: Int? {
+        guard let banker else { return score }
+        return banker["score"].flatMap(Self.number).map { Int($0.rounded()) }
+    }
+
+    /// What the headline score is called.
+    var scoreName: String { banker == nil ? "ATS score" : "Resume score" }
+
+    /// Why the banker's score is held down, in one plain line, or nil when nothing holds it
+    /// (`ceiling`: a critical error is never Nailed It; no finance role is never above Shaky).
+    var ceilingReason: String? {
+        guard let banker, let ceiling = banker["ceiling"].flatMap(Self.number) else { return nil }
+        let findings = banker["findings"]?.items ?? []
+        let held = Self.band(Int(ceiling.rounded()))
+        if findings.contains(where: { $0.text("rule") == "no-finance" }) {
+            return "Held at \(held): none of your roles is finance work."
+        }
+        guard let critical = findings.first(where: { $0.text("severity") == "critical" }) else { return nil }
+        let line = critical.text("problem").components(separatedBy: ". ").first?.trimmingCharacters(in: CharacterSet(charactersIn: ".")) ?? ""
+        return "Held at \(held) until this is fixed" + (line.isEmpty ? "." : ": \(line).")
+    }
 
     /// Whether the score is for an older version of the resume (`scoreUpdating`).
     func updating(generation: Int) -> Bool { analyzed != generation }

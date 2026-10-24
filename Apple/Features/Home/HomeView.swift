@@ -19,7 +19,9 @@ import SwiftUI
 // follows rises twice as fast until it sits in place), so no empty band shows once scrolling starts
 // (owner, 2026-10-23: "make the page move up when you scroll"); scrolling down also hides the tab
 // bar (`hidesTabBarOnScroll`).
-// iPhone: one column of tiles, 16 pt margins, 12 pt gaps, the counts two by two. iPad and Mac:
+// iPhone ("Today", owner, 2026-10-23, chosen on the design canvas): Up next, Your path at a glance
+// and the week make the first screen, in the web's cards and colors; then Jump back in, Where you
+// stand, and Your record with the counts two by two. One column of tiles, 16 pt margins, 12 pt gaps. iPad and Mac:
 // Up next beside the week, the counts four across, Your level beside Weak spots, at most 1120
 // wide. At accessibility text sizes everything is one column. The practice streak is the top
 // bar's flame and run. The greeting, with the interview countdown under it when there is one, is
@@ -169,9 +171,10 @@ private struct HomePhases: View {
     /// How far the page has scrolled, up to `lift` (past it nothing here changes).
     @State private var scrolled: CGFloat = 0
 
-    /// The blocks in order: Today (Up next, the week, the counts), Jump back in, then the phases.
+    /// The blocks in order: Today (Up next; on iPhone Your path at a glance, then the week), Jump
+    /// back in, then the phases (wide only: Your path in full).
     private enum Block: Int, CaseIterable {
-        case today, jump, path, stand, record
+        case today, week, jump, path, stand, record
     }
 
     var body: some View {
@@ -192,17 +195,22 @@ private struct HomePhases: View {
                     .padding(.bottom, 16)
                 }
                 block(.today) { today }
-                // Wide, Jump back in sits in Today beside the counts.
-                if !wide && !tiles.jump.isEmpty {
-                    block(.jump) { HomeJumpBackIn(items: tiles.jump) }
-                }
-                block(.path, heading: PhaseHeader("Your path") {
-                    PhaseLink(title: HomeRules.pathCount(data.path)) { router.open(.yourPath()) }
-                }) {
-                    PathTiles(
-                        path: data.path, here: data.here, items: data.hereItems,
-                        interview: goalsStore.goals.interviewDate.map(GoalsStore.interviewDay)
-                    )
+                if !wide {
+                    // iPhone (owner, 2026-10-23, "Today"): the week ends the first screen; the
+                    // counts move to Your record.
+                    block(.week) { ThisWeek(progress: data.progress) }
+                    if !tiles.jump.isEmpty {
+                        block(.jump) { HomeJumpBackIn(items: tiles.jump) }
+                    }
+                } else {
+                    block(.path, heading: PhaseHeader("Your path") {
+                        PhaseLink(title: HomeRules.pathCount(data.path)) { router.open(.yourPath()) }
+                    }) {
+                        PathTiles(
+                            path: data.path, here: data.here, items: data.hereItems,
+                            interview: goalsStore.goals.interviewDate.map(GoalsStore.interviewDay)
+                        )
+                    }
                 }
                 block(.stand, heading: PhaseHeader("Where you stand")) { stand }
                 block(.record, heading: PhaseHeader("Your record")) { record }
@@ -280,9 +288,9 @@ private struct HomePhases: View {
         .offset(y: after ? max(0, lift - scrolled) : 0)
     }
 
-    /// Up next, the week and the counts, as the web's Home opens. Wide, a bento: Up next beside the
-    /// week, then Jump back in beside the counts two by two (the counts four across when there is
-    /// nothing to jump back to), so Your path still fits the first screen.
+    /// iPhone: Up next, then Your path at a glance (the week follows as a block of its own). Wide, a
+    /// bento: Up next beside the week, then Jump back in beside the counts two by two (the counts
+    /// four across when there is nothing to jump back to), so Your path still fits the first screen.
     @ViewBuilder private var today: some View {
         let progress = data.progress
         let upNext = UpNextCard(stage: data.here, items: data.hereItems, progress: progress, role: data.role)
@@ -303,8 +311,7 @@ private struct HomePhases: View {
                 }
             } else {
                 upNext
-                week
-                StatisticsCard(counts: tiles.counts, across: 2)
+                PathGlance(path: data.path, here: data.here)
             }
         }
     }
@@ -334,6 +341,7 @@ private struct HomePhases: View {
         let trend = ScoreTrendView(progress: data.progress)
         let achievements = AchievementsTile(badges: tiles.badges)
         VStack(spacing: 12) {
+            if !wide { StatisticsCard(counts: tiles.counts, across: 2) }
             trend
             achievements
         }

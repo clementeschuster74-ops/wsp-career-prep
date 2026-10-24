@@ -14,6 +14,9 @@ enum Motion {
     static let reveal = Animation.spring(duration: 0.18, bounce: 0)
     /// Height changes: an answer opening, a section expanding (220ms).
     static let disclosure = Animation.spring(duration: 0.22, bounce: 0)
+    /// A drop-down growing open or shut (`disclosure(open:)`): long enough to be seen as it opens
+    /// (owner, 2026-10-23: at 220ms it read as a jump), never past its end.
+    static let drop = Animation.smooth(duration: 0.34)
     /// A data mark easing to a new value (320ms).
     static let morph = Animation.spring(duration: 0.32, bounce: 0)
     /// A data mark's first appearance (480ms).
@@ -46,6 +49,16 @@ extension View {
         modifier(DropReveal())
     }
 
+    /// A drop-down: grows from nothing to its height over `Motion.drop` when it appears
+    /// and back to nothing when `open` turns false, then calls `onClosed` so the caller can remove
+    /// it. The rows under it slide with it, and what grows is uncovered from its top down. It drives
+    /// its own height frame by frame, so a List row eases to its new height instead of iOS drawing
+    /// the grown row half its growth lower and sliding it back (`dropReveal`). With Reduce Motion
+    /// on it only fades.
+    func disclosure(open: Bool, onClosed: @escaping () -> Void) -> some View {
+        modifier(Disclosure(open: open, onClosed: onClosed))
+    }
+
     /// Animates changes of `value` with `animation`, crossfading instead when Reduce Motion is on.
     func motion(_ animation: Animation, value: some Equatable) -> some View {
         modifier(MotionModifier(animation: animation, value: value))
@@ -68,6 +81,52 @@ private struct DropReveal: ViewModifier {
             .onAppear {
                 withAnimation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) { shown = true }
             }
+    }
+}
+
+private struct Disclosure: ViewModifier {
+    let open: Bool
+    let onClosed: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+    @State private var height: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { new in
+                let first = height == 0
+                height = new
+                // Opens once its height is known, so it grows from nothing to all of it.
+                if first, open { set(true) }
+            }
+            .modifier(ClipHeight(height: reduceMotion ? (shown || open ? height : 0) : shown ? height : 0))
+            .opacity(shown ? 1 : 0)
+            .onChange(of: open) { _, open in set(open) }
+    }
+
+    private func set(_ open: Bool) {
+        withAnimation(Motion.resolved(Motion.drop, reduceMotion: reduceMotion)) {
+            shown = open
+        } completion: {
+            if !open && !shown { onClosed() }
+        }
+    }
+}
+
+/// A height eased frame by frame; what doesn't fit is hidden below, sparing the sides for focus
+/// rings.
+private struct ClipHeight: ViewModifier, Animatable {
+    var height: CGFloat
+    var animatableData: CGFloat {
+        get { height }
+        set { height = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .frame(height: height, alignment: .top)
+            .mask(alignment: .top) { Rectangle().padding(.horizontal, -8) }
     }
 }
 

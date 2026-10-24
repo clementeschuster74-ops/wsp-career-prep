@@ -158,7 +158,7 @@ struct CoachStartView: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .background(.page)
-        .navigationTitle("AI Coach")
+        .navigationTitle("Coach")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -221,7 +221,7 @@ struct CoachStartView: View {
     /// named "AI Coach" as the web's tab bar is. The system gives the arrow keys and VoiceOver's
     /// selected state.
     private var modeSwitch: some View {
-        Picker("AI Coach", selection: Binding(get: { tab }, set: { showTab($0) })) {
+        Picker("Coach", selection: Binding(get: { tab }, set: { showTab($0) })) {
             Text("Chat").tag(CoachMode.CoachTab.chat)
             Text("Study").tag(CoachMode.CoachTab.sessions)
         }
@@ -314,7 +314,7 @@ struct CoachStartView: View {
     private var dock: some View {
         VStack(spacing: 0) {
             composer
-            Text("AI Coach can make mistakes. Double-check important answers.")
+            Text("Coach can make mistakes. Double-check important answers.")
                 .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
                 .multilineTextAlignment(.center)

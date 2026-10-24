@@ -114,6 +114,9 @@ struct ResumeReviewView: View {
             footer(resume)
         }
         .font(Self.bodyFont)
+        // Tighter gaps between the cards, so the first screen reaches the Analysis | Guidance |
+        // Consistency switch above the tab bar instead of ending half under it.
+        .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .background(.page)
         // The assessment came back: the web shows its AI checklist (`#review-source` = "ai").
@@ -148,7 +151,7 @@ struct ResumeReviewView: View {
                 // `#score-view-job` is hidden for a document.
                 if !document {
                     Picker("Score", selection: $kind) {
-                        Text("ATS score").tag(Kind.resume)
+                        Text(review.scoreName).tag(Kind.resume)
                         Text("Skill match").tag(Kind.job)
                     }
                     .pickerStyle(.segmented)
@@ -156,14 +159,14 @@ struct ResumeReviewView: View {
                 }
                 figure(resume, aiOn: aiOn, generation: generation, grade: grade)
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 4)
             if kind == .resume, !document {
                 Picker("Checklist", selection: $source) {
                     Text("Format & structure").tag(Source.checks)
                     Text("AI content & layout").tag(Source.ai)
                 }
                 .pickerStyle(.menu)
-                .frame(minHeight: 52)
+                .frame(minHeight: 44)
                 if aiOn {
                     Picker("Judged as", selection: Binding(
                         get: { resume["target"]?.text("field").isEmpty == false ? resume["target"]?.text("field") ?? "finance" : "finance" },
@@ -174,7 +177,7 @@ struct ResumeReviewView: View {
                         ForEach(ResumeRules.resumeFields, id: \.id) { Text($0.label).tag($0.id) }
                     }
                     .pickerStyle(.menu)
-                    .frame(minHeight: 52)
+                    .frame(minHeight: 44)
                 }
             }
         }
@@ -190,7 +193,7 @@ struct ResumeReviewView: View {
                     .tracking(-0.8)
                     .foregroundStyle(.inkStrong)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("\(kind == .resume ? "ATS score" : "Skill match"): \(ResumeReview.band(value))")
+                    .accessibilityLabel("\(kind == .resume ? review.scoreName : "Skill match"): \(ResumeReview.band(value))")
                 ProgressView(value: Double(value), total: 100)
                     .progressViewStyle(MeterStyle(height: 8, fill: Self.color(ResumeReview.tone(value))))
                     .accessibilityHidden(true)
@@ -216,7 +219,7 @@ struct ResumeReviewView: View {
     static func shown(_ review: ResumeReview, _ resume: JSONValue, kind: Kind) -> Int? {
         switch kind {
         case .resume:
-            isDocument(resume) || ResumeReview.notScored(resume) != nil || review.analysisError != nil ? nil : review.score
+            isDocument(resume) || ResumeReview.notScored(resume) != nil || review.analysisError != nil ? nil : review.headline
         case .job:
             jobText(resume).isEmpty ? nil : review.matchScore
         }
@@ -228,6 +231,14 @@ struct ResumeReviewView: View {
 
     /// `ATS_CAPTION`.
     static let atsCaption = "ATS score: how a resume parser reads your file"
+    static let bankerCaption = "Resume score: how a first-round banker reads your resume"
+
+    /// The caption's first words: the banker's, with why it is held down, else the ATS's.
+    static func scoreCaption(_ review: ResumeReview) -> String {
+        guard review.banker != nil else { return atsCaption }
+        // The callers end the caption with their own full stop.
+        return bankerCaption + (review.ceilingReason.map { ". \($0.trimmingCharacters(in: CharacterSet(charactersIn: ".")))" } ?? "")
+    }
 
     /// `#review-score-caption`.
     static func caption(_ review: ResumeReview, _ resume: JSONValue, kind: Kind, aiOn: Bool, generation: Int,
@@ -246,11 +257,13 @@ struct ResumeReviewView: View {
             guard review.currentGrade(grade, generation: generation) != nil else { return "No current AI assessment" }
             return review.aiScore(grade, generation: generation).map { "AI assessment: \(ResumeReview.band($0))" } ?? "AI review needs your input · no complete AI score"
         }
-        if review.score == nil { return "Score unavailable. Check again." }
-        if !aiOn { return "\(atsCaption). AI review is off." }
-        if let error = review.qualityError { return "\(atsCaption). Couldn’t review quality. \(error)" }
-        guard review.reviewed == generation, let quality = review.quality?["quality"]?.integerValue else { return "\(atsCaption). Reviewing quality…" }
-        return "\(atsCaption) · AI quality grade: \(ResumeReview.band(quality))"
+        if let reason = review.banker?["notScored"]?.textValue, !reason.isEmpty { return reason }
+        if review.headline == nil { return "Score unavailable. Check again." }
+        let base = scoreCaption(review)
+        if !aiOn { return "\(base). AI review is off." }
+        if let error = review.qualityError { return "\(base). Couldn’t review quality. \(error)" }
+        guard review.reviewed == generation, let quality = review.quality?["quality"]?.integerValue else { return "\(base). Reviewing quality…" }
+        return "\(base) · AI quality grade: \(ResumeReview.band(quality))"
     }
 
     /// `jobMatchCounts` ("Required 4/6 · Preferred 2/3"), else the three counts.
@@ -267,10 +280,11 @@ struct ResumeReviewView: View {
     /// `renderScoreShortcut`'s spoken score, for the Review tab and the Preview's score.
     static func spoken(_ review: ResumeReview, _ resume: JSONValue, generation: Int) -> String {
         let reason = ResumeReview.notScored(resume)
-        let score = reason != nil || review.analysisError != nil ? nil : review.score
+        let score = reason != nil || review.analysisError != nil ? nil : review.headline
+        let name = review.scoreName
         let match = jobText(resume).isEmpty ? nil : review.matchScore
         let updating = score != nil && review.updating(generation: generation)
-        let base = reason.map { "ATS score not scored. \($0)" } ?? (score.map { "ATS score: \(ResumeReview.band($0))" } ?? "ATS score unavailable")
+        let base = reason.map { "\(name) not scored. \($0)" } ?? (score.map { "\(name): \(ResumeReview.band($0))" } ?? "\(name) unavailable")
         return base.replacingOccurrences(of: ".", with: "", options: .anchored.union(.backwards))
             + (match.map { ", skill match: \(ResumeReview.band($0))" } ?? "") + (updating ? ", updating" : "")
     }
@@ -284,7 +298,6 @@ struct ResumeReviewView: View {
         Section {
             if aiOn {
                 assessControls(resume, generation: generation, grade: grade)
-                    .padding(.vertical, 6)
             } else {
                 Text("\(ResumeGateway.aiOff) The checks below still work; fix flagged items in the editor.")
                     .font(Self.secondary)
@@ -311,7 +324,7 @@ struct ResumeReviewView: View {
                         : review.currentGrade(grade, generation: generation) != nil ? "Assess again" : "Assess resume with AI")
                 }
                 .font(.inter(.medium, size: 17, relativeTo: .body))
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: 44)
             }
             .pillButton(.primary)
             .disabled(reason != nil)
@@ -339,12 +352,11 @@ struct ResumeReviewView: View {
         } label: {
             Label("Fix resume with AI", icon: "web.rb-review-wand")
                 .font(.inter(.medium, size: 17, relativeTo: .body))
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
         .pillButton(.secondary)
         .disabled(reason != nil)
         .accessibilityHint(reason ?? "Undo anytime.")
-        .padding(.top, 4)
         if let reason {
             Text(reason)
                 .font(Self.secondary)
@@ -386,6 +398,9 @@ struct ResumeReviewView: View {
                 .listRowBackground(Color.card)
             }
         } else if let analysis = review.analysis, current {
+            if let banker = review.banker, ResumeReview.scorable(resume) {
+                bankerSections(banker, resume: resume, aiOn: aiOn)
+            }
             checksSection(analysis["checks"]?.items ?? [], title: "Content checks", resume: resume, aiOn: aiOn)
             if ResumeReview.scorable(resume) {
                 if let ats = analysis["ats"] {
@@ -585,6 +600,38 @@ struct ResumeReviewView: View {
         }
     }
 
+    /// How the Resume score adds up (`banker`): each part as a band with its meter, and under it what
+    /// costs it, worst first, each with the Edit button of the field it names. No points are shown.
+    @ViewBuilder private func bankerSections(_ banker: JSONValue, resume: JSONValue, aiOn: Bool) -> some View {
+        let findings = banker["findings"]?.items ?? []
+        Section {
+            ForEach(banker["components"]?.items ?? [], id: \.nodeID) { component in
+                let mine = findings.filter { $0.text("component") == component.nodeID }
+                part(component.text("label"),
+                     value: Self.band(component["earned"], of: component["max"].flatMap(ResumeReview.number) ?? 0),
+                     summary: mine.isEmpty ? component.text("summary") : "",
+                     earned: component["earned"].flatMap(ResumeReview.number),
+                     maximum: component["max"].flatMap(ResumeReview.number))
+                ForEach(mine, id: \.nodeID) { finding in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(finding.text("problem")).font(Self.secondary).foregroundStyle(.cardBody)
+                        Flow(spacing: 8, rowSpacing: 8) { issueActions(finding, askAi: false, resume: resume, aiOn: aiOn) }
+                    }
+                    .padding(.leading, 12)
+                    .padding(.bottom, 4)
+                }
+            }
+            if !banker.text("explanation").isEmpty {
+                DisclosureGroup("How it’s scored") {
+                    Text(banker.text("explanation")).foregroundStyle(.cardBody)
+                }
+            }
+        } header: {
+            cardTitle("How your Resume score adds up")
+        }
+        .listRowBackground(Color.card)
+    }
+
     /// How your score adds up: each part with its points and its own meter.
     @ViewBuilder private func scoreParts(_ ats: JSONValue) -> some View {
         Section {
@@ -601,7 +648,8 @@ struct ResumeReviewView: View {
                 }
             }
         } header: {
-            cardTitle("How your score adds up")
+            // Beside the Resume score, this one is the PDF read-back alone, so it is named for it.
+            cardTitle(review.banker == nil ? "How your score adds up" : "How your ATS score adds up")
         }
         .listRowBackground(Color.card)
     }

@@ -102,7 +102,8 @@ struct Panel<Action: View, Content: View>: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Text(title)
-                .font(bento ? .inter(.semibold, size: 17, relativeTo: .headline) : TextStyle.title.font)
+                // Home: the web's card title, 14 pt semibold (owner, 2026-10-23: closer to the web).
+                .font(bento ? .inter(.semibold, size: 14, relativeTo: .subheadline) : TextStyle.title.font)
                 .foregroundStyle(Color.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,8 +206,7 @@ struct ThisWeek: View {
 
     @Environment(\.panelsInList) private var inList
     @Environment(\.bentoTiles) private var bento
-    /// The week's ring, growing with the count inside it.
-    @ScaledMetric(relativeTo: .headline) private var ring: CGFloat = 54
+    @Environment(\.isRegularWidth) private var isRegularWidth
     @State private var editing = false
     /// Counts saves, for the one success haptic.
     @State private var saves = 0
@@ -235,36 +235,22 @@ struct ThisWeek: View {
         let toGo = left > 0 ? "\(left) to go by Saturday." : "Weekly goal reached."
         VStack(alignment: .leading, spacing: 0) {
             if bento {
-                // Home's tile: the count in a Progress Green ring beside the goal (owner, 2026-10-23).
-                HStack(spacing: 14) {
-                    ZStack {
-                        Circle().stroke(Color.tab, lineWidth: 6)
-                        Circle()
-                            .trim(from: 0, to: min(1, Double(done) / Double(max(1, goals.weeklyGoal))))
-                            .stroke(Color.progress, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                        Text(String(done))
-                            .font(.inter(.bold, size: 18, relativeTo: .headline))
-                            .monospacedDigit()
-                            .foregroundStyle(.inkStrong)
-                            .fixedSize()
-                            .contentTransition(.numericText())
-                    }
-                    .padding(3)
-                    .frame(width: ring, height: ring)
-                    .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(String(done)) of \(String(goals.weeklyGoal)) questions and concepts")
-                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(.inkStrong)
-                        Text(toGo)
-                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(.muted)
-                    }
+                // Home's tile, as the web's Home draws it: the count large, the meter, then where
+                // the week stands (owner, 2026-10-23: closer to the web).
+                Text("\(Text(String(done)).font(.inter(.bold, size: 32, relativeTo: .largeTitle)).foregroundStyle(.inkStrong)) of \(String(goals.weeklyGoal)) questions and concepts")
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(.cardBody)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .fixedSize(horizontal: false, vertical: true)
+                Bar(value: Double(done) / Double(max(1, goals.weeklyGoal)))
+                    .padding(.top, 10)
+                Text(toGo)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.cardBody)
                     .monospacedDigit()
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                    .padding(.top, 8)
             } else {
                 Text("\(Text(String(done)).font(.inter(.semibold, size: 20, relativeTo: .title3)).foregroundStyle(.inkStrong)) of \(String(goals.weeklyGoal)) questions and concepts")
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
@@ -293,40 +279,45 @@ struct ThisWeek: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The interview (or the link to add it) and the week's plan.
+    /// The interview (or the link to add it) and the week's plan. On iPhone's Home only the plan,
+    /// once there is an interview: the greeting already counts down to it.
     private func interviewAndPlan(goals: GoalsStore.Goals) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(icon: "lucide.calendar-days")
-                    .font(.system(size: 16, weight: .medium))
-                    .frame(width: 18, height: 18)
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
-                if let date = goals.interviewDate {
-                    Text(GoalsStore.interviewLine(date, goals.bank))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: 32, alignment: .leading)
-                } else {
-                    // The web's underlined text link, opening the same form.
-                    Button(action: open) {
-                        Text("Add your interview: role, bank and date")
-                            .underline(color: .cardBorderHover)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            // index.css: buttons are 44 tall on phones and touch screens.
-                            #if os(iOS)
-                            .frame(minHeight: 44)
-                            #endif
-                    }
-                    .buttonStyle(.borderless)
-                    .tint(.ink)
-                }
-            }
+            if !(bento && !isRegularWidth && goals.interviewDate != nil) { interview(goals: goals) }
             // The plan dialog is the window's /home?plan, so a link or the placement
             // test's "See your plan" opens it too.
             PlanLine(showsPlan: Bindable(router).showsPlan)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func interview(goals: GoalsStore.Goals) -> some View {
+        HStack(spacing: 8) {
+            Image(icon: "lucide.calendar-days")
+                .font(.system(size: 16, weight: .medium))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(.iconMuted)
+                .accessibilityHidden(true)
+            if let date = goals.interviewDate {
+                Text(GoalsStore.interviewLine(date, goals.bank))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 32, alignment: .leading)
+            } else {
+                // The web's underlined text link, opening the same form.
+                Button(action: open) {
+                    Text("Add your interview: role, bank and date")
+                        .underline(color: .cardBorderHover)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // index.css: buttons are 44 tall on phones and touch screens.
+                        #if os(iOS)
+                        .frame(minHeight: 44)
+                        #endif
+                }
+                .buttonStyle(.borderless)
+                .tint(.ink)
+            }
+        }
     }
 
     private func open() {
