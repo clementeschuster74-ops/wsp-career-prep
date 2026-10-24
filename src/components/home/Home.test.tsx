@@ -38,13 +38,16 @@ test('the AI’s pick among the stage’s items replaces it, with its reason', a
     })),
   )
   render(<Home />)
-  expect(await upNext().findByText(nameOf(second), {}, { timeout: 3000 })).toBeInTheDocument()
-  expect(upNext().getByText(/Your resume walk is the one you skip\./)).toHaveTextContent(
-    /· Picked by AI$/,
-  )
+  // The stage's other items are listed under the card, so wait for the pick itself
+  expect(await upNext().findByText('Picked by AI', {}, { timeout: 3000 })).toBeInTheDocument()
+  expect(
+    upNext().getByRole('button', {
+      name: `Continue: ${nameOf(second)}. Answer it for the first time`,
+    }),
+  ).toHaveTextContent('Your resume walk is the one you skip.')
 })
 
-test('Home shows the path as a strip of five stages that opens Your path', async () => {
+test('the strip under the greeting names the stage you are on and opens Your path there', async () => {
   setRole(IB)
   vi.stubGlobal(
     'fetch',
@@ -53,13 +56,15 @@ test('Home shows the path as a strip of five stages that opens Your path', async
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/home')
   render(<Home />)
-  const strip = within(screen.getByRole('region', { name: 'Your path' }))
-  expect(
-    strip.getAllByRole('button', { name: /^(Your Story|Core|Depth|Behavioral|Mock)/ }),
-  ).toHaveLength(5)
-  await user.click(strip.getByRole('button', { name: /^Core Technicals: / }))
+  const strip = within(screen.getByRole('region', { name: 'Where you stand' }))
+  // No timeline of stages on Home: the one you're on, with the rest of it under Up next
+  expect(screen.queryByRole('region', { name: 'Your path' })).not.toBeInTheDocument()
+  expect(strip.getByText('Intern')).toBeInTheDocument()
+  expect(strip.getByRole('button', { name: '0 drilled' })).toBeInTheDocument()
+  expect(strip.getByRole('button', { name: '0 mocks passed' })).toBeInTheDocument()
+  await user.click(strip.getByRole('button', { name: 'Your Story · stage 1 of 5' }))
   expect(window.location.pathname).toBe('/home/path')
-  expect(window.location.hash).toBe('#core')
+  expect(window.location.hash).toBe('#story')
 })
 
 test('Your path: five stages, the one you’re on open, each item opening its sealed drill that returns to Your path', async () => {
@@ -109,8 +114,11 @@ test('the practice streak is in the top bar, grey at 0, and opens the last seven
   expect(days).toHaveLength(7)
   expect(days[6]).toHaveAccessibleName(/: not yet$/)
   expect(streak.getByRole('button', { name: /Answer a question to start one/ })).toBeInTheDocument()
-  // Nothing started or starred yet: no Jump back in tile
-  expect(screen.queryByRole('region', { name: 'Jump back in' })).not.toBeInTheDocument()
+  // Nothing started or starred yet: Quick actions offers a topic and the AI Coach instead
+  const quick = within(screen.getByRole('region', { name: 'Quick actions' }))
+  expect(quick.getByRole('button', { name: /^Drill a topic/ })).toBeInTheDocument()
+  expect(quick.getByRole('button', { name: /^Ask AI Coach/ })).toBeInTheDocument()
+  expect(quick.queryByRole('button', { name: /^Jump back in/ })).not.toBeInTheDocument()
 })
 
 test('on phones the streak goes in the app bar the sidebar keeps for it', () => {
@@ -128,7 +136,7 @@ test('on phones the streak goes in the app bar the sidebar keeps for it', () => 
   vi.unstubAllGlobals()
 })
 
-test('the interview line asks the role, bank and date, and the plan is tailored to them', async () => {
+test('Upcoming asks the role, bank and date of the interview, and counts down to it', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => ({ ok: false })),
@@ -139,7 +147,9 @@ test('the interview line asks the role, bank and date, and the plan is tailored 
   setGoals({ interviewDate: null, bank: '', weeklyGoal: 20 })
   const user = userEvent.setup()
   render(<Home />)
-  await user.click(screen.getByRole('button', { name: 'Add your interview: role, bank and date' }))
+  const upcoming = within(screen.getByRole('region', { name: 'Upcoming' }))
+  expect(upcoming.getByRole('heading', { name: 'When is your interview?' })).toBeInTheDocument()
+  await user.click(upcoming.getByRole('button', { name: 'Add your interview' }))
   expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toHaveFocus()
   await user.selectOptions(screen.getByRole('combobox', { name: 'Interviewing for' }), ROLES[1])
   await user.type(screen.getByRole('textbox', { name: /^Bank/ }), '  Goldman Sachs ')
@@ -147,9 +157,57 @@ test('the interview line asks the role, bank and date, and the plan is tailored 
   const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   await user.type(screen.getByLabelText('Interview date'), day)
   await user.click(screen.getByRole('button', { name: 'Save' }))
-  expect(screen.getByText(/^Interview at Goldman Sachs in 10 days/)).toBeInTheDocument()
+  expect(upcoming.getByText('Goldman Sachs').closest('.rounded-xl')).toHaveTextContent(
+    new RegExp(`^Goldman SachsInterview · .+ · ${ROLES[1]}10 days`),
+  )
   expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({ bank: 'Goldman Sachs' })
   expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(ROLES[1])
+})
+
+test('Upcoming lists the application dates still ahead, soonest first, each opening to edit or delete', async () => {
+  setRole(IB)
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: false })),
+  )
+  const { saveApplication } = await import('@/lib/applicationDates')
+  const dayFrom = (n: number) => {
+    const d = new Date(Date.now() + n * 86_400_000)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  saveApplication({ firm: 'Lazard', kind: 'opens', date: dayFrom(27) })
+  saveApplication({ firm: 'Old Bank', kind: 'closes', date: dayFrom(-2) })
+  const user = userEvent.setup()
+  render(<Home />)
+  const upcoming = within(screen.getByRole('region', { name: 'Upcoming' }))
+  const rows = () =>
+    within(upcoming.getByRole('list', { name: 'Application dates' }))
+      .getAllByRole('button')
+      .map((b) => b.textContent)
+  // A date already passed isn't listed
+  expect(rows()).toEqual([expect.stringMatching(/^Lazard · Opens .+27 days$/)])
+
+  await user.click(upcoming.getByRole('button', { name: 'Add a date' }))
+  const form = within(upcoming.getByRole('form', { name: 'Add an application date' }))
+  expect(form.getByRole('textbox', { name: 'Firm' })).toHaveFocus()
+  await user.type(form.getByRole('textbox', { name: 'Firm' }), ' Goldman Sachs ')
+  await user.type(form.getByLabelText('Date'), dayFrom(11))
+  await user.click(form.getByRole('button', { name: 'Save' }))
+  expect(rows()).toEqual([
+    expect.stringMatching(/^Goldman Sachs · Closes .+11 days$/),
+    expect.stringMatching(/^Lazard · Opens /),
+  ])
+  // Saving drops the passed date from storage
+  const saved = JSON.parse(localStorage.getItem('application-dates')!) as { firm: string }[]
+  expect(saved.map((a) => a.firm).sort()).toEqual(['Goldman Sachs', 'Lazard'])
+
+  await user.click(upcoming.getByRole('button', { name: /^Goldman Sachs/ }))
+  await user.click(
+    within(upcoming.getByRole('form', { name: 'Edit Goldman Sachs' })).getByRole('button', {
+      name: 'Delete',
+    }),
+  )
+  expect(rows()).toEqual([expect.stringMatching(/^Lazard · /)])
 })
 
 // Chrome 155 returns a promise from scrollTo; an effect that returns it breaks React on unmount,

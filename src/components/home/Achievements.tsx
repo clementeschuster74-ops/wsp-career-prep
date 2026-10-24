@@ -28,10 +28,14 @@ export function AchievementsCard({ className }: { className?: string }) {
   const badges = useBadges()
   const earned = badges.filter((b) => b.earned)
   const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 3)
-  // The count badge you're nearest to, once you've started on one
+  // Before any is earned, the first ones to earn, greyed
+  const firsts = badges.filter((b) => b.kind === 'first' && !b.earned)
+  const shown = latest.length ? latest : firsts.slice(0, 3)
+  // The count badge you're nearest to, once you've started on one; else the next first to earn
   const next = badges
     .flatMap((b) => (!b.earned && b.have && b.need ? [{ ...b, part: b.have / b.need }] : []))
     .sort((a, b) => b.part - a.part)[0]
+  const first = !next ? firsts[0] : undefined
   return (
     <Panel
       id="achievements-title"
@@ -47,24 +51,44 @@ export function AchievementsCard({ className }: { className?: string }) {
         </button>
       }
     >
-      <p className="text-[13px] text-card-body tabular-nums">
-        <span className="text-[20px] leading-7 font-semibold text-ink-strong">{earned.length}</span>
-        {` of ${badges.length} earned`}
-      </p>
-      {latest.length > 0 && (
-        <ul aria-label="Latest earned" className="mt-3 grid grid-cols-3 gap-2">
-          {latest.map((b) => (
-            <li key={b.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-              <BadgeEmblem id={b.id} kind={b.kind} earned size={44} />
-              <span className="text-[11.5px] leading-tight break-words text-ink">{b.name}</span>
-            </li>
-          ))}
-        </ul>
+      <div className="flex items-center gap-4">
+        <p className="shrink-0 text-[13px] text-card-body tabular-nums">
+          <span className="block text-[26px] leading-8 font-bold text-ink-strong">
+            {earned.length}
+          </span>
+          {`of ${badges.length} earned`}
+        </p>
+        {shown.length > 0 && (
+          <ul
+            aria-label={latest.length ? 'Latest earned' : 'First to earn'}
+            className="grid min-w-0 flex-1 grid-cols-3 gap-2"
+          >
+            {shown.map((b) => (
+              <li key={b.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+                <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} size={40} />
+                <span
+                  className={cn(
+                    'text-[11.5px] leading-tight break-words',
+                    b.earned ? 'text-ink' : 'text-muted',
+                  )}
+                >
+                  {b.name}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {first && (
+        <p className="mt-3 border-t border-card-border pt-3 text-[12.5px] text-ink">
+          <span className="text-muted">Next: </span>
+          {first.name} · {first.detail.replace(/\.$/, '').toLowerCase()}
+        </p>
       )}
       {next && (
         <div className="mt-3 border-t border-card-border pt-3">
           <p className="flex items-baseline justify-between gap-2 text-[12.5px]">
-            <span className="min-w-0 truncate text-ink" title={next.detail}>
+            <span className="min-w-0 break-words text-ink" title={next.detail}>
               <span className="text-muted">Next: </span>
               {next.name}
             </span>

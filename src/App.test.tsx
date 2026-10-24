@@ -831,22 +831,17 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
   window.history.replaceState(null, '', '/focus-areas')
   render(<App />)
   await waitFor(() => expect(window.location.pathname).toBe('/home'))
-  const readiness = within(await screen.findByRole('region', { name: 'Your level' }))
-  // A level, not a number, and what's left to reach the top one: all 58 always-asked and 117
-  // (90%) of the often-asked questions (ACC-5 and ACC-6 are always asked for Investment Banking)
-  expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
-  expect(readiness.getByText('0 of 5 stages done.')).toBeInTheDocument()
-  expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
-  expect(
-    readiness.getByText(
-      /^Left: practice 173 more questions · redo 1 always-asked question still Shaky · bring your average close to Nailed It \(now Shaky\)\.$/,
-    ),
-  ).toBeInTheDocument()
-  // The recommended next step, and the path as a strip of its five stages
+  const stand = within(await screen.findByRole('region', { name: 'Where you stand' }))
+  // A level, not a number, and how many more questions the next one takes: a quarter of the 58
+  // always- and 130 often-asked questions, less ACC-5 and ACC-6 (always asked for Investment
+  // Banking)
+  expect(stand.getByText('Intern').parentElement).toHaveTextContent(
+    /^Intern · 45 questions to Analyst$/,
+  )
+  // The recommended next step, and the stage you're on
   const upNext = screen.getByRole('region', { name: 'Up next' })
   expect(within(upNext).getByRole('button', { name: /^Continue: / })).toBeInTheDocument()
-  const path = within(screen.getByRole('region', { name: 'Your path' }))
-  expect(path.getByRole('button', { name: /^Your Story: .*you’re here$/ })).toBeInTheDocument()
+  expect(stand.getByRole('button', { name: 'Your Story · stage 1 of 5' })).toBeInTheDocument()
   const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement

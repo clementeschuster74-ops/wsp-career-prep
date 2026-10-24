@@ -28,20 +28,20 @@ flow and the design system.
 - **Every view has a URL** (`src/lib/routes.ts`), so reload, Back and shared links work. Home
   (`/home`) is the landing page; `/` and unknown paths show it, and `/progress`, `/report-card`
   and `/focus-areas` links (with anything after them) redirect there.
-- **Home** (`/home`, `src/components/home/Home.tsx`): a dense dashboard (the user, 2026-10-17:
-  "without sliding you can see everything"), laid out as a bento grid like the native app's Home
-  (2026-10-19): two columns on phones, four once the page is 896px wide. The practice streak is in
-  the top bar (the phone's closed menu bar, else the greeting row): the flame and the run, coral
-  once today is practiced; it opens the last seven days as dated tiles, Best and the nudge (derived
-  from `src/data/activity.ts` practice days). Up next is the largest tile, with Your level (the
-  Intern to Managing Director ladder, stages done, what is left to the goal) and This week (the
-  weekly goal, the interview date and the study plan line) beside it. Then four numbers (questions
-  drilled, questions nailed, study sessions completed, mock interviews passed, each opening what it
-  counts), Your path as a strip of five stages, Achievements (earned count, the latest three, View
-  all), Jump back in (Core or Depth sets and study sessions part-done, then starred questions; left
-  out when there are none), Weak spots (each concept with Learn, or Test yourself once learned),
-  Mock interviews (history), Score trend (12 weeks, in bands) and By topic. The year heatmap is
-  gone.
+- **Home** (`/home`, `src/components/home/Home.tsx`): a dense dashboard, as designed in Claude
+  Design on 2026-10-24 (the first screen lighter, the rest a scroll below, no clipped text, no
+  timeline of stages). The practice streak is in the top bar (the phone's closed menu bar, else the
+  greeting row): the flame and the run, coral once today is practiced; it opens the last seven days
+  as dated tiles, Best and the nudge (derived from `src/data/activity.ts` practice days). Under the
+  greeting, Where you stand: the stage you're on, the level with the questions the next takes
+  (`questionsToNext`, `src/data/readiness.ts`) and its (i), and four counts (drilled, nailed, study
+  sessions, mocks passed). Then three columns from 896px: Up next (the pick, the stage's other
+  items, Your path); Achievements (greyed firsts on day one) and Quick actions (Jump back in or
+  Drill a topic, a mock, starred questions or Ask AI Coach, Resume Builder); Upcoming (the
+  interview, its countdown and plan line, then application dates still ahead, kept in
+  `localStorage['application-dates']`, `src/lib/applicationDates.ts`) and Weekly goal. Your
+  progress follows: Weak spots (each concept with Learn, or Test yourself once learned), Mock
+  interviews (history), Score trend (12 weeks, in bands) and By topic.
   - **Up next** is the AI's pick (`POST /api/plan/next`, `server/nextStep.ts`) among the unfinished
     items of the path stage the student is on, sent with the student model. The first unfinished
     item is the fallback with no key, a failed or invalid reply, and while the AI is asked. The
