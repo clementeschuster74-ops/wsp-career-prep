@@ -174,47 +174,51 @@ function Overview() {
 
   return (
     <div className="home @container mx-auto pt-8 pb-16">
-      {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1
-          ref={title}
-          tabIndex={-1}
-          className="page-greeting min-w-0 text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
-        >
-          {returning ? 'Welcome back' : 'Welcome'}, {first}
-        </h1>
-        <div className="flex items-center gap-1 max-[700px]:w-full">
-          {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
-          <div className="min-w-0 max-[700px]:flex-1">
-            <RolePicker />
+      {/* The first screen: once the columns are side by side it fills the window, so it ends
+          there and Your progress starts below the fold */}
+      <div className="@4xl:min-h-[calc(100dvh-var(--app-nav-height,0px)-2rem)]">
+        {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h1
+            ref={title}
+            tabIndex={-1}
+            className="page-greeting min-w-0 text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
+          >
+            {returning ? 'Welcome back' : 'Welcome'}, {first}
+          </h1>
+          <div className="flex items-center gap-1 max-[700px]:w-full">
+            {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
+            <div className="min-w-0 max-[700px]:flex-1">
+              <RolePicker />
+            </div>
+            <ProgressMenu />
           </div>
-          <ProgressMenu />
         </div>
-      </div>
 
-      <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
+        <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
 
-      <div className="mt-3 grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
-        <div className={COLUMN}>
-          <UpNext
-            stage={here}
-            items={here ? items[here.id] : []}
-            progress={progress}
-            role={role}
-            className="order-1 @xl:col-span-2 @4xl:order-none @4xl:col-span-1 @4xl:flex-1"
-          />
-        </div>
-        <div className={COLUMN}>
-          <AchievementsCard className="order-3 @4xl:order-none" />
-          <QuickActions
-            role={role}
-            progress={progress}
-            className="order-4 @4xl:order-none @4xl:flex-1"
-          />
-        </div>
-        <div className={COLUMN}>
-          <Upcoming progress={progress} className="order-2 @4xl:order-none" />
-          <WeeklyGoal progress={progress} className="order-5 @4xl:order-none @4xl:flex-1" />
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+          <div className={COLUMN}>
+            <UpNext
+              stage={here}
+              items={here ? items[here.id] : []}
+              progress={progress}
+              role={role}
+              className="order-1 @xl:col-span-2 @4xl:order-none @4xl:col-span-1 @4xl:flex-1"
+            />
+          </div>
+          <div className={COLUMN}>
+            <AchievementsCard className="order-3 @4xl:order-none" />
+            <QuickActions
+              role={role}
+              progress={progress}
+              className="order-4 @4xl:order-none @4xl:flex-1"
+            />
+          </div>
+          <div className={COLUMN}>
+            <Upcoming progress={progress} className="order-2 @4xl:order-none" />
+            <WeeklyGoal progress={progress} className="order-5 @4xl:order-none @4xl:flex-1" />
+          </div>
         </div>
       </div>
 
