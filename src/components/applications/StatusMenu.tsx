@@ -4,8 +4,9 @@ import { STAGES, type Stage } from '@/data/applications'
 import { useDismiss } from '@/lib/dismiss'
 import { cn } from '@/lib/utils'
 
-// Each status's color (all in italic): red before applying, Prep Cyan while the process runs, plain
-// once merely interested, green for an offer, Weak red when rejected, muted when not interested.
+// Each status's color, upright except Not Applied (red italic, like Trackr): Prep Cyan while the
+// process runs, plain once merely interested, green for an offer, Weak red when rejected, muted when
+// not interested.
 const inPlay = 'text-brand'
 const TONE: Record<Stage, string> = {
   interested: 'text-ink-strong',
@@ -20,7 +21,7 @@ const TONE: Record<Stage, string> = {
   offer: 'font-bold text-progress',
   rejected: 'text-weak',
   'not-interested': 'text-muted',
-  'not-applied': 'text-weak',
+  'not-applied': 'text-weak italic',
 }
 const labelOf = (stage: Stage) => STAGES.find((s) => s.id === stage)!.label
 
@@ -70,7 +71,7 @@ export function StatusMenu({
           setOpen(true)
         }}
         className={cn(
-          'relative flex min-h-7 w-full items-center justify-center pr-7 pl-3 text-[14px] whitespace-nowrap italic focus-visible:outline-offset-[-3px]! pointer-coarse:min-h-11',
+          'relative flex min-h-7 w-full items-center justify-center pr-7 pl-3 text-[14px] whitespace-nowrap focus-visible:outline-offset-[-3px]! pointer-coarse:min-h-11',
           TONE[value],
           open && 'outline-2 outline-offset-[-2px] outline-brand',
         )}
