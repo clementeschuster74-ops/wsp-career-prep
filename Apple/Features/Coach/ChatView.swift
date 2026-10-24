@@ -133,12 +133,17 @@ import AppKit
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var replyThread: String?
 
-    private let chats: ChatStore
+    private let saved: ChatStore
+    /// ChatGPT's Temporary chat (owner, 2026-10-24: "if you want don't save the chat"): while on,
+    /// chats live in this memory-only store, never in the history, and go when it turns off.
+    private(set) var temporary = false
+    private var scratch = ChatStore(fileURL: nil)
+    private var chats: ChatStore { temporary ? scratch : saved }
     private let drafts: DraftStore
     private let client: Client
 
     init(chats: ChatStore, drafts: DraftStore, client: Client = .live) {
-        self.chats = chats
+        self.saved = chats
         self.drafts = drafts
         self.client = client
     }
@@ -242,7 +247,17 @@ import AppKit
         notice = nil
     }
 
+    /// Turns Temporary chat on or off, on a new empty chat either way; what a temporary chat said
+    /// is gone once it's off.
+    func setTemporary(_ on: Bool) {
+        guard on != temporary else { return }
+        newChat()
+        temporary = on
+        scratch = ChatStore(fileURL: nil)
+    }
+
     func open(_ id: String) {
+        setTemporary(false)
         stop()
         threadId = chats.thread(id) == nil ? nil : id
         end = nil
@@ -253,6 +268,7 @@ import AppKit
     /// the Coach only when the student had it showing. An unknown question opens a new chat with
     /// the Coach's note.
     private func openQuestion(_ id: String, answerShown shown: Bool, in catalog: Catalog) {
+        setTemporary(false)
         stop()
         end = nil
         notice = nil
@@ -620,7 +636,7 @@ struct ChatView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.page)
         // ChatGPT's bar (file header): the sidebar button, "AI Coach", New chat and "…".
-        .navigationTitle(title)
+        .navigationTitle(model.temporary ? "Temporary chat" : title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -701,6 +717,7 @@ struct ChatView: View {
     private var newChat: some View {
         Button {
             model.newChat()
+            model.setTemporary(false)
             CoachMode.inPlace {
                 if let newConversation { newConversation() } else { CoachMode.goToStart(router) }
             }

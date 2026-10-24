@@ -16,8 +16,8 @@ import SwiftUI
 // "Other wordings" toggle under it, and once revealed the answer as one reading column (Key points,
 // the Coaching tip, then three disclosures that open on their own: Full answer, How to structure
 // it, Your past attempts), scrolling inside the card and fading at its edges; then the action row
-// (Reveal answer at the left; Mastered, Star, Weak, Ask Coach and … at the right, all silver until
-// in use: a mark until set, Ask Coach while its drill is closed, … always), then Back / N of M / Next. The card's side edges step too. The note opens in a panel
+// (Reveal answer at the left; Mastered, Star, Weak, Ask Coach and … at the right: the marks silver
+// until set, Ask Coach and … always Prep Cyan, owner 2026-10-24), then Back / N of M / Next. The card's side edges step too. The note opens in a panel
 // docked at the right (a sheet on iPhone).
 //
 // Built from system components. The web's top row is the navigation bar (the system back button
@@ -1329,7 +1329,8 @@ private struct IconBar: View {
                 .accessibilityHidden(true)
         }
         MarkButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, action: onCoach) {
-            CoachMark(size: 35).foregroundStyle(MarkStyle.of(drilling, .brand))
+            // Always Prep Cyan: the card's way to the Coach (owner, 2026-10-24).
+            CoachMark(size: 35).foregroundStyle(.brand)
         }
         .frame(width: 54, height: 54)
         .focused(focus, equals: .coach)
@@ -1359,7 +1360,7 @@ private struct IconBar: View {
 private struct MoreActionsMenu: View {
     let question: Question
     /// The button's square: 44 pt on the card's action row (a 27 pt glyph), 54 pt in the iPhone's
-    /// icon row (32 pt). Silver, like the marks.
+    /// icon row (32 pt). Prep Cyan, as Ask Coach.
     let side: CGFloat
     let onDialog: (QuestionDetailView.Dialog) -> Void
     let onDelete: () -> Void
@@ -1388,7 +1389,8 @@ private struct MoreActionsMenu: View {
                 .labelStyle(.iconOnly)
                 // The web's 34 px dots, sized as MetaSymbol maps a web box.
                 .font(.system(size: side > 44 ? 32 : 27, weight: .regular))
-                .foregroundStyle(.markSilver)
+                // Prep Cyan, as Ask Coach beside it (owner, 2026-10-24).
+                .foregroundStyle(.brand)
                 .frame(width: side, height: side)
                 .contentShape(Circle())
         }
@@ -2001,7 +2003,7 @@ private struct QuestionCard: View {
                 if option.id == .mastered { starButton }
             }
             MarkButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, action: onCoach) {
-                CoachMark(size: 34).foregroundStyle(MarkStyle.of(drilling, .brand))
+                CoachMark(size: 34).foregroundStyle(.brand)
             }
             .focused(focus, equals: .coach)
             .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))

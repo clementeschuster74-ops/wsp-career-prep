@@ -93,6 +93,7 @@ struct CoachStartView: View {
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.shellNewConversation) private var newConversation
+    @Environment(ChatModel.self) private var chat
     #if os(iOS)
     @Environment(\.openCoachDrawer) private var openDrawer
     #endif
@@ -123,11 +124,15 @@ struct CoachStartView: View {
     /// The switch is the bar's centre item, unless the text is at an accessibility size.
     private var switchInBar: Bool { !typeSize.isAccessibilitySize }
 
+    /// A Temporary chat is starting: ChatGPT's page says so in place of the greeting, with no
+    /// switch and no starters.
+    private var temporary: Bool { tab == .chat && chat.temporary }
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    if !switchInBar {
+                    if !switchInBar && !temporary {
                         modeSwitch
                             .controlSize(.large)
                             .frame(maxWidth: regular ? 320 : .infinity)
@@ -161,14 +166,19 @@ struct CoachStartView: View {
         .navigationTitle("Coach")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        // Temporary chat says so on the page; the bar stays bare, as ChatGPT's.
+        .toolbar(removing: temporary ? .title : nil)
         #endif
         .toolbar {
-            if switchInBar {
+            if switchInBar && !temporary {
                 // After ChatGPT's Chat | Work switch, centred in the bar (see `centredSwitch`).
                 ToolbarItem(placement: .principal) { centredSwitch }
                     .sharedBackgroundVisibility(.hidden)
             }
-            if let newConversation {
+            // ChatGPT's corner: on the Chat tab, Temporary chat; New chat is in the drawer.
+            if tab == .chat {
+                TemporaryChatItem(on: chat.temporary) { chat.setTemporary(!chat.temporary) }
+            } else if let newConversation {
                 NewConversationItem(action: newConversation)
             }
             #if os(iOS)
@@ -261,7 +271,28 @@ struct CoachStartView: View {
 
     /// The greeting centred in the room above the actions, which sit just above the composer, as in
     /// ChatGPT's app (clemente, 2026-10-16).
-    private var intro: some View {
+    @ViewBuilder private var intro: some View {
+        if temporary {
+            VStack(spacing: 12) {
+                Text("Temporary chat")
+                    .font(.inter(.semibold, size: 26, relativeTo: .title))
+                    .tracking(-0.4)
+                    .foregroundStyle(.inkStrong)
+                    .accessibilityAddTraits(.isHeader)
+                Text("This chat won’t appear in your history.")
+                    .font(.inter(.regular, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(.muted)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: max(0, viewport - Self.introTop))
+            .padding(.top, Self.introTop)
+        } else {
+            greetingAndActions
+        }
+    }
+
+    private var greetingAndActions: some View {
         VStack(alignment: .leading, spacing: 0) {
             CoachGreeting(mode: mode, role: roles.role, askHeading: askHeading)
                 // Centred in what the actions leave; at large sizes it just stacks and scrolls.
