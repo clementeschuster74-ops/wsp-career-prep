@@ -6,6 +6,7 @@ import { Confirm } from '@/components/report/ProgressMenu'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
 import {
   COVER_LETTER,
+  dayLabel,
   openStatus,
   placesOf,
   PROGRAMS,
@@ -21,6 +22,7 @@ import {
   type Stage,
 } from '@/data/applications'
 import { FIRM_GROUPS, firmKey, listedFirm, type FirmGroupId } from '@/data/firms'
+import { talkedTo, useFirmContacts, type FirmContact } from '@/data/networking'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn, rovingTabs } from '@/lib/utils'
@@ -66,20 +68,11 @@ const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const byFirm = (a: Row, b: Row) =>
   collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
 
-// "23 Oct 26": one width for every date, so the date columns line up.
-const dayLabel = (date: string) => {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: '2-digit',
-  })
-}
-
 // Column headings.
 const COLUMNS = [
   'My status',
   'Company name',
+  'Contacts',
   'Program name',
   'Opening date',
   'Closing date',
@@ -91,7 +84,7 @@ const COLUMNS = [
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
 const cell = 'border-t border-l border-card-border px-3 py-0.5 text-center whitespace-nowrap'
 // Text columns (program, latest stage, locations) wrap only when the table runs out of room.
-const text = cn(cell, 'min-w-[120px] whitespace-normal')
+const text = cn(cell, 'min-w-[100px] whitespace-normal')
 const fill = {
   open: 'bg-date-open text-on-date-open',
   soon: 'bg-date-soon font-semibold text-on-date-soon',
@@ -100,10 +93,13 @@ const fill = {
 function ApplicationRow({
   row,
   program,
+  people,
   onOpen,
 }: {
   row: Row
   program: ProgramId
+  // Who the student has been in touch with at this firm, from Networking.
+  people: FirmContact[]
   onOpen: () => void
 }) {
   const { app, firm } = row
@@ -133,7 +129,14 @@ function ApplicationRow({
           {firm}
         </button>
       </th>
-      <td className={cn(text, 'min-w-[200px]')}>
+      {/* Who they've talked to there, from Networking. */}
+      <td className={text}>
+        {people
+          .filter(talkedTo)
+          .map((p) => p.name)
+          .join(', ')}
+      </td>
+      <td className={cn(text, 'min-w-[170px]')}>
         {app?.link ? (
           <a
             href={app.link}
@@ -229,6 +232,7 @@ function Filter<T extends string>({
 
 export function Applications() {
   const apps = useApplications()
+  const contacts = useFirmContacts()
   const { params } = useLocation()
   const view: View = {
     program: PROGRAMS.find((p) => p.id === params.get('program'))?.id ?? PROGRAMS[0].id,
@@ -453,6 +457,7 @@ export function Applications() {
                       key={row.key}
                       row={row}
                       program={view.program}
+                      people={contacts.get(firmKey(row.firm)) ?? []}
                       onOpen={() => setEditing(row.app ? { app: row.app } : { firm: row.firm })}
                     />
                   ))}

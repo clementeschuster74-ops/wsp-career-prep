@@ -5,6 +5,7 @@ import { brandButton, quietButton } from '@/components/shared/buttons'
 import {
   cleanLink,
   COVER_LETTER,
+  dayLabel,
   FIELD_LIMITS,
   PROGRAMS,
   saveApplication,
@@ -14,6 +15,10 @@ import {
   type ProgramId,
   type Stage,
 } from '@/data/applications'
+import { firmKey } from '@/data/firms'
+import { useFirmContacts } from '@/data/networking'
+import { navigate } from '@/lib/router'
+import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
 const DATES = [
@@ -58,6 +63,7 @@ export function ApplicationDialog({
   const [notes, setNotes] = useState(app?.notes ?? '')
   const [errors, setErrors] = useState<Partial<Record<'firm' | 'link' | 'save', string>>>({})
   const id = useId()
+  const people = useFirmContacts().get(firmKey(firm)) ?? []
 
   const save = () => {
     const found = {
@@ -277,11 +283,51 @@ export function ApplicationDialog({
             value={notes}
             rows={3}
             maxLength={FIELD_LIMITS.notes}
-            placeholder="Who you spoke to, what the process looks like, what to prepare"
+            placeholder="What the process looks like, what to prepare"
             onChange={(e) => setNotes(e.target.value)}
             className={cn('question-note', field, border())}
           />
         </div>
+        {/* Who the student knows at this firm, from Networking, so the notes sit beside them. */}
+        <section aria-labelledby={`${id}-people`}>
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 id={`${id}-people`} className={label}>
+              People at {firm.trim() || 'this firm'}
+            </h3>
+            <a
+              href={PAGE_PATH.networking}
+              onClick={(e) => {
+                e.preventDefault()
+                navigate(PAGE_PATH.networking)
+              }}
+              className="text-[13px] font-medium text-brand hover:underline"
+            >
+              Open Networking
+            </a>
+          </div>
+          {people.length ? (
+            <ul className="mt-1.5 divide-y divide-card-border rounded-lg border border-card-border">
+              {people.map((p, i) => (
+                <li
+                  key={i}
+                  className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 text-[13.5px]"
+                >
+                  <span className="font-semibold text-ink-strong">{p.name}</span>
+                  {p.role && <span className="text-card-body">{p.role}</span>}
+                  <span className="ml-auto text-[12.5px] text-muted">
+                    {[p.status, p.last && `last in touch ${dayLabel(p.last)}`]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-[13px] text-muted">
+              No one here in Networking yet. Contacts you add there at this firm show up here.
+            </p>
+          )}
+        </section>
       </div>
       <p className="mt-4 text-[12px] text-muted">Private to you and saved on this device.</p>
       {error('save')}

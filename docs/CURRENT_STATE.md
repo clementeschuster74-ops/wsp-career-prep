@@ -80,10 +80,14 @@ flow and the design system.
   scrolls inside its frame with a navy header and black tier bands pinned at its top: Bulge
   Bracket, Elite Boutique, Middle Market, More banks (folded until opened), Your firms, from
   `src/data/firms.ts` (names only). Columns: My status (`StatusMenu.tsx`, its own menu: Not
-  applied in red italic, Offer received bold green), Company name (opens the details), Program
+  applied in red italic, Offer received bold green), Company name (opens the details), Contacts
+  (who the student has been in touch with there, from Networking), Program
   name (a link when there is a posting), Opening date (green once open, blue before), Closing date
   (green while open), Latest stage, Locations, Last year opening. Every date, location and stage
   is one the student enters; we have no listings feed, so those cells stay empty until they do.
+  Networking's people come from `localStorage['wsp-recruiting-crm:v1']` (same site as the embedded
+  Resume Builder; `src/data/networking.ts` reads it, never writes, and follows its storage events);
+  the details dialog lists everyone at the firm with status and last contact, beside the notes.
   The program, search and filters are in the URL. Saved in `localStorage['applications']` as
   `{ v: 2, items }` (`src/data/applications.ts`; a v1 entry goes under the first program, its
   next date kept in its notes): checked entry by entry on read, each write starts from what's

@@ -170,6 +170,16 @@ export function openStatus(
   return opens ? 'open' : 'unknown'
 }
 
+// A day as "23 Oct 26": one width for every date, so the date columns line up.
+export const dayLabel = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: '2-digit',
+  })
+}
+
 // The places in an entry's locations, split where the student listed several.
 export const placesOf = (locations: string) =>
   locations
