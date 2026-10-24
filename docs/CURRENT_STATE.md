@@ -73,50 +73,47 @@ flow and the design system.
   - The question page's card keeps one fixed frame (`--question-card-h`); the last result is a chip
     and the note is a docked panel that autosaves (`src/components/questions/QuestionDetail.tsx`).
 - **Applications** (`/applications`, `src/components/applications/`): the application tracker, laid
-  out like Trackr's finance tracker with our own UI and data, and no feature Trackr lacks beyond
-  entering one's own details (owner's rule, 2026-10-24). Centered title, pill tabs per program
-  (Summer Analyst 2027, Full-Time Programs 2027, Summer Analyst 2028, Full-Time Programs 2028,
-  Insight Programs), labelled filters (search, My status and Location multi-select, Open status:
-  open or opened in the last 7 days, Cover letter) and Add application; a wide page (`.page-wide`,
-  up to 1600px). The page scrolls; the table's frame scrolls only sideways, with the status column
-  pinned left, and `PinnedHeader.tsx` (a copy of the navy column header, hidden from screen
-  readers) stays at the top of the window, matching the real columns' widths and sideways scroll.
-  The status menu floats (fixed) under or over its cell and closes on scroll or resize like a
-  native dropdown. Tier bands, all open at first: Bulge Bracket, Elite Boutique, Middle Market,
-  More banks, Your firms (`src/data/firms.ts`, names only). Columns as Trackr's: My status
+  out like Trackr's finance tracker with our own UI and data, and no feature Trackr lacks (owner's
+  rule, 2026-10-24): the student sets only My status; there is no details dialog, Add application or
+  Your firms. Centered title, pill tabs per program (Summer Analyst 2027, Full-Time Programs 2027,
+  Summer Analyst 2028, Full-Time Programs 2028, Insight Programs), labelled filters (search, My
+  status and Location multi-select, Open status: open or opened in the last 7 days, Cover letter); a
+  wide page (`.page-wide`, up to 1600px). The page scrolls; the table's frame scrolls only sideways,
+  with the status column pinned left, and `PinnedHeader.tsx` (a copy of the navy column header,
+  hidden from screen readers) stays at the top of the window, matching the real columns' widths and
+  sideways scroll. The status menu floats (fixed) under or over its cell and closes on scroll or
+  resize like a native dropdown. Tier bands, all open at first: Bulge Bracket, Elite Boutique,
+  Middle Market, More banks (`src/data/firms.ts`, names only). Columns as Trackr's: My status
   (`StatusMenu.tsx`, Trackr's 13 stages from Interested to Not Applied; only Not Applied italic;
-  saved ids keep their meaning, e.g. `superday` is Assessment Centre), Company name (opens the
-  details), Program name (one line; a link when there is a posting), Opening date (green once
-  open, blue in its first week), Closing date (green while open), Latest stage, Locations ("N
-  locations" when several), Last year opening, Materials (CL when a cover letter is required),
-  Notes (first line).
-  Banks' own postings (`src/data/jobFeeds.ts`): the tracker reads the Resume Builder's job catalog
-  (`POST /api/jobs`, `runtime/resume/job_catalog.py`, which refreshes each source every 6 hours),
-  sorts titles into programs (`programOf`; written against ~570 live bank titles in October 2026:
-  insight programs, then other teams and levels skipped, then summer / full-time / a plain
-  internship that isn't off-cycle, needing exactly one year 2027 or 2028; "Class of" only when no
-  other year) and fills the program name, link, opening date and locations a student left empty
-  (their own values always win; a feed link never attaches to a name they wrote). A firm with
-  several postings shows ▸ and a count, like Trackr, and opens them as rows of their own. Opening
-  dates only when the feed says exactly: Workday's "Posted N Days Ago" counted from the source's
-  last refresh, and only when every board of that bank refreshed without error on the same day (a
-  refresh time in the future is ignored); Lever/Ashby dates; not Greenhouse, whose date is the last
-  edit. No feed gives closing dates today. The last good feed is kept in `localStorage['job-feeds']`
-  (`{ v: 1, fetchedAt, data: { updatedAt, firms, postings } }`). A failed load (30-second timeout)
-  keeps it shown, is logged as a console warning, sets `refreshError`, and is retried after 10
-  seconds, doubling up to 5 minutes while the page is in view; the tracker also reloads when the tab
-  comes back after 30 minutes. Live sources: Workday boards (Houlihan Lokey, Citi, Baird, Bank of
-  America, Mizuho via Greenhill, Rothschild & Co, Moelis, PJT Partners, Perella Weinberg Partners),
-  Goldman Sachs, Morgan Stanley, and Greenhouse/Lever/Ashby boards (FT Partners, LionTree, William
-  Blair, Raine Group, Ardea Partners, Solomon Partners). Trackr's data is not used (its terms forbid
-  scraping and reuse).
-  The details dialog lists the people at the firm from Networking
-  (`localStorage['wsp-recruiting-crm:v1']`, read by `src/data/networking.ts`, never written).
-  The program, search and filters are in the URL. Saved in `localStorage['applications']` as
-  `{ v: 2, items }` (`src/data/applications.ts`; a v1 entry goes under the first program, its
-  next date kept in its notes): checked entry by entry on read, each write starts from what's
-  saved (two tabs keep each other's entries), and text that isn't JSON is kept under
-  `applications-unreadable` before anything is written over it. Not in the progress backup.
+  saved ids keep their meaning, e.g. `superday` is Assessment Centre), Company name, Program name
+  (one line; a link when there is a posting), Opening date (green once open, blue in its first
+  week), Closing date (green while open), Latest stage, Locations ("N locations" when several), Last
+  year opening, Materials (CL when a cover letter is required), Notes (first line). Banks' own
+  postings (`src/data/jobFeeds.ts`): the tracker reads the Resume Builder's job catalog (`POST
+/api/jobs`, `runtime/resume/job_catalog.py`, which refreshes each source every 6 hours), sorts
+  titles into programs (`programOf`; written against ~570 live bank titles in October 2026: insight
+  programs, then other teams and levels skipped, then summer / full-time / a plain internship that
+  isn't off-cycle, needing exactly one year 2027 or 2028; "Class of" only when no other year) and
+  fills the program name, link, opening date and locations a student left empty (their own values
+  always win; a feed link never attaches to a name they wrote). A firm with several postings shows ▸
+  and a count, like Trackr, and opens them as rows of their own. Opening dates only when the feed
+  says exactly: Workday's "Posted N Days Ago" counted from the source's last refresh, and only when
+  every board of that bank refreshed without error on the same day (a refresh time in the future is
+  ignored); Lever/Ashby dates; not Greenhouse, whose date is the last edit. No feed gives closing
+  dates today. The last good feed is kept in `localStorage['job-feeds']` (`{ v: 1, fetchedAt, data:
+{ updatedAt, firms, postings } }`). A failed load (30-second timeout) keeps it shown, is logged as
+  a console warning, sets `refreshError`, and is retried after 10 seconds, doubling up to 5 minutes
+  while the page is in view; the tracker also reloads when the tab comes back after 30 minutes. Live
+  sources: Workday boards (Houlihan Lokey, Citi, Baird, Bank of America, Mizuho via Greenhill,
+  Rothschild & Co, Moelis, PJT Partners, Perella Weinberg Partners), Goldman Sachs, Morgan Stanley,
+  and Greenhouse/Lever/Ashby boards (FT Partners, LionTree, William Blair, Raine Group, Ardea
+  Partners, Solomon Partners). Trackr's data is not used (its terms forbid scraping and reuse). The
+  program, search and filters are in the URL. Saved in `localStorage['applications']` as `{ v: 2,
+items }` (`src/data/applications.ts`; a v1 entry goes under the first program, its next date kept
+  in its notes): checked entry by entry on read, each write starts from what's saved (two tabs keep
+  each other's entries), and text that isn't JSON is kept under `applications-unreadable` before
+  anything is written over it. Entries saved before the dialog was removed still show their values;
+  entries at firms not listed stay saved but aren't shown. Not in the progress backup.
 - **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx`).
   Chat is the embedded Coach (`/ask`); Study starts a study session (`/sessions/<id>`) or a mock
   interview's setup (`/mock-interviews/new`).

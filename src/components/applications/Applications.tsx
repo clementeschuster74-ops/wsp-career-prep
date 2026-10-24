@@ -1,11 +1,8 @@
 import { Minus, Play, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { ApplicationDialog } from './ApplicationDialog'
 import { filterControl, filterLabel, Filter, MultiFilter } from './Filters'
 import { PinnedHeader } from './PinnedHeader'
 import { StatusMenu } from './StatusMenu'
-import { Confirm } from '@/components/report/ProgressMenu'
-import { primaryButton } from '@/components/shared/buttons'
 import {
   cleanLink,
   COVER_LETTER,
@@ -30,14 +27,14 @@ import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn, rovingTabs } from '@/lib/utils'
 
-// The application tracker, laid out like Trackr's: one tab per recruiting program, a table of every
-// listed bank grouped Bulge Bracket, Elite Boutique, Middle Market and More banks, then the firms
-// the student added. Each row is a firm (or one application at it in this program) with the
-// student's status, set right there, and the program: its name and posting, when it opens and
-// closes, the latest stage, locations, last year's opening, materials and notes. Where the firm's
-// own careers site lists the program (see jobFeeds), its name, posting, opening date and locations
-// fill the cells the student left empty (what they wrote always wins); a firm with several
-// postings folds the rest under its row. The program, search and filters are in the URL
+// The application tracker, laid out like Trackr's and with nothing Trackr lacks: one tab per
+// recruiting program, a table of every listed bank grouped Bulge Bracket, Elite Boutique, Middle
+// Market and More banks. Each row is a firm with the student's status, set right there, and the
+// program: its name and posting, when it opens and closes, the latest stage, locations, last
+// year's opening, materials and notes. Those come from the firm's own careers site (see jobFeeds)
+// and from what the student saved before the tracker matched Trackr (what they wrote wins; entries
+// at firms not listed stay saved, not shown). A firm with several postings folds the rest under
+// its row. The program, search and filters are in the URL
 // (/applications?program=sa-2028&status=applied&q=lazard).
 
 const OPEN = [
@@ -168,15 +165,7 @@ function ProgramCell({ children }: { children: ReactNode }) {
   )
 }
 
-function ApplicationRow({
-  row,
-  program,
-  onOpen,
-}: {
-  row: Row
-  program: ProgramId
-  onOpen: () => void
-}) {
+function ApplicationRow({ row, program }: { row: Row; program: ProgramId }) {
   const { app, firm, postings } = row
   const shown = shownOf(row)
   // A firm with several postings in this program folds the rest under its row, like Trackr.
@@ -207,15 +196,8 @@ function ApplicationRow({
         <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit p-0 has-[[aria-expanded=true]]:z-40">
           <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
         </td>
-        <th scope="row" className={cn(cell, 'p-0 font-normal')}>
-          <button
-            type="button"
-            onClick={onOpen}
-            className="min-h-7 w-full px-2 py-0.5 text-brand hover:underline focus-visible:outline-offset-[-3px]!"
-          >
-            <span className="sr-only">Details for </span>
-            {firm}
-          </button>
+        <th scope="row" className={cn(cell, 'font-normal')}>
+          {firm}
         </th>
         <ProgramCell>
           {postings.length > 1 && (
@@ -317,44 +299,29 @@ export function Applications() {
   }
   const setView = (patch: Partial<View>) =>
     navigate(viewUrl({ ...view, ...patch }), { replace: true })
-  const [editing, setEditing] = useState<{
-    app?: Application
-    firm?: string
-  } | null>(null)
-  const [removing, setRemoving] = useState<Application | null>(null)
   // Groups the student folded; all open at first, like Trackr's.
   const [fold, setFold] = useState<Partial<Record<FirmGroupId, boolean>>>({})
 
   const inProgram = apps.filter((a) => a.program === view.program)
-  // Every listed firm (each application at it in this program, or the firm alone), then the
-  // student's own firms.
-  const groups: { id: FirmGroupId; label: string; rows: Row[] }[] = [
-    ...FIRM_GROUPS.map((g) => ({
-      id: g.id,
-      label: g.label,
-      rows: g.firms.flatMap((firm): Row[] => {
-        const at = inProgram.filter((a) => listedFirm(a.firm)?.name === firm)
-        const postings = postingsFor(feed.postings, firm, view.program)
-        // Keyed by the firm and place, so the row (and focus on its status) stays put when its
-        // first status is set.
-        return at.length
-          ? at.map((app, i) => ({
-              key: `${firm}-${i}`,
-              firm: app.firm,
-              app,
-              postings: i ? [] : postings,
-            }))
-          : [{ key: `${firm}-0`, firm, postings }]
-      }),
-    })),
-    {
-      id: 'yours' as const,
-      label: 'Your firms',
-      rows: inProgram
-        .filter((a) => !listedFirm(a.firm))
-        .map((app) => ({ key: app.id, firm: app.firm, app, postings: [] })),
-    },
-  ]
+  // Every listed firm: each application at it in this program, or the firm alone.
+  const groups: { id: FirmGroupId; label: string; rows: Row[] }[] = FIRM_GROUPS.map((g) => ({
+    id: g.id,
+    label: g.label,
+    rows: g.firms.flatMap((firm): Row[] => {
+      const at = inProgram.filter((a) => listedFirm(a.firm)?.name === firm)
+      const postings = postingsFor(feed.postings, firm, view.program)
+      // Keyed by the firm and place, so the row (and focus on its status) stays put when its
+      // first status is set.
+      return at.length
+        ? at.map((app, i) => ({
+            key: `${firm}-${i}`,
+            firm: app.firm,
+            app,
+            postings: i ? [] : postings,
+          }))
+        : [{ key: `${firm}-0`, firm, postings }]
+    }),
+  }))
 
   // The places the table shows in this program, once each, A to Z (and the one in the address, so
   // the filter shows it even when nothing there has it any more).
@@ -427,7 +394,7 @@ export function Applications() {
         </div>
       </div>
 
-      {/* Search and filters, each named above it, then Add application. */}
+      {/* Search and filters, each named above it. */}
       <div className="mt-3 flex flex-wrap items-end justify-center gap-x-4 gap-y-2">
         <label className={filterLabel}>
           Search
@@ -468,14 +435,6 @@ export function Applications() {
           options={COVER_LETTER}
           onChange={(cover) => setView({ cover })}
         />
-        <button
-          type="button"
-          onClick={() => setEditing({})}
-          className={cn(primaryButton, 'min-h-8 px-4 text-[13.5px]')}
-        >
-          <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-          Add application
-        </button>
       </div>
 
       {shown.length ? (
@@ -542,12 +501,7 @@ export function Applications() {
                   </tr>
                   {!folded(g) &&
                     g.rows.map((row) => (
-                      <ApplicationRow
-                        key={row.key}
-                        row={row}
-                        program={view.program}
-                        onOpen={() => setEditing(row.app ? { app: row.app } : { firm: row.firm })}
-                      />
+                      <ApplicationRow key={row.key} row={row} program={view.program} />
                     ))}
                 </tbody>
               ))}
@@ -562,29 +516,6 @@ export function Applications() {
               : `Nothing in ${program.label} matches these filters`}
           </h2>
         </div>
-      )}
-
-      {editing && (
-        <ApplicationDialog
-          {...editing}
-          program={view.program}
-          onClose={() => setEditing(null)}
-          onRemove={() => {
-            setRemoving(editing.app ?? null)
-            setEditing(null)
-          }}
-        />
-      )}
-      {removing && (
-        <Confirm
-          title={`Remove ${removing.firm}?`}
-          action="Remove"
-          onConfirm={() => removeApplication(removing.id)}
-          onClose={() => setRemoving(null)}
-        >
-          Its status, dates, link and notes are deleted from this browser.
-          {listedFirm(removing.firm) ? ' The firm stays listed, as Not applied.' : ''}
-        </Confirm>
       )}
     </div>
   )

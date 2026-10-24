@@ -54,7 +54,7 @@ test('a status set in one program is saved there, filtered by, and gone when set
     within(table)
       .getAllByRole('rowheader')
       .map((h) => h.textContent),
-  ).toEqual(['Bulge Bracket', 'Details for Goldman Sachs'])
+  ).toEqual(['Bulge Bracket', 'Goldman Sachs'])
   // Another program has its own statuses
   await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2027' }))
   expect(
@@ -77,7 +77,7 @@ test('postings from a careers site fill the cells the student left empty', async
   localStorage.removeItem('applications')
   window.history.replaceState(null, '', '/applications')
   const { unmount } = render(<Applications />)
-  const row = screen.getByRole('rowheader', { name: /Details for\s*Goldman Sachs/ }).closest('tr')!
+  const row = screen.getByRole('rowheader', { name: 'Goldman Sachs' }).closest('tr')!
   expect(
     within(row).getByRole('link', { name: /Investment Banking Summer Analyst/ }),
   ).toHaveAttribute('href', 'https://higher.gs.com/roles/1')
@@ -102,8 +102,28 @@ test('postings from a careers site fill the cells the student left empty', async
   )
   window.dispatchEvent(new StorageEvent('storage', { key: 'applications' }))
   render(<Applications />)
-  const mine = screen.getByRole('rowheader', { name: /Details for\s*Goldman Sachs/ }).closest('tr')!
+  const mine = screen.getByRole('rowheader', { name: 'Goldman Sachs' }).closest('tr')!
   expect(within(mine).getByText('My own name')).toBeInTheDocument()
   expect(within(mine).queryByRole('link', { name: /My own name/ })).toBeNull()
   expect(within(mine).queryByText(/Investment Banking Summer Analyst/)).toBeNull()
+})
+
+test('an entry at a firm the tracker doesn’t list stays saved, though not shown', async () => {
+  const user = userEvent.setup()
+  feed.postings = []
+  localStorage.setItem(
+    'applications',
+    JSON.stringify({
+      v: 2,
+      items: [{ id: 'x1', firm: 'Small Advisory Co', program: 'sa-2027', stage: 'applied' }],
+    }),
+  )
+  window.dispatchEvent(new StorageEvent('storage', { key: 'applications' }))
+  window.history.replaceState(null, '', '/applications')
+  render(<Applications />)
+  expect(screen.queryByText('Small Advisory Co')).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'My status, Lazard: Not Applied' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Interested' }))
+  const saved = JSON.parse(localStorage.getItem('applications')!).items as { firm: string }[]
+  expect(saved.map((a) => a.firm).sort()).toEqual(['Lazard', 'Small Advisory Co'])
 })
