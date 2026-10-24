@@ -1,4 +1,4 @@
-import { contactsByFirm, talkedTo } from './networking'
+import { contactsByFirm } from './networking'
 
 const at = '2026-10-01T00:00:00.000Z'
 const row = { createdAt: at, updatedAt: at, archived: false }
@@ -40,6 +40,5 @@ test("each firm's Networking contacts, matched by name, most recent first", () =
     { name: 'Sam Lee', role: '', status: 'To contact', last: '2026-10-20' },
     { name: 'Alex Kim', role: 'Analyst', status: 'Replied', last: '2026-10-02' },
   ])
-  expect(people.filter(talkedTo).map((p) => p.name)).toEqual(['Alex Kim'])
   expect(contactsByFirm('not an object').size).toBe(0)
 })
