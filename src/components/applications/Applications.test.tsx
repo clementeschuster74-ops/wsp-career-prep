@@ -13,10 +13,12 @@ test('a status set in one program is saved there, filtered by, and gone when set
   )
   await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2028' }))
   expect(window.location.search).toBe('?program=sa-2028')
-  await user.selectOptions(
-    screen.getByRole('combobox', { name: 'My status, Goldman Sachs' }),
-    'offer',
-  )
+  await user.click(screen.getByRole('button', { name: 'My status, Goldman Sachs: Not applied' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Offer received' }))
+  // The menu closes back to the status, now Offer
+  expect(
+    screen.getByRole('button', { name: 'My status, Goldman Sachs: Offer received' }),
+  ).toHaveFocus()
   expect(JSON.parse(localStorage.getItem('applications')!).items).toMatchObject([
     { firm: 'Goldman Sachs', program: 'sa-2028', stage: 'offer' },
   ])
@@ -36,9 +38,7 @@ test('a status set in one program is saved there, filtered by, and gone when set
   ).toBeInTheDocument()
   // Back to Not applied with nothing else written, the entry goes
   await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2028' }))
-  await user.selectOptions(
-    screen.getByRole('combobox', { name: 'My status, Goldman Sachs' }),
-    'not-applied',
-  )
+  await user.click(screen.getByRole('button', { name: 'My status, Goldman Sachs: Offer received' }))
+  await user.keyboard('{Home}{Enter}')
   expect(JSON.parse(localStorage.getItem('applications')!).items).toEqual([])
 })
