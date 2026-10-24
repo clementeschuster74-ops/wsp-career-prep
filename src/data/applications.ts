@@ -17,20 +17,24 @@ export const PROGRAMS = [
 ] as const
 export type ProgramId = (typeof PROGRAMS)[number]['id']
 
-// Where an application stands, in the order a bank's process runs (a Superday is the final round),
-// then the two ways it ends early. Ids already saved keep their meaning.
+// Where an application stands, in the order a bank's process runs, then the two ways it ends early
+// and Not Applied (every firm's default) last. Saved ids keep their meaning across renames: a
+// Superday is the Assessment Centre, an interview the face-to-face one, applied is Application
+// Submitted.
 export const STAGES = [
-  { id: 'not-applied', label: 'Not applied' },
   { id: 'interested', label: 'Interested' },
-  { id: 'applied', label: 'Applied' },
-  { id: 'online-test', label: 'Online assessment' },
+  { id: 'applied', label: 'Application Submitted' },
+  { id: 'online-test', label: 'Online Assessment' },
+  { id: 'case-study', label: 'Case Study' },
   { id: 'hirevue', label: 'HireVue' },
-  { id: 'phone', label: 'Phone interview' },
-  { id: 'interview', label: 'Interview' },
-  { id: 'superday', label: 'Superday' },
-  { id: 'offer', label: 'Offer received' },
+  { id: 'phone', label: 'Telephone Interview' },
+  { id: 'video', label: 'Video Interview' },
+  { id: 'interview', label: 'Face-to-face Interview' },
+  { id: 'superday', label: 'Assessment Centre' },
+  { id: 'offer', label: 'Offer Received' },
   { id: 'rejected', label: 'Rejected' },
-  { id: 'not-interested', label: 'Not interested' },
+  { id: 'not-interested', label: 'Not Interested' },
+  { id: 'not-applied', label: 'Not Applied' },
 ] as const
 export type Stage = (typeof STAGES)[number]['id']
 

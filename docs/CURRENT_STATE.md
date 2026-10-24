@@ -79,8 +79,9 @@ flow and the design system.
   multi-select, Open status: open or opened in the last 7 days, Cover letter) and Add application; a wide page (`.page-wide`, up to 1600px). The table
   scrolls inside its frame with a navy header and black tier bands pinned at its top: Bulge
   Bracket, Elite Boutique, Middle Market, More banks (folded until opened), Your firms, from
-  `src/data/firms.ts` (names only). Columns: My status (`StatusMenu.tsx`, its own menu: Not
-  applied in red italic, Offer received bold green), Company name (opens the details), Contacts
+  `src/data/firms.ts` (names only). Columns: My status (`StatusMenu.tsx`, its own menu, Trackr's
+  13 stages from Interested to Not Applied, italic and colored by stage; saved ids keep their
+  meaning, e.g. `superday` is Assessment Centre), Company name (opens the details), Contacts
   (who the student has been in touch with there, from Networking), Program
   name (a link when there is a posting), Opening date, Closing date (green while open), Latest stage, Locations, Last year opening, Materials (CL when a cover letter is required), Notes (first line). Opening
   date green once open, blue in its first week (a legend says so). Several locations show as "N

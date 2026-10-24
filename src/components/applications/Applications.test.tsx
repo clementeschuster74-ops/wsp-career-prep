@@ -13,19 +13,19 @@ test('a status set in one program is saved there, filtered by, and gone when set
   )
   await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2028' }))
   expect(window.location.search).toBe('?program=sa-2028')
-  await user.click(screen.getByRole('button', { name: 'My status, Goldman Sachs: Not applied' }))
-  await user.click(screen.getByRole('menuitemradio', { name: 'Offer received' }))
+  await user.click(screen.getByRole('button', { name: 'My status, Goldman Sachs: Not Applied' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Offer Received' }))
   // The menu closes back to the status, now Offer
   expect(
-    screen.getByRole('button', { name: 'My status, Goldman Sachs: Offer received' }),
+    screen.getByRole('button', { name: 'My status, Goldman Sachs: Offer Received' }),
   ).toHaveFocus()
   expect(JSON.parse(localStorage.getItem('applications')!).items).toMatchObject([
     { firm: 'Goldman Sachs', program: 'sa-2028', stage: 'offer' },
   ])
   // Filtered to Offer, only that firm's tier is left
   await user.click(screen.getByRole('button', { name: 'My status No filters applied' }))
-  await user.click(screen.getByRole('menuitemcheckbox', { name: 'Offer received' }))
-  await user.click(screen.getByRole('menuitemcheckbox', { name: 'Superday' }))
+  await user.click(screen.getByRole('menuitemcheckbox', { name: 'Offer Received' }))
+  await user.click(screen.getByRole('menuitemcheckbox', { name: 'Assessment Centre' }))
   await user.keyboard('{Escape}')
   expect(window.location.search).toBe('?program=sa-2028&status=superday%2Coffer')
   const table = screen.getByRole('table', { name: 'Summer Analyst 2028' })
@@ -41,7 +41,7 @@ test('a status set in one program is saved there, filtered by, and gone when set
   ).toBeInTheDocument()
   // Back to Not applied with nothing else written, the entry goes
   await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2028' }))
-  await user.click(screen.getByRole('button', { name: 'My status, Goldman Sachs: Offer received' }))
-  await user.keyboard('{Home}{Enter}')
+  await user.click(screen.getByRole('button', { name: 'My status, Goldman Sachs: Offer Received' }))
+  await user.keyboard('{End}{Enter}')
   expect(JSON.parse(localStorage.getItem('applications')!).items).toEqual([])
 })

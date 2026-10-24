@@ -4,20 +4,23 @@ import { STAGES, type Stage } from '@/data/applications'
 import { useDismiss } from '@/lib/dismiss'
 import { cn } from '@/lib/utils'
 
-// Each status's look: red italic before applying (the one still to do), bold green for an offer,
-// bold once it's been turned down, plain in between.
+// Each status's color (all in italic): red before applying, Prep Cyan while the process runs, plain
+// once merely interested, green for an offer, Weak red when rejected, muted when not interested.
+const inPlay = 'text-brand'
 const TONE: Record<Stage, string> = {
-  'not-applied': 'text-weak italic',
   interested: 'text-ink-strong',
-  applied: 'text-ink-strong',
-  'online-test': 'text-ink-strong',
-  hirevue: 'text-ink-strong',
-  phone: 'text-ink-strong',
-  interview: 'text-ink-strong',
-  superday: 'text-ink-strong',
+  applied: inPlay,
+  'online-test': inPlay,
+  'case-study': inPlay,
+  hirevue: inPlay,
+  phone: inPlay,
+  video: inPlay,
+  interview: inPlay,
+  superday: inPlay,
   offer: 'font-bold text-progress',
-  rejected: 'text-ink-strong',
-  'not-interested': 'font-bold text-ink-strong',
+  rejected: 'text-weak',
+  'not-interested': 'text-muted',
+  'not-applied': 'text-weak',
 }
 const labelOf = (stage: Stage) => STAGES.find((s) => s.id === stage)!.label
 
@@ -67,7 +70,7 @@ export function StatusMenu({
           setOpen(true)
         }}
         className={cn(
-          'relative flex min-h-7 w-full items-center justify-center px-7 text-[14px] whitespace-nowrap focus-visible:outline-offset-[-3px]!',
+          'relative flex min-h-7 w-full items-center justify-center pr-7 pl-3 text-[14px] whitespace-nowrap italic focus-visible:outline-offset-[-3px]! pointer-coarse:min-h-11',
           TONE[value],
           open && 'outline-2 outline-offset-[-2px] outline-brand',
         )}
@@ -102,7 +105,7 @@ export function StatusMenu({
             e.preventDefault()
             all[to]?.focus()
           }}
-          className="absolute top-full left-0 z-30 w-full min-w-[180px] overflow-hidden rounded-b-md border border-control-border bg-surface shadow-lg"
+          className="absolute top-full left-0 z-30 w-full overflow-hidden rounded-b-md border border-control-border bg-surface shadow-lg"
         >
           {STAGES.map((s) => {
             const on = s.id === value
@@ -115,7 +118,7 @@ export function StatusMenu({
                 tabIndex={-1}
                 onClick={() => pick(s.id)}
                 className={cn(
-                  'flex min-h-8 w-full items-center justify-between gap-2 border-t border-card-border px-3 text-left text-[14px] text-ink-strong first:border-t-0 hover:bg-row focus-visible:bg-row focus-visible:outline-offset-[-3px]!',
+                  'flex min-h-8 w-full items-center justify-between gap-2 border-t border-card-border px-3 text-left text-[14px] whitespace-nowrap text-ink-strong first:border-t-0 hover:bg-row focus-visible:bg-row focus-visible:outline-offset-[-3px]! pointer-coarse:min-h-11',
                   on && 'bg-row font-semibold',
                 )}
               >
