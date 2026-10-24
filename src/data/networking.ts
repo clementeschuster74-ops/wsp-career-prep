@@ -52,9 +52,6 @@ export function contactsByFirm(saved: unknown): Map<string, FirmContact[]> {
   return out
 }
 
-// Contacts with Networking's status still "To contact" haven't been talked to yet.
-export const talkedTo = (c: FirmContact) => c.status !== 'To contact'
-
 let raw: string | null = null
 let byFirm = new Map<string, FirmContact[]>()
 const listeners = new Set<() => void>()

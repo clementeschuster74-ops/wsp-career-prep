@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { STAGES, type Stage } from '@/data/applications'
 import { useDismiss } from '@/lib/dismiss'
 import { cn } from '@/lib/utils'
@@ -26,8 +26,10 @@ const TONE: Record<Stage, string> = {
 const labelOf = (stage: Stage) => STAGES.find((s) => s.id === stage)!.label
 
 // A row's status: the whole cell is the button, and its list opens right under it, as wide as the
-// column. A menu in the ARIA sense, like ActionMenu: arrows move, Escape closes back to the button,
-// Tab leaves; it opens on the current status.
+// column (above it when there's more room there). The list floats over the page (fixed), so the
+// table's frame never cuts it off, and like a native dropdown it closes when the page or the table
+// scrolls. A menu in the ARIA sense, like ActionMenu: arrows move, Escape closes back to the
+// button, Tab leaves; it opens on the current status.
 export function StatusMenu({
   value,
   label,
@@ -44,11 +46,37 @@ export function StatusMenu({
   const id = useId()
   const close = (refocus: boolean) => {
     setOpen(false)
-    if (refocus) button.current?.focus()
+    if (refocus) button.current?.focus({ preventScroll: true })
   }
   useDismiss(open, root, close)
+  // Placed before it paints: under the cell, or above it when the window has more room there.
+  useLayoutEffect(() => {
+    const list = menu.current
+    const cell = button.current?.getBoundingClientRect()
+    if (!open || !list || !cell) return
+    const below = innerHeight - cell.bottom
+    const up = below < list.offsetHeight && cell.top > below
+    Object.assign(list.style, {
+      left: `${cell.left}px`,
+      width: `${cell.width}px`,
+      top: up ? '' : `${cell.bottom}px`,
+      bottom: up ? `${innerHeight - cell.top}px` : '',
+      maxHeight: `${Math.max(up ? cell.top : below, 160) - 8}px`,
+    })
+    list.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true })
+  }, [open])
   useEffect(() => {
-    if (open) menu.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+    if (!open) return
+    // Closing keeps focus on the status when it was in the list.
+    const shut = () => close(!!menu.current?.contains(document.activeElement))
+    const away = (e: Event) =>
+      !(e.target instanceof Node && menu.current?.contains(e.target)) && shut()
+    window.addEventListener('scroll', away, true)
+    window.addEventListener('resize', shut)
+    return () => {
+      window.removeEventListener('scroll', away, true)
+      window.removeEventListener('resize', shut)
+    }
   }, [open])
   const pick = (stage: Stage) => {
     close(true)
@@ -106,7 +134,7 @@ export function StatusMenu({
             e.preventDefault()
             all[to]?.focus()
           }}
-          className="absolute top-full left-0 z-30 w-full overflow-hidden rounded-b-md border border-control-border bg-surface shadow-lg"
+          className="fixed z-50 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface shadow-lg"
         >
           {STAGES.map((s) => {
             const on = s.id === value
