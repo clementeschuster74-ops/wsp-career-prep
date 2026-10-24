@@ -71,7 +71,8 @@ const list = (param: string | null) => (param ? param.split(',').filter(Boolean)
 const byFirm = (a: Row, b: Row) =>
   collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
 
-// Column headings.
+// Column headings. Contacts, Materials and Notes show only once something in the table fills
+// them, so an empty column never takes room.
 const COLUMNS = [
   'My status',
   'Company name',
@@ -85,6 +86,8 @@ const COLUMNS = [
   'Materials',
   'Notes',
 ] as const
+type Extras = { contacts: boolean; materials: boolean; notes: boolean }
+const EXTRA = { Contacts: 'contacts', Materials: 'materials', Notes: 'notes' } as const
 
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
 const cell = 'border-t border-l border-card-border px-3 py-0.5 text-center whitespace-nowrap'
@@ -100,10 +103,12 @@ function ApplicationRow({
   row,
   program,
   people,
+  extras,
   onOpen,
 }: {
   row: Row
   program: ProgramId
+  extras: Extras
   // Who the student has been in touch with at this firm, from Networking.
   people: FirmContact[]
   onOpen: () => void
@@ -140,12 +145,14 @@ function ApplicationRow({
         </button>
       </th>
       {/* Who they've talked to there, from Networking. */}
-      <td className={text}>
-        {people
-          .filter(talkedTo)
-          .map((p) => p.name)
-          .join(', ')}
-      </td>
+      {extras.contacts && (
+        <td className={text}>
+          {people
+            .filter(talkedTo)
+            .map((p) => p.name)
+            .join(', ')}
+        </td>
+      )}
       <td className={cn(text, 'min-w-[170px]')}>
         {app?.link ? (
           <a
@@ -205,15 +212,19 @@ function ApplicationRow({
         {app?.lastYear && dayLabel(app.lastYear)}
       </td>
       {/* What to send beyond a resume: CL when a cover letter is required. */}
-      <td className={cell}>
-        {app?.coverLetter === 'required' && (
-          <abbr title="Cover letter required" className="no-underline">
-            CL
-          </abbr>
-        )}
-      </td>
+      {extras.materials && (
+        <td className={cell}>
+          {app?.coverLetter === 'required' && (
+            <abbr title="Cover letter required" className="no-underline">
+              CL
+            </abbr>
+          )}
+        </td>
+      )}
       {/* The notes' first line; the details hold the rest. */}
-      <td className={cn(text, 'min-w-[240px] text-left')}>{app?.notes.split('\n')[0]}</td>
+      {extras.notes && (
+        <td className={cn(text, 'min-w-[240px] text-left')}>{app?.notes.split('\n')[0]}</td>
+      )}
     </tr>
   )
 }
@@ -287,22 +298,31 @@ export function Applications() {
     .filter((g) => g.rows.length)
   const filtering = !!(view.status.length || view.open || view.loc.length || view.cover || query)
   const folded = (id: FirmGroupId) => fold[id] ?? (id === 'more' && !filtering)
+  const rows = shown.flatMap((g) => g.rows)
+  const extras: Extras = {
+    contacts: rows.some((r) => contacts.get(firmKey(r.firm))?.some(talkedTo)),
+    materials: rows.some((r) => r.app?.coverLetter === 'required'),
+    notes: rows.some((r) => r.app?.notes.trim()),
+  }
+  const columns = COLUMNS.filter((c) => !(c in EXTRA) || extras[EXTRA[c as keyof typeof EXTRA]])
   const program = PROGRAMS.find((p) => p.id === view.program)!
 
   return (
     // A container, so the tabs, filters and table fit the room the page has (beside an open sidebar
     // or not), not the window.
-    <div className="page-wide @container mx-auto pt-[47px] pb-16">
-      <h1 className="page-display text-center text-[40px] leading-[48px] font-semibold tracking-[-0.035em] text-ink-strong">
+    // On desktop the page fits the window and only the table scrolls, so there is one scroll, not
+    // two; on phones the page scrolls as usual.
+    <div className="page-wide @container mx-auto flex flex-col pt-6 pb-4 min-[901px]:h-dvh">
+      <h1 className="page-display text-center text-[32px] leading-10 font-semibold tracking-[-0.035em] text-ink-strong">
         Applications Tracker
       </h1>
-      <p className="mt-1 text-center text-[14px] text-card-body">
+      <p className="mt-0.5 text-center text-[13.5px] text-card-body">
         Set your status at each firm. Open a company to add its program, dates and locations; saved
         in this browser.
       </p>
 
       {/* The programs: pill tabs, the open one standing out. */}
-      <div className="mt-5">
+      <div className="mt-3">
         <div
           role="tablist"
           aria-label="Program"
@@ -334,7 +354,7 @@ export function Applications() {
       </div>
 
       {/* Search and filters, each named above it, then Add application. */}
-      <div className="mt-5 flex flex-wrap items-end justify-center gap-x-5 gap-y-3">
+      <div className="mt-3 flex flex-wrap items-end justify-center gap-x-4 gap-y-2">
         <label className={filterLabel}>
           Search
           <input
@@ -394,7 +414,7 @@ export function Applications() {
       </div>
 
       {/* What the date colors mean. */}
-      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[13px] text-card-body">
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[13px] text-card-body">
         <span className="flex items-center gap-1.5">
           <span aria-hidden="true" className="size-3 rounded-[3px] bg-date-open" />
           Open
@@ -408,12 +428,12 @@ export function Applications() {
       {shown.length ? (
         // A spreadsheet: one line per row, the table scrolling inside its frame (both ways) with
         // the column headings and the tier band pinned at its top.
-        <div className="relative mt-2 max-h-[calc(100dvh-64px)] overflow-auto overscroll-contain rounded-t-lg">
-          <table className="w-full border-separate border-spacing-0 border-b border-card-border bg-surface">
+        <div className="relative mt-2 min-h-[240px] flex-1 overflow-auto rounded-lg border border-card-border max-[900px]:max-h-[calc(100dvh-64px)]">
+          <table className="w-full border-separate border-spacing-0 bg-surface">
             <caption className="sr-only">{program.label}</caption>
             <thead>
               <tr>
-                {COLUMNS.map((c, i) => (
+                {columns.map((c, i) => (
                   <th
                     key={c}
                     scope="col"
@@ -421,7 +441,7 @@ export function Applications() {
                       'sticky top-0 z-20 h-8 bg-grid-head px-3 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
                       i === 0 && 'left-0 z-30 w-[200px] min-w-[200px]',
                       i === 0 && 'rounded-tl-lg',
-                      i === COLUMNS.length - 1 && 'rounded-tr-lg',
+                      i === columns.length - 1 && 'rounded-tr-lg',
                     )}
                   >
                     {c}
@@ -433,7 +453,7 @@ export function Applications() {
               <tbody key={g.id}>
                 <tr>
                   <th
-                    colSpan={COLUMNS.length}
+                    colSpan={columns.length}
                     scope="rowgroup"
                     className="sticky top-8 z-10 bg-grid-band p-0 text-left font-normal"
                   >
@@ -465,6 +485,7 @@ export function Applications() {
                       row={row}
                       program={view.program}
                       people={contacts.get(firmKey(row.firm)) ?? []}
+                      extras={extras}
                       onOpen={() => setEditing(row.app ? { app: row.app } : { firm: row.firm })}
                     />
                   ))}

@@ -1,9 +1,10 @@
 // The banks the application tracker lists before the student adds anything: the bulge brackets,
 // the elite boutiques and the main middle-market banks, then better-known regional, international
 // and specialist banks under More banks (folded at first). Names only, A to Z in each group; the
-// groups follow Wall Street Prep's own lists (wallstreetprep.com/knowledge: bulge bracket,
-// investment banking, middle-market banks), without firms since merged away (Credit Suisse,
-// Greenhill). A firm the student adds that isn't here goes under Your firms.
+// first three groups follow Wall Street Prep's own lists (wallstreetprep.com/knowledge: bulge
+// bracket, investment banking, middle-market banks), without firms since merged away (Credit
+// Suisse, Greenhill); More banks adds other banks with US investment banking teams. A firm the
+// student adds that isn't here goes under Your firms.
 export const FIRM_GROUPS = [
   {
     id: 'bulge-bracket',
@@ -54,26 +55,48 @@ export const FIRM_GROUPS = [
     label: 'More banks',
     firms: [
       'Allen & Company',
+      'Ardea Partners',
+      'B. Riley Securities',
       'BMO Capital Markets',
       'BNP Paribas',
+      'Brown Gibbons Lang & Company',
+      'Canaccord Genuity',
       'Cantor Fitzgerald',
       'CIBC Capital Markets',
       'Citizens',
+      'Crédit Agricole CIB',
+      'D.A. Davidson',
+      'Ducera Partners',
+      'Fifth Third Securities',
+      'FT Partners',
       'Guggenheim Securities',
       'HSBC',
+      'Huntington Capital Markets',
+      'ING',
+      'Leerink Partners',
       'LionTree',
       'M. Klein and Company',
       'Macquarie',
       'Mizuho',
       'MUFG',
+      'Natixis',
+      'Needham & Company',
       'Nomura',
       'Oppenheimer & Co.',
+      'PNC Capital Markets',
+      'Raine Group',
       'RBC Capital Markets',
+      'Regions Securities',
+      'Santander',
       'Scotiabank',
       'SMBC',
       'Société Générale',
+      'Solomon Partners',
+      'Stephens',
+      'Stout',
       'TD Securities',
       'Truist Securities',
+      'Union Square Advisors',
       'Wells Fargo',
     ],
   },
