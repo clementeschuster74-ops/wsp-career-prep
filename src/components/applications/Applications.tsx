@@ -1,8 +1,8 @@
-import { BriefcaseBusiness, ChevronDown, ExternalLink, Plus } from 'lucide-react'
+import { ExternalLink, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { ApplicationDialog } from './ApplicationDialog'
+import { StatusMenu } from './StatusMenu'
 import { Confirm } from '@/components/report/ProgressMenu'
-import { ListSearch } from '@/components/shared/ListSearch'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
 import {
   COVER_LETTER,
@@ -21,10 +21,9 @@ import {
   type Stage,
 } from '@/data/applications'
 import { FIRM_GROUPS, firmKey, listedFirm, type FirmGroupId } from '@/data/firms'
-import { useIndicator } from '@/lib/motion'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
-import { cn, rovingTabs, viewTab } from '@/lib/utils'
+import { cn, rovingTabs } from '@/lib/utils'
 
 // The application tracker, one tab per recruiting program: a table of every listed bank, grouped
 // Bulge Bracket, Elite Boutique, Middle Market, then More banks (folded until opened) and the
@@ -67,27 +66,6 @@ const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const byFirm = (a: Row, b: Row) =>
   collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
 
-// The status's mark and text: red before applying (still to do), Prep Cyan while it's in play,
-// green for an offer, grey once rejected.
-const DOT: Record<Stage, string> = {
-  'not-applied': 'border-[1.5px] border-weak',
-  applied: 'bg-brand',
-  'online-test': 'bg-brand',
-  interview: 'bg-brand',
-  superday: 'bg-brand',
-  offer: 'bg-progress',
-  rejected: 'bg-icon-faint',
-}
-const TEXT: Record<Stage, string> = {
-  'not-applied': 'text-weak',
-  applied: 'text-brand',
-  'online-test': 'text-brand',
-  interview: 'text-brand',
-  superday: 'text-brand',
-  offer: 'text-progress',
-  rejected: 'text-muted',
-}
-
 // "23 Oct 26": one width for every date, so the date columns line up.
 const dayLabel = (date: string) => {
   const [y, m, d] = date.split('-').map(Number)
@@ -98,22 +76,24 @@ const dayLabel = (date: string) => {
   })
 }
 
-// Column headings, with widths the dates and short fields keep while Program takes what's left.
+// Column headings.
 const COLUMNS = [
-  ['My status', 'w-[148px] text-left'],
-  ['Company', 'w-[200px]'],
-  ['Program', ''],
-  ['Opens', 'w-[96px]'],
-  ['Closes', 'w-[96px]'],
-  ['Latest stage', 'w-[116px]'],
-  ['Locations', 'w-[116px]'],
-  ['Last year opened', 'w-[132px]'],
+  'My status',
+  'Company name',
+  'Program name',
+  'Opening date',
+  'Closing date',
+  'Latest stage',
+  'Locations',
+  'Last year opening',
 ] as const
 
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
-const cell = 'border-t border-l border-card-border px-3 py-1.5 text-center break-words'
+const cell = 'border-t border-l border-card-border px-3 py-0.5 text-center whitespace-nowrap'
+// Text columns (program, latest stage, locations) wrap only when the table runs out of room.
+const text = cn(cell, 'min-w-[120px] whitespace-normal')
 const fill = {
-  open: 'bg-date-open font-semibold text-on-date-open',
+  open: 'bg-date-open text-on-date-open',
   soon: 'bg-date-soon font-semibold text-on-date-soon',
 }
 
@@ -139,49 +119,27 @@ function ApplicationRow({
   }
   const open = app && openStatus(app)
   return (
-    <tr className="text-[13.5px] text-ink-strong even:bg-row/50 hover:bg-row">
-      <td className="relative border-t border-card-border p-0">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute top-1/2 left-3 size-2 -translate-y-1/2 rounded-full',
-            DOT[stage],
-          )}
-        />
-        <select
-          aria-label={`My status, ${name}`}
-          value={stage}
-          onChange={(e) => setStage(e.target.value as Stage)}
-          className={cn(
-            // The focus ring sits inside the cell, so it never covers the next one.
-            'block min-h-9 w-full cursor-pointer appearance-none bg-transparent py-1.5 pr-8 pl-7 text-[13px] font-semibold focus-visible:outline-offset-[-3px]!',
-            TEXT[stage],
-          )}
-        >
-          {STAGES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+    <tr className="text-[14px] text-ink-strong even:bg-row hover:bg-brand-soft">
+      <td className="border-t border-card-border p-0">
+        <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
       </td>
       <th scope="row" className={cn(cell, 'p-0 font-normal')}>
         <button
           type="button"
           onClick={onOpen}
-          className="min-h-9 w-full px-3 py-1.5 font-semibold text-brand hover:underline focus-visible:outline-offset-[-3px]!"
+          className="min-h-7 w-full px-2 py-0.5 text-brand hover:underline focus-visible:outline-offset-[-3px]!"
         >
           <span className="sr-only">Details for </span>
           {firm}
         </button>
       </th>
-      <td className={cell}>
+      <td className={cn(text, 'min-w-[200px]')}>
         {app?.link ? (
           <a
             href={app.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded font-medium text-brand underline-offset-2 hover:underline"
+            className="rounded text-brand underline-offset-2 hover:underline"
           >
             {app.role || 'Posting'}
             <ExternalLink
@@ -219,8 +177,8 @@ function ApplicationRow({
         {app?.closes && dayLabel(app.closes)}
         {app?.closes && open === 'open' && <span className="sr-only"> (open now)</span>}
       </td>
-      <td className={cell}>{app?.latest}</td>
-      <td className={cell}>{app?.locations}</td>
+      <td className={text}>{app?.latest}</td>
+      <td className={text}>{app?.locations}</td>
       <td className={cn(cell, 'whitespace-nowrap tabular-nums')}>
         {app?.lastYear && dayLabel(app.lastYear)}
       </td>
@@ -228,8 +186,11 @@ function ApplicationRow({
   )
 }
 
-// A filter: its name inside the control, then what's chosen; outlined in cyan while it narrows the
-// table.
+// The filter bar's pieces: a bold name above a plain control, like a spreadsheet's toolbar.
+const filterLabel = 'flex flex-col items-center gap-1 text-[14px] font-bold text-ink-strong'
+const filterControl =
+  'min-h-8 rounded-md border border-control-border bg-surface text-[14px] font-normal text-ink-strong'
+
 function Filter<T extends string>({
   label,
   value,
@@ -244,19 +205,15 @@ function Filter<T extends string>({
   onChange: (value: T | '') => void
 }) {
   return (
-    <label
-      className={cn(
-        'flex min-h-[38px] items-center rounded-lg border pl-3 text-[13px] whitespace-nowrap max-[900px]:min-h-11',
-        value ? 'border-brand bg-brand-soft' : 'border-control-border bg-surface hover:bg-row',
-      )}
-    >
-      <span className="text-muted">{label}</span>
+    <label className={filterLabel}>
+      {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T | '')}
         className={cn(
-          'min-w-0 cursor-pointer appearance-none self-stretch rounded-lg bg-transparent py-1.5 pr-8 pl-1.5 font-medium',
-          value ? 'text-brand' : 'text-ink-strong',
+          filterControl,
+          'w-[180px] cursor-pointer appearance-none py-1 pr-8 pl-2.5',
+          value ? 'border-brand bg-brand-soft text-brand' : 'text-muted',
         )}
       >
         <option value="">{any}</option>
@@ -290,7 +247,6 @@ export function Applications() {
   const [removing, setRemoving] = useState<Application | null>(null)
   // Groups the student opened or folded; until then More banks is folded unless filtering.
   const [fold, setFold] = useState<Partial<Record<FirmGroupId, boolean>>>({})
-  const tabs = useIndicator<HTMLDivElement>(view.program)
 
   const inProgram = apps.filter((a) => a.program === view.program)
   // Every listed firm (each application at it in this program, or the firm alone), then the
@@ -301,9 +257,11 @@ export function Applications() {
       label: g.label,
       rows: g.firms.flatMap((firm): Row[] => {
         const at = inProgram.filter((a) => listedFirm(a.firm)?.name === firm)
+        // Keyed by the firm and place, so the row (and focus on its status) stays put when its
+        // first status is set.
         return at.length
-          ? at.map((app) => ({ key: app.id, firm: app.firm, app }))
-          : [{ key: firm, firm }]
+          ? at.map((app, i) => ({ key: `${firm}-${i}`, firm: app.firm, app }))
+          : [{ key: `${firm}-0`, firm }]
       }),
     })),
     {
@@ -340,48 +298,22 @@ export function Applications() {
   return (
     // A container, so the tabs, filters and table fit the room the page has (beside an open sidebar
     // or not), not the window.
-    <div className="@container mx-auto max-w-[1120px] pt-[47px] pb-16">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1 className="flex items-center gap-3 text-[28px] leading-9 font-semibold tracking-[-0.035em] text-ink-strong">
-          <BriefcaseBusiness className="size-[25px] shrink-0 text-brand" strokeWidth={1.75} />
-          Applications
-        </h1>
-        <button
-          type="button"
-          onClick={() => setEditing({})}
-          className={cn(primaryButton, 'min-h-11 px-4 text-[13.5px]')}
-        >
-          <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-          Add application
-        </button>
-      </div>
-      <p className="mt-1 text-[13.5px] text-card-body">
+    <div className="page-wide @container mx-auto pt-[47px] pb-16">
+      <h1 className="page-display text-center text-[40px] leading-[48px] font-semibold tracking-[-0.035em] text-ink-strong">
+        Applications Tracker
+      </h1>
+      <p className="mt-1 text-center text-[14px] text-card-body">
         Set your status at each firm. Open a company to add its program, dates and locations; saved
         in this browser.
       </p>
 
-      {/* The programs: underline tabs, a select where the five don't fit on one line. */}
-      <div className="mt-4">
-        <label className="hidden items-center gap-2.5 text-[13px] text-muted @max-[820px]:flex">
-          Program
-          <select
-            className="min-h-11 min-w-0 flex-1 rounded-lg border border-control-border bg-surface py-2 pr-8 pl-3 text-[14px] text-ink"
-            value={view.program}
-            onChange={(e) => setView({ program: e.target.value as ProgramId })}
-          >
-            {PROGRAMS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
+      {/* The programs: pill tabs, the open one navy. */}
+      <div className="mt-5">
         <div
-          ref={tabs}
           role="tablist"
           aria-label="Program"
           {...rovingTabs}
-          className="slide-indicator slide-underline flex gap-x-6 border-b border-card-border @max-[820px]:hidden"
+          className="flex flex-wrap justify-center gap-2"
         >
           {PROGRAMS.map((p) => {
             const on = view.program === p.id
@@ -393,7 +325,10 @@ export function Applications() {
                 aria-selected={on}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setView({ program: p.id })}
-                className={viewTab(on)}
+                className={cn(
+                  'min-h-8 rounded-full px-5 text-[13px] font-medium whitespace-nowrap text-on-grid transition-colors motion-reduce:transition-none',
+                  on ? 'bg-grid-head' : 'bg-brand hover:bg-grid-head/80',
+                )}
               >
                 {p.label}
               </button>
@@ -402,38 +337,43 @@ export function Applications() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <div className="w-[240px] max-w-full [&>label]:w-full">
-          <ListSearch
+      {/* Search and filters, each named above it, then Add application. */}
+      <div className="mt-5 flex flex-wrap items-end justify-center gap-x-5 gap-y-3">
+        <label className={filterLabel}>
+          Search
+          <input
+            type="search"
             value={view.q}
-            onChange={(q) => setView({ q })}
-            label="Search firms and programs"
+            onChange={(e) => setView({ q: e.target.value })}
+            onKeyDown={(e) => e.key === 'Escape' && setView({ q: '' })}
+            placeholder="Firm or program"
+            className={cn(filterControl, 'w-[200px] px-2.5 placeholder:text-placeholder')}
           />
-        </div>
+        </label>
         <Filter
           label="My status"
-          any="Any"
+          any="No filter"
           value={view.status}
           options={STAGES}
           onChange={(status) => setView({ status })}
         />
         <Filter
           label="Open status"
-          any="Any"
+          any="No filter"
           value={view.open}
           options={OPEN}
           onChange={(open) => setView({ open })}
         />
         <Filter
           label="Location"
-          any="Any"
+          any="No filter"
           value={view.loc}
           options={locations}
           onChange={(loc) => setView({ loc })}
         />
         <Filter
           label="Cover letter"
-          any="Any"
+          any="No filter"
           value={view.cover}
           options={COVER_LETTER}
           onChange={(cover) => setView({ cover })}
@@ -442,30 +382,38 @@ export function Applications() {
           <button
             type="button"
             onClick={() => setView({ q: '', status: '', open: '', loc: '', cover: '' })}
-            className="min-h-[38px] rounded-lg px-2.5 text-[13px] font-medium text-brand hover:bg-row max-[900px]:min-h-11"
+            className="min-h-8 rounded-md px-2 text-[14px] font-medium text-brand hover:underline"
           >
             Clear filters
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => setEditing({})}
+          className={cn(primaryButton, 'min-h-8 px-4 text-[13.5px]')}
+        >
+          <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+          Add application
+        </button>
       </div>
 
       {shown.length ? (
-        // Wide enough, the column headings stay in view as the page scrolls; narrower, the table
-        // scrolls sideways inside its frame, never the page.
-        <div className="mt-3 overflow-x-auto rounded-xl border border-card-border bg-surface @min-[1040px]:overflow-visible">
-          <table className="w-full min-w-[1040px] border-separate border-spacing-0 text-[13px]">
+        // A spreadsheet: one line per row, the table scrolling inside its frame (both ways) with
+        // the column headings and the tier band pinned at its top.
+        <div className="relative mt-5 max-h-[calc(100dvh-64px)] overflow-auto overscroll-contain rounded-t-lg">
+          <table className="w-full border-separate border-spacing-0 border-b border-card-border bg-surface">
             <caption className="sr-only">{program.label}</caption>
             <thead>
               <tr>
-                {COLUMNS.map(([c, width], i) => (
+                {COLUMNS.map((c, i) => (
                   <th
                     key={c}
                     scope="col"
                     className={cn(
-                      'sticky top-0 z-20 h-9 bg-grid-head px-3 text-center text-[12.5px] font-semibold whitespace-nowrap text-on-grid',
-                      width,
-                      i === 0 && 'rounded-tl-[11px] pl-7',
-                      i === COLUMNS.length - 1 && 'rounded-tr-[11px]',
+                      'sticky top-0 z-20 h-8 bg-grid-head px-3 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
+                      i === 0 && 'w-[160px]',
+                      i === 0 && 'rounded-tl-lg',
+                      i === COLUMNS.length - 1 && 'rounded-tr-lg',
                     )}
                   >
                     {c}
@@ -479,24 +427,23 @@ export function Applications() {
                   <th
                     colSpan={COLUMNS.length}
                     scope="rowgroup"
-                    className="sticky top-9 z-10 bg-grid-band p-0 text-left font-normal"
+                    className="sticky top-8 z-10 bg-grid-band p-0 text-left font-normal"
                   >
                     <button
                       type="button"
                       aria-expanded={!folded(g.id)}
                       onClick={() => setFold((f) => ({ ...f, [g.id]: !folded(g.id) }))}
-                      className="flex min-h-8 w-full items-center gap-2 px-3 text-left text-on-grid hover:bg-grid-head focus-visible:outline-offset-[-3px]!"
+                      className="flex min-h-6 w-full items-center gap-2 px-3 text-left text-[14px] text-on-grid hover:bg-grid-head focus-visible:outline-offset-[-3px]!"
                     >
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={cn(
-                          'size-4 shrink-0 transition-transform motion-reduce:transition-none',
-                          folded(g.id) && '-rotate-90',
-                        )}
-                        strokeWidth={2}
-                      />
-                      <span className="text-[13.5px] font-semibold">{g.label}</span>
-                      <span className="text-[12px] tabular-nums opacity-70">{g.rows.length}</span>
+                      {folded(g.id) ? (
+                        <Plus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
+                      ) : (
+                        <Minus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
+                      )}
+                      {g.label}
+                      <span className="text-[12px] text-on-grid/70 tabular-nums">
+                        {g.rows.length}
+                      </span>
                     </button>
                   </th>
                 </tr>

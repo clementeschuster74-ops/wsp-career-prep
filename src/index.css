@@ -32,13 +32,13 @@
   --color-progress: #1f744c;
   --color-progress-soft: #e3f1ea;
   /* The tracker's date cells: open (green) and still to come (cyan), strong enough to scan. */
-  --color-date-open: #a3d9b5;
-  --color-on-date-open: #0b3d24;
-  --color-date-soon: #a9d9f1;
-  --color-on-date-soon: #063a52;
-  /* Its column header and tier bands: dark in both themes, the header darker. */
-  --color-grid-head: #0f1318;
-  --color-grid-band: #2b3239;
+  --color-date-open: #93c47d;
+  --color-on-date-open: #0f1318;
+  --color-date-soon: #8ec5ff;
+  --color-on-date-soon: #0f1318;
+  /* Its column header (navy) and tier bands (black): the same in both themes. */
+  --color-grid-head: #1c244b;
+  --color-grid-band: #000000;
   --color-on-grid: #ffffff;
 
   --color-search-border: #e1e5e8;
@@ -113,13 +113,13 @@
   --color-chart: #4aaee3;
   --color-progress: #8cd6ab;
   --color-progress-soft: #1d3a2c;
-  --color-date-open: #2f6e4a;
-  --color-on-date-open: #ecf9f1;
-  --color-date-soon: #1f5f80;
-  --color-on-date-soon: #e8f5fc;
-  --color-grid-head: #07090b;
-  --color-grid-band: #2f363e;
-  --color-on-grid: #f2f4f6;
+  --color-date-open: #3f6b33;
+  --color-on-date-open: #f2f4f6;
+  --color-date-soon: #2b5c8a;
+  --color-on-date-soon: #f2f4f6;
+  --color-grid-head: #1c244b;
+  --color-grid-band: #000000;
+  --color-on-grid: #ffffff;
 
   --color-search-border: #2e343b;
   --color-search-icon: #bcc4cb;
@@ -214,16 +214,20 @@ select {
   --workspace-gutter: clamp(28px, 3.5vw, 64px);
   padding-inline: var(--workspace-gutter);
 }
-/* Pages share one 1120px column; a question's page sets its own (question-main), and a page of
-   rows to read down (Your path, Achievements) a narrower one. */
-.app-workspace > .mx-auto:where(:not(.question-detail, .page-narrow)) {
+/* Pages share one 1120px column; a question's page sets its own (question-main), a page of rows
+   to read down (Your path, Achievements) a narrower one, and a spreadsheet (Applications) a wider
+   one. */
+.app-workspace > .mx-auto:where(:not(.question-detail, .page-narrow, .page-wide)) {
   max-width: 1120px;
+}
+.app-workspace > .page-wide {
+  max-width: 1600px;
 }
 .app-workspace > .page-narrow {
   max-width: 860px;
 }
 /* Page titles; a question's own title and the Progress greeting set their size. */
-.app-workspace h1:where(:not(.question-title, .page-greeting)) {
+.app-workspace h1:where(:not(.question-title, .page-greeting, .page-display)) {
   font-size: 28px;
   line-height: 36px;
   letter-spacing: -0.035em;

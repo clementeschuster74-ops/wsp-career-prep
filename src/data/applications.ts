@@ -17,15 +17,20 @@ export const PROGRAMS = [
 ] as const
 export type ProgramId = (typeof PROGRAMS)[number]['id']
 
-// Where an application stands, in the order a bank's process runs (a Superday is the final round).
+// Where an application stands, in the order a bank's process runs (a Superday is the final round),
+// then the two ways it ends early. Ids already saved keep their meaning.
 export const STAGES = [
   { id: 'not-applied', label: 'Not applied' },
+  { id: 'interested', label: 'Interested' },
   { id: 'applied', label: 'Applied' },
-  { id: 'online-test', label: 'Online test' },
+  { id: 'online-test', label: 'Online assessment' },
+  { id: 'hirevue', label: 'HireVue' },
+  { id: 'phone', label: 'Phone interview' },
   { id: 'interview', label: 'Interview' },
   { id: 'superday', label: 'Superday' },
-  { id: 'offer', label: 'Offer' },
+  { id: 'offer', label: 'Offer received' },
   { id: 'rejected', label: 'Rejected' },
+  { id: 'not-interested', label: 'Not interested' },
 ] as const
 export type Stage = (typeof STAGES)[number]['id']
 
