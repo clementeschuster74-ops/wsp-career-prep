@@ -775,6 +775,9 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, low ? 0 : drop)
+                // A tall window (iPad, Mac) centres the step instead: set on its buttons it sat at
+                // the foot of an empty screen.
+                if low && wide { Spacer(minLength: 0) }
             }
             .padding(.top, 28)
             .padding(.bottom, 32)

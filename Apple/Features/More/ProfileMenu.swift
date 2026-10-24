@@ -669,7 +669,7 @@ private struct ProfileFeedback: View {
 /// Mac card a heading over the lines.
 private struct ProfileAbout: View {
     private static let lines = [
-        "AI Coach can make mistakes. Double-check important answers.",
+        "Coach can make mistakes. Double-check important answers.",
         "Saved on this device only.",
     ]
 

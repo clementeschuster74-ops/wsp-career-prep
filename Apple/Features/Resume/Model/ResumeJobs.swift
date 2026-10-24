@@ -198,21 +198,32 @@ enum ResumeJobCatalog {
         ("pe", "Private equity"), ("saved", "Saved companies"),
     ]
 
-    private static func matches(_ text: String, _ pattern: String) -> Bool {
-        text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+    /// Compiled once: the feed holds over a thousand openings, and the list asks each of them its
+    /// city and level on every change, which compiling the patterns each time made take seconds.
+    private static func compiled(_ pattern: String) -> NSRegularExpression? {
+        try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
     }
 
+    private static func matches(_ text: String, _ regex: NSRegularExpression?) -> Bool {
+        regex?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
+    private static let cityRules = cityFilters.map { (name: $0.name, regex: compiled($0.pattern)) }
+
+    private static let levelRules: [(name: String, regex: NSRegularExpression?)] = [
+        ("Intern / student", #"\b(?:intern(?:ship)?|summer|graduate|apprentice)\b"#), ("Managing director", #"\bmanaging director\b"#),
+        ("Vice president", #"\b(?:vice president|vp)\b"#), ("Director", #"\bdirector\b"#), ("Associate", #"\bassociate\b"#),
+        ("Analyst", #"\banalyst\b"#),
+    ].map { (name: $0.0, regex: compiled($0.1)) }
+
     static func cities(_ job: JSONValue) -> [String] {
-        cityFilters.filter { matches(job.text("location"), $0.pattern) }.map(\.name)
+        let location = job.text("location")
+        return cityRules.filter { matches(location, $0.regex) }.map(\.name)
     }
 
     static func level(_ job: JSONValue) -> String {
-        let rules: [(String, String)] = [
-            ("Intern / student", #"\b(?:intern(?:ship)?|summer|graduate|apprentice)\b"#), ("Managing director", #"\bmanaging director\b"#),
-            ("Vice president", #"\b(?:vice president|vp)\b"#), ("Director", #"\bdirector\b"#), ("Associate", #"\bassociate\b"#),
-            ("Analyst", #"\banalyst\b"#),
-        ]
-        return rules.first { matches(job.text("role"), $0.1) }?.0 ?? "Other roles"
+        let role = job.text("role")
+        return levelRules.first { matches(role, $0.regex) }?.name ?? "Other roles"
     }
 
     /// The company's group, from the sources, then the jobs.
@@ -224,27 +235,45 @@ enum ResumeJobCatalog {
         return "saved"
     }
 
+    /// Every company's group in one pass (what `group` answers one company at a time, in the same
+    /// order of precedence: the sources, then the first job of the company).
+    static func groups(sources: [JSONValue], jobs: [JSONValue]) -> [String: String] {
+        var result: [String: String] = [:]
+        for source in sources.reversed() where !source.text("group").isEmpty { result[source.text("company")] = source.text("group") }
+        var seen: Set<String> = []
+        for job in jobs {
+            let company = job.text("company")
+            guard seen.insert(company).inserted, result[company] == nil else { continue }
+            let group = job.text("group"), type = job.text("firmType")
+            result[company] = !group.isEmpty ? group : !type.isEmpty ? type : "saved"
+        }
+        return result
+    }
+
     /// The filtered list: the web's search (every word in title, company or location), location,
     /// level and company (or company group), with openings ranked as the web ranks them.
     static func visible(_ jobs: [JSONValue], scope: Scope, sources: [JSONValue], query: String, city: String,
                         level: String, company: String) -> [JSONValue] {
         let terms = query.lowercased().split(whereSeparator: \.isWhitespace)
+        let groupOf = groups(sources: sources, jobs: jobs)
+        func group(_ job: JSONValue) -> String { groupOf[job.text("company")] ?? "saved" }
         let shown = jobs.filter { job in
             (city.isEmpty || cities(job).contains(city)) && (level.isEmpty || self.level(job) == level)
-                && (company.isEmpty || (company.hasPrefix("group:") ? group(job.text("company"), sources: sources, jobs: jobs) == String(company.dropFirst(6)) : job.text("company") == company))
+                && (company.isEmpty || (company.hasPrefix("group:") ? group(job) == String(company.dropFirst(6)) : job.text("company") == company))
                 && terms.allSatisfy { "\(job.text("role")) \(job.text("company")) \(job.text("location"))".lowercased().contains($0) }
         }
         guard scope != .saved else { return shown }
-        func priority(_ job: JSONValue) -> Int {
-            (["bb", "eb", "mm"].contains(group(job.text("company"), sources: sources, jobs: jobs)) ? 8 : 0)
-                + (self.level(job) == "Intern / student" ? 4 : 0) + (self.level(job) == "Analyst" ? 2 : 0) + (cities(job).isEmpty ? 0 : 1)
+        // Each opening's rank is worked out once; a comparator doing it would repeat it for every pair.
+        let ranked = shown.map { job -> (job: JSONValue, priority: Int) in
+            let level = self.level(job)
+            return (job, (["bb", "eb", "mm"].contains(group(job)) ? 8 : 0)
+                + (level == "Intern / student" ? 4 : 0) + (level == "Analyst" ? 2 : 0) + (cities(job).isEmpty ? 0 : 1))
         }
-        return shown.sorted { a, b in
-            let (pa, pb) = (priority(a), priority(b))
-            if pa != pb { return pa > pb }
-            if a.text("company") != b.text("company") { return a.text("company").localizedCompare(b.text("company")) == .orderedAscending }
-            return a.text("role").localizedCompare(b.text("role")) == .orderedAscending
-        }
+        return ranked.sorted { a, b in
+            if a.priority != b.priority { return a.priority > b.priority }
+            if a.job.text("company") != b.job.text("company") { return a.job.text("company").localizedCompare(b.job.text("company")) == .orderedAscending }
+            return a.job.text("role").localizedCompare(b.job.text("role")) == .orderedAscending
+        }.map(\.job)
     }
 
     /// `#clone-job-count`.

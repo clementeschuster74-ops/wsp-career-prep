@@ -12,7 +12,8 @@ struct NavTests {
         }
         #expect(web.count == 7)
         #expect(Page.allCases.map(\.rawValue) == web.map { $0.id })
-        #expect(Page.allCases.map(\.label) == web.map(\.label))
+        // The app says "Coach" where the web says "AI Coach" (owner, 2026-10-23).
+        #expect(Page.allCases.map(\.label) == web.map { $0.label == "AI Coach" ? "Coach" : $0.label })
         #expect(Page.allCases.map(\.blurb) == web.map { $0.blurb })
     }
 

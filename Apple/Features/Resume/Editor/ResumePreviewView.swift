@@ -15,7 +15,7 @@ import SwiftUI
 // and Retry), since SwiftUI has no inline banner.
 //
 // Beside Zoom, the web's score shortcut (`renderScoreShortcut`) as a pill: the Review glyph and
-// "ATS score 82", no ring (clemente, 2026-10-16), which opens the Review tab.
+// "Resume score" (the "ATS score" without a banker block) and its band, no ring (clemente, 2026-10-16), which opens the Review tab.
 
 struct ResumePreviewView: View {
     let review: ResumeReview
@@ -94,8 +94,8 @@ struct ResumePreviewView: View {
             Label {
                 // The widest label held in place, so the pill keeps its width when the score comes.
                 ZStack(alignment: .leading) {
-                    Text(verbatim: "ATS score: Almost There").hidden()
-                    Text(verbatim: value.map { "ATS score: \(ResumeReview.band($0))" } ?? "ATS score")
+                    Text(verbatim: "\(review.scoreName): Almost There").hidden()
+                    Text(verbatim: value.map { "\(review.scoreName): \(ResumeReview.band($0))" } ?? review.scoreName)
                 }
             } icon: {
                 Image(icon: "web.rb-review")

@@ -30,6 +30,15 @@ struct ResumeCoachView: View {
     @State private var speech = SpeechRecognizer()
     @State private var live = LiveVoice()
     @State private var showingHistory = false
+    /// What the field shows while typing. Kept here and written to `coach.draft` when typing
+    /// pauses, a message goes, or the tab closes: `draft` lives in `coach.chats`, which Review reads,
+    /// so writing it on every keystroke made the Review page redraw for each letter and typing here
+    /// dropped words.
+    @State private var text = ""
+    @State private var settling: Task<Void, Never>?
+    /// What `flush` last wrote, so its own echo from `coach.draft` isn't taken for a draft set
+    /// elsewhere and written over words typed since.
+    @State private var written = ""
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -79,7 +88,9 @@ struct ResumeCoachView: View {
             .frame(maxWidth: 820)
             .frame(maxWidth: .infinity)
         }
-        .defaultScrollAnchor(.bottom)
+        // A conversation sits at its latest message; the empty state sits in the middle, not under
+        // half a screen of nothing.
+        .defaultScrollAnchor(coach.messages.isEmpty ? .center : .bottom)
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
         .safeAreaBar(edge: .bottom, spacing: 0) {
@@ -88,16 +99,25 @@ struct ResumeCoachView: View {
                     if aiOn { permissionMenu }
                     Spacer(minLength: 8)
                     chatButton("New chat", icon: "web.rb-new-chat", hint: "Start a new chat. This conversation stays in History.") {
+                        flush()
                         coach.newChat()
                     }
                     chatButton("History", icon: "web.rb-chat-history", hint: "Reopen a previous chat") {
+                        flush()
                         coach.save()
                         showingHistory = true
                     }
                 }
                 AIComposer(
-                    value: coach.draft,
-                    onChange: { coach.draft = $0 },
+                    value: text,
+                    onChange: { typed in
+                        text = typed
+                        settling?.cancel()
+                        settling = Task {
+                            try? await Task.sleep(for: .milliseconds(600))
+                            if !Task.isCancelled { flush() }
+                        }
+                    },
                     onSend: { send(nil) },
                     onStop: { coach.stop() },
                     label: "Message Coach",
@@ -112,8 +132,9 @@ struct ResumeCoachView: View {
                     onDictate: {
                         if speech.listening {
                             // The gateway's last words land a moment after the mic stops.
-                            Task { coach.draft = await speech.finish() }
+                            Task { text = await speech.finish(); flush() }
                         } else {
+                            flush()
                             speech.start(from: coach.draft)
                         }
                     },
@@ -136,14 +157,18 @@ struct ResumeCoachView: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: speech.transcript) {
-            if speech.listening { coach.draft = speech.transcript }
+            if speech.listening { text = speech.transcript }
         }
+        .onAppear { text = coach.draft }
+        // A draft set elsewhere: sent, restored from History, or spoken.
+        .onChange(of: coach.draft) { _, draft in if draft != text, draft != written { text = draft } }
         .onChange(of: coach.status) { _, status in
             // The web's role="status".
             if let status { AccessibilityNotification.Announcement(status.text).post() }
         }
         .task { await live.refreshAvailability() }
         .onDisappear {
+            flush()
             speech.stop()
             live.stop(now: true)
             coach.save()
@@ -269,18 +294,26 @@ struct ResumeCoachView: View {
 
     // MARK: Run (sendCoachMessage, runCoachWorkingCopy)
 
+    private func flush() {
+        settling?.cancel()
+        written = text
+        if coach.draft != text { coach.draft = text }
+    }
+
     /// Sends `prompt` (a starter), or the field when nil.
     private func send(_ prompt: String?) {
+        flush()
         // Voice on: typing goes to the voice, as a turn it answers aloud.
         if prompt == nil, live.voiceActive {
             live.sendText(coach.draft)
+            text = ""
             coach.draft = ""
             return
         }
         // Dictating: wait for the last words, then send.
         if speech.listening {
             Task {
-                coach.draft = await speech.finish()
+                text = await speech.finish()
                 send(prompt)
             }
             return

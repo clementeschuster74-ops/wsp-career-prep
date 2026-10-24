@@ -21,7 +21,7 @@ struct NotePanel: View {
     }
 
     static let placeholder = "What to remember, a mistake you made, how you'd say it…"
-    static let hint = "Private, saved on this device. The AI Coach sees it when you practice this question."
+    static let hint = "Private, saved on this device. Coach sees it when you practice this question."
 
     var body: some View {
         NavigationStack {

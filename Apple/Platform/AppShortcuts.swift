@@ -8,8 +8,8 @@ import AppIntents
 // Open question takes a question's number ("ACC-12"), for the student's own shortcuts.
 
 struct OpenCoachIntent: AppIntent {
-    static let title: LocalizedStringResource = "Open AI Coach"
-    static var description: IntentDescription { IntentDescription("Opens the AI Coach.") }
+    static let title: LocalizedStringResource = "Open Coach"
+    static var description: IntentDescription { IntentDescription("Opens Coach.") }
     static let openAppWhenRun = true
 
     @MainActor func perform() async throws -> some IntentResult {
@@ -71,8 +71,8 @@ struct WSPPrepShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: OpenCoachIntent(),
-            phrases: ["Open \(.applicationName) AI Coach", "Ask \(.applicationName) Coach"],
-            shortTitle: "AI Coach",
+            phrases: ["Open \(.applicationName) Coach", "Ask \(.applicationName) Coach"],
+            shortTitle: "Coach",
             systemImageName: "bubble.left.and.text.bubble.right"
         )
         AppShortcut(

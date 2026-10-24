@@ -990,10 +990,10 @@ struct DrillPanel: View {
         if let openInCoach {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: openInCoach) {
-                    Text("Open in AI Coach \(Image(icon: "lucide.arrow-up-right"))")
+                    Text("Open in Coach \(Image(icon: "lucide.arrow-up-right"))")
                 }
                 .tint(.brand)
-                .accessibilityLabel("Open in AI Coach")
+                .accessibilityLabel("Open in Coach")
             }
         }
     }
@@ -1261,7 +1261,7 @@ private struct DrillHeader: View {
                 Button(action: onOpenInCoach) {
                     HStack(spacing: 4) {
                         if label {
-                            Text("Open in AI Coach").fixedSize()
+                            Text("Open in Coach").fixedSize()
                         }
                         // ArrowUpRight, 14 px at a 2 stroke.
                         MetaSymbol("arrow.up.right", size: 14, weight: .medium)
@@ -1273,7 +1273,7 @@ private struct DrillHeader: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Open in AI Coach")
+                .accessibilityLabel("Open in Coach")
             }
             Button(action: onClose) {
                 // The web's X, 18 px at a 2 stroke.

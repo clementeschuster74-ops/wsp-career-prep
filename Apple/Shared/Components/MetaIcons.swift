@@ -53,21 +53,6 @@ enum MetaIcons {
         }
     }
 
-    /// A meta item in words, for a row's Details: what the tag means for the student's role.
-    static func explain(_ item: Item, role: String) -> String {
-        switch item {
-        case .tier(.always): "Always asked: expect it in \(role) interviews."
-        case .tier(.usually): "Often asked: it comes up in many \(role) interviews."
-        case .tier(.sometimes): "Rarely asked: extra practice, not on your \(role) list."
-        case .notAsked(let text): "\(text): outside your list."
-        case .yours: "Yours: a question you added."
-        case .difficulty(.easy): "Easy: among the easier questions in the bank."
-        case .difficulty(.medium): "Medium: middle of the bank for difficulty."
-        case .difficulty(.hard): "Hard: among the hardest questions in the bank."
-        case .wordings(let count): "\(count) wordings: interviewers ask it in different words."
-        }
-    }
-
     /// How many ways the question is worded (its own plus its variants), or nil when it has only one.
     static func wordingCount(_ x: Question) -> Int? {
         guard let variants = x.variants, !variants.isEmpty else { return nil }
@@ -444,13 +429,16 @@ struct ToggleChip: View {
             HStack(spacing: 4) {
                 if let icon { MetaSymbol(icon) }
                 Text(verbatim: label)
-                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                    .font(QuestionMetaLine.font)
                 MetaSymbol("lucide.chevron-down")
                     .rotationEffect(.degrees(open ? 180 : 0))
                     // Its own turn, also when what it opens appears at once (a list row).
                     .animation(reduceMotion ? nil : Motion.disclosure, value: open)
+                    .foregroundStyle(.iconMuted)
             }
-            .foregroundStyle(.brand)
+            // The meta line's own colors, as the web's chip has its icons in Icon Muted (owner,
+            // 2026-10-23: "fix the color").
+            .foregroundStyle(.muted)
             #if os(iOS)
             .frame(minHeight: 44)
             #endif

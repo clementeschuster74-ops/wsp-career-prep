@@ -136,11 +136,9 @@ struct ShowAllButton: View {
 /// pick cached in NextStep), else the first of them; with every stage done, a mock interview to
 /// keep it fresh (Home.tsx:410-474).
 ///
-/// Home's v2 (owner, 2026-10-23): a tile like the others, no cyan fill and no pill ("I do not like
-/// that giant blue button"); Prep Cyan marks only "Up next" and the action. At its top, the stage
-/// the step belongs to, in its ring with where it stands; under it the step, its reason and the
-/// action in words are one button, as the web's whole card is. The road to the interview has its
-/// own tiles (`PathTiles`).
+/// Home's v2 (owner, 2026-10-23): a tile like the others, no cyan fill and no giant button ("I do
+/// not like that giant blue button"); the web's small Prep Cyan pill for the action. The road to
+/// the interview has its own tile (`PathGlance`).
 struct UpNextCard: View {
     let stage: ReadyPath.Stage?
     let items: [ReadyPath.Item]
@@ -207,85 +205,69 @@ struct UpNextCard: View {
         }
     }
 
-    /// The stage the step belongs to (its ring, "Up next", its name and where it stands), then the
-    /// step as one button. Compact (owner, 2026-10-23: the card took too much room).
+    /// The web's Up next, compact (owner, 2026-10-23: "too big and could be more polished"): "Up
+    /// next · stage" in Prep Cyan with where the stage stands at the right, the step, the AI's reason,
+    /// then "Picked by AI" and the action as a small Prep Cyan pill. The whole card is one button, as
+    /// the web's is.
     private func face(_ step: NextStep.Step, reason: String?, kicker: String) -> some View {
-        let title = Text(verbatim: kicker)
-            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
-        let status = stage.map {
-            Text(verbatim: $0.status)
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-        }
-        return VStack(alignment: .leading, spacing: 10) {
-            // The Z's first stroke: what it is at the top left, where the stage stands at the top
-            // right; stacked when they don't fit on one line.
-            HStack(spacing: 10) {
-                if let stage {
-                    StageRing(stage: stage, size: 36)
-                }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        title
-                        Spacer(minLength: 8)
-                        status
-                    }
-                    VStack(alignment: .leading, spacing: 1) {
-                        title
-                        status
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .foregroundStyle(.brand)
-            }
-            .accessibilityElement(children: .combine)
-            button(step, reason: reason)
-        }
-    }
-
-    private func button(_ step: NextStep.Step, reason: String?) -> some View {
         Button {
             router.openAddress(step.action.to, in: catalog)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        eyebrow(kicker)
+                        Spacer(minLength: 8)
+                        status
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        eyebrow(kicker)
+                        status
+                    }
+                }
                 Text(verbatim: step.title)
-                    .font(.inter(.bold, size: 22, relativeTo: .title2))
-                    .tracking(-0.3)
-                Text(verbatim: step.detail)
-                    .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                    .padding(.top, 2)
+                    .font(.inter(.semibold, size: 20, relativeTo: .title3))
+                    .tracking(-0.4)
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+                if let reason {
+                    Text(verbatim: readable(reason))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .lineSpacing(2)
+                        .foregroundStyle(.cardBody)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                }
                 Spacer(minLength: 12)
-                // The Z's last stroke: why, at the bottom left; the action at the bottom right.
                 let bottom = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                    : AnyLayout(HStackLayout(alignment: .bottom, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
                 bottom {
                     Group {
-                        if let reason {
-                            // "Picked by AI" kept on one line with its sparkle, never "AI" alone.
-                            Text("\(Text(verbatim: readable(reason))) \(Text("\(Image(icon: "phosphor.sparkle"))\u{00A0}Picked\u{00A0}by\u{00A0}AI"))")
-                                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        if reason != nil {
+                            // Kept on one line with its sparkle, never "AI" alone.
+                            Text("\(Image(icon: "phosphor.sparkle"))\u{00A0}Picked\u{00A0}by\u{00A0}AI")
+                                .font(.inter(.regular, size: 12, relativeTo: .caption))
                                 .foregroundStyle(.muted)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    // The action as words, not a pill: the whole card is the button (owner, 2026-10-23:
-                    // no giant button).
-                    HStack(spacing: 4) {
+                    HStack(spacing: 6) {
                         Text(verbatim: step.action.label)
                         Image(icon: "lucide.arrow-right")
                             .accessibilityHidden(true)
                     }
-                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.brand)
+                    .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
+                    .foregroundStyle(.page)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 36)
+                    .background(Color.brand, in: .capsule)
                     .fixedSize()
                 }
             }
-            .foregroundStyle(.inkStrong)
             .multilineTextAlignment(.leading)
+            // Beside the week on iPad, the action sits at the card's foot.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .contentShape(.rect)
         }
@@ -294,6 +276,23 @@ struct UpNextCard: View {
         .accessibilityLabel(HomeRules.upNextLabel(step))
         .accessibilityValue(reason.map { "\(readable($0)) Picked by AI" } ?? "")
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func eyebrow(_ kicker: String) -> some View {
+        Text(verbatim: kicker)
+            .font(.inter(.semibold, size: 13, relativeTo: .footnote))
+            .foregroundStyle(.brand)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var status: some View {
+        if let stage {
+            Text(verbatim: stage.status)
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
+                .monospacedDigit()
+                .foregroundStyle(.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func readable(_ reason: String) -> String {
