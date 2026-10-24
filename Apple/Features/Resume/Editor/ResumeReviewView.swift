@@ -6,12 +6,13 @@ import SwiftUI
 // text… really rethink this"). The web's words and the engine's data, in cards at iOS sizes: body
 // 17, secondary 15, card titles 20. Nothing is clipped at first load; the page scrolls.
 //
-// - Score card: ATS score | Skill match as a segmented Picker; the score as a plain "82 of 100"
-//   (52 pt) with an 8 pt meter in its tone and the web's caption, with no ring (clemente: "I do not
-//   like the 100"). The number is the web's own: the ATS score (the PDF read-back plus the content
-//   checks), with AI on or off; the AI quality grade sits beside it and never changes it. The meter
-//   is hidden from VoiceOver: the number and the caption say it all, as the web's ring is
-//   aria-hidden. Then the Checklist view and "Judged as" as menu Picker rows.
+// - Score card: ATS score | Skill match as a segmented Picker; the score as its band ("Almost
+//   There", 40 pt), never the number, as every result in the app (owner, 2026-10-23; the web shows
+//   "82 of 100"), with an 8 pt meter in its tone and the web's caption. The band comes from the
+//   web's own score: the ATS score (the PDF read-back plus the content checks), with AI on or off;
+//   the AI quality grade sits beside it and never changes it. The parts, the quality grade and its
+//   ratings read as bands too. The meter is hidden from VoiceOver: the band and the caption say it
+//   all, as the web's ring is aria-hidden. Then the Checklist view and "Judged as" as menu Picker rows.
 // - AI card: Assess resume with AI (Coach's grade run, kept in its chat) with its help line, then
 //   Fix resume with AI, which takes the flagged findings one at a time through Coach and applies
 //   the changes it may (AI on); else the web's AI-off note.
@@ -184,17 +185,12 @@ struct ResumeReviewView: View {
         let value = Self.shown(review, resume, kind: kind)
         VStack(alignment: .leading, spacing: 10) {
             if let value {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: "\(value)")
-                        .font(.inter(.semibold, size: 52, relativeTo: .largeTitle))
-                        .monospacedDigit()
-                        .foregroundStyle(.inkStrong)
-                    Text("of 100")
-                        .font(.inter(.medium, size: 17, relativeTo: .body))
-                        .foregroundStyle(.muted)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(kind == .resume ? "ATS score" : "Skill match") \(value) of 100")
+                Text(verbatim: ResumeReview.band(value))
+                    .font(.inter(.semibold, size: 40, relativeTo: .largeTitle))
+                    .tracking(-0.8)
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("\(kind == .resume ? "ATS score" : "Skill match"): \(ResumeReview.band(value))")
                 ProgressView(value: Double(value), total: 100)
                     .progressViewStyle(MeterStyle(height: 8, fill: Self.color(ResumeReview.tone(value))))
                     .accessibilityHidden(true)
@@ -248,13 +244,13 @@ struct ResumeReviewView: View {
         if review.analyzed != generation { return review.analysis == nil ? "Checking your resume…" : "Updating after your edit…" }
         if source == .ai {
             guard review.currentGrade(grade, generation: generation) != nil else { return "No current AI assessment" }
-            return review.aiScore(grade, generation: generation).map { "AI assessment \($0) of 100" } ?? "AI review needs your input · no complete AI score"
+            return review.aiScore(grade, generation: generation).map { "AI assessment: \(ResumeReview.band($0))" } ?? "AI review needs your input · no complete AI score"
         }
         if review.score == nil { return "Score unavailable. Check again." }
         if !aiOn { return "\(atsCaption). AI review is off." }
         if let error = review.qualityError { return "\(atsCaption). Couldn’t review quality. \(error)" }
         guard review.reviewed == generation, let quality = review.quality?["quality"]?.integerValue else { return "\(atsCaption). Reviewing quality…" }
-        return "\(atsCaption) · AI quality grade \(quality)"
+        return "\(atsCaption) · AI quality grade: \(ResumeReview.band(quality))"
     }
 
     /// `jobMatchCounts` ("Required 4/6 · Preferred 2/3"), else the three counts.
@@ -274,9 +270,9 @@ struct ResumeReviewView: View {
         let score = reason != nil || review.analysisError != nil ? nil : review.score
         let match = jobText(resume).isEmpty ? nil : review.matchScore
         let updating = score != nil && review.updating(generation: generation)
-        let base = reason.map { "ATS score not scored. \($0)" } ?? (score.map { "ATS score \($0) of 100" } ?? "ATS score unavailable")
+        let base = reason.map { "ATS score not scored. \($0)" } ?? (score.map { "ATS score: \(ResumeReview.band($0))" } ?? "ATS score unavailable")
         return base.replacingOccurrences(of: ".", with: "", options: .anchored.union(.backwards))
-            + (match.map { ", skill match \($0) of 100" } ?? "") + (updating ? ", updating" : "")
+            + (match.map { ", skill match: \(ResumeReview.band($0))" } ?? "") + (updating ? ", updating" : "")
     }
 
     // MARK: AI card (syncReviewAssessmentControl, syncReviewFixControl)
@@ -533,9 +529,9 @@ struct ResumeReviewView: View {
                 Text("Rated against good \(field) resumes at your stage. This grade is separate from your ATS score.")
                     .font(Self.secondary)
                     .foregroundStyle(.cardBody)
-                part("Quality grade", value: "\(Self.points(quality["quality"])) / 100", summary: "", earned: nil, maximum: nil)
+                part("Quality grade", value: Self.band(quality["quality"], of: 100), summary: "", earned: nil, maximum: nil)
                 ForEach(Self.criteria.filter { ratings[$0.id] != nil }, id: \.id) { criterion in
-                    part(criterion.label, value: "\(Self.points(ratings[criterion.id]?["rating"])) / 5",
+                    part(criterion.label, value: Self.band(ratings[criterion.id]?["rating"], of: 5),
                          summary: ratings[criterion.id]?.text("reason") ?? "", earned: nil, maximum: nil)
                 }
             } header: {
@@ -594,7 +590,7 @@ struct ResumeReviewView: View {
         Section {
             ForEach(Array((ats["components"]?.items ?? []).enumerated()), id: \.offset) { _, component in
                 part(component.text("label"),
-                     value: "\(Self.points(component["earned"])) / \(Self.points(component["max"]))",
+                     value: Self.band(component["earned"], of: component["max"].flatMap(ResumeReview.number) ?? 0),
                      summary: component.text("summary"),
                      earned: component["earned"].flatMap(ResumeReview.number),
                      maximum: component["max"].flatMap(ResumeReview.number))
@@ -632,9 +628,9 @@ struct ResumeReviewView: View {
         }
     }
 
-    static func points(_ value: JSONValue?) -> String {
-        guard let number = value.flatMap(ResumeReview.number) else { return "0" }
-        return number.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "en_US")))
+    /// A part's points as its band (`ResumeReview.band`); none without points.
+    static func band(_ value: JSONValue?, of maximum: Double) -> String {
+        ResumeReview.band(value.flatMap(ResumeReview.number) ?? 0, of: maximum) ?? ""
     }
 
     /// `atsMarkup`'s note.
@@ -698,7 +694,7 @@ struct ResumeReviewView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: label).font(.inter(.semibold, size: 17, relativeTo: .body))
                 Spacer(minLength: 8)
-                Text(verbatim: value).monospacedDigit().foregroundStyle(.cardBody)
+                Text(verbatim: value).foregroundStyle(.cardBody)
             }
             if let earned, let maximum, maximum > 0 {
                 ProgressView(value: min(max(earned, 0), maximum), total: maximum)
@@ -1153,11 +1149,12 @@ private struct ResumeCheckGroup: View {
         }
     }
 
-    /// `checklistRowMarkup`'s points line.
+    /// `checklistRowMarkup`'s points line, in words: whether it lowers the score, not by how many
+    /// points (results are bands, never numbers).
     static func pointCopy(_ check: JSONValue) -> String {
         let effect = check["pointEffect"].flatMap(ResumeReview.number) ?? 0
-        if check["scored"]?.flagValue == true { return "−\(Int(abs(min(0, effect)).rounded())) points in content checks" }
-        return check.text("evaluator") == "heuristic" ? "Advice · no points deducted" : "Unscored"
+        if check["scored"]?.flagValue == true { return effect < 0 ? "Lowers your ATS score" : "Counts toward your ATS score" }
+        return check.text("evaluator") == "heuristic" ? "Advice · doesn’t change your score" : "Unscored"
     }
 }
 

@@ -94,10 +94,9 @@ struct ResumePreviewView: View {
             Label {
                 // The widest label held in place, so the pill keeps its width when the score comes.
                 ZStack(alignment: .leading) {
-                    Text(verbatim: "ATS score 100").hidden()
-                    Text(verbatim: value.map { "ATS score \($0)" } ?? "ATS score")
+                    Text(verbatim: "ATS score: Almost There").hidden()
+                    Text(verbatim: value.map { "ATS score: \(ResumeReview.band($0))" } ?? "ATS score")
                 }
-                .monospacedDigit()
             } icon: {
                 Image(icon: "web.rb-review")
                     .font(.system(size: 20))

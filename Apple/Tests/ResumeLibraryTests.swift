@@ -779,4 +779,16 @@ struct ResumeCoachTests {
         #expect(ResumeCoach.saved(.object(["version": .number(2), "deleted": .bool(true)])) == .empty)
         #expect(ResumeCoach.saved(.object(["version": .number(1), "chats": .array([])])) == .unreadable)
     }
+
+    @Test func resumeScoresReadAsBandsNeverNumbers() {
+        #expect(ResumeReview.band(100) == "Nailed It")
+        #expect(ResumeReview.band(80) == "Nailed It")
+        #expect(ResumeReview.band(79) == "Almost There")
+        #expect(ResumeReview.band(60) == "Almost There")
+        #expect(ResumeReview.band(59) == "Shaky")
+        #expect(ResumeReview.band(4, of: 5) == "Nailed It")
+        #expect(ResumeReview.band(3, of: 5) == "Almost There")
+        #expect(ResumeReview.band(12, of: 30) == "Shaky")
+        #expect(ResumeReview.band(3, of: 0) == nil)
+    }
 }
