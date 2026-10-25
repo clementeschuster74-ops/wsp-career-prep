@@ -6,6 +6,8 @@
 
 web
 
+The native iPhone, iPad and Mac app has its own record, `Apple/PRODUCT.md` (platform `ios`).
+
 ## Users
 
 Wall Street Prep Select participants preparing for finance interviews. The primary user is an

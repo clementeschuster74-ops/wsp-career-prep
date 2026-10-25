@@ -15,6 +15,7 @@ it('groups the AI Coach start screen, Ask, Study and mocks under one sidebar ite
     'AI Coach',
     'Resume Builder',
     'Networking',
+    'Applications',
     'Books',
   ])
   expect(nav.getByRole('button', { name: 'AI Coach' })).toHaveAttribute('aria-current', 'page')
