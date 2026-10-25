@@ -1,5 +1,6 @@
-import { Minus, Play, Plus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Play } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { filterControl, filterLabel, Filter, MultiFilter } from './Filters'
 import { PinnedHeader } from './PinnedHeader'
 import { StatusMenu } from './StatusMenu'
@@ -23,6 +24,7 @@ import {
 } from '@/data/applications'
 import { FIRM_GROUPS, firmKey, listedFirm, type FirmGroupId } from '@/data/firms'
 import { postingsFor, useJobFeeds, type FeedPosting } from '@/data/jobFeeds'
+import { reducedMotion, token } from '@/lib/motion'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn, rovingTabs } from '@/lib/utils'
@@ -301,6 +303,16 @@ export function Applications() {
     navigate(viewUrl({ ...view, ...patch }), { replace: true })
   // Groups the student folded; all open at first, like Trackr's.
   const [fold, setFold] = useState<Partial<Record<FirmGroupId, boolean>>>({})
+  const table = useRef<HTMLTableElement>(null)
+  const folding = useRef(false)
+  const toggle = (id: FirmGroupId) => {
+    const flip = () => flushSync(() => setFold((f) => ({ ...f, [id]: !f[id] })))
+    const body = table.current?.querySelector<HTMLElement>(`tbody[data-group="${id}"]`)
+    if (!body?.animate || reducedMotion()) return flip()
+    if (folding.current) return
+    folding.current = true
+    void foldGroup(body, !fold[id], flip).finally(() => (folding.current = false))
+  }
 
   const inProgram = apps.filter((a) => a.program === view.program)
   // Every listed firm: each application at it in this program, or the firm alone.
@@ -445,7 +457,7 @@ export function Applications() {
             ref={setFrame}
             className="relative overflow-x-auto rounded-lg border border-card-border"
           >
-            <table className="w-full border-separate border-spacing-0 bg-surface">
+            <table ref={table} className="w-full border-separate border-spacing-0 bg-surface">
               <caption className="sr-only">{program.label}</caption>
               <thead>
                 <tr>
@@ -466,7 +478,7 @@ export function Applications() {
                 </tr>
               </thead>
               {shown.map((g) => (
-                <tbody key={g.id}>
+                <tbody key={g.id} data-group={g.id}>
                   <tr>
                     <th
                       colSpan={columns.length}
@@ -476,24 +488,12 @@ export function Applications() {
                       <button
                         type="button"
                         aria-expanded={!folded(g)}
-                        onClick={() => setFold((f) => ({ ...f, [g.id]: !folded(g) }))}
+                        onClick={() => toggle(g.id)}
                         className="flex min-h-6 w-full items-center text-left text-[14px] text-on-grid hover:bg-grid-head focus-visible:outline-offset-[-3px]!"
                       >
                         {/* Pinned left, so the label stays in view as the table scrolls sideways. */}
                         <span className="sticky left-3 flex items-center gap-2">
-                          {folded(g) ? (
-                            <Plus
-                              aria-hidden="true"
-                              className="size-3.5 shrink-0"
-                              strokeWidth={3}
-                            />
-                          ) : (
-                            <Minus
-                              aria-hidden="true"
-                              className="size-3.5 shrink-0"
-                              strokeWidth={3}
-                            />
-                          )}
+                          <FoldIcon open={!folded(g)} />
                           {g.label}
                         </span>
                       </button>
@@ -519,4 +519,63 @@ export function Applications() {
       )}
     </div>
   )
+}
+
+// A tier band's plus: while the group is open it turns a half turn and its upright stroke folds away, leaving a minus.
+function FoldIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={3}
+      strokeLinecap="round"
+      className={cn(
+        'size-3.5 shrink-0 transition-[rotate] duration-(--motion-disclosure)',
+        open && 'rotate-180',
+      )}
+    >
+      <path d="M5 12h14" />
+      <path
+        d="M12 5v14"
+        className={cn(
+          'origin-center transition-[scale] duration-(--motion-disclosure)',
+          open && 'scale-y-0',
+        )}
+      />
+    </svg>
+  )
+}
+
+// Folds a tier group open or shut: its rows fade while the groups below slide by their height,
+// over them when closing and off them when opening; `flip` changes the state at the right moment
+// (after closing, before opening). The groups below are raised over the pinned status cells.
+async function foldGroup(body: HTMLElement, closing: boolean, flip: () => void) {
+  const options = { duration: parseFloat(token('disclosure')), easing: token('ease-out') }
+  const later: HTMLElement[] = []
+  for (let n = body.nextElementSibling; n; n = n.nextElementSibling)
+    if (n instanceof HTMLElement) later.push(n)
+  if (!closing) flip()
+  const rows = [...body.children].slice(1) as HTMLElement[]
+  const h = rows.reduce((sum, r) => sum + r.offsetHeight, 0)
+  const raised = later.map((b) => {
+    b.style.position = 'relative'
+    b.style.zIndex = '6'
+    const shift = closing ? ['none', `translateY(${-h}px)`] : [`translateY(${-h}px)`, 'none']
+    return b.animate(
+      shift.map((transform) => ({ transform })),
+      { ...options, fill: 'forwards' },
+    )
+  })
+  const fades = rows.map((r) =>
+    r.animate(closing ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], {
+      ...options,
+      fill: 'forwards',
+    }),
+  )
+  await Promise.allSettled([...raised, ...fades].map((a) => a.finished))
+  if (closing) flip()
+  for (const a of [...raised, ...fades]) a.cancel()
+  for (const b of later) b.style.position = b.style.zIndex = ''
 }
