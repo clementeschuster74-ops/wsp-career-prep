@@ -1052,7 +1052,7 @@ function NotePanel({
             className="question-note block min-h-32 w-full flex-1 rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
           />
           <p id={hintId} className="mt-2 text-[12px] text-muted">
-            Private, saved on this device. The AI Coach sees it when you practice this question.
+            Saved on this device. When you practice this question, it’s sent to the AI Coach with your answer.
           </p>
           {/* A fixed row, so nothing moves as it saves or when Delete appears */}
           <div className="mt-1 flex min-h-11 items-center gap-3 text-[12.5px] text-muted">

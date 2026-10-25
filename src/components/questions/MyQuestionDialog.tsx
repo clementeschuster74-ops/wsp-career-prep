@@ -211,7 +211,7 @@ export function MyQuestionDialog({
         </div>
       </div>
       <p className="mt-4 text-[12px] text-muted">
-        Private to you and saved on this device. With a topic, it’s also listed there.
+        Saved on this device. With a topic, it’s also listed there.
       </p>
 
       <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
