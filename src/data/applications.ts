@@ -1,32 +1,67 @@
 import { useSyncExternalStore } from 'react'
+import { dayKey } from './activity'
 
-// The student's applications (the Applications page): each firm and role they're applying to,
-// where it stands, its dates, the posting and their notes. Kept in this browser like the rest of
-// their progress, under its own key; checked item by item on every read, so one damaged entry
-// never costs the others.
+// The student's applications (the Applications page): each firm and program they're applying to,
+// where it stands, the dates and details they've found, the posting and their notes. Kept in this
+// browser like the rest of their progress, under its own key; checked item by item on every read,
+// so one damaged entry never costs the others. Nothing here comes from a listings feed: every date,
+// location and stage is one the student wrote down, and stays empty until they do.
 
-// Where an application stands, in the order a bank's process runs (a Superday is the final round).
+// The recruiting programs, one tab each on the Applications page.
+export const PROGRAMS = [
+  { id: 'sa-2027', label: 'Summer Analyst 2027' },
+  { id: 'ft-2027', label: 'Full-Time Programs 2027' },
+  { id: 'sa-2028', label: 'Summer Analyst 2028' },
+  { id: 'ft-2028', label: 'Full-Time Programs 2028' },
+  { id: 'insight', label: 'Insight Programs' },
+] as const
+export type ProgramId = (typeof PROGRAMS)[number]['id']
+
+// Where an application stands, in the order a bank's process runs, then the two ways it ends early
+// and Not Applied (every firm's default) last. Saved ids keep their meaning across renames: a
+// Superday is the Assessment Centre, an interview the face-to-face one, applied is Application
+// Submitted.
 export const STAGES = [
-  { id: 'not-applied', label: 'Not applied' },
-  { id: 'applied', label: 'Applied' },
-  { id: 'online-test', label: 'Online test' },
-  { id: 'interview', label: 'Interview' },
-  { id: 'superday', label: 'Superday' },
-  { id: 'offer', label: 'Offer' },
+  { id: 'interested', label: 'Interested' },
+  { id: 'applied', label: 'Application Submitted' },
+  { id: 'online-test', label: 'Online Assessment' },
+  { id: 'case-study', label: 'Case Study' },
+  { id: 'hirevue', label: 'HireVue' },
+  { id: 'phone', label: 'Telephone Interview' },
+  { id: 'video', label: 'Video Interview' },
+  { id: 'interview', label: 'Face-to-face Interview' },
+  { id: 'superday', label: 'Assessment Centre' },
+  { id: 'offer', label: 'Offer Received' },
   { id: 'rejected', label: 'Rejected' },
+  { id: 'not-interested', label: 'Not Interested' },
+  { id: 'not-applied', label: 'Not Applied' },
 ] as const
 export type Stage = (typeof STAGES)[number]['id']
+
+export const COVER_LETTER = [
+  { id: 'required', label: 'Required' },
+  { id: 'not-required', label: 'Not required' },
+] as const
+export type CoverLetter = (typeof COVER_LETTER)[number]['id'] | ''
 
 export type Application = {
   id: string
   firm: string
-  // The program or position, e.g. "2028 Summer Analyst" ('' when not given).
+  program: ProgramId
+  // The program's name at the firm, e.g. "Investment Banking Summer Analyst" ('' when not given).
   role: string
   stage: Stage
-  // YYYY-MM-DD, or null: the day they applied, and the next date that matters (the deadline, a
-  // test's due date or an interview).
+  // YYYY-MM-DD, or null: when applications open and close, when they opened last year, and the day
+  // the student applied.
+  opens: string | null
+  closes: string | null
+  lastYear: string | null
   applied: string | null
-  next: string | null
+  // How far the firm's process has got, in the student's words ("First-round interviews").
+  latest: string
+  // Where the program is, as typed: "New York, London".
+  locations: string
+  coverLetter: CoverLetter
   // The posting, an http(s) address ('' when not given).
   link: string
   notes: string
@@ -35,7 +70,32 @@ export type Application = {
 }
 export type ApplicationDraft = Omit<Application, 'id' | 'updated'> & { id?: string }
 
-export const FIELD_LIMITS = { firm: 80, role: 120, link: 500, notes: 2000, count: 500 }
+// A firm's entry with nothing written yet.
+export const blankApplication = (firm: string, program: ProgramId): ApplicationDraft => ({
+  firm,
+  program,
+  role: '',
+  stage: 'not-applied',
+  opens: null,
+  closes: null,
+  lastYear: null,
+  applied: null,
+  latest: '',
+  locations: '',
+  coverLetter: '',
+  link: '',
+  notes: '',
+})
+
+export const FIELD_LIMITS = {
+  firm: 80,
+  role: 120,
+  latest: 80,
+  locations: 120,
+  link: 500,
+  notes: 2000,
+  count: 500,
+}
 const KEY = 'applications'
 
 const str = (x: unknown, max: number) => (typeof x === 'string' ? x.trim().slice(0, max) : '')
@@ -68,28 +128,81 @@ export function cleanLink(x: unknown): string | null {
 }
 
 // One saved entry, or null when it can't be one (no id or no firm). Anything else that's wrong is
-// dropped back to empty, so the rest of the entry stays.
+// dropped back to empty, so the rest of the entry stays. A first-version entry has no program (it
+// goes under the first tab) and may have a "next date", kept in its notes.
 function readItem(x: unknown): Application | null {
   if (!x || typeof x !== 'object') return null
   const o = x as Record<string, unknown>
   const id = typeof o.id === 'string' && /^[\w-]{1,64}$/.test(o.id) ? o.id : null
   const firm = str(o.firm, FIELD_LIMITS.firm)
   if (!id || !firm) return null
+  const notes = typeof o.notes === 'string' ? o.notes : ''
+  const next = !('program' in o) && dateOrNull(o.next)
   return {
     id,
     firm,
+    program: PROGRAMS.find((p) => p.id === o.program)?.id ?? PROGRAMS[0].id,
     role: str(o.role, FIELD_LIMITS.role),
     stage: STAGES.find((s) => s.id === o.stage)?.id ?? 'not-applied',
+    opens: dateOrNull(o.opens),
+    closes: dateOrNull(o.closes),
+    lastYear: dateOrNull(o.lastYear),
     applied: dateOrNull(o.applied),
-    next: dateOrNull(o.next),
+    latest: str(o.latest, FIELD_LIMITS.latest),
+    locations: str(o.locations, FIELD_LIMITS.locations),
+    coverLetter: COVER_LETTER.find((c) => c.id === o.coverLetter)?.id ?? '',
     link: cleanLink(o.link) ?? '',
-    notes: typeof o.notes === 'string' ? o.notes.slice(0, FIELD_LIMITS.notes) : '',
+    notes: (next ? `${notes}${notes ? '\n' : ''}Next date: ${next}` : notes).slice(
+      0,
+      FIELD_LIMITS.notes,
+    ),
     updated:
       typeof o.updated === 'number' && Number.isFinite(o.updated) ? Math.max(0, o.updated) : 0,
   }
 }
 
-// Saved as { v: 1, items }; an id seen twice keeps its first entry.
+// Whether applications are open today, by the dates the student has: open from its opening day
+// through its closing day, upcoming before it opens, closed after it closes; unknown without an
+// opening day (a closing day alone doesn't say it has opened).
+export type OpenStatus = 'open' | 'upcoming' | 'closed' | 'unknown'
+export function openStatus(
+  { opens, closes }: Pick<Application, 'opens' | 'closes'>,
+  today = dayKey(Date.now()),
+): OpenStatus {
+  if (closes && closes < today) return 'closed'
+  if (opens && opens > today) return 'upcoming'
+  return opens ? 'open' : 'unknown'
+}
+
+// Opened in the last week (and still open): what "Recently opened" means in the tracker.
+const RECENT_DAYS = 7
+export function recentlyOpened(
+  app: Pick<Application, 'opens' | 'closes'>,
+  today = dayKey(Date.now()),
+): boolean {
+  if (openStatus(app, today) !== 'open' || !app.opens) return false
+  const [y, m, d] = today.split('-').map(Number)
+  return app.opens > dayKey(new Date(y, m - 1, d - RECENT_DAYS).getTime())
+}
+
+// A day as "23 Oct 26": one width for every date, so the date columns line up.
+export const dayLabel = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: '2-digit',
+  })
+}
+
+// The places in an entry's locations, split where the student listed several.
+export const placesOf = (locations: string) =>
+  locations
+    .split(/[,;/]/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+
+// Saved as { v: 2, items } (v: 1 before programs); an id seen twice keeps its first entry.
 export function readApplications(saved: unknown): Application[] {
   const list = (saved as { items?: unknown } | null)?.items
   if (!Array.isArray(list)) return []
@@ -139,7 +252,7 @@ if (typeof window !== 'undefined') {
 function write(list: Application[]) {
   items = list
   try {
-    localStorage.setItem(KEY, JSON.stringify({ v: 1, items }))
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, items }))
   } catch {
     // Storage can be blocked; the change still holds in this tab.
   }

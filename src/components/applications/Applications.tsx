@@ -1,455 +1,521 @@
-import { BriefcaseBusiness, ChevronDown, ExternalLink, Plus } from 'lucide-react'
-import { useId, useState } from 'react'
-import { ApplicationDialog } from './ApplicationDialog'
-import { Confirm } from '@/components/report/ProgressMenu'
-import { ListSearch } from '@/components/shared/ListSearch'
-import { primaryButton, quietButton } from '@/components/shared/buttons'
-import { segmentTab, segmentTrack, useSegmentFade } from '@/components/shared/segmented'
+import { Minus, Play, Plus } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { filterControl, filterLabel, Filter, MultiFilter } from './Filters'
+import { PinnedHeader } from './PinnedHeader'
+import { StatusMenu } from './StatusMenu'
 import {
+  cleanLink,
+  COVER_LETTER,
+  dayLabel,
+  openStatus,
+  placesOf,
+  PROGRAMS,
+  recentlyOpened,
+  blankApplication,
   removeApplication,
   saveApplication,
   STAGES,
   useApplications,
   type Application,
+  type CoverLetter,
+  type ProgramId,
   type Stage,
 } from '@/data/applications'
 import { FIRM_GROUPS, firmKey, listedFirm, type FirmGroupId } from '@/data/firms'
-import { daysUntil } from '@/lib/goals'
+import { postingsFor, useJobFeeds, type FeedPosting } from '@/data/jobFeeds'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn, rovingTabs } from '@/lib/utils'
 
-// The application tracker: the banks a student applies to, grouped Bulge Bracket, Elite
-// Boutique, Middle Market, then More banks (folded until opened) and the firms they added
-// themselves. Each row is a firm (or one application at it) with its status, set right there;
-// the row opens the rest (role, dates, posting, notes). Above: how many are at each stage, which
-// also picks what's shown, then search and sort. What's shown, the search and the sort are in the
-// URL (/applications?show=interview&sort=next&q=lazard), like the Question Bank's filters.
+// The application tracker, laid out like Trackr's and with nothing Trackr lacks: one tab per
+// recruiting program, a table of every listed bank grouped Bulge Bracket, Elite Boutique, Middle
+// Market and More banks. Each row is a firm with the student's status, set right there, and the
+// program: its name and posting, when it opens and closes, the latest stage, locations, last
+// year's opening, materials and notes. Those come from the firm's own careers site (see jobFeeds)
+// and from what the student saved before the tracker matched Trackr (what they wrote wins; entries
+// at firms not listed stay saved, not shown). A firm with several postings folds the rest under
+// its row. The program, search and filters are in the URL
+// (/applications?program=sa-2028&status=applied&q=lazard).
 
-type Show = 'all' | 'mine' | Exclude<Stage, 'not-applied'>
-const SORTS = [
-  { id: 'firm', label: 'Firm A–Z' },
-  { id: 'stage', label: 'Furthest along' },
-  { id: 'next', label: 'Next date' },
-  { id: 'updated', label: 'Last updated' },
+const OPEN = [
+  { id: 'open', label: 'Open programs only' },
+  { id: 'recent', label: 'Recently opened only' },
 ] as const
-type SortId = (typeof SORTS)[number]['id']
-type View = { show: Show; sort: SortId; q: string }
+type OpenFilter = (typeof OPEN)[number]['id']
+type View = {
+  program: ProgramId
+  q: string
+  status: Stage[]
+  open: OpenFilter | ''
+  loc: string[]
+  cover: CoverLetter
+}
 
-const viewUrl = ({ show, sort, q }: View) => {
+// Several statuses or places go in the address comma-separated (a place never holds a comma).
+const viewUrl = ({ program, q, status, open, loc, cover }: View) => {
   const params = new URLSearchParams({
-    ...(show !== 'all' && { show }),
-    ...(sort !== 'firm' && { sort }),
+    ...(program !== PROGRAMS[0].id && { program }),
+    ...(status.length && { status: status.join(',') }),
+    ...(open && { open }),
+    ...(loc.length && { loc: loc.join(',') }),
+    ...(cover && { cover }),
     ...(q && { q }),
   })
   return `${PAGE_PATH.applications}${params.size ? `?${params}` : ''}`
 }
 
-// A row: a listed firm not tracked yet, or one application.
-type Row = { key: string; firm: string; app?: Application }
-const stageOf = (r: Row): Stage => r.app?.stage ?? 'not-applied'
-const collator = new Intl.Collator('en', { sensitivity: 'base' })
-const RANK: Record<Stage, number> = {
-  offer: 0,
-  superday: 1,
-  interview: 2,
-  'online-test': 3,
-  applied: 4,
-  rejected: 5,
-  'not-applied': 6,
+// A row: a listed firm not tracked in this program yet, or one application; with the firm's
+// postings on its careers site in this program (on its first row only, so none shows twice).
+type Row = { key: string; firm: string; app?: Application; postings: FeedPosting[] }
+
+// What a row shows: the student's own program name, link, opening date and locations, each one
+// they left empty taken from the firm's newest posting (its link only with its name, so a name
+// the student wrote never links to another program).
+function shownOf({ app, postings: [p] }: Row) {
+  return {
+    role: app?.role || p?.role || '',
+    link: app?.link || (!app?.role && p && cleanLink(p.url)) || '',
+    opens: app?.opens || p?.opened || null,
+    closes: app?.closes ?? null,
+    locations: app?.locations || p?.location || '',
+  }
 }
+const collator = new Intl.Collator('en', { sensitivity: 'base' })
+const list = (param: string | null) => (param ? param.split(',').filter(Boolean) : [])
 const byFirm = (a: Row, b: Row) =>
   collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
-const ORDER: Record<SortId, (a: Row, b: Row) => number> = {
-  firm: byFirm,
-  stage: (a, b) => RANK[stageOf(a)] - RANK[stageOf(b)] || byFirm(a, b),
-  // Soonest first; no date last.
-  next: (a, b) => {
-    const [x, y] = [a.app?.next ?? 'none', b.app?.next ?? 'none']
-    return x < y ? -1 : x > y ? 1 : byFirm(a, b)
-  },
-  updated: (a, b) => (b.app?.updated ?? -1) - (a.app?.updated ?? -1) || byFirm(a, b),
+
+// Column headings, as Trackr's.
+const COLUMNS = [
+  'My status',
+  'Company name',
+  'Program name',
+  'Opening date',
+  'Closing date',
+  'Latest stage',
+  'Locations',
+  'Last year opening',
+  'Materials',
+  'Notes',
+] as const
+
+// A table cell: hairline rules between cells, like a spreadsheet; text centered.
+const cell = 'border-t border-l border-card-border px-3 py-0.5 text-center whitespace-nowrap'
+// Text columns (latest stage, locations, notes) wrap only when the table runs out of room.
+const text = cn(cell, 'min-w-[100px] whitespace-normal')
+// Date cells: green while open, blue when it opened in the last week (bold, it's news).
+const fill = {
+  open: 'bg-date-open text-on-date-open',
+  recent: 'bg-date-soon font-semibold text-on-date-soon',
 }
 
-// The status's mark: a ring before applying, Prep Cyan while it's in play, green for an offer,
-// grey once rejected.
-const DOT: Record<Stage, string> = {
-  'not-applied': 'border-[1.5px] border-status',
-  applied: 'bg-brand',
-  'online-test': 'bg-brand',
-  interview: 'bg-brand',
-  superday: 'bg-brand',
-  offer: 'bg-progress',
-  rejected: 'bg-icon-faint',
-}
-
-const dayLabel = (date: string) => {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    ...(y !== new Date().getFullYear() && { year: 'numeric' }),
-  })
-}
-const nextLabel = (date: string) => {
-  const days = daysUntil(date)
-  const when =
-    days > 1 ? `in ${days} days` : days === 1 ? 'tomorrow' : days === 0 ? 'today' : 'passed'
-  return `Next ${dayLabel(date)}, ${when}`
-}
-
-function StageSelect({
-  value,
-  label,
-  onChange,
-}: {
-  value: Stage
-  label: string
-  onChange: (stage: Stage) => void
-}) {
+// A program's name, linked to its posting (a new tab).
+function PostingLink({ href, name }: { href: string; name: string }) {
   return (
-    <span className="relative shrink-0">
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute top-1/2 left-3 size-2 -translate-y-1/2 rounded-full',
-          DOT[value],
-        )}
-      />
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value as Stage)}
-        className={cn(
-          'min-h-9 cursor-pointer appearance-none rounded-full border border-control-border bg-surface py-1.5 pr-8 pl-7 text-[12.5px] font-medium hover:bg-row max-[900px]:min-h-11',
-          value === 'not-applied' ? 'text-muted' : 'text-ink-strong',
-        )}
-      >
-        {STAGES.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.label}
-          </option>
-        ))}
-      </select>
-    </span>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="rounded text-brand underline-offset-2 hover:underline"
+    >
+      {name}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   )
 }
 
-function ApplicationRow({ row, onOpen }: { row: Row; onOpen: () => void }) {
-  const { app, firm } = row
-  const name = app?.role ? `${firm}, ${app.role}` : firm
-  const meta = [
-    app?.role,
-    app?.applied && `Applied ${dayLabel(app.applied)}`,
-    app?.next && nextLabel(app.next),
-  ].filter(Boolean)
-  // Back to Not applied with nothing else written, a listed firm's entry goes: the row is as it was.
-  const setStage = (stage: Stage) =>
-    app &&
-    stage === 'not-applied' &&
-    listedFirm(firm) &&
-    !(app.role || app.applied || app.next || app.link || app.notes)
-      ? removeApplication(app.id)
-      : saveApplication(
-          app
-            ? { ...app, stage }
-            : { firm, role: '', stage, applied: null, next: null, link: '', notes: '' },
-        )
+// The opening date: green while open, blue in its first week.
+function OpensCell({ opens, closes }: { opens: string | null; closes: string | null }) {
+  const open = openStatus({ opens, closes })
+  const recent = recentlyOpened({ opens, closes })
   return (
-    <li className="flex flex-wrap items-start gap-x-3 gap-y-1.5 py-1.5">
-      <button
-        type="button"
-        onClick={onOpen}
-        // On phones a row with details takes the full width, its status under it.
-        className={cn(
-          'min-h-11 flex-[1_1_160px] rounded-lg px-3 py-2 text-left transition-colors hover:bg-row',
-          (meta.length > 0 || app?.notes) && 'max-[480px]:basis-full',
-        )}
-      >
-        <span className="sr-only">Details for </span>
-        <span className="block text-[14px] font-semibold break-words text-ink-strong">{firm}</span>
-        {meta.length > 0 && (
-          <span className="mt-0.5 block text-[12.5px] break-words text-muted">
-            {meta.join(' · ')}
-          </span>
-        )}
-        {app?.notes && (
-          <span className="mt-1 block text-[13px] leading-normal break-words whitespace-pre-wrap text-card-body">
-            {app.notes}
-          </span>
-        )}
-      </button>
-      <span className="flex items-center gap-1 pt-1 max-[900px]:pt-0 max-[480px]:pl-3">
-        {app?.link && (
-          <a
-            href={app.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open the posting for ${name} (new tab)`}
-            title="Open the posting"
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
-          >
-            <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          </a>
-        )}
-        <StageSelect value={stageOf(row)} label={`Status, ${name}`} onChange={setStage} />
-      </span>
-    </li>
-  )
-}
-
-function Group({
-  label,
-  rows,
-  folded,
-  onFold,
-  onOpen,
-}: {
-  label: string
-  rows: Row[]
-  folded: boolean
-  onFold: () => void
-  onOpen: (row: Row) => void
-}) {
-  const list = useId()
-  return (
-    <section aria-label={label} className="mt-5">
-      <h2>
-        <button
-          type="button"
-          aria-expanded={!folded}
-          aria-controls={list}
-          onClick={onFold}
-          className="-ml-1 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-left hover:bg-row"
-        >
-          <ChevronDown
-            aria-hidden="true"
-            className={cn(
-              'size-4 shrink-0 text-icon-muted transition-transform motion-reduce:transition-none',
-              folded && '-rotate-90',
-            )}
-            strokeWidth={2}
-          />
-          <span className="text-[15px] font-semibold tracking-[-0.015em] text-ink-strong">
-            {label}
-          </span>
-          <span className="text-[12.5px] text-muted tabular-nums">{rows.length}</span>
-        </button>
-      </h2>
-      {!folded && (
-        <ul id={list} className="mt-1 divide-y divide-card-border">
-          {rows.map((row) => (
-            <ApplicationRow key={row.key} row={row} onOpen={() => onOpen(row)} />
-          ))}
-        </ul>
+    <td className={cn(cell, 'tabular-nums', open === 'open' && (recent ? fill.recent : fill.open))}>
+      {opens && dayLabel(opens)}
+      {open === 'open' && (
+        <span className="sr-only">{recent ? ' (recently opened)' : ' (open now)'}</span>
       )}
-    </section>
+    </td>
+  )
+}
+
+// One place by name; several as a count, listed on hover and to screen readers.
+function PlacesCell({ locations }: { locations: string }) {
+  const places = placesOf(locations)
+  return (
+    <td className={text} title={places.length > 1 ? places.join(', ') : undefined}>
+      {places.length > 1 ? (
+        <>
+          <span aria-hidden="true">{places.length} locations</span>
+          <span className="sr-only">{places.join(', ')}</span>
+        </>
+      ) : (
+        places[0]
+      )}
+    </td>
+  )
+}
+
+// The program column: one line, like Trackr's, up to a width that keeps the dates in view; a
+// longer name (banks' own titles run to 100 characters) wraps.
+function ProgramCell({ children }: { children: ReactNode }) {
+  return (
+    <td className={cell}>
+      <div className="mx-auto w-max max-w-[440px] whitespace-normal">{children}</div>
+    </td>
+  )
+}
+
+function ApplicationRow({ row, program }: { row: Row; program: ProgramId }) {
+  const { app, firm, postings } = row
+  const shown = shownOf(row)
+  // A firm with several postings in this program folds the rest under its row, like Trackr.
+  const [expanded, setExpanded] = useState(false)
+  const name = app?.role ? `${firm}, ${app.role}` : firm
+  const stage = app?.stage ?? 'not-applied'
+  // Back to Not applied with nothing else written, a listed firm's entry goes: the row is as it was.
+  const setStage = (stage: Stage) => {
+    if (app && stage === 'not-applied' && listedFirm(firm)) {
+      const { id: _id, firm: _firm, program: _program, stage: _stage, updated: _at, ...rest } = app
+      if (!Object.values(rest).some(Boolean)) return removeApplication(app.id)
+    }
+    saveApplication(app ? { ...app, stage } : { ...blankApplication(firm, program), stage })
+  }
+  const open = openStatus(shown)
+  // An empty cell in a posting's own row, keeping the columns in step.
+  const blank = (className = cell) => <td className={className} />
+  return (
+    <>
+      {/* Each row paints its own background so the pinned status cell can take it (bg-inherit). */}
+      <tr
+        className={cn(
+          'bg-surface text-[14px] text-ink-strong even:bg-row hover:bg-brand-soft',
+          expanded && 'bg-brand-soft even:bg-brand-soft',
+        )}
+      >
+        {/* Pinned left; raised over the rows and the pinned header while its menu is open. */}
+        <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit p-0 has-[[aria-expanded=true]]:z-40">
+          <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
+        </td>
+        <th scope="row" className={cn(cell, 'font-normal')}>
+          {firm}
+        </th>
+        <ProgramCell>
+          {postings.length > 1 && (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-label={`All ${postings.length} postings at ${firm}`}
+              onClick={() => setExpanded(!expanded)}
+              className="mr-1 inline-flex size-5 items-center justify-center rounded align-[-4px] text-ink-strong hover:bg-brand-soft pointer-coarse:size-11 pointer-coarse:align-middle"
+            >
+              <Play
+                aria-hidden="true"
+                className={cn(
+                  'size-2.5 transition-transform motion-reduce:transition-none',
+                  expanded && 'rotate-90',
+                )}
+                fill="currentColor"
+                strokeWidth={0}
+              />
+            </button>
+          )}
+          {shown.link ? (
+            <PostingLink href={shown.link} name={shown.role || 'Posting'} />
+          ) : (
+            shown.role
+          )}
+          {postings.length > 1 && (
+            <span
+              aria-hidden="true"
+              className="ml-1.5 inline-block min-w-5 rounded-full border border-control-border px-1.5 text-[12px] leading-4 text-muted tabular-nums"
+            >
+              {postings.length}
+            </span>
+          )}
+        </ProgramCell>
+        <OpensCell opens={shown.opens} closes={shown.closes} />
+        <td
+          className={cn(
+            cell,
+            'tabular-nums',
+            shown.closes && open === 'open' && fill.open,
+            open === 'closed' && 'text-muted',
+          )}
+        >
+          {shown.closes && dayLabel(shown.closes)}
+          {shown.closes && open === 'open' && <span className="sr-only"> (open now)</span>}
+        </td>
+        <td className={text}>{app?.latest}</td>
+        <PlacesCell locations={shown.locations} />
+        <td className={cn(cell, 'tabular-nums')}>{app?.lastYear && dayLabel(app.lastYear)}</td>
+        {/* What to send beyond a resume: CL when a cover letter is required. */}
+        <td className={cell}>
+          {app?.coverLetter === 'required' && (
+            <abbr title="Cover letter required" className="no-underline">
+              CL
+            </abbr>
+          )}
+        </td>
+        {/* The notes' first line; the details hold the rest. */}
+        <td className={cn(text, 'min-w-[240px] text-left')}>{app?.notes.split('\n')[0]}</td>
+      </tr>
+      {/* The firm's other postings, one row each: name, opening date, locations. */}
+      {expanded &&
+        postings.slice(1).map((p) => {
+          const link = cleanLink(p.url)
+          return (
+            <tr key={p.id} className="bg-brand-soft text-[14px] text-ink-strong">
+              <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit" />
+              <td className={cell}>
+                <span className="sr-only">{firm}</span>
+              </td>
+              <ProgramCell>{link ? <PostingLink href={link} name={p.role} /> : p.role}</ProgramCell>
+              <OpensCell opens={p.opened} closes={null} />
+              {blank()}
+              {blank(text)}
+              <PlacesCell locations={p.location} />
+              {blank()}
+              {blank()}
+              {blank(text)}
+            </tr>
+          )
+        })}
+    </>
   )
 }
 
 export function Applications() {
   const apps = useApplications()
+  const feed = useJobFeeds()
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null)
   const { params } = useLocation()
-  const shows: { id: Show; label: string }[] = [
-    { id: 'all', label: 'All firms' },
-    { id: 'mine', label: 'My applications' },
-    ...STAGES.filter((s) => s.id !== 'not-applied'),
-  ]
   const view: View = {
-    show: shows.find((s) => s.id === params.get('show'))?.id ?? 'all',
-    sort: SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'firm',
+    program: PROGRAMS.find((p) => p.id === params.get('program'))?.id ?? PROGRAMS[0].id,
     q: params.get('q') ?? '',
+    status: STAGES.map((s) => s.id).filter((id) => list(params.get('status')).includes(id)),
+    open: OPEN.find((o) => o.id === params.get('open'))?.id ?? '',
+    loc: list(params.get('loc')),
+    cover: COVER_LETTER.find((c) => c.id === params.get('cover'))?.id ?? '',
   }
   const setView = (patch: Partial<View>) =>
     navigate(viewUrl({ ...view, ...patch }), { replace: true })
-  const [editing, setEditing] = useState<{ app?: Application; firm?: string } | null>(null)
-  const [removing, setRemoving] = useState<Application | null>(null)
-  // Groups the student opened or folded; until then More banks is folded in All firms.
+  // Groups the student folded; all open at first, like Trackr's.
   const [fold, setFold] = useState<Partial<Record<FirmGroupId, boolean>>>({})
-  const { track, fade } = useSegmentFade(view.show)
 
-  // Every listed firm (each application at it, or the firm alone), then the student's own firms.
-  const groups: { id: FirmGroupId; label: string; rows: Row[] }[] = [
-    ...FIRM_GROUPS.map((g) => ({
-      id: g.id,
-      label: g.label,
-      rows: g.firms.flatMap((firm): Row[] => {
-        const at = apps.filter((a) => listedFirm(a.firm)?.name === firm)
-        return at.length
-          ? at.map((app) => ({ key: app.id, firm: app.firm, app }))
-          : [{ key: firm, firm }]
-      }),
-    })),
-    {
-      id: 'yours' as const,
-      label: 'Your firms',
-      rows: apps
-        .filter((a) => !listedFirm(a.firm))
-        .map((app) => ({ key: app.id, firm: app.firm, app })),
-    },
-  ]
-  const count = (show: Show) =>
-    show === 'all'
-      ? groups.reduce((n, g) => n + g.rows.length, 0)
-      : apps.filter((a) => show === 'mine' || a.stage === show).length
+  const inProgram = apps.filter((a) => a.program === view.program)
+  // Every listed firm: each application at it in this program, or the firm alone.
+  const groups: { id: FirmGroupId; label: string; rows: Row[] }[] = FIRM_GROUPS.map((g) => ({
+    id: g.id,
+    label: g.label,
+    rows: g.firms.flatMap((firm): Row[] => {
+      const at = inProgram.filter((a) => listedFirm(a.firm)?.name === firm)
+      const postings = postingsFor(feed.postings, firm, view.program)
+      // Keyed by the firm and place, so the row (and focus on its status) stays put when its
+      // first status is set.
+      return at.length
+        ? at.map((app, i) => ({
+            key: `${firm}-${i}`,
+            firm: app.firm,
+            app,
+            postings: i ? [] : postings,
+          }))
+        : [{ key: `${firm}-0`, firm, postings }]
+    }),
+  }))
+
+  // The places the table shows in this program, once each, A to Z (and the one in the address, so
+  // the filter shows it even when nothing there has it any more).
+  const places = new Map<string, string>()
+  const allRows = groups.flatMap((g) => g.rows)
+  for (const p of [...allRows.flatMap((r) => placesOf(shownOf(r).locations)), ...view.loc])
+    if (!places.has(p.toLowerCase())) places.set(p.toLowerCase(), p)
+  const locations = [...places.values()].sort(collator.compare).map((p) => ({ id: p, label: p }))
+
   const query = firmKey(view.q)
+  const loc = view.loc.map((p) => p.toLowerCase())
+  const matches = (row: Row) => {
+    const { firm, app } = row
+    const s = shownOf(row)
+    return (
+      (!view.status.length || view.status.includes(app?.stage ?? 'not-applied')) &&
+      (!view.open || (view.open === 'recent' ? recentlyOpened(s) : openStatus(s) === 'open')) &&
+      (!loc.length || placesOf(s.locations).some((p) => loc.includes(p.toLowerCase()))) &&
+      (!view.cover || app?.coverLetter === view.cover) &&
+      firmKey(`${firm} ${s.role} ${s.locations}`).includes(query)
+    )
+  }
   const shown = groups
-    .map((g) => ({
-      ...g,
-      rows: g.rows
-        .filter(
-          (r) =>
-            (view.show === 'all' ||
-              (r.app && (view.show === 'mine' || r.app.stage === view.show))) &&
-            firmKey(`${r.firm} ${r.app?.role ?? ''}`).includes(query),
-        )
-        .sort(ORDER[view.sort]),
-    }))
+    .map((g) => ({ ...g, rows: g.rows.filter(matches).sort(byFirm) }))
     .filter((g) => g.rows.length)
-  const folded = (id: FirmGroupId) => fold[id] ?? (id === 'more' && view.show === 'all' && !query)
-  const showLabel = shows.find((s) => s.id === view.show)!.label
+  const folded = ({ id }: (typeof shown)[number]) => !!fold[id]
+
+  const columns = COLUMNS
+  const program = PROGRAMS.find((p) => p.id === view.program)!
 
   return (
-    <div className="mx-auto max-w-[1120px] pt-[47px] pb-16">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1 className="flex items-center gap-3 text-[28px] leading-9 font-semibold tracking-[-0.035em] text-ink-strong">
-          <BriefcaseBusiness className="size-[25px] shrink-0 text-brand" strokeWidth={1.75} />
-          Applications
-        </h1>
-        <button
-          type="button"
-          onClick={() => setEditing({})}
-          className={cn(primaryButton, 'min-h-11 px-4 text-[13.5px]')}
-        >
-          <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-          Add application
-        </button>
-      </div>
-      <p className="mt-2 max-w-[640px] text-[13.5px] leading-normal text-card-body">
-        Set each firm’s status as you apply, and add any firm that isn’t listed. Open a row for its
-        role, dates, posting and notes. Saved in this browser.
-      </p>
+    // A container, so the tabs, filters and table fit the room the page has (beside an open sidebar
+    // or not), not the window.
+    // The page scrolls as usual; the table's column headings stay pinned at the top of the window
+    // (PinnedHeader), and a table wider than the page scrolls sideways inside its frame.
+    <div className="page-wide @container mx-auto pt-6 pb-16">
+      <h1 className="page-display text-center text-[32px] leading-10 font-semibold tracking-[-0.035em] text-ink-strong">
+        Applications Tracker
+      </h1>
 
-      {/* How many are at each stage, and which are shown. Phones get a select instead. */}
-      <div className="mt-6">
-        <label className="mobile-topic-picker">
-          Show
-          <select value={view.show} onChange={(e) => setView({ show: e.target.value as Show })}>
-            {shows.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label} ({count(s.id)})
-              </option>
-            ))}
-          </select>
-        </label>
+      {/* The programs: pill tabs, the open one standing out. */}
+      <div className="mt-3">
         <div
-          ref={track}
           role="tablist"
-          aria-label="Show"
+          aria-label="Program"
           {...rovingTabs}
-          className={segmentTrack}
-          style={fade}
+          className="flex flex-wrap justify-center gap-2"
         >
-          {shows.map((s) => {
-            const on = view.show === s.id
-            const n = count(s.id)
+          {PROGRAMS.map((p) => {
+            const on = view.program === p.id
             return (
               <button
-                key={s.id}
+                key={p.id}
                 type="button"
                 role="tab"
                 aria-selected={on}
                 tabIndex={on ? 0 : -1}
-                onClick={() => setView({ show: s.id })}
-                className={segmentTab(on, n === 0)}
+                onClick={() => setView({ program: p.id })}
+                className={cn(
+                  'min-h-8 rounded-full px-5 text-[13px] font-medium whitespace-nowrap transition-colors motion-reduce:transition-none',
+                  on
+                    ? 'bg-pill-on text-on-pill-on'
+                    : 'bg-pill text-on-pill hover:bg-pill-on hover:text-on-pill-on',
+                )}
               >
-                {s.label}
-                <span className={cn('text-[12px] tabular-nums', on ? 'text-brand' : 'text-muted')}>
-                  {n}
-                </span>
+                {p.label}
               </button>
             )
           })}
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <ListSearch
-          value={view.q}
-          onChange={(q) => setView({ q })}
-          label="Search firms and roles"
-        />
-        <label className="flex items-center gap-2 text-[12.5px] text-muted">
-          Sort
-          <select
-            value={view.sort}
-            onChange={(e) => setView({ sort: e.target.value as SortId })}
-            className="min-h-[38px] cursor-pointer appearance-none rounded-lg border border-control-border bg-surface py-1.5 pr-9 pl-3 text-[13px] font-medium text-ink-strong hover:bg-row max-[900px]:min-h-11"
-          >
-            {SORTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+      {/* Search and filters, each named above it. */}
+      <div className="mt-3 flex flex-wrap items-end justify-center gap-x-4 gap-y-2">
+        <label className={filterLabel}>
+          Search
+          <input
+            type="search"
+            value={view.q}
+            onChange={(e) => setView({ q: e.target.value })}
+            onKeyDown={(e) => e.key === 'Escape' && setView({ q: '' })}
+            placeholder="Firm or program"
+            className={cn(filterControl, 'px-2.5 placeholder:text-placeholder')}
+          />
         </label>
+        <MultiFilter
+          label="My status"
+          value={view.status}
+          options={STAGES}
+          // In stage order, whatever order they were ticked in.
+          onChange={(status) =>
+            setView({ status: STAGES.map((s) => s.id).filter((id) => status.includes(id)) })
+          }
+        />
+        <Filter
+          label="Open status"
+          value={view.open}
+          options={OPEN}
+          onChange={(open) => setView({ open })}
+        />
+        <MultiFilter
+          label="Location"
+          value={view.loc}
+          options={locations}
+          empty="No locations yet"
+          onChange={(loc) => setView({ loc })}
+        />
+        <Filter
+          label="Cover letter"
+          value={view.cover}
+          options={COVER_LETTER}
+          onChange={(cover) => setView({ cover })}
+        />
       </div>
 
       {shown.length ? (
-        shown.map((g) => (
-          <Group
-            key={g.id}
-            label={g.label}
-            rows={g.rows}
-            folded={folded(g.id)}
-            onFold={() => setFold((f) => ({ ...f, [g.id]: !folded(g.id) }))}
-            onOpen={(row) => setEditing(row.app ? { app: row.app } : { firm: row.firm })}
-          />
-        ))
+        // A spreadsheet: one line per row; the frame scrolls only sideways.
+        <div className="mt-2">
+          <PinnedHeader frame={frame} labels={columns} />
+          <div
+            ref={setFrame}
+            className="relative overflow-x-auto rounded-lg border border-card-border"
+          >
+            <table className="w-full border-separate border-spacing-0 bg-surface">
+              <caption className="sr-only">{program.label}</caption>
+              <thead>
+                <tr>
+                  {columns.map((c, i) => (
+                    <th
+                      key={c}
+                      scope="col"
+                      className={cn(
+                        'h-8 bg-grid-head px-3 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
+                        i === 0 && 'sticky left-0 z-20 w-[200px] min-w-[200px]',
+                        i === 0 && 'rounded-tl-lg',
+                        i === columns.length - 1 && 'rounded-tr-lg',
+                      )}
+                    >
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              {shown.map((g) => (
+                <tbody key={g.id}>
+                  <tr>
+                    <th
+                      colSpan={columns.length}
+                      scope="rowgroup"
+                      className="bg-grid-band p-0 text-left font-normal"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={!folded(g)}
+                        onClick={() => setFold((f) => ({ ...f, [g.id]: !folded(g) }))}
+                        className="flex min-h-6 w-full items-center text-left text-[14px] text-on-grid hover:bg-grid-head focus-visible:outline-offset-[-3px]!"
+                      >
+                        {/* Pinned left, so the label stays in view as the table scrolls sideways. */}
+                        <span className="sticky left-3 flex items-center gap-2">
+                          {folded(g) ? (
+                            <Plus
+                              aria-hidden="true"
+                              className="size-3.5 shrink-0"
+                              strokeWidth={3}
+                            />
+                          ) : (
+                            <Minus
+                              aria-hidden="true"
+                              className="size-3.5 shrink-0"
+                              strokeWidth={3}
+                            />
+                          )}
+                          {g.label}
+                        </span>
+                      </button>
+                    </th>
+                  </tr>
+                  {!folded(g) &&
+                    g.rows.map((row) => (
+                      <ApplicationRow key={row.key} row={row} program={view.program} />
+                    ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+        </div>
       ) : (
         <div className="mx-auto mt-12 max-w-md text-center">
           <h2 className="text-[15px] font-semibold text-ink-strong">
             {view.q.trim()
               ? `Nothing matches “${view.q.trim()}”`
-              : view.show === 'mine'
-                ? 'No applications yet'
-                : `None at ${showLabel} yet`}
+              : `Nothing in ${program.label} matches these filters`}
           </h2>
-          <p className="mt-1.5 text-[13px] leading-normal text-card-body">
-            {view.show === 'mine' && !view.q.trim()
-              ? 'Set a firm’s status in All firms as you apply, or add a firm that isn’t listed.'
-              : 'Try another search, or see every firm.'}
-          </p>
-          <button
-            type="button"
-            onClick={() => setView({ show: 'all', q: '' })}
-            className={cn(quietButton, 'mx-auto mt-3 min-h-11 px-4 text-[13.5px] font-medium')}
-          >
-            Show all firms
-          </button>
         </div>
-      )}
-
-      {editing && (
-        <ApplicationDialog
-          {...editing}
-          onClose={() => setEditing(null)}
-          onRemove={() => {
-            setRemoving(editing.app ?? null)
-            setEditing(null)
-          }}
-        />
-      )}
-      {removing && (
-        <Confirm
-          title={`Remove ${removing.firm}?`}
-          action="Remove"
-          onConfirm={() => removeApplication(removing.id)}
-          onClose={() => setRemoving(null)}
-        >
-          Its status, dates, link and notes are deleted from this browser.
-          {listedFirm(removing.firm) ? ' The firm stays listed, as Not applied.' : ''}
-        </Confirm>
       )}
     </div>
   )
