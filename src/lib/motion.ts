@@ -8,7 +8,7 @@ export const reducedMotion = () =>
   !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // A motion token from index.css (`--motion-*`), so durations and easing live in one place.
-const token = (name: string) =>
+export const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--motion-${name}`).trim()
 
 // Plays `keyframes` on an element once, on top of whatever just changed.
