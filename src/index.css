@@ -31,6 +31,20 @@
   /* Progress is the one place green stays: mastered, understood, done, correct, your level. */
   --color-progress: #1f744c;
   --color-progress-soft: #e3f1ea;
+  /* The tracker's date cells: open (green) and still to come (cyan), strong enough to scan. */
+  --color-date-open: #93c47d;
+  --color-on-date-open: #0f1318;
+  --color-date-soon: #8ec5ff;
+  --color-on-date-soon: #0f1318;
+  /* Its column header (navy) and tier bands (black): the same in both themes. */
+  --color-grid-head: #1c244b;
+  --color-grid-band: #000000;
+  --color-on-grid: #ffffff;
+  /* The program pills: teal, the open one navy (light); quiet teal, the open one bright (dark). */
+  --color-pill: #06709e;
+  --color-on-pill: #ffffff;
+  --color-pill-on: #1c244b;
+  --color-on-pill-on: #ffffff;
 
   --color-search-border: #e1e5e8;
   --color-search-border-focus: var(--color-focus);
@@ -104,6 +118,17 @@
   --color-chart: #4aaee3;
   --color-progress: #8cd6ab;
   --color-progress-soft: #1d3a2c;
+  --color-date-open: #3f6b33;
+  --color-on-date-open: #f2f4f6;
+  --color-date-soon: #2b5c8a;
+  --color-on-date-soon: #f2f4f6;
+  --color-grid-head: #1c244b;
+  --color-grid-band: #000000;
+  --color-on-grid: #ffffff;
+  --color-pill: #183a4c;
+  --color-on-pill: #d7e9f3;
+  --color-pill-on: #86d3f7;
+  --color-on-pill-on: #0f1318;
 
   --color-search-border: #2e343b;
   --color-search-icon: #bcc4cb;
@@ -177,6 +202,18 @@ body:has(.workspace-modal[open], .app-sidebar[aria-modal='true']) {
 dialog:focus-visible {
   outline: none;
 }
+/* A field with suggestions (a datalist) shows no browser arrow, and a field the browser filled in
+   keeps the app's own colors instead of its blue tint. */
+input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  transition: background-color 9999s;
+}
 input,
 textarea {
   caret-color: var(--color-brand);
@@ -198,16 +235,20 @@ select {
   --workspace-gutter: clamp(28px, 3.5vw, 64px);
   padding-inline: var(--workspace-gutter);
 }
-/* Pages share one 1120px column; a question's page sets its own (question-main), and a page of
-   rows to read down (Your path, Achievements) a narrower one. */
-.app-workspace > .mx-auto:where(:not(.question-detail, .page-narrow)) {
+/* Pages share one 1120px column; a question's page sets its own (question-main), a page of rows
+   to read down (Your path, Achievements) a narrower one, and a spreadsheet (Applications) a wider
+   one. */
+.app-workspace > .mx-auto:where(:not(.question-detail, .page-narrow, .page-wide)) {
   max-width: 1120px;
+}
+.app-workspace > .page-wide {
+  max-width: 1600px;
 }
 .app-workspace > .page-narrow {
   max-width: 860px;
 }
 /* Page titles; a question's own title and the Progress greeting set their size. */
-.app-workspace h1:where(:not(.question-title, .page-greeting)) {
+.app-workspace h1:where(:not(.question-title, .page-greeting, .page-display)) {
   font-size: 28px;
   line-height: 36px;
   letter-spacing: -0.035em;
