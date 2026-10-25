@@ -197,9 +197,14 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
     expect.stringMatching(/^Goldman Sachs · Closes .+11 days$/),
     expect.stringMatching(/^Lazard · Opens /),
   ])
-  // Saving drops the passed date from storage
-  const saved = JSON.parse(localStorage.getItem('application-dates')!) as { firm: string }[]
-  expect(saved.map((a) => a.firm).sort()).toEqual(['Goldman Sachs', 'Lazard'])
+  // The dates live in the Applications tracker, one source for both pages
+  const saved = JSON.parse(localStorage.getItem('applications')!) as {
+    items: { firm: string; opens: string | null; closes: string | null }[]
+  }
+  expect(saved.items.find((a) => a.firm === 'Goldman Sachs')).toMatchObject({
+    opens: null,
+    closes: dayFrom(11),
+  })
 
   await user.click(upcoming.getByRole('button', { name: /^Goldman Sachs/ }))
   await user.click(

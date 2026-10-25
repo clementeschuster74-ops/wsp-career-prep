@@ -1,62 +1,75 @@
-import { useSyncExternalStore } from 'react'
+import { useMemo } from 'react'
+import {
+  blankApplication,
+  currentApplications,
+  FIELD_LIMITS,
+  PROGRAMS,
+  saveApplication as saveEntry,
+  useApplications as useEntries,
+  type Application as Entry,
+} from '@/data/applications'
 import { daysUntil } from './goals'
 
-// The application dates the student tracks, remembered in this browser like their goals: a firm,
-// whether its applications open or close, and the day. Home's Upcoming lists the ones still ahead,
-// soonest first, under the interview. Its own key: 'applications' is the Applications tracker's.
+// Home's Upcoming shows the opening and closing dates the student keeps in the Applications
+// tracker: one row per date, id `<entry id>:<opens|closes>`. Adding a date on Home adds the firm to
+// the tracker; deleting one clears that date and leaves the rest of the entry.
 export type Application = { id: string; firm: string; kind: 'opens' | 'closes'; date: string }
-export const MAX_FIRM = 60
+export const MAX_FIRM = FIELD_LIMITS.firm
 
-const KEY = 'application-dates'
-const DAY = /^\d{4}-\d{2}-\d{2}$/
-const listeners = new Set<() => void>()
+const rowsOf = (entries: Entry[]): Application[] =>
+  entries.flatMap((e) =>
+    (['opens', 'closes'] as const).flatMap((kind) =>
+      e[kind] ? [{ id: `${e.id}:${kind}`, firm: e.firm, kind, date: e[kind] }] : [],
+    ),
+  )
 
-const valid = (x: Partial<Application> | null): x is Application =>
-  typeof x?.id === 'string' &&
-  typeof x.firm === 'string' &&
-  x.firm.trim() !== '' &&
-  (x.kind === 'opens' || x.kind === 'closes') &&
-  typeof x.date === 'string' &&
-  DAY.test(x.date)
-
-function load(): Application[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown
-    return Array.isArray(saved)
-      ? saved.filter(valid).map((x) => ({ ...x, firm: x.firm.trim().slice(0, MAX_FIRM) }))
-      : []
-  } catch {
-    return []
-  }
-}
-let applications = load()
-
-function set(next: Application[]) {
-  applications = next
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next))
-  } catch {
-    // Storage can be blocked; the dates still show for this visit.
-  }
-  listeners.forEach((l) => l())
+const entryOf = (rowId: string) => {
+  const [id, kind] = rowId.split(':') as [string, Application['kind']]
+  const entry = currentApplications().find((e) => e.id === id)
+  return entry && { entry, kind }
 }
 
-// Adds a date, or replaces the one with its id; dates already passed are dropped as it saves.
 export function saveApplication(x: Omit<Application, 'id'> & { id?: string }) {
-  const id = x.id ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
-  const kept = applications.filter((a) => a.id !== id && daysUntil(a.date) >= 0)
-  set([...kept, { ...x, id, firm: x.firm.trim().slice(0, MAX_FIRM) }])
+  const found = x.id ? entryOf(x.id) : undefined
+  const entry = found?.entry ?? blankApplication(x.firm, PROGRAMS[0].id)
+  saveEntry({
+    ...entry,
+    firm: x.firm.trim(),
+    ...(found ? { [found.kind]: null } : {}),
+    [x.kind]: x.date,
+  })
 }
 
-export const removeApplication = (id: string) => set(applications.filter((a) => a.id !== id))
+export function removeApplication(rowId: string) {
+  const found = entryOf(rowId)
+  if (found) saveEntry({ ...found.entry, [found.kind]: null })
+}
 
-const current = () => applications
-export const useApplications = () =>
-  useSyncExternalStore((l) => {
-    listeners.add(l)
-    return () => listeners.delete(l)
-  }, current)
+export function useApplications() {
+  const entries = useEntries()
+  return useMemo(() => rowsOf(entries), [entries])
+}
 
 // The dates still ahead (today counts), soonest first.
 export const ahead = (xs: Application[]) =>
   xs.filter((x) => daysUntil(x.date) >= 0).sort((a, b) => a.date.localeCompare(b.date))
+
+// Dates saved on Home before the tracker existed ('application-dates') move into it once.
+try {
+  const old = localStorage.getItem('application-dates')
+  if (old) {
+    const list = JSON.parse(old) as unknown
+    if (Array.isArray(list))
+      for (const a of list as Partial<Application>[])
+        if (
+          typeof a?.firm === 'string' &&
+          a.firm.trim() &&
+          (a.kind === 'opens' || a.kind === 'closes') &&
+          typeof a.date === 'string'
+        )
+          saveApplication({ firm: a.firm, kind: a.kind, date: a.date })
+    localStorage.removeItem('application-dates')
+  }
+} catch {
+  // Unreadable or blocked storage: leave the old key where it is.
+}
