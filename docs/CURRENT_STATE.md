@@ -38,8 +38,10 @@ flow and the design system.
   sessions, mocks passed). Then three columns from 896px: Up next (the pick, the stage's other
   items, Your path); Achievements (greyed firsts on day one) and Quick actions (Jump back in or
   Drill a topic, a mock, starred questions or Ask AI Coach, Resume Builder); Upcoming (the
-  interview, its countdown and plan line, then application dates still ahead, kept in
-  `localStorage['application-dates']`, `src/lib/applicationDates.ts`) and Weekly goal. Your
+  interview, its countdown and plan line, then the opening and closing dates still ahead from the
+  Applications tracker, one source for both pages (`src/lib/applicationDates.ts`; a date added
+  here goes on the firm's tracker entry, and dates once saved under `application-dates` move into
+  the tracker on first load) and Weekly goal. Your
   progress follows: Weak spots (each concept with Learn, or Test yourself once learned), Mock
   interviews (history), Score trend (12 weeks, in bands) and By topic.
   - **Up next** is the AI's pick (`POST /api/plan/next`, `server/nextStep.ts`) among the unfinished
@@ -800,9 +802,9 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
   Builder has skip links. V / C
 - **Microphone permission**: `Permissions-Policy: microphone=(self)`
   (`resume-builder/server.py:509`); no explanation before the browser prompt. V
-- **Possibly misleading copy**: the note editor says "Private to you and saved on this device. The
-  Coach sees it when you practice this question." The Coach sends it to DeepSeek, a third party
-  the copy does not name (`src/components/questions/QuestionDetail.tsx:831`). V / C
+- **Note copy** (fixed 2026-10-25): the note editor now says notes are "sent to the AI Coach with
+  your answer" instead of calling them private, and My questions no longer says "Private to you".
+  The copy still does not name DeepSeek (`src/components/questions/QuestionDetail.tsx`). V / C
 - **No affiliation or content-ownership statement** found. V / C
 
 ## Checks
