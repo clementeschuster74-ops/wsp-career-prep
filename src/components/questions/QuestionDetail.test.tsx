@@ -273,7 +273,7 @@ describe('the note', () => {
     expect(panel.getByText('ACC-5')).toBeInTheDocument()
     expect(panel.getByText(questionByNumber('ACC-5')!.q)).toBeInTheDocument()
     expect(
-      panel.getByText(/The AI Coach sees it when you practice this question/),
+      panel.getByText(/it’s sent to the AI Coach with your answer/),
     ).toBeInTheDocument()
     // Saved as you type: no buttons for it
     expect(panel.queryByRole('button', { name: /^(Save|Cancel)$/ })).not.toBeInTheDocument()
