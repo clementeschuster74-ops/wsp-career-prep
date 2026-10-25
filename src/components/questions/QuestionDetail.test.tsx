@@ -272,9 +272,7 @@ describe('the note', () => {
     expect(panel.getByRole('textbox', { name: 'Note' })).toHaveFocus()
     expect(panel.getByText('ACC-5')).toBeInTheDocument()
     expect(panel.getByText(questionByNumber('ACC-5')!.q)).toBeInTheDocument()
-    expect(
-      panel.getByText(/it’s sent to the AI Coach with your answer/),
-    ).toBeInTheDocument()
+    expect(panel.getByText(/it’s sent to the AI Coach with your answer/)).toBeInTheDocument()
     // Saved as you type: no buttons for it
     expect(panel.queryByRole('button', { name: /^(Save|Cancel)$/ })).not.toBeInTheDocument()
     expect(panel.queryByRole('button', { name: 'Delete note' })).not.toBeInTheDocument()

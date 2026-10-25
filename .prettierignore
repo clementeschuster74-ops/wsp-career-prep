@@ -12,3 +12,6 @@ resume-builder/app/
 resume-builder/demo-resumes/
 runtime/
 coach/index.html
+
+# The native app: its own project and checks (Apple/scripts)
+Apple/
