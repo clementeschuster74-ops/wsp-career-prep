@@ -22,6 +22,10 @@ test("Home's old application dates move into the tracker once, and delete clears
 
   saveApplication({ id: `${lazard.id}:opens`, firm: 'Lazard', kind: 'closes', date: '2099-02-01' })
   expect(currentApplications()[0]).toMatchObject({ opens: null, closes: '2099-02-01' })
+  // A new date for a firm already tracked lands on its entry
+  saveApplication({ firm: 'lazard', kind: 'opens', date: '2099-01-20' })
+  expect(currentApplications()).toHaveLength(1)
+  expect(currentApplications()[0]).toMatchObject({ opens: '2099-01-20', closes: '2099-02-01' })
   removeApplication(`${lazard.id}:closes`)
   expect(currentApplications()).toEqual([expect.objectContaining({ firm: 'Lazard', closes: null })])
 })

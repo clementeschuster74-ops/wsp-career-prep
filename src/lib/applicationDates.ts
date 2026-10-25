@@ -31,10 +31,18 @@ const entryOf = (rowId: string) => {
 
 export function saveApplication(x: Omit<Application, 'id'> & { id?: string }) {
   const found = x.id ? entryOf(x.id) : undefined
-  const entry = found?.entry ?? blankApplication(x.firm, PROGRAMS[0].id)
+  // A new date goes on the firm's entry in the first program when there is one, so the tracker
+  // shows one row for it.
+  const same = (e: Entry) =>
+    e.program === PROGRAMS[0].id && e.firm.toLowerCase() === x.firm.trim().toLowerCase()
+  const entry =
+    found?.entry ??
+    currentApplications().find(same) ??
+    blankApplication(x.firm.trim(), PROGRAMS[0].id)
   saveEntry({
     ...entry,
-    firm: x.firm.trim(),
+    // Editing a date on Home can rename its firm; adding one keeps the tracker's spelling.
+    firm: found ? x.firm.trim() : entry.firm,
     ...(found ? { [found.kind]: null } : {}),
     [x.kind]: x.date,
   })
