@@ -1,0 +1,6549 @@
+{
+  "LBO_KEY": "wspPaperLbo.v1",
+  "newDraft": {
+    "schemaVersion": 1,
+    "caseRevision": 1,
+    "caseId": "baseline",
+    "moicInput": "",
+    "irrInput": "",
+    "answerLocale": "en",
+    "status": "draft"
+  },
+  "cases": [
+    {
+      "id": "foundation-1",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-1",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-1",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-1",
+        "ebitda": 40,
+        "entryMultiple": 9.5,
+        "debtPercent": 60,
+        "years": 6,
+        "repaymentPercent": 80,
+        "exitMultiple": 9,
+        "growthPercent": 10,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-2",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-2",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-2",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-2",
+        "ebitda": 75,
+        "entryMultiple": 9.5,
+        "debtPercent": 55,
+        "years": 5,
+        "repaymentPercent": 80,
+        "exitMultiple": 10,
+        "growthPercent": 8,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-3",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-3",
+        "ebitda": 50,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-3",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-3",
+        "ebitda": 40,
+        "entryMultiple": 9.5,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 70,
+        "exitMultiple": 9.5,
+        "growthPercent": 8,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-4",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-4",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-4",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-4",
+        "ebitda": 75,
+        "entryMultiple": 11,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 30,
+        "exitMultiple": 11.5,
+        "growthPercent": 4,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-5",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-5",
+        "ebitda": 150,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-5",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-5",
+        "ebitda": 150,
+        "entryMultiple": 9.5,
+        "debtPercent": 55,
+        "years": 5,
+        "repaymentPercent": 20,
+        "exitMultiple": 10,
+        "growthPercent": 12,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-6",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-6",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-6",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-6",
+        "ebitda": 40,
+        "entryMultiple": 9,
+        "debtPercent": 65,
+        "years": 4,
+        "repaymentPercent": 50,
+        "exitMultiple": 8,
+        "growthPercent": 4,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-7",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-7",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-7",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-7",
+        "ebitda": 40,
+        "entryMultiple": 7,
+        "debtPercent": 70,
+        "years": 6,
+        "repaymentPercent": 50,
+        "exitMultiple": 7,
+        "growthPercent": 8,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-8",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-8",
+        "ebitda": 150,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-8",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-8",
+        "ebitda": 120,
+        "entryMultiple": 7.5,
+        "debtPercent": 55,
+        "years": 6,
+        "repaymentPercent": 60,
+        "exitMultiple": 7.5,
+        "growthPercent": 12,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-9",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-9",
+        "ebitda": 200,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-9",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-9",
+        "ebitda": 150,
+        "entryMultiple": 7.5,
+        "debtPercent": 50,
+        "years": 6,
+        "repaymentPercent": 70,
+        "exitMultiple": 8.5,
+        "growthPercent": 5,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-10",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-10",
+        "ebitda": 200,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-10",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-10",
+        "ebitda": 180,
+        "entryMultiple": 9,
+        "debtPercent": 65,
+        "years": 6,
+        "repaymentPercent": 50,
+        "exitMultiple": 9,
+        "growthPercent": 5,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-11",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-11",
+        "ebitda": 150,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-11",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-11",
+        "ebitda": 90,
+        "entryMultiple": 9,
+        "debtPercent": 65,
+        "years": 5,
+        "repaymentPercent": 70,
+        "exitMultiple": 9.5,
+        "growthPercent": 4,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-12",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-12",
+        "ebitda": 150,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-12",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-12",
+        "ebitda": 40,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 7,
+        "growthPercent": 10,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-13",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-13",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-13",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-13",
+        "ebitda": 180,
+        "entryMultiple": 9,
+        "debtPercent": 65,
+        "years": 6,
+        "repaymentPercent": 40,
+        "exitMultiple": 8,
+        "growthPercent": 8,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-14",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-14",
+        "ebitda": 150,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-14",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-14",
+        "ebitda": 75,
+        "entryMultiple": 8.5,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 30,
+        "exitMultiple": 8.5,
+        "growthPercent": 10,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-15",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-15",
+        "ebitda": 200,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-15",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-15",
+        "ebitda": 75,
+        "entryMultiple": 7.5,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 30,
+        "exitMultiple": 8,
+        "growthPercent": 15,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-16",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-16",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-16",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-16",
+        "ebitda": 60,
+        "entryMultiple": 9.5,
+        "debtPercent": 65,
+        "years": 5,
+        "repaymentPercent": 40,
+        "exitMultiple": 8.5,
+        "growthPercent": 15,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-17",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-17",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-17",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-17",
+        "ebitda": 60,
+        "entryMultiple": 9.5,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 20,
+        "exitMultiple": 10.5,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-18",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-18",
+        "ebitda": 150,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-18",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-18",
+        "ebitda": 120,
+        "entryMultiple": 8.5,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 70,
+        "exitMultiple": 9,
+        "growthPercent": 12,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-19",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-19",
+        "ebitda": 100,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-19",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-19",
+        "ebitda": 75,
+        "entryMultiple": 7,
+        "debtPercent": 60,
+        "years": 6,
+        "repaymentPercent": 80,
+        "exitMultiple": 6.5,
+        "growthPercent": 10,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-20",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-20",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-20",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-20",
+        "ebitda": 75,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 40,
+        "exitMultiple": 9.5,
+        "growthPercent": 12,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-21",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-21",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-21",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-21",
+        "ebitda": 90,
+        "entryMultiple": 8.5,
+        "debtPercent": 55,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 10,
+        "growthPercent": 15,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-22",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-22",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-22",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-22",
+        "ebitda": 60,
+        "entryMultiple": 9,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 40,
+        "exitMultiple": 10.5,
+        "growthPercent": 8,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-23",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-23",
+        "ebitda": 50,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-23",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-23",
+        "ebitda": 40,
+        "entryMultiple": 7,
+        "debtPercent": 65,
+        "years": 4,
+        "repaymentPercent": 40,
+        "exitMultiple": 6.5,
+        "growthPercent": 8,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-24",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-24",
+        "ebitda": 200,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-24",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-24",
+        "ebitda": 180,
+        "entryMultiple": 8,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 50,
+        "exitMultiple": 7,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-25",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-25",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-25",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-25",
+        "ebitda": 150,
+        "entryMultiple": 9,
+        "debtPercent": 60,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 8,
+        "growthPercent": 6,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-26",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-26",
+        "ebitda": 150,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-26",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-26",
+        "ebitda": 150,
+        "entryMultiple": 9,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 70,
+        "exitMultiple": 9.5,
+        "growthPercent": 15,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-27",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-27",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-27",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-27",
+        "ebitda": 40,
+        "entryMultiple": 8.5,
+        "debtPercent": 50,
+        "years": 4,
+        "repaymentPercent": 70,
+        "exitMultiple": 8,
+        "growthPercent": 5,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-28",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-28",
+        "ebitda": 100,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-28",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-28",
+        "ebitda": 120,
+        "entryMultiple": 8.5,
+        "debtPercent": 65,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 8,
+        "growthPercent": 8,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-29",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-29",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-29",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-29",
+        "ebitda": 60,
+        "entryMultiple": 7.5,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 40,
+        "exitMultiple": 7.5,
+        "growthPercent": 6,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-30",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-30",
+        "ebitda": 200,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-30",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-30",
+        "ebitda": 180,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 30,
+        "exitMultiple": 10,
+        "growthPercent": 15,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-31",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-31",
+        "ebitda": 200,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-31",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-31",
+        "ebitda": 150,
+        "entryMultiple": 9.5,
+        "debtPercent": 65,
+        "years": 4,
+        "repaymentPercent": 40,
+        "exitMultiple": 9.5,
+        "growthPercent": 4,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-32",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-32",
+        "ebitda": 200,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-32",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-32",
+        "ebitda": 150,
+        "entryMultiple": 8.5,
+        "debtPercent": 55,
+        "years": 6,
+        "repaymentPercent": 50,
+        "exitMultiple": 8.5,
+        "growthPercent": 4,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-33",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-33",
+        "ebitda": 150,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-33",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-33",
+        "ebitda": 150,
+        "entryMultiple": 9,
+        "debtPercent": 65,
+        "years": 4,
+        "repaymentPercent": 50,
+        "exitMultiple": 10,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-34",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-34",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-34",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-34",
+        "ebitda": 150,
+        "entryMultiple": 9,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 20,
+        "exitMultiple": 10,
+        "growthPercent": 8,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-35",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-35",
+        "ebitda": 150,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-35",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-35",
+        "ebitda": 90,
+        "entryMultiple": 7,
+        "debtPercent": 65,
+        "years": 6,
+        "repaymentPercent": 40,
+        "exitMultiple": 6.5,
+        "growthPercent": 6,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-36",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-36",
+        "ebitda": 200,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-36",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-36",
+        "ebitda": 180,
+        "entryMultiple": 11,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 70,
+        "exitMultiple": 12.5,
+        "growthPercent": 10,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-37",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-37",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-37",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-37",
+        "ebitda": 180,
+        "entryMultiple": 9,
+        "debtPercent": 50,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 9.5,
+        "growthPercent": 5,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-38",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-38",
+        "ebitda": 200,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-38",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-38",
+        "ebitda": 150,
+        "entryMultiple": 9.5,
+        "debtPercent": 50,
+        "years": 6,
+        "repaymentPercent": 70,
+        "exitMultiple": 9.5,
+        "growthPercent": 8,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-39",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-39",
+        "ebitda": 200,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-39",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-39",
+        "ebitda": 150,
+        "entryMultiple": 7,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 70,
+        "exitMultiple": 7.5,
+        "growthPercent": 4,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-40",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-40",
+        "ebitda": 200,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-40",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-40",
+        "ebitda": 150,
+        "entryMultiple": 9.5,
+        "debtPercent": 50,
+        "years": 6,
+        "repaymentPercent": 40,
+        "exitMultiple": 10.5,
+        "growthPercent": 10,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-41",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-41",
+        "ebitda": 150,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-41",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-41",
+        "ebitda": 120,
+        "entryMultiple": 7,
+        "debtPercent": 70,
+        "years": 4,
+        "repaymentPercent": 40,
+        "exitMultiple": 8.5,
+        "growthPercent": 6,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-42",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-42",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-42",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-42",
+        "ebitda": 90,
+        "entryMultiple": 9,
+        "debtPercent": 70,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 9.5,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-43",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-43",
+        "ebitda": 200,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-43",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-43",
+        "ebitda": 60,
+        "entryMultiple": 11,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 20,
+        "exitMultiple": 12,
+        "growthPercent": 4,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-44",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-44",
+        "ebitda": 50,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-44",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-44",
+        "ebitda": 60,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 6,
+        "repaymentPercent": 60,
+        "exitMultiple": 10,
+        "growthPercent": 8,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-45",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-45",
+        "ebitda": 200,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-45",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-45",
+        "ebitda": 180,
+        "entryMultiple": 7,
+        "debtPercent": 65,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 7,
+        "growthPercent": 4,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-46",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-46",
+        "ebitda": 150,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-46",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-46",
+        "ebitda": 180,
+        "entryMultiple": 7,
+        "debtPercent": 60,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 6.5,
+        "growthPercent": 10,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-47",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-47",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-47",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-47",
+        "ebitda": 40,
+        "entryMultiple": 9.5,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 10,
+        "growthPercent": 10,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-48",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-48",
+        "ebitda": 150,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-48",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-48",
+        "ebitda": 90,
+        "entryMultiple": 10,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 50,
+        "exitMultiple": 11,
+        "growthPercent": 4,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-49",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-49",
+        "ebitda": 150,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-49",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-49",
+        "ebitda": 120,
+        "entryMultiple": 8,
+        "debtPercent": 65,
+        "years": 4,
+        "repaymentPercent": 50,
+        "exitMultiple": 7.5,
+        "growthPercent": 8,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-50",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-50",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-50",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-50",
+        "ebitda": 40,
+        "entryMultiple": 9,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 20,
+        "exitMultiple": 10.5,
+        "growthPercent": 5,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-51",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-51",
+        "ebitda": 100,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-51",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-51",
+        "ebitda": 40,
+        "entryMultiple": 7.5,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 30,
+        "exitMultiple": 7,
+        "growthPercent": 8,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-52",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-52",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-52",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-52",
+        "ebitda": 40,
+        "entryMultiple": 7.5,
+        "debtPercent": 60,
+        "years": 6,
+        "repaymentPercent": 50,
+        "exitMultiple": 8,
+        "growthPercent": 4,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-53",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-53",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-53",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-53",
+        "ebitda": 150,
+        "entryMultiple": 7,
+        "debtPercent": 50,
+        "years": 6,
+        "repaymentPercent": 20,
+        "exitMultiple": 7.5,
+        "growthPercent": 4,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-54",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-54",
+        "ebitda": 150,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-54",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-54",
+        "ebitda": 120,
+        "entryMultiple": 8,
+        "debtPercent": 55,
+        "years": 5,
+        "repaymentPercent": 40,
+        "exitMultiple": 9,
+        "growthPercent": 8,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-55",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-55",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-55",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-55",
+        "ebitda": 180,
+        "entryMultiple": 8.5,
+        "debtPercent": 65,
+        "years": 6,
+        "repaymentPercent": 20,
+        "exitMultiple": 8,
+        "growthPercent": 8,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-56",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-56",
+        "ebitda": 100,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-56",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-56",
+        "ebitda": 90,
+        "entryMultiple": 7.5,
+        "debtPercent": 65,
+        "years": 4,
+        "repaymentPercent": 50,
+        "exitMultiple": 8,
+        "growthPercent": 15,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-57",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-57",
+        "ebitda": 50,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-57",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-57",
+        "ebitda": 60,
+        "entryMultiple": 9.5,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 10,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-58",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-58",
+        "ebitda": 150,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-58",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-58",
+        "ebitda": 120,
+        "entryMultiple": 8.5,
+        "debtPercent": 65,
+        "years": 4,
+        "repaymentPercent": 80,
+        "exitMultiple": 8.5,
+        "growthPercent": 8,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-59",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-59",
+        "ebitda": 150,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-59",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-59",
+        "ebitda": 120,
+        "entryMultiple": 8.5,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 20,
+        "exitMultiple": 9,
+        "growthPercent": 5,
+        "feePercent": 2
+      }
+    },
+    {
+      "id": "foundation-60",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-60",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-60",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-60",
+        "ebitda": 60,
+        "entryMultiple": 8,
+        "debtPercent": 55,
+        "years": 5,
+        "repaymentPercent": 60,
+        "exitMultiple": 9,
+        "growthPercent": 12,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-0",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-0",
+        "ebitda": 50,
+        "entryMultiple": 6,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 50,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-0",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-0",
+        "ebitda": 40,
+        "entryMultiple": 8,
+        "debtPercent": 55,
+        "years": 4,
+        "repaymentPercent": 50,
+        "exitMultiple": 8.5,
+        "growthPercent": 10,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-42",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-42",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-42",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-42",
+        "ebitda": 90,
+        "entryMultiple": 9,
+        "debtPercent": 70,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 9.5,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-4821",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-4821",
+        "ebitda": 100,
+        "entryMultiple": 6,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 6
+      }
+    },
+    {
+      "id": "advanced-4821",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-4821",
+        "ebitda": 40,
+        "entryMultiple": 7.5,
+        "debtPercent": 65,
+        "years": 5,
+        "repaymentPercent": 30,
+        "exitMultiple": 7,
+        "growthPercent": 8,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-65535",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-65535",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "advanced-65535",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-65535",
+        "ebitda": 75,
+        "entryMultiple": 8,
+        "debtPercent": 70,
+        "years": 5,
+        "repaymentPercent": 40,
+        "exitMultiple": 7.5,
+        "growthPercent": 10,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "foundation-65536",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-65536",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-65536",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-65536",
+        "ebitda": 180,
+        "entryMultiple": 11,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 30,
+        "exitMultiple": 12,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    { "id": "foundation-2147483647", "level": "standard", "case": null },
+    { "id": "advanced-2147483647", "level": "standard", "case": null },
+    { "id": "foundation-2147483648", "level": "standard", "case": null },
+    { "id": "advanced-2147483648", "level": "standard", "case": null },
+    { "id": "foundation-4294967295", "level": "standard", "case": null },
+    { "id": "advanced-4294967295", "level": "standard", "case": null },
+    { "id": "foundation-4294967296", "level": "standard", "case": null },
+    { "id": "advanced-4294967296", "level": "standard", "case": null },
+    {
+      "id": "foundation-999999999",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-999999999",
+        "ebitda": 50,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "advanced-999999999",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-999999999",
+        "ebitda": 120,
+        "entryMultiple": 7,
+        "debtPercent": 65,
+        "years": 5,
+        "repaymentPercent": 70,
+        "exitMultiple": 6,
+        "growthPercent": 15,
+        "feePercent": 3
+      }
+    },
+    {
+      "id": "baseline",
+      "level": "standard",
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 11
+      }
+    },
+    {
+      "id": "no-repayment",
+      "level": "standard",
+      "case": {
+        "id": "no-repayment",
+        "ebitda": 80,
+        "entryMultiple": 9,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 0,
+        "exitMultiple": 12
+      }
+    },
+    {
+      "id": "full-repayment",
+      "level": "standard",
+      "case": {
+        "id": "full-repayment",
+        "ebitda": 120,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    {
+      "id": "multiple-expansion",
+      "level": "standard",
+      "case": {
+        "id": "multiple-expansion",
+        "ebitda": 90,
+        "entryMultiple": 8.5,
+        "debtPercent": 65,
+        "years": 5,
+        "repaymentPercent": 40,
+        "exitMultiple": 11
+      }
+    },
+    {
+      "id": "contraction-loss",
+      "level": "standard",
+      "case": {
+        "id": "contraction-loss",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 0,
+        "exitMultiple": 9
+      }
+    },
+    {
+      "id": "repayment-led",
+      "level": "standard",
+      "case": {
+        "id": "repayment-led",
+        "ebitda": 75,
+        "entryMultiple": 12,
+        "debtPercent": 70,
+        "years": 6,
+        "repaymentPercent": 80,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "level": "standard",
+      "case": {
+        "id": "repayment-offsets-contraction",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 20,
+        "exitMultiple": 9
+      }
+    },
+    {
+      "id": "unlevered-expansion",
+      "level": "standard",
+      "case": {
+        "id": "unlevered-expansion",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 0,
+        "years": 3,
+        "repaymentPercent": 0,
+        "exitMultiple": 10
+      }
+    },
+    {
+      "id": "two-year-square",
+      "level": "standard",
+      "case": {
+        "id": "two-year-square",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 2,
+        "repaymentPercent": 50,
+        "exitMultiple": 11
+      }
+    },
+    {
+      "id": "advanced-0042",
+      "level": "advanced",
+      "case": {
+        "id": "advanced-42",
+        "ebitda": 90,
+        "entryMultiple": 9,
+        "debtPercent": 70,
+        "years": 6,
+        "repaymentPercent": 30,
+        "exitMultiple": 9.5,
+        "growthPercent": 5,
+        "feePercent": 2.5
+      }
+    },
+    {
+      "id": "foundation-000000001",
+      "level": "foundation",
+      "case": {
+        "id": "foundation-1",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      }
+    },
+    { "id": "advanced-1234567890", "level": "standard", "case": null },
+    { "id": "advanced-", "level": "standard", "case": null },
+    { "id": "Advanced-5", "level": "standard", "case": null },
+    { "id": "advanced-5 ", "level": "standard", "case": null },
+    { "id": "advanced-５", "level": "standard", "case": null },
+    { "id": "standard-1", "level": "standard", "case": null },
+    { "id": "nope", "level": "standard", "case": null },
+    { "id": "", "level": "standard", "case": null }
+  ],
+  "results": [
+    {
+      "id": "baseline",
+      "result": {
+        "entryEV": 1000,
+        "fees": 0,
+        "initialDebt": 600,
+        "entryEquity": 400,
+        "debtRepaid": 300,
+        "exitDebt": 300,
+        "exitEbitda": 100,
+        "exitEV": 1100,
+        "exitEquity": 800,
+        "moic": 2,
+        "irrPercent": 14.869835499703509
+      }
+    },
+    {
+      "id": "no-repayment",
+      "result": {
+        "entryEV": 720,
+        "fees": 0,
+        "initialDebt": 432,
+        "entryEquity": 288,
+        "debtRepaid": 0,
+        "exitDebt": 432,
+        "exitEbitda": 80,
+        "exitEV": 960,
+        "exitEquity": 528,
+        "moic": 1.8333333333333333,
+        "irrPercent": 16.361780700222184
+      }
+    },
+    {
+      "id": "full-repayment",
+      "result": {
+        "entryEV": 960,
+        "fees": 0,
+        "initialDebt": 480,
+        "entryEquity": 480,
+        "debtRepaid": 480,
+        "exitDebt": 0,
+        "exitEbitda": 120,
+        "exitEV": 960,
+        "exitEquity": 960,
+        "moic": 2,
+        "irrPercent": 14.869835499703509
+      }
+    },
+    {
+      "id": "multiple-expansion",
+      "result": {
+        "entryEV": 765,
+        "fees": 0,
+        "initialDebt": 497.25,
+        "entryEquity": 267.75,
+        "debtRepaid": 198.9,
+        "exitDebt": 298.35,
+        "exitEbitda": 90,
+        "exitEV": 990,
+        "exitEquity": 691.65,
+        "moic": 2.583193277310924,
+        "irrPercent": 20.901414050551193
+      }
+    },
+    {
+      "id": "contraction-loss",
+      "result": {
+        "entryEV": 1000,
+        "fees": 0,
+        "initialDebt": 600,
+        "entryEquity": 400,
+        "debtRepaid": 0,
+        "exitDebt": 600,
+        "exitEbitda": 100,
+        "exitEV": 900,
+        "exitEquity": 300,
+        "moic": 0.75,
+        "irrPercent": -5.591248870509801
+      }
+    },
+    {
+      "id": "repayment-led",
+      "result": {
+        "entryEV": 900,
+        "fees": 0,
+        "initialDebt": 630,
+        "entryEquity": 270,
+        "debtRepaid": 504,
+        "exitDebt": 126,
+        "exitEbitda": 75,
+        "exitEV": 750,
+        "exitEquity": 624,
+        "moic": 2.311111111111111,
+        "irrPercent": 14.983838942139304
+      }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "result": {
+        "entryEV": 1000,
+        "fees": 0,
+        "initialDebt": 500,
+        "entryEquity": 500,
+        "debtRepaid": 100,
+        "exitDebt": 400,
+        "exitEbitda": 100,
+        "exitEV": 900,
+        "exitEquity": 500,
+        "moic": 1,
+        "irrPercent": 0
+      }
+    },
+    {
+      "id": "unlevered-expansion",
+      "result": {
+        "entryEV": 400,
+        "fees": 0,
+        "initialDebt": 0,
+        "entryEquity": 400,
+        "debtRepaid": 0,
+        "exitDebt": 0,
+        "exitEbitda": 50,
+        "exitEV": 500,
+        "exitEquity": 500,
+        "moic": 1.25,
+        "irrPercent": 7.721734501594191
+      }
+    },
+    {
+      "id": "two-year-square",
+      "result": {
+        "entryEV": 800,
+        "fees": 0,
+        "initialDebt": 400,
+        "entryEquity": 400,
+        "debtRepaid": 200,
+        "exitDebt": 200,
+        "exitEbitda": 100,
+        "exitEV": 1100,
+        "exitEquity": 900,
+        "moic": 2.25,
+        "irrPercent": 50
+      }
+    },
+    {
+      "id": "foundation-1",
+      "result": {
+        "entryEV": 400,
+        "fees": 0,
+        "initialDebt": 240,
+        "entryEquity": 160,
+        "debtRepaid": 240,
+        "exitDebt": 0,
+        "exitEbitda": 50,
+        "exitEV": 400,
+        "exitEquity": 400,
+        "moic": 2.5,
+        "irrPercent": 20.11244339814313
+      }
+    },
+    {
+      "id": "advanced-1",
+      "result": {
+        "entryEV": 380,
+        "fees": 11.4,
+        "initialDebt": 228,
+        "entryEquity": 163.39999999999998,
+        "debtRepaid": 182.4,
+        "exitDebt": 45.599999999999994,
+        "exitEbitda": 70.86244000000003,
+        "exitEV": 637.7619600000003,
+        "exitEquity": 592.1619600000002,
+        "moic": 3.6240022031823766,
+        "irrPercent": 23.936171280851948
+      }
+    },
+    {
+      "id": "foundation-2",
+      "result": {
+        "entryEV": 1000,
+        "fees": 0,
+        "initialDebt": 500,
+        "entryEquity": 500,
+        "debtRepaid": 500,
+        "exitDebt": 0,
+        "exitEbitda": 100,
+        "exitEV": 1000,
+        "exitEquity": 1000,
+        "moic": 2,
+        "irrPercent": 14.869835499703509
+      }
+    },
+    {
+      "id": "advanced-2",
+      "result": {
+        "entryEV": 712.5,
+        "fees": 17.8125,
+        "initialDebt": 391.875,
+        "entryEquity": 338.4375,
+        "debtRepaid": 313.5,
+        "exitDebt": 78.375,
+        "exitEbitda": 110.19960576000004,
+        "exitEV": 1101.9960576000003,
+        "exitEquity": 1023.6210576000003,
+        "moic": 3.0245497546814413,
+        "irrPercent": 24.77631244373839
+      }
+    },
+    {
+      "id": "foundation-3",
+      "result": {
+        "entryEV": 500,
+        "fees": 0,
+        "initialDebt": 250,
+        "entryEquity": 250,
+        "debtRepaid": 250,
+        "exitDebt": 0,
+        "exitEbitda": 50,
+        "exitEV": 500,
+        "exitEquity": 500,
+        "moic": 2,
+        "irrPercent": 25.99210498948732
+      }
+    },
+    {
+      "id": "advanced-3",
+      "result": {
+        "entryEV": 380,
+        "fees": 7.6,
+        "initialDebt": 228,
+        "entryEquity": 159.60000000000002,
+        "debtRepaid": 159.6,
+        "exitDebt": 68.4,
+        "exitEbitda": 54.419558400000014,
+        "exitEV": 516.9858048000001,
+        "exitEquity": 448.5858048000001,
+        "moic": 2.8106880000000003,
+        "irrPercent": 29.480139869392463
+      }
+    },
+    {
+      "id": "foundation-4",
+      "result": {
+        "entryEV": 400,
+        "fees": 0,
+        "initialDebt": 240,
+        "entryEquity": 160,
+        "debtRepaid": 240,
+        "exitDebt": 0,
+        "exitEbitda": 50,
+        "exitEV": 400,
+        "exitEquity": 400,
+        "moic": 2.5,
+        "irrPercent": 20.11244339814313
+      }
+    },
+    {
+      "id": "advanced-4",
+      "result": {
+        "entryEV": 825,
+        "fees": 24.75,
+        "initialDebt": 453.75,
+        "entryEquity": 396,
+        "debtRepaid": 136.125,
+        "exitDebt": 317.625,
+        "exitEbitda": 87.73939200000001,
+        "exitEV": 1009.0030080000001,
+        "exitEquity": 691.3780080000001,
+        "moic": 1.745904060606061,
+        "irrPercent": 14.948972550363848
+      }
+    },
+    {
+      "id": "foundation-5",
+      "result": {
+        "entryEV": 1500,
+        "fees": 0,
+        "initialDebt": 900,
+        "entryEquity": 600,
+        "debtRepaid": 450,
+        "exitDebt": 450,
+        "exitEbitda": 150,
+        "exitEV": 1500,
+        "exitEquity": 1050,
+        "moic": 1.75,
+        "irrPercent": 20.507113208761506
+      }
+    },
+    {
+      "id": "advanced-5",
+      "result": {
+        "entryEV": 1425,
+        "fees": 35.625,
+        "initialDebt": 783.75,
+        "entryEquity": 676.875,
+        "debtRepaid": 156.75,
+        "exitDebt": 627,
+        "exitEbitda": 264.3512524800001,
+        "exitEV": 2643.512524800001,
+        "exitEquity": 2016.5125248000008,
+        "moic": 2.9791505444875357,
+        "irrPercent": 24.399458515642248
+      }
+    },
+    {
+      "id": "foundation-6",
+      "result": {
+        "entryEV": 400,
+        "fees": 0,
+        "initialDebt": 240,
+        "entryEquity": 160,
+        "debtRepaid": 120,
+        "exitDebt": 120,
+        "exitEbitda": 50,
+        "exitEV": 400,
+        "exitEquity": 280,
+        "moic": 1.75,
+        "irrPercent": 20.507113208761506
+      }
+    },
+    {
+      "id": "advanced-6",
+      "result": {
+        "entryEV": 360,
+        "fees": 10.8,
+        "initialDebt": 234,
+        "entryEquity": 136.8,
+        "debtRepaid": 117,
+        "exitDebt": 117,
+        "exitEbitda": 46.794342400000005,
+        "exitEV": 374.35473920000004,
+        "exitEquity": 257.35473920000004,
+        "moic": 1.8812480935672515,
+        "irrPercent": 17.114729110426417
+      }
+    },
+    {
+      "id": "foundation-7",
+      "result": {
+        "entryEV": 300,
+        "fees": 0,
+        "initialDebt": 180,
+        "entryEquity": 120,
+        "debtRepaid": 90,
+        "exitDebt": 90,
+        "exitEbitda": 50,
+        "exitEV": 300,
+        "exitEquity": 210,
+        "moic": 1.75,
+        "irrPercent": 11.842691472014465
+      }
+    },
+    {
+      "id": "advanced-7",
+      "result": {
+        "entryEV": 280,
+        "fees": 5.6,
+        "initialDebt": 196,
+        "entryEquity": 89.60000000000002,
+        "debtRepaid": 98,
+        "exitDebt": 98,
+        "exitEbitda": 63.47497291776002,
+        "exitEV": 444.32481042432016,
+        "exitEquity": 346.32481042432016,
+        "moic": 3.865232259200001,
+        "irrPercent": 25.274477270781404
+      }
+    },
+    {
+      "id": "foundation-8",
+      "result": {
+        "entryEV": 900,
+        "fees": 0,
+        "initialDebt": 450,
+        "entryEquity": 450,
+        "debtRepaid": 225,
+        "exitDebt": 225,
+        "exitEbitda": 150,
+        "exitEV": 900,
+        "exitEquity": 675,
+        "moic": 1.5,
+        "irrPercent": 8.447177119769854
+      }
+    },
+    {
+      "id": "advanced-8",
+      "result": {
+        "entryEV": 900,
+        "fees": 18,
+        "initialDebt": 495,
+        "entryEquity": 423,
+        "debtRepaid": 297,
+        "exitDebt": 198,
+        "exitEbitda": 236.85872222208013,
+        "exitEV": 1776.4404166656009,
+        "exitEquity": 1578.4404166656009,
+        "moic": 3.7315376280510657,
+        "irrPercent": 24.541656407448077
+      }
+    },
+    {
+      "id": "foundation-9",
+      "result": {
+        "entryEV": 1200,
+        "fees": 0,
+        "initialDebt": 600,
+        "entryEquity": 600,
+        "debtRepaid": 600,
+        "exitDebt": 0,
+        "exitEbitda": 200,
+        "exitEV": 1200,
+        "exitEquity": 1200,
+        "moic": 2,
+        "irrPercent": 14.869835499703509
+      }
+    },
+    {
+      "id": "advanced-9",
+      "result": {
+        "entryEV": 1125,
+        "fees": 33.75,
+        "initialDebt": 562.5,
+        "entryEquity": 596.25,
+        "debtRepaid": 393.75,
+        "exitDebt": 168.75,
+        "exitEbitda": 201.01434609375005,
+        "exitEV": 1708.6219417968755,
+        "exitEquity": 1539.8719417968755,
+        "moic": 2.582594451650944,
+        "irrPercent": 17.13212859370632
+      }
+    },
+    {
+      "id": "foundation-10",
+      "result": {
+        "entryEV": 1600,
+        "fees": 0,
+        "initialDebt": 960,
+        "entryEquity": 640,
+        "debtRepaid": 480,
+        "exitDebt": 480,
+        "exitEbitda": 200,
+        "exitEV": 1600,
+        "exitEquity": 1120,
+        "moic": 1.75,
+        "irrPercent": 11.842691472014465
+      }
+    },
+    {
+      "id": "advanced-10",
+      "result": {
+        "entryEV": 1620,
+        "fees": 32.4,
+        "initialDebt": 1053,
+        "entryEquity": 599.4000000000001,
+        "debtRepaid": 526.5,
+        "exitDebt": 526.5,
+        "exitEbitda": 241.2172153125001,
+        "exitEV": 2170.9549378125007,
+        "exitEquity": 1644.4549378125007,
+        "moic": 2.74350173141892,
+        "irrPercent": 18.318014491274305
+      }
+    },
+    {
+      "id": "foundation-11",
+      "result": {
+        "entryEV": 1200,
+        "fees": 0,
+        "initialDebt": 720,
+        "entryEquity": 480,
+        "debtRepaid": 720,
+        "exitDebt": 0,
+        "exitEbitda": 150,
+        "exitEV": 1200,
+        "exitEquity": 1200,
+        "moic": 2.5,
+        "irrPercent": 20.11244339814313
+      }
+    },
+    {
+      "id": "advanced-11",
+      "result": {
+        "entryEV": 810,
+        "fees": 20.25,
+        "initialDebt": 526.5,
+        "entryEquity": 303.75,
+        "debtRepaid": 368.55,
+        "exitDebt": 157.95,
+        "exitEbitda": 109.498761216,
+        "exitEV": 1040.2382315520001,
+        "exitEquity": 882.2882315520001,
+        "moic": 2.904652614162963,
+        "irrPercent": 23.770982942924725
+      }
+    },
+    {
+      "id": "foundation-12",
+      "result": {
+        "entryEV": 900,
+        "fees": 0,
+        "initialDebt": 540,
+        "entryEquity": 360,
+        "debtRepaid": 540,
+        "exitDebt": 0,
+        "exitEbitda": 150,
+        "exitEV": 900,
+        "exitEquity": 900,
+        "moic": 2.5,
+        "irrPercent": 20.11244339814313
+      }
+    },
+    {
+      "id": "advanced-12",
+      "result": {
+        "entryEV": 320,
+        "fees": 8,
+        "initialDebt": 192,
+        "entryEquity": 136,
+        "debtRepaid": 57.6,
+        "exitDebt": 134.4,
+        "exitEbitda": 70.86244000000003,
+        "exitEV": 496.03708000000023,
+        "exitEquity": 361.6370800000002,
+        "moic": 2.6590961764705896,
+        "irrPercent": 17.703399854868728
+      }
+    },
+    {
+      "id": "foundation-13",
+      "result": {
+        "entryEV": 300,
+        "fees": 0,
+        "initialDebt": 150,
+        "entryEquity": 150,
+        "debtRepaid": 150,
+        "exitDebt": 0,
+        "exitEbitda": 50,
+        "exitEV": 300,
+        "exitEquity": 300,
+        "moic": 2,
+        "irrPercent": 14.869835499703509
+      }
+    },
+    {
+      "id": "advanced-13",
+      "result": {
+        "entryEV": 1620,
+        "fees": 40.5,
+        "initialDebt": 1053,
+        "entryEquity": 607.5,
+        "debtRepaid": 421.2,
+        "exitDebt": 631.8,
+        "exitEbitda": 285.6373781299201,
+        "exitEV": 2285.0990250393606,
+        "exitEquity": 1653.2990250393607,
+        "moic": 2.7214798766080013,
+        "irrPercent": 18.15919437263167
+      }
+    },
+    {
+      "id": "foundation-14",
+      "result": {
+        "entryEV": 1200,
+        "fees": 0,
+        "initialDebt": 600,
+        "entryEquity": 600,
+        "debtRepaid": 600,
+        "exitDebt": 0,
+        "exitEbitda": 150,
+        "exitEV": 1200,
+        "exitEquity": 1200,
+        "moic": 2,
+        "irrPercent": 14.869835499703509
+      }
+    },
+    {
+      "id": "advanced-14",
+      "result": {
+        "entryEV": 637.5,
+        "fees": 12.75,
+        "initialDebt": 382.5,
+        "entryEquity": 267.75,
+        "debtRepaid": 114.75,
+        "exitDebt": 267.75,
+        "exitEbitda": 120.78825000000005,
+        "exitEV": 1026.7001250000003,
+        "exitEquity": 758.9501250000003,
+        "moic": 2.83454761904762,
+        "irrPercent": 23.16767727267337
+      }
+    },
+    {
+      "id": "foundation-15",
+      "result": {
+        "entryEV": 1600,
+        "fees": 0,
+        "initialDebt": 800,
+        "entryEquity": 800,
+        "debtRepaid": 400,
+        "exitDebt": 400,
+        "exitEbitda": 200,
+        "exitEV": 1600,
+        "exitEquity": 1200,
+        "moic": 1.5,
+        "irrPercent": 14.471424255333186
+      }
+    },
+    {
+      "id": "advanced-15",
+      "result": {
+        "entryEV": 562.5,
+        "fees": 11.25,
+        "initialDebt": 337.5,
+        "entryEquity": 236.25,
+        "debtRepaid": 101.25,
+        "exitDebt": 236.25,
+        "exitEbitda": 150.85178906249996,
+        "exitEV": 1206.8143124999997,
+        "exitEquity": 970.5643124999997,
+        "moic": 4.1082087301587285,
+        "irrPercent": 32.65710037278397
+      }
+    },
+    {
+      "id": "foundation-16",
+      "result": {
+        "entryEV": 400,
+        "fees": 0,
+        "initialDebt": 240,
+        "entryEquity": 160,
+        "debtRepaid": 120,
+        "exitDebt": 120,
+        "exitEbitda": 50,
+        "exitEV": 400,
+        "exitEquity": 280,
+        "moic": 1.75,
+        "irrPercent": 20.507113208761506
+      }
+    },
+    {
+      "id": "advanced-16",
+      "result": {
+        "entryEV": 570,
+        "fees": 14.25,
+        "initialDebt": 370.5,
+        "entryEquity": 213.75,
+        "debtRepaid": 148.2,
+        "exitDebt": 222.3,
+        "exitEbitda": 120.68143124999996,
+        "exitEV": 1025.7921656249996,
+        "exitEquity": 803.4921656249996,
+        "moic": 3.759027675438595,
+        "irrPercent": 30.321210299802214
+      }
+    },
+    {
+      "id": "foundation-17",
+      "result": {
+        "entryEV": 1000,
+        "fees": 0,
+        "initialDebt": 600,
+        "entryEquity": 400,
+        "debtRepaid": 600,
+        "exitDebt": 0,
+        "exitEbitda": 100,
+        "exitEV": 1000,
+        "exitEquity": 1000,
+        "moic": 2.5,
+        "irrPercent": 35.72088082974534
+      }
+    },
+    {
+      "id": "advanced-17",
+      "result": {
+        "entryEV": 570,
+        "fees": 14.25,
+        "initialDebt": 342,
+        "entryEquity": 242.25,
+        "debtRepaid": 68.4,
+        "exitDebt": 273.6,
+        "exitEbitda": 72.93037500000001,
+        "exitEV": 765.7689375000001,
+        "exitEquity": 492.1689375000001,
+        "moic": 2.0316571207430343,
+        "irrPercent": 19.388529667760146
+      }
+    },
+    {
+      "id": "foundation-18",
+      "result": {
+        "entryEV": 1200,
+        "fees": 0,
+        "initialDebt": 720,
+        "entryEquity": 480,
+        "debtRepaid": 720,
+        "exitDebt": 0,
+        "exitEbitda": 150,
+        "exitEV": 1200,
+        "exitEquity": 1200,
+        "moic": 2.5,
+        "irrPercent": 35.72088082974534
+      }
+    },
+    {
+      "id": "advanced-18",
+      "result": {
+        "entryEV": 1020,
+        "fees": 20.4,
+        "initialDebt": 612,
+        "entryEquity": 428.4000000000001,
+        "debtRepaid": 428.4,
+        "exitDebt": 183.60000000000002,
+        "exitEbitda": 188.82232320000008,
+        "exitEV": 1699.4009088000007,
+        "exitEquity": 1515.8009088000008,
+        "moic": 3.5382841008403374,
+        "irrPercent": 37.150746330275794
+      }
+    },
+    {
+      "id": "foundation-19",
+      "result": {
+        "entryEV": 600,
+        "fees": 0,
+        "initialDebt": 300,
+        "entryEquity": 300,
+        "debtRepaid": 300,
+        "exitDebt": 0,
+        "exitEbitda": 100,
+        "exitEV": 600,
+        "exitEquity": 600,
+        "moic": 2,
+        "irrPercent": 14.869835499703509
+      }
+    },
+    {
+      "id": "advanced-19",
+      "result": {
+        "entryEV": 525,
+        "fees": 13.125,
+        "initialDebt": 315,
+        "entryEquity": 223.125,
+        "debtRepaid": 252,
+        "exitDebt": 63,
+        "exitEbitda": 132.86707500000006,
+        "exitEV": 863.6359875000004,
+        "exitEquity": 800.6359875000004,
+        "moic": 3.588284537815128,
+        "irrPercent": 23.731747208812614
+      }
+    },
+    {
+      "id": "foundation-20",
+      "result": {
+        "entryEV": 1000,
+        "fees": 0,
+        "initialDebt": 600,
+        "entryEquity": 400,
+        "debtRepaid": 300,
+        "exitDebt": 300,
+        "exitEbitda": 100,
+        "exitEV": 1000,
+        "exitEquity": 700,
+        "moic": 1.75,
+        "irrPercent": 20.507113208761506
+      }
+    },
+    {
+      "id": "advanced-20",
+      "result": {
+        "entryEV": 750,
+        "fees": 22.5,
+        "initialDebt": 450,
+        "entryEquity": 322.5,
+        "debtRepaid": 180,
+        "exitDebt": 270,
+        "exitEbitda": 118.01395200000005,
+        "exitEV": 1121.1325440000005,
+        "exitEquity": 851.1325440000005,
+        "moic": 2.639170679069769,
+        "irrPercent": 27.457932472135816
+      }
+    }
+  ],
+  "corners": [
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": -1,
+        "exitMultiple": 11
+      },
+      "result": null
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 101,
+        "exitMultiple": 11
+      },
+      "result": null
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 0
+      },
+      "result": null
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 100,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 11
+      },
+      "result": null
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 120,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 11
+      },
+      "result": null
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 90,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 2
+      },
+      "result": null
+    }
+  ],
+  "sensitivity": [
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 11
+      },
+      "sensitivity": {
+        "exits": [10, 11, 12],
+        "rows": [
+          {
+            "repaymentPercent": 40,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 240,
+                  "exitDebt": 360,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 640,
+                  "moic": 1.6,
+                  "irrPercent": 9.856054330611785
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 240,
+                  "exitDebt": 360,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 740,
+                  "moic": 1.85,
+                  "irrPercent": 13.09264089979596
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 240,
+                  "exitDebt": 360,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 840,
+                  "moic": 2.1,
+                  "irrPercent": 15.996225865400127
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 50,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 50,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 300,
+                  "exitDebt": 300,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 700,
+                  "moic": 1.75,
+                  "irrPercent": 11.842691472014465
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 50,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 300,
+                  "exitDebt": 300,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 800,
+                  "moic": 2,
+                  "irrPercent": 14.869835499703509
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 50,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 300,
+                  "exitDebt": 300,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 900,
+                  "moic": 2.25,
+                  "irrPercent": 17.607902252467355
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 60,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 60,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 360,
+                  "exitDebt": 240,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 760,
+                  "moic": 1.9,
+                  "irrPercent": 13.697448881013807
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 60,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 360,
+                  "exitDebt": 240,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 860,
+                  "moic": 2.15,
+                  "irrPercent": 16.543402167042554
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 60,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 360,
+                  "exitDebt": 240,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 960,
+                  "moic": 2.4,
+                  "irrPercent": 19.13578981670916
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "no-repayment",
+        "ebitda": 80,
+        "entryMultiple": 9,
+        "debtPercent": 60,
+        "years": 4,
+        "repaymentPercent": 0,
+        "exitMultiple": 12
+      },
+      "sensitivity": {
+        "exits": [11, 12, 13],
+        "rows": [
+          {
+            "repaymentPercent": 0,
+            "cells": [
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 0,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 0,
+                  "exitDebt": 432,
+                  "exitEbitda": 80,
+                  "exitEV": 880,
+                  "exitEquity": 448,
+                  "moic": 1.5555555555555556,
+                  "irrPercent": 11.6789652944836
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 0,
+                "base": true,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 0,
+                  "exitDebt": 432,
+                  "exitEbitda": 80,
+                  "exitEV": 960,
+                  "exitEquity": 528,
+                  "moic": 1.8333333333333333,
+                  "irrPercent": 16.361780700222184
+                }
+              },
+              {
+                "exitMultiple": 13,
+                "repaymentPercent": 0,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 0,
+                  "exitDebt": 432,
+                  "exitEbitda": 80,
+                  "exitEV": 1040,
+                  "exitEquity": 608,
+                  "moic": 2.111111111111111,
+                  "irrPercent": 20.53905236534581
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 10,
+            "cells": [
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 43.2,
+                  "exitDebt": 388.8,
+                  "exitEbitda": 80,
+                  "exitEV": 880,
+                  "exitEquity": 491.2,
+                  "moic": 1.7055555555555555,
+                  "irrPercent": 14.279009516649598
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 43.2,
+                  "exitDebt": 388.8,
+                  "exitEbitda": 80,
+                  "exitEV": 960,
+                  "exitEquity": 571.2,
+                  "moic": 1.9833333333333334,
+                  "irrPercent": 18.672182009313953
+                }
+              },
+              {
+                "exitMultiple": 13,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 43.2,
+                  "exitDebt": 388.8,
+                  "exitEbitda": 80,
+                  "exitEV": 1040,
+                  "exitEquity": 651.2,
+                  "moic": 2.261111111111111,
+                  "irrPercent": 22.625411007887266
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 20,
+            "cells": [
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 86.4,
+                  "exitDebt": 345.6,
+                  "exitEbitda": 80,
+                  "exitEV": 880,
+                  "exitEquity": 534.4,
+                  "moic": 1.8555555555555554,
+                  "irrPercent": 16.712800616734835
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 86.4,
+                  "exitDebt": 345.6,
+                  "exitEbitda": 80,
+                  "exitEV": 960,
+                  "exitEquity": 614.4,
+                  "moic": 2.1333333333333333,
+                  "irrPercent": 20.85501589427072
+                }
+              },
+              {
+                "exitMultiple": 13,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 720,
+                  "fees": 0,
+                  "initialDebt": 432,
+                  "entryEquity": 288,
+                  "debtRepaid": 86.4,
+                  "exitDebt": 345.6,
+                  "exitEbitda": 80,
+                  "exitEV": 1040,
+                  "exitEquity": 694.4,
+                  "moic": 2.411111111111111,
+                  "irrPercent": 24.610404588873802
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "full-repayment",
+        "ebitda": 120,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      },
+      "sensitivity": {
+        "exits": [7, 8, 9],
+        "rows": [
+          {
+            "repaymentPercent": 80,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 384,
+                  "exitDebt": 96,
+                  "exitEbitda": 120,
+                  "exitEV": 840,
+                  "exitEquity": 744,
+                  "moic": 1.55,
+                  "irrPercent": 9.160706958928856
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 384,
+                  "exitDebt": 96,
+                  "exitEbitda": 120,
+                  "exitEV": 960,
+                  "exitEquity": 864,
+                  "moic": 1.8,
+                  "irrPercent": 12.474611314209483
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 384,
+                  "exitDebt": 96,
+                  "exitEbitda": 120,
+                  "exitEV": 1080,
+                  "exitEquity": 984,
+                  "moic": 2.05,
+                  "irrPercent": 15.43852585822143
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 90,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 432,
+                  "exitDebt": 48,
+                  "exitEbitda": 120,
+                  "exitEV": 840,
+                  "exitEquity": 792,
+                  "moic": 1.65,
+                  "irrPercent": 10.534229649286964
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 432,
+                  "exitDebt": 48,
+                  "exitEbitda": 120,
+                  "exitEV": 960,
+                  "exitEquity": 912,
+                  "moic": 1.9,
+                  "irrPercent": 13.697448881013807
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 432,
+                  "exitDebt": 48,
+                  "exitEbitda": 120,
+                  "exitEV": 1080,
+                  "exitEquity": 1032,
+                  "moic": 2.15,
+                  "irrPercent": 16.543402167042554
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 100,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 480,
+                  "exitDebt": 0,
+                  "exitEbitda": 120,
+                  "exitEV": 840,
+                  "exitEquity": 840,
+                  "moic": 1.75,
+                  "irrPercent": 11.842691472014465
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 100,
+                "base": true,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 480,
+                  "exitDebt": 0,
+                  "exitEbitda": 120,
+                  "exitEV": 960,
+                  "exitEquity": 960,
+                  "moic": 2,
+                  "irrPercent": 14.869835499703509
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 960,
+                  "fees": 0,
+                  "initialDebt": 480,
+                  "entryEquity": 480,
+                  "debtRepaid": 480,
+                  "exitDebt": 0,
+                  "exitEbitda": 120,
+                  "exitEV": 1080,
+                  "exitEquity": 1080,
+                  "moic": 2.25,
+                  "irrPercent": 17.607902252467355
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "multiple-expansion",
+        "ebitda": 90,
+        "entryMultiple": 8.5,
+        "debtPercent": 65,
+        "years": 5,
+        "repaymentPercent": 40,
+        "exitMultiple": 11
+      },
+      "sensitivity": {
+        "exits": [10, 11, 12],
+        "rows": [
+          {
+            "repaymentPercent": 30,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 149.175,
+                  "exitDebt": 348.075,
+                  "exitEbitda": 90,
+                  "exitEV": 900,
+                  "exitEquity": 551.925,
+                  "moic": 2.061344537815126,
+                  "irrPercent": 15.566009509757084
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 149.175,
+                  "exitDebt": 348.075,
+                  "exitEbitda": 90,
+                  "exitEV": 990,
+                  "exitEquity": 641.925,
+                  "moic": 2.3974789915966386,
+                  "irrPercent": 19.11075076661608
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 149.175,
+                  "exitDebt": 348.075,
+                  "exitEbitda": 90,
+                  "exitEV": 1080,
+                  "exitEquity": 731.925,
+                  "moic": 2.733613445378151,
+                  "irrPercent": 22.277744815526688
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 40,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 198.9,
+                  "exitDebt": 298.35,
+                  "exitEbitda": 90,
+                  "exitEV": 900,
+                  "exitEquity": 601.65,
+                  "moic": 2.2470588235294118,
+                  "irrPercent": 17.577138998910378
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 40,
+                "base": true,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 198.9,
+                  "exitDebt": 298.35,
+                  "exitEbitda": 90,
+                  "exitEV": 990,
+                  "exitEquity": 691.65,
+                  "moic": 2.583193277310924,
+                  "irrPercent": 20.901414050551193
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 198.9,
+                  "exitDebt": 298.35,
+                  "exitEbitda": 90,
+                  "exitEV": 1080,
+                  "exitEquity": 781.65,
+                  "moic": 2.919327731092437,
+                  "irrPercent": 23.895796081390852
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 50,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 50,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 248.625,
+                  "exitDebt": 248.625,
+                  "exitEbitda": 90,
+                  "exitEV": 900,
+                  "exitEquity": 651.375,
+                  "moic": 2.4327731092436973,
+                  "irrPercent": 19.459397859115146
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 50,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 248.625,
+                  "exitDebt": 248.625,
+                  "exitEbitda": 90,
+                  "exitEV": 990,
+                  "exitEquity": 741.375,
+                  "moic": 2.76890756302521,
+                  "irrPercent": 22.591876137526377
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 50,
+                "base": false,
+                "result": {
+                  "entryEV": 765,
+                  "fees": 0,
+                  "initialDebt": 497.25,
+                  "entryEquity": 267.75,
+                  "debtRepaid": 248.625,
+                  "exitDebt": 248.625,
+                  "exitEbitda": 90,
+                  "exitEV": 1080,
+                  "exitEquity": 831.375,
+                  "moic": 3.1050420168067228,
+                  "irrPercent": 25.433487178935653
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "contraction-loss",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 0,
+        "exitMultiple": 9
+      },
+      "sensitivity": {
+        "exits": [8, 9, 10],
+        "rows": [
+          {
+            "repaymentPercent": 0,
+            "cells": [
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 0,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 600,
+                  "exitEbitda": 100,
+                  "exitEV": 800,
+                  "exitEquity": 200,
+                  "moic": 0.5,
+                  "irrPercent": -12.944943670387588
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 0,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 600,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 300,
+                  "moic": 0.75,
+                  "irrPercent": -5.591248870509801
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 0,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 600,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 400,
+                  "moic": 1,
+                  "irrPercent": 0
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 10,
+            "cells": [
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 60,
+                  "exitDebt": 540,
+                  "exitEbitda": 100,
+                  "exitEV": 800,
+                  "exitEquity": 260,
+                  "moic": 0.65,
+                  "irrPercent": -8.254943738950193
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 60,
+                  "exitDebt": 540,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 360,
+                  "moic": 0.9,
+                  "irrPercent": -2.08516376390232
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 60,
+                  "exitDebt": 540,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 460,
+                  "moic": 1.15,
+                  "irrPercent": 2.8346722100213606
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 20,
+            "cells": [
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 120,
+                  "exitDebt": 480,
+                  "exitEbitda": 100,
+                  "exitEV": 800,
+                  "exitEquity": 320,
+                  "moic": 0.8,
+                  "irrPercent": -4.3647500209963
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 120,
+                  "exitDebt": 480,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 420,
+                  "moic": 1.05,
+                  "irrPercent": 0.9805797673485328
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 120,
+                  "exitDebt": 480,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 520,
+                  "moic": 1.3,
+                  "irrPercent": 5.387395206178347
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "repayment-led",
+        "ebitda": 75,
+        "entryMultiple": 12,
+        "debtPercent": 70,
+        "years": 6,
+        "repaymentPercent": 80,
+        "exitMultiple": 10
+      },
+      "sensitivity": {
+        "exits": [9, 10, 11],
+        "rows": [
+          {
+            "repaymentPercent": 70,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 70,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 441,
+                  "exitDebt": 189,
+                  "exitEbitda": 75,
+                  "exitEV": 675,
+                  "exitEquity": 486,
+                  "moic": 1.8,
+                  "irrPercent": 10.292356902673916
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 70,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 441,
+                  "exitDebt": 189,
+                  "exitEbitda": 75,
+                  "exitEV": 750,
+                  "exitEquity": 561,
+                  "moic": 2.077777777777778,
+                  "irrPercent": 12.962210648516304
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 70,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 441,
+                  "exitDebt": 189,
+                  "exitEbitda": 75,
+                  "exitEV": 825,
+                  "exitEquity": 636,
+                  "moic": 2.3555555555555556,
+                  "irrPercent": 15.349458097579705
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 80,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 504,
+                  "exitDebt": 126,
+                  "exitEbitda": 75,
+                  "exitEV": 675,
+                  "exitEquity": 549,
+                  "moic": 2.033333333333333,
+                  "irrPercent": 12.555856397540266
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 80,
+                "base": true,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 504,
+                  "exitDebt": 126,
+                  "exitEbitda": 75,
+                  "exitEV": 750,
+                  "exitEquity": 624,
+                  "moic": 2.311111111111111,
+                  "irrPercent": 14.983838942139304
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 504,
+                  "exitDebt": 126,
+                  "exitEbitda": 75,
+                  "exitEV": 825,
+                  "exitEquity": 699,
+                  "moic": 2.588888888888889,
+                  "irrPercent": 17.179660460976343
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 90,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 567,
+                  "exitDebt": 63,
+                  "exitEbitda": 75,
+                  "exitEV": 675,
+                  "exitEquity": 612,
+                  "moic": 2.2666666666666666,
+                  "irrPercent": 14.612312784194481
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 567,
+                  "exitDebt": 63,
+                  "exitEbitda": 75,
+                  "exitEV": 750,
+                  "exitEquity": 687,
+                  "moic": 2.5444444444444443,
+                  "irrPercent": 16.841958722865023
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 900,
+                  "fees": 0,
+                  "initialDebt": 630,
+                  "entryEquity": 270,
+                  "debtRepaid": 567,
+                  "exitDebt": 63,
+                  "exitEbitda": 75,
+                  "exitEV": 825,
+                  "exitEquity": 762,
+                  "moic": 2.8222222222222224,
+                  "irrPercent": 18.877191033519637
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "repayment-offsets-contraction",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 20,
+        "exitMultiple": 9
+      },
+      "sensitivity": {
+        "exits": [8, 9, 10],
+        "rows": [
+          {
+            "repaymentPercent": 10,
+            "cells": [
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 50,
+                  "exitDebt": 450,
+                  "exitEbitda": 100,
+                  "exitEV": 800,
+                  "exitEquity": 350,
+                  "moic": 0.7,
+                  "irrPercent": -11.209599825739936
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 50,
+                  "exitDebt": 450,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 450,
+                  "moic": 0.9,
+                  "irrPercent": -3.451061539437028
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 50,
+                  "exitDebt": 450,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 550,
+                  "moic": 1.1,
+                  "irrPercent": 3.228011545636722
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 20,
+            "cells": [
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 100,
+                  "exitDebt": 400,
+                  "exitEbitda": 100,
+                  "exitEV": 800,
+                  "exitEquity": 400,
+                  "moic": 0.8,
+                  "irrPercent": -7.168223327744416
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 20,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 100,
+                  "exitDebt": 400,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 500,
+                  "moic": 1,
+                  "irrPercent": 0
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 100,
+                  "exitDebt": 400,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 600,
+                  "moic": 1.2,
+                  "irrPercent": 6.265856918261115
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 30,
+            "cells": [
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 150,
+                  "exitDebt": 350,
+                  "exitEbitda": 100,
+                  "exitEV": 800,
+                  "exitEquity": 450,
+                  "moic": 0.9,
+                  "irrPercent": -3.451061539437028
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 150,
+                  "exitDebt": 350,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 550,
+                  "moic": 1.1,
+                  "irrPercent": 3.228011545636722
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 150,
+                  "exitDebt": 350,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 650,
+                  "moic": 1.3,
+                  "irrPercent": 9.139288306110593
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "unlevered-expansion",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 0,
+        "years": 3,
+        "repaymentPercent": 0,
+        "exitMultiple": 10
+      },
+      "sensitivity": {
+        "exits": [9, 10, 11],
+        "rows": [
+          {
+            "repaymentPercent": 0,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 0,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 450,
+                  "moic": 1.125,
+                  "irrPercent": 4.0041911525952045
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 0,
+                "base": true,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 500,
+                  "exitEquity": 500,
+                  "moic": 1.25,
+                  "irrPercent": 7.721734501594191
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 0,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 550,
+                  "exitEquity": 550,
+                  "moic": 1.375,
+                  "irrPercent": 11.199004528465784
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 10,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 450,
+                  "moic": 1.125,
+                  "irrPercent": 4.0041911525952045
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 500,
+                  "exitEquity": 500,
+                  "moic": 1.25,
+                  "irrPercent": 7.721734501594191
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 550,
+                  "exitEquity": 550,
+                  "moic": 1.375,
+                  "irrPercent": 11.199004528465784
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 20,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 450,
+                  "moic": 1.125,
+                  "irrPercent": 4.0041911525952045
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 500,
+                  "exitEquity": 500,
+                  "moic": 1.25,
+                  "irrPercent": 7.721734501594191
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 0,
+                  "entryEquity": 400,
+                  "debtRepaid": 0,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 550,
+                  "exitEquity": 550,
+                  "moic": 1.375,
+                  "irrPercent": 11.199004528465784
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "two-year-square",
+        "ebitda": 100,
+        "entryMultiple": 8,
+        "debtPercent": 50,
+        "years": 2,
+        "repaymentPercent": 50,
+        "exitMultiple": 11
+      },
+      "sensitivity": {
+        "exits": [10, 11, 12],
+        "rows": [
+          {
+            "repaymentPercent": 40,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 160,
+                  "exitDebt": 240,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 760,
+                  "moic": 1.9,
+                  "irrPercent": 37.84048752090221
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 160,
+                  "exitDebt": 240,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 860,
+                  "moic": 2.15,
+                  "irrPercent": 46.628782986151805
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 40,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 160,
+                  "exitDebt": 240,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 960,
+                  "moic": 2.4,
+                  "irrPercent": 54.91933384829668
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 50,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 50,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 200,
+                  "exitDebt": 200,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 800,
+                  "moic": 2,
+                  "irrPercent": 41.42135623730952
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 50,
+                "base": true,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 200,
+                  "exitDebt": 200,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 900,
+                  "moic": 2.25,
+                  "irrPercent": 50
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 50,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 200,
+                  "exitDebt": 200,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1000,
+                  "moic": 2.5,
+                  "irrPercent": 58.11388300841897
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 60,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 60,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 240,
+                  "exitDebt": 160,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 840,
+                  "moic": 2.1,
+                  "irrPercent": 44.913767461894395
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 60,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 240,
+                  "exitDebt": 160,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 940,
+                  "moic": 2.35,
+                  "irrPercent": 53.297097167558924
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 60,
+                "base": false,
+                "result": {
+                  "entryEV": 800,
+                  "fees": 0,
+                  "initialDebt": 400,
+                  "entryEquity": 400,
+                  "debtRepaid": 240,
+                  "exitDebt": 160,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1040,
+                  "moic": 2.6,
+                  "irrPercent": 61.245154965971004
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "foundation-1",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      },
+      "sensitivity": {
+        "exits": [7, 8, 9],
+        "rows": [
+          {
+            "repaymentPercent": 80,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 192,
+                  "exitDebt": 48,
+                  "exitEbitda": 50,
+                  "exitEV": 350,
+                  "exitEquity": 302,
+                  "moic": 1.8875,
+                  "irrPercent": 13.547451724134852
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 192,
+                  "exitDebt": 48,
+                  "exitEbitda": 50,
+                  "exitEV": 400,
+                  "exitEquity": 352,
+                  "moic": 2.2,
+                  "irrPercent": 17.08049129648923
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 192,
+                  "exitDebt": 48,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 402,
+                  "moic": 2.5125,
+                  "irrPercent": 20.232316334816325
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 90,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 216,
+                  "exitDebt": 24,
+                  "exitEbitda": 50,
+                  "exitEV": 350,
+                  "exitEquity": 326,
+                  "moic": 2.0375,
+                  "irrPercent": 15.297402543900063
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 216,
+                  "exitDebt": 24,
+                  "exitEbitda": 50,
+                  "exitEV": 400,
+                  "exitEquity": 376,
+                  "moic": 2.35,
+                  "irrPercent": 18.635201558641533
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 216,
+                  "exitDebt": 24,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 426,
+                  "moic": 2.6625,
+                  "irrPercent": 21.63482182073735
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 100,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 240,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 350,
+                  "exitEquity": 350,
+                  "moic": 2.1875,
+                  "irrPercent": 16.94714187140103
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 100,
+                "base": true,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 240,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 400,
+                  "exitEquity": 400,
+                  "moic": 2.5,
+                  "irrPercent": 20.11244339814313
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 240,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 450,
+                  "moic": 2.8125,
+                  "irrPercent": 22.975474292468157
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "foundation-2",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      },
+      "sensitivity": {
+        "exits": [9, 10, 11],
+        "rows": [
+          {
+            "repaymentPercent": 80,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 400,
+                  "exitDebt": 100,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 800,
+                  "moic": 1.6,
+                  "irrPercent": 9.856054330611785
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 400,
+                  "exitDebt": 100,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 900,
+                  "moic": 1.8,
+                  "irrPercent": 12.474611314209483
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 400,
+                  "exitDebt": 100,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 1000,
+                  "moic": 2,
+                  "irrPercent": 14.869835499703509
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 90,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 450,
+                  "exitDebt": 50,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 850,
+                  "moic": 1.7,
+                  "irrPercent": 11.196158593857874
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 450,
+                  "exitDebt": 50,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 950,
+                  "moic": 1.9,
+                  "irrPercent": 13.697448881013807
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 450,
+                  "exitDebt": 50,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 1050,
+                  "moic": 2.1,
+                  "irrPercent": 15.996225865400127
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 100,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 500,
+                  "exitDebt": 0,
+                  "exitEbitda": 100,
+                  "exitEV": 900,
+                  "exitEquity": 900,
+                  "moic": 1.8,
+                  "irrPercent": 12.474611314209483
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 100,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 500,
+                  "exitDebt": 0,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 1000,
+                  "moic": 2,
+                  "irrPercent": 14.869835499703509
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 500,
+                  "entryEquity": 500,
+                  "debtRepaid": 500,
+                  "exitDebt": 0,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 1100,
+                  "moic": 2.2,
+                  "irrPercent": 17.08049129648923
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "foundation-3",
+        "ebitda": 50,
+        "entryMultiple": 10,
+        "debtPercent": 50,
+        "years": 3,
+        "repaymentPercent": 100,
+        "exitMultiple": 10
+      },
+      "sensitivity": {
+        "exits": [9, 10, 11],
+        "rows": [
+          {
+            "repaymentPercent": 80,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 200,
+                  "exitDebt": 50,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 400,
+                  "moic": 1.6,
+                  "irrPercent": 16.96070952851465
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 200,
+                  "exitDebt": 50,
+                  "exitEbitda": 50,
+                  "exitEV": 500,
+                  "exitEquity": 450,
+                  "moic": 1.8,
+                  "irrPercent": 21.644039911467992
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 200,
+                  "exitDebt": 50,
+                  "exitEbitda": 50,
+                  "exitEV": 550,
+                  "exitEquity": 500,
+                  "moic": 2,
+                  "irrPercent": 25.99210498948732
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 90,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 225,
+                  "exitDebt": 25,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 425,
+                  "moic": 1.7,
+                  "irrPercent": 19.348319192733697
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 225,
+                  "exitDebt": 25,
+                  "exitEbitda": 50,
+                  "exitEV": 500,
+                  "exitEquity": 475,
+                  "moic": 1.9,
+                  "irrPercent": 23.85623296301709
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 225,
+                  "exitDebt": 25,
+                  "exitEbitda": 50,
+                  "exitEV": 550,
+                  "exitEquity": 525,
+                  "moic": 2.1,
+                  "irrPercent": 28.057916498749425
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 100,
+            "cells": [
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 250,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 450,
+                  "moic": 1.8,
+                  "irrPercent": 21.644039911467992
+                }
+              },
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 100,
+                "base": true,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 250,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 500,
+                  "exitEquity": 500,
+                  "moic": 2,
+                  "irrPercent": 25.99210498948732
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 500,
+                  "fees": 0,
+                  "initialDebt": 250,
+                  "entryEquity": 250,
+                  "debtRepaid": 250,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 550,
+                  "exitEquity": 550,
+                  "moic": 2.2,
+                  "irrPercent": 30.059144685138705
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "foundation-4",
+        "ebitda": 50,
+        "entryMultiple": 8,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 100,
+        "exitMultiple": 8
+      },
+      "sensitivity": {
+        "exits": [7, 8, 9],
+        "rows": [
+          {
+            "repaymentPercent": 80,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 192,
+                  "exitDebt": 48,
+                  "exitEbitda": 50,
+                  "exitEV": 350,
+                  "exitEquity": 302,
+                  "moic": 1.8875,
+                  "irrPercent": 13.547451724134852
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 192,
+                  "exitDebt": 48,
+                  "exitEbitda": 50,
+                  "exitEV": 400,
+                  "exitEquity": 352,
+                  "moic": 2.2,
+                  "irrPercent": 17.08049129648923
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 192,
+                  "exitDebt": 48,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 402,
+                  "moic": 2.5125,
+                  "irrPercent": 20.232316334816325
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 90,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 216,
+                  "exitDebt": 24,
+                  "exitEbitda": 50,
+                  "exitEV": 350,
+                  "exitEquity": 326,
+                  "moic": 2.0375,
+                  "irrPercent": 15.297402543900063
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 216,
+                  "exitDebt": 24,
+                  "exitEbitda": 50,
+                  "exitEV": 400,
+                  "exitEquity": 376,
+                  "moic": 2.35,
+                  "irrPercent": 18.635201558641533
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 216,
+                  "exitDebt": 24,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 426,
+                  "moic": 2.6625,
+                  "irrPercent": 21.63482182073735
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 100,
+            "cells": [
+              {
+                "exitMultiple": 7,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 240,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 350,
+                  "exitEquity": 350,
+                  "moic": 2.1875,
+                  "irrPercent": 16.94714187140103
+                }
+              },
+              {
+                "exitMultiple": 8,
+                "repaymentPercent": 100,
+                "base": true,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 240,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 400,
+                  "exitEquity": 400,
+                  "moic": 2.5,
+                  "irrPercent": 20.11244339814313
+                }
+              },
+              {
+                "exitMultiple": 9,
+                "repaymentPercent": 100,
+                "base": false,
+                "result": {
+                  "entryEV": 400,
+                  "fees": 0,
+                  "initialDebt": 240,
+                  "entryEquity": 160,
+                  "debtRepaid": 240,
+                  "exitDebt": 0,
+                  "exitEbitda": 50,
+                  "exitEV": 450,
+                  "exitEquity": 450,
+                  "moic": 2.8125,
+                  "irrPercent": 22.975474292468157
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 5,
+        "exitMultiple": 11
+      },
+      "sensitivity": {
+        "exits": [10, 11, 12],
+        "rows": [
+          {
+            "repaymentPercent": 5,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 5,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 30,
+                  "exitDebt": 570,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 430,
+                  "moic": 1.075,
+                  "irrPercent": 1.4569244049656316
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 5,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 30,
+                  "exitDebt": 570,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 530,
+                  "moic": 1.325,
+                  "irrPercent": 5.789648870565345
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 5,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 30,
+                  "exitDebt": 570,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 630,
+                  "moic": 1.575,
+                  "irrPercent": 9.510588196866943
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 15,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 15,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 90,
+                  "exitDebt": 510,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 490,
+                  "moic": 1.225,
+                  "irrPercent": 4.142312668144399
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 15,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 90,
+                  "exitDebt": 510,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 590,
+                  "moic": 1.475,
+                  "irrPercent": 8.083252207959756
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 15,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 90,
+                  "exitDebt": 510,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 690,
+                  "moic": 1.725,
+                  "irrPercent": 11.521299112136617
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 25,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 25,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 150,
+                  "exitDebt": 450,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 550,
+                  "moic": 1.375,
+                  "irrPercent": 6.576275663547415
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 25,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 150,
+                  "exitDebt": 450,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 650,
+                  "moic": 1.625,
+                  "irrPercent": 10.197228772148016
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 25,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 150,
+                  "exitDebt": 450,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 750,
+                  "moic": 1.875,
+                  "irrPercent": 13.396657763302722
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 95,
+        "exitMultiple": 11
+      },
+      "sensitivity": {
+        "exits": [10, 11, 12],
+        "rows": [
+          {
+            "repaymentPercent": 75,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 75,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 450,
+                  "exitDebt": 150,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 850,
+                  "moic": 2.125,
+                  "irrPercent": 16.271101521949817
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 75,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 450,
+                  "exitDebt": 150,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 950,
+                  "moic": 2.375,
+                  "irrPercent": 18.88654957871243
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 75,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 450,
+                  "exitDebt": 150,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1050,
+                  "moic": 2.625,
+                  "irrPercent": 21.290241716173263
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 85,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 85,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 510,
+                  "exitDebt": 90,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 910,
+                  "moic": 2.275,
+                  "irrPercent": 17.868099270838613
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 85,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 510,
+                  "exitDebt": 90,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 1010,
+                  "moic": 2.525,
+                  "irrPercent": 20.351713110736025
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 85,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 510,
+                  "exitDebt": 90,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1110,
+                  "moic": 2.775,
+                  "irrPercent": 22.645776586027022
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 95,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 95,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 570,
+                  "exitDebt": 30,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 970,
+                  "moic": 2.425,
+                  "irrPercent": 19.382961630755524
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 95,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 570,
+                  "exitDebt": 30,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 1070,
+                  "moic": 2.675,
+                  "irrPercent": 21.748819042292155
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 95,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 570,
+                  "exitDebt": 30,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1170,
+                  "moic": 2.925,
+                  "irrPercent": 23.943904740503697
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 10,
+        "exitMultiple": 11
+      },
+      "sensitivity": {
+        "exits": [10, 11, 12],
+        "rows": [
+          {
+            "repaymentPercent": 10,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 60,
+                  "exitDebt": 540,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 460,
+                  "moic": 1.15,
+                  "irrPercent": 2.8346722100213606
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 10,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 60,
+                  "exitDebt": 540,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 560,
+                  "moic": 1.4,
+                  "irrPercent": 6.9610375725068785
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 10,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 60,
+                  "exitDebt": 540,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 660,
+                  "moic": 1.65,
+                  "irrPercent": 10.534229649286964
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 20,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 120,
+                  "exitDebt": 480,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 520,
+                  "moic": 1.3,
+                  "irrPercent": 5.387395206178347
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 120,
+                  "exitDebt": 480,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 620,
+                  "moic": 1.55,
+                  "irrPercent": 9.160706958928856
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 20,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 120,
+                  "exitDebt": 480,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 720,
+                  "moic": 1.8,
+                  "irrPercent": 12.474611314209483
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 30,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 180,
+                  "exitDebt": 420,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 580,
+                  "moic": 1.45,
+                  "irrPercent": 7.714358779274311
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 180,
+                  "exitDebt": 420,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 680,
+                  "moic": 1.7,
+                  "irrPercent": 11.196158593857874
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 30,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 180,
+                  "exitDebt": 420,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 780,
+                  "moic": 1.95,
+                  "irrPercent": 14.289655141156077
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 60,
+        "years": 5,
+        "repaymentPercent": 90,
+        "exitMultiple": 11
+      },
+      "sensitivity": {
+        "exits": [10, 11, 12],
+        "rows": [
+          {
+            "repaymentPercent": 70,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 70,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 420,
+                  "exitDebt": 180,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 820,
+                  "moic": 2.05,
+                  "irrPercent": 15.43852585822143
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 70,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 420,
+                  "exitDebt": 180,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 920,
+                  "moic": 2.3,
+                  "irrPercent": 18.12601880431084
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 70,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 420,
+                  "exitDebt": 180,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1020,
+                  "moic": 2.55,
+                  "irrPercent": 20.589095060661265
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 80,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 480,
+                  "exitDebt": 120,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 880,
+                  "moic": 2.2,
+                  "irrPercent": 17.08049129648923
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 480,
+                  "exitDebt": 120,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 980,
+                  "moic": 2.45,
+                  "irrPercent": 19.62810324748436
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 80,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 480,
+                  "exitDebt": 120,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1080,
+                  "moic": 2.7,
+                  "irrPercent": 21.97554094669347
+                }
+              }
+            ]
+          },
+          {
+            "repaymentPercent": 90,
+            "cells": [
+              {
+                "exitMultiple": 10,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 540,
+                  "exitDebt": 60,
+                  "exitEbitda": 100,
+                  "exitEV": 1000,
+                  "exitEquity": 940,
+                  "moic": 2.35,
+                  "irrPercent": 18.635201558641533
+                }
+              },
+              {
+                "exitMultiple": 11,
+                "repaymentPercent": 90,
+                "base": true,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 540,
+                  "exitDebt": 60,
+                  "exitEbitda": 100,
+                  "exitEV": 1100,
+                  "exitEquity": 1040,
+                  "moic": 2.6,
+                  "irrPercent": 21.05832751075947
+                }
+              },
+              {
+                "exitMultiple": 12,
+                "repaymentPercent": 90,
+                "base": false,
+                "result": {
+                  "entryEV": 1000,
+                  "fees": 0,
+                  "initialDebt": 600,
+                  "entryEquity": 400,
+                  "debtRepaid": 540,
+                  "exitDebt": 60,
+                  "exitEbitda": 100,
+                  "exitEV": 1200,
+                  "exitEquity": 1140,
+                  "moic": 2.85,
+                  "irrPercent": 23.30167376865284
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "id": "baseline",
+        "ebitda": 100,
+        "entryMultiple": 10,
+        "debtPercent": 95,
+        "years": 5,
+        "repaymentPercent": 50,
+        "exitMultiple": 1
+      },
+      "sensitivity": {
+        "exits": [0, 1, 2],
+        "rows": [
+          {
+            "repaymentPercent": 40,
+            "cells": [
+              { "exitMultiple": 0, "repaymentPercent": 40, "base": false, "result": null },
+              { "exitMultiple": 1, "repaymentPercent": 40, "base": false, "result": null },
+              { "exitMultiple": 2, "repaymentPercent": 40, "base": false, "result": null }
+            ]
+          },
+          {
+            "repaymentPercent": 50,
+            "cells": [
+              { "exitMultiple": 0, "repaymentPercent": 50, "base": false, "result": null },
+              { "exitMultiple": 1, "repaymentPercent": 50, "base": true, "result": null },
+              { "exitMultiple": 2, "repaymentPercent": 50, "base": false, "result": null }
+            ]
+          },
+          {
+            "repaymentPercent": 60,
+            "cells": [
+              { "exitMultiple": 0, "repaymentPercent": 60, "base": false, "result": null },
+              { "exitMultiple": 1, "repaymentPercent": 60, "base": false, "result": null },
+              { "exitMultiple": 2, "repaymentPercent": 60, "base": false, "result": null }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "estimates": [
+    { "raw": "2.1", "moic": 2.1, "irr": 2.1 },
+    { "raw": "2.1x", "moic": 2.1, "irr": null },
+    { "raw": "2.1X", "moic": 2.1, "irr": null },
+    { "raw": "2.1 x", "moic": 2.1, "irr": null },
+    { "raw": "2.1×", "moic": 2.1, "irr": null },
+    { "raw": " 2.1 ", "moic": 2.1, "irr": 2.1 },
+    { "raw": "15", "moic": 15, "irr": 15 },
+    { "raw": "15%", "moic": null, "irr": 15 },
+    { "raw": "15 %", "moic": null, "irr": 15 },
+    { "raw": ".5", "moic": 0.5, "irr": 0.5 },
+    { "raw": "5.", "moic": 5, "irr": 5 },
+    { "raw": ".", "moic": null, "irr": null },
+    { "raw": "", "moic": null, "irr": null },
+    { "raw": "x", "moic": null, "irr": null },
+    { "raw": "%", "moic": null, "irr": null },
+    { "raw": "+2", "moic": 2, "irr": 2 },
+    { "raw": "++2", "moic": null, "irr": null },
+    { "raw": "-2", "moic": null, "irr": -2 },
+    { "raw": "-15%", "moic": null, "irr": -15 },
+    { "raw": "-100", "moic": null, "irr": -100 },
+    { "raw": "-100.5", "moic": null, "irr": null },
+    { "raw": "+-1", "moic": null, "irr": null },
+    { "raw": "1e2", "moic": null, "irr": null },
+    { "raw": "0x10", "moic": null, "irr": null },
+    { "raw": "1,5", "moic": null, "irr": null },
+    { "raw": "1.2.3", "moic": null, "irr": null },
+    { "raw": "２", "moic": null, "irr": null },
+    { "raw": " 3 ", "moic": 3, "irr": 3 },
+    { "raw": "3﻿", "moic": 3, "irr": 3 },
+    {
+      "raw": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "moic": null,
+      "irr": null
+    },
+    { "raw": "00012.50", "moic": 12.5, "irr": 12.5 },
+    { "raw": "-0", "moic": null, "irr": 0 },
+    { "raw": "Infinity", "moic": null, "irr": null },
+    { "raw": "NaN", "moic": null, "irr": null },
+    { "raw": "2.5xx", "moic": null, "irr": null },
+    { "raw": "x2", "moic": null, "irr": null }
+  ],
+  "grades": [
+    { "id": "baseline", "moic": 1.85, "irr": 13, "grade": { "moic": false, "irr": false } },
+    { "id": "baseline", "moic": 1.9, "irr": 14, "grade": { "moic": true, "irr": true } },
+    { "id": "baseline", "moic": 1.95, "irr": 14, "grade": { "moic": true, "irr": true } },
+    { "id": "baseline", "moic": 2, "irr": 15, "grade": { "moic": true, "irr": true } },
+    { "id": "baseline", "moic": 2.05, "irr": 15, "grade": { "moic": true, "irr": true } },
+    { "id": "baseline", "moic": 2.1, "irr": 16, "grade": { "moic": true, "irr": false } },
+    { "id": "baseline", "moic": 2.15, "irr": 16, "grade": { "moic": false, "irr": false } },
+    { "id": "no-repayment", "moic": 1.68, "irr": 15, "grade": { "moic": false, "irr": false } },
+    { "id": "no-repayment", "moic": 1.73, "irr": 15, "grade": { "moic": false, "irr": false } },
+    { "id": "no-repayment", "moic": 1.78, "irr": 16, "grade": { "moic": true, "irr": true } },
+    { "id": "no-repayment", "moic": 1.83, "irr": 16, "grade": { "moic": true, "irr": true } },
+    { "id": "no-repayment", "moic": 1.88, "irr": 17, "grade": { "moic": true, "irr": true } },
+    { "id": "no-repayment", "moic": 1.93, "irr": 17, "grade": { "moic": true, "irr": true } },
+    { "id": "no-repayment", "moic": 1.98, "irr": 18, "grade": { "moic": false, "irr": false } },
+    { "id": "full-repayment", "moic": 1.85, "irr": 13, "grade": { "moic": false, "irr": false } },
+    { "id": "full-repayment", "moic": 1.9, "irr": 14, "grade": { "moic": true, "irr": true } },
+    { "id": "full-repayment", "moic": 1.95, "irr": 14, "grade": { "moic": true, "irr": true } },
+    { "id": "full-repayment", "moic": 2, "irr": 15, "grade": { "moic": true, "irr": true } },
+    { "id": "full-repayment", "moic": 2.05, "irr": 15, "grade": { "moic": true, "irr": true } },
+    { "id": "full-repayment", "moic": 2.1, "irr": 16, "grade": { "moic": true, "irr": false } },
+    { "id": "full-repayment", "moic": 2.15, "irr": 16, "grade": { "moic": false, "irr": false } },
+    {
+      "id": "multiple-expansion",
+      "moic": 2.43,
+      "irr": 19,
+      "grade": { "moic": false, "irr": false }
+    },
+    {
+      "id": "multiple-expansion",
+      "moic": 2.48,
+      "irr": 20,
+      "grade": { "moic": false, "irr": true }
+    },
+    { "id": "multiple-expansion", "moic": 2.53, "irr": 20, "grade": { "moic": true, "irr": true } },
+    { "id": "multiple-expansion", "moic": 2.58, "irr": 21, "grade": { "moic": true, "irr": true } },
+    { "id": "multiple-expansion", "moic": 2.63, "irr": 21, "grade": { "moic": true, "irr": true } },
+    {
+      "id": "multiple-expansion",
+      "moic": 2.68,
+      "irr": 22,
+      "grade": { "moic": true, "irr": false }
+    },
+    {
+      "id": "multiple-expansion",
+      "moic": 2.73,
+      "irr": 22,
+      "grade": { "moic": false, "irr": false }
+    },
+    { "id": "contraction-loss", "moic": 0.6, "irr": -7, "grade": { "moic": false, "irr": false } },
+    { "id": "contraction-loss", "moic": 0.65, "irr": -7, "grade": { "moic": true, "irr": false } },
+    { "id": "contraction-loss", "moic": 0.7, "irr": -6, "grade": { "moic": true, "irr": true } },
+    { "id": "contraction-loss", "moic": 0.75, "irr": -6, "grade": { "moic": true, "irr": true } },
+    { "id": "contraction-loss", "moic": 0.8, "irr": -5, "grade": { "moic": true, "irr": true } },
+    { "id": "contraction-loss", "moic": 0.85, "irr": -5, "grade": { "moic": true, "irr": true } },
+    { "id": "contraction-loss", "moic": 0.9, "irr": -4, "grade": { "moic": false, "irr": false } },
+    { "id": "repayment-led", "moic": 2.16, "irr": 13, "grade": { "moic": false, "irr": false } },
+    { "id": "repayment-led", "moic": 2.21, "irr": 14, "grade": { "moic": false, "irr": true } },
+    { "id": "repayment-led", "moic": 2.26, "irr": 14, "grade": { "moic": true, "irr": true } },
+    { "id": "repayment-led", "moic": 2.31, "irr": 15, "grade": { "moic": true, "irr": true } },
+    { "id": "repayment-led", "moic": 2.36, "irr": 15, "grade": { "moic": true, "irr": true } },
+    { "id": "repayment-led", "moic": 2.41, "irr": 16, "grade": { "moic": true, "irr": false } },
+    { "id": "repayment-led", "moic": 2.46, "irr": 16, "grade": { "moic": false, "irr": false } },
+    {
+      "id": "repayment-offsets-contraction",
+      "moic": 0.85,
+      "irr": -1,
+      "grade": { "moic": false, "irr": true }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "moic": 0.9,
+      "irr": -1,
+      "grade": { "moic": true, "irr": true }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "moic": 0.95,
+      "irr": 0,
+      "grade": { "moic": true, "irr": true }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "moic": 1,
+      "irr": 0,
+      "grade": { "moic": true, "irr": true }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "moic": 1.05,
+      "irr": 1,
+      "grade": { "moic": true, "irr": true }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "moic": 1.1,
+      "irr": 1,
+      "grade": { "moic": true, "irr": true }
+    },
+    {
+      "id": "repayment-offsets-contraction",
+      "moic": 1.15,
+      "irr": 2,
+      "grade": { "moic": false, "irr": false }
+    },
+    {
+      "id": "unlevered-expansion",
+      "moic": 1.1,
+      "irr": 6,
+      "grade": { "moic": false, "irr": false }
+    },
+    { "id": "unlevered-expansion", "moic": 1.15, "irr": 7, "grade": { "moic": true, "irr": true } },
+    { "id": "unlevered-expansion", "moic": 1.2, "irr": 7, "grade": { "moic": true, "irr": true } },
+    { "id": "unlevered-expansion", "moic": 1.25, "irr": 8, "grade": { "moic": true, "irr": true } },
+    { "id": "unlevered-expansion", "moic": 1.3, "irr": 8, "grade": { "moic": true, "irr": true } },
+    {
+      "id": "unlevered-expansion",
+      "moic": 1.35,
+      "irr": 9,
+      "grade": { "moic": true, "irr": false }
+    },
+    {
+      "id": "unlevered-expansion",
+      "moic": 1.4,
+      "irr": 9,
+      "grade": { "moic": false, "irr": false }
+    },
+    { "id": "two-year-square", "moic": 2.1, "irr": 49, "grade": { "moic": false, "irr": true } },
+    { "id": "two-year-square", "moic": 2.15, "irr": 49, "grade": { "moic": true, "irr": true } },
+    { "id": "two-year-square", "moic": 2.2, "irr": 50, "grade": { "moic": true, "irr": true } },
+    { "id": "two-year-square", "moic": 2.25, "irr": 50, "grade": { "moic": true, "irr": true } },
+    { "id": "two-year-square", "moic": 2.3, "irr": 51, "grade": { "moic": true, "irr": true } },
+    { "id": "two-year-square", "moic": 2.35, "irr": 51, "grade": { "moic": true, "irr": true } },
+    { "id": "two-year-square", "moic": 2.4, "irr": 52, "grade": { "moic": false, "irr": false } }
+  ],
+  "next": [
+    [null, "baseline"],
+    ["baseline", "no-repayment"],
+    ["no-repayment", "full-repayment"],
+    ["full-repayment", "multiple-expansion"],
+    ["multiple-expansion", "contraction-loss"],
+    ["contraction-loss", "repayment-led"],
+    ["repayment-led", "repayment-offsets-contraction"],
+    ["repayment-offsets-contraction", "unlevered-expansion"],
+    ["unlevered-expansion", "two-year-square"],
+    ["two-year-square", "baseline"],
+    ["nope", "baseline"]
+  ],
+  "drafts": [
+    { "raw": null, "draft": null },
+    { "raw": "", "draft": null },
+    { "raw": "null", "draft": null },
+    { "raw": "[]", "draft": null },
+    { "raw": "5", "draft": null },
+    { "raw": "not json", "draft": null },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": {
+        "schemaVersion": 1,
+        "caseRevision": 1,
+        "caseId": "baseline",
+        "moicInput": "",
+        "irrInput": "",
+        "answerLocale": "en",
+        "status": "draft"
+      }
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"advanced-42\",\"moicInput\":\"2.1\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"checked\"}",
+      "draft": {
+        "schemaVersion": 1,
+        "caseRevision": 1,
+        "caseId": "advanced-42",
+        "moicInput": "2.1",
+        "irrInput": "",
+        "answerLocale": "en",
+        "status": "checked"
+      }
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"foundation-7\",\"moicInput\":\"\",\"irrInput\":\"15%\",\"answerLocale\":\"en\",\"status\":\"revealed\"}",
+      "draft": {
+        "schemaVersion": 1,
+        "caseRevision": 1,
+        "caseId": "foundation-7",
+        "moicInput": "",
+        "irrInput": "15%",
+        "answerLocale": "en",
+        "status": "revealed"
+      }
+    },
+    {
+      "raw": "{\"schemaVersion\":2,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":\"1\",\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":true,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"nope\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":7,\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": {
+        "schemaVersion": 1,
+        "caseRevision": 1,
+        "caseId": "baseline",
+        "moicInput": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "irrInput": "",
+        "answerLocale": "en",
+        "status": "draft"
+      }
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": {
+        "schemaVersion": 1,
+        "caseRevision": 1,
+        "caseId": "baseline",
+        "moicInput": "",
+        "irrInput": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "answerLocale": "en",
+        "status": "draft"
+      }
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":2,\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"draft\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":\"done\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"en\",\"status\":null}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseRevision\":9,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"answerLocale\":\"fr\",\"status\":\"draft\",\"extra\":true}",
+      "draft": {
+        "schemaVersion": 1,
+        "caseRevision": 1,
+        "caseId": "baseline",
+        "moicInput": "",
+        "irrInput": "",
+        "answerLocale": "en",
+        "status": "draft"
+      }
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\"}",
+      "draft": null
+    },
+    {
+      "raw": "{\"schemaVersion\":1,\"caseId\":\"baseline\",\"moicInput\":\"\",\"irrInput\":\"\",\"status\":\"draft\"}",
+      "draft": {
+        "schemaVersion": 1,
+        "caseRevision": 1,
+        "caseId": "baseline",
+        "moicInput": "",
+        "irrInput": "",
+        "answerLocale": "en",
+        "status": "draft"
+      }
+    }
+  ],
+  "levels": [
+    {
+      "id": "foundation",
+      "label": "Foundation",
+      "blurb": "Round numbers. EBITDA stays flat and the business exits at its entry multiple."
+    },
+    {
+      "id": "standard",
+      "label": "Standard",
+      "blurb": "Partial debt repayment, and an exit multiple that expands or contracts."
+    },
+    {
+      "id": "advanced",
+      "label": "Advanced",
+      "blurb": "EBITDA growth, transaction fees and less friendly numbers."
+    }
+  ]
+}

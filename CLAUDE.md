@@ -43,11 +43,22 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 
 - Simplest solution that fully works; Ponytail full mode (`.claude/skills/ponytail`). YAGNI, no
   redundancy, deletion over addition, no fake data or stubs.
+- Push back when something looks wrong. If an ask, a design choice or a decision seems likely to
+  hurt the product (it fights the platform, breaks accessibility, contradicts an earlier
+  decision), say so plainly with the reason and a better option, then do what the owner decides.
+- Open–Closed: prefer components open for extension and closed for modification, particularly
+  in stable or frequently extended code. Extend working code without modifying it when practical,
+  but add no abstraction or complexity just to enforce this; modify or refactor when that gives a
+  simpler, cleaner or more maintainable design. Simplicity, modularity, backward compatibility and
+  long-term maintainability come before rigid adherence to any principle.
 - Never simplify away validation, data-loss handling, security or accessibility. Leave one small
   check for non-trivial logic.
 - UI: follow `DESIGN.md` and reuse existing components and `--color-*` tokens. Use Impeccable
   commands (`/critique`, `/polish`, `/audit`, ...). Must work light and dark, 320px to desktop,
   200% zoom, keyboard, visible focus, 44px targets, reduced motion.
+- Always: a dashboard's first screen fits the viewport as a complete composition, ending at the end
+  of a section, never cut off mid-tile at the bottom; scrolling after that is fine. Never clip
+  text. Details in `Apple/DESIGN.md` (The First Screen Rule, The Whole Words Rule).
 - AI model changes: compare with `npm run qa` first. App AI is DeepSeek only (`server/deepseek.ts`).
 - Subagents: cheapest model that does the job; avoid low effort on Opus/Sonnet.
 

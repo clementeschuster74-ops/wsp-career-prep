@@ -21,8 +21,8 @@ are no accounts. The app is the merge of two versions (`docs/unified-version-pla
 (`smccarthy-wsp/wsp-interview-app`, frozen at `c1e105b`) won on features and content, ours on UX
 flow and the design system.
 
-- **Sidebar** (`src/data/nav.ts`): Home, Questions, AI Coach, Resume Builder, Networking, Books (an
-  empty library in this release). Below them: New conversation, Search (also ⌘K / Ctrl+K,
+- **Sidebar** (`src/data/nav.ts`): Home, Questions, AI Coach, Resume Builder, Networking,
+  Applications, Books (an empty library in this release); the phone menu lists the same. Below them: New conversation, Search (also ⌘K / Ctrl+K,
   `src/App.tsx`), Pinned and History (`src/components/sidebar/Sidebar.test.tsx`). History lists
   drill sets (Target icon), study sessions (BookOpen), mock interviews and chats, newest first.
 - **Every view has a URL** (`src/lib/routes.ts`), so reload, Back and shared links work. Home
@@ -72,6 +72,17 @@ flow and the design system.
     Up, a week of days and an archive, results in `progress.games`.
   - The question page's card keeps one fixed frame (`--question-card-h`); the last result is a chip
     and the note is a docked panel that autosaves (`src/components/questions/QuestionDetail.tsx`).
+- **Applications** (`/applications`, `src/components/applications/`): the application tracker. Banks
+  grouped Bulge Bracket, Elite Boutique, Middle Market, then More banks (folded until opened) and
+  Your firms (any firm the student adds), from `src/data/firms.ts` (names only, after Wall Street
+  Prep's own bank lists). Each row has a status set in place (Not applied, Applied, Online test,
+  Interview, Superday, Offer, Rejected) and opens the role, applied and next dates, posting link
+  and notes. A strip counts each stage and picks what's shown; search and sort (firm, furthest
+  along, next date, last updated) sit under it, all in the URL. Saved in
+  `localStorage['applications']` (`src/data/applications.ts`): checked entry by entry on read, each
+  write starts from what's saved (two tabs keep each other's entries), and text that isn't JSON is
+  kept under `applications-unreadable` before anything is written over it. Not in the progress
+  backup.
 - **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx`).
   Chat is the embedded Coach (`/ask`); Study starts a study session (`/sessions/<id>`) or a mock
   interview's setup (`/mock-interviews/new`).

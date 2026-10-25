@@ -33,6 +33,7 @@ import {
 //   /home/test                  the placement test; /home?plan opens the study plan
 //   /home/achievements          every achievement
 //   /home/path                  Your path: the five stages with their checklists
+//   /applications               the application tracker (?show=<stage|mine>&sort=<id>&q=<text>)
 // "/" and anything unknown show Home, the landing page.
 export const PAGE_PATH: Record<Page, string> = {
   'question-bank': '/questions',
@@ -46,6 +47,7 @@ export const PAGE_PATH: Record<Page, string> = {
   'practice-tools': '/practice-tools',
   'paper-lbo': '/paper-lbo',
   networking: '/networking',
+  applications: '/applications',
   'command-center': '/command-center',
 }
 

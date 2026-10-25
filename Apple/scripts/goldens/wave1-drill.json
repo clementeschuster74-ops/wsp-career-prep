@@ -1,0 +1,4861 @@
+{
+  "RETRY_COACHING": "Good start, but there’s more to it. Think about what else changes, then give me the whole answer again, start to finish.",
+  "WHOLE_ANSWER": "That’s part of it. Now put it all together for me in one answer, start to finish.",
+  "questions": [
+    {
+      "id": "acc-statements-001",
+      "keywords": [
+        ["income", "statement", "revenue", "expense", "net", "period"],
+        ["balance", "sheet", "snapshot", "where", "asset", "liabilitie", "equity"],
+        ["cash", "flow", "statement", "net", "income", "adjusted", "change"],
+        ["don", "mix", "period", "statement", "point", "time", "one"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 795154073,
+      "scores": [
+        {
+          "answer": { "a": "acc-statements-001" },
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 2998323237, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "acc-analysis-001" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 2998323237,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Income statement: revenue, expenses, net income over a period",
+          "score": {
+            "results": ["hit", "missed", "partial"],
+            "watchOut": 2998323237,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "Balance sheet: snapshot where Assets = Liabilities + Equity. Cash flow statement: net income adjusted to net change in cash. Watch out: don't mix up period statements with the point-in-time one",
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 2998323237, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "acc-statements-001", "units": 164 },
+          "score": {
+            "results": ["hit", "partial", "partial"],
+            "watchOut": 2998323237,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 2998323237,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 2998323237,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Income statement: revenue, expenses,?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3730534569 }
+        },
+        {
+          "text": { "q": "acc-statements-001" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3730534569 }
+        },
+        {
+          "text": "Describe the three financial statements and what each one tells you.",
+          "relevance": 0.6666666666666666,
+          "turn": { "kind": "explain", "text": 865675546 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 3701775397 } },
+        {
+          "text": { "q": "acc-statements-051" },
+          "relevance": 0.4,
+          "turn": { "kind": "explain", "text": 3009742415 }
+        }
+      ]
+    },
+    {
+      "id": "acc-analysis-023",
+      "keywords": [
+        ["dso", "revenue", "365"],
+        ["$50", "$365", "365", "day"],
+        ["average", "day", "collect"],
+        ["compare", "term", "net", "day", "mean", "late", "payment"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 982008008,
+      "scores": [
+        {
+          "answer": { "a": "acc-analysis-023" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "acc-analysis-058" },
+          "score": {
+            "results": ["missed", "missed", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "DSO = A/R ÷ revenue × 365",
+          "score": {
+            "results": ["hit", "partial", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "$50 ÷ $365 × 365 = 50 days. Average 50 days to collect. Compare to terms: net 30 vs. 50 days means late payment",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "acc-analysis-023", "units": 117 },
+          "score": {
+            "results": ["hit", "hit", "partial", "partial"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about DSO = A/R ÷?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2013323080 }
+        },
+        {
+          "text": { "q": "acc-analysis-023" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2013323080 }
+        },
+        {
+          "text": "Accounts receivable is $50 and annual revenue is $365. Calculate DSO and explain what it means.",
+          "relevance": 0.8,
+          "turn": { "kind": "explain", "text": 519222207 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 519222207 } },
+        {
+          "text": { "q": "acc-advanced-052" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "acc-advanced-012",
+      "keywords": [
+        ["temporary", "same", "item", "different", "period"],
+        ["temporary", "difference", "create", "dta", "dtl"],
+        ["permanent", "hit", "book", "tax", "never"],
+        ["permanent", "difference", "change", "effective", "rate", "deferred", "taxe"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 3238233756,
+      "scores": [
+        {
+          "answer": { "a": "acc-advanced-012" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "acc-analysis-052" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Temporary: same item, different periods",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Temporary differences create DTAs or DTLs. Permanent: hits book or tax, never both. Permanent differences change the effective rate, no deferred taxes",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "acc-advanced-012", "units": 167 },
+          "score": {
+            "results": ["hit", "partial", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Temporary: same item, different?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1391977936 }
+        },
+        {
+          "text": { "q": "acc-advanced-012" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2720738029 }
+        },
+        {
+          "text": "What are permanent versus temporary differences in tax accounting?",
+          "relevance": 0.6666666666666666,
+          "turn": { "kind": "explain", "text": 915472882 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2707922088 } },
+        {
+          "text": { "q": "acc-advanced-065" },
+          "relevance": 0.09090909090909091,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "acc-analysis-029",
+      "keywords": [
+        ["one", "day", "sale", "$365m", "365", "$1m"],
+        ["day", "dso", "cut", "free", "$10m"],
+        ["receivable", "fall", "$50m", "$40m"],
+        ["one", "time", "release", "recurring", "annual", "cash"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 2586322138,
+      "scores": [
+        {
+          "answer": { "a": "acc-analysis-029" },
+          "score": {
+            "results": ["hit", "partial", "partial"],
+            "watchOut": 1830088039,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "acc-statements-050" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1830088039,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "One day of sales = $365M ÷ 365 = $1M",
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 1830088039,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "10-day DSO cut frees about $10M. Receivables fall from $50M to $40M. Watch out: one-time release, not recurring annual cash",
+          "score": {
+            "results": ["partial", "hit", "hit"],
+            "watchOut": 1830088039,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "acc-analysis-029", "units": 117 },
+          "score": {
+            "results": ["hit", "partial", "partial"],
+            "watchOut": 1830088039,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1830088039,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1830088039,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about One day of sales?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1298038347 }
+        },
+        {
+          "text": { "q": "acc-analysis-029" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 414551854 }
+        },
+        {
+          "text": "If a company with $365 million of revenue cuts its DSO from 50 days to 40 days, how much cash does that free up?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 414551854 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 414551854 } },
+        {
+          "text": { "q": "acc-statements-084" },
+          "relevance": 0.14285714285714285,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "acc-advanced-022",
+      "keywords": [
+        ["dta", "dtl", "measured", "rate", "reverse"],
+        ["remeasured", "immediately", "through", "tax", "expense", "enactment"],
+        ["rate", "cut", "smaller", "dtl", "give", "one", "time", "benefit"],
+        ["rate", "cut", "shrink", "dta", "non", "cash", "hit", "big", "nol", "firm"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1526207528,
+      "scores": [
+        {
+          "answer": { "a": "acc-advanced-022" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "acc-statements-046" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "DTAs and DTLs measured at the rate when they reverse",
+          "score": {
+            "results": ["hit", "missed", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Remeasured immediately through tax expense at enactment. Rate cut: smaller DTLs give a one-time benefit. Rate cut shrinks DTAs: non-cash hit for big-NOL firms",
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "acc-advanced-022", "units": 160 },
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about DTAs and DTLs measured?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4166765202 }
+        },
+        {
+          "text": { "q": "acc-advanced-022" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4166765202 }
+        },
+        {
+          "text": "What happens to a company's deferred tax balances if the statutory tax rate changes?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 574960585 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 574960585 } },
+        {
+          "text": { "q": "ev-bridge-043" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ev-capital-structure-006",
+      "keywords": [
+        ["cost", "debt", "current", "yield", "bond", "rate", "credit", "rating"],
+        ["after", "tax", "cost", "debt", "pre", "rate"],
+        ["cost", "equity", "capm", "risk", "free", "rate", "beta", "premium"],
+        ["cost", "equity", "isn", "observable", "estimate"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1881388388,
+      "scores": [
+        {
+          "answer": { "a": "ev-capital-structure-006" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ev-bridge-059" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Cost of debt: current yield on bonds or rate at its credit rating",
+          "score": {
+            "results": ["hit", "hit", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "After-tax cost of debt = pre-tax rate × (1 − tax rate). Cost of equity via CAPM: risk-free rate + beta × equity risk premium. Cost of equity isn't observable, so it's more of an estimate",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "ev-capital-structure-006", "units": 147 },
+          "score": {
+            "results": ["hit", "hit", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Cost of debt: current?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 340870752 }
+        },
+        {
+          "text": { "q": "ev-capital-structure-006" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3019685291 }
+        },
+        {
+          "text": "How do you estimate a company's cost of debt and cost of equity?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3019685291 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2403964579 } },
+        {
+          "text": { "q": "ev-bridge-029" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ev-bridge-019",
+      "keywords": [
+        ["approximately"],
+        ["modigliani", "miller", "taxe", "distres", "cost", "mix", "doesn", "change"],
+        ["reality", "tax", "shield", "add", "value", "distres", "cost", "subtract"],
+        ["quick", "treat", "unchanged", "financing"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2395927693,
+      "scores": [
+        {
+          "answer": { "a": "ev-bridge-019" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ev-capital-structure-060" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Only approximately",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Modigliani-Miller: no taxes or distress costs, mix doesn't change EV. Reality: tax shield adds value; distress costs subtract it. For quick what-ifs, treat EV as unchanged by financing",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "ev-bridge-019", "units": 166 },
+          "score": {
+            "results": ["hit", "hit", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Only approximately?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1395256265 }
+        },
+        {
+          "text": { "q": "ev-bridge-019" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1080055232 }
+        },
+        {
+          "text": "If a company adds debt to its capital structure, can enterprise value change in practice? Explain.",
+          "relevance": 0.7,
+          "turn": { "kind": "explain", "text": 1080055232 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 344043962 } },
+        {
+          "text": { "q": "val-intrinsic-002" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ev-capital-structure-072",
+      "keywords": [
+        ["investor", "take", "greater", "preference", "converted", "value"],
+        ["$60m", "25%", "$15m", "$20m", "take", "preference"],
+        ["$100m", "25%", "$25m", "$20m", "convert", "take"],
+        ["breakeven", "exit", "$20m", "25%", "$80m"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1530801363,
+      "scores": [
+        {
+          "answer": { "a": "ev-capital-structure-072" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ev-bridge-019" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Investor takes the greater of preference or as-converted value",
+          "score": {
+            "results": ["hit", "partial", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "At $60m: 25% = $15m < $20m, takes $20m preference. At $100m: 25% = $25m > $20m, converts and takes $25m. Breakeven exit: $20m ÷ 25% = $80m",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "ev-capital-structure-072", "units": 132 },
+          "score": {
+            "results": ["hit", "hit", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Investor takes the greater?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 642417212 }
+        },
+        {
+          "text": { "q": "ev-capital-structure-072" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2557281918 }
+        },
+        {
+          "text": "A preferred investor has a 1x non-participating liquidation preference of $20 million that converts into 25% of the common equity. What does the investor receive at an exit of $60 million versus $100 million?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 150262211 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2481095355 } },
+        {
+          "text": { "q": "val-theory-031" },
+          "relevance": 0.1111111111111111,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "val-intrinsic-019",
+      "keywords": [
+        ["equity", "holder", "bear", "risk", "lender"],
+        ["debt", "contractual", "interest", "senior", "bankruptcy", "often", "secured"],
+        ["equity", "residual", "claim", "guaranteed", "return"],
+        ["interest", "deductibility", "lower", "debt", "cost", "further"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 3190409539,
+      "scores": [
+        {
+          "answer": { "a": "val-intrinsic-019" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ev-capital-structure-016" },
+          "score": {
+            "results": ["partial", "missed", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Equity holders bear more risk than lenders",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Debt: contractual interest, senior in bankruptcy, often secured. Equity: residual claim, no guaranteed return. Interest deductibility lowers debt's cost further",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "val-intrinsic-019", "units": 131 },
+          "score": {
+            "results": ["hit", "hit", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Equity holders bear more?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1750339622 }
+        },
+        {
+          "text": { "q": "val-intrinsic-019" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 482568231 }
+        },
+        {
+          "text": "Why is the cost of equity higher than the cost of debt?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 482568231 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1024236002 } },
+        {
+          "text": { "q": "val-theory-066" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "val-relative-006",
+      "keywords": [
+        ["widen", "carefully", "adjacent", "industrie", "international", "peer"],
+        ["compare", "trait", "growth", "margin", "profile"],
+        ["use", "tight", "core", "set", "plu", "broader", "tier"],
+        ["lean", "dcf", "precedent", "flag", "limit", "client"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2004714677,
+      "scores": [
+        {
+          "answer": { "a": "val-relative-006" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "val-intrinsic-023" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Widen carefully: adjacent industries, international peers",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Compare on traits like growth or margin profile. Use a tight core set plus a broader tier. Lean more on DCF and precedents; flag limits to the client",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "val-relative-006", "units": 166 },
+          "score": {
+            "results": ["hit", "missed", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Widen carefully: adjacent industries,?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3554514468 }
+        },
+        {
+          "text": { "q": "val-relative-006" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3248010176 }
+        },
+        {
+          "text": "What do you do if there aren't any good comparable companies?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1249353168 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1566394004 } },
+        {
+          "text": { "q": "val-theory-020" },
+          "relevance": 0.09090909090909091,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "val-theory-014",
+      "keywords": [
+        ["work", "backward", "sponsor", "target", "irr", "say", "20%", "25%"],
+        ["assume", "debt", "year", "hold", "exit", "multiple"],
+        ["solve", "highest", "price", "still", "hit", "irr"],
+        ["often", "floor", "strategic", "synergie", "pay"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2780643502,
+      "scores": [
+        {
+          "answer": { "a": "val-theory-014" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "val-theory-050" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Work backward from sponsor's target IRR, say 20%–25%",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Assume debt, ~5-year hold, exit multiple. Solve for the highest price that still hits the IRR. Often a floor: strategics with synergies can pay more",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "val-theory-014", "units": 152 },
+          "score": {
+            "results": ["hit", "partial", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Work backward from sponsor's?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2375269951 }
+        },
+        {
+          "text": { "q": "val-theory-014" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2375269951 }
+        },
+        {
+          "text": "How is an LBO analysis used as a valuation method?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3577441169 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 3577441169 } },
+        {
+          "text": { "q": "ma-accretion-023" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "val-intrinsic-029",
+      "keywords": [
+        ["capture", "country", "risk", "politic", "currency", "control", "legal"],
+        ["add", "country", "risk", "premium", "cost", "equity"],
+        ["often", "sovereign", "spread", "scaled", "equity", "volatility"],
+        ["match", "currency", "inflation", "cash", "flow"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 2749785683,
+      "scores": [
+        {
+          "answer": { "a": "val-intrinsic-029" },
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 1501282615, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "val-theory-033" },
+          "score": {
+            "results": ["missed", "partial", "missed"],
+            "watchOut": 1501282615,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Capture country risk: politics, currency controls, legal",
+          "score": {
+            "results": ["hit", "partial", "missed"],
+            "watchOut": 1501282615,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "Add a country risk premium to cost of equity. Often from sovereign spread, scaled for equity volatility. Watch out: match currency and inflation of Rf and cash flows",
+          "score": {
+            "results": ["partial", "hit", "hit"],
+            "watchOut": 1501282615,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "val-intrinsic-029", "units": 185 },
+          "score": {
+            "results": ["hit", "hit", "missed"],
+            "watchOut": 1501282615,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1501282615,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1501282615,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Capture country risk: politics,?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 305172628 }
+        },
+        {
+          "text": { "q": "val-intrinsic-029" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 277029786 }
+        },
+        {
+          "text": "How would you adjust the discount rate for a company operating mainly in an emerging market?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3007907606 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1538945664 } },
+        {
+          "text": { "q": "ma-accretion-021" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ma-concepts-003",
+      "keywords": [
+        ["main", "cause", "overpaying", "target", "shareholder", "capture", "gain"],
+        ["auction", "optimistic", "synergy", "estimate", "inflate", "premium"],
+        ["integration", "failure", "culture", "talent", "los", "customer"],
+        ["weak", "diligence", "empire", "building"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2666626118,
+      "scores": [
+        {
+          "answer": { "a": "ma-concepts-003" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "val-theory-041" },
+          "score": {
+            "results": ["missed", "missed", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Main cause: overpaying, so target shareholders capture the gain",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Auctions and optimistic synergy estimates inflate premiums. Integration failures: culture, talent loss, customers, IT. Also weak diligence and empire-building",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "ma-concepts-003", "units": 168 },
+          "score": {
+            "results": ["partial", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Main cause: overpaying, so?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2069048800 }
+        },
+        {
+          "text": { "q": "ma-concepts-003" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1054469382 }
+        },
+        {
+          "text": "Studies suggest many acquisitions fail to create value for the buyer. Why is that?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2636170282 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2297407236 } },
+        {
+          "text": { "q": "ma-accretion-027" },
+          "relevance": 0.14285714285714285,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ma-concepts-071",
+      "keywords": [
+        ["stranded", "cost", "overhead", "left", "parent", "after", "sale"],
+        ["hurt", "parent", "margin", "unles", "cut"],
+        ["tsa", "seller", "provide", "shared", "service", "fee", "period"],
+        ["tsa", "speed", "closing", "give", "time", "cut", "stranded", "cost"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 4097389872,
+      "scores": [
+        {
+          "answer": { "a": "ma-concepts-071" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "val-intrinsic-009" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Stranded costs: overhead left with the parent after the sale",
+          "score": {
+            "results": ["hit", "missed", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Hurts parent margins unless cut. TSA: seller provides shared services for a fee, for a period. TSAs speed closing and give time to cut stranded costs",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "ma-concepts-071", "units": 170 },
+          "score": {
+            "results": ["hit", "missed", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Stranded costs: overhead left?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4261884365 }
+        },
+        {
+          "text": { "q": "ma-concepts-071" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1460225313 }
+        },
+        {
+          "text": "What are stranded costs and transition services agreements in a divestiture?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2805902288 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 3403010033 } },
+        {
+          "text": { "q": "lbo-investing-054" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ma-concepts-051",
+      "keywords": [
+        ["target", "borrow", "heavily", "fund", "big", "dividend", "buyback"],
+        ["give", "holder", "value", "now", "weakening", "case", "premium"],
+        ["use", "debt", "capacity", "bidder", "rely"],
+        ["cost", "much", "riskier", "balance", "sheet", "scorched", "earth"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 3718683535,
+      "scores": [
+        {
+          "answer": { "a": "ma-concepts-051" },
+          "score": {
+            "results": ["hit", "partial", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "ma-concepts-024" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Target borrows heavily to fund a big dividend or buyback",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Gives holders value now, weakening the case for the premium. Uses up debt capacity a bidder would rely on. Cost: much riskier balance sheet, scorched earth",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "ma-concepts-051", "units": 152 },
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Target borrows heavily to?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3205123756 }
+        },
+        {
+          "text": { "q": "ma-concepts-051" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 584066102 }
+        },
+        {
+          "text": "How can a leveraged recapitalization be used as a takeover defense?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 584066102 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 584066102 } },
+        {
+          "text": { "q": "lbo-modeling-012" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ma-accretion-046",
+      "keywords": [
+        ["50%", "owned", "consolidate", "100%", "target"],
+        ["30%", "owned", "noncontrolling", "interest", "equity", "fair", "value"],
+        ["goodwill", "typically", "calculated", "full", "company"],
+        ["subtract", "30%", "target", "nci", "before", "acquirer"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 81216932,
+      "scores": [
+        {
+          "answer": { "a": "ma-accretion-046" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ma-accretion-041" },
+          "score": {
+            "results": ["partial", "partial", "partial", "partial"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "Over 50% owned: consolidate 100% of the target",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "30% not owned: noncontrolling interest in equity, at fair value. Goodwill typically calculated on the full company. Subtract 30% of target NI as NCI before acquirer EPS",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "ma-accretion-046", "units": 167 },
+          "score": {
+            "results": ["hit", "missed", "missed", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Over 50% owned: consolidate?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1788047395 }
+        },
+        {
+          "text": { "q": "ma-accretion-046" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1788047395 }
+        },
+        {
+          "text": "How do you account for buying 70% of a target instead of 100%?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1788047395 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 961551744 } },
+        {
+          "text": { "q": "lbo-modeling-037" },
+          "relevance": 0.2857142857142857,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "lbo-investing-020",
+      "keywords": [
+        ["capex", "compete", "directly", "debt", "repayment"],
+        ["high", "fcf", "conversion", "mean", "faster", "deleveraging", "return"],
+        ["heavy", "capex", "reduce", "flexibility", "downturn"],
+        ["same", "ebitda", "isn", "equal", "20%", "revenue", "reinvested"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 3349734838,
+      "scores": [
+        {
+          "answer": { "a": "lbo-investing-020" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ma-accretion-091" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Capex competes directly with debt repayment",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "High FCF conversion means faster deleveraging and returns. Heavy capex reduces flexibility in a downturn. Same EBITDA isn't equal: 5% vs 20% of revenue reinvested",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "lbo-investing-020", "units": 148 },
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Capex competes directly with?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1586869364 }
+        },
+        {
+          "text": { "q": "lbo-investing-020" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 109300660 }
+        },
+        {
+          "text": "Why do sponsors prefer companies with low capital expenditure requirements?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2306101648 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 683262936 } },
+        {
+          "text": { "q": "fm-excel-059" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "lbo-investing-009",
+      "keywords": [
+        ["sponsor", "provide", "equity", "control", "deal"],
+        ["lender", "bank", "private", "credit", "high", "yield", "investor"],
+        ["management", "run", "busines", "often", "roll", "invest", "equity"],
+        ["seller", "receive", "price", "banker", "lawyer", "accountant", "advise"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1998808999,
+      "scores": [
+        {
+          "answer": { "a": "lbo-investing-009" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ma-accretion-013" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "PE sponsor: provides equity, controls the deal",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Lenders: banks, private credit, high-yield investors. Management runs the business, often rolls or invests equity. Sellers receive the price; bankers, lawyers, accountants advise",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "lbo-investing-009", "units": 171 },
+          "score": {
+            "results": ["hit", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about PE sponsor: provides equity,?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2563352261 }
+        },
+        {
+          "text": { "q": "lbo-investing-009" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2563352261 }
+        },
+        {
+          "text": "Who are the main parties involved in an LBO?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1427957425 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1427957425 } },
+        {
+          "text": { "q": "fm-three-statement-037" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "lbo-investing-027",
+      "keywords": [
+        ["underwritten", "through", "cycle", "peak"],
+        ["lower", "leverage", "mid", "cycle", "trough", "ebitda", "bigger", "equity", "check"],
+        ["looser", "cov", "lite", "term", "undrawn", "revolver", "cushion"],
+        ["buying", "peak", "earning", "multiple"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 3922523921,
+      "scores": [
+        {
+          "answer": { "a": "lbo-investing-027" },
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 3414942258, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ma-accretion-064" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3414942258,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Yes, if underwritten through the cycle, not at peak",
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 3414942258,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Lower leverage on mid-cycle or trough EBITDA, bigger equity check. Looser or cov-lite terms and an undrawn revolver cushion. Watch out: buying at peak earnings and peak multiples",
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 3414942258, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "lbo-investing-027", "units": 171 },
+          "score": {
+            "results": ["hit", "hit", "missed"],
+            "watchOut": 3414942258,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3414942258,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3414942258,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Yes, if underwritten through?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4183676515 }
+        },
+        {
+          "text": { "q": "lbo-investing-027" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1718762275 }
+        },
+        {
+          "text": "Can a cyclical company be a good LBO candidate, and how would you structure the deal?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 995448359 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 455626871 } },
+        {
+          "text": { "q": "fm-excel-033" },
+          "relevance": 0.125,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "fm-excel-059",
+      "keywords": [
+        ["start", "high", "level", "purpose", "tab", "output", "error", "check"],
+        ["review", "input", "sense", "source"],
+        ["trace", "logic", "input", "output", "check", "row", "consistency"],
+        ["sanity", "check", "output", "against", "benchmark"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1994676730,
+      "scores": [
+        {
+          "answer": { "a": "fm-excel-059" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "lbo-modeling-048" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Start high level: purpose, tabs, outputs, error checks",
+          "score": {
+            "results": ["hit", "missed", "partial", "partial"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "Review inputs for sense and sources. Trace logic from inputs to outputs; check row consistency. Sanity check outputs against benchmarks",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "fm-excel-059", "units": 182 },
+          "score": {
+            "results": ["hit", "hit", "partial", "partial"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Start high level: purpose,?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2059357842 }
+        },
+        {
+          "text": { "q": "fm-excel-059" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2043026254 }
+        },
+        {
+          "text": "How would you review a model that someone else built?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2043026254 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2043026254 } },
+        {
+          "text": { "q": "cm-trading-020" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "fm-excel-047",
+      "keywords": [
+        ["ctrl", "arrow", "shift"],
+        ["auditing", "ctrl", "trace", "precedent", "dependent"],
+        ["recalculate", "evaluate", "part", "formula"],
+        ["speed", "matter", "modeling", "test", "avoid", "mouse"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2687208454,
+      "scores": [
+        {
+          "answer": { "a": "fm-excel-047" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "lbo-modeling-035" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Ctrl+arrow, Ctrl+Shift+arrow, F2, F4, Ctrl+R/D",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Auditing: Ctrl+[, Trace Precedents/Dependents, Ctrl+`. F9 recalculates or evaluates part of a formula. Speed matters in modeling tests: avoid the mouse",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "fm-excel-047", "units": 166 },
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Ctrl+arrow, Ctrl+Shift+arrow, F2, F4,?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3014748673 }
+        },
+        {
+          "text": { "q": "fm-excel-047" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3014748673 }
+        },
+        {
+          "text": "Which Excel shortcuts and tools do you use most when building or reviewing a model?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2077063176 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2077063176 } },
+        {
+          "text": { "q": "cm-hedge-funds-028" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "fm-excel-076",
+      "keywords": [
+        ["compare", "input", "first", "difference", "sheet"],
+        ["trace", "output", "back", "where", "number", "diverge"],
+        ["spreadsheet", "compare", "list", "changed", "formula", "value"],
+        ["going", "forward", "change", "log", "sequential", "version"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2019971756,
+      "scores": [
+        {
+          "answer": { "a": "fm-excel-076" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "lbo-investing-029" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Compare inputs first, e.g. a difference sheet",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Trace from the output back to where numbers diverge. Spreadsheet Compare lists changed formulas and values. Going forward: change log and sequential versions",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "fm-excel-076", "units": 150 },
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Compare inputs first, e.g.?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2980686687 }
+        },
+        {
+          "text": { "q": "fm-excel-076" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2225690502 }
+        },
+        {
+          "text": "You have two versions of a model and the output changed. How do you find what changed?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2225690502 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 435495664 } },
+        {
+          "text": { "q": "cm-macro-006" },
+          "relevance": 0.16666666666666666,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "cm-equity-002",
+      "keywords": [
+        ["post", "money", "$32m", "$8m", "$40m"],
+        ["ownership", "$8m", "$40m", "20%"],
+        ["existing", "holder", "100%", "80%"],
+        ["$8m", "$32m", "25%", "classic", "mistake"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 2194747606,
+      "scores": [
+        {
+          "answer": { "a": "cm-equity-002" },
+          "score": {
+            "results": ["partial", "hit", "hit"],
+            "watchOut": 4271080682,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "lbo-modeling-044" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 4271080682,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Post-money = $32M + $8M = $40M",
+          "score": {
+            "results": ["hit", "hit", "missed"],
+            "watchOut": 4271080682,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "Ownership = $8M / $40M = 20%. Existing holders go from 100% to 80%. Watch out: $8M / $32M = 25% is the classic mistake",
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 4271080682, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-equity-002", "units": 84 },
+          "score": {
+            "results": ["partial", "partial", "missed"],
+            "watchOut": 4271080682,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 4271080682,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 4271080682,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Post-money = $32M +?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1192356730 }
+        },
+        {
+          "text": { "q": "cm-equity-002" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1192356730 }
+        },
+        {
+          "text": "A VC invests $8 million at a $32 million pre-money valuation. What percentage does the VC own?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1192356730 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 3062399622 } },
+        {
+          "text": { "q": "cm-macro-038" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "cm-debt-004",
+      "keywords": [
+        ["les", "risk", "first", "claim", "collateral", "paid", "bankruptcy"],
+        ["much", "higher", "expected", "recovery", "default"],
+        ["tighter", "covenant", "amortization", "earlier", "maturitie"],
+        ["subordinated", "lender", "absorb", "losse", "next", "after", "equity"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2966352262,
+      "scores": [
+        {
+          "answer": { "a": "cm-debt-004" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "fm-three-statement-016" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Less risk: first claim on collateral, paid first in bankruptcy",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Much higher expected recovery in default. Tighter covenants, amortization and earlier maturities. Subordinated lenders absorb losses next after equity",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "cm-debt-004", "units": 168 },
+          "score": {
+            "results": ["hit", "partial", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Less risk: first claim?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1427861592 }
+        },
+        {
+          "text": { "q": "cm-debt-004" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2312367077 }
+        },
+        {
+          "text": "Why does senior debt carry a lower interest rate than subordinated debt?",
+          "relevance": 0.625,
+          "turn": { "kind": "explain", "text": 2312367077 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 4028810821 } },
+        {
+          "text": { "q": "cm-hedge-funds-018" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "cm-trading-028",
+      "keywords": [
+        ["value", "lost", "one", "day", "passe", "else", "equal"],
+        ["long", "option", "negative", "theta", "seller", "collect", "decay"],
+        ["theta", "lose", "share", "day"],
+        ["theta", "cost", "owning", "gamma", "accelerate", "near", "expiry"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 3823584162,
+      "scores": [
+        {
+          "answer": { "a": "cm-trading-028" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "fm-excel-044" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Value lost as one day passes, all else equal",
+          "score": {
+            "results": ["hit", "missed", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Long options: negative theta; sellers collect decay. Theta −0.05 = lose $0.05/share per day. Theta is the cost of owning gamma; accelerates near expiry",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "cm-trading-028", "units": 167 },
+          "score": {
+            "results": ["hit", "hit", "hit", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Value lost as one?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3856757497 }
+        },
+        {
+          "text": { "q": "cm-trading-028" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3094492653 }
+        },
+        {
+          "text": "What is theta?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3094492653 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 3094492653 } },
+        {
+          "text": { "q": "cm-equity-008" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "cm-macro-031",
+      "keywords": [
+        ["nominal", "stated", "rate", "real", "adjusted", "inflation"],
+        ["fisher", "real", "nominal", "expected", "inflation"],
+        ["nominal", "inflation", "real"],
+        ["policy", "tightnes", "judged", "real", "rate", "neutral"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2119005644,
+      "scores": [
+        {
+          "answer": { "a": "cm-macro-031" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "fm-excel-032" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Nominal: stated rate; real: adjusted for inflation",
+          "score": {
+            "results": ["hit", "hit", "hit", "partial"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": "Fisher: real ≈ nominal − expected inflation. 5% nominal, 3% inflation → ~2% real. Policy tightness judged by real rates vs neutral",
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-macro-031", "units": 153 },
+          "score": {
+            "results": ["hit", "hit", "hit", "partial"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Nominal: stated rate; real:?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3778793694 }
+        },
+        {
+          "text": { "q": "cm-macro-031" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3778793694 }
+        },
+        {
+          "text": "What's the difference between nominal and real interest rates?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3778793694 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1930968311 } },
+        {
+          "text": { "q": "cm-trading-078" },
+          "relevance": 0.5,
+          "turn": { "kind": "explain", "text": 3778793694 }
+        }
+      ]
+    },
+    {
+      "id": "cm-equity-070",
+      "keywords": [
+        ["form", "pre", "registration", "securitie", "future", "sale"],
+        ["issue", "quickly", "prospectu", "supplement", "new", "sec", "review"],
+        ["enable", "overnight", "follow", "atm", "quick", "bond", "deal"],
+        ["large", "issuer", "use", "automatic", "shelve", "effective", "immediately"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 932443870,
+      "scores": [
+        {
+          "answer": { "a": "cm-equity-070" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "fm-three-statement-078" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Form S-3 pre-registration of securities for future sales",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Issue quickly via prospectus supplement, no new SEC review. Enables overnight follow-ons, ATMs, quick bond deals. Large issuers can use automatic shelves effective immediately",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "cm-equity-070", "units": 154 },
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Form S-3 pre-registration of?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3551889437 }
+        },
+        {
+          "text": { "q": "cm-equity-070" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3551889437 }
+        },
+        {
+          "text": "What is a shelf registration?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3551889437 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 917276850 } },
+        {
+          "text": { "q": "bt-math-015" },
+          "relevance": 0.125,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "cm-macro-008",
+      "keywords": [
+        ["fed", "lending", "facility", "bank", "against", "collateral"],
+        ["primary", "credit", "discount", "rate", "top", "fed", "fund", "range"],
+        ["backstop", "liquidity", "ceiling", "short", "term", "rate"],
+        ["stigma", "borrowing", "seen", "sign", "weaknes"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2903950125,
+      "scores": [
+        {
+          "answer": { "a": "cm-macro-008" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-trading-001" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Fed lending facility for banks against collateral",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Primary credit at the discount rate, at the top of the fed funds range. Backstop liquidity and a ceiling on short-term rates. Stigma: borrowing seen as a sign of weakness",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "cm-macro-008", "units": 152 },
+          "score": {
+            "results": ["hit", "hit", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Fed lending facility for?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4221539602 }
+        },
+        {
+          "text": { "q": "cm-macro-008" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2825839054 }
+        },
+        {
+          "text": "What is the discount window?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2825839054 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2825839054 } },
+        {
+          "text": { "q": "bt-estimation-018" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "cm-debt-010",
+      "keywords": [
+        ["senior", "junior", "debt", "one", "loan", "blended", "rate"],
+        ["usually", "direct", "lender", "small", "club"],
+        ["speed", "certainty", "syndication", "risk", "rating", "needed"],
+        ["lender", "may", "split", "first", "last", "behind", "scene"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1564600399,
+      "scores": [
+        {
+          "answer": { "a": "cm-debt-010" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-debt-094" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Senior and junior debt in one loan, one blended rate",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Usually a direct lender or small club. Speed, certainty, no syndication risk or rating needed. Lenders may split first-out and last-out behind the scenes",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "cm-debt-010", "units": 186 },
+          "score": {
+            "results": ["hit", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Senior and junior debt?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2322142265 }
+        },
+        {
+          "text": { "q": "cm-debt-010" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2322142265 }
+        },
+        {
+          "text": "What is unitranche debt, and why do borrowers use it?",
+          "relevance": 0.75,
+          "turn": { "kind": "explain", "text": 2322142265 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1899606024 } },
+        {
+          "text": { "q": "bt-math-025" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "cm-hedge-funds-049",
+      "keywords": [
+        ["theory", "exces", "return", "volatility", "scale", "equally"],
+        ["10%", "12%", "20%", "still"],
+        ["practice", "fall", "borrowing", "cost", "exceed", "risk", "free"],
+        ["sharpe", "misse", "margin", "call", "forced", "selling"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 3960479421,
+      "scores": [
+        {
+          "answer": { "a": "cm-hedge-funds-049" },
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 3475054636, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-trading-047" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3475054636,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "In theory no: excess return and volatility scale equally",
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 3475054636,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "6%/10% = 0.6; at 2x, 12%/20% still 0.6. In practice it falls: borrowing costs exceed risk-free. Watch out: Sharpe misses margin calls and forced selling",
+          "score": {
+            "results": ["missed", "hit", "hit"],
+            "watchOut": 3475054636,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "cm-hedge-funds-049", "units": 161 },
+          "score": {
+            "results": ["hit", "missed", "partial"],
+            "watchOut": 3475054636,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3475054636,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3475054636,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about In theory no: excess?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3591735501 }
+        },
+        {
+          "text": { "q": "cm-hedge-funds-049" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 611247150 }
+        },
+        {
+          "text": "Does using leverage change a portfolio's Sharpe ratio?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2918973500 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2447079455 } },
+        {
+          "text": { "q": "ind-coverage-048" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bt-estimation-004",
+      "keywords": [
+        ["people", "household"],
+        ["own", "piano", "plu", "institution", "000"],
+        ["one", "tuning", "year", "tuner", "doe", "000"],
+        ["answer", "roughly", "100", "tuner"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1725430717,
+      "scores": [
+        {
+          "answer": { "a": "bt-estimation-004" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-macro-007" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "~3M people ÷ 2.5 per household ≈ 1.2M households",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "1 in 20 own a piano, plus institutions ≈ 70,000 pianos. One tuning a year; a tuner does ~1,000 a year. Answer: roughly 50–100 tuners",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "bt-estimation-004", "units": 162 },
+          "score": {
+            "results": ["hit", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about ~3M people ÷ 2.5?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 345945460 }
+        },
+        {
+          "text": { "q": "bt-estimation-004" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1464385197 }
+        },
+        {
+          "text": "How many piano tuners are there in Chicago?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1464385197 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1464385197 } },
+        {
+          "text": { "q": "ind-coverage-068" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bt-estimation-009",
+      "keywords": [
+        ["segment", "buyer", "regular", "player", "13m", "casual"],
+        ["regular", "ball", "year", "casual"],
+        ["add", "20%", "club", "school", "coaching", "dog", "toy"],
+        ["answer", "roughly", "250", "300", "million", "ball", "year"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 3637421072,
+      "scores": [
+        {
+          "answer": { "a": "bt-estimation-009" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-debt-014" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Segment buyers: ~5M regular players, ~13M casual",
+          "score": {
+            "results": ["hit", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "Regulars ~36 balls a year; casuals ~1 can a year. Add ~20% for clubs, schools, coaching and dog toys. Answer: roughly 250–300 million balls a year",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "bt-estimation-009", "units": 156 },
+          "score": {
+            "results": ["hit", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Segment buyers: ~5M regular?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1438182902 }
+        },
+        {
+          "text": { "q": "bt-estimation-009" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2127634483 }
+        },
+        {
+          "text": "How many tennis balls are sold in the US each year?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3197828710 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 4151764778 } },
+        {
+          "text": { "q": "ind-judgment-013" },
+          "relevance": 0.2,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bt-estimation-023",
+      "keywords": [
+        ["60%", "330m", "visit", "twice", "year", "400m"],
+        ["dentist", "handle", "400", "visit", "year"],
+        ["400m", "400", "165", "000", "plu", "non", "clinical", "dentist"],
+        ["answer", "roughly", "150", "000", "200"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2720507625,
+      "scores": [
+        {
+          "answer": { "a": "bt-estimation-023" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-debt-056" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "~60% of 330M visit twice a year ≈ 400M visits",
+          "score": {
+            "results": ["hit", "partial", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "A dentist handles ~2,400 visits a year. 400M ÷ 2,400 ≈ 165,000, plus non-clinical dentists. Answer: roughly 150,000–200,000",
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "bt-estimation-023", "units": 151 },
+          "score": {
+            "results": ["hit", "hit", "partial", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about ~60% of 330M visit?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4254724977 }
+        },
+        {
+          "text": { "q": "bt-estimation-023" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4062489231 }
+        },
+        {
+          "text": "How many dentists are there in the US?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4062489231 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 4062489231 } },
+        {
+          "text": { "q": "bh-story-001" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bt-logic-031",
+      "keywords": [
+        ["locker", "toggled", "once", "divisor"],
+        ["divisor", "pair", "except", "perfect", "square"],
+        ["perfect", "square", "have", "odd", "count", "end", "open"],
+        ["answer", "locker", "100"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 1728140725,
+      "scores": [
+        {
+          "answer": { "a": "bt-logic-031" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-hedge-funds-047" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Locker n is toggled once per divisor of n",
+          "score": {
+            "results": ["hit", "missed", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Divisors pair up except for perfect squares. Perfect squares have an odd count and end open. Answer: 10 lockers (1, 4, 9, … 100)",
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "bt-logic-031", "units": 135 },
+          "score": {
+            "results": ["hit", "partial", "missed", "partial"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Locker n is toggled?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 990212581 }
+        },
+        {
+          "text": { "q": "bt-logic-031" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 677651334 }
+        },
+        {
+          "text": "There are 100 closed lockers. Student 1 opens every locker. Student 2 toggles every 2nd locker, student 3 every 3rd, and so on through student 100. How many lockers are open at the end?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 677651334 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2042941369 } },
+        {
+          "text": { "q": "bh-story-055" },
+          "relevance": 0.2,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ind-judgment-039",
+      "keywords": [
+        ["name", "target", "specific", "buyer"],
+        ["two", "three", "rationale", "point", "buyer", "gain", "target", "attractive"],
+        ["rough", "valuation", "financed"],
+        ["close", "one", "two", "biggest", "risk", "manageable"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 3375095493,
+      "scores": [
+        {
+          "answer": { "a": "ind-judgment-039" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-debt-060" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Name the target and a specific buyer",
+          "score": {
+            "results": ["hit", "partial", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Two or three rationale points: what buyer gains, why target is attractive. Rough valuation and how it's financed. Close with one or two biggest risks and why they're manageable",
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "ind-judgment-039", "units": 143 },
+          "score": {
+            "results": ["hit", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Name the target and?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4264798895 }
+        },
+        {
+          "text": { "q": "ind-judgment-039" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 2068109307 }
+        },
+        {
+          "text": "Pitch me a company that you think should be acquired. How would you structure your answer?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 742146025 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 3709066397 } },
+        {
+          "text": { "q": "bh-judgment-048" },
+          "relevance": 0.14285714285714285,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ind-coverage-071",
+      "keywords": [
+        ["court", "approved", "asset", "sale", "section", "363"],
+        ["buyer", "get", "asset", "free", "clear", "lien", "claim"],
+        ["stalking", "horse", "set", "floor", "get", "breakup", "fee"],
+        ["followed", "auction", "higher", "offer"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 2721454671,
+      "scores": [
+        {
+          "answer": { "a": "ind-coverage-071" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "cm-hedge-funds-052" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Court-approved asset sale under Section 363",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Buyer gets assets free and clear of liens and claims. Stalking horse sets floor, gets breakup fee. Followed by an auction for a higher offer",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "ind-coverage-071", "units": 136 },
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Court-approved asset sale under?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1592751152 }
+        },
+        {
+          "text": { "q": "ind-coverage-071" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1592751152 }
+        },
+        {
+          "text": "What is a Section 363 sale?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1592751152 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 2926226492 } },
+        {
+          "text": { "q": "acc-statements-070" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ind-judgment-034",
+      "keywords": [
+        ["rivalry", "among", "existing", "competitor"],
+        ["threat", "new", "entrant", "substitute"],
+        ["bargaining", "power", "supplier", "buyer"],
+        ["low", "rivalry", "high", "barrier", "weak", "supplier", "buyer", "profitable"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 796346576,
+      "scores": [
+        {
+          "answer": { "a": "ind-judgment-034" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "bt-logic-047" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Rivalry among existing competitors",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Threat of new entrants and substitutes. Bargaining power of suppliers and buyers. Low rivalry, high barriers, weak suppliers and buyers: more profitable",
+          "score": {
+            "results": ["partial", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "ready"
+          }
+        },
+        {
+          "answer": { "a": "ind-judgment-034", "units": 156 },
+          "score": {
+            "results": ["hit", "hit", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Rivalry among existing competitors?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3261280136 }
+        },
+        {
+          "text": { "q": "ind-judgment-034" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3261280136 }
+        },
+        {
+          "text": "How would you use Porter's Five Forces to evaluate an industry?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 777572587 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 777572587 } },
+        {
+          "text": { "q": "acc-statements-004" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "ind-coverage-012",
+      "keywords": [
+        ["long", "term", "lease", "built", "rent", "escalator"],
+        ["tenant", "rarely", "leave", "relocation", "costly"],
+        ["adding", "tenant", "existing", "tower", "high", "incremental", "margin"],
+        ["low", "maintenance", "capex", "often", "valued", "affo"]
+      ],
+      "watchOut": [false, false, false, false],
+      "explain": 637120487,
+      "scores": [
+        {
+          "answer": { "a": "ind-coverage-012" },
+          "score": { "results": ["hit", "hit", "hit", "hit"], "watchOut": null, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "bt-logic-061" },
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Long-term leases with built-in rent escalators",
+          "score": {
+            "results": ["hit", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Tenants rarely leave; relocation is costly. Adding tenants to existing towers: very high incremental margins. Low maintenance capex; often valued on AFFO",
+          "score": {
+            "results": ["missed", "hit", "hit", "hit"],
+            "watchOut": null,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "ind-coverage-012", "units": 158 },
+          "score": {
+            "results": ["hit", "partial", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed", "missed"],
+            "watchOut": null,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Long-term leases with built-in?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 120848716 }
+        },
+        {
+          "text": { "q": "ind-coverage-012" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 120848716 }
+        },
+        {
+          "text": "Why might a tower company trade at a premium to the wireless carriers that rent space on its towers?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3730733975 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 4230964294 } },
+        {
+          "text": { "q": "acc-statements-025" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bh-judgment-035",
+      "keywords": [
+        ["star", "real", "goal", "challenge"],
+        ["specific", "role", "collaborated"],
+        ["clear", "personal", "contribution", "credit", "team"],
+        ["story", "where", "did", "everything"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 2736281713,
+      "scores": [
+        {
+          "answer": { "a": "bh-judgment-035" },
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 2577917981, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "bt-logic-037" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 2577917981,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "STAR with a real goal and challenge",
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 2577917981,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Your specific role and how you collaborated. Clear personal contribution, credit to the team. Watch out: not a story where you did everything",
+          "score": {
+            "results": ["missed", "hit", "hit"],
+            "watchOut": 2577917981,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "bh-judgment-035", "units": 172 },
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 2577917981,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 2577917981,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 2577917981,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about STAR with a real?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4110139551 }
+        },
+        {
+          "text": { "q": "bh-judgment-035" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1645929508 }
+        },
+        {
+          "text": "Tell me about a time you worked on a team.",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1645929508 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 3636846984 } },
+        {
+          "text": { "q": "acc-analysis-014" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bh-story-054",
+      "keywords": [
+        ["star", "motivating", "other", "solving", "problem", "making", "call"],
+        ["specific", "action", "direction", "delegation", "conflict"],
+        ["quantify", "outcome", "informal", "leadership", "count"],
+        ["doing", "everything", "yourself", "read", "poor", "delegation"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 934325805,
+      "scores": [
+        {
+          "answer": { "a": "bh-story-054" },
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 1831516936, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "bt-logic-043" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1831516936,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "STAR: motivating others, solving a problem, making a call",
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 1831516936,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Your specific actions: direction, delegation, conflict. Quantify the outcome; informal leadership counts. Watch out: doing everything yourself reads as poor delegation",
+          "score": {
+            "results": ["missed", "hit", "hit"],
+            "watchOut": 1831516936,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "bh-story-054", "units": 194 },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1831516936,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1831516936,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 1831516936,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about STAR: motivating others, solving?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 715196663 }
+        },
+        {
+          "text": { "q": "bh-story-054" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4276516750 }
+        },
+        {
+          "text": "Give me an example of when you showed leadership.",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 4276516750 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 449236915 } },
+        {
+          "text": { "q": "ev-bridge-072" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bh-story-063",
+      "keywords": [
+        ["acknowledge", "part", "job"],
+        ["quality", "habit", "checklist", "fresh", "eye", "knowing", "matter"],
+        ["past", "example", "look", "efficiencie"],
+        ["don", "treat", "wait", "real", "work"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 1921413970,
+      "scores": [
+        {
+          "answer": { "a": "bh-story-063" },
+          "score": { "results": ["hit", "hit", "hit"], "watchOut": 315190596, "verdict": "ready" }
+        },
+        {
+          "answer": { "a": "bt-math-025" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 315190596,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Acknowledge it's part of the job",
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 315190596,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Quality habits: checklists, fresh eyes, knowing why it matters. A past example; look for efficiencies. Watch out: don't treat it as a wait for the \"real\" work",
+          "score": {
+            "results": ["missed", "hit", "hit"],
+            "watchOut": 315190596,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "bh-story-063", "units": 179 },
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 315190596,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 315190596,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 315190596,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about Acknowledge it's part of?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1492249687 }
+        },
+        {
+          "text": { "q": "bh-story-063" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 1109244694 }
+        },
+        {
+          "text": "How do you handle repetitive, detail-oriented work?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 621646896 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 187662281 } },
+        {
+          "text": { "q": "ev-bridge-033" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    },
+    {
+      "id": "bh-story-072",
+      "keywords": [
+        ["real", "obstacle", "briefly", "set"],
+        ["specific", "action", "focu"],
+        ["concrete", "result", "ideally", "quantified"],
+        ["don", "spend", "answer", "problem"]
+      ],
+      "watchOut": [false, false, false, true],
+      "explain": 3313140367,
+      "scores": [
+        {
+          "answer": { "a": "bh-story-072" },
+          "score": {
+            "results": ["hit", "hit", "partial"],
+            "watchOut": 3931663384,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "ind-judgment-021" },
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3931663384,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "A real obstacle, briefly set up",
+          "score": {
+            "results": ["hit", "missed", "missed"],
+            "watchOut": 3931663384,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "Your specific actions are the focus. A concrete result, ideally quantified. Watch out: don't spend most of the answer on the problem",
+          "score": {
+            "results": ["missed", "hit", "hit"],
+            "watchOut": 3931663384,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": { "a": "bh-story-072", "units": 219 },
+          "score": {
+            "results": ["hit", "hit", "partial"],
+            "watchOut": 3931663384,
+            "verdict": "almost"
+          }
+        },
+        {
+          "answer": "",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3931663384,
+            "verdict": "needs-work"
+          }
+        },
+        {
+          "answer": "I don't know",
+          "score": {
+            "results": ["missed", "missed", "missed"],
+            "watchOut": 3931663384,
+            "verdict": "needs-work"
+          }
+        }
+      ],
+      "chats": [
+        {
+          "text": "What about A real obstacle, briefly?",
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3057763138 }
+        },
+        {
+          "text": { "q": "bh-story-072" },
+          "relevance": 1,
+          "turn": { "kind": "explain", "text": 3057763138 }
+        },
+        {
+          "text": "Describe a challenge you faced and how you handled it.",
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        },
+        {
+          "text": "What should I eat for dinner tonight?",
+          "relevance": 0,
+          "turn": { "kind": "redirect", "text": 379989382 }
+        },
+        { "text": "", "relevance": 1, "turn": { "kind": "explain", "text": 1882617477 } },
+        {
+          "text": { "q": "val-intrinsic-033" },
+          "relevance": 0,
+          "turn": { "kind": "handoff", "text": 1816962470 }
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "text": "",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": " ",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "\t\n",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": " x ",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "﻿x﻿",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "x",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": " x　",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "a  b",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "Mary Ann Lee",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["mary", "ann", "lee"],
+      "quality": "strong"
+    },
+    {
+      "text": " mary   ann ",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["mary", "ann"],
+      "quality": "strong"
+    },
+    {
+      "text": "élodie",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["lodie"],
+      "quality": "strong"
+    },
+    {
+      "text": "ßtraße",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["tra"],
+      "quality": "strong"
+    },
+    {
+      "text": "ǆemal",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["emal"],
+      "quality": "strong"
+    },
+    {
+      "text": "İstanbul",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["stanbul"],
+      "quality": "strong"
+    },
+    {
+      "text": "😀 smile",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["smile"],
+      "quality": "strong"
+    },
+    {
+      "text": "𐐨x",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "école",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["cole"],
+      "quality": "strong"
+    },
+    {
+      "text": "ΣΑΣ ΟΔΟΣ",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "👨‍👩‍👧 family",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["family"],
+      "quality": "strong"
+    },
+    {
+      "text": "🇨🇱🇺🇸",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "x\r\ny",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "한국어",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "नमस्ते",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "DCF strengths",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["dcf", "strength"],
+      "quality": "strong"
+    },
+    {
+      "text": "Free cash flow",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["free", "cash", "flow"],
+      "quality": "strong"
+    },
+    {
+      "text": "EV/EBITDA multiple",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["ebitda", "multiple"],
+      "quality": "strong"
+    },
+    {
+      "text": "M&A Accretion",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["m&a", "accretion"],
+      "quality": "strong"
+    },
+    {
+      "text": "iPhone XR",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["iphone"],
+      "quality": "strong"
+    },
+    {
+      "text": "A",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "aB",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "ÀB",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "ÉCOLE Normale",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["cole", "normale"],
+      "quality": "strong"
+    },
+    {
+      "text": "I don't know",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["don", "know"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "i really dont know",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["really", "dont", "know"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "I do not know",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["know"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "idk",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["idk"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "IDK lol",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["idk", "lol"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "no idea",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["idea"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "not sure",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["sure"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "no clue",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["clue"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "pass",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["pas"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "Pass.",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["pas"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "skip",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["skip"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "I'm stuck",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["stuck"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "im stuck",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["stuck"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "stuck",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["stuck"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "unstuck",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["unstuck"],
+      "quality": "strong"
+    },
+    {
+      "text": "passing grade",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["passing", "grade"],
+      "quality": "strong"
+    },
+    {
+      "text": "I dunno know",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["dunno", "know"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "i dont know",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["dont", "know"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "I don’t know",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["don", "know"],
+      "quality": "strong"
+    },
+    {
+      "text": "I don't know but I think revenue minus costs gives you net income here",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [
+        "don",
+        "know",
+        "think",
+        "revenue",
+        "minu",
+        "cost",
+        "give",
+        "net",
+        "income",
+        "here"
+      ],
+      "quality": "strong"
+    },
+    {
+      "text": "one two three four five six seven eight idk",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["one", "two", "three", "four", "five", "six", "seven", "eight", "idk"],
+      "quality": "strong"
+    },
+    {
+      "text": "one two three four five six seven idk",
+      "stuck": true,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["one", "two", "three", "four", "five", "six", "seven", "idk"],
+      "quality": "non_answer"
+    },
+    {
+      "text": "again",
+      "stuck": false,
+      "retry": true,
+      "watchOut": false,
+      "keywords": ["again"],
+      "quality": "strong"
+    },
+    {
+      "text": "try again",
+      "stuck": false,
+      "retry": true,
+      "watchOut": false,
+      "keywords": ["try", "again"],
+      "quality": "strong"
+    },
+    {
+      "text": "Retry please",
+      "stuck": false,
+      "retry": true,
+      "watchOut": false,
+      "keywords": ["retry", "please"],
+      "quality": "strong"
+    },
+    {
+      "text": "redo",
+      "stuck": false,
+      "retry": true,
+      "watchOut": false,
+      "keywords": ["redo"],
+      "quality": "strong"
+    },
+    {
+      "text": "one more",
+      "stuck": false,
+      "retry": true,
+      "watchOut": false,
+      "keywords": ["one"],
+      "quality": "strong"
+    },
+    {
+      "text": "another go",
+      "stuck": false,
+      "retry": true,
+      "watchOut": false,
+      "keywords": ["another"],
+      "quality": "strong"
+    },
+    {
+      "text": "gains",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["gain"],
+      "quality": "strong"
+    },
+    {
+      "text": "againx",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["againx"],
+      "quality": "strong"
+    },
+    {
+      "text": "one  more",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["one"],
+      "quality": "strong"
+    },
+    {
+      "text": "RÉdo",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "again_",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["again"],
+      "quality": "strong"
+    },
+    {
+      "text": "éagain",
+      "stuck": false,
+      "retry": true,
+      "watchOut": false,
+      "keywords": ["again"],
+      "quality": "strong"
+    },
+    {
+      "text": "Watch out: x",
+      "stuck": false,
+      "retry": false,
+      "watchOut": true,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "watch OUT:  x",
+      "stuck": false,
+      "retry": false,
+      "watchOut": true,
+      "keywords": [],
+      "quality": "strong"
+    },
+    {
+      "text": "Watch out x",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["watch"],
+      "quality": "strong"
+    },
+    {
+      "text": "Watch out :x",
+      "stuck": false,
+      "retry": false,
+      "watchOut": false,
+      "keywords": ["watch"],
+      "quality": "strong"
+    }
+  ],
+  "verdicts": [
+    [[], "ready"],
+    [["hit"], "ready"],
+    [["partial"], "almost"],
+    [["missed"], "needs-work"],
+    [["hit", "hit"], "ready"],
+    [["partial", "hit"], "almost"],
+    [["missed", "hit"], "almost"],
+    [["hit", "partial"], "almost"],
+    [["partial", "partial"], "almost"],
+    [["missed", "partial"], "needs-work"],
+    [["hit", "missed"], "almost"],
+    [["partial", "missed"], "needs-work"],
+    [["missed", "missed"], "needs-work"],
+    [["hit", "hit", "hit"], "ready"],
+    [["partial", "hit", "hit"], "almost"],
+    [["missed", "hit", "hit"], "almost"],
+    [["hit", "partial", "hit"], "almost"],
+    [["partial", "partial", "hit"], "almost"],
+    [["missed", "partial", "hit"], "almost"],
+    [["hit", "missed", "hit"], "almost"],
+    [["partial", "missed", "hit"], "almost"],
+    [["missed", "missed", "hit"], "needs-work"],
+    [["hit", "hit", "partial"], "almost"],
+    [["partial", "hit", "partial"], "almost"],
+    [["missed", "hit", "partial"], "almost"],
+    [["hit", "partial", "partial"], "almost"],
+    [["partial", "partial", "partial"], "almost"],
+    [["missed", "partial", "partial"], "needs-work"],
+    [["hit", "missed", "partial"], "almost"],
+    [["partial", "missed", "partial"], "needs-work"],
+    [["missed", "missed", "partial"], "needs-work"],
+    [["hit", "hit", "missed"], "almost"],
+    [["partial", "hit", "missed"], "almost"],
+    [["missed", "hit", "missed"], "needs-work"],
+    [["hit", "partial", "missed"], "almost"],
+    [["partial", "partial", "missed"], "needs-work"],
+    [["missed", "partial", "missed"], "needs-work"],
+    [["hit", "missed", "missed"], "needs-work"],
+    [["partial", "missed", "missed"], "needs-work"],
+    [["missed", "missed", "missed"], "needs-work"],
+    [["hit", "hit", "hit", "hit"], "ready"],
+    [["partial", "hit", "hit", "hit"], "ready"],
+    [["missed", "hit", "hit", "hit"], "almost"],
+    [["hit", "partial", "hit", "hit"], "ready"],
+    [["partial", "partial", "hit", "hit"], "almost"],
+    [["missed", "partial", "hit", "hit"], "almost"],
+    [["hit", "missed", "hit", "hit"], "almost"],
+    [["partial", "missed", "hit", "hit"], "almost"],
+    [["missed", "missed", "hit", "hit"], "almost"],
+    [["hit", "hit", "partial", "hit"], "ready"],
+    [["partial", "hit", "partial", "hit"], "almost"],
+    [["missed", "hit", "partial", "hit"], "almost"],
+    [["hit", "partial", "partial", "hit"], "almost"],
+    [["partial", "partial", "partial", "hit"], "almost"],
+    [["missed", "partial", "partial", "hit"], "almost"],
+    [["hit", "missed", "partial", "hit"], "almost"],
+    [["partial", "missed", "partial", "hit"], "almost"],
+    [["missed", "missed", "partial", "hit"], "needs-work"],
+    [["hit", "hit", "missed", "hit"], "almost"],
+    [["partial", "hit", "missed", "hit"], "almost"],
+    [["missed", "hit", "missed", "hit"], "almost"],
+    [["hit", "partial", "missed", "hit"], "almost"],
+    [["partial", "partial", "missed", "hit"], "almost"],
+    [["missed", "partial", "missed", "hit"], "needs-work"],
+    [["hit", "missed", "missed", "hit"], "almost"],
+    [["partial", "missed", "missed", "hit"], "needs-work"],
+    [["missed", "missed", "missed", "hit"], "needs-work"],
+    [["hit", "hit", "hit", "partial"], "ready"],
+    [["partial", "hit", "hit", "partial"], "almost"],
+    [["missed", "hit", "hit", "partial"], "almost"],
+    [["hit", "partial", "hit", "partial"], "almost"],
+    [["partial", "partial", "hit", "partial"], "almost"],
+    [["missed", "partial", "hit", "partial"], "almost"],
+    [["hit", "missed", "hit", "partial"], "almost"],
+    [["partial", "missed", "hit", "partial"], "almost"],
+    [["missed", "missed", "hit", "partial"], "needs-work"],
+    [["hit", "hit", "partial", "partial"], "almost"],
+    [["partial", "hit", "partial", "partial"], "almost"],
+    [["missed", "hit", "partial", "partial"], "almost"],
+    [["hit", "partial", "partial", "partial"], "almost"],
+    [["partial", "partial", "partial", "partial"], "almost"],
+    [["missed", "partial", "partial", "partial"], "needs-work"],
+    [["hit", "missed", "partial", "partial"], "almost"],
+    [["partial", "missed", "partial", "partial"], "needs-work"],
+    [["missed", "missed", "partial", "partial"], "needs-work"],
+    [["hit", "hit", "missed", "partial"], "almost"],
+    [["partial", "hit", "missed", "partial"], "almost"],
+    [["missed", "hit", "missed", "partial"], "needs-work"],
+    [["hit", "partial", "missed", "partial"], "almost"],
+    [["partial", "partial", "missed", "partial"], "needs-work"],
+    [["missed", "partial", "missed", "partial"], "needs-work"],
+    [["hit", "missed", "missed", "partial"], "needs-work"],
+    [["partial", "missed", "missed", "partial"], "needs-work"],
+    [["missed", "missed", "missed", "partial"], "needs-work"],
+    [["hit", "hit", "hit", "missed"], "almost"],
+    [["partial", "hit", "hit", "missed"], "almost"],
+    [["missed", "hit", "hit", "missed"], "almost"],
+    [["hit", "partial", "hit", "missed"], "almost"],
+    [["partial", "partial", "hit", "missed"], "almost"],
+    [["missed", "partial", "hit", "missed"], "needs-work"],
+    [["hit", "missed", "hit", "missed"], "almost"],
+    [["partial", "missed", "hit", "missed"], "needs-work"],
+    [["missed", "missed", "hit", "missed"], "needs-work"],
+    [["hit", "hit", "partial", "missed"], "almost"],
+    [["partial", "hit", "partial", "missed"], "almost"],
+    [["missed", "hit", "partial", "missed"], "needs-work"],
+    [["hit", "partial", "partial", "missed"], "almost"],
+    [["partial", "partial", "partial", "missed"], "needs-work"],
+    [["missed", "partial", "partial", "missed"], "needs-work"],
+    [["hit", "missed", "partial", "missed"], "needs-work"],
+    [["partial", "missed", "partial", "missed"], "needs-work"],
+    [["missed", "missed", "partial", "missed"], "needs-work"],
+    [["hit", "hit", "missed", "missed"], "almost"],
+    [["partial", "hit", "missed", "missed"], "needs-work"],
+    [["missed", "hit", "missed", "missed"], "needs-work"],
+    [["hit", "partial", "missed", "missed"], "needs-work"],
+    [["partial", "partial", "missed", "missed"], "needs-work"],
+    [["missed", "partial", "missed", "missed"], "needs-work"],
+    [["hit", "missed", "missed", "missed"], "needs-work"],
+    [["partial", "missed", "missed", "missed"], "needs-work"],
+    [["missed", "missed", "missed", "missed"], "needs-work"]
+  ],
+  "fromAI": [
+    {
+      "id": "acc-statements-001",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": ["note hit", "note partial", "note missed"],
+        "trap": true
+      },
+      "score": {
+        "points": [
+          {
+            "point": "Income statement: revenue, expenses, net income over a period",
+            "result": "hit",
+            "note": "note hit"
+          },
+          {
+            "point": "Balance sheet: snapshot where Assets = Liabilities + Equity",
+            "result": "partial",
+            "note": "note partial"
+          },
+          {
+            "point": "Cash flow statement: net income adjusted to net change in cash",
+            "result": "missed",
+            "note": "note missed"
+          }
+        ],
+        "watchOut": "Watch out: don't mix up period statements with the point-in-time one",
+        "trapped": true,
+        "verdict": "almost",
+        "by": "ai"
+      }
+    },
+    {
+      "id": "acc-statements-001",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": ["only one"],
+        "trap": false,
+        "takeaway": "",
+        "missed": []
+      },
+      "score": {
+        "points": [
+          {
+            "point": "Income statement: revenue, expenses, net income over a period",
+            "result": "hit",
+            "note": "only one"
+          },
+          {
+            "point": "Balance sheet: snapshot where Assets = Liabilities + Equity",
+            "result": "partial"
+          },
+          {
+            "point": "Cash flow statement: net income adjusted to net change in cash",
+            "result": "missed"
+          }
+        ],
+        "watchOut": "Watch out: don't mix up period statements with the point-in-time one",
+        "trapped": false,
+        "verdict": "almost",
+        "by": "ai"
+      }
+    },
+    {
+      "id": "acc-statements-001",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": [],
+        "trap": false,
+        "takeaway": "Say X.",
+        "missed": ["X"]
+      },
+      "score": {
+        "points": [
+          {
+            "point": "Income statement: revenue, expenses, net income over a period",
+            "result": "hit"
+          },
+          {
+            "point": "Balance sheet: snapshot where Assets = Liabilities + Equity",
+            "result": "partial"
+          },
+          {
+            "point": "Cash flow statement: net income adjusted to net change in cash",
+            "result": "missed"
+          }
+        ],
+        "watchOut": "Watch out: don't mix up period statements with the point-in-time one",
+        "trapped": false,
+        "verdict": "almost",
+        "by": "ai",
+        "takeaway": "Say X.",
+        "missed": ["X"]
+      }
+    },
+    {
+      "id": "acc-statements-001",
+      "ai": { "results": ["hit", "partial", "missed", "hit"], "notes": [], "trap": false },
+      "score": null
+    },
+    {
+      "id": "acc-statements-035",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": ["note hit", "note partial", "note missed"],
+        "trap": true
+      },
+      "score": {
+        "points": [
+          {
+            "point": "IS: operating income −$10, net income −$7.50",
+            "result": "hit",
+            "note": "note hit"
+          },
+          {
+            "point": "CFS: add back $10 non-cash, cash +$2.50",
+            "result": "partial",
+            "note": "note partial"
+          },
+          {
+            "point": "BS: cash +$2.50, PP&E −$10; retained earnings −$7.50",
+            "result": "missed",
+            "note": "note missed"
+          }
+        ],
+        "watchOut": "Watch out: the $2.50 is the tax shield, not created cash",
+        "trapped": true,
+        "verdict": "almost",
+        "by": "ai"
+      }
+    },
+    {
+      "id": "acc-statements-035",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": ["only one"],
+        "trap": false,
+        "takeaway": "",
+        "missed": []
+      },
+      "score": {
+        "points": [
+          {
+            "point": "IS: operating income −$10, net income −$7.50",
+            "result": "hit",
+            "note": "only one"
+          },
+          { "point": "CFS: add back $10 non-cash, cash +$2.50", "result": "partial" },
+          { "point": "BS: cash +$2.50, PP&E −$10; retained earnings −$7.50", "result": "missed" }
+        ],
+        "watchOut": "Watch out: the $2.50 is the tax shield, not created cash",
+        "trapped": false,
+        "verdict": "almost",
+        "by": "ai"
+      }
+    },
+    {
+      "id": "acc-statements-035",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": [],
+        "trap": false,
+        "takeaway": "Say X.",
+        "missed": ["X"]
+      },
+      "score": {
+        "points": [
+          { "point": "IS: operating income −$10, net income −$7.50", "result": "hit" },
+          { "point": "CFS: add back $10 non-cash, cash +$2.50", "result": "partial" },
+          { "point": "BS: cash +$2.50, PP&E −$10; retained earnings −$7.50", "result": "missed" }
+        ],
+        "watchOut": "Watch out: the $2.50 is the tax shield, not created cash",
+        "trapped": false,
+        "verdict": "almost",
+        "by": "ai",
+        "takeaway": "Say X.",
+        "missed": ["X"]
+      }
+    },
+    {
+      "id": "acc-statements-035",
+      "ai": { "results": ["hit", "partial", "missed", "hit"], "notes": [], "trap": false },
+      "score": null
+    },
+    {
+      "id": "acc-statements-036",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": ["note hit", "note partial", "note missed"],
+        "trap": true
+      },
+      "score": {
+        "points": [
+          {
+            "point": "Depreciation lowers net income but isn't a cash outflow",
+            "result": "hit",
+            "note": "note hit"
+          },
+          {
+            "point": "The cash went out earlier, as capex, in investing",
+            "result": "partial",
+            "note": "note partial"
+          },
+          {
+            "point": "Its only cash effect is the tax shield: D&A × tax rate",
+            "result": "missed",
+            "note": "note missed"
+          }
+        ],
+        "watchOut": "Watch out: don't say depreciation \"creates\" cash",
+        "trapped": true,
+        "verdict": "almost",
+        "by": "ai"
+      }
+    },
+    {
+      "id": "acc-statements-036",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": ["only one"],
+        "trap": false,
+        "takeaway": "",
+        "missed": []
+      },
+      "score": {
+        "points": [
+          {
+            "point": "Depreciation lowers net income but isn't a cash outflow",
+            "result": "hit",
+            "note": "only one"
+          },
+          { "point": "The cash went out earlier, as capex, in investing", "result": "partial" },
+          { "point": "Its only cash effect is the tax shield: D&A × tax rate", "result": "missed" }
+        ],
+        "watchOut": "Watch out: don't say depreciation \"creates\" cash",
+        "trapped": false,
+        "verdict": "almost",
+        "by": "ai"
+      }
+    },
+    {
+      "id": "acc-statements-036",
+      "ai": {
+        "results": ["hit", "partial", "missed"],
+        "notes": [],
+        "trap": false,
+        "takeaway": "Say X.",
+        "missed": ["X"]
+      },
+      "score": {
+        "points": [
+          { "point": "Depreciation lowers net income but isn't a cash outflow", "result": "hit" },
+          { "point": "The cash went out earlier, as capex, in investing", "result": "partial" },
+          { "point": "Its only cash effect is the tax shield: D&A × tax rate", "result": "missed" }
+        ],
+        "watchOut": "Watch out: don't say depreciation \"creates\" cash",
+        "trapped": false,
+        "verdict": "almost",
+        "by": "ai",
+        "takeaway": "Say X.",
+        "missed": ["X"]
+      }
+    },
+    {
+      "id": "acc-statements-036",
+      "ai": { "results": ["hit", "partial", "missed", "hit"], "notes": [], "trap": false },
+      "score": null
+    }
+  ]
+}

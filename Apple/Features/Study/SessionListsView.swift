@@ -1,0 +1,724 @@
+import SwiftUI
+
+// Sessions' lists (src/components/coach/SessionLists.tsx): the short one above the AI Coach start
+// screen's composer (JumpBackIn), and the full overview at the top of the study library
+// (SessionsOverview). Both read the student's study sessions and mock interviews (SessionItems),
+// the For you picks (ForYou, from WeakLessons) and, for Mock interview, the suggested interviews
+// (MockSuggestions).
+//   JumpBackIn (C-24 to C-27, C-55): up to three sessions to pick up, study and mock, each "progress
+//   (study) or next step (mock) · relative day", then two suggestions for the picked type, green:
+//   Study's "For you · N concepts" (open the session), Mock's "20 min · Standard" (open its setup).
+//   Titled Jump back in, else For you (Study) or A good place to start (Mock); See all opens the
+//   study library, or All interviews for Mock with nothing in progress. While Study has a search,
+//   up to four Matching sessions ("N concepts") or the no-match line. CoachStartView passes the
+//   query, already settled while dictating.
+//   SessionsOverview (S-03 to S-07): Pick up where you left off (badge, title, next step, progress
+//   and meter, when; three, then Show all N / Show fewer; empty line), For you, from your drills
+//   and mocks (up to four cards; empty line), Finished (check, title, meta, Open / Review N shaky /
+//   See feedback; empty line).
+//
+// iPhone presentation, against the web at 375 px: both lists are already one column there and
+// keep it, in the web's order, with nothing hidden or moved behind a tap. JumpBackIn is the same
+// short list of actions, one line each, stacked (as ChatGPT's). In the overview, the web's
+// phone rules (≤600 px) apply, in the design's card (3d10cb7): each Pick up row puts the badge on
+// the title's first baseline, the title and next step wrapping beside it, the progress and its
+// meter under them and the day trailing, with no trailing arrow; the For you cards are
+// one column; a Finished row's action pill wraps to its own line only when the check, the meta
+// and the pill no longer fit on one (the title wraps in what is left, as the web's flex-1 does).
+// The rows open on a tap as on the web. iPad and Mac follow Laptop L: the Pick up rows are the
+// web's five-column grid (badge, title and next step, meter, when, arrow) and the cards two
+// columns. At accessibility sizes every row stacks and its title wraps instead of truncating, so
+// nothing is cut off.
+
+// MARK: - Logic (pinned by SessionListsTests against the web's render)
+
+/// What the lists show, worked out from the student's progress, role and the bundled curriculum.
+enum SessionLists {
+    /// Where a row goes: a study session as the tutor starts it (the shell's `onOpenLesson`), a
+    /// pushed screen (the web's `goTo`), or a suggested interview's setup (`openMockSetup`).
+    enum Target: Hashable, Sendable {
+        case lesson(String)
+        case route(Route)
+        case mockSetup(String)
+    }
+
+    /// One of the short list's action rows.
+    struct Row: Hashable, Sendable, Identifiable {
+        let kind: SessionItems.Kind
+        let key: String
+        let title: String
+        let meta: String
+        /// Bankers' Green meta: a suggestion, not something in progress.
+        let suggestion: Bool
+        let target: Target
+
+        var id: String { "\(suggestion ? "pick" : "item")-\(kind.rawValue)-\(key)" }
+    }
+
+    /// The start screen's short list: its title, where See all goes (none while searching), the
+    /// rows, and the no-match line.
+    struct Shortlist: Hashable, Sendable {
+        let title: String
+        let seeAll: Route?
+        let rows: [Row]
+        let empty: String?
+    }
+
+    /// The study library's overview, each list in the order shown.
+    struct Overview: Hashable, Sendable {
+        let inProgress: [SessionItems.SessionItem]
+        let forYou: [Lesson]
+        let finished: [SessionItems.FinishedItem]
+    }
+
+    /// The overview shows this many sessions in progress before Show all.
+    static let SHOWN = 3
+
+    static let NO_MATCH = "No study session matches. Send it and the Coach will answer."
+    static let PICK_UP = "Pick up where you left off"
+    static let PICK_UP_EMPTY = "Sessions you start show up here."
+    static let FOR_YOU = "For you, from your drills and mocks"
+    static let FOR_YOU_EMPTY = "Nothing to suggest right now."
+    static let FINISHED = "Finished"
+    static let FINISHED_EMPTY = "Sessions you finish show up here."
+
+    /// The web's `/sessions`: the study library on its first topic, unfiltered.
+    static let library = Route.studyLibrary(topic: nil, status: nil, q: "")
+
+    /// "10 concepts": how many concepts a session teaches.
+    static func concepts(_ lessonId: String, in catalog: Catalog) -> String {
+        "\(Syllabus.syllabusFor(lessonId, in: catalog).count) concepts"
+    }
+
+    /// A Pick up row's badge.
+    static func badge(_ kind: SessionItems.Kind) -> String {
+        kind == .study ? "Study" : "Mock"
+    }
+
+    /// Beside Pick up where you left off: "4 in progress", nothing when none is.
+    static func aside(_ count: Int) -> String? {
+        count > 0 ? "\(count) in progress" : nil
+    }
+
+    /// The Pick up list's toggle.
+    static func toggle(all: Bool, count: Int) -> String {
+        all ? "Show fewer" : "Show all \(count)"
+    }
+
+    /// `JumpBackIn`'s list for the picked session type and the composer's text (trimmed).
+    static func jumpBackIn(
+        _ type: CoachMode.SessionType,
+        _ query: String,
+        _ progress: Progress.State,
+        _ role: String,
+        now: Double = Progress.now(),
+        in catalog: Catalog
+    ) -> Shortlist {
+        if type == .study && !query.isEmpty {
+            let rows = Sessions.matchingLessons(query, in: catalog).prefix(4).map { lesson in
+                Row(kind: .study, key: lesson.id, title: lesson.title, meta: concepts(lesson.id, in: catalog),
+                    suggestion: false, target: .lesson(lesson.id))
+            }
+            return Shortlist(title: "Matching sessions", seeAll: nil, rows: rows, empty: rows.isEmpty ? NO_MATCH : nil)
+        }
+        let inProgress = SessionItems.sessionItems(progress, role, now: now, in: catalog).inProgress
+        let suggestions: [Row]
+        switch type {
+        case .study:
+            let weak = WeakLessons.useWeakLessons(progress, in: catalog)
+            suggestions = ForYou.forYouSessions(role, progress, weak, 4, in: catalog)
+                .filter { pick in !inProgress.contains { $0.id == pick.lesson.id } }
+                .prefix(2)
+                .map { pick in
+                    Row(kind: .study, key: pick.lesson.id, title: pick.lesson.title,
+                        meta: "For you · \(concepts(pick.lesson.id, in: catalog))",
+                        suggestion: true, target: .lesson(pick.lesson.id))
+                }
+        case .mock:
+            let lists = Mock.Lists(drills: progress.drills, starred: progress.starred)
+            suggestions = MockSuggestions.suggestionsFor(
+                role, { Mock.sourceQuestions($0, role, lists, in: catalog).count }, progress.drills, in: catalog
+            )
+            .prefix(2)
+            .map { s in
+                Row(kind: .mock, key: s.id, title: s.title,
+                    meta: "\(s.time) · \(Mock.DIFFICULTIES[s.setup.difficulty]?.label ?? "")",
+                    suggestion: true, target: .mockSetup(s.id))
+            }
+        }
+        let items = inProgress.prefix(3).map { item in
+            Row(kind: item.kind, key: item.id, title: item.title,
+                meta: "\(item.kind == .study ? item.progress : item.next) · \(Utils.relativeDay(item.at, now))",
+                suggestion: false, target: .route(item.to))
+        }
+        return Shortlist(
+            title: !inProgress.isEmpty ? "Jump back in" : type == .study ? "For you" : "A good place to start",
+            seeAll: type == .study || !inProgress.isEmpty ? library : .mockHome,
+            rows: items + suggestions,
+            empty: nil
+        )
+    }
+
+    /// `SessionsOverview`'s lists.
+    static func overview(
+        _ progress: Progress.State, _ role: String, now: Double = Progress.now(), in catalog: Catalog
+    ) -> Overview {
+        let items = SessionItems.sessionItems(progress, role, now: now, in: catalog)
+        let weak = WeakLessons.useWeakLessons(progress, in: catalog)
+        return Overview(
+            inProgress: items.inProgress,
+            forYou: ForYou.forYouSessions(role, progress, weak, 4, in: catalog).map(\.lesson),
+            finished: items.finished
+        )
+    }
+
+    /// The row's icon (an `Image(icon:)` name): BookOpen (SF's book) for a study session, the
+    /// web's UsersRound for a mock.
+    static func icon(_ kind: SessionItems.Kind) -> String {
+        kind == .study ? "book" : "lucide.users-round"
+    }
+}
+
+// MARK: - Jump back in (C-24 to C-27, C-55)
+
+/// Above the start screen's composer: up to three sessions to pick up (study and mock), then two
+/// suggestions for the picked type; while searching Study, the sessions that match.
+struct JumpBackIn: View {
+    let type: CoachMode.SessionType
+    let query: String
+    let onOpenLesson: (String) -> Void
+
+    init(type: CoachMode.SessionType, query: String, onOpenLesson: @escaping (String) -> Void) {
+        self.type = type
+        self.query = query
+        self.onOpenLesson = onOpenLesson
+    }
+
+    var body: some View {
+        // Only Study reads the text, so typing in Mock interview doesn't rebuild its lists.
+        JumpBackInList(type: type, query: type == .study ? query : "", onOpenLesson: onOpenLesson)
+            .equatable()
+    }
+}
+
+private struct JumpBackInList: View, Equatable {
+    let type: CoachMode.SessionType
+    let query: String
+    let onOpenLesson: (String) -> Void
+
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roles
+    @Environment(Router.self) private var router
+
+    nonisolated static func == (a: Self, b: Self) -> Bool {
+        a.type == b.type && a.query == b.query
+    }
+
+    var body: some View {
+        let list = SessionLists.jumpBackIn(type, query, progress.state, roles.role, in: catalog)
+        ActionList(title: list.title, empty: list.empty) {
+            ForEach(list.rows) { row in
+                ActionRow(
+                    icon: SessionLists.icon(row.kind),
+                    title: row.title,
+                    meta: row.meta,
+                    suggestion: row.suggestion
+                ) { open(row.target) }
+            }
+        } action: {
+            if let seeAll = list.seeAll {
+                Button { router.open(seeAll) } label: {
+                    Text("See all").frame(minHeight: 44).contentShape(.rect)
+                }
+                .sessionLink()
+            }
+        }
+    }
+
+    private func open(_ target: SessionLists.Target) {
+        switch target {
+        case .lesson(let id): onOpenLesson(id)
+        case .route(let route): router.open(route)
+        case .mockSetup(let id): CoachMode.openMockSetup(id, router: router)
+        }
+    }
+}
+
+// MARK: - Sessions overview (S-03 to S-07)
+
+/// The study library's overview: everything in progress, For you, and what's finished.
+struct SessionsOverview: View {
+    let onOpenLesson: (String) -> Void
+
+    init(onOpenLesson: @escaping (String) -> Void) {
+        self.onOpenLesson = onOpenLesson
+    }
+
+    @State private var all = false
+
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roles
+    @Environment(Router.self) private var router
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The web's desktop layout: Laptop L width, short of the accessibility sizes.
+    private var wide: Bool { regular && !typeSize.isAccessibilitySize }
+
+    var body: some View {
+        let now = Progress.now()
+        let lists = SessionLists.overview(progress.state, roles.role, now: now, in: catalog)
+        VStack(alignment: .leading, spacing: 0) {
+            SessionOverviewSection(title: SessionLists.PICK_UP, aside: SessionLists.aside(lists.inProgress.count)) {
+                pickUp(lists.inProgress, now: now)
+            }
+            .padding(.top, 40)
+            SessionOverviewSection(title: SessionLists.FOR_YOU) {
+                forYou(lists.forYou)
+            }
+            .padding(.top, 28)
+            SessionOverviewSection(title: SessionLists.FINISHED) {
+                finished(lists.finished)
+            }
+            .padding(.top, 28)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Pick up where you left off (S-03, S-04)
+
+    @ViewBuilder private func pickUp(_ items: [SessionItems.SessionItem], now: Double) -> some View {
+        if items.isEmpty {
+            SessionEmptyLine(text: SessionLists.PICK_UP_EMPTY)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                SessionBorderedList {
+                    ForEach(Array(items.prefix(all ? items.count : SessionLists.SHOWN).enumerated()), id: \.element.id) { index, item in
+                        if index > 0 { Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true) }
+                        SessionPickUpRow(item: item, when: Utils.relativeDay(item.at, now), wide: wide) {
+                            router.open(item.to)
+                        }
+                        // The rows Show all adds fade in where they sit; nothing above them moves.
+                        .transition(.opacity)
+                    }
+                }
+                if items.count > SessionLists.SHOWN {
+                    Button {
+                        withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { all.toggle() }
+                    } label: {
+                        // "Show all 5" and "Show fewer" swap in place.
+                        Text(SessionLists.toggle(all: all, count: items.count))
+                            .animation(nil, value: all)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .sessionLink()
+                }
+            }
+        }
+    }
+
+    // MARK: For you (S-05)
+
+    @ViewBuilder private func forYou(_ lessons: [Lesson]) -> some View {
+        if lessons.isEmpty {
+            SessionEmptyLine(text: SessionLists.FOR_YOU_EMPTY)
+        } else {
+            let columns = wide ? 2 : 1
+            let rows = stride(from: 0, to: lessons.count, by: columns).map { Array(lessons[$0..<min($0 + columns, lessons.count)]) }
+            // `.study-cards`: a 12 pt grid; a row's cards share its height.
+            SwiftUI.Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                ForEach(rows, id: \.first!.id) { row in
+                    GridRow {
+                        ForEach(row) { lesson in
+                            SessionForYouCard(
+                                lesson: lesson,
+                                concepts: SessionLists.concepts(lesson.id, in: catalog)
+                            ) { onOpenLesson(lesson.id) }
+                        }
+                        if row.count < columns {
+                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Finished (S-06, S-07)
+
+    @ViewBuilder private func finished(_ items: [SessionItems.FinishedItem]) -> some View {
+        if items.isEmpty {
+            SessionEmptyLine(text: SessionLists.FINISHED_EMPTY)
+        } else {
+            SessionBorderedList {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true) }
+                    SessionFinishedRow(item: item) { router.open(item.to) }
+                }
+            }
+        }
+    }
+}
+
+/// `Section` in SessionLists.tsx (`.coach-start-section`): a 13 pt heading with an optional note
+/// at its end, 10 pt over its content, fading in when it appears (`enter-fade`).
+private struct SessionOverviewSection<Content: View>: View {
+    let title: String
+    var aside: String? = nil
+    @ViewBuilder let content: () -> Content
+
+    @State private var entered = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title)
+                    .font(.inter(.semibold, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.cardBody)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if let aside {
+                    Text(aside)
+                        .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                        .monospacedDigit()
+                        .foregroundStyle(.cardBody)
+                }
+            }
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .opacity(entered ? 1 : 0)
+        .motion(Motion.reveal, value: entered)
+        .onAppear { entered = true }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+    }
+}
+
+/// A section's empty line: 13.5 pt Card Body.
+private struct SessionEmptyLine: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// `.study-list`: rows in one Card-filled list with a hairline border, 12 pt corners.
+private struct SessionBorderedList<Rows: View>: View {
+    @ViewBuilder let rows: () -> Rows
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        VStack(spacing: 0) { rows() }
+            .background(Color.card, in: shape)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color.cardBorder, lineWidth: 1) }
+    }
+}
+
+/// `.study-row`: the badge, the title over its next step, the progress over its meter, when, and an
+/// arrow. Laptop L: one line of five columns. Phone width (≤600 px): the badge on the title's first
+/// baseline, the title, next step and progress beside it, the day trailing, no arrow. Accessibility
+/// sizes: the badge with the day at its end, the title, then the meter.
+private struct SessionPickUpRow: View {
+    let item: SessionItems.SessionItem
+    let when: String
+    let wide: Bool
+    let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Button(action: action) {
+            SwiftUI.Group {
+                if wide {
+                    HStack(spacing: 16) {
+                        badge.frame(width: 64, alignment: .leading)
+                        titles.frame(maxWidth: .infinity, alignment: .leading)
+                        meter.frame(width: 140)
+                        whenText.frame(width: 88, alignment: .trailing)
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(.iconMuted)
+                            .frame(width: 16)
+                            .accessibilityHidden(true)
+                    }
+                } else if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 16) {
+                            badge
+                            Spacer(minLength: 0)
+                            whenText
+                        }
+                        titles
+                        meter
+                    }
+                } else {
+                    // The design's card (3d10cb7): the badge on the title's first baseline, the
+                    // title and next step wrapping, the progress beside its meter, the day trailing.
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        badge
+                        VStack(alignment: .leading, spacing: 10) {
+                            titles
+                            HStack(spacing: 8) {
+                                progressText
+                                track.frame(maxWidth: 120)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        whenText
+                    }
+                }
+            }
+            .padding(.vertical, wide ? 14 : 16)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+    }
+
+    /// The design's `.sl-badge` (3d10cb7): a Brand Soft pill, 12 pt semibold Bankers' Green.
+    private var badge: some View {
+        Text(SessionLists.badge(item.kind))
+            .font(.inter(.semibold, size: 12, relativeTo: .caption))
+            .foregroundStyle(.brand)
+            .padding(.vertical, 2)
+            .padding(.horizontal, 10)
+            .background(Color.brandSoft, in: Capsule())
+            .fixedSize()
+    }
+
+    /// The title (15 pt semibold) over its next step (13 pt), both wrapping, never truncated.
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.title)
+                .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                .lineSpacing(22 - 15 * 1.21)
+                .foregroundStyle(.inkStrong)
+            Text(item.next)
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .foregroundStyle(.cardBody)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var progressText: some View {
+        Text(item.progress)
+            .font(.inter(.regular, size: 12, relativeTo: .caption))
+            .monospacedDigit()
+            .foregroundStyle(.cardBody)
+    }
+
+    /// A 6 pt Tab-colored track filled in Meter.
+    private var track: some View {
+        ProgressView(value: item.share)
+            .progressViewStyle(MeterStyle(track: .tab))
+            .accessibilityHidden(true)
+    }
+
+    /// `.study-row-meter`: the progress over its track.
+    private var meter: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            progressText
+            track
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var whenText: some View {
+        Text(when)
+            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+            .foregroundStyle(.cardBody)
+            .multilineTextAlignment(.trailing)
+    }
+}
+
+/// `.study-card`: the title with its concept count at the end, then two lines of the intro, the
+/// whole card one button.
+private struct SessionForYouCard: View {
+    let lesson: Lesson
+    let concepts: String
+    let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) { title; count }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        title.frame(maxWidth: .infinity, alignment: .leading)
+                        count
+                    }
+                }
+                Text(lesson.intro)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .lineSpacing(13 * 0.24)
+                    .foregroundStyle(.cardBody)
+                    // Whole, never cut with "…" (The Whole Words Rule).
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // `.study-card`: Card fill, Card Border, 12 pt corners.
+            .background(Color.card, in: .rect(cornerRadius: 12, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 1) }
+            .contentShape(.rect(cornerRadius: 12, style: .continuous))
+        }
+        // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+    }
+
+    private var title: some View {
+        Text(lesson.title)
+            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+            .foregroundStyle(.inkStrong)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var count: some View {
+        Text(concepts)
+            .font(.inter(.regular, size: 12, relativeTo: .caption))
+            .monospacedDigit()
+            .foregroundStyle(.cardBody)
+            .fixedSize()
+    }
+}
+
+/// `.study-done`: a filled check, the title, its meta, and the action pill (Open, Review N shaky
+/// concepts, See feedback). At phone width the pill wraps under the title when the line is full.
+private struct SessionFinishedRow: View {
+    let item: SessionItems.FinishedItem
+    let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        SwiftUI.Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) { check; title }
+                    meta
+                    button
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { check; title; meta; button }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 12) { check; title; meta }
+                        button
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 12) { check; title }
+                        meta
+                        button
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .padding(.leading, 16)
+        .padding(.trailing, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// The curriculum's Done mark at the web's 18 pt, read as the web's "Finished".
+    private var check: some View {
+        StatusIcon(status: .complete, size: 18)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Finished")
+            .accessibilityAddTraits(.isImage)
+    }
+
+    /// Measured at its one-line width, so a line holds the title only when it fits whole; with no
+    /// width of its own (the web's flex-basis 0) the first line always "fit" and a short row
+    /// crushed the title under the meta and the pill.
+    private var title: some View {
+        Text(item.title)
+            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+            .foregroundStyle(.inkStrong)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var meta: some View {
+        Text(item.meta)
+            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: typeSize.isAccessibilitySize ? false : true, vertical: true)
+    }
+
+    /// `.study-done-action`: the web's outlined pill (the app's secondary), 12.5 pt medium.
+    private var button: some View {
+        Button(action: action) {
+            Text(item.action)
+                .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+                .foregroundStyle(.inkStrong)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+        }
+        .pillButton(.secondary)
+        .accessibilityLabel("\(item.action): \(item.title)")
+    }
+}
+
+// MARK: - Styles
+
+private extension View {
+    /// `.coach-start-link`: 13 pt medium Bankers' Green on the system's borderless button. The label
+    /// carries the 44 pt hit area; the negative margin keeps it from pushing the line apart
+    /// (`min-height: 44px; margin-block: -12px`).
+    func sessionLink() -> some View {
+        buttonStyle(.borderless)
+            .tint(.brand)
+            .font(.inter(.medium, size: 13, relativeTo: .footnote))
+            .padding(.vertical, -12)
+    }
+}
+
+#Preview("Sessions overview") {
+    let router = Router()
+    ScrollView {
+        SessionsOverview(onOpenLesson: { router.open(.studySession(lesson: $0)) })
+            .padding(.horizontal, 12)
+    }
+    .background(.page)
+    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(router)
+    .environment(ProgressStore(fileURL: nil))
+    .environment(RoleStore(defaults: nil))
+}
+
+#Preview("Jump back in") {
+    let router = Router()
+    JumpBackIn(type: .study, query: "", onOpenLesson: { router.open(.studySession(lesson: $0)) })
+        .padding(12)
+        .background(.page)
+        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+        .environment(router)
+        .environment(ProgressStore(fileURL: nil))
+        .environment(RoleStore(defaults: nil))
+}
