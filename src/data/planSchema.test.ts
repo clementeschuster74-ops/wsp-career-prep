@@ -15,6 +15,7 @@ test('a plan request accepts every study session id', () => {
     topics: [],
     questions: [],
     sessions: [{ id, title: 'Session', topic: CHAPTERS[0], weak: [] }],
+    mocks: [],
   })
   expect(ids.filter((id) => !checkRequest(request(id)))).toEqual([])
   expect(checkRequest(request('Fm-3s-2'))).toBeNull()
