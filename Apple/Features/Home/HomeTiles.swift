@@ -236,4 +236,3 @@ struct AchievementsTile: View {
         .accessibilityAddTraits(.isButton)
     }
 }
-
