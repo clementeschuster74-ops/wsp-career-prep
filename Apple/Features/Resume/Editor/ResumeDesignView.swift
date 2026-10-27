@@ -642,4 +642,3 @@ struct ResumeRenderedPage: View {
         while recent.count > kept { images[recent.removeFirst()] = nil }
     }
 }
-
