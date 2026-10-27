@@ -54,9 +54,9 @@ UDID `E362E3BB-F4AC-4BB1-B91D-6FAF2985BDC0`.
 | Phone rendering | Reviewed the actual 390 × 844 simulator question-bank screenshot exported under `iPhone-verified-evidence/`. This is simulator evidence, not a real-device check. |
 | Final iPhone build after shared-source compatibility fixes | `BUILD SUCCEEDED`, `iPhone-final-build.log`. |
 | Mac compatibility | Xcode Run exposed two pre-existing compile failures: iOS-only list spacing in Resume Review and the shared Temporary chat toolbar item inside an iOS-only file. Guarded only the spacing and moved the toolbar item unchanged into shared `ChatActions.swift`; Xcode then built and ran the Mac app. Stopped that run when the owner clarified the iPhone must be displayed. |
-| Xcode mobile destination | Explicitly selected `Wall Street Prep Meeting Demo` and pressed Run. Visible mobile-window confirmation is still pending. |
+| Mobile launch and visible window | Explicitly selected `Wall Street Prep Meeting Demo` in Xcode and pressed Run. Installed the verified mobile build on that simulator, relaunched without the debugger, entered the app with Let’s go, and visually reviewed Home in Device Hub's standalone compact iPhone window. Left the mobile app open there. Screenshot: `mobile-home-open.png`. |
 | Preservation | All 16 archived Swift file blobs match the original branch hashes; saved Coach patch copies compare identical; no original source files, refs or worktrees deleted. |
-| Diff | `git diff --check` and staged diff check pass. No web application source changed. |
+| Diff | Source/merged-file whitespace check passes, excluding the byte-preserved Coach patch: its original diff-context lines intentionally retain whitespace. No web application source changed. |
 
 Existing compiler warnings remain (actor isolation, closure environment entries
 and a deprecated Text operation). The historical Break-it suite was preserved,
