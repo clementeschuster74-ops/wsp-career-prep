@@ -116,7 +116,9 @@ struct ResumeReviewView: View {
         .font(Self.bodyFont)
         // Tighter gaps between the cards, so the first screen reaches the Analysis | Guidance |
         // Consistency switch above the tab bar instead of ending half under it.
+        #if os(iOS)
         .listSectionSpacing(.compact)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.page)
         // The assessment came back: the web shows its AI checklist (`#review-source` = "ai").

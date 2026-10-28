@@ -12,6 +12,25 @@ struct ChatTarget: Identifiable, Hashable, Sendable {
     let title: String
 }
 
+/// Shared by the Coach start screen on iPhone, iPad and Mac, not just the iPhone drawer.
+struct TemporaryChatItem: ToolbarContent {
+    let on: Bool
+    let toggle: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button(action: toggle) {
+                Image(icon: on ? "lucide.message-circle-check" : "lucide.message-circle-dashed")
+                    .foregroundStyle(.inkStrong)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .accessibilityLabel("Temporary chat")
+            .accessibilityValue(on ? "On" : "Off")
+            .help(on ? "Turn off temporary chat" : "Temporary chat: not saved to your history")
+        }
+    }
+}
+
 /// The menu's items. `pin` is nil where the row already shows its own pin button.
 struct ChatActionItems: View {
     let chat: ChatTarget

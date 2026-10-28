@@ -1,5 +1,8 @@
 # Handoff: native app, phases 0–1
 
+Current consolidation: [2026-10-27 branch and file audit](docs/consolidation-20261027.md).
+The phase notes below are historical, not the current app's feature status.
+
 Where the native SwiftUI app stands and how to resume it. The plan is `docs/swiftui-plan.md`; the
 web app in `src/` is the spec.
 
