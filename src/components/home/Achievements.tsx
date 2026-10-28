@@ -45,7 +45,7 @@ export function AchievementsCard({ className }: { className?: string }) {
         <button
           type="button"
           onClick={() => navigate(ACHIEVEMENTS_PATH)}
-          className="text-[12.5px] font-medium text-brand hover:underline"
+          className="text-[13.5px] font-medium text-brand hover:underline"
         >
           View all
         </button>
@@ -53,7 +53,7 @@ export function AchievementsCard({ className }: { className?: string }) {
     >
       {/* The emblems take the height to spare, centered in it */}
       <div className="flex flex-1 items-center gap-4">
-        <p className="shrink-0 text-[13px] text-card-body tabular-nums">
+        <p className="shrink-0 text-[13.5px] text-card-body tabular-nums">
           <span className="block text-[26px] leading-8 font-bold text-ink-strong">
             {earned.length}
           </span>
@@ -65,23 +65,16 @@ export function AchievementsCard({ className }: { className?: string }) {
             className="grid min-w-0 flex-1 grid-cols-3 gap-2"
           >
             {shown.map((b) => (
-              <li key={b.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-                <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} size={40} />
-                <span
-                  className={cn(
-                    'text-[11.5px] leading-tight break-words',
-                    b.earned ? 'text-ink' : 'text-muted',
-                  )}
-                >
-                  {b.name}
-                </span>
+              // The emblem alone; its name is its label and tooltip
+              <li key={b.id} title={b.name} aria-label={b.name} className="flex justify-center">
+                <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} size={44} />
               </li>
             ))}
           </ul>
         )}
       </div>
       {first && (
-        <p className="mt-3 flex items-center gap-2.5 border-t border-card-border pt-3 text-[12.5px] text-ink">
+        <p className="mt-3 flex items-center gap-2.5 border-t border-card-border pt-3 text-[13.5px] text-ink">
           <BadgeEmblem id={first.id} kind={first.kind} earned={false} size={22} />
           <span className="sr-only">Next: </span>
           <span className="min-w-0 break-words">
@@ -93,7 +86,7 @@ export function AchievementsCard({ className }: { className?: string }) {
       {next && (
         <div className="mt-3 border-t border-card-border pt-3">
           {/* The badge you're nearest, greyed, with how far along it is */}
-          <div className="flex items-center gap-2.5 text-[12.5px]">
+          <div className="flex items-center gap-2.5 text-[13.5px]">
             <BadgeEmblem id={next.id} kind={next.kind} earned={false} size={22} />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
