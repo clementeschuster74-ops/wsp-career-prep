@@ -172,55 +172,51 @@ function Overview() {
 
   return (
     <div className="home @container mx-auto pt-8 pb-16">
-      {/* The first screen: once the tiles are side by side it fills the window, so every tile is
-          in view and Your progress starts below the fold */}
-      <div className="@xl:min-h-[calc(100dvh-var(--app-nav-height,0px)-2rem)]">
-        {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1
-            ref={title}
-            tabIndex={-1}
-            className="page-greeting min-w-0 text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
-          >
-            {returning ? 'Welcome back' : 'Welcome'}, {first}
-          </h1>
-          <div className="flex items-center gap-1 max-[700px]:w-full">
-            {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
-            <div className="min-w-0 max-[700px]:flex-1">
-              <RolePicker />
-            </div>
-            <ProgressMenu />
+      {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1
+          ref={title}
+          tabIndex={-1}
+          className="page-greeting min-w-0 text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
+        >
+          {returning ? 'Welcome back' : 'Welcome'}, {first}
+        </h1>
+        <div className="flex items-center gap-1 max-[700px]:w-full">
+          {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
+          <div className="min-w-0 max-[700px]:flex-1">
+            <RolePicker />
           </div>
-        </div>
-
-        <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
-
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-3">
-          <div className={COLUMN}>
-            <UpNext
-              stage={here}
-              items={here ? items[here.id] : []}
-              progress={progress}
-              role={role}
-              className="order-1 @xl:row-span-2 @2xl:order-none @2xl:row-span-1 @2xl:flex-1"
-            />
-          </div>
-          <div className={COLUMN}>
-            <AchievementsCard className="order-4 @2xl:order-none" />
-            <QuickActions
-              role={role}
-              progress={progress}
-              className="order-5 @2xl:order-none @2xl:flex-1"
-            />
-          </div>
-          <div className={COLUMN}>
-            <Upcoming progress={progress} className="order-2 @2xl:order-none" />
-            <WeeklyGoal progress={progress} className="order-3 @2xl:order-none @2xl:flex-1" />
-          </div>
+          <ProgressMenu />
         </div>
       </div>
 
-      {/* Below the fold: each card at its own height, so none stretches into empty space */}
+      <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
+
+      <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-3">
+        <div className={COLUMN}>
+          <UpNext
+            stage={here}
+            items={here ? items[here.id] : []}
+            progress={progress}
+            role={role}
+            className="order-1 @xl:row-span-2 @2xl:order-none @2xl:row-span-1 @2xl:flex-1"
+          />
+        </div>
+        <div className={COLUMN}>
+          <AchievementsCard className="order-4 @2xl:order-none" />
+          <QuickActions
+            role={role}
+            progress={progress}
+            className="order-5 @2xl:order-none @2xl:flex-1"
+          />
+        </div>
+        <div className={COLUMN}>
+          <Upcoming progress={progress} className="order-2 @2xl:order-none" />
+          <WeeklyGoal progress={progress} className="order-3 @2xl:order-none @2xl:flex-1" />
+        </div>
+      </div>
+
+      {/* Under the tiles: each card at its own height, so none stretches into empty space */}
       <section aria-labelledby="progress-title" className="mt-8">
         <h2
           id="progress-title"
@@ -688,7 +684,7 @@ function StatStrip({
         // Tidy rows until there's room for one line: on a phone the stage and the level each a
         // row, then the counts two by two; wider, the stage beside the level and the four counts
         // in a row; from 896px all of it on one line
-        'grid grid-cols-2 items-center gap-x-4 rounded-xl border border-card-border bg-surface px-3 py-1 @xl:grid-cols-4 @4xl:flex @4xl:flex-wrap @4xl:justify-between @4xl:gap-x-3',
+        'grid grid-cols-2 items-center gap-x-4 rounded-xl border border-card-border bg-surface px-3 py-1 @xl:grid-cols-4 @5xl:flex @5xl:justify-between @5xl:gap-x-3',
         className,
       )}
     >
