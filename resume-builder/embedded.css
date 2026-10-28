@@ -3041,3 +3041,151 @@ button.secondary,
 .preview-refine-tools #selection-open-section:hover {
   background: var(--color-row);
 }
+
+/* Rewrite with AI, quick refinements (embedded.mjs): a narrower dialog; arrows through versions on
+   the Suggestion line (the select stays for the state, out of sight); chips and a one-line
+   instruction under the actions, replacing the fold-out's "Refine this alternative"; a toast with
+   Undo after replacing. */
+.resume-dialog.copilot-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+.copilot-dialog .proposal-list::before {
+  order: -2;
+}
+.copilot-dialog .proposal-versions {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.copilot-dialog .proposal-refine {
+  display: none;
+}
+.copilot-dialog .proposal-list > .copilot-versions {
+  order: -1;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.copilot-versions span {
+  min-width: 3.5em;
+  text-align: center;
+}
+.copilot-versions button,
+.copilot-ask button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-ink-strong);
+}
+.copilot-versions button:hover:not(:disabled) {
+  background: var(--color-row);
+}
+.copilot-versions button:disabled {
+  color: var(--color-icon-faint);
+  opacity: 0.5;
+}
+:is(.copilot-versions, .copilot-ask) svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.copilot-dialog .proposal-list > .copilot-refine {
+  order: 1;
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.copilot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.copilot-chips button {
+  position: relative;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+/* 44px to tap, 36px to see */
+.copilot-chips button::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.copilot-chips button:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  color: var(--color-ink-strong);
+}
+.copilot-chips button:disabled,
+.copilot-ask :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.copilot-ask {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-left: 14px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.copilot-ask:focus-within {
+  border-color: var(--color-brand);
+  outline: 2px solid color-mix(in srgb, var(--color-brand) 35%, transparent);
+  outline-offset: 0;
+}
+.copilot-ask input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-ink-strong);
+  font-size: 15px;
+}
+.copilot-ask input::placeholder {
+  color: var(--color-placeholder);
+}
+.copilot-ask button {
+  margin-right: 2px;
+  color: var(--color-brand);
+}
+.copilot-toast:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.copilot-toast button {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
