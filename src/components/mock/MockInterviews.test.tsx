@@ -11,6 +11,7 @@ import {
 import { questionByNumber } from '@/data/questions'
 import { DEFAULT_SETUP, setupLine, startMock, type MockSetup } from '@/data/mock'
 import { openMockSetup } from '@/lib/coachMode'
+import { mockListUrl } from '@/lib/routes'
 import { setRole, useRole } from '@/lib/role'
 import { MockHome } from './MockHome'
 import { MockInterviews } from './MockInterviews'
@@ -252,6 +253,101 @@ test('a custom interview: one question at a time in a card, each answer kept in 
   expect(interview.getByText(/^Private Equity it is\./)).toBeVisible()
   // The role was for this interview only
   expect(screen.getByTestId('app-role')).toHaveTextContent('Investment Banking')
+})
+
+// The mocks saved so far
+const saved = () =>
+  Object.values(
+    JSON.parse(localStorage.getItem('question-progress') ?? '{}').mocks,
+  ) as MockInterview[]
+
+test('a fixed list opens at its confirmation; difficulty keeps the list, and the interview asks only its questions', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(
+    null,
+    '',
+    mockListUrl('Valuation drills', ['VAL-3', 'BEH-1', 'NO-SUCH-9', 'ACC-1', 'VAL-3']),
+  )
+  render(<Page />)
+  expect(card().getByText('Ready to begin?')).toBeInTheDocument()
+  expect(
+    thread().getByText(
+      /^Here’s your interview: “Valuation drills” for Investment Banking, all 3 questions, adaptive difficulty\. I’ll hold all feedback until the end, like a real interviewer\./,
+    ),
+  ).toBeInTheDocument()
+
+  await user.click(card().getByRole('button', { name: /^Adjust setup/ }))
+  expect(card().getByText('What do you want to change?')).toBeInTheDocument()
+  await user.click(card().getByRole('button', { name: /^Difficulty/ }))
+  await user.click(card().getByRole('button', { name: /^Advanced/ }))
+  expect(
+    thread().getByText(
+      /“Valuation drills” for Investment Banking, all 3 questions, advanced difficulty/,
+    ),
+  ).toBeInTheDocument()
+
+  await user.click(card().getByRole('button', { name: 'Start interview' }))
+  const [m] = saved()
+  expect(m.setup.list).toEqual({ name: 'Valuation drills', numbers: ['VAL-3', 'BEH-1', 'ACC-1'] })
+  expect(mockTitle(m)).toBe('Valuation drills')
+  // The behavioral warm-up first
+  expect(m.current?.number).toBe('BEH-1')
+})
+
+test('changing how many questions a list asks makes it a standard interview', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', mockListUrl('Valuation drills', ['VAL-3', 'ACC-1']))
+  render(<Page />)
+  await user.click(card().getByRole('button', { name: /^Adjust setup/ }))
+  await user.click(card().getByRole('button', { name: /^Length/ }))
+  await user.click(card().getByRole('button', { name: /^Quick round/ }))
+  expect(thread().getByText(/about 8 questions, adaptive difficulty/)).toBeInTheDocument()
+  await user.click(card().getByRole('button', { name: 'Start interview' }))
+  expect(saved()[0].setup.list).toBeUndefined()
+})
+
+test('a list link with no known question opens the usual setup', () => {
+  window.history.replaceState(null, '', mockListUrl('Nothing', ['NO-SUCH-9']))
+  render(<Page />)
+  expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
+})
+
+test('in their own words, a list keeps its questions and is not sent to the AI', async () => {
+  const user = userEvent.setup()
+  const fetch = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      role: 'unchanged',
+      mix: 'unchanged',
+      topics_changed: false,
+      topics: [],
+      difficulty: 'advanced',
+      length: 'unchanged',
+      source: 'unchanged',
+      all_of_list: false,
+      start: false,
+      reply: 'Tougher, got it.',
+      note: '',
+    }),
+  }))
+  vi.stubGlobal('fetch', fetch)
+  window.history.replaceState(null, '', mockListUrl('Valuation drills', ['VAL-3', 'ACC-1']))
+  render(<Page />)
+  await user.type(
+    screen.getByRole('textbox', { name: 'Message the coordinator' }),
+    'make it tougher{Enter}',
+  )
+  expect(await thread().findByText(/Tougher, got it\./)).toBeInTheDocument()
+  const body = JSON.parse(
+    (fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string,
+  )
+  expect(body.setup).toMatchObject({ count: 2, whole: true })
+  expect(body.setup).not.toHaveProperty('list')
+  expect(
+    thread().getByText(
+      /“Valuation drills” for Investment Banking, all 2 questions, advanced difficulty/,
+    ),
+  ).toBeInTheDocument()
 })
 
 test('keyboard: number keys pick an option', async () => {

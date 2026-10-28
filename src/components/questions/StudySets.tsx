@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ListPlus, Pencil, Play, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ListPlus, Pencil, Play, Trash2, UsersRound } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { EmptyList, YourList } from '@/components/questions/YourList'
 import { ActionMenu } from '@/components/shared/ActionMenu'
@@ -16,7 +16,7 @@ import { numberOf, questionByNumber, questionsByIds, type Question } from '@/dat
 import { ownerFetch } from '@/lib/ownerFetch'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
-import { setsUrl } from '@/lib/routes'
+import { mockListUrl, setsUrl } from '@/lib/routes'
 import { cn, relativeDay } from '@/lib/utils'
 // The catalog the Coach's generator checks requests against (as Report a problem sends).
 import { catalogVersion } from '../../../runtime/coach/src/data/questionBankCatalog.lock.json'
@@ -77,6 +77,8 @@ export function StudySets({ setId }: { setId: string }) {
 
   if (setId) {
     const questions = set ? questionsByIds(set.items) : []
+    // A mock asks the bank's questions; the student's own (MY-1…) can't be asked in one.
+    const askable = questions.flatMap((x) => (questionByNumber(x.number) ? x.number : []))
     return (
       <div className="mt-4">
         <button
@@ -91,8 +93,10 @@ export function StudySets({ setId }: { setId: string }) {
           <EmptyList title="This set no longer exists" />
         ) : (
           <>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-3">
-              <div className="min-w-0 flex-[1_1_240px]">
+            {/* The set's name with its menu, then its two ways to practice: a row of their own, so
+                they stay together on a phone */}
+            <div className="mt-2 flex items-start gap-3">
+              <div className="min-w-0 flex-1">
                 <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.02em] break-words text-ink-strong">
                   {set.name}
                 </h2>
@@ -101,6 +105,16 @@ export function StudySets({ setId }: { setId: string }) {
                   {set.by === 'ai' && ' · Made by the Coach'}
                 </p>
               </div>
+              <ActionMenu
+                label="Set actions"
+                className="text-icon-muted hover:text-ink-strong"
+                actions={[
+                  { icon: Pencil, label: 'Rename…', onSelect: () => setDialog('rename') },
+                  { icon: Trash2, label: 'Delete…', onSelect: () => setDialog('delete') },
+                ]}
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 empty:hidden">
               {questions.length > 0 && (
                 <button
                   type="button"
@@ -111,14 +125,16 @@ export function StudySets({ setId }: { setId: string }) {
                   Practice in order
                 </button>
               )}
-              <ActionMenu
-                label="Set actions"
-                className="text-icon-muted hover:text-ink-strong"
-                actions={[
-                  { icon: Pencil, label: 'Rename…', onSelect: () => setDialog('rename') },
-                  { icon: Trash2, label: 'Delete…', onSelect: () => setDialog('delete') },
-                ]}
-              />
+              {askable.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => navigate(mockListUrl(set.name, askable))}
+                  className={cn(secondaryButton, 'min-h-11 px-4 text-[13.5px]')}
+                >
+                  <UsersRound aria-hidden="true" className="size-3.5" strokeWidth={2} />
+                  Mock interview
+                </button>
+              )}
             </div>
             {questions.length === 0 ? (
               <EmptyList

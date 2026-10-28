@@ -1247,20 +1247,18 @@ function Contents({
               className="min-w-0 flex-1 self-stretch bg-transparent text-[13px] text-ink outline-none placeholder:text-search-placeholder"
             />
           </label>
-          <button
-            type="button"
-            aria-pressed={starredOnly}
-            onClick={() => setStarredOnly((v) => !v)}
-            className={cn(
-              'touch-target flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
-              starredOnly
-                ? 'border-star bg-star/10 font-medium text-star'
-                : 'text-ink hover:bg-row',
-            )}
-          >
-            <StarIcon className="star-fill size-3.5" />
-            Starred
-          </button>
+          {/* The star alone, as in the Question Bank's toolbar: empty until on, then filled */}
+          <Tooltip label="Your saved questions">
+            <button
+              type="button"
+              aria-pressed={starredOnly}
+              aria-label="Starred"
+              onClick={() => setStarredOnly((v) => !v)}
+              className="touch-target flex size-9 shrink-0 items-center justify-center rounded-lg border border-control-border text-ink transition-colors hover:bg-row"
+            >
+              <StarIcon className="star-fill size-[18px]" />
+            </button>
+          </Tooltip>
         </div>
         <ol className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
           {items.map(({ x, i }, n) => {

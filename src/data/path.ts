@@ -134,6 +134,9 @@ export type Item = {
   band?: ScoreBand
   task: string
   to: string
+  // The questions still to get right, by number: what a mock on it asks (Home's next step). None
+  // for a mock interview.
+  numbers: string[]
   done: boolean
 }
 
@@ -168,6 +171,7 @@ export function stageItems(
           ? 'Answer it for the first time'
           : `Get it to Nailed It (last time: ${bandLabel(score)})`,
       to: drillSetUrl({ kind: m.group === 'story' ? 'story' : 'stories' }, m.number!, home),
+      numbers: m.done ? [] : [m.number!],
       done: m.done,
     }
   }
@@ -194,6 +198,9 @@ export function stageItems(
                 ? `Drill the ${fresh} left` + (shaky ? `, then redo ${shaky} Shaky` : '')
                 : `Redo your ${shaky} Shaky ${shaky === 1 ? 'question' : 'questions'}`,
             to: setUrl(topic, 'always', tierStart(always, drills).number, home),
+            numbers: always
+              .filter((x) => band(x) === 'none' || band(x) === 'shaky')
+              .map((x) => x.number),
             done: !fresh && !shaky,
           },
         ]
@@ -230,6 +237,7 @@ export function stageItems(
                 ? `Bring its average near Nailed It (now ${bandLabel(average)})`
                 : `Drill ${more} more`,
             to: setUrl(topic, 'usually', tierStart(usually, drills).number, home),
+            numbers: usually.filter((x) => band(x) !== 'nailed').map((x) => x.number),
             done: covered && (average >= GOAL_AVERAGE || strong),
           }
           return { item, average }
@@ -245,6 +253,7 @@ export function stageItems(
           detail: bandLabel(strength),
           task: `Bring your average near Nailed It${strength === null ? '' : ` (now ${bandLabel(strength)})`}`,
           to: weakest.item.to,
+          numbers: weakest.item.numbers,
           done: strong,
         },
       ]
@@ -262,6 +271,7 @@ export function stageItems(
               ? `Retake it and answer at least ${PASS.min}`
               : `Retake it (best so far: ${m.detail.replace(/^Best /, '')})`,
         to: (m.mock && mockTo[m.mock]) ?? PAGE_PATH['mock-interviews'],
+        numbers: [],
         done: m.done,
       }))
   }

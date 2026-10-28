@@ -9,6 +9,7 @@ import {
   DIFFICULTIES,
   FORMATS,
   LENGTHS,
+  listSetup,
   MAX_COUNT,
   shapeOf,
   setupSentence,
@@ -18,7 +19,13 @@ import {
   type MockSetup,
   type Source,
 } from '@/data/mock'
-import { progressWriteGuard, saveMock, useProgress, type SetupTurn } from '@/data/progress'
+import {
+  progressWriteGuard,
+  saveMock,
+  useProgress,
+  type MockList,
+  type SetupTurn,
+} from '@/data/progress'
 import { aiCoordinator } from '@/lib/interviewAI'
 import { useRole } from '@/lib/role'
 import { historyState, navigate } from '@/lib/router'
@@ -94,14 +101,25 @@ const SOURCE_LABEL: Record<Source, string> = {
 }
 
 // A Coffee chat or Resume story is a fixed script, and a suggested interview's card remembers its
-// result: change any setting and it's a standard interview of your own.
+// result: change any setting and it's a standard interview of your own. A fixed list of questions
+// stays through a change of difficulty, but not of what is asked or how many: that is a standard
+// interview too.
+const SIZE = ['mix', 'topics', 'length', 'source', 'count', 'whole'] as const
+const same = (a: MockSetup, b: MockSetup, keys: readonly (keyof MockSetup)[]) =>
+  keys.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]))
 const edited = (s: MockSetup, was: MockSetup) => {
-  const shape = (x: MockSetup) =>
-    JSON.stringify([x.mix, x.topics, x.difficulty, x.length, x.source, x.count, x.whole])
-  if (shape(s) === shape(was)) return s
+  if (same(s, was, [...SIZE, 'difficulty'])) return s
   const own = { ...s }
   delete own.format
   delete own.from
+  if (!same(s, was, SIZE)) {
+    delete own.list
+    // "All 6 questions" was the list's
+    if (was.list && own.source === 'all') {
+      delete own.count
+      delete own.whole
+    }
+  }
   return own
 }
 
@@ -151,11 +169,14 @@ function pickedLine(x: Suggestion, role: Role, available: number | null) {
 
 export function MockCoordinator({
   start,
+  list,
   message,
   voice,
   active = true,
 }: {
   start: string | null
+  // A fixed list of questions to ask: the setup opens on its confirmation, like a suggestion.
+  list?: MockList
   // The student's first message, typed on the AI Coach start screen: sent as soon as it opens.
   message?: string
   // Voice asked for on the start screen: the setup opens in voice.
@@ -174,13 +195,14 @@ export function MockCoordinator({
       ).find((x) => x.id === start)
     : undefined
 
+  const ready = suggestion?.setup ?? (list && listSetup(list))
   const [role, setRole] = useState<Role>(appRole)
-  const [setup, setSetup] = useState<MockSetup>(suggestion?.setup ?? DEFAULT_SETUP)
+  const [setup, setSetup] = useState<MockSetup>(ready ?? DEFAULT_SETUP)
   const [filled, setFilled] = useState<Set<Setting>>(
-    () => new Set(suggestion ? ['role', 'mix', 'topics', 'difficulty'] : ['role']),
+    () => new Set(ready ? ['role', 'mix', 'topics', 'difficulty'] : ['role']),
   )
   const [targeting, setTargeting] = useState(false)
-  const [step, setStep] = useState<Step>(suggestion ? 'confirm' : 'mix')
+  const [step, setStep] = useState<Step>(ready ? 'confirm' : 'mix')
   const [picked, setPicked] = useState<Chapter[]>([])
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
@@ -196,13 +218,15 @@ export function MockCoordinator({
             bold: QUESTION.confirm,
           },
         ]
-      : [
-          {
-            from: 'agent',
-            text: `Let’s set up your ${appRole} mock interview.`,
-            bold: QUESTION.mix,
-          },
-        ],
+      : ready
+        ? [{ from: 'agent', text: confirmation(ready, appRole, null), bold: QUESTION.confirm }]
+        : [
+            {
+              from: 'agent',
+              text: `Let’s set up your ${appRole} mock interview.`,
+              bold: QUESTION.mix,
+            },
+          ],
   )
 
   const savedTurns = useRef({ valid: progressWriteGuard(), first: 0 })
@@ -398,7 +422,8 @@ export function MockCoordinator({
       message,
       answering: open && QUESTION[open],
       role,
-      setup: { ...setup },
+      // The AI's request format has no list: only the rest of the setup goes.
+      setup: { ...setup, list: undefined },
       roles: [...ROLES],
       topics: [...CHAPTERS].filter((c) => c !== BEHAVIORAL),
       lists: {
@@ -435,7 +460,7 @@ export function MockCoordinator({
       ai.role !== 'unchanged' && (ROLES as readonly string[]).includes(ai.role)
         ? (ai.role as Role)
         : role
-    const s: MockSetup = { ...setup }
+    let s: MockSetup = { ...setup }
     const f = new Set(filled)
     let t = targeting
     if (r !== role) f.add('role')
@@ -474,10 +499,7 @@ export function MockCoordinator({
       s.count = Math.min(count(s.source, r), MAX_COUNT)
       s.whole = true
     }
-    if (edited(s, setup) !== s) {
-      delete s.format
-      delete s.from
-    }
+    s = edited(s, setup)
     if (open === 'role' && !f.has('role')) f.add('role')
     setRole(r)
     setSetup(s)

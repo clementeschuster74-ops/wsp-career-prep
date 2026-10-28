@@ -224,17 +224,13 @@ export const StarIcon = mark(
 export const TAG_UI = {
   mastered: {
     icon: CrownIcon,
-    color: 'text-progress',
     mark: 'text-mark-mastered',
-    tint: 'bg-progress-soft',
     filled: true,
     hint: 'Questions you marked mastered',
   },
   weak: {
     icon: WeakIcon,
-    color: 'text-weak',
     mark: 'text-mark-weak',
-    tint: 'bg-weak/10',
     filled: false,
     hint: 'Questions you marked weak',
   },

@@ -59,7 +59,7 @@ There is one agent and one setup. Every mock interview is the same five settings
 
 **Route:**
 
-- **Setup:** `/mock-interviews/new`, plus `?start=<suggestion id>` for a card.
+- **Setup:** `/mock-interviews/new`, plus `?start=<suggestion id>` for a card. `?q=<question numbers>&name=<name>` (`mockListUrl`) opens a fixed list of questions the same way, at the confirmation: the pool is exactly that list, in an interview's order; changing difficulty keeps it, changing length, source or what to practice makes it a standard interview.
 - **Interview:** after Start, the URL replaces to `/mock-interviews/<id>`, so Back from the interview returns to the Mock Interviews home, not to setup.
 
 **Home screen:** only the CTA and the Suggested mock interviews grid, with For you cards first. In-progress and completed interviews may be added as cards later. They're out of scope here.

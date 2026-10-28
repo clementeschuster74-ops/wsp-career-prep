@@ -29,6 +29,8 @@ import {
 //   /coach                      the AI Coach start screen; /ask is Ask's chat (the embedded Coach)
 //   /mock-interviews/new, /mock-interviews/<id>   a mock's setup, run or results (a bare
 //                               /mock-interviews opens the start screen in Mock interview)
+//   /mock-interviews/new?name=Your+Story&q=BEH-1,BEH-2   a mock of exactly those questions
+//                               (see mockListUrl)
 //   /home (old /progress, /report-card and /focus-areas links land there too)
 //   /home/test                  the placement test; /home?plan opens the study plan
 //   /home/achievements          every achievement
@@ -54,6 +56,11 @@ export const PAGE_PATH: Record<Page, string> = {
 
 // Path, the journey (it was Home's /home/path).
 export const PATH_PATH = PAGE_PATH.path
+
+// A mock interview of a fixed list of questions (by number, e.g. "BEH-1"), called `name`: it opens
+// the coordinator on "Ready to begin?". Home and a study set both start one this way.
+export const mockListUrl = (name: string, numbers: string[]) =>
+  `${PAGE_PATH['mock-interviews']}/new?${new URLSearchParams({ name, q: numbers.join(',') })}`
 
 // Inside Home: the placement test, and the study plan's dialog.
 export const TEST_PATH = `${PAGE_PATH['report-card']}/test`

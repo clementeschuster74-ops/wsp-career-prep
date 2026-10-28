@@ -121,6 +121,9 @@ test('mocks count by kind', () => {
   expect(passed(mock('full', [8, 8, 7, 9], { length: 'superday' }))).toEqual(['mock-final'])
   expect(passed(mock('full', [8, 8, 7, 9], { difficulty: 'advanced' }))).toEqual(['mock-final'])
   expect(passed(mock('full', [8, 8, 7, 9]))).toEqual([])
+  // A fixed list of chosen questions isn't any of the role's mocks, whatever its difficulty
+  const list = { list: { name: 'Mine', numbers: ['ACC-1'] } }
+  expect(passed(mock('full', [8, 8, 7, 9], { difficulty: 'advanced', ...list }))).toEqual([])
   expect(mockKindOfSetup({ mix: 'full', topics: [], difficulty: 'adaptive' })).toBeNull()
 })
 
