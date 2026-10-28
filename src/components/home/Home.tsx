@@ -153,10 +153,9 @@ function useTitleFocus() {
   return title
 }
 
-// Home's three columns, once the page is wide (896px). From 576px, two: Up next beside Upcoming
-// and the weekly goal, then Achievements beside Quick actions, which start below the fold
-// (useFold) so the first screen ends at a tile's edge. Narrower, one column in that order.
-const COLUMN = 'contents @4xl:flex @4xl:min-w-0 @4xl:flex-col @4xl:gap-3'
+// Home's three columns, once the page is wide (672px). From 576px, two: Up next beside Upcoming
+// and the weekly goal, then Achievements beside Quick actions. Narrower, one column in that order.
+const COLUMN = 'contents @2xl:flex @2xl:min-w-0 @2xl:flex-col @2xl:gap-3'
 
 function Overview() {
   const { progress, role, r, path, here, items } = usePath()
@@ -166,7 +165,6 @@ function Overview() {
   )
   const first = useStudentName().split(' ')[0]
   const title = useTitleFocus()
-  const grid = useFold()
   // The streak goes in the app's top bar: on phones and tablets that's the closed menu bar (the
   // sidebar keeps its right end for it, always in the page), else Home's own top row.
   const bar = usePhone() ? document.getElementById(TOP_BAR_END) : null
@@ -174,9 +172,9 @@ function Overview() {
 
   return (
     <div className="home @container mx-auto pt-8 pb-16">
-      {/* The first screen: once the columns are side by side it fills the window, so it ends
-          there and Your progress starts below the fold */}
-      <div className="@4xl:min-h-[calc(100dvh-var(--app-nav-height,0px)-2rem)]">
+      {/* The first screen: once the tiles are side by side it fills the window, so every tile is
+          in view and Your progress starts below the fold */}
+      <div className="@xl:min-h-[calc(100dvh-var(--app-nav-height,0px)-2rem)]">
         {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1
@@ -197,27 +195,27 @@ function Overview() {
 
         <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
 
-        <div ref={grid} className="mt-3 grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-3">
           <div className={COLUMN}>
             <UpNext
               stage={here}
               items={here ? items[here.id] : []}
               progress={progress}
               role={role}
-              className="order-1 @xl:row-span-2 @4xl:order-none @4xl:row-span-1 @4xl:flex-1"
+              className="order-1 @xl:row-span-2 @2xl:order-none @2xl:row-span-1 @2xl:flex-1"
             />
           </div>
           <div className={COLUMN}>
-            <AchievementsCard className={cn('order-4 @4xl:order-none', BELOW_FOLD)} />
+            <AchievementsCard className="order-4 @2xl:order-none" />
             <QuickActions
               role={role}
               progress={progress}
-              className={cn('order-5 @4xl:order-none @4xl:flex-1', BELOW_FOLD)}
+              className="order-5 @2xl:order-none @2xl:flex-1"
             />
           </div>
           <div className={COLUMN}>
-            <Upcoming progress={progress} className="order-2 @4xl:order-none" />
-            <WeeklyGoal progress={progress} className="order-3 @4xl:order-none @4xl:flex-1" />
+            <Upcoming progress={progress} className="order-2 @2xl:order-none" />
+            <WeeklyGoal progress={progress} className="order-3 @2xl:order-none @2xl:flex-1" />
           </div>
         </div>
       </div>
@@ -243,36 +241,6 @@ function Overview() {
       <PageFade />
     </div>
   )
-}
-
-// In two columns, the gap that starts Achievements and Quick actions just below the window's bottom
-// edge, so the first screen ends with the tiles above them whole. Measured, as it depends on what
-// those tiles hold; none in one or three columns.
-const BELOW_FOLD = '@xl:@max-4xl:mt-(--fold-gap)'
-function useFold() {
-  const grid = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const g = grid.current
-    if (!g) return
-    const place = () => {
-      g.style.removeProperty('--fold-gap')
-      if (getComputedStyle(g).gridTemplateColumns.split(' ').length !== 2) return
-      const below = g.querySelectorAll<HTMLElement>(':scope > * > section')
-      const first = [...below].filter((x) => !x.matches('[class*="--fold-gap"]'))
-      const bottom = Math.max(...first.map((x) => x.getBoundingClientRect().bottom)) + scrollY
-      // 24px under the edge, clear of the page's fade
-      g.style.setProperty('--fold-gap', `${Math.max(0, innerHeight + 24 - (bottom + 12))}px`)
-    }
-    place()
-    const observer = new ResizeObserver(place)
-    for (const x of g.querySelectorAll(':scope > * > section')) observer.observe(x)
-    addEventListener('resize', place)
-    return () => {
-      observer.disconnect()
-      removeEventListener('resize', place)
-    }
-  }, [])
-  return grid
 }
 
 // Phones and tablets, where the sidebar is a menu under the app's top bar (index.css).

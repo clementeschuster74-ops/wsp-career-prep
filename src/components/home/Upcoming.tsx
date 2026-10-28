@@ -105,7 +105,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-start gap-2 rounded-xl border border-card-border px-4 py-3">
+          <div className="flex flex-col items-start gap-2">
             <h3 className="flex items-center gap-3 text-[16px] leading-snug font-semibold text-ink-strong">
               <Landmark
                 aria-hidden="true"
