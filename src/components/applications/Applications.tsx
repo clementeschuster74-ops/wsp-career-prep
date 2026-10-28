@@ -24,7 +24,7 @@ import {
 } from '@/data/applications'
 import { FIRM_GROUPS, firmKey, listedFirm, type FirmGroupId } from '@/data/firms'
 import { postingsFor, useJobFeeds, type FeedPosting } from '@/data/jobFeeds'
-import { reducedMotion, token } from '@/lib/motion'
+import { motionDuration, reducedMotion, token } from '@/lib/motion'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn, rovingTabs } from '@/lib/utils'
@@ -103,8 +103,9 @@ const COLUMNS = [
 
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
 const cell = 'border-t border-l border-card-border px-3 py-0.5 text-center whitespace-nowrap'
-// Text columns (latest stage, locations, notes) wrap only when the table runs out of room.
-const text = cn(cell, 'min-w-[100px] whitespace-normal')
+// Text columns (latest stage, locations, notes). Every row stays one line, like Trackr's; long text
+// widens its column and the table scrolls sideways, so nothing is cut.
+const text = cn(cell, 'min-w-[100px]')
 // Date cells: green while open, blue when it opened in the last week (bold, it's news).
 const fill = {
   open: 'bg-date-open text-on-date-open',
@@ -162,12 +163,22 @@ function PlacesCell({ locations }: { locations: string }) {
 function ProgramCell({ children }: { children: ReactNode }) {
   return (
     <td className={cell}>
-      <div className="mx-auto w-max max-w-[440px] whitespace-normal">{children}</div>
+      <div className="mx-auto w-max">{children}</div>
     </td>
   )
 }
 
-function ApplicationRow({ row, program }: { row: Row; program: ProgramId }) {
+// A folded group's rows stay in the table, collapsed: still sizing the columns, so the columns keep
+// their widths as groups fold and open, but hidden from view, focus and screen readers.
+function ApplicationRow({
+  row,
+  program,
+  folded,
+}: {
+  row: Row
+  program: ProgramId
+  folded: boolean
+}) {
   const { app, firm, postings } = row
   const shown = shownOf(row)
   // A firm with several postings in this program folds the rest under its row, like Trackr.
@@ -189,7 +200,9 @@ function ApplicationRow({ row, program }: { row: Row; program: ProgramId }) {
     <>
       {/* Each row paints its own background so the pinned status cell can take it (bg-inherit). */}
       <tr
+        inert={folded}
         className={cn(
+          folded && 'collapse',
           'bg-surface text-[14px] text-ink-strong even:bg-row hover:bg-brand-soft',
           expanded && 'bg-brand-soft even:bg-brand-soft',
         )}
@@ -208,7 +221,7 @@ function ApplicationRow({ row, program }: { row: Row; program: ProgramId }) {
               aria-expanded={expanded}
               aria-label={`All ${postings.length} postings at ${firm}`}
               onClick={() => setExpanded(!expanded)}
-              className="mr-1 inline-flex size-5 items-center justify-center rounded align-[-4px] text-ink-strong hover:bg-brand-soft pointer-coarse:size-11 pointer-coarse:align-middle"
+              className="-my-1 mr-1 inline-flex size-5 items-center justify-center rounded align-[-4px] text-ink-strong hover:bg-brand-soft pointer-coarse:size-11 pointer-coarse:align-middle"
             >
               <Play
                 aria-hidden="true"
@@ -266,7 +279,11 @@ function ApplicationRow({ row, program }: { row: Row; program: ProgramId }) {
         postings.slice(1).map((p) => {
           const link = cleanLink(p.url)
           return (
-            <tr key={p.id} className="bg-brand-soft text-[14px] text-ink-strong">
+            <tr
+              key={p.id}
+              inert={folded}
+              className={cn('bg-brand-soft text-[14px] text-ink-strong', folded && 'collapse')}
+            >
               <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit" />
               <td className={cell}>
                 <span className="sr-only">{firm}</span>
@@ -499,10 +516,14 @@ export function Applications() {
                       </button>
                     </th>
                   </tr>
-                  {!folded(g) &&
-                    g.rows.map((row) => (
-                      <ApplicationRow key={row.key} row={row} program={view.program} />
-                    ))}
+                  {g.rows.map((row) => (
+                    <ApplicationRow
+                      key={row.key}
+                      row={row}
+                      program={view.program}
+                      folded={folded(g)}
+                    />
+                  ))}
                 </tbody>
               ))}
             </table>
@@ -552,7 +573,7 @@ function FoldIcon({ open }: { open: boolean }) {
 // over them when closing and off them when opening; `flip` changes the state at the right moment
 // (after closing, before opening). The groups below are raised over the pinned status cells.
 async function foldGroup(body: HTMLElement, closing: boolean, flip: () => void) {
-  const options = { duration: parseFloat(token('disclosure')), easing: token('ease-out') }
+  const options = { duration: motionDuration('disclosure'), easing: token('ease-out') }
   const later: HTMLElement[] = []
   for (let n = body.nextElementSibling; n; n = n.nextElementSibling)
     if (n instanceof HTMLElement) later.push(n)
