@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { COACH_MODES, goTo, openStart, type CoachMode } from '@/lib/coachMode'
 
 // The one breadcrumb for AI Coach pages: a back chevron, then AI Coach / Chat, or AI Coach /
-// Study / Mock (on mock interviews only) / where you are (a study session, a mock's setup, run or
-// results, a library), always on one line (the current page truncates). Back opens the start
-// screen on the same place and type. On phones "AI Coach" drops out (the chevron goes there) and
-// the type shows as its icon. Anything else in the bar goes after.
+// Study / Mock (on mock interviews only, as its icon) / where you are (a study session, a mock's
+// setup, run or results), which wraps rather than cuts. A page whose heading says where it is
+// (a library) leaves that out. Back opens the start screen on the same place and type. On phones
+// "AI Coach" drops out (the chevron goes there). Anything else in the bar goes after.
 export function Breadcrumb({
   mode,
   current,
@@ -46,7 +46,7 @@ export function Breadcrumb({
         <li aria-hidden="true" className="text-icon-faint max-[700px]:hidden">
           /
         </li>
-        {current ? (
+        {current || mode === 'mock' ? (
           <li className="shrink-0">
             <button
               type="button"
@@ -67,9 +67,9 @@ export function Breadcrumb({
           </li>
         )}
         {mode === 'mock' && (
-          <li className="wsp-crumb-mode shrink-0">
-            <m.icon className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span className="max-[430px]:sr-only">{m.name.split(' ')[0]}</span>
+          <li className="wsp-crumb-mode shrink-0" aria-current={current ? undefined : 'page'}>
+            <m.icon className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span className="sr-only">{m.name}</span>
           </li>
         )}
         {/* In a mock the mode chip stands between them */}
@@ -79,11 +79,7 @@ export function Breadcrumb({
           </li>
         )}
         {current && (
-          <li
-            className="min-w-0 truncate font-medium text-ink-strong"
-            aria-current="page"
-            title={current}
-          >
+          <li className="min-w-0 font-medium break-words text-ink-strong" aria-current="page">
             {current}
           </li>
         )}

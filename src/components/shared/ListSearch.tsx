@@ -19,7 +19,7 @@ export function ListSearch({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === 'Escape' && onChange('')}
-        placeholder={label}
+        placeholder="Search"
         aria-label={label}
         className="min-w-0 flex-1 self-stretch bg-transparent text-[13px] text-ink outline-none placeholder:text-search-placeholder [&::-webkit-search-cancel-button]:hidden"
       />

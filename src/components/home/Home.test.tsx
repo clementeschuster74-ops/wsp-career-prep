@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { storyQuestions } from '@/data/behavioral'
 import { TOP_BAR_END } from '@/data/nav'
+import { recordDrill, resetProgress } from '@/data/progress'
 import { questionByNumber } from '@/data/questionIndex'
 import { setRole } from '@/lib/role'
 import { Home } from './Home'
@@ -22,9 +23,11 @@ test('Your next step is one mock interview on what’s left of the stage, its pa
   )
   const user = userEvent.setup()
   render(<Home />)
+  // Where the stage stands is in the card's name; the strip's trail draws it, so the card has no bar
   const card = nextStep().getByRole('button', {
-    name: new RegExp(`^Start mock interview: Your Story, ${story.length} questions · \\d+ min$`),
+    name: /^Start mock interview: Your Story, 0 of \d+ done$/,
   })
+  expect(card.querySelector('.meter-fill')).toBeNull()
   await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/plan/next', expect.anything()), {
     timeout: 3000,
   })
@@ -48,12 +51,19 @@ test('the strip under the greeting names the stage you are on and opens Path the
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/home')
   render(<Home />)
-  const strip = within(screen.getByRole('region', { name: 'Where you stand' }))
+  const strip = within(screen.getByRole('region', { name: 'Your stats at a glance' }))
   // No timeline of stages on Home: the one you're on, with the rest of it under Your next step
   expect(screen.queryByRole('region', { name: 'Your path' })).not.toBeInTheDocument()
   expect(strip.getByText('Intern')).toBeInTheDocument()
-  expect(strip.getByRole('button', { name: '0 drilled' })).toBeInTheDocument()
-  expect(strip.getByRole('button', { name: '0 mocks passed' })).toBeInTheDocument()
+  // Counts are an icon over a number and its unit, no label words ("Drilled", "Level")
+  expect(strip.getByRole('button', { name: '0 drilled' })).toHaveTextContent(/^0drilled$/)
+  expect(strip.getByRole('button', { name: '0 nailed' })).toHaveTextContent(/^0nailed$/)
+  expect(strip.getByRole('button', { name: '0 sessions' })).toHaveTextContent(/^0sessions$/)
+  expect(strip.getByRole('button', { name: '0 mocks passed' })).toHaveTextContent(/^0mocks passed$/)
+  for (const label of ['Drilled', 'Nailed It', 'Sessions', 'Mocks passed', 'Level'])
+    expect(strip.queryByText(label)).not.toBeInTheDocument()
+  // The level keeps its (i)
+  expect(strip.getByRole('button', { name: 'How your level is worked out' })).toBeInTheDocument()
   // The five stages as icons on a line; where the path stands in words is in the cell's name
   await user.click(
     strip.getByRole('button', { name: /^Your Story, stage 1 of 5, just getting started$/ }),
@@ -146,8 +156,11 @@ test('Upcoming asks the role, bank and date of the interview, and counts down to
   const user = userEvent.setup()
   render(<Home />)
   const upcoming = within(screen.getByRole('region', { name: 'Upcoming' }))
-  expect(upcoming.getByRole('heading', { name: 'When is your interview?' })).toBeInTheDocument()
-  await user.click(upcoming.getByRole('button', { name: 'Add your interview' }))
+  // One row of cyan words, no question above it and no pill
+  expect(upcoming.queryByRole('heading', { name: 'When is your interview?' })).toBeNull()
+  const add = upcoming.getByRole('button', { name: 'Add your interview' })
+  expect(add).not.toHaveClass('border')
+  await user.click(add)
   expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toHaveFocus()
   await user.selectOptions(screen.getByRole('combobox', { name: 'Interviewing for' }), ROLES[1])
   await user.type(screen.getByRole('textbox', { name: /^Bank/ }), '  Goldman Sachs ')
@@ -160,6 +173,15 @@ test('Upcoming asks the role, bank and date of the interview, and counts down to
   )
   expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({ bank: 'Goldman Sachs' })
   expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(ROLES[1])
+  // The card itself opens the goals form: no Edit beside the plan row
+  expect(upcoming.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  await user.click(upcoming.getByRole('button', { name: /^Goldman Sachs.*edit goals$/ }))
+  expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+  // The plan row is a whole-row button: cyan words, an arrow, no "Plan it:" lead-in
+  const plan = upcoming.getByRole('button', { name: 'Take the placement test' })
+  expect(plan).toHaveClass('w-full')
+  expect(upcoming.queryByText(/Plan it/)).not.toBeInTheDocument()
 })
 
 test('Upcoming lists the application dates still ahead, soonest first, each opening to edit or delete', async () => {
@@ -204,13 +226,148 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
     closes: dayFrom(11),
   })
 
-  await user.click(upcoming.getByRole('button', { name: /^Goldman Sachs/ }))
+  await user.click(
+    within(upcoming.getByRole('list', { name: 'Application dates' })).getByRole('button', {
+      name: /^Goldman Sachs/,
+    }),
+  )
   await user.click(
     within(upcoming.getByRole('form', { name: 'Edit Goldman Sachs' })).getByRole('button', {
       name: 'Delete',
     }),
   )
   expect(rows()).toEqual([expect.stringMatching(/^LazardOpens /)])
+})
+
+test('the role picker is just its select, and Home has no "Preparing for" words', () => {
+  setRole(IB)
+  render(<Home />)
+  expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(IB)
+  expect(screen.queryByText('Preparing for')).not.toBeInTheDocument()
+})
+
+test('the strip draws the stages as a track: the one you are on larger, the rest muted, the checklist hidden when narrow', () => {
+  setRole(IB)
+  render(<Home />)
+  const trail = within(screen.getByRole('region', { name: 'Your stats at a glance' })).getByRole(
+    'button',
+    { name: /^Your Story, stage 1 of 5/ },
+  )
+  const icons = [...trail.querySelectorAll('svg')]
+  expect(icons.map((i) => i.getAttribute('width'))).toEqual(['22', '18', '18', '18', '18'])
+  expect(icons[0]).toHaveClass('text-brand')
+  expect(icons[1]).toHaveClass('text-icon-muted')
+  // Under 576px the card stands alone
+  expect(nextStep().getByRole('list', { name: 'Your Story' })).toHaveClass('@max-xl:hidden')
+})
+
+test('Weekly goal: a pencil edits the goals; once reached the ring is green with a check, no "By Saturday" or "Reached"', async () => {
+  resetProgress()
+  setRole(IB)
+  const { setGoals } = await import('@/lib/goals')
+  setGoals({ interviewDate: null, bank: '', weeklyGoal: 10 })
+  const user = userEvent.setup()
+  const { unmount } = render(<Home />)
+  let week = within(screen.getByRole('region', { name: 'Weekly goal' }))
+  expect(week.queryByText(/Goal reached/)).not.toBeInTheDocument()
+  unmount()
+  for (let i = 1; i <= 10; i++)
+    recordDrill(questionByNumber(`ACC-${i}`)!.id, { verdict: 'almost', points: ['hit', 'missed'] })
+  render(<Home />)
+  week = within(screen.getByRole('region', { name: 'Weekly goal' }))
+  expect(week.getByText(/^Goal reached/)).toHaveClass('sr-only')
+  expect(week.queryByText('By Saturday')).not.toBeInTheDocument()
+  expect(week.queryByText('Reached')).not.toBeInTheDocument()
+  expect(week.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  await user.click(week.getByRole('button', { name: 'Edit goals' }))
+  expect(week.getByRole('combobox', { name: 'Weekly goal' })).toBeInTheDocument()
+})
+
+test('Weak spots: whole-row buttons ending in cyan words, with no count and no evidence text', async () => {
+  resetProgress()
+  setRole(IB)
+  // Two drills that missed the same concept
+  recordDrill(questionByNumber('ACC-5')!.id, {
+    verdict: 'almost',
+    points: ['hit', 'hit', 'missed'],
+  })
+  recordDrill(questionByNumber('ACC-6')!.id, {
+    verdict: 'almost',
+    points: questionByNumber('ACC-6')!
+      .keyPoints!.filter((p) => !/^Watch out/.test(p))
+      .map(() => 'missed'),
+  })
+  render(<Home />)
+  const weak = within(screen.getByRole('region', { name: 'Weak spots' }))
+  expect(weak.getByRole('heading', { name: 'Weak spots' }).nextElementSibling).toBeNull()
+  const row = weak.getAllByRole('button')[0]
+  // What was missed is in the row's name, not on its face
+  expect(row).toHaveAccessibleName(/^(Learn|Test yourself): .+, \d+ missed/)
+  expect(row).not.toHaveTextContent(/missed|Shaky/)
+  expect(row).toHaveTextContent(/(Learn|Test yourself)$/)
+  expect(row).not.toHaveClass('border')
+  // A mock interview is started from Quick actions, not from its history
+  expect(
+    within(screen.getByRole('region', { name: 'Mock interviews' })).queryByRole('button'),
+  ).not.toBeInTheDocument()
+})
+
+test('Score trend: no subtitle, band marks on the gridlines, and one short line while it is empty', () => {
+  resetProgress()
+  setRole(IB)
+  const { unmount } = render(<Home />)
+  let trend = within(screen.getByRole('region', { name: 'Score trend' }))
+  expect(trend.queryByText('How your drills went, by week')).not.toBeInTheDocument()
+  expect(trend.getByText('After your first drill')).toBeInTheDocument()
+  // The scale's marks stay, their names for screen readers
+  expect(trend.getAllByText(/^(Nailed It|Almost There|Shaky)$/)).toHaveLength(3)
+  expect(trend.queryByRole('button')).not.toBeInTheDocument()
+  unmount()
+  recordDrill(questionByNumber('ACC-5')!.id, { verdict: 'ready', points: ['hit', 'hit', 'hit'] })
+  render(<Home />)
+  trend = within(screen.getByRole('region', { name: 'Score trend' }))
+  // This week: its name, a mark and the band; the sentence with the answer count is for screen readers
+  expect(trend.getByText(/on average across 1 answer$/)).toHaveClass('sr-only')
+  expect(
+    trend.getByRole('button', { name: /^This week: Nailed It on average across 1 answer$/ }),
+  ).toBeInTheDocument()
+})
+
+test('Achievements names the badge you are nearest to, without how it is earned', () => {
+  resetProgress()
+  setRole(IB)
+  render(<Home />)
+  const card = screen.getByRole('region', { name: 'Achievements' })
+  const next = within(card).getByText(/^Next:$/).parentElement!
+  const copy = next.cloneNode(true) as Element
+  copy.querySelectorAll('.sr-only').forEach((n) => n.remove())
+  expect(copy.textContent).not.toContain('·')
+  expect(copy.textContent).toMatch(/^\S.*\S$/)
+})
+
+test('Path says where it stands in words, with a segment for each stage, and keeps the role beside the title', () => {
+  setRole(IB)
+  window.history.replaceState(null, '', '/path')
+  render(<Home />)
+  const standing = screen.getByText('Just getting started')
+  expect(standing.parentElement).toHaveTextContent(/^Just getting started0 of 5 stages done$/)
+  expect(standing.parentElement!.querySelectorAll('[aria-hidden] > span')).toHaveLength(5)
+  const title = screen.getByRole('heading', { level: 1, name: 'Path' })
+  expect(title.parentElement).toContainElement(screen.getByRole('combobox', { name: 'Role' }))
+})
+
+test('Upcoming: a passed interview is one row to update, no pill', async () => {
+  setRole(IB)
+  const { setGoals } = await import('@/lib/goals')
+  setGoals({ interviewDate: '2020-01-15', bank: '', weeklyGoal: 20 })
+  const user = userEvent.setup()
+  render(<Home />)
+  const row = within(screen.getByRole('region', { name: 'Upcoming' })).getByRole('button', {
+    name: /^Your interview on Jan 15 has passedUpdate the date$/,
+  })
+  expect(row).not.toHaveClass('border')
+  await user.click(row)
+  expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toBeInTheDocument()
 })
 
 // Chrome 155 returns a promise from scrollTo; an effect that returns it breaks React on unmount,

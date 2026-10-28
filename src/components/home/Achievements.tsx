@@ -12,9 +12,10 @@ import { cn } from '@/lib/utils'
 import { BadgeEmblem } from './BadgeEmblem'
 
 // Achievements (data/badges): milestones from what the app already saves, never part of readiness.
-// On Home, a card with how many are earned, the latest three as emblems and the one you're nearest,
-// with View all; the whole list at /home/achievements, by kind, as framed tiles: each earned one with
-// its date, the rest greyed with where they stand, and an (i) that says how it's earned.
+// On Home, a card with how many are earned, the latest three as emblems and the one you're nearest
+// (by name; how it's earned is for screen readers here and the (i) on the list), with View all; the
+// whole list at /home/achievements, by kind, as framed tiles: each earned one with its date, the
+// rest greyed with where they stand, and an (i) that says how it's earned.
 
 const useBadges = () => {
   const progress = useProgress()
@@ -79,7 +80,7 @@ export function AchievementsCard({ className }: { className?: string }) {
           <span className="sr-only">Next: </span>
           <span className="min-w-0 break-words">
             {first.name}
-            <span className="text-muted"> · {first.detail.replace(/\.$/, '').toLowerCase()}</span>
+            <span className="sr-only">: {first.detail}</span>
           </span>
         </p>
       )}

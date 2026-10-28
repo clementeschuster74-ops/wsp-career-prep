@@ -11,7 +11,7 @@ import {
 import type { Lesson } from '@/data/lessons'
 import { useProgress } from '@/data/progress'
 import { sessionStatus } from '@/data/sessionStatus'
-import { normalize } from '@/lib/utils'
+import { cn, normalize } from '@/lib/utils'
 
 const STATUS_LABEL: Record<LessonStatus, string> = {
   'not-started': 'Not started',
@@ -19,7 +19,8 @@ const STATUS_LABEL: Record<LessonStatus, string> = {
   complete: 'Complete',
 }
 
-// Matches the lesson title or intro, or every lesson in a section whose name matches.
+// Matches the lesson title or intro (read for the search, not shown), or every lesson in a section
+// whose name matches.
 function matching(curriculum: Section[], query: string) {
   const q = normalize(query.trim())
   return (
@@ -137,7 +138,8 @@ export function CurriculumSections({
           <SectionHeader
             id={`${section.id}-title`}
             title={section.title}
-            aside={`${section.lessons.filter((l) => status(l) === 'complete').length} of ${section.lessons.length} complete`}
+            done={section.lessons.filter((l) => status(l) === 'complete').length}
+            total={section.lessons.length}
           />
           <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
             {lessons.map((lesson) => (
@@ -145,7 +147,6 @@ export function CurriculumSections({
                 key={lesson.id}
                 icon={<LessonIcon icon={lesson.icon} />}
                 title={lesson.title}
-                intro={lesson.intro}
                 status={<StatusIcon status={status(lesson)} />}
                 onClick={() => onOpen?.(lesson.id)}
               />
@@ -157,13 +158,35 @@ export function CurriculumSections({
   )
 }
 
-function SectionHeader({ id, title, aside }: { id: string; title: string; aside?: string }) {
+// A topic's name and how far through it you are: a segment for each session, green once it's
+// complete. The count is for screen readers.
+function SectionHeader({
+  id,
+  title,
+  done,
+  total,
+}: {
+  id: string
+  title: string
+  done: number
+  total: number
+}) {
   return (
     <div className="mb-4 flex min-h-6 flex-wrap items-center justify-between gap-2">
       <h2 id={id} className="text-[15px] font-semibold text-ink-strong">
         {title}
       </h2>
-      {aside && <span className="text-[11.5px] text-card-body">{aside}</span>}
+      <span className="sr-only">
+        {done} of {total} complete
+      </span>
+      <span aria-hidden="true" className="flex w-32 gap-0.5">
+        {Array.from({ length: total }, (_, i) => (
+          <span
+            key={i}
+            className={cn('h-1.5 flex-1 rounded-full', i < done ? 'bg-progress' : 'bg-tab')}
+          />
+        ))}
+      </span>
     </div>
   )
 }
@@ -180,13 +203,11 @@ export function LessonIcon({ icon: Icon }: { icon: PhosphorIcon }) {
 export function LessonCard({
   icon,
   title,
-  intro,
   status,
   onClick,
 }: {
   icon: ReactNode
   title: string
-  intro: string
   status?: ReactNode
   onClick?: () => void
 }) {
@@ -194,14 +215,13 @@ export function LessonCard({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-full w-full gap-3 rounded-xl border border-card-border bg-card p-4 text-left transition-colors hover:border-card-border-hover hover:bg-row"
+      className="flex h-full w-full items-center gap-3 rounded-xl border border-card-border bg-card p-4 text-left transition-colors hover:border-card-border-hover hover:bg-row"
     >
       {icon}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[15px] leading-snug font-medium text-ink-strong">{title}</span>
-        <span className="mt-1 line-clamp-2 text-[13px] leading-normal text-card-body">{intro}</span>
+      <span className="min-w-0 flex-1 text-[15px] leading-snug font-medium text-ink-strong">
+        {title}
       </span>
-      {status && <span className="mt-px shrink-0">{status}</span>}
+      {status && <span className="shrink-0">{status}</span>}
     </button>
   )
 }

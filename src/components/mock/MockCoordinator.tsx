@@ -60,11 +60,9 @@ const QUESTION: Record<Step, string> = {
   length: 'How long should it be?',
   source: 'Where should the questions come from?',
 }
-// A line after some questions: a recommendation, or how to answer.
+// A line after some questions: how to answer.
 const AFTER: Partial<Record<Step, string>> = {
   topics: 'Pick as many as you like.',
-  difficulty:
-    'I’d recommend Adaptive: it starts at a typical first-round level and gets harder or easier depending on how you answer.',
 }
 
 const PRACTICE: { id: Practice; label: string; detail: string }[] = [
@@ -134,7 +132,7 @@ function nextStep(filled: Set<Setting>, targeting: boolean): Step {
   return 'confirm'
 }
 
-const FEEDBACK = 'I’ll hold all feedback until the end, like a real interviewer.'
+const FEEDBACK = 'Feedback comes at the end.'
 
 // When a list holds fewer questions than the interview asks, what fills the rest.
 function topUp(setup: MockSetup, role: Role, available: number | null) {
@@ -149,18 +147,18 @@ function confirmation(setup: MockSetup, role: Role, available: number | null) {
   return `Here’s your interview: ${setupSentence(setup, role)}.${topUp(setup, role, available)} ${FEEDBACK}`
 }
 
-// A suggested interview's opening line: what it is in its own words, and how long and how hard.
+// A suggested interview's opening line, in one sentence: what it is, how many questions, how long
+// and how hard.
 function pickedLine(x: Suggestion, role: Role, available: number | null) {
   const n = x.setup.count ?? shapeOf(x.setup).perRound
   const size = x.setup.whole ? `all ${n}` : x.setup.format ? `${n}` : `about ${n}`
   // A format runs a fixed script at a set pace, so it has no difficulty to name
   const pace = x.setup.format
-    ? `, about ${FORMATS[x.setup.format].seconds} seconds an answer`
-    : ` at ${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty`
+    ? `about ${FORMATS[x.setup.format].seconds} seconds an answer`
+    : `${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty`
   return [
-    `Here’s your interview: ${x.title}. ${x.detail}`,
+    `Here’s your interview: ${x.title}, ${size} ${n === 1 ? 'question' : 'questions'} (${x.time}), ${pace}.${topUp(x.setup, role, available)}`,
     x.note,
-    `It’s ${size} ${n === 1 ? 'question' : 'questions'} (${x.time})${pace}.${topUp(x.setup, role, available)}`,
     FEEDBACK,
   ]
     .filter(Boolean)
@@ -220,13 +218,7 @@ export function MockCoordinator({
         ]
       : ready
         ? [{ from: 'agent', text: confirmation(ready, appRole, null), bold: QUESTION.confirm }]
-        : [
-            {
-              from: 'agent',
-              text: `Let’s set up your ${appRole} mock interview.`,
-              bold: QUESTION.mix,
-            },
-          ],
+        : [{ from: 'agent', bold: QUESTION.mix }],
   )
 
   const savedTurns = useRef({ valid: progressWriteGuard(), first: 0 })

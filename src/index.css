@@ -86,9 +86,12 @@
   --color-star: #94600a;
   /* The study marks' icons, brighter than the text colors above (graphics: 3:1 or more on white).
      A pressed star fills with a vivid gold inside its darker gold outline, which keeps the 3:1 edge. */
-  --color-mark-mastered: var(--color-brand);
-  --color-mark-weak: #e0605a;
-  --color-mark-star: #f2a900;
+  /* The study marks, bright and distinct: sky blue, gold, red. On white the star's edge is a
+     darker gold than its fill so it holds its shape. */
+  --color-mark-mastered: #0284c7;
+  --color-mark-weak: #e5383b;
+  --color-mark-star: #c98a00;
+  --color-mark-star-fill: #fbbf24;
   /* The study card's marks until they are set: a graphite silver whose lightest step, the band of
      light across it, is still 3:1 on the white card (graphics). */
   --color-mark-silver-hi: #88929b;
@@ -165,9 +168,10 @@
   --color-shaky: #e0a42c;
   --color-weak: #f0756d;
   --color-star: #f5c451;
-  --color-mark-mastered: var(--color-brand);
-  --color-mark-weak: #f0756d;
-  --color-mark-star: #f5c451;
+  --color-mark-mastered: #38bdf8;
+  --color-mark-weak: #ff5b5b;
+  --color-mark-star: #fbbf24;
+  --color-mark-star-fill: #fbbf24;
   --color-mark-silver-hi: #f3f6f8;
   --color-mark-silver-mid: #d3dae0;
   --color-mark-silver-lo: #aeb8c1;
@@ -540,15 +544,13 @@ select {
   line-height: 1.4;
   color: var(--color-ink-strong);
 }
-.interview-suggestion-detail {
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--color-card-body);
-}
 .interview-suggestion-meta {
-  margin-top: 12px;
-  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 8px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--color-muted);
 }
@@ -707,23 +709,21 @@ select {
   flex: 1;
   flex-direction: column;
 }
-/* The greeting and its actions fill the space above the composer: the greeting under the header,
-   the actions (Suggestions, Jump back in) just above the composer, like a chat app's starters. */
+/* The greeting and its actions (Suggestions, Jump back in) are one group, sitting just above the
+   composer like a chat app's starters. */
 .coach-start-intro {
   display: flex;
   flex: 1;
   flex-direction: column;
+  justify-content: flex-end;
   width: 100%;
   max-width: 760px;
   margin-inline: auto;
   padding-top: 32px;
 }
-.coach-start-intro > :last-child:not(.coach-start-greeting) {
-  margin-top: auto;
-}
 /* Left-aligned with the action rows' icons (their 14px inset), so the block keeps one edge. */
 .coach-start-greeting {
-  padding: 0 14px 20px;
+  padding: 0 14px 12px;
 }
 .app-workspace .coach-start-greeting h2 {
   font-size: 28px;
@@ -732,14 +732,6 @@ select {
   letter-spacing: -0.02em;
   text-wrap: balance;
   color: var(--color-ink-strong);
-}
-.coach-start-greeting p {
-  max-width: 56ch;
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  text-wrap: pretty;
-  color: var(--color-card-body);
 }
 .coach-start-dock {
   position: sticky;
@@ -825,18 +817,17 @@ select {
   background: var(--color-brand-soft) padding-box;
   box-shadow: inset 0 0 0 1px var(--color-brand);
 }
-/* The Paper LBO's difficulty: the same switch, squared like the app's selects (8px track, its
-   indicator and tabs 3px inside it) and 14px. */
-.lbo-levels,
-.lbo-levels button {
-  border-radius: 8px;
-}
+/* The Paper LBO's difficulty: the same round switch, at 14px. */
 .lbo-levels button {
   font-size: 14px;
 }
-.lbo-levels::before {
-  border-width: 3px;
-  border-radius: 8px;
+/* The segmented tabs' raised pill (segmented.ts), sliding under the selected tab. */
+.segment-slider::before {
+  border-radius: 9999px;
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px var(--color-card-border);
 }
 /* The actions above the composer: one row per action, no card borders. */
 .coach-actions {
@@ -883,20 +874,17 @@ select {
   color: var(--color-icon-muted);
 }
 .coach-action-meta {
-  display: block;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--color-card-body);
 }
-.coach-action-meta[data-suggestion] {
-  color: var(--color-brand);
-}
-.coach-action-empty {
-  padding: 12px 14px;
-  font-size: 13.5px;
-  color: var(--color-card-body);
+/* Work in progress shows how far along it is as a meter under the title. */
+.coach-action-meter {
+  width: 140px;
+  max-width: 100%;
+  margin-top: 6px;
 }
 /* Sessions' type picker: a 36px pill among the composer's 44px round icon buttons, so it restates
    its own shape, with a 44px hit area; its compact menu opens upward from the bottom-pinned
@@ -1060,17 +1048,10 @@ select {
     transition: none;
   }
 }
-/* The breadcrumb's type: a quiet Prep Cyan Soft chip. */
+/* The breadcrumb's type: its icon alone, in Prep Cyan (the name is for screen readers). */
 .wsp-crumb-mode {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding-inline: 10px;
-  border-radius: 9999px;
-  background: var(--color-brand-soft);
-  font-size: 12.5px;
-  font-weight: 500;
   color: var(--color-brand);
 }
 /* Study's page: rows in one bordered list, and 2-column cards. */
@@ -1085,7 +1066,7 @@ select {
 }
 .study-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 140px 88px 16px;
+  grid-template-columns: 20px minmax(0, 1fr) 140px 88px 16px;
   align-items: center;
   gap: 16px;
   width: 100%;
@@ -1097,14 +1078,10 @@ select {
 .study-card:hover {
   background: var(--color-row);
 }
-.study-badge {
-  justify-self: start;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  background: var(--color-row);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-brand);
+.study-kind {
+  width: 20px;
+  height: 20px;
+  color: var(--color-icon-muted);
 }
 .study-row-meter {
   display: flex;
@@ -1136,7 +1113,8 @@ select {
 }
 .study-card {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--color-card-border);
   border-radius: 12px;
@@ -1149,24 +1127,27 @@ select {
 .study-card:hover {
   border-color: var(--color-card-border-hover);
 }
+/* A finished session: kind, title, score and date, and an arrow; the whole row is the button. */
 .study-done {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  text-align: left;
+  transition: background-color var(--motion-feedback);
+}
+.study-done:hover {
+  background: var(--color-row);
+}
+.study-done-meta {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 16px;
-}
-.study-done-action {
-  min-height: 36px;
-  padding-inline: 14px;
-  border: 1px solid var(--color-card-border-hover);
-  border-radius: 9999px;
+  gap: 10px;
   font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--color-ink-strong);
-}
-.study-done-action:hover {
-  background: var(--color-row);
+  color: var(--color-card-body);
 }
 @media (max-width: 600px) {
   .study-row {
@@ -1174,7 +1155,7 @@ select {
     grid-template-areas: 'badge when' 'title title' 'meter meter';
     row-gap: 8px;
   }
-  .study-badge {
+  .study-kind {
     grid-area: badge;
   }
   .study-row > .min-w-0 {
@@ -1189,11 +1170,23 @@ select {
   .study-cards {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* The title takes the line beside its icon and arrow; the score and date go under it */
   .study-done {
-    flex-wrap: wrap;
+    grid-template-columns: 20px minmax(0, 1fr) 16px;
+    grid-template-areas: 'kind title arrow' '. meta .';
+    row-gap: 4px;
   }
-  .study-done-action {
-    min-height: 44px;
+  .study-done > .study-kind {
+    grid-area: kind;
+  }
+  .study-done > :nth-child(2) {
+    grid-area: title;
+  }
+  .study-done-meta {
+    grid-area: meta;
+  }
+  .study-done > :last-child {
+    grid-area: arrow;
   }
 }
 .mock-setup {
@@ -1515,6 +1508,9 @@ select {
 }
 [aria-pressed='true'] > svg .mark-fill {
   fill: currentColor;
+}
+[aria-pressed='true'] > .star-fill .mark-fill {
+  fill: var(--color-mark-star-fill);
 }
 .mark-icon {
   transition:
@@ -2548,9 +2544,9 @@ select {
 }
 /* By topic follows its own card's width (a container): its section is 42px wider than the rows (the
    card's border and padding), and the table needs 660px. Narrower, each topic row stacks: the name,
-   then level and score, then the bar with the action's pill at its end. An empty score keeps its
-   place; when nothing is practiced the score and bar both drop out, so the pill moves up beside the
-   level. */
+   then level and score, then the bar with the action (cyan words and an arrow) at its end. An empty
+   score keeps its place; a topic with nothing practiced is just its name and the action, on one
+   line (data-untested). */
 @container (max-width: 701px) {
   .report-topic-head {
     display: none;
@@ -2584,6 +2580,14 @@ select {
   }
   .report-topic > span:last-child button {
     min-height: 44px;
+  }
+  /* Nothing practiced: just the name and its action, on one line */
+  .report-topic[data-untested] > button:first-child {
+    grid-column: 1;
+  }
+  .report-topic[data-untested] > span:last-child {
+    grid-row: 1;
+    grid-column: 2;
   }
 }
 /* Phones up to about 400px: a narrower action column leaves the level room. */
@@ -2725,43 +2729,6 @@ select {
   font-weight: 600;
   color: var(--color-muted);
 }
-/* Back and Next on the card's side edges: the 32px side padding, full height, quiet until the
-   card is pointed at, then the edge under the pointer tints. Phones have the bottom bar instead. */
-.question-edge {
-  position: absolute;
-  inset-block: 0;
-  width: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-icon-muted);
-  transition:
-    opacity var(--motion-feedback),
-    background-color var(--motion-feedback),
-    color var(--motion-feedback);
-}
-.question-edge[data-side='back'] {
-  left: 0;
-  border-radius: 15px 0 0 15px;
-}
-.question-edge[data-side='next'] {
-  right: 0;
-  border-radius: 0 15px 15px 0;
-}
-.question-edge:hover {
-  background: var(--color-row);
-  color: var(--color-ink-strong);
-}
-@media (hover: hover) {
-  .question-card:not(:hover) .question-edge {
-    opacity: 0;
-  }
-}
-@media (max-width: 700px) {
-  .question-edge {
-    display: none;
-  }
-}
 .question-steps {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -2809,15 +2776,11 @@ select {
     position: fixed;
     inset: auto 0 0;
     z-index: 20;
+    justify-content: space-between;
     gap: 10px;
     margin: 0;
     padding: 10px 16px max(16px, env(safe-area-inset-bottom));
     background: var(--color-surface);
-  }
-  .question-steps > button {
-    flex: 1;
-    height: 48px;
-    justify-content: center;
   }
   .question-steps > span {
     min-width: 64px;

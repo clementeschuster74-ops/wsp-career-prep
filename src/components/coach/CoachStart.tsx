@@ -1,4 +1,4 @@
-import { ClipboardList, Target, UsersRound, type LucideIcon } from 'lucide-react'
+import { ClipboardList, Clock, Target, UsersRound, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AIComposer, attachQuestion, useComposerFiles } from '@/components/shared/AIComposer'
 import { LiveVoiceView } from '@/components/shared/LiveVoice'
@@ -168,7 +168,6 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             {/* Keyed on the mode, so the copy fades in again when it changes (as does the list). */}
             <div key={mode} className="coach-start-greeting enter-fade">
               <h2>{m.heading}</h2>
-              <p>{m.sub(role)}</p>
             </div>
             {tab === 'chat' ? (
               <ActionList title="Suggestions" hideTitle>
@@ -284,7 +283,6 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
               picking && (
                 <Suspense fallback={null}>
                   <QuestionPopover
-                    note="It goes with your next message. Its answer stays hidden."
                     onClose={(picked) => {
                       setPicking(false)
                       if (!picked) return
@@ -338,26 +336,33 @@ export function ActionList({
         <h2 id={id} className={hideTitle ? 'sr-only' : undefined}>
           {title}
         </h2>
-        {action}
+        {!hideTitle && action}
       </div>
-      <ul>{children}</ul>
+      {/* With no visible heading, the action is the list's last row */}
+      <ul>
+        {children}
+        {hideTitle && action && <li>{action}</li>}
+      </ul>
     </section>
   )
 }
 
-// One action: a small muted icon, the title, and a meta line under it (green for a suggestion,
-// muted for work in progress).
+// One action: a small muted icon and the title, which wraps rather than cuts. Work in progress adds
+// a meter (how far along, 0 to 1), a mock suggestion its length with a clock. `hidden` is said to
+// screen readers only (where it stands, and when).
 export function ActionRow({
   icon: Icon,
   title,
-  meta,
-  suggestion = false,
+  meter,
+  time,
+  hidden,
   onClick,
 }: {
   icon: LucideIcon
   title: string
-  meta?: string
-  suggestion?: boolean
+  meter?: number
+  time?: string
+  hidden?: string
   onClick: () => void
 }) {
   return (
@@ -367,12 +372,19 @@ export function ActionRow({
           <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2">{title}</span>
-          {meta && (
-            <span className="coach-action-meta" data-suggestion={suggestion || undefined}>
-              {meta}
+          <span className="block">{title}</span>
+          {meter !== undefined && (
+            <span className="study-meter coach-action-meter" aria-hidden="true">
+              <span style={{ width: `${100 * meter}%` }} />
             </span>
           )}
+          {time && (
+            <span className="coach-action-meta">
+              <Clock className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              {time}
+            </span>
+          )}
+          {hidden && <span className="sr-only">, {hidden}</span>}
         </span>
       </button>
     </li>

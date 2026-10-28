@@ -1,8 +1,17 @@
-import { ChevronLeft, ChevronRight, ListPlus, Pencil, Play, Trash2, UsersRound } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  ListChecks,
+  ListPlus,
+  Pencil,
+  Play,
+  Trash2,
+  UsersRound,
+} from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
+import { CoachIcon, Tooltip } from '@/components/questions/MetaIcons'
 import { EmptyList, YourList } from '@/components/questions/YourList'
 import { ActionMenu } from '@/components/shared/ActionMenu'
-import { CoachMark } from '@/components/shared/CoachMark'
 import { DialogCard } from '@/components/shared/Modal'
 import {
   brandButton,
@@ -17,11 +26,35 @@ import { ownerFetch } from '@/lib/ownerFetch'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { mockListUrl, setsUrl } from '@/lib/routes'
-import { cn, relativeDay } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 // The catalog the Coach's generator checks requests against (as Report a problem sends).
 import { catalogVersion } from '../../../runtime/coach/src/data/questionBankCatalog.lock.json'
 
 const countLabel = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
+
+// A set's meta: a checklist icon and how many questions, and the Coach's mark if it made the set.
+// The words are tooltips and hidden text.
+function SetMeta({ count, by, className }: { count: number; by?: string; className?: string }) {
+  return (
+    <span className={cn('flex items-center gap-3 text-[13px] text-muted', className)}>
+      <Tooltip label={countLabel(count)} side="top-start">
+        <span className="flex items-center gap-1.5 tabular-nums">
+          <ListChecks aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
+          {count}
+          <span className="sr-only"> {count === 1 ? 'question' : 'questions'}</span>
+        </span>
+      </Tooltip>
+      {by === 'ai' && (
+        <Tooltip label="Made by the Coach" side="top-start">
+          <span className="flex size-4 items-center justify-center">
+            <CoachIcon aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={1.5} />
+            <span className="sr-only">Made by the Coach</span>
+          </span>
+        </Tooltip>
+      )}
+    </span>
+  )
+}
 
 // Questions' Sets tab: the student's study sets, newest first, or one set (`setId`) as a list in its
 // order, stepped through in that order from its questions. Sets are made here (by hand or by the
@@ -68,9 +101,13 @@ export function StudySets({ setId }: { setId: string }) {
     </>
   )
   const action = cn(primaryButton, 'min-h-11 px-5 text-[14px]')
+  const newButton = (className: string) => (
+    <button type="button" onClick={() => setDialog('new')} className={className}>
+      New set
+    </button>
+  )
   const aiButton = (className: string) => (
     <button type="button" onClick={() => setDialog('ai')} className={className}>
-      <CoachMark className="size-4" />
       Make a set with AI
     </button>
   )
@@ -100,10 +137,7 @@ export function StudySets({ setId }: { setId: string }) {
                 <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.02em] break-words text-ink-strong">
                   {set.name}
                 </h2>
-                <p className="mt-0.5 text-[13px] text-muted">
-                  {countLabel(questions.length)}
-                  {set.by === 'ai' && ' · Made by the Coach'}
-                </p>
+                <SetMeta count={questions.length} by={set.by} className="mt-1" />
               </div>
               <ActionMenu
                 label="Set actions"
@@ -167,19 +201,20 @@ export function StudySets({ setId }: { setId: string }) {
   return (
     <>
       {sets.length === 0 ? (
-        <EmptyList icon={ListPlus} title="No study sets yet" action={aiButton(action)}>
-          Your own lists of questions, practiced in order. Add to a set from any question’s ⋯ menu.
-        </EmptyList>
+        <EmptyList
+          icon={ListPlus}
+          title="No study sets yet"
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {newButton(cn(secondaryButton, 'min-h-11 px-5 text-[14px]'))}
+              {aiButton(action)}
+            </div>
+          }
+        />
       ) : (
         <>
           <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setDialog('new')}
-              className={cn(secondaryButton, 'min-h-11 px-4 text-[13.5px]')}
-            >
-              New set
-            </button>
+            {newButton(cn(secondaryButton, 'min-h-11 px-4 text-[13.5px]'))}
             {aiButton(cn(primaryButton, 'min-h-11 px-4 text-[13.5px]'))}
           </div>
           <ul
@@ -200,10 +235,7 @@ export function StudySets({ setId }: { setId: string }) {
                   <span className="block text-[15px] leading-[1.55] font-medium break-words text-ink-strong">
                     {s.name}
                   </span>
-                  <span className="mt-0.5 block text-[13px] text-muted">
-                    {countLabel(questionsByIds(s.items).length)}
-                    {s.by === 'ai' && ' · Made by the Coach'} · {relativeDay(s.at)}
-                  </span>
+                  <SetMeta count={questionsByIds(s.items).length} by={s.by} className="mt-0.5" />
                 </button>
                 <span className="flex size-11 shrink-0 items-center justify-center text-icon-muted">
                   <ChevronRight aria-hidden="true" className="size-5" strokeWidth={1.75} />
@@ -416,7 +448,7 @@ function AISetDialog({ onClose }: { onClose: () => void }) {
   const [mix, setMix] = useState<Mix>('technical')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const ids = { description: useId(), hint: useId(), count: useId(), mix: useId() }
+  const ids = { description: useId(), count: useId(), mix: useId() }
   const request = useRef<AbortController | null>(null)
   useEffect(() => () => request.current?.abort(), [])
   return (
@@ -449,14 +481,10 @@ function AISetDialog({ onClose }: { onClose: () => void }) {
         required
         rows={3}
         maxLength={MAX_DESCRIPTION}
-        aria-describedby={ids.hint}
         placeholder="e.g. LBO basics for a first-round interview"
         onChange={(e) => setDescription(e.target.value)}
         className={cn(field, 'mt-1.5 resize-y py-2.5 leading-normal')}
       />
-      <p id={ids.hint} className="mt-1.5 text-[12px] text-muted">
-        The Coach picks questions from the bank and orders them from foundations to advanced.
-      </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <div className="min-w-[120px] flex-1">
           <label htmlFor={ids.count} className={label}>

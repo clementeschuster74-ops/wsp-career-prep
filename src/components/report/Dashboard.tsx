@@ -1,7 +1,6 @@
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Pencil } from 'lucide-react'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { practiceThisWeek, weekByDay } from '@/data/activity'
-import { ScoreDot } from '@/components/questions/MetaIcons'
 import { useGoalsEditor } from '@/lib/goalsEditor'
 import type { Progress } from '@/data/progress'
 import { ROLES, type Role } from '@/data/curriculum'
@@ -57,15 +56,32 @@ export function Bar({ value, className }: { value: number; className?: string })
   )
 }
 
-// The weekly goal: a ring that fills with this week's questions and concepts, the days you practiced
-// under it, and the deadline (a check once it's reached).
+// The weekly goal: a ring that fills with this week's questions and concepts, and the days you
+// practiced under it. Edit goals is a pencil at the card's top right; once the goal is reached the
+// ring turns green with a check inside.
 export function WeeklyGoal({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
   const { editing, open, close, save, opener, body } = useGoalsEditor(progress)
   const done = practiceThisWeek(progress)
-  const left = goals.weeklyGoal - done
   return (
-    <Panel id="week-title" title="Weekly goal" className={className}>
+    <Panel
+      id="week-title"
+      title="Weekly goal"
+      className={className}
+      action={
+        !editing && (
+          <button
+            ref={opener}
+            type="button"
+            onClick={open}
+            aria-label="Edit goals"
+            className="touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+          >
+            <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          </button>
+        )
+      }
+    >
       <div ref={body} className="flex flex-1 flex-col">
         {editing ? (
           <GoalsForm onSave={save} onCancel={close} />
@@ -73,27 +89,6 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
           <>
             <GoalRing done={done} goal={goals.weeklyGoal} />
             <WeekDots progress={progress} />
-            <div className="mt-2 flex items-center justify-between gap-3">
-              {/* The deadline in a word; a check once it's reached */}
-              <p className="flex items-center gap-1.5 text-[13.5px] text-card-body">
-                {left > 0 ? (
-                  'By Saturday'
-                ) : (
-                  <>
-                    <ScoreDot band="nailed" />
-                    Reached
-                  </>
-                )}
-              </p>
-              <button
-                ref={opener}
-                type="button"
-                onClick={open}
-                className={cn(quietButton, '-mr-3.5')}
-              >
-                Edit
-              </button>
-            </div>
           </>
         )}
       </div>
@@ -104,9 +99,10 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 // The goal as a ring that fills as the week adds up, the count in its middle. It takes the card's
-// spare height, up to 160px across.
+// spare height, up to 160px across. Reached, it turns Progress Green and a check sits over the count.
 function GoalRing({ done, goal }: { done: number; goal: number }) {
   const part = Math.min(1, done / goal) * 100
+  const reached = done >= goal
   const ring = {
     cx: 50,
     cy: 50,
@@ -116,7 +112,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
     transform: 'rotate(-90 50 50)',
   }
   return (
-    <div className="relative mt-1 min-h-20 flex-1">
+    <div className={cn('relative mt-1 flex-1', reached ? 'min-h-24' : 'min-h-20')}>
       <svg
         aria-hidden="true"
         viewBox="0 0 100 100"
@@ -129,11 +125,22 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
             pathLength={100}
             strokeDasharray={`${part} 100`}
             strokeLinecap="round"
-            className="stroke-meter"
+            className={reached ? 'stroke-progress' : 'stroke-meter'}
           />
         )}
       </svg>
       <p className="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
+        {reached && (
+          <>
+            <span
+              aria-hidden="true"
+              className="flex size-5 items-center justify-center rounded-full bg-progress text-on-ink"
+            >
+              <Check className="size-3.5" strokeWidth={3.5} />
+            </span>
+            <span className="sr-only">Goal reached: </span>
+          </>
+        )}
         <span className="text-[28px] leading-8 font-bold text-ink-strong">{done}</span>
         <span className="text-[13px] text-card-body">
           of {goal}

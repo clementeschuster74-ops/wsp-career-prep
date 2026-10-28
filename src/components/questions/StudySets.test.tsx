@@ -93,10 +93,39 @@ test('a set renames, and deletes only after confirming', async () => {
   expect(window.location.search).toBe('?list=sets')
 })
 
-test('no sets yet: one clear action, Make a set with AI', () => {
+test('no sets yet: the two ways to make one, by hand and with AI, and no sentence about them', async () => {
+  const user = userEvent.setup()
   render(<StudySets setId="" />)
   expect(screen.getByText(/No study sets yet/)).toBeInTheDocument()
-  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Make a set with AI'])
+  expect(screen.queryByText(/practiced in order/)).not.toBeInTheDocument()
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    'New set',
+    'Make a set with AI',
+  ])
+  // The manual path makes the set and opens it
+  await user.click(screen.getByRole('button', { name: 'New set' }))
+  await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Before Friday{Enter}')
+  expect(sets().map((s) => s.name)).toEqual(['Before Friday'])
+  expect(window.location.search).toBe(`?list=set&set=${sets()[0].id}`)
+})
+
+test('a set’s meta is a checklist icon and a count, with the Coach’s mark when it made the set, no date', () => {
+  saveSet({ name: 'By hand', items: [id('ACC-1'), id('ACC-2')] })
+  saveSet({ name: 'By the Coach', items: [id('ACC-5')], by: 'ai' })
+  render(<StudySets setId="" />)
+  const row = (name: string) =>
+    within(screen.getByRole('button', { name: new RegExp(name) }).closest('li')!)
+  // Numbers beside an icon; the words are hidden text and tooltips
+  expect(row('By hand').getByText('2')).toBeInTheDocument()
+  expect(
+    row('By hand').getByText('questions', { exact: false, selector: '.sr-only' }),
+  ).toBeInTheDocument()
+  expect(row('By hand').queryByText('Made by the Coach', { selector: '.sr-only' })).toBeNull()
+  expect(
+    row('By the Coach').getByText('Made by the Coach', { selector: '.sr-only' }),
+  ).toBeInTheDocument()
+  // No date and no middots
+  expect(screen.getByRole('list', { name: 'Your sets' })).not.toHaveTextContent(/·|today|ago/i)
 })
 
 const askCoach = async (user: ReturnType<typeof userEvent.setup>) => {

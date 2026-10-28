@@ -19,7 +19,8 @@ import { cn } from '@/lib/utils'
 // left or right edge, where a centered one could run off a phone screen), or to its left where rows
 // would clip it. The child carries the accessible name itself; the bubble is decoration, unless it
 // has an `id` for the child's aria-describedby. It fades in after a 150ms pause, and out at once.
-// `wrap` lets a sentence-long note run onto more lines instead of one.
+// `wrap` lets a sentence-long note run onto more lines instead of one. It steps aside while the
+// button it labels has its menu open.
 export function Tooltip({
   label,
   side = 'top',
@@ -28,7 +29,7 @@ export function Tooltip({
   children,
 }: {
   label: string
-  side?: 'top' | 'top-end' | 'left' | 'bottom' | 'bottom-start' | 'bottom-end'
+  side?: 'top' | 'top-start' | 'top-end' | 'left' | 'bottom' | 'bottom-start' | 'bottom-end'
   id?: string
   wrap?: boolean
   children: ReactNode
@@ -41,19 +42,21 @@ export function Tooltip({
         role={id ? 'tooltip' : undefined}
         aria-hidden={id ? undefined : true}
         className={cn(
-          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium text-on-ink opacity-0 transition-opacity group-focus-within/tip:opacity-100 group-focus-within/tip:delay-150 group-hover/tip:opacity-100 group-hover/tip:delay-150',
+          'pointer-events-none absolute z-30 rounded-md bg-ink-strong px-2 py-1 text-[11px] font-medium text-on-ink opacity-0 transition-opacity group-focus-within/tip:opacity-100 group-focus-within/tip:delay-150 group-hover/tip:opacity-100 group-hover/tip:delay-150 group-has-[[aria-expanded=true]]/tip:hidden',
           wrap ? 'w-max max-w-[min(240px,calc(100vw-32px))] leading-snug' : 'whitespace-nowrap',
           side === 'top'
             ? 'bottom-full left-1/2 mb-1.5 -translate-x-1/2'
-            : side === 'top-end'
-              ? 'right-0 bottom-full mb-1.5'
-              : side === 'bottom'
-                ? 'top-full left-1/2 mt-1.5 -translate-x-1/2'
-                : side === 'bottom-start'
-                  ? 'top-full left-0 mt-1.5'
-                  : side === 'bottom-end'
-                    ? 'top-full right-0 mt-1.5'
-                    : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
+            : side === 'top-start'
+              ? 'bottom-full left-0 mb-1.5'
+              : side === 'top-end'
+                ? 'right-0 bottom-full mb-1.5'
+                : side === 'bottom'
+                  ? 'top-full left-1/2 mt-1.5 -translate-x-1/2'
+                  : side === 'bottom-start'
+                    ? 'top-full left-0 mt-1.5'
+                    : side === 'bottom-end'
+                      ? 'top-full right-0 mt-1.5'
+                      : 'top-1/2 right-full mr-1.5 -translate-y-1/2',
         )}
       >
         {label}
@@ -258,7 +261,7 @@ const BAND_COLOR = {
   almost: 'text-level-medium',
   nailed: 'text-level-easy',
 } as const
-export function ScoreDot({ band }: { band: ScoreBand }) {
+export function ScoreDot({ band, className }: { band: ScoreBand; className?: string }) {
   // The inner pie: a circle of radius 2 drawn with a 4-wide stroke, dashed to the band's share.
   const c = 2 * Math.PI * 2
   return (
@@ -266,7 +269,7 @@ export function ScoreDot({ band }: { band: ScoreBand }) {
       aria-hidden="true"
       viewBox="0 0 16 16"
       fill="none"
-      className={cn('size-3.5 shrink-0', BAND_COLOR[band])}
+      className={cn('size-3.5 shrink-0', BAND_COLOR[band], className)}
     >
       {band === 'nailed' ? (
         <>
@@ -313,9 +316,22 @@ export const MetaPipe = () => (
   <span aria-hidden="true" className="h-3 w-px shrink-0 bg-card-border-hover" />
 )
 
+// A meta glyph on its own: the icon alone, its words in a tooltip on hover and as hidden text for
+// screen readers. It isn't focusable, so a row gains no tab stops.
+export function MetaIcon({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Tooltip label={label} side="top-start">
+      <span className="my-auto flex size-4 items-center justify-center">
+        {children}
+        <span className="sr-only">{label}</span>
+      </span>
+    </Tooltip>
+  )
+}
+
 // How often it's asked for the role (when it's on the role's list), how hard it is, and how many
-// wordings it has. Sits under the question. `hideWays` leaves out "N wordings", for pages that show
-// it as a control of their own.
+// wordings it has, as icons (the words are in their tooltips). Sits under the question. `hideWays`
+// leaves out "N wordings", for pages that show it as a control of their own.
 export function QuestionMeta({
   question: x,
   tier,
@@ -333,27 +349,23 @@ export function QuestionMeta({
   return (
     <span className={cn('question-meta flex items-center gap-3 text-[13px] text-muted', className)}>
       {tier && tier !== 'other' && (
-        <span className="flex items-center gap-1.5">
-          <TierIcon tier={tier} />
-          {TIER_LABEL[tier].label}
-        </span>
+        <MetaIcon label={TIER_LABEL[tier].label}>
+          <TierIcon tier={tier} className="size-4" />
+        </MetaIcon>
       )}
       {notAsked && (
-        <span className="flex items-center gap-1.5">
-          <CircleOff aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
-          {notAsked}
-        </span>
+        <MetaIcon label={notAsked}>
+          <CircleOff aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
+        </MetaIcon>
       )}
       {isOwn(x) && (
-        <span className="flex items-center gap-1.5">
-          <PenLine aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
-          Yours
-        </span>
+        <MetaIcon label="Yours">
+          <PenLine aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
+        </MetaIcon>
       )}
-      <span className="flex items-center gap-1.5">
-        <DifficultyIcon level={x.difficulty} />
-        {DIFFICULTY_LABEL[x.difficulty]}
-      </span>
+      <MetaIcon label={DIFFICULTY_LABEL[x.difficulty]}>
+        <DifficultyIcon level={x.difficulty} className="size-4" />
+      </MetaIcon>
       {!hideWays && x.variants && x.variants.length > 0 && (
         <span className="flex items-center gap-1.5">
           <MessagesSquare aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
@@ -424,8 +436,7 @@ export function Wordings({
       inert={!open}
     >
       <section aria-label="Also asked as" className="answer-reveal-body">
-        <p className="pt-3 text-[12px] font-medium text-muted">Also asked as</p>
-        <ul className="mt-2 space-y-1.5">
+        <ul className="mt-3 space-y-1.5">
           {variants.map((v) => (
             <li key={v} className="flex gap-2.5 text-[14px] leading-snug text-ink">
               <span

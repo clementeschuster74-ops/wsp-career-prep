@@ -5,8 +5,10 @@ import { brandButton, secondaryButton } from '../shared/buttons'
 
 // The coordinator's open question, docked above the composer: numbered options (or checkboxes, to
 // pick several), then "Something else", which moves to the composer to answer in their own words,
-// with Skip (take the default) or Done. Keyboard: ↑/↓ move, Enter picks, 1–9 pick directly. It rises in as each question opens;
-// while the coordinator replies (`busy`) it stays in place, dimmed and out of reach.
+// with Skip (take the default) or Done. Keyboard: ↑/↓ move, Enter picks, 1–9 pick directly; the
+// numbers and the Enter mark are for a keyboard, so a touch screen (where nothing could press
+// them) doesn't show them. It rises in as each question opens; while the coordinator replies
+// (`busy`) it stays in place, dimmed and out of reach.
 
 export type CardOption = {
   id: string
@@ -135,11 +137,12 @@ export function QuestionCard({
                 aria-hidden="true"
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center rounded-md text-[12.5px] tabular-nums',
-                  multi && on
-                    ? 'bg-ink-strong text-on-ink'
-                    : focused
-                      ? 'bg-card-border text-ink-strong'
-                      : 'bg-row text-muted',
+                  // A checkbox keeps its box (its state); a number is bare, and only for a keyboard.
+                  multi
+                    ? on
+                      ? 'bg-ink-strong text-on-ink'
+                      : 'border border-control-border'
+                    : cn('pointer-coarse:hidden', focused ? 'text-ink-strong' : 'text-muted'),
                 )}
               >
                 {multi ? on ? <Check className="size-3.5" strokeWidth={3} /> : null : i + 1}
@@ -156,7 +159,10 @@ export function QuestionCard({
                 )}
               </span>
               {focused && !o.disabled && !multi && (
-                <CornerDownLeft className="size-3.5 shrink-0 text-icon-muted" strokeWidth={2} />
+                <CornerDownLeft
+                  className="size-3.5 shrink-0 text-icon-muted pointer-coarse:hidden"
+                  strokeWidth={2}
+                />
               )}
             </button>
           )
@@ -164,7 +170,7 @@ export function QuestionCard({
         <div className="flex items-center gap-3 px-2 py-2">
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-md bg-row text-muted"
+            className="flex size-7 shrink-0 items-center justify-center text-muted pointer-coarse:hidden"
           >
             <Pencil className="size-3.5" strokeWidth={1.75} />
           </span>

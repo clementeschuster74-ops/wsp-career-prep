@@ -24,6 +24,8 @@ test('own questions: add, list in My questions and their topic, open, edit, dele
   await user.click(await screen.findByRole('tab', { name: 'My questions' }, { timeout: 10_000 }))
   expect(window.location.search).toBe('?list=mine')
   expect(main().getByText('No questions of your own yet')).toBeInTheDocument()
+  // Just the title and the one action: no sentence on what they are for
+  expect(main().queryByText(/work like the bank/)).not.toBeInTheDocument()
 
   // Adding needs a wording and an answer, and says so
   await user.click(main().getByRole('button', { name: 'Add question' }))
@@ -50,13 +52,22 @@ test('own questions: add, list in My questions and their topic, open, edit, dele
 
   const row = main().getByRole('button', { name: /Walk me through a DCF for a bank/ })
   expect(row).toHaveTextContent('MY-1')
-  expect(main().getByText('1 question, private to you')).toBeInTheDocument()
+  // The count and the privacy line are gone: the list and the one way to add more
+  expect(main().queryByText(/private to you/)).not.toBeInTheDocument()
+  expect(main().getByRole('button', { name: 'Add question' })).toBeInTheDocument()
 
   // It's also in Valuation's list, labeled as theirs
   window.history.replaceState(null, '', '/questions?topic=valuation')
   window.dispatchEvent(new PopStateEvent('popstate'))
-  const inTopic = await main().findByRole('button', { name: /Walk me through a DCF for a bank/ })
-  expect(inTopic.closest('li')).toHaveTextContent('Yours')
+  await waitFor(() =>
+    expect(
+      within(
+        main()
+          .getByRole('button', { name: /Walk me through a DCF for a bank/ })
+          .closest('li')!,
+      ).getByText('Yours', { selector: '.sr-only' }),
+    ).toBeInTheDocument(),
+  )
 
   // Opened from My questions, it's a normal question card at /questions/MY-1
   window.history.replaceState(null, '', '/questions?list=mine')

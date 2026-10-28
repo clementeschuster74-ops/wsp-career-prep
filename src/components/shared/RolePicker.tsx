@@ -2,13 +2,13 @@ import { ChevronDown } from 'lucide-react'
 import { ROLES, type Role } from '@/data/curriculum'
 import { setRole, useRole } from '@/lib/role'
 
-// "Preparing for [role]", at the top right of the pages it tailors. It's one setting for the
-// whole app: changing it on any page changes it everywhere.
+// The role the app is tailored to, at the top right of the pages it tailors: just the select
+// (named "Role"), no label beside it. It's one setting for the whole app: changing it on any page
+// changes it everywhere.
 export function RolePicker() {
   const role = useRole()
   return (
-    <label className="role-picker flex shrink-0 items-center gap-2 text-[12px] text-muted">
-      Preparing for
+    <div className="role-picker flex shrink-0 items-center">
       <span className="relative">
         <select
           aria-label="Role"
@@ -26,6 +26,6 @@ export function RolePicker() {
           aria-hidden="true"
         />
       </span>
-    </label>
+    </div>
   )
 }

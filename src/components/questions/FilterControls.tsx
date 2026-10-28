@@ -8,12 +8,13 @@ import {
 } from 'react'
 import { ArrowDownUp, Check, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { StarIcon } from './MetaIcons'
+import { StarIcon, Tooltip } from './MetaIcons'
 
 // Filters for the Question Bank and Study Sessions. FilterMenu (below) is the list pages' Filters
-// menu. FilterButtons is the same facets as rows of buttons (Asked on your list, Difficulty, Score,
-// then Starred), used in the question page's Filters panel. Either way the facets narrow together;
-// the Question Bank's take several options each (Hard or Medium).
+// menu. FilterButtons is the same facets as rows of buttons (Asked on your list, Difficulty, Score),
+// used in the question page's Filters panel, with the study states after them as its children.
+// Either way the facets narrow together; the Question Bank's take several options each (Hard or
+// Medium).
 
 export type FacetOption = { id: string; label: string; icon?: ReactNode }
 // A facet takes one option at a time (picking another switches, the one that's on turns it off)
@@ -39,28 +40,15 @@ const button = (on: boolean) =>
       : 'text-ink hover:bg-row hover:text-ink-strong',
   )
 
-export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => void }) {
-  return (
-    <div className={group}>
-      <button type="button" aria-pressed={on} onClick={onChange} className={button(on)}>
-        <StarIcon className="star-fill size-3.5" strokeWidth={2} />
-        Starred
-      </button>
-    </div>
-  )
-}
-
-// Every facet as a segmented control, then Starred.
+// Every facet as a segmented control; `children` follow them in the same row.
 export function FilterButtons({
   facets,
-  starred,
   onToggle,
-  onStarred,
+  children,
 }: {
   facets: Facet[]
-  starred: boolean
   onToggle: (key: string, id: string) => void
-  onStarred: () => void
+  children?: ReactNode
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -83,12 +71,51 @@ export function FilterButtons({
           })}
         </div>
       ))}
-      <StarredToggle on={starred} onChange={onStarred} />
+      {children}
     </div>
   )
 }
 
 export type FilterChip = { key: string; label: string; icon?: ReactNode; remove?: () => void }
+
+// A filter that's on, as its glyph alone (the same one its rows show), filled like a pressed toggle;
+// the words are its tooltip and name. With `remove` it's a button that takes the filter off; without,
+// it only reports. A filter with no glyph (a search, a status) keeps its words.
+export function FilterItem({
+  label,
+  icon,
+  remove,
+  side = 'top-start',
+}: Omit<FilterChip, 'key'> & { side?: 'top-start' | 'top-end' }) {
+  const look = cn(
+    'flex h-[30px] items-center justify-center rounded-md bg-brand-soft text-[12px] text-ink-strong [&>svg]:size-4',
+    icon ? 'w-[30px]' : 'gap-1.5 px-2.5',
+  )
+  return (
+    <Tooltip label={remove ? `Remove ${label}` : label} side={side}>
+      {remove ? (
+        <button
+          type="button"
+          aria-label={`Remove ${label}`}
+          onClick={remove}
+          className={cn(look, 'touch-target enter-pop transition-colors hover:bg-row')}
+        >
+          {icon ?? (
+            <>
+              {label}
+              <X aria-hidden="true" className="size-3 text-icon-muted" strokeWidth={2.25} />
+            </>
+          )}
+        </button>
+      ) : (
+        <span className={cn(look, 'enter-pop')}>
+          {icon}
+          <span className={cn(icon && 'sr-only')}>{label}</span>
+        </span>
+      )}
+    </Tooltip>
+  )
+}
 
 // Only enabled items in this menu level participate in keyboard navigation.
 const menuItems = (level: Element | null | undefined) =>
@@ -98,10 +125,10 @@ const menuItems = (level: Element | null | undefined) =>
       ].filter((item) => !item.matches(':disabled'))
     : []
 
-// The list page's filters, in the style of a search app's filter menu: one Filters button opens a
-// menu of facets (plus Starred and Sort), each opening its options to the side. What's on shows
-// beside the button as removable chips, so the list never hides that it's narrowed. A `multi` facet
-// takes several options, as the buttons do; Sort always takes one.
+// The list page's filters, in the style of a search app's filter menu: one icon button opens a menu
+// of facets (plus Starred and Sort), each opening its options to the side. The button carries a dot
+// while anything is on, and what's on shows beside it as removable glyphs, so the list never hides
+// that it's narrowed. A `multi` facet takes several options, as the buttons do; Sort always takes one.
 export function FilterMenu({
   facets,
   starred,
@@ -228,7 +255,6 @@ export function FilterMenu({
     options: readonly FacetOption[],
     isOn: (id: string) => boolean,
     pick: (id: string) => void,
-    heading: string,
     multi: boolean,
   ) => (
     <div key={key} className="relative">
@@ -266,7 +292,6 @@ export function FilterMenu({
           data-level={key}
           className="absolute top-0 left-full z-40 ml-1 w-[220px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg"
         >
-          <p className="px-3 pt-1 pb-1.5 text-[11.5px] font-medium text-muted">{heading}</p>
           {options.map((o) => (
             <button
               key={o.id}
@@ -296,42 +321,41 @@ export function FilterMenu({
 
   const on = chips.length
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-filter-menu className="flex flex-wrap items-center gap-2">
       <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>
-        <button
-          ref={buttonRef}
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-label={on ? `Filters (${on} on)` : 'Filters'}
-          onClick={(event) => {
-            if (open) close()
-            else {
-              if (event.detail === 0) focusRoot.current = 'first'
-              setOpen(true)
-            }
-          }}
-          className={cn(
-            'touch-target flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-[13px] transition-colors',
-            open
-              ? 'border-ink-strong bg-ink-strong text-on-ink'
-              : 'border-control-border text-ink hover:bg-row hover:text-ink-strong',
-          )}
-        >
-          <SlidersHorizontal className="size-3.5" strokeWidth={2} />
-          Filters
-          {on > 0 && (
-            <span
-              aria-hidden="true"
-              className={cn(
-                'enter-pop flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10.5px] font-semibold tabular-nums',
-                open ? 'bg-on-ink text-ink-strong' : 'bg-ink-strong text-on-ink',
-              )}
-            >
-              {on}
-            </span>
-          )}
-        </button>
+        <Tooltip label="Filters" side="bottom-start">
+          <button
+            ref={buttonRef}
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-label={on ? `Filters, ${on} on` : 'Filters'}
+            onClick={(event) => {
+              if (open) close()
+              else {
+                if (event.detail === 0) focusRoot.current = 'first'
+                setOpen(true)
+              }
+            }}
+            className={cn(
+              'touch-target relative flex size-[38px] items-center justify-center rounded-lg border transition-colors',
+              open
+                ? 'border-ink-strong bg-ink-strong text-on-ink'
+                : 'border-control-border text-ink hover:bg-row hover:text-ink-strong',
+            )}
+          >
+            <SlidersHorizontal aria-hidden="true" className="size-4" strokeWidth={2} />
+            {on > 0 && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'enter-pop absolute top-[5px] right-[5px] size-2.5 rounded-full bg-brand ring-2',
+                  open ? 'ring-ink-strong' : 'ring-surface',
+                )}
+              />
+            )}
+          </button>
+        </Tooltip>
         {open && (
           <div
             ref={menuRef}
@@ -353,7 +377,6 @@ export function FilterMenu({
                 f.options,
                 (id) => f.selected.includes(id),
                 (id) => onToggle(f.key, id),
-                'Filter by',
                 !!f.multi,
               ),
             )}
@@ -371,7 +394,9 @@ export function FilterMenu({
                   aria-hidden="true"
                   className="flex size-4 shrink-0 items-center justify-center text-icon-muted"
                 >
-                  <StarIcon className={cn('size-4', starred && 'fill-current text-mark-star')} />
+                  <StarIcon
+                    className={cn('size-4', starred && 'fill-mark-star-fill text-mark-star')}
+                  />
                 </span>
                 Starred
                 {check(!!starred)}
@@ -386,7 +411,6 @@ export function FilterMenu({
                 sort.options,
                 (id) => id === sort.value,
                 sort.onChange,
-                'Sort by',
                 false,
               )}
             <div className="my-1.5 h-px bg-card-border" />
@@ -402,40 +426,15 @@ export function FilterMenu({
                 'text-level-hard disabled:text-icon-faint disabled:hover:bg-transparent',
               )}
             >
-              Clear all
+              Clear filters
             </button>
           </div>
         )}
       </div>
-      {chips.map((c) => (
-        <span
-          key={c.key}
-          className="enter-pop relative flex h-[26px] items-center gap-1.5 rounded-full bg-tab pr-1 pl-2.5 text-[12px] text-ink"
-        >
-          {c.icon}
-          {c.label}
-          {/* Up to 900px its hit area is the whole chip, 44px tall. */}
-          {c.remove && (
-            <button
-              type="button"
-              aria-label={`Remove ${c.label}`}
-              onClick={c.remove}
-              className="flex size-4 items-center justify-center rounded-full text-icon-muted transition-colors hover:text-ink-strong max-[900px]:after:absolute max-[900px]:after:inset-x-0 max-[900px]:after:top-1/2 max-[900px]:after:h-11 max-[900px]:after:-translate-y-1/2"
-            >
-              <X className="size-3" strokeWidth={2.25} />
-            </button>
-          )}
-        </span>
+      {/* (their tooltips end at the item, so the last one can't run off a phone) */}
+      {chips.map(({ key, ...c }) => (
+        <FilterItem key={key} side="top-end" {...c} />
       ))}
-      {on > 1 && (
-        <button
-          type="button"
-          onClick={onClear}
-          className="touch-target text-[12px] text-muted underline-offset-2 hover:text-ink-strong hover:underline"
-        >
-          Clear all
-        </button>
-      )}
     </div>
   )
 }

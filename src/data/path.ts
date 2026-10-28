@@ -23,13 +23,17 @@ export type StageId = (typeof STAGE_IDS)[number]
 export type Stage = {
   id: StageId
   name: string
-  // What it takes, in a few words.
+  // The pass bar, in a few words; none for a stage whose steps say it all.
   about: string
   done: boolean
   // How far along, 0 to 1.
   fill: number
-  // Where it stands ("12 of 26 drilled").
+  // Where it stands ("12 of 26 drilled"), in words.
   status: string
+  // The same count as numbers (the map's "64/117"), and how many of it are Shaky.
+  have: number
+  total: number
+  shaky: number
 }
 
 const drilled = (x: Question, drills: Record<string, DrillRecord>) =>
@@ -45,7 +49,6 @@ export function stages(r: Readiness, drills: Record<string, DrillRecord>): Stage
 
   const story = group('story')
   const stories = [...group('stories'), ...group('piece')]
-  const piece = group('piece')[0]
   const mocks = group('mock')
 
   const alwaysDrilled = always.filter((x) => drilled(x, drills)).length
@@ -65,46 +68,61 @@ export function stages(r: Readiness, drills: Record<string, DrillRecord>): Stage
     {
       id: 'story',
       name: 'Your Story',
-      about: `Nail the ${story.length} behavioral questions every interview asks`,
+      about: '',
       done: count(story) === story.length,
       fill: fill(count(story), story.length),
       status: of(count(story), story.length, 'done'),
+      have: count(story),
+      total: story.length,
+      shaky: 0,
     },
     {
       id: 'core',
       name: 'Core Technicals',
-      about: `Drill all ${always.length} always-asked questions, none left Shaky`,
+      about: 'None left Shaky',
       done: solid === always.length,
       fill: fill(solid, always.length),
       status:
         of(alwaysDrilled, always.length, 'drilled') +
         (alwaysShaky ? ` · ${alwaysShaky} Shaky` : ''),
+      have: alwaysDrilled,
+      total: always.length,
+      shaky: alwaysShaky,
     },
     {
       id: 'depth',
       name: 'Depth',
-      about: `Drill ${needed} of the ${usually.length} often-asked questions, averaging near Nailed It`,
+      about: 'Average near Nailed It',
       done: usuallyDrilled >= needed && (strength ?? 0) >= GOAL_AVERAGE,
       fill: depthParts.reduce((a, b) => a + b, 0) / depthParts.length,
       status:
         of(Math.min(usuallyDrilled, needed), needed, 'drilled') +
         (strength === null || !usuallyDrilled ? '' : ` · average ${bandLabel(strength)}`),
+      have: Math.min(usuallyDrilled, needed),
+      total: needed,
+      shaky: 0,
     },
     {
       id: 'stories',
       name: 'Behavioral Stories',
-      about: `Nail your 4 stories and ${piece.name.replace(/^A /, 'a ')}`,
+      about: '',
       done: count(stories) === stories.length,
       fill: fill(count(stories), stories.length),
       status: of(count(stories), stories.length, 'done'),
+      have: count(stories),
+      total: stories.length,
+      shaky: 0,
     },
     {
       id: 'mocks',
       name: 'Mock Interviews',
-      about: 'Pass three, 75% Almost There or better: behavioral, technical, final round',
+      about: 'Almost There or better',
       done: count(mocks) === mocks.length,
       fill: fill(count(mocks), mocks.length),
       status: of(count(mocks), mocks.length, 'passed'),
+      have: count(mocks),
+      total: mocks.length,
+      shaky: 0,
     },
   ]
 }

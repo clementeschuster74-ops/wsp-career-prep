@@ -14,10 +14,6 @@ export function DrillModeAsk({ onPick }: { onPick: (mode: DrillMode) => void }) 
   useEffect(() => chat.current?.focus(), [])
   return (
     <DialogCard title="How do you want to answer?" width={440} onClose={() => onPick('chat')}>
-      <p className="mt-1 text-[14px] leading-normal text-card-body">
-        Type your answers in the chat, or speak out loud as you would in a real interview. Every
-        drill starts this way, and you can switch anytime.
-      </p>
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button
           type="button"

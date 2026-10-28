@@ -59,9 +59,9 @@ test('All interviews: recommendations from your record first, then the role’s,
   expect(
     screen.queryByRole('button', { name: /^Strengthen your weak areas/ }),
   ).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /^First round/ })).toHaveTextContent(
-    '25–30 min · Adaptive',
-  )
+  // A card is its title and how long it runs (no description, no level)
+  expect(screen.getByRole('button', { name: /^First round/ })).toHaveTextContent('25–30 min')
+  expect(screen.getByRole('button', { name: /^First round/ })).not.toHaveTextContent(/Adaptive/)
   await user.type(screen.getByRole('searchbox', { name: 'Find an interview' }), 'no-such-format')
   expect(screen.getByRole('status')).toHaveTextContent('No interviews match')
   await user.clear(screen.getByRole('searchbox', { name: 'Find an interview' }))
@@ -94,7 +94,7 @@ test('Coffee chat and Resume story are cards for every role, with their own timi
   }
 })
 
-test('each card shows its last result, and the three kinds that count show where their pass stands', () => {
+test('each card shows its last result as a band dot, and the three kinds that count a trophy for where their pass stands', () => {
   const ib = 'Investment Banking'
   const finish = (from: string, setup: Partial<MockSetup>, score: number, n: number) => {
     const m = startMock({ ...DEFAULT_SETUP, ...setup, from }, ib, { drills: {}, starred: {} })
@@ -110,8 +110,17 @@ test('each card shows its last result, and the three kinds that count show where
   }
   render(<MockHome />)
   const text = (name: RegExp) => screen.getByRole('button', { name }).textContent
-  expect(text(/^Coffee chat/)).toContain('Not tried')
-  expect(text(/^Behavioral & fit/)).toContain('Not tried · Pass: Not yet')
+  const dot = (name: RegExp) =>
+    screen.getByRole('button', { name }).querySelector('svg[viewBox="0 0 16 16"]')
+  const trophy = (name: RegExp) =>
+    screen.getByRole('button', { name }).querySelector('.lucide-trophy')
+  // Not tried: no dot and no words for it; a kind that counts has its trophy, muted until passed
+  expect(text(/^Coffee chat/)).not.toContain('Not tried')
+  expect(dot(/^Coffee chat/)).toBeNull()
+  expect(trophy(/^Coffee chat/)).toBeNull()
+  expect(text(/^Behavioral & fit/)).toContain('pass: Not yet')
+  expect(text(/^Behavioral & fit/)).not.toContain('Pass: Not yet')
+  expect(trophy(/^Behavioral & fit/)).not.toHaveClass('text-progress')
   cleanup()
 
   finish('coffee-chat', { mix: 'behavioral', format: 'coffee-chat', count: 4 }, 10, 4)
@@ -119,12 +128,16 @@ test('each card shows its last result, and the three kinds that count show where
   finish('first-round', { mix: 'full', count: 11 }, 3, 3)
   render(<MockHome />)
   // A format shows its band only; a behavioral mock passes when 75% are Almost There or better
-  expect(text(/^Coffee chat/)).toContain('Last: Nailed It')
-  expect(text(/^Coffee chat/)).not.toContain('Pass')
-  expect(text(/^Behavioral & fit/)).toContain('Last: Almost There · Passed')
+  expect(text(/^Coffee chat/)).toContain('last: Nailed It')
+  expect(dot(/^Coffee chat/)).not.toBeNull()
+  expect(trophy(/^Coffee chat/)).toBeNull()
+  expect(text(/^Behavioral & fit/)).toContain('last: Almost There')
+  expect(text(/^Behavioral & fit/)).toContain('passed')
+  expect(trophy(/^Behavioral & fit/)).toHaveClass('text-progress')
   // A Coffee chat never counted as the behavioral mock
-  expect(text(/^First round/)).toContain('Last: Shaky')
-  expect(text(/^Technical screen/)).toContain('Not tried · Pass: Not yet')
+  expect(text(/^First round/)).toContain('last: Shaky')
+  expect(text(/^Technical screen/)).toContain('pass: Not yet')
+  expect(dot(/^Technical screen/)).toBeNull()
 })
 
 test('a Coffee chat opens at its confirmation, runs a fixed script, and any change makes it a standard interview', async () => {
@@ -134,7 +147,7 @@ test('a Coffee chat opens at its confirmation, runs a fixed script, and any chan
   rerender(<Page />)
   expect(
     thread().getByText(
-      /^Here’s your interview: Coffee chat\. .* It’s 4 questions \(10 min\), about 90 seconds an answer\./,
+      /^Here’s your interview: Coffee chat, 4 questions \(10 min\), about 90 seconds an answer\. Feedback comes at the end\.$/,
     ),
   ).toBeInTheDocument()
   await user.click(card().getByRole('button', { name: 'Start interview' }))
@@ -183,14 +196,14 @@ test('a custom interview: one question at a time in a card, each answer kept in 
   const { rerender } = render(<Page />)
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Set up a mock interview')
 
-  // The role comes from the app's setting, so the first question is what to practice. One
-  // coordinator line, no message the student didn't send, and the question only in its card.
-  expect(
-    thread().getByText('Let’s set up your Investment Banking mock interview.'),
-  ).toBeInTheDocument()
-  expect(thread().queryByText('Let’s set up a mock interview')).not.toBeInTheDocument()
+  // The role comes from the app's setting, so the first question is what to practice. No greeting
+  // and no message the student didn't send: the question is only in its card.
+  expect(thread().queryByText(/set up/)).not.toBeInTheDocument()
   expect(card().getByText('What kind of interview would you like to run?')).toBeInTheDocument()
   expect(screen.getAllByText('What kind of interview would you like to run?')).toHaveLength(1)
+  // An option's number is for a keyboard: bare (no box), and gone on a touch screen
+  expect(card().getByText('1')).toHaveClass('pointer-coarse:hidden')
+  expect(card().getByText('1')).not.toHaveClass('bg-row')
   expect(screen.getByRole('textbox', { name: 'Message the coordinator' })).toHaveAttribute(
     'placeholder',
     'Describe the mock you want',
@@ -219,13 +232,15 @@ test('a custom interview: one question at a time in a card, each answer kept in 
 
   // Skip takes the recommended default
   expect(card().getByText('How challenging should I make it?')).toBeInTheDocument()
+  // The recommendation is in the card ("(recommended)"), not a paragraph above it
+  expect(thread().queryByText(/I’d recommend/)).not.toBeInTheDocument()
   await user.click(card().getByRole('button', { name: 'Skip' }))
   expect(thread().getByText('Skipped: Adaptive')).toBeInTheDocument()
 
   expect(card().getByText('Ready to begin?')).toBeInTheDocument()
   expect(
     thread().getByText(
-      /a technical-heavy Investment Banking interview on LBO \/ Sponsors, about 15 questions, adaptive difficulty\. I’ll hold all feedback until the end/,
+      /a technical-heavy Investment Banking interview on LBO \/ Sponsors, about 15 questions, adaptive difficulty\. Feedback comes at the end\./,
     ),
   ).toBeInTheDocument()
 
@@ -272,7 +287,7 @@ test('a fixed list opens at its confirmation; difficulty keeps the list, and the
   expect(card().getByText('Ready to begin?')).toBeInTheDocument()
   expect(
     thread().getByText(
-      /^Here’s your interview: “Valuation drills” for Investment Banking, all 3 questions, adaptive difficulty\. I’ll hold all feedback until the end, like a real interviewer\./,
+      /^Here’s your interview: “Valuation drills” for Investment Banking, all 3 questions, adaptive difficulty\. Feedback comes at the end\./,
     ),
   ).toBeInTheDocument()
 
@@ -434,11 +449,13 @@ test('a suggested interview skips to the confirmation, with a way out', async ()
   await user.click(screen.getByRole('button', { name: /^Technical screen/ }))
   rerender(<Page />)
   expect(thread().queryByText('Let’s do the technical screen interview.')).not.toBeInTheDocument()
+  // One short sentence (what, how many, how long, how hard), with no description of it
   expect(
     thread().getByText(
-      /^Here’s your interview: Technical screen\. A concentrated technical interview .* It’s about 8 questions \(20 min\) at standard difficulty\./,
+      /^Here’s your interview: Technical screen, about 8 questions \(20 min\), standard difficulty\. Feedback comes at the end\.$/,
     ),
   ).toBeInTheDocument()
+  expect(thread().queryByText(/A concentrated technical interview/)).not.toBeInTheDocument()
   expect(card().getByText('Ready to begin?')).toBeInTheDocument()
   expect(card().getByRole('button', { name: /^Adjust setup/ })).toBeInTheDocument()
   expect(card().getByRole('button', { name: 'Something else' })).toBeInTheDocument()
@@ -480,9 +497,7 @@ test('voice asked for on the start screen comes on once, reading the opening lin
   const { unmount } = render(<Page />)
   expect(screen.getByRole('button', { name: 'End voice' })).toBeInTheDocument()
   expect(voice.say).toHaveBeenCalledTimes(1)
-  expect(voice.say.mock.calls[0][0]).toBe(
-    'Let’s set up your Investment Banking mock interview. What kind of interview would you like to run?',
-  )
+  expect(voice.say.mock.calls[0][0]).toBe('What kind of interview would you like to run?')
   // Used up, so a reload doesn't open the mic without a click
   expect(window.history.state?.voice).toBeUndefined()
   unmount()

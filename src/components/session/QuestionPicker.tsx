@@ -22,7 +22,6 @@ const SHOWN = 50
 type PickerProps = {
   lessonId?: string
   title?: string
-  note?: string
   onClose: (picked?: Question) => void
 }
 
@@ -108,7 +107,6 @@ export function QuestionPopover({ title = 'Attach question', ...props }: PickerP
 function Chooser({
   lessonId,
   title,
-  note = 'Your tutor sees it with your next message. Its answer stays hidden until you show it.',
   onPick,
 }: Omit<PickerProps, 'onClose'> & { title: string; onPick: (x: Question) => void }) {
   const [query, setQuery] = useState('')
@@ -130,7 +128,6 @@ function Chooser({
           <h2 className="text-[18px] leading-6 font-semibold tracking-[-0.015em] text-ink-strong">
             {title}
           </h2>
-          <p className="mt-1 text-[12.5px] text-card-body">{note}</p>
         </div>
         <button
           type="button"

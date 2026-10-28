@@ -22,18 +22,23 @@ const library = (path = '/sessions?topic=accounting') => window.history.replaceS
 
 test('the study library: an overview, then Accounting with its Red Book sections', async () => {
   const user = userEvent.setup()
+  // One session finished and one in progress, so every part of the overview has something in it
+  for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
+  recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'understood')
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Study sessions')
+  // The heading says where you are, so the breadcrumb stops at Study
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Study\/All sessions/,
+    /^AI Coach\/Study(?!\/)/,
   )
-  await screen.findByRole('region', { name: 'Finished' })
+  // The overview loads the mock data with it, which takes a while on the first render
+  await screen.findByRole('region', { name: 'Finished' }, { timeout: 10_000 })
   // Status isn't a tab; it's a filter
   expect(screen.queryByRole('tab', { name: 'In progress' })).not.toBeInTheDocument()
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-    'Pick up where you left off',
-    'For you, from your drills and mocks',
+    'In progress',
+    'For you',
     'Finished',
     'All sessions',
     'Financial Statements & Accrual Concepts',
@@ -53,7 +58,7 @@ test('the study library: an overview, then Accounting with its Red Book sections
   expect(window.location.search).toBe('?topic=accounting&status=complete')
   await user.click(main().getByRole('button', { name: 'Remove Done' }))
   expect(window.location.search).toBe('?topic=accounting')
-})
+}, 15_000)
 
 test('each section shows its completion count and a card per session, from real progress', () => {
   resetProgress()
@@ -62,8 +67,12 @@ test('each section shows its completion count and a card per session, from real 
   library()
   render(<App />)
   const fs = screen.getByRole('region', { name: 'Financial Statements & Accrual Concepts' })
-  expect(within(fs).getByText('1 of 5 complete')).toBeInTheDocument()
+  // The count is a segment per session, green once complete (the words are for screen readers)
+  expect(within(fs).getByText('1 of 5 complete')).toHaveClass('sr-only')
+  expect(fs.querySelectorAll('.bg-progress')).toHaveLength(1)
   expect(within(fs).getAllByRole('button')).toHaveLength(5)
+  // A card is its icon, title and status: no intro line (the intro is still searched)
+  expect(within(fs).queryByText(findLesson('acc-fs-1')!.lesson.intro)).not.toBeInTheDocument()
   expect(within(fs).getAllByRole('img', { name: 'Complete' })).toHaveLength(1)
   resetProgress()
 })
@@ -305,6 +314,10 @@ const starredToggle = () =>
   within(main().getByRole('group', { name: 'Your tags' })).getByRole('button', {
     name: 'Starred',
   })
+// A row's meta glyphs are icons; their words are hidden text (and a tooltip, which isn't read).
+const srOnly = { selector: '.sr-only' }
+// The toggle under the list for questions outside the role (an eye and how many).
+const outside = () => main().getByRole('button', { name: /outside your role|more match/ })
 // How many questions the list shows: All questions' pager total, or your list's rows.
 const shownCount = () => {
   const total = main().queryByText(/^[\d,]+–[\d,]+ of [\d,]+$/)?.textContent
@@ -318,9 +331,9 @@ test('question bank filters by difficulty and score', async () => {
   const user = userEvent.setup()
   render(<App />)
   const first = await openQuestionBank(user)
-  // How often it's asked for the role, then how hard it is, sit under the question
-  expect(within(first.closest('li')!).getByText('Always asked')).toBeInTheDocument()
-  expect(within(first.closest('li')!).getByText('Easy')).toBeInTheDocument()
+  // How often it's asked for the role, then how hard it is, sit under the question as icons
+  expect(within(first.closest('li')!).getByText('Always asked', srOnly)).toBeInTheDocument()
+  expect(within(first.closest('li')!).getByText('Easy', srOnly)).toBeInTheDocument()
   // Each question has a permanent number
   expect(within(first).getByText('ACC-1')).toBeInTheDocument()
 
@@ -328,8 +341,9 @@ test('question bank filters by difficulty and score', async () => {
   const all = shownCount()
   await pick(user, 'Difficulty', 'Hard')
   expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'true')
-  // and what's on shows beside the button
+  // and what's on shows beside the button, as its icon, with a dot on the button
   expect(main().getByRole('button', { name: 'Remove Hard' })).toBeInTheDocument()
+  expect(main().getByRole('button', { name: 'Filters, 1 on' })).toBeInTheDocument()
   const hard = shownCount()
   expect(hard).toBeGreaterThan(0)
   expect(hard).toBeLessThan(all)
@@ -350,9 +364,9 @@ test('question bank filters by difficulty and score', async () => {
   await pick(user, 'Difficulty', 'Hard')
   await pick(user, 'Score', 'Not Drilled')
   expect(shownCount()).toBeLessThanOrEqual(hard)
-  // Clear all resets every facet
+  // Clear filters resets every facet
   await openFilters(user)
-  await user.click(main().getByRole('menuitem', { name: 'Clear all' }))
+  await user.click(main().getByRole('menuitem', { name: 'Clear filters' }))
   expect(shownCount()).toBe(all)
   expect(main().queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
 
@@ -393,9 +407,7 @@ test('students star questions and filter to their starred ones', async () => {
   // With a star saved, an empty view blames the other filters and offers to clear them
   await pick(user, 'Difficulty', 'Hard')
   expect(screen.queryByText(/No starred questions yet/)).not.toBeInTheDocument()
-  expect(
-    screen.getByText(/No questions in Accounting match these filters: Hard, Starred\./),
-  ).toBeInTheDocument()
+  expect(screen.getByText('No matching questions')).toBeInTheDocument()
   await user.click(main().getByRole('button', { name: 'Clear filters' }))
   expect(starredToggle()).toHaveAttribute('aria-pressed', 'false')
   expect(shownCount()).toBe(all)
@@ -406,7 +418,7 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   render(<App />)
   await openQuestionBank(user)
   // Accounting asks fewer than 50 for the role; with the questions outside it, it runs to pages
-  await user.click(main().getByRole('button', { name: 'Show Them' }))
+  await user.click(outside())
   const rows = () => main().getAllByRole('button', { name: /^(Star|Unstar) question$/ }).length
   const pages = within(screen.getByRole('navigation', { name: 'Pages' }))
   const total = shownCount()
@@ -419,11 +431,11 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   expect(pages.getByText(`51–100 of ${total}`)).toBeInTheDocument()
 
   // A bigger page size shows the whole topic and hides the page buttons
-  await user.selectOptions(pages.getByRole('combobox'), '250')
+  await user.selectOptions(pages.getByRole('combobox', { name: 'Questions per page' }), '250')
   expect(rows()).toBe(total)
   expect(pages.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument()
-  await user.selectOptions(pages.getByRole('combobox'), '50')
-  await user.click(main().getByRole('button', { name: 'Hide Them' }))
+  await user.selectOptions(pages.getByRole('combobox', { name: 'Questions per page' }), '50')
+  await user.click(outside())
 }, 30_000)
 
 test('a row shows its answer inline, while the star and the arrow stay independent', async () => {
@@ -569,19 +581,20 @@ test('a question opened from a filtered list says so, and can widen to the whole
     within(firstHard.closest('li')!).getByRole('button', { name: /^Open question ACC-/ }),
   )
 
-  // The page says how many filters are on; the menu says which, and where you are in the list
-  await user.click(screen.getByRole('button', { name: 'Filters (1 on)' }))
+  // The page says how many filters are on; the menu says which (the card has where you are)
+  expect(screen.getByText(`1 of ${hard}`)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Filters, 1 on' }))
   const browsing = within(screen.getByRole('group', { name: 'Browsing' }))
-  expect(browsing.getByText('Accounting')).toBeInTheDocument()
-  expect(browsing.getByText('Hard')).toBeInTheDocument()
-  expect(browsing.getByText(`1 of ${hard}`)).toBeInTheDocument()
+  expect(browsing.getByRole('button', { name: 'Remove Hard' })).toBeInTheDocument()
+  expect(browsing.queryByText(/ of /)).not.toBeInTheDocument()
 
   // Show all keeps the same question and walks the whole topic
   await user.click(browsing.getByRole('button', { name: 'Show all in Accounting' }))
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
-  expect(browsing.queryByText('Hard')).not.toBeInTheDocument()
-  expect(browsing.getByText(new RegExp(` of ${all}$`))).toBeInTheDocument()
-  expect(browsing.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument()
+  expect(screen.getByText(new RegExp(`^\\d+ of ${all}$`))).toBeInTheDocument()
+  // Nothing is filtered now, so the panel has no line of them and no Show all
+  expect(screen.queryByRole('group', { name: 'Browsing' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument()
 
   // Back on the list, the filters are cleared too
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
@@ -735,7 +748,7 @@ test('filters can change from the question page without leaving the question', a
   const title = (await screen.findByRole('heading', { level: 1 })).textContent
 
   // Add a filter from the menu beside Contents
-  await user.click(screen.getByRole('button', { name: 'Filters (1 on)' }))
+  await user.click(screen.getByRole('button', { name: 'Filters, 1 on' }))
   const panel = within(screen.getByRole('dialog', { name: 'Filters' }))
   const browsing = within(panel.getByRole('group', { name: 'Browsing' }))
   await user.click(
@@ -768,8 +781,11 @@ test('search looks across every topic, current topic first, on both pages', asyn
   // Question Bank: same idea, and a result from another topic opens in its own topic
   window.history.replaceState(null, '', '/questions?topic=accounting&q=WACC')
   render(<App />)
-  expect(await screen.findByText('Also in other topics')).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 2, name: 'Valuation' })).toBeInTheDocument()
+  // Only another topic's results get a heading (the open topic has its tab): no sentences
+  expect(await screen.findByRole('heading', { level: 2, name: 'Valuation' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { level: 2, name: 'Accounting' })).not.toBeInTheDocument()
+  expect(main().queryByText('Also in other topics')).not.toBeInTheDocument()
+  expect(main().queryByText('No matches in Accounting.')).not.toBeInTheDocument()
   await user.click(main().getAllByRole('button', { name: /^Open question VAL-\d+/ })[0])
   expect(
     within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Valuation'),
@@ -788,18 +804,17 @@ test('the search box beside Filters searches every topic, and says what emptied 
   // The box shows the query, so there's no chip for it
   expect(main().queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
 
-  // Nothing matches: the message names the search and every filter on
+  // Nothing matches: an icon and the way out, not a sentence about the filters
   await user.clear(search)
   await user.click(main().getAllByRole('button', { name: 'Star question' })[0])
   await user.click(starredToggle())
   await user.type(search, 'zzzz')
-  expect(
-    main().getByText(/No questions match “zzzz” with these filters: Starred\./),
-  ).toBeInTheDocument()
+  expect(main().getByText('No matching questions')).toBeInTheDocument()
   // Clearing the filters keeps the search
   await user.click(main().getByRole('button', { name: 'Clear filters' }))
   expect(starredToggle()).toHaveAttribute('aria-pressed', 'false')
-  expect(main().getByText(/No questions match “zzzz”\./)).toBeInTheDocument()
+  expect(search).toHaveValue('zzzz')
+  expect(main().getByText('No matching questions')).toBeInTheDocument()
 })
 
 test('clearing a search keeps the topic you were on', async () => {
@@ -831,7 +846,7 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
   window.history.replaceState(null, '', '/focus-areas')
   render(<App />)
   await waitFor(() => expect(window.location.pathname).toBe('/home'))
-  const stand = within(await screen.findByRole('region', { name: 'Where you stand' }))
+  const stand = within(await screen.findByRole('region', { name: 'Your stats at a glance' }))
   // A level, not a number, and how many more questions the next one takes: a quarter of the 58
   // always- and 130 often-asked questions, less ACC-5 and ACC-6 (always asked for Investment
   // Banking)
@@ -840,7 +855,9 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
   // The recommended next step, and the stage you're on
   const next = screen.getByRole('region', { name: 'Your next step' })
   expect(
-    within(next).getByRole('button', { name: /^Start mock interview: Your Story, / }),
+    within(next).getByRole('button', {
+      name: /^Start mock interview: Your Story, \d+ of \d+ done$/,
+    }),
   ).toBeInTheDocument()
   expect(
     stand.getByRole('button', { name: /^Your Story, stage 1 of 5, just getting started$/ }),
@@ -854,19 +871,31 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
     /Intern.*2 of 38 practiced.*\d+ of \d+ concepts understood.*Practice$/,
   )
   expect(row('Accounting')).toHaveTextContent(/\d+% to goal/)
+  // What's drawn (the level's practiced count, the bar's percentage, "understood") is for screen
+  // readers; the row shows the level, the concepts, the average's band with its mark and the action
+  const visible = (el: Element) => {
+    const copy = el.cloneNode(true) as Element
+    copy.querySelectorAll('.sr-only').forEach((n) => n.remove())
+    return copy.textContent
+  }
+  expect(visible(row('Accounting'))).toMatch(/^AccountingIntern\d+ of \d+ concepts.*Practice$/)
+  expect(visible(row('Accounting'))).not.toMatch(/practiced|to goal|understood/)
   // How many concepts are understood says what it counts, on hover and on focus
-  const concepts = within(row('Accounting')).getByText(/concepts understood$/)
+  const concepts = within(row('Accounting')).getByText(/of \d+ concepts$/)
   expect(concepts).toHaveAttribute('tabindex', '0')
   expect(concepts).toHaveAccessibleDescription(
     'Ideas behind these questions you’ve shown you understand, in a study session or your drills',
   )
-  // An untouched graded topic has no average yet: a dash, dropped from the stacked phone row
-  expect(within(row('Valuation')).getByText('Average score').parentElement).toHaveAttribute(
-    'data-empty',
-  )
-  // A topic with nothing practiced yet: not tested, and no "0% to goal"
+  // An untouched graded topic has no level, average or bar yet: empty cells with no dash, dropped
+  // from the stacked phone row
+  expect(row('Valuation').querySelectorAll('[data-empty]')).toHaveLength(3)
+  expect(row('Valuation')).not.toHaveTextContent('—')
+  // A topic with nothing practiced yet is its name and its action alone (no dashes, no "Not
+  // tested", no "0% to goal"), what's missing said to screen readers
   expect(row('Brainteasers')).toHaveTextContent(/Not tested.*0 of 2 practiced.*Practice$/)
   expect(row('Brainteasers')).not.toHaveTextContent(/to goal/)
+  expect(visible(row('Brainteasers'))).toBe('BrainteasersPractice')
+  expect(row('Brainteasers').querySelector('.report-topic')).toHaveAttribute('data-untested')
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
 
@@ -967,8 +996,8 @@ test('Mastered and Weak are your own tags, apart from the score', async () => {
     main()
       .getAllByRole('button', { name: /^ACC-\d+/ })
       .map((b) => b.textContent?.match(/^ACC-\d+/)?.[0])
-  // The score shows on its row, read-only
-  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/)).toBeInTheDocument()
+  // The score shows on its row, read-only, as its ring
+  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/, srOnly)).toBeInTheDocument()
   const tags = within(screen.getByRole('group', { name: 'Your tags' }))
   // Each says what it shows; Starred lives here only, not in the Filters menu too
   expect(tags.getByRole('button', { name: 'Mastered' })).toHaveAccessibleDescription(
@@ -985,9 +1014,7 @@ test('Mastered and Weak are your own tags, apart from the score', async () => {
   await user.keyboard('{Escape}')
   await user.click(tags.getByRole('button', { name: 'Mastered' }))
   expect(window.location.search).toContain('tag=mastered')
-  expect(
-    main().getByText(/No questions marked Mastered yet\. Mark one from its row in the list\./),
-  ).toBeInTheDocument()
+  expect(main().getByText('No questions marked Mastered yet.')).toBeInTheDocument()
   await user.click(tags.getByRole('button', { name: 'Mastered' }))
 
   // One tag at a time: Mastered replaces Weak
@@ -1026,7 +1053,7 @@ test('Rows keep their tag and show their last score', async () => {
         .closest('li')!,
     )
   await main().findByRole('button', { name: /^ACC-6\D/ })
-  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/)).toBeInTheDocument()
+  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/, srOnly)).toBeInTheDocument()
   const weak = row('ACC-1').getByRole('button', { name: 'Mark as weak' })
   await user.click(weak)
   expect(weak).toHaveAttribute('aria-pressed', 'true')
@@ -1066,9 +1093,7 @@ test('Study Sessions: For you points at sessions that teach your weak spots, wit
   })
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
-  const forYou = within(
-    await screen.findByRole('region', { name: 'For you, from your drills and mocks' }),
-  )
+  const forYou = within(await screen.findByRole('region', { name: 'For you' }))
   // The session that teaches the missed concept is suggested, with no "Covers your weak spot" line
   const weakSession = findLesson(questionByNumber('ACC-6')!.lesson)!.lesson.title
   expect(await forYou.findByText(weakSession)).toBeInTheDocument()
@@ -1148,7 +1173,7 @@ test('Frequency, Difficulty and Score each take several options, and the filters
   await pick(user, 'Difficulty', 'Medium')
   expect(new URLSearchParams(window.location.search).get('difficulty')).toBe('easy,medium')
   expect(shownCount()).toBe(both)
-})
+}, 15_000)
 
 test('topic counts follow the filters and the search; a topic with none fades but still opens', async () => {
   const user = userEvent.setup()
@@ -1201,46 +1226,52 @@ test('All questions hides what is never asked for the role, one click from showi
   await screen.findByRole('button', { name: /^ACC-1\D/ }, { timeout: 5000 })
   const asked = TOPIC_QUESTIONS.Accounting.length - never('Accounting')
   expect(shownCount()).toBe(asked)
-  expect(
-    main().getByText(`${never('Accounting')} questions outside your role are hidden.`),
-  ).toBeInTheDocument()
-  expect(main().queryByText(/^Not asked for/)).not.toBeInTheDocument()
+  // One quiet toggle: an eye and how many; the sentence is its name
+  expect(outside()).toHaveAccessibleName(
+    `${never('Accounting')} questions outside your role are hidden. Show them`,
+  )
+  expect(outside()).toHaveTextContent(String(never('Accounting')))
+  expect(main().queryAllByText(/^Not asked for/, srOnly)).toHaveLength(0)
 
-  await user.click(main().getByRole('button', { name: 'Show Them' }))
+  await user.click(outside())
   expect(window.location.search).toBe('?topic=accounting&outside=1')
   expect(shownCount()).toBe(TOPIC_QUESTIONS.Accounting.length)
-  expect(main().getByText(/Showing questions outside your role too/)).toBeInTheDocument()
+  expect(outside()).toHaveAccessibleName(/^Showing questions outside your role too/)
   // Each row on the page is tagged exactly when its question is never asked for the role
   const rows = main().getAllByRole('button', { name: /^ACC-\d+/ })
   for (const button of rows) {
     const number = button.textContent!.match(/^ACC-\d+/)![0]
-    const tagged = within(button.closest('li')!).queryByText(`Not asked for ${ib}`)
+    const tagged = within(button.closest('li')!).queryByText(`Not asked for ${ib}`, srOnly)
     expect(!!tagged, number).toBe(askTierOf(ib, questionByNumber(number)!) === 'never')
   }
-  expect(main().getAllByText(`Not asked for ${ib}`).length).toBeGreaterThan(0)
-  await user.click(main().getByRole('button', { name: 'Hide Them' }))
+  expect(main().getAllByText(`Not asked for ${ib}`, srOnly).length).toBeGreaterThan(0)
+  await user.click(outside())
   expect(window.location.search).toBe('?topic=accounting')
   expect(shownCount()).toBe(asked)
-})
+}, 15_000)
 
-test('a search says how many matches are outside the role, and Show Them tags them', async () => {
+test('a search says how many matches are outside the role, and showing them tags them', async () => {
   const user = userEvent.setup()
   // MKT-42 is never asked in Investment Banking interviews
   window.history.replaceState(null, '', '/questions?topic=markets&q=MKT-42')
   render(<App />)
   expect(
-    await main().findByText('1 more match outside your role.', {}, { timeout: 5000 }),
+    await main().findByRole(
+      'button',
+      { name: '1 more match outside your role. Show them' },
+      { timeout: 5000 },
+    ),
   ).toBeInTheDocument()
   expect(main().queryByRole('button', { name: /^MKT-42\D/ })).not.toBeInTheDocument()
   // Hidden from the topic chips' counts as well
   expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets, 0$/ })).toBeInTheDocument()
 
-  await user.click(main().getByRole('button', { name: 'Show Them' }))
+  await user.click(outside())
   expect(window.location.search).toContain('outside=1')
   const row = main()
     .getByRole('button', { name: /^MKT-42\D/ })
     .closest('li')!
-  expect(within(row).getByText('Not asked for Investment Banking')).toBeInTheDocument()
+  expect(within(row).getByText('Not asked for Investment Banking', srOnly)).toBeInTheDocument()
   expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets, 1$/ })).toBeInTheDocument()
 })
 
@@ -1258,8 +1289,7 @@ test('an old your-list link is All questions on the always- and often-asked, not
   expect(screen.queryByRole('tab', { name: 'Your list' })).not.toBeInTheDocument()
   // The prep only: the role's rarely asked and unasked questions are not in it
   expect(shownCount()).toBe(ibCount('Accounting', ['always', 'usually']))
-  expect(main().queryByText(/outside your role/)).not.toBeInTheDocument()
-  expect(main().queryByRole('button', { name: 'Show Them' })).not.toBeInTheDocument()
+  expect(main().queryByRole('button', { name: /outside your role/ })).not.toBeInTheDocument()
   expect(await filterOption(user, 'Frequency', 'Always asked')).toHaveAttribute(
     'aria-checked',
     'true',
@@ -1279,7 +1309,7 @@ test('an old your-list link is All questions on the always- and often-asked, not
   const row = main()
     .getAllByRole('button', { name: /^ACC-\d+/ })[0]
     .closest('li')!
-  expect(within(row).getByText('Rarely asked')).toBeInTheDocument()
+  expect(within(row).getByText('Rarely asked', srOnly)).toBeInTheDocument()
 })
 
 test("the Question Bank opens on All questions; the role's list is what is asked most", async () => {

@@ -54,7 +54,7 @@ export function ChapterTabs({
   return (
     <>
       <label className="mobile-topic-picker">
-        Topic
+        <span className="sr-only">Topic</span>
         <select
           value={value ?? '__all__'}
           onChange={(event) =>
