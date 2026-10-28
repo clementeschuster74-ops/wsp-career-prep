@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { Field, GoalsForm, Input, Panel, Select } from '@/components/report/Dashboard'
 import { useGoalsEditor } from '@/lib/goalsEditor'
 import { PlanLine } from '@/components/report/StudyPlan'
-import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
+import { primaryButton, quietButton } from '@/components/shared/buttons'
 import type { Progress } from '@/data/progress'
 import {
   ahead,
@@ -20,7 +20,8 @@ import { cn } from '@/lib/utils'
 
 // Upcoming, on Home: the interview first (the bank, the day and the countdown, with the study plan
 // under it), then the application dates still ahead, soonest first. Each date opens to edit or
-// delete; the interview opens the goals form, as the weekly goal's Edit does.
+// delete; the interview card opens the goals form, as the weekly goal's pencil does. Without an
+// interview (or an application date) the row is just the cyan words to add one.
 
 const day = (date: string, weekday = false) => {
   const [y, m, d] = date.split('-').map(Number)
@@ -32,6 +33,10 @@ const day = (date: string, weekday = false) => {
 }
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
 const link = 'flex items-center gap-1 text-[13.5px] font-medium text-brand hover:underline'
+// A row of the list: an icon and its words, the whole row the button
+const ROW =
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
+const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
 
 export function Upcoming({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
@@ -65,8 +70,14 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
         {editing ? (
           <GoalsForm onSave={save} onCancel={close} />
         ) : days !== null && days >= 0 ? (
-          <div className="rounded-xl border border-card-border px-4 py-3">
-            <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-card-border">
+            {/* The card opens the goals form; the plan row under it has its own way in */}
+            <button
+              ref={opener}
+              type="button"
+              onClick={open}
+              className="flex min-h-11 w-full items-center gap-3 rounded-t-[11px] px-4 py-3 text-left transition-colors hover:bg-row"
+            >
               <Landmark
                 aria-hidden="true"
                 className="size-5.5 shrink-0 text-icon-muted"
@@ -94,31 +105,29 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                   </span>
                 )}
               </span>
-            </div>
-            <div className="mt-2.5 flex items-center gap-2 border-t border-card-border pt-2 text-[13.5px] text-ink">
-              <div className="min-w-0 flex-1">
-                <PlanLine />
-              </div>
-              <button ref={opener} type="button" onClick={open} className={quietButton}>
-                Edit
-              </button>
+              <span className="sr-only">, edit goals</span>
+            </button>
+            <div className="border-t border-card-border">
+              <PlanLine />
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-start gap-2">
-            <h3 className="flex items-center gap-3 text-[16px] leading-snug font-semibold text-ink-strong">
-              <Landmark
-                aria-hidden="true"
-                className="size-5.5 shrink-0 text-icon-muted"
-                strokeWidth={1.75}
-              />
-              {days === null
-                ? 'When is your interview?'
-                : `Your interview on ${day(goals.interviewDate!)} has passed`}
-            </h3>
-            <button ref={opener} type="button" onClick={open} className={secondaryButton}>
-              <Plus aria-hidden="true" className="size-3.5" strokeWidth={2} />
-              {days === null ? 'Add your interview' : 'Update the date'}
+          // No interview yet, or it has passed: one row, like the application dates'
+          <div className="-mx-2">
+            <button ref={opener} type="button" onClick={open} className={ROW}>
+              <Landmark aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
+              {days === null ? (
+                <span className="text-[14px] font-medium text-brand">Add your interview</span>
+              ) : (
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-medium break-words text-ink-strong">
+                    Your interview on {day(goals.interviewDate!)} has passed
+                  </span>
+                  <span className="block text-[13.5px] font-medium text-brand">
+                    Update the date
+                  </span>
+                </span>
+              )}
             </button>
           </div>
         )}
@@ -130,16 +139,8 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
           <ul aria-label="Application dates" className="-mx-2">
             {apps.map((a) => (
               <li key={a.id}>
-                <button
-                  type="button"
-                  onClick={() => setForm(a)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row"
-                >
-                  <CalendarClock
-                    aria-hidden="true"
-                    className="size-4.5 shrink-0 text-icon-muted"
-                    strokeWidth={1.75}
-                  />
+                <button type="button" onClick={() => setForm(a)} className={ROW}>
+                  <CalendarClock aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
                   {/* The firm, then when and how long until, the row's width for each */}
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium break-words text-ink-strong">
@@ -154,21 +155,10 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
             ))}
             {apps.length === 0 && (
               <li>
-                <button
-                  ref={adder}
-                  type="button"
-                  onClick={() => setForm('new')}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row"
-                >
-                  <CalendarClock
-                    aria-hidden="true"
-                    className="size-4.5 shrink-0 text-icon-muted"
-                    strokeWidth={1.75}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="text-[14px] font-medium text-ink-strong">
-                      Add an application date
-                    </span>
+                <button ref={adder} type="button" onClick={() => setForm('new')} className={ROW}>
+                  <CalendarClock aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
+                  <span className="text-[14px] font-medium text-brand">
+                    Add an application date
                   </span>
                 </button>
               </li>

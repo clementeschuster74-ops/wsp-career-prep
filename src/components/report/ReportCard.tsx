@@ -6,10 +6,9 @@ import { ALL, topicAction } from '@/data/nextStep'
 import { useProgress } from '@/data/progress'
 import { questionsUrl } from '@/lib/routes'
 import { Bar, Panel } from './Dashboard'
-import { secondaryButton } from '@/components/shared/buttons'
 import { LEVELS, type TopicGrade } from '@/data/readiness'
-import { bandLabel } from '@/data/questionMeta'
-import { Tooltip } from '@/components/questions/MetaIcons'
+import { bandLabel, bandOf } from '@/data/questionMeta'
+import { ScoreDot, Tooltip } from '@/components/questions/MetaIcons'
 import { navigate } from '@/lib/router'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -42,12 +41,15 @@ export function ByTopic({ topics, className }: { topics: TopicGrade[]; className
 
 // By topic's table columns, shared by its header and rows. A long topic name wraps rather than
 // being cut off.
-const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_92px_minmax(104px,0.5fr)_10rem] gap-4'
+const TOPIC_COLUMNS =
+  'grid grid-cols-[minmax(9rem,1fr)_132px_112px_minmax(104px,0.5fr)_10rem] gap-4'
 
-// A topic on the list, opening its always- and often-asked questions in All questions. The level,
-// with how many of them you've practiced and how many of its concepts you understand, your average
-// on them, then one thing to do: whichever of practicing more or scoring higher is holding the
-// topic back, opening just those questions.
+// A topic on the list, opening its always- and often-asked questions in All questions. The level
+// (with the concepts you understand under it), your average on them as its band, how far you are to
+// the goal as a bar, then one thing to do: whichever of practicing more or scoring higher is holding
+// the topic back, opening just those questions. A topic with nothing practiced is just its name and
+// that action. What the icons and bars stand for ("2 of 38 practiced", "84% to goal") is for screen
+// readers.
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const progress = useProgress()
   const action = topicAction(t)
@@ -65,9 +67,10 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const noteId = useId()
   return (
     // The topic name is the row's link (stretched over it); the action sits above it. Cells with
-    // nothing yet (data-empty) show a dash in the table and drop out of the stacked phone row.
+    // nothing to show (data-empty) drop out of the stacked phone row.
     <li>
       <div
+        data-untested={started ? undefined : ''}
         className={cn(
           'report-topic relative -mx-2 items-center rounded-lg px-2 py-3 transition-colors hover:bg-row',
           TOPIC_COLUMNS,
@@ -82,70 +85,84 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
         >
           {t.topic}
         </button>
-        {/* The milestone reached, with how many of the topic's questions are practiced under it */}
-        <span className="min-w-0 text-[13px] font-medium text-ink-strong">
-          {t.practiced ? t.level : <span className="font-normal text-muted">Not tested</span>}
-          <span className="mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
-            {t.practiced} of {t.total} practiced
-          </span>
-          {/* Above the row's link, so the note shows on hover as well as on focus */}
-          {concepts.total > 0 && (
-            <span className="relative z-10 mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
-              <Tooltip
-                id={noteId}
-                side="bottom-start"
-                wrap
-                label="Ideas behind these questions you’ve shown you understand, in a study session or your drills"
-              >
-                <span
-                  tabIndex={0}
-                  aria-describedby={noteId}
-                  className="rounded-sm underline decoration-dotted underline-offset-2 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
-                >
-                  {concepts.understood} of {concepts.total} concepts understood
-                </span>
-              </Tooltip>
+        {started ? (
+          <span className="min-w-0 text-[13px] font-medium text-ink-strong">
+            {t.level}
+            <span className="sr-only">
+              , {t.practiced} of {t.total} practiced
             </span>
-          )}
-        </span>
-        <span data-empty={avg === null ? '' : undefined} className="text-[13px] text-ink">
-          <span className="sr-only">Average score </span>
-          <span aria-hidden="true" className="hidden text-muted">
-            Avg{' '}
-          </span>
-          {avg === null ? (
-            <>
-              <span aria-hidden="true" className="text-muted">
-                —
+            {/* Above the row's link, so the note shows on hover as well as on focus */}
+            {concepts.total > 0 && (
+              <span className="relative z-10 mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
+                <Tooltip
+                  id={noteId}
+                  side="bottom-start"
+                  wrap
+                  label="Ideas behind these questions you’ve shown you understand, in a study session or your drills"
+                >
+                  <span
+                    tabIndex={0}
+                    aria-describedby={noteId}
+                    className="rounded-sm underline decoration-dotted underline-offset-2 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+                  >
+                    {concepts.understood} of {concepts.total} concepts
+                    <span className="sr-only"> understood</span>
+                  </span>
+                </Tooltip>
               </span>
+            )}
+          </span>
+        ) : (
+          <span data-empty="" />
+        )}
+        {started ? (
+          <span
+            data-empty={avg === null ? '' : undefined}
+            className="flex items-center gap-1.5 text-[13px] text-ink"
+          >
+            <span className="sr-only">Average score </span>
+            <span aria-hidden="true" className="hidden text-muted">
+              Avg
+            </span>
+            {avg === null ? (
               <span className="sr-only">none yet</span>
-            </>
-          ) : (
-            bandLabel(avg)
-          )}
-        </span>
+            ) : (
+              <>
+                <ScoreDot band={bandOf(avg)} />
+                {bandLabel(avg)}
+              </>
+            )}
+          </span>
+        ) : (
+          <span data-empty="" />
+        )}
         {started ? (
           <span className="min-w-0">
             <Bar value={t.goalProgress} className="h-1.5" />
-            <span className="mt-1 block text-[11.5px] text-muted tabular-nums">
-              {Math.round(t.goalProgress * 100)}% to goal
-            </span>
+            <span className="sr-only">{Math.round(t.goalProgress * 100)}% to goal</span>
           </span>
         ) : (
-          <span data-empty="" aria-hidden="true" className="text-[13px] text-muted">
-            —
-          </span>
+          <span data-empty="" />
         )}
         <span className="relative z-10 justify-self-end">
+          {!started && (
+            <span className="sr-only">
+              Not tested, {t.practiced} of {t.total} practiced
+            </span>
+          )}
           {action ? (
             <button
               type="button"
               aria-label={`${action.label}: ${t.topic}`}
               onClick={() => navigate(action.to)}
-              className={secondaryButton}
+              className="group flex min-h-9 items-center gap-1 text-[13px] font-medium whitespace-nowrap text-brand hover:underline"
             >
               {action.label}
-              <ArrowRight className="size-3.5" strokeWidth={2} />
+              <ArrowRight
+                aria-hidden="true"
+                className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                strokeWidth={2}
+              />
             </button>
           ) : (
             <span className="flex items-center gap-1 text-[12px] font-medium text-ink-strong">

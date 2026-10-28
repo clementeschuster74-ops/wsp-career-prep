@@ -280,7 +280,7 @@ export default function App() {
           />
         ) : (
           <div className="study-library mx-auto max-w-[1024px] pb-16">
-            <Breadcrumb mode="study" current="All sessions">
+            <Breadcrumb mode="study">
               <span className="ml-auto max-[600px]:hidden">
                 <RolePicker />
               </span>
@@ -295,21 +295,13 @@ export default function App() {
                 </Suspense>
               </div>
             )}
-            {/* The whole library a topic at a time, with search and a Status filter */}
-            <div className="study-library-toolbar mt-10 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[18px] font-semibold text-ink-strong">All sessions</h2>
+            {/* The whole library a topic at a time. Search and the Status filter share the heading's
+                line, like the Question Bank's toolbar: the menu's chips flow as the toolbar's own
+                items, so they wrap below only when a filter is on. On phones the menu opens from
+                the toolbar's left edge, wherever Filters lands. */}
+            <div className="study-library-toolbar mt-10 flex flex-wrap items-center gap-2 max-[700px]:relative max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents">
+              <h2 className="mr-auto text-[15px] font-semibold text-ink-strong">All sessions</h2>
               <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
-            </div>
-            <div className="mt-5">
-              <ChapterTabs
-                value={chapter}
-                onChange={(c) => navigate(libraryUrl(c, statusFilter, query), { replace: true })}
-                // How many sessions each topic has, like the Question Bank's counts
-                count={(c) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)}
-              />
-            </div>
-            {/* Filters, like the Question Bank's: Status, with what's on as a chip */}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
               <FilterMenu
                 facets={[
                   {
@@ -336,6 +328,14 @@ export default function App() {
                 }))}
                 onToggle={(_, id) => setStatus(statusFilter === id ? null : (id as LessonStatus))}
                 onClear={() => setStatus(null)}
+              />
+            </div>
+            <div className="mt-5">
+              <ChapterTabs
+                value={chapter}
+                onChange={(c) => navigate(libraryUrl(c, statusFilter, query), { replace: true })}
+                // How many sessions each topic has, like the Question Bank's counts
+                count={(c) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)}
               />
             </div>
             <div className="mt-3">

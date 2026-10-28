@@ -2,6 +2,7 @@ import { FlameIcon } from '@phosphor-icons/react'
 import {
   ArrowRight,
   BookOpen,
+  ChartNoAxesColumnIncreasing,
   Check,
   FileText,
   MoveRight,
@@ -23,14 +24,13 @@ import {
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { suggestionsFor, timeOf } from '@/components/mock/suggestions'
+import { suggestionsFor } from '@/components/mock/suggestions'
 import { ScoreDot } from '@/components/questions/MetaIcons'
 import { Bar, Panel, WeeklyGoal } from '@/components/report/Dashboard'
 import { PlacementTest } from '@/components/report/PlacementTest'
 import { ProgressMenu } from '@/components/report/ProgressMenu'
 import { ByTopic, HowItWorks } from '@/components/report/ReportCard'
 import { ScoreTrend } from '@/components/report/ScoreTrend'
-import { secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { dayKey, practiceDays, streaks } from '@/data/activity'
 import { MOCKS, mockKindOf, mockKindOfSetup, mockResult } from '@/data/behavioral'
@@ -45,7 +45,7 @@ import {
   tierStart,
 } from '@/data/drillOrder'
 import { conceptDrillSet, focusAreas, type WeakConcept } from '@/data/focus'
-import { DEFAULT_SETUP, sourceQuestions } from '@/data/mock'
+import { sourceQuestions } from '@/data/mock'
 import { learnerModel } from '@/data/learner'
 import { TOP_BAR_END } from '@/data/nav'
 import { ALL, useRecommendedStep, type Step } from '@/data/nextStep'
@@ -274,24 +274,34 @@ function YourPath() {
   }, [])
   return (
     <div className="page-narrow mx-auto pt-6 pb-16">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
-          <h1
-            ref={title}
-            tabIndex={-1}
-            className="text-[28px] leading-9 font-semibold tracking-tight text-ink-strong outline-none"
-          >
-            Path
-          </h1>
-          <p className="mt-1 text-[15px] text-card-body tabular-nums">
-            <span className="font-semibold text-ink-strong">{standing(path)}</span>
-            {` · ${done} of ${path.length} stages done`}
-          </p>
-        </div>
-        <div className="min-w-0 max-[700px]:w-full">
+      <div className="flex items-center justify-between gap-x-4">
+        <h1
+          ref={title}
+          tabIndex={-1}
+          className="text-[28px] leading-9 font-semibold tracking-tight text-ink-strong outline-none"
+        >
+          Path
+        </h1>
+        {/* On a phone the picker keeps the title's row, as wide as the row leaves it */}
+        <div className="min-w-0 max-[700px]:max-w-60 max-[700px]:flex-1">
           <RolePicker />
         </div>
       </div>
+      {/* Where the path stands in words, then a segment for each stage done */}
+      <p className="mt-1 flex items-center gap-3 text-[15px]">
+        <span className="font-semibold text-ink-strong">{standing(path)}</span>
+        <span aria-hidden="true" className="flex gap-1">
+          {path.map((s) => (
+            <span
+              key={s.id}
+              className={cn('h-1.5 w-5 rounded-full', s.done ? 'bg-progress' : 'bg-ink/10')}
+            />
+          ))}
+        </span>
+        <span className="sr-only">
+          {done} of {path.length} stages done
+        </span>
+      </p>
       <div className="mt-8">
         <PathMap
           path={path}
@@ -354,7 +364,7 @@ function useNextStep(stage: Stage | null, items: Item[], progress: Progress, rol
 // all at once; a stage of topics takes the AI's pick among them (useNextStep), up to ten of its
 // questions not yet right; Mock Interviews opens the one to pass. Ringed in Prep Cyan, the first
 // thing seen. Under it the stage's checklist, where each part stands (not links: the card is the
-// way in), then the way to Path.
+// way in). Path is in the sidebar.
 const MOCK_MAX = 10
 function NextStep({
   stage,
@@ -383,43 +393,30 @@ function NextStep({
       ? mockListUrl(name, numbers)
       : (picked?.to ?? PATH_PATH)
   const title = !stage ? 'Every stage is done' : numbers.length ? name : (picked?.title ?? name)
-  const meta = numbers.length
-    ? `${numbers.length} ${numbers.length === 1 ? 'question' : 'questions'} · ${timeOf({ ...DEFAULT_SETUP, count: numbers.length })}`
-    : !stage
-      ? 'Keep it fresh'
-      : (picked?.task ?? '')
   return (
     <Panel id="next-title" title="Your next step" className={className}>
       <button
         type="button"
         onClick={() => navigate(to)}
-        aria-label={`Start mock interview: ${title}, ${meta}`}
+        // Where the stage stands is in the name; the strip's trail draws it
+        aria-label={`Start mock interview: ${title}${stage ? `, ${stage.status}` : ''}`}
         className="group flex w-full flex-col items-start gap-1 rounded-xl border-[1.5px] border-brand bg-brand-soft/60 px-4 py-4 text-left transition-colors hover:bg-brand-soft"
       >
         <span className="text-[20px] leading-snug font-semibold tracking-tight text-balance text-ink-strong">
           {title}
         </span>
-        <span className="text-[14px] leading-normal text-card-body">{meta}</span>
-        <span className="mt-3 flex w-full items-center gap-4">
-          <span className="flex items-center gap-1.5 text-[14px] font-semibold text-brand">
-            Start mock
-            <MoveRight
-              aria-hidden="true"
-              className="size-4 transition-transform group-hover:translate-x-0.5"
-              strokeWidth={2}
-            />
-          </span>
-          {/* The stage's progress as a meter; the words are for screen readers */}
-          {stage && (
-            <span className="ml-auto flex w-28 items-center gap-2">
-              <Bar value={stage.fill} className="h-1.5 flex-1" />
-              <span className="sr-only">{stage.status}</span>
-            </span>
-          )}
+        <span className="mt-3 flex items-center gap-1.5 text-[14px] font-semibold text-brand">
+          Start mock
+          <MoveRight
+            aria-hidden="true"
+            className="size-4 transition-transform group-hover:translate-x-0.5"
+            strokeWidth={2}
+          />
         </span>
       </button>
+      {/* Under 576px the card stands alone */}
       {stage && items.length > 0 && (
-        <ul aria-label={stage.name} className="mt-3 flex flex-1 flex-col">
+        <ul aria-label={stage.name} className="mt-3 flex flex-1 flex-col @max-xl:hidden">
           {items.slice(0, 5).map((x) => (
             <li key={x.id} className={DIVIDED_ROW}>
               <StageRow stage={stage.id} item={x} />
@@ -427,18 +424,6 @@ function NextStep({
           ))}
         </ul>
       )}
-      <button
-        type="button"
-        onClick={() => navigate(PATH_PATH)}
-        className="group mt-auto flex min-h-9 items-center gap-1 self-start pt-2 text-[13px] font-medium text-brand hover:underline"
-      >
-        Your path
-        <MoveRight
-          aria-hidden="true"
-          className="size-3.5 transition-transform group-hover:translate-x-0.5"
-          strokeWidth={2}
-        />
-      </button>
     </Panel>
   )
 }
@@ -479,10 +464,11 @@ function StageRow({ stage, item }: { stage: StageId; item: Item }) {
   )
 }
 
-// Where you stand, in one bar under the greeting: the stage you're on, your level (Intern to
-// Managing Director, from your technical drills) with what the next one takes and how it's worked
-// out, then four numbers on quality and habit, not volume. Each a cell with its label above its
-// value, split by hairlines; each opens where it's worked on.
+// Where you stand, in one bar under the greeting: the stage you're on as a track (its name under),
+// your level (Intern to Managing Director, from your technical drills) with what the next one takes
+// and how it's worked out, then four counts on quality and habit, not volume. Each cell has an icon
+// over its value, split by hairlines; each opens where it's worked on. The words for the icons are
+// in each cell's name, for screen readers.
 function StatStrip({
   role,
   progress,
@@ -514,14 +500,15 @@ function StatStrip({
       ? `${more} to ${nextLevel}`
       : `raise your average to reach ${nextLevel}`
   const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
+  const icon = 'size-4.5'
   return (
     <section
-      aria-label="Where you stand"
+      aria-label="Your stats at a glance"
       className={cn(
         // Hairlines are the gaps between cells over the border colour. On a phone the stage and
         // the level each take a row, then the counts two by two; wider, the stage beside the level
-        // over the four counts; from 672px (three columns of tiles under it), one row.
-        'grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-card-border bg-card-border @xl:grid-cols-4 @2xl:grid-cols-[1.2fr_1.8fr_repeat(4,1fr)]',
+        // over the four counts; from 896px, where every count has room for its unit, one row.
+        'grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-card-border bg-card-border @xl:grid-cols-4 @4xl:grid-cols-[1.4fr_1.5fr_repeat(4,1fr)]',
         className,
       )}
     >
@@ -532,19 +519,22 @@ function StatStrip({
             ? `${here.name}, stage ${path.indexOf(here) + 1} of ${path.length}, ${standing(path).toLowerCase()}`
             : standing(path)
         }
-        label={<StageTrail path={path} here={here} />}
+        icon={<StageTrail path={path} here={here} />}
         value={here ? here.name : standing(path)}
-        className="col-span-2 @2xl:col-span-1"
+        className="col-span-2 @4xl:col-span-1"
       />
       <div
-        className="col-span-2 flex min-h-11 flex-col justify-center gap-1 bg-surface px-3 py-2.5 @2xl:col-span-1 @4xl:px-4"
+        className="col-span-2 flex min-h-11 flex-col justify-center gap-1 bg-surface px-3 py-2.5 @4xl:col-span-1"
         aria-label={`${technical.level}, ${technical.done ? 'the top level' : more ? `${more} ${more === 1 ? 'question' : 'questions'} to ${nextLevel}` : toNext}`}
       >
-        <span className="-my-2 flex items-center gap-0.5 text-[13px] text-card-body">
-          Level
-          <HowItWorks role={role} />
+        <span className={cn(ICON_SLOT, 'text-icon-muted')}>
+          <ChartNoAxesColumnIncreasing aria-hidden="true" className={icon} strokeWidth={1.75} />
+          {/* The (i) is taller than the slot: it hangs into the cell's padding, so the value lines up with its neighbours' */}
+          <span className="-my-1.5 flex">
+            <HowItWorks role={role} />
+          </span>
         </span>
-        <span className="text-[13px] text-card-body">
+        <span className="text-[13px] leading-7 text-card-body">
           <span className={VALUE}>{technical.level}</span>
           {` · ${toNext}`}
         </span>
@@ -552,91 +542,130 @@ function StatStrip({
       <StatCell
         to={questionsUrl({ ...ALL, scores: ['shaky', 'almost', 'nailed'] })}
         name={`${drilled} drilled`}
-        label="Drilled"
+        icon={<Target aria-hidden="true" className={icon} strokeWidth={1.75} />}
         value={drilled}
+        unit="drilled"
       />
       <StatCell
         to={questionsUrl({ ...ALL, scores: ['nailed'] })}
         name={`${nailed} nailed`}
-        label="Nailed It"
+        icon={
+          <span className="flex [&_svg]:size-4.5">
+            <ScoreDot band="nailed" />
+          </span>
+        }
         value={nailed}
+        unit="nailed"
       />
       <StatCell
         to={PAGE_PATH.coaching}
         name={`${sessions} ${plural(sessions, 'session', 'sessions')}`}
-        label="Sessions"
+        icon={<BookOpen aria-hidden="true" className={icon} strokeWidth={1.75} />}
         value={sessions}
+        unit={plural(sessions, 'session', 'sessions')}
       />
       <StatCell
         to={PAGE_PATH['mock-interviews']}
         name={`${passed} ${plural(passed, 'mock passed', 'mocks passed')}`}
-        label="Mocks passed"
+        icon={<UsersRound aria-hidden="true" className={icon} strokeWidth={1.75} />}
         value={passed}
+        unit={plural(passed, 'mock passed', 'mocks passed')}
       />
     </section>
   )
 }
 
-const VALUE = 'text-[17px] leading-6 font-semibold text-ink-strong tabular-nums'
+// A cell's icon slot (22px, room for the stage on the track) and its value line (28px, so a name
+// and a number sit on one baseline across the cells).
+const ICON_SLOT = 'flex min-h-5.5 items-center'
+const VALUE = 'text-[17px] font-semibold text-ink-strong'
 
-// A cell of the bar: its label over its value, the whole cell opening where it's worked on. `name`
-// is what a screen reader says ("25 drilled"), the value first.
+// A cell of the bar: its icon over its value, the whole cell opening where it's worked on. A count
+// (it has a `unit`) is a 22px number and a quiet 13px unit; at 0 the icon and number go faint.
+// `name` is what a screen reader says ("25 drilled"), the value first.
 function StatCell({
   to,
   name,
-  label,
+  icon,
   value,
+  unit,
   className,
 }: {
   to: string
   name?: string
-  label: ReactNode
+  icon: ReactNode
   value: ReactNode
+  unit?: string
   className?: string
 }) {
+  const zero = value === 0
   return (
     <button
       type="button"
       onClick={() => navigate(to)}
       aria-label={name}
       className={cn(
-        'group flex min-h-11 flex-col justify-center gap-1 bg-surface px-3 py-2.5 text-left transition-colors hover:bg-row @4xl:px-4',
+        'group flex min-h-11 flex-col justify-center gap-1 bg-surface px-3 py-2.5 text-left transition-colors hover:bg-row',
         className,
       )}
     >
-      <span aria-hidden="true" className="flex min-h-5 items-center text-[13px] text-card-body">
-        {label}
+      <span
+        aria-hidden="true"
+        className={cn(
+          ICON_SLOT,
+          zero ? 'text-icon-faint [&_svg]:text-icon-faint' : 'text-icon-muted',
+        )}
+      >
+        {icon}
       </span>
-      <span className={cn(VALUE, 'group-hover:text-brand')}>
-        {typeof value === 'number' ? value.toLocaleString() : value}
+      <span className="flex flex-wrap items-baseline gap-x-1.5 leading-7">
+        <span
+          className={cn(
+            unit ? 'text-[22px] font-semibold tabular-nums' : VALUE,
+            zero ? 'text-muted' : 'text-ink-strong',
+            'group-hover:text-brand',
+          )}
+        >
+          {typeof value === 'number' ? value.toLocaleString() : value}
+        </span>
+        {unit && <span className="text-[13px] text-card-body">{unit}</span>}
       </span>
     </button>
   )
 }
 
-// The five stages as their icons on a hairline: a green check once done, cyan for the one you're
-// on, faint for those ahead (the line green as far as the stages done).
+// The five stages as a track: a green check once done, the one you're on larger and in Prep Cyan
+// (the track fills toward the next as far as the stage has come), the rest muted, the line green
+// as far as the stages done.
 function StageTrail({ path, here }: { path: Stage[]; here: Stage | null }) {
   return (
-    <span className="flex items-center">
+    <span className="flex w-full items-center justify-between">
       {path.map((s, i) => {
         const Icon = STAGE_ICON[s.id]
+        const current = s.id === here?.id
+        const before = path[i - 1]
         return (
           <Fragment key={s.id}>
-            {i > 0 && (
-              <span
-                className={cn('h-px w-2.5', path[i - 1].done ? 'bg-progress' : 'bg-card-border')}
-              />
-            )}
+            {before &&
+              (before.id === here?.id ? (
+                <Bar value={here.fill} className="h-0.5 flex-1" />
+              ) : (
+                <span
+                  className={cn(
+                    'h-0.5 flex-1 rounded-full',
+                    before.done ? 'bg-progress' : 'bg-ink/10',
+                  )}
+                />
+              ))}
             {s.done ? (
-              <span className="flex size-4.5 items-center justify-center rounded-full bg-progress text-on-ink">
+              <span className="flex size-4.5 shrink-0 items-center justify-center rounded-full bg-progress text-on-ink">
                 <Check className="size-3" strokeWidth={3.5} />
               </span>
             ) : (
               <Icon
-                size={18}
-                weight={s.id === here?.id ? 'fill' : 'duotone'}
-                className={s.id === here?.id ? 'text-brand' : 'text-icon-faint'}
+                size={current ? 22 : 18}
+                weight={current ? 'fill' : 'duotone'}
+                className={cn('shrink-0', current ? 'text-brand' : 'text-icon-muted')}
               />
             )}
           </Fragment>
@@ -930,9 +959,9 @@ function QuickActions({
   )
 }
 
-// The concepts you keep missing, worst first, each with one way to fix it: Learn (its study
-// session, opened on it) or, once learned there, Test yourself (a short drill on its questions).
-// Five, then Show all.
+// The concepts you keep missing, worst first, each a row that opens one way to fix it: Learn (its
+// study session, opened on it) or, once learned there, Test yourself (a short drill on its
+// questions). What was missed is in the row's name, for screen readers. Five, then Show all.
 const SHOWN = 5
 function WeakSpots({ progress, className }: { progress: Progress; className?: string }) {
   const weak = useMemo(
@@ -941,16 +970,7 @@ function WeakSpots({ progress, className }: { progress: Progress; className?: st
   )
   const [all, setAll] = useState(false)
   return (
-    <Panel
-      id="weak-title"
-      title="Weak spots"
-      className={className}
-      action={
-        weak.length > 0 && (
-          <span className="text-[12px] text-card-body tabular-nums">{weak.length}</span>
-        )
-      }
-    >
+    <Panel id="weak-title" title="Weak spots" className={className}>
       {weak.length ? (
         <>
           <ul className="-mx-2">
@@ -976,26 +996,32 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
     w.learned && first
       ? questionsUrl({ ...ALL, topic: w.concept.topic, concept: w.concept.id }, first.number, true)
       : `${PAGE_PATH.coaching}/${w.concept.lessons[0]}?focus=${encodeURIComponent(w.concept.id)}`
+  const action = w.learned ? 'Test yourself' : 'Learn'
   return (
-    <li className="flex items-center gap-3 rounded-lg px-2 py-2">
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13.5px] font-medium break-words text-ink-strong">
-          {w.concept.title}
-        </span>
-        <span className="block text-[12px] break-words text-card-body">
-          {/* Shaky in a study session alone can make it weak, with no question missed */}
-          {CHAPTER_SHORT[w.concept.topic]}
-          {n > 0 && ` · ${n} missed`}
-          {w.shaky ? ' · Shaky in study' : ''}
-        </span>
-      </span>
+    <li>
       <button
         type="button"
         onClick={() => navigate(to)}
-        className={cn(secondaryButton, 'shrink-0')}
+        // Shaky in a study session alone can make it weak, with no question missed
+        aria-label={`${action}: ${w.concept.title}, ${CHAPTER_SHORT[w.concept.topic]}${n > 0 ? `, ${n} missed` : ''}${w.shaky ? ', Shaky in study' : ''}`}
+        className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-row"
       >
-        {w.learned ? 'Test yourself' : 'Learn'}
-        <ArrowRight className="size-3.5" strokeWidth={2} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13.5px] font-medium break-words text-ink-strong">
+            {w.concept.title}
+          </span>
+          <span className="block text-[12px] break-words text-card-body">
+            {CHAPTER_SHORT[w.concept.topic]}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-brand group-hover:underline">
+          {action}
+          <ArrowRight
+            aria-hidden="true"
+            className="size-3.5 transition-transform group-hover:translate-x-0.5"
+            strokeWidth={2}
+          />
+        </span>
       </button>
     </li>
   )
@@ -1013,25 +1039,9 @@ function MockHistory({
   className?: string
 }) {
   const mocks = mocksByDate(progress).filter((m) => m.done)
-  const ongoing = mocksByDate(progress).find((m) => !m.done)
   const [all, setAll] = useState(false)
   return (
-    <Panel
-      id="mocks-title"
-      title="Mock interviews"
-      className={className}
-      action={
-        <button
-          type="button"
-          onClick={() =>
-            navigate(`${PAGE_PATH['mock-interviews']}/${ongoing ? ongoing.id : 'new'}`)
-          }
-          className="text-[12.5px] font-medium text-brand hover:underline"
-        >
-          {ongoing ? 'Resume' : 'Start one'}
-        </button>
-      }
-    >
+    <Panel id="mocks-title" title="Mock interviews" className={className}>
       {mocks.length ? (
         <>
           <ul className="-mx-2">

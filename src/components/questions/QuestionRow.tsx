@@ -5,6 +5,7 @@ import { numberOf, type Question } from '@/data/questions'
 import { TAGS, bandLabel, type ListTier, type Tag } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 import {
+  MetaIcon,
   QuestionMeta,
   ScoreDot,
   StarIcon,
@@ -101,6 +102,11 @@ export function QuestionRow({
           <div
             onPointerEnter={() => setWaysReady(true)}
             onFocus={() => setWaysReady(true)}
+            // The icons' tooltips sit above the row's stretched button, so a click on one still
+            // opens the answer (the keyboard has the row's own button)
+            onClick={(e) => {
+              if (!(e.target as Element).closest('button')) onQuickToggle(!quickOpen)
+            }}
             // Every item is as tall as the wordings chip, so the line sits the same distance under
             // the question whether or not the chip shares it.
             className="question-row-meta mt-1 ml-[74px] flex flex-wrap items-center gap-x-3 gap-y-1.5 *:min-h-7"
@@ -116,16 +122,18 @@ export function QuestionRow({
               />
             )}
             {score !== undefined && (
-              <span className="flex items-center gap-1.5 text-[13px] text-muted">
-                <ScoreDot band={scoreBandOf(drill)} />
-                {bandLabel(score)}
-              </span>
+              <MetaIcon label={bandLabel(score)}>
+                <ScoreDot band={scoreBandOf(drill)} className="size-4" />
+              </MetaIcon>
             )}
             {note && (
-              <span className="flex items-center gap-1.5 text-[13px] text-muted">
-                <NotebookPen aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                Your note
-              </span>
+              <MetaIcon label="Your note">
+                <NotebookPen
+                  aria-hidden="true"
+                  className="size-4 text-icon-muted"
+                  strokeWidth={1.75}
+                />
+              </MetaIcon>
             )}
           </div>
           {x.variants && x.variants.length > 0 && (waysReady || waysOpen) && (
@@ -205,13 +213,17 @@ export function QuestionRow({
       >
         <div className="answer-reveal-body">
           <div className="question-row-answer mr-3 mb-4 ml-[87px] max-w-[60ch] pt-3">
-            <p className="mb-2 text-[12px] font-medium text-muted">Ideal answer</p>
             <AnswerText text={x.a} className="text-[15px] leading-relaxed text-ink" />
             {note && (
-              <>
-                <p className="mt-5 mb-2 text-[12px] font-medium text-muted">Your note</p>
-                <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">{note}</p>
-              </>
+              <p className="mt-5 flex gap-2.5 text-[15px] leading-relaxed whitespace-pre-line text-ink">
+                <NotebookPen
+                  aria-hidden="true"
+                  className="mt-1 size-4 shrink-0 text-icon-muted"
+                  strokeWidth={1.75}
+                />
+                <span className="sr-only">Your note: </span>
+                <span className="min-w-0">{note}</span>
+              </p>
             )}
           </div>
         </div>

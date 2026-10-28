@@ -1,6 +1,6 @@
-import { ArrowUpRight, Lightbulb, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Lightbulb, RotateCcw, X } from 'lucide-react'
 import { bandLabel } from '@/data/questionMeta'
-import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import {
   coachTurn,
   explainFromKeyPoints,
@@ -36,11 +36,12 @@ import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
-import { brandButton, quietButton } from '@/components/shared/buttons'
+import { brandButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
 import { CoachMark } from '../shared/CoachMark'
 import { AnswerText } from './AnswerText'
+import { Tooltip } from './MetaIcons'
 import { VoiceView, type VoicePhase } from '../shared/VoiceView'
 import { loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
 
@@ -627,18 +628,20 @@ export function DrillPanel({
         </span>
         <span className="flex-1" />
         {onOpenInCoach && (
-          <button
-            type="button"
-            onClick={() => {
-              speech.abort()
-              voice.hush()
-              onOpenInCoach()
-            }}
-            className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-[12.5px] font-medium text-brand hover:bg-row"
-          >
-            Open in AI Coach
-            <ArrowUpRight className="size-3.5" strokeWidth={2} />
-          </button>
+          <Tooltip label="Open in AI Coach" side="bottom-end">
+            <button
+              type="button"
+              aria-label="Open in AI Coach"
+              onClick={() => {
+                speech.abort()
+                voice.hush()
+                onOpenInCoach()
+              }}
+              className="flex size-11 shrink-0 items-center justify-center rounded-lg text-brand hover:bg-row"
+            >
+              <ArrowUpRight aria-hidden="true" className="size-[18px]" strokeWidth={2} />
+            </button>
+          </Tooltip>
         )}
         <button
           type="button"
@@ -779,7 +782,6 @@ export function DrillPanel({
           <QuestionPicker
             lessonId={base.lesson}
             title="Practice a different question"
-            note="The Coach asks it here next. Its answer stays hidden."
             onClose={(picked) => {
               setPicking(false)
               if (picked && picked.id !== base.id) onSwitchQuestion?.(picked)
@@ -816,48 +818,47 @@ function ResultCard({
 }) {
   const points = score.points.map((p) => p.result)
   const ten = outOf10(points, score.helped, score.delivery?.result, score.hinted)
+  const bulbId = useId()
   // What was missed: the AI's sentences, or (scored without AI) the key points that fell short.
   const missed = score.missed ?? score.points.filter((p) => p.result !== 'hit').map((p) => p.point)
   const next = [
-    {
-      label: 'Try again',
-      detail: ten === 10 ? 'Redo it to lock it in.' : 'Redo it and aim to nail it.',
-      onClick: onRetry,
-    },
-    onStudy && {
-      label: 'Study the concepts',
-      detail: 'Learn this question’s concepts in a guided study session.',
-      onClick: onStudy,
-    },
-    onNext && { label: 'Next question', detail: 'Move on to the next one.', onClick: onNext },
+    { label: 'Try again', icon: RotateCcw, onClick: onRetry },
+    onStudy && { label: 'Study the concepts', icon: BookOpen, onClick: onStudy },
+    onNext && { label: 'Next question', icon: ArrowRight, onClick: onNext },
   ].filter((o) => !!o)
+  // Help or a hint caps the band: a bulb beside it, the rule in its tooltip
+  const capped = score.helped
+    ? 'Since you needed help on this one, it counts as Shaky for now. Drill it again later to raise it.'
+    : score.hinted
+      ? 'You used a hint, so the best this one can be is Almost There. Drill it again without one to nail it.'
+      : null
   return (
     <section
       aria-label="Drill result"
       // Scrolled to the top of the conversation
       className={cn('scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
     >
-      <p className="text-[15px] font-semibold">
+      <p className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold">
         {bandLabel(ten)}
+        {capped && (
+          <Tooltip id={bulbId} label={capped} side="bottom" wrap>
+            <span
+              tabIndex={0}
+              aria-describedby={bulbId}
+              className="flex size-5 items-center justify-center rounded-md text-icon-muted"
+            >
+              <Lightbulb aria-hidden="true" className="size-4" strokeWidth={2} />
+              <span className="sr-only">{score.helped ? 'Needed help' : 'Used a hint'}</span>
+            </span>
+          </Tooltip>
+        )}
         {score.first !== undefined && (
-          <span className="ml-2 text-[13px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             First try: {bandLabel(score.first)}
           </span>
         )}
       </p>
       <p>{debrief}</p>
-      {score.helped && (
-        <p className="text-card-body">
-          Since you needed help on this one, it counts as Shaky for now. Drill it again later to
-          raise it.
-        </p>
-      )}
-      {score.hinted && !score.helped && (
-        <p className="text-card-body">
-          You used a hint, so the best this one can be is Almost There. Drill it again without one
-          to nail it.
-        </p>
-      )}
       {/* Content (the key points, below) and delivery: how the answer was built */}
       {score.delivery?.note && (
         <div>
@@ -896,28 +897,25 @@ function ResultCard({
           />
         </div>
       )}
-      <div>
-        <p className="font-semibold">What do you want to do next?</p>
-        <div className="mt-2 grid gap-2">
-          {next.map((o) => (
-            <button
-              key={o.label}
-              type="button"
-              onClick={o.onClick}
-              className="flex flex-col items-start justify-start rounded-lg border border-card-border-hover px-3 py-2.5 text-left transition-colors hover:bg-row"
-            >
-              <span className="block text-[13.5px] font-medium">{o.label}</span>
-              <span className="mt-0.5 block text-[12.5px] leading-snug text-card-body">
-                {o.detail}
-              </span>
-            </button>
-          ))}
-        </div>
+      <div className="flex gap-2">
+        {next.map(({ label, icon: Icon, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            className={cn(
+              secondaryButton,
+              'min-h-16 min-w-0 flex-1 flex-col gap-1.5 rounded-xl px-2 py-2.5 text-center text-[12.5px] leading-tight whitespace-normal',
+            )}
+          >
+            <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+            {label}
+          </button>
+        ))}
       </div>
       {score.by === 'rules' && (
         <p className="text-[11px] text-muted">
-          Scored without AI (it isn’t set up here), by checking for each key point’s main terms, so
-          wording matters more than it would with a real interviewer.
+          Scored without AI, by each key point’s main terms, so wording matters more.
         </p>
       )}
     </section>

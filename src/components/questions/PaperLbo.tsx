@@ -208,13 +208,10 @@ export function PaperLbo() {
       </header>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <span id={`${id}-level`} className="text-[14px] font-medium text-ink-strong">
-          Difficulty
-        </span>
         <div
           ref={pill}
           role="group"
-          aria-labelledby={`${id}-level`}
+          aria-label="Difficulty"
           aria-describedby={`${id}-level-about`}
           className="coach-switch lbo-levels slide-indicator"
         >

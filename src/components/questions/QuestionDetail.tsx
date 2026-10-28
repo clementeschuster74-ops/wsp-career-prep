@@ -1,13 +1,15 @@
 import {
-  ArrowLeft,
   ArrowRight,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Eye,
   EyeOff,
   Flag,
+  FilterX,
   Keyboard,
+  Lightbulb,
   ListOrdered,
   ListPlus,
   NotebookPen,
@@ -76,6 +78,7 @@ import { ReportDialog } from './ReportProblem'
 import { MyQuestionDialog } from './MyQuestionDialog'
 import { Confirm } from '@/components/report/ProgressMenu'
 import { AddToSetDialog } from './StudySets'
+import { FilterItem } from './FilterControls'
 
 // One question on its own page, as a study card. `list` is the filtered list the student opened it
 // from, so Back, Next, and Contents walk that same list. The answer stays hidden until they reveal
@@ -164,8 +167,6 @@ export function QuestionDetail({
     const found = findLesson(id)?.lesson
     return found ? [found] : []
   })
-  // The part of the topic it belongs to, in the breadcrumb between the topic and the number.
-  const section = findLesson(x.lesson)?.section.title
   const difficulty = DIFFICULTIES.find((d) => d.id === x.difficulty)?.label
   // The Coach's drill, in its panel. It opens only when asked, and stays open from question to
   // question.
@@ -302,7 +303,7 @@ export function QuestionDetail({
 
   const position = `${(index + 1).toLocaleString()} of ${list.length.toLocaleString()}`
   const step =
-    'flex h-11 items-center gap-2 rounded-full border text-[14px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40'
+    'flex h-11 items-center justify-center rounded-full border text-[14px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40'
   const quiet = 'border-card-border-hover bg-surface text-ink-strong hover:bg-row'
   const brand = 'border-brand bg-brand font-semibold text-page hover:brightness-95'
   const markButton = 'flex size-11 items-center justify-center rounded-full transition-colors'
@@ -320,7 +321,7 @@ export function QuestionDetail({
             {sealed ? sealed.back : 'Questions'}
           </button>
           {sealed ? (
-            <p className="min-w-0 flex-1 truncate text-right text-[13.5px] font-medium text-ink-strong tabular-nums">
+            <p className="min-w-0 flex-1 text-right text-[13.5px] font-medium text-ink-strong tabular-nums">
               {sealed.name} · {position}
             </p>
           ) : (
@@ -328,20 +329,20 @@ export function QuestionDetail({
           )}
           {bank && (
             <>
-              {/* Which list this is, and its filters, folded into one button */}
-              <FiltersMenu
-                browsing={bank.browsing}
-                position={position}
-                onShowAll={bank.onShowAll}
-              />
-              <button
-                type="button"
-                onClick={() => setContentsOpen(true)}
-                className="-mr-3 flex h-11 items-center gap-2 rounded-[10px] px-3 text-[13.5px] text-ink transition-colors hover:bg-row hover:text-ink-strong max-sm:min-w-11 max-sm:justify-center"
-              >
-                <ListOrdered aria-hidden="true" className="size-4" strokeWidth={2} />
-                <span className="max-sm:sr-only">Contents</span>
-              </button>
+              {/* The list's filters in one icon button (a set or My questions has none) */}
+              {bank.browsing.controls && (
+                <FiltersMenu browsing={bank.browsing} onShowAll={bank.onShowAll} />
+              )}
+              <Tooltip label="Contents" side="bottom-end">
+                <button
+                  type="button"
+                  aria-label="Contents"
+                  onClick={() => setContentsOpen(true)}
+                  className="-mr-3 flex size-11 items-center justify-center rounded-[10px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+                >
+                  <ListOrdered aria-hidden="true" className="size-4" strokeWidth={2} />
+                </button>
+              </Tooltip>
             </>
           )}
         </div>
@@ -354,37 +355,25 @@ export function QuestionDetail({
           aria-labelledby={titleId}
           className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
         >
-          {/* One line whatever the question: the section gives way first, then the topic */}
-          <div className="flex min-h-11 shrink-0 items-center gap-x-4 text-[13px] text-muted max-sm:gap-x-3">
+          {/* Where it sits, then right-aligned how hard it is, how the last drill went, the note and
+              the shortcuts. Nothing clips: a long topic wraps, and the icons drop to a line of their
+              own before they would crowd it. */}
+          <div className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-4 text-[13px] text-muted max-sm:gap-x-3">
             <nav aria-label="Breadcrumb" className="min-w-0">
               <ol className="flex min-w-0 items-center gap-2">
-                <li className="min-w-0 truncate max-sm:min-w-11">
+                <li className="min-w-0">
                   {bank ? (
                     <button
                       type="button"
                       onClick={bank.onTopic}
-                      className="flex min-h-11 max-w-full items-center underline-offset-2 hover:text-ink-strong hover:underline"
+                      className="flex min-h-11 items-center text-left underline-offset-2 hover:text-ink-strong hover:underline"
                     >
-                      {/* (a button's own text doesn't take an ellipsis) */}
-                      <span className="truncate">{chapterOf(x)}</span>
+                      {chapterOf(x)}
                     </button>
                   ) : (
                     chapterOf(x)
                   )}
                 </li>
-                {section && (
-                  <>
-                    <li aria-hidden="true" className="text-icon-faint max-[480px]:hidden">
-                      /
-                    </li>
-                    <li
-                      className="min-w-0 shrink-[999] truncate max-[480px]:hidden"
-                      title={section}
-                    >
-                      {section}
-                    </li>
-                  </>
-                )}
                 <li aria-hidden="true" className="text-icon-faint">
                   /
                 </li>
@@ -393,20 +382,19 @@ export function QuestionDetail({
                 </li>
               </ol>
             </nav>
-            <span className="flex min-h-11 shrink-0 items-center gap-1.5">
-              <DifficultyIcon level={x.difficulty} />
-              {/* Beside a last-drill chip, phones keep only the bars, so the number still fits */}
-              <span className={cn(band !== 'none' && 'max-sm:sr-only')}>{difficulty}</span>
-            </span>
-            {/* How the last drill went: a chip in the row, so it never adds a line */}
-            {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
-            {/* Right-aligned, in a slot of its own so the row doesn't shift when a note exists */}
-            <div className="ml-auto flex shrink-0 items-center">
-              {/* (on phones only once there is one: that room goes to the breadcrumb) */}
-              <div className={cn('flex w-11 justify-end sm:w-[4.75rem]', !note && 'max-sm:w-0')}>
+            <div className="ml-auto flex items-center gap-x-4 max-sm:gap-x-3">
+              <Tooltip label={difficulty ?? ''} side="bottom-end">
+                <span className="flex min-h-11 items-center">
+                  <DifficultyIcon level={x.difficulty} className="size-4" />
+                  <span className="sr-only">{difficulty}</span>
+                </span>
+              </Tooltip>
+              {/* How the last drill went: in the row, so it never adds a line */}
+              {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
+              <div className="-mr-3.5 flex items-center">
                 {note && <NoteChip note={note} onOpen={() => setNoting(true)} />}
+                <Shortcuts />
               </div>
-              <Shortcuts />
             </div>
           </div>
 
@@ -567,19 +555,19 @@ export function QuestionDetail({
             </div>
           </div>
 
-          {/* Back at the left, where this is in the middle, Next at the right, like the card's
-                edges. Once the answer is showing, Next is the main action. On
-                phones it's a bar fixed at the bottom of the screen, in the thumb's reach. */}
+          {/* Back at the left, where this is in the middle, Next at the right: two round arrows
+                around the bare position (the question each goes to is in its name). Once the answer
+                is showing, Next is the main action. On phones it's a bar fixed at the bottom of the
+                screen, in the thumb's reach. */}
           <nav aria-label="Previous and next question" className="question-steps">
             <button
               type="button"
               disabled={!prev}
               onClick={() => onGo(index - 1)}
               aria-label={prev ? `Back to the previous question: ${prev.q}` : 'Back'}
-              className={cn(step, quiet, 'pr-4 pl-3')}
+              className={cn(step, 'w-11', quiet)}
             >
-              <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={2} />
-              Back
+              <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={2} />
             </button>
             <span className="shrink-0 text-center text-[13px] whitespace-nowrap text-muted tabular-nums">
               {position}
@@ -589,7 +577,7 @@ export function QuestionDetail({
               <button
                 type="button"
                 onClick={() => setFinishing(true)}
-                className={cn(step, brand, 'pr-4 pl-4')}
+                className={cn(step, 'px-5', brand)}
               >
                 Finish
               </button>
@@ -599,39 +587,12 @@ export function QuestionDetail({
                 disabled={!next}
                 onClick={() => onGo(index + 1)}
                 aria-label={next ? `Next question: ${next.q}` : 'Next'}
-                className={cn(step, revealed && next ? brand : quiet, 'pr-3 pl-4')}
+                className={cn(step, 'w-11', revealed && next ? brand : quiet)}
               >
-                Next
-                <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+                <ChevronRight aria-hidden="true" className="size-5" strokeWidth={2} />
               </button>
             )}
           </nav>
-          {/* The card's side edges are Back and Next too, for the pointer (the keyboard has the
-              buttons above and the arrow keys) */}
-          {prev && (
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-hidden="true"
-              data-side="back"
-              className="question-edge"
-              onClick={() => onGo(index - 1)}
-            >
-              <ChevronLeft className="size-5" strokeWidth={2} />
-            </button>
-          )}
-          {next && (
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-hidden="true"
-              data-side="next"
-              className="question-edge"
-              onClick={() => onGo(index + 1)}
-            >
-              <ChevronRight className="size-5" strokeWidth={2} />
-            </button>
-          )}
         </article>
 
         {SHOW_SESSIONS && sessions.length > 0 && (
@@ -956,26 +917,21 @@ function MoreMenu({
   )
 }
 
-// In the card's top row once there is a note: opens it; hovering or focusing shows its first line.
+// In the card's top row once there is a note: its icon opens it; hovering or focusing shows its
+// first line.
 function NoteChip({ note, onOpen }: { note: string; onOpen: () => void }) {
   const id = useId()
   const first = note.trim().split('\n')[0]
   return (
-    <Tooltip
-      id={id}
-      label={first.length > 90 ? `${first.slice(0, 90)}…` : first}
-      side="bottom-end"
-      wrap
-    >
+    <Tooltip id={id} label={first} side="bottom-end" wrap>
       <button
         type="button"
         aria-label="Edit note"
         aria-describedby={id}
         onClick={onOpen}
-        className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-1 text-[13px] transition-colors hover:text-ink-strong"
+        className="flex size-11 items-center justify-center rounded-md transition-colors hover:text-ink-strong"
       >
-        <NotebookPen aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-        <span className="max-sm:sr-only">Note</span>
+        <NotebookPen aria-hidden="true" className="size-4" strokeWidth={1.75} />
       </button>
     </Tooltip>
   )
@@ -983,7 +939,7 @@ function NoteChip({ note, onOpen }: { note: string; onOpen: () => void }) {
 
 // The question's private note, in a panel docked to the right edge (a bottom sheet on phones), so
 // the card stays where it is. It saves as you type (after a short pause, and when it closes), so
-// there's no Save: a quiet "Saved" says so. Delete note clears it. The AI Coach reads it.
+// there's no Save: a quiet check says so. Delete note clears it. The AI Coach reads it.
 const NOTE_PAUSE = 400
 function NotePanel({
   question,
@@ -1032,14 +988,9 @@ function NotePanel({
     <Modal label={`Note on ${id}`} drawer className="note-modal" onClose={onClose}>
       <div className="note-panel flex h-full w-[380px] max-w-full flex-col border-l border-card-border bg-surface shadow-lg">
         <div className="flex items-start gap-3 border-b border-card-border px-5 pt-3 pb-3">
-          <div className="min-w-0 flex-1 pt-1">
-            <p className="text-[15px] font-semibold text-ink-strong">
-              Note <span className="font-medium text-muted">{id}</span>
-            </p>
-            <p className="truncate text-[13px] text-card-body" title={question.q}>
-              {question.q}
-            </p>
-          </div>
+          <p className="min-w-0 flex-1 pt-3 text-[15px] font-semibold text-ink-strong">
+            Note <span className="font-medium text-muted">{id}</span>
+          </p>
           <button
             type="button"
             aria-label="Close note"
@@ -1060,18 +1011,21 @@ function NotePanel({
             maxLength={LIMITS.note}
             // (Modal puts focus here, once it has noted where to return it)
             aria-describedby={hintId}
-            placeholder="What to remember, a mistake you made, how you'd say it…"
             onChange={(e) => change(e.target.value)}
             className="question-note block min-h-32 w-full flex-1 rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
           />
           <p id={hintId} className="mt-2 text-[12px] text-muted">
-            Saved on this device. When you practice this question, it’s sent to the AI Coach with
-            your answer.
+            Saved on this device and sent to the AI Coach with your answer.
           </p>
           {/* A fixed row, so nothing moves as it saves or when Delete appears */}
           <div className="mt-1 flex min-h-11 items-center gap-3 text-[12.5px] text-muted">
-            <span role="status" className={cn('min-w-12', !saved && 'invisible')}>
-              {saved ? 'Saved' : ''}
+            <span role="status" className="flex size-5 items-center justify-center">
+              {saved && (
+                <>
+                  <Check aria-hidden="true" className="size-4" strokeWidth={2.25} />
+                  <span className="sr-only">Saved</span>
+                </>
+              )}
             </span>
             {draft.length >= LIMITS.note - 200 && (
               <span className="tabular-nums">
@@ -1102,7 +1056,8 @@ function NotePanel({
   )
 }
 
-// "Shortcuts" at the card's bottom right (from 640px): a small popover over it listing the page's keys.
+// The keyboard icon in the card's top row (from 640px): a small popover over it with the page's keys,
+// each beside the icon of what it does.
 function Shortcuts() {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -1114,19 +1069,43 @@ function Shortcuts() {
     if (refocus) buttonRef.current?.focus()
   }
   useDismiss(open, rootRef, close)
+  const icon = 'size-4 text-icon-muted'
+  // The keys and their icons are for the eye; each row's one name is for everything else.
+  const keys = [
+    {
+      name: 'Left and right arrows: previous and next question',
+      keys: [<kbd key="l">←</kbd>, <kbd key="r">→</kbd>],
+      icons: [
+        <ChevronLeft key="l" aria-hidden="true" className={icon} strokeWidth={2} />,
+        <ChevronRight key="r" aria-hidden="true" className={icon} strokeWidth={2} />,
+      ],
+    },
+    {
+      name: 'Space: reveal or hide the answer',
+      keys: [<kbd key="s">Space</kbd>],
+      icons: [<Eye key="e" aria-hidden="true" className={icon} strokeWidth={2} />],
+    },
+    {
+      name: 'Escape: close the Coach',
+      keys: [<kbd key="e">Esc</kbd>],
+      icons: [<X key="x" aria-hidden="true" className={icon} strokeWidth={2} />],
+    },
+  ]
   return (
-    <div ref={rootRef} className="relative -mr-2.5 ml-auto max-sm:hidden">
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        onClick={() => (open ? close(false) : setOpen(true))}
-        className="flex h-11 items-center gap-1.5 rounded-[10px] px-2.5 text-[12.5px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
-      >
-        <Keyboard aria-hidden="true" className="size-[15px]" strokeWidth={1.75} />
-        Shortcuts
-      </button>
+    <div ref={rootRef} className="relative max-sm:hidden">
+      <Tooltip label="Shortcuts" side="bottom-end">
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-label="Shortcuts"
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          onClick={() => (open ? close(false) : setOpen(true))}
+          className="flex size-11 items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
+        >
+          <Keyboard aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+        </button>
+      </Tooltip>
       {open && (
         <div
           ref={panelRef}
@@ -1135,21 +1114,19 @@ function Shortcuts() {
           aria-label="Keyboard shortcuts"
           className="wsp-popover question-keys absolute top-full right-0 z-30 mt-2 w-max rounded-xl border border-card-border bg-surface p-4 shadow-lg"
         >
-          <dl className="grid grid-cols-[auto_auto] items-center gap-x-5 gap-y-2.5 text-[13px]">
-            <dt className="flex gap-1">
-              <kbd aria-label="Left arrow">←</kbd>
-              <kbd aria-label="Right arrow">→</kbd>
-            </dt>
-            <dd className="text-ink">Previous or next question</dd>
-            <dt>
-              <kbd>Space</kbd>
-            </dt>
-            <dd className="text-ink">Reveal or hide the answer</dd>
-            <dt>
-              <kbd>Esc</kbd>
-            </dt>
-            <dd className="text-ink">Close the Coach</dd>
-          </dl>
+          <ul className="space-y-2.5">
+            {keys.map((k) => (
+              <li key={k.name} className="flex items-center justify-between gap-6">
+                <span className="sr-only">{k.name}</span>
+                <span aria-hidden="true" className="flex items-center gap-1">
+                  {k.keys}
+                </span>
+                <span aria-hidden="true" className="flex items-center gap-1">
+                  {k.icons}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
@@ -1232,7 +1209,7 @@ function Contents({
             scope: otherTopic ? shownTopic : browsing.scope,
             filters: browsing.filters.map((f) => ({ key: f.key, label: f.label, icon: f.icon })),
           }}
-          position={`${shownList.length.toLocaleString()} ${shownList.length === 1 ? 'question' : 'questions'}`}
+          count={shownList.length}
           className="mx-5 mb-3"
         />
         <div className="mx-5 mb-2 flex items-center gap-2">
@@ -1242,7 +1219,7 @@ function Contents({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Find a question or number"
+              placeholder="Search"
               aria-label="Find a question"
               className="min-w-0 flex-1 self-stretch bg-transparent text-[13px] text-ink outline-none placeholder:text-search-placeholder"
             />
@@ -1290,7 +1267,7 @@ function Contents({
                       role="img"
                       aria-hidden={false}
                       aria-label="Starred"
-                      className="mt-0.5 size-3.5 shrink-0 fill-current text-mark-star"
+                      className="mt-0.5 size-3.5 shrink-0 fill-mark-star-fill text-mark-star"
                     />
                   )}
                 </button>
@@ -1310,16 +1287,17 @@ function Contents({
   )
 }
 
-// "Browsing: Accounting · Hard · Always asked — 12 of 45 · Show all in Accounting". Says which list
-// Previous, Next, and Contents walk, since the filters themselves live on the list page.
+// Which list Previous, Next and Contents walk, since the filters themselves live on the list page:
+// each filter that's on (removable where `remove` is given), how many questions there are where
+// `count` is given, and a button that takes the filters off while staying on this question.
 function BrowsingLine({
   browsing,
-  position,
+  count,
   onShowAll,
   className,
 }: {
   browsing: Browsing
-  position: string
+  count?: number
   onShowAll?: () => void
   className?: string
 }) {
@@ -1327,56 +1305,36 @@ function BrowsingLine({
     <div
       role="group"
       aria-label="Browsing"
-      className={cn(
-        'flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12.5px] text-muted',
-        className,
-      )}
+      className={cn('flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted', className)}
     >
-      <span>Browsing:</span>
-      <span className="font-medium text-ink-strong">{browsing.scope}</span>
       {browsing.filters.map((f) => (
-        <span
-          key={f.key}
-          className={cn(
-            'flex h-6 items-center gap-1.5 rounded-full bg-tab pl-2.5 text-[12px] text-ink',
-            f.remove ? 'pr-1' : 'pr-2.5',
-          )}
-        >
-          {f.icon}
-          {f.label}
-          {f.remove && (
-            <button
-              type="button"
-              aria-label={`Remove ${f.label}`}
-              onClick={f.remove}
-              className="flex size-4 items-center justify-center rounded-full text-icon-muted hover:text-ink-strong"
-            >
-              <X className="size-3" strokeWidth={2.25} />
-            </button>
-          )}
-        </span>
+        <FilterItem key={f.key} label={f.label} icon={f.icon} remove={f.remove} />
       ))}
-      <span aria-hidden="true">—</span>
-      <span className="tabular-nums">{position}</span>
+      {count !== undefined && (
+        <span className="tabular-nums">
+          {count.toLocaleString()}
+          <span className="sr-only"> {count === 1 ? 'question' : 'questions'}</span>
+        </span>
+      )}
       {onShowAll && (
-        <>
-          <span aria-hidden="true">·</span>
+        <Tooltip label={`Show all in ${browsing.scope}`}>
           <button
             type="button"
+            aria-label={`Show all in ${browsing.scope}`}
             onClick={onShowAll}
-            className="text-ink-strong underline-offset-2 hover:underline"
+            className="touch-target flex size-[30px] items-center justify-center rounded-md text-ink transition-colors hover:bg-row hover:text-ink-strong"
           >
-            Show all in {browsing.scope}
+            <FilterX aria-hidden="true" className="size-4" strokeWidth={2} />
           </button>
-        </>
+        </Tooltip>
       )}
     </div>
   )
 }
 
-// In the card's top row once it's been drilled: how the latest drill went, as its band and a dot
-// ("Almost There last time"), and on hover or focus the one thing to work on: what the AI scored
-// it missed (in general terms, never the answer).
+// In the card's top row once it's been drilled: how the latest drill went, as its band and a ring
+// (the one place the band is spelled out), a bulb beside it if a hint was used, and on hover or
+// focus the one thing to work on: what the AI scored it missed (in general terms, never the answer).
 function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) {
   const id = useId()
   const last = record?.attempts?.at(-1)
@@ -1394,19 +1352,26 @@ function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) 
           (hinted ? 'Drill it without a hint to nail it.' : 'One more clean run nails it.')
         : `You nailed this on ${when}. Drill it again anytime to keep it fresh.`
   return (
-    <Tooltip id={id} label={tip} side="bottom-end" wrap>
-      <span
-        tabIndex={0}
-        aria-describedby={id}
-        className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md whitespace-nowrap"
-      >
-        <ScoreDot band={band} />
-        <span>
+    <span className="flex items-center gap-2">
+      <Tooltip id={id} label={tip} side="bottom-end" wrap>
+        <span
+          tabIndex={0}
+          aria-describedby={id}
+          className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md whitespace-nowrap"
+        >
+          <ScoreDot band={band} className="size-4" />
           {SCORE_BANDS.find((b) => b.id === band)?.label}
-          <span className="max-[480px]:sr-only"> last time{hinted && ' · with a hint'}</span>
         </span>
-      </span>
-    </Tooltip>
+      </Tooltip>
+      {hinted && (
+        <Tooltip label="With a hint" side="bottom-end">
+          <span className="flex size-4 items-center justify-center">
+            <Lightbulb aria-hidden="true" className="size-4" strokeWidth={2} />
+            <span className="sr-only">With a hint</span>
+          </span>
+        </Tooltip>
+      )}
+    </span>
   )
 }
 
@@ -1569,8 +1534,10 @@ function Disclosure({
 // One line from the coach on how to land it.
 function CoachTip({ tip }: { tip: string }) {
   return (
-    <section aria-label="Coaching tip" className="mt-5 max-w-[66ch] first:mt-0">
-      <h2 className="question-card-label mb-2">Coaching tip</h2>
+    <section
+      aria-label="Coaching tip"
+      className="mt-5 max-w-[66ch] border-l-2 border-brand pl-3.5 first:mt-0"
+    >
       <p className="text-[14.5px] leading-relaxed text-ink">{tip}</p>
     </section>
   )
@@ -1585,17 +1552,16 @@ function KeyPoints({ points }: { points: string[] }) {
   )
 }
 
-// "Filters" sits beside Contents: it says how many filters are on, and opens the list it's
-// browsing (topic, filters as removable chips, Show all) with the list's own filter buttons, so
-// filters can change without going back to the list. Closes on a click outside or Escape.
+// The Filters icon beside Contents: a cyan dot says some are on, and it opens the list it's browsing
+// (the filters that are on, as removable glyphs, and a button that shows them all again) with the
+// list's own filter buttons, so filters can change without going back to the list. Closes on a click
+// outside or Escape.
 function FiltersMenu({
   browsing,
-  position,
   onShowAll,
   className,
 }: {
   browsing: Browsing
-  position: string
   onShowAll?: () => void
   className?: string
 }) {
@@ -1614,38 +1580,38 @@ function FiltersMenu({
   }
   useDismiss(open, rootRef, close)
   const on = browsing.filters.length
+  const line = on > 0 || !!onShowAll
 
   return (
     <div ref={rootRef} className={cn('relative', className)}>
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-expanded={open}
-        aria-label={on ? `Filters (${on} on)` : 'Filters'}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          const left = r.left + r.width / 2 < window.innerWidth / 2
-          setAlignLeft(left)
-          setRoom(left ? window.innerWidth - r.left - 12 : r.right - 12)
-          if (open) close(false)
-          else setOpen(true)
-        }}
-        className={cn(
-          'flex h-11 items-center gap-2 rounded-[10px] px-3 text-[13.5px] transition-colors hover:bg-row hover:text-ink-strong max-sm:min-w-11 max-sm:justify-center',
-          open ? 'bg-row text-ink-strong' : 'text-ink',
-        )}
-      >
-        <SlidersHorizontal aria-hidden="true" className="size-4" strokeWidth={2} />
-        <span className="max-sm:sr-only">Filters</span>
-        {on > 0 && (
-          <span
-            aria-hidden="true"
-            className="enter-pop flex h-4 min-w-4 items-center justify-center rounded-full bg-ink-strong px-1 text-[10.5px] font-semibold text-on-ink tabular-nums"
-          >
-            {on}
-          </span>
-        )}
-      </button>
+      <Tooltip label="Filters" side="bottom-end">
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-expanded={open}
+          aria-label={on ? `Filters, ${on} on` : 'Filters'}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect()
+            const left = r.left + r.width / 2 < window.innerWidth / 2
+            setAlignLeft(left)
+            setRoom(left ? window.innerWidth - r.left - 12 : r.right - 12)
+            if (open) close(false)
+            else setOpen(true)
+          }}
+          className={cn(
+            'relative flex size-11 items-center justify-center rounded-[10px] transition-colors hover:bg-row hover:text-ink-strong',
+            open ? 'bg-row text-ink-strong' : 'text-ink',
+          )}
+        >
+          <SlidersHorizontal aria-hidden="true" className="size-4" strokeWidth={2} />
+          {on > 0 && (
+            <span
+              aria-hidden="true"
+              className="enter-pop absolute top-1.5 right-1.5 size-2.5 rounded-full bg-brand"
+            />
+          )}
+        </button>
+      </Tooltip>
       {open && (
         <div
           ref={panelRef}
@@ -1657,9 +1623,14 @@ function FiltersMenu({
           )}
           style={{ maxWidth: Math.min(640, room) }}
         >
-          <BrowsingLine browsing={browsing} position={position} onShowAll={onShowAll} />
+          {line && <BrowsingLine browsing={browsing} onShowAll={onShowAll} />}
           {browsing.controls && (
-            <div className="flex flex-col items-start gap-2 border-t border-card-border pt-3">
+            <div
+              className={cn(
+                'flex flex-col items-start gap-2',
+                line && 'border-t border-card-border pt-3',
+              )}
+            >
               {browsing.controls}
             </div>
           )}

@@ -9,6 +9,7 @@ import footballField from '@/assets/path/football-field.png'
 import profitableBankruptcy from '@/assets/path/profitable-bankruptcy.png'
 import stockVsCash from '@/assets/path/stock-vs-cash.png'
 import yourStory from '@/assets/path/your-story.png'
+import { WeakIcon } from '@/components/questions/MetaIcons'
 import type { Item, Stage, StageId } from '@/data/path'
 import { navigate } from '@/lib/router'
 import { cn } from '@/lib/utils'
@@ -24,7 +25,7 @@ import { itemName } from './stages'
 
 // Each stage's pictures and what they say (Scott's): beside the 3rd step, the 7th, the 11th and so on
 // (the furthest right of each bulge), in order, as far as the stage goes; `node` (1-based) pins one
-// to a later bend. A stage without a picture shows its icon, saying its next step (or its first).
+// to a later bend. A stage without a picture shows its icon alone.
 type Art = { img?: string; icon?: PhosphorIcon; say?: string; node?: number }
 const STAGE_ART: Record<StageId, Art[]> = {
   story: [{ img: yourStory, say: 'Walk me through your resume.' }],
@@ -80,7 +81,6 @@ export function PathMap({
       {path.map((s, i) => {
         const list = items[s.id]
         const nextIndex = list.findIndex((x) => x.id === next)
-        const say = (list[nextIndex] ?? list.find((x) => !x.done) ?? list[0])?.title
         // The bends: the 3rd step, the 7th, the 11th... (a short stage, its middle)
         const bends = list.map((_, j) => j).filter((j) => j % BULGE.length === BEND)
         if (!bends.length) bends.push(Math.floor(list.length / 2))
@@ -112,7 +112,6 @@ export function PathMap({
                   x={BULGE[j % BULGE.length]}
                   look={x.done ? 'done' : j === nextIndex ? 'next' : 'open'}
                   art={art.get(j)}
-                  say={say}
                 />
               ))}
               <TrophyNode stage={s} x={BULGE[list.length % BULGE.length]} />
@@ -125,51 +124,76 @@ export function PathMap({
 }
 
 // A stage's banner: sticks to the top (under the phone's bar) while you're in its stretch of the
-// path. Every stage in Scott's blue-to-lime gradient, with a check once it's done. The text stays
-// over the blue, where white reads.
+// path. Every stage in Scott's blue-to-lime gradient (lime kept to the corner, so white text reads
+// everywhere else), with a check once it's done. Its name and pass bar sit at the left; how far
+// along it is stands at the right as a thin meter and a bare count, with a triangle and number when
+// some are Shaky. The words for all of it are for screen readers.
 function Banner({ stage, n, here }: { stage: Stage; n: number; here: boolean }) {
   return (
-    <div className="sticky top-[calc(var(--app-nav-height,0px)+12px)] z-10 flex items-center gap-4 rounded-xl bg-[linear-gradient(45deg,var(--color-path-banner)_68%,var(--color-path-done))] px-5 py-4 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.18)]">
-      <div className="max-w-[440px] min-w-0 flex-1">
-        <p className="text-[12.5px] font-bold tracking-wide text-white/80 uppercase tabular-nums">
-          Stage {n} · {stage.done ? 'Done' : stage.status}
-        </p>
-        <h2 id={`${stage.id}-title`} className="mt-0.5 text-[19px] leading-snug font-bold">
+    <div className="sticky top-[calc(var(--app-nav-height,0px)+12px)] z-10 flex items-center gap-4 rounded-xl bg-[linear-gradient(45deg,var(--color-path-banner)_90%,var(--color-path-done))] px-5 py-4 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.18)]">
+      <div className="min-w-0 flex-1">
+        <h2 id={`${stage.id}-title`} className="text-[19px] leading-snug font-bold">
           {stage.name}
           {here && <span className="sr-only">, you’re here</span>}
         </h2>
-        <p className="mt-0.5 text-[14px] leading-snug text-white/90">{stage.about}</p>
+        {stage.about && (
+          <p className="mt-0.5 text-[14px] leading-snug text-white/90">{stage.about}</p>
+        )}
+        <p className="sr-only">
+          Stage {n}: {stage.status}
+          {stage.done && ', done'}
+        </p>
       </div>
-      {stage.done && (
-        <span
-          aria-hidden="true"
-          className="ml-auto flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20"
-        >
-          <Check className="size-5" strokeWidth={3} />
+      <div
+        aria-hidden="true"
+        className="flex shrink-0 items-center gap-2.5 text-[13px] font-bold tabular-nums"
+      >
+        {stage.shaky > 0 && (
+          <span className="flex items-center gap-1">
+            <WeakIcon className="size-4" strokeWidth={2.25} />
+            {stage.shaky}
+          </span>
+        )}
+        <span className="h-1.5 w-20 overflow-hidden rounded-full bg-white/30 @max-[420px]:w-12">
+          <span
+            className="block h-full rounded-full bg-white"
+            style={{ width: `${100 * stage.fill}%` }}
+          />
         </span>
-      )}
+        {stage.have}/{stage.total}
+      </div>
+      {/* The check's place stays (on all but the narrowest banners), so the count never moves onto
+          the lime corner, where white can't be read. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-9 shrink-0 items-center justify-center rounded-full',
+          !stage.done && '@max-[420px]:hidden',
+        )}
+        style={stage.done ? { background: FACE.done.face, color: FACE.done.icon } : undefined}
+      >
+        {stage.done && <Check className="size-5" strokeWidth={3} />}
+      </span>
     </div>
   )
 }
 
 // One step: a round, pressable button on the curve (a check once done, else a star) with its name
 // to the right, filling the room to the path's edge; the name is part of the button, so it opens
-// the step too. A bend can carry a picture in the hollow on the left.
+// the step too. The map says "Accounting"; its full name ("Core Accounting") is the button's label.
+// A bend can carry a picture in the hollow on the left.
 function Node({
   stage,
   item,
   x,
   look,
   art,
-  say,
 }: {
   stage: StageId
   item: Item
   x: number
   look: Look
   art?: Art
-  // What a picture without its own words says: the stage's next step
-  say?: string
 }) {
   const f = FACE[look]
   const name = itemName(stage, item)
@@ -177,7 +201,7 @@ function Node({
   const start = look === 'next'
   return (
     <li className={cn('relative h-[74px] w-full', start && 'mt-6')}>
-      {art && <Picture art={art} say={art.say ?? say} />}
+      {art && <Picture art={art} />}
       <button
         type="button"
         onClick={() => navigate(item.to)}
@@ -216,7 +240,7 @@ function Node({
           className="absolute top-1/2 left-[calc(100%+16px)] -translate-y-1/2 text-left text-[15px] leading-snug font-semibold text-ink-strong group-hover:text-brand"
           style={{ width: `calc(100cqw - var(--center) - ${offset(x)} - 50px)` }}
         >
-          {name}
+          {item.title}
         </span>
       </button>
     </li>
@@ -247,18 +271,19 @@ function TrophyNode({ stage, x }: { stage: Stage; x: number }) {
   )
 }
 
-// A picture in a bend's hollow, saying an example question in a speech bubble, the two centred on
-// the bend. The bubble goes on a phone, where the picture shrinks.
-function Picture({ art, say }: { art: Art; say?: string }) {
+// A picture in a bend's hollow, saying its example question in a speech bubble (a picture without
+// one is the icon alone), the two centred on the bend. The bubble goes on a phone, where the
+// picture shrinks.
+function Picture({ art }: { art: Art }) {
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute top-1/2 flex w-[240px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3 @max-[520px]:w-auto"
       style={{ left: 'calc(var(--center) * 0.52)' }}
     >
-      {say && (
+      {art.say && (
         <p className="relative w-[200px] rounded-lg border-2 border-card-border bg-surface px-4 py-3 text-[14px] leading-snug text-card-body @max-[520px]:hidden">
-          {say}
+          {art.say}
           {/* The bubble's tail, toward the picture */}
           <span className="absolute top-full left-8 -mt-[5px] size-2.5 rotate-45 border-r-2 border-b-2 border-card-border bg-surface" />
         </p>

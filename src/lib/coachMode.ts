@@ -17,8 +17,6 @@ export const COACH_MODES: Record<
     name: string
     icon: LucideIcon
     heading: string
-    // The line under the heading, for the role being prepared for.
-    sub: (role: string) => string
     placeholder: string
   }
 > = {
@@ -26,23 +24,18 @@ export const COACH_MODES: Record<
     name: 'Chat',
     icon: MessageSquareText,
     heading: 'What can I help you with?',
-    sub: () =>
-      'Ask about any question or concept. Attach a question from the bank so your coach sees it.',
     placeholder: 'Ask Coach',
   },
   study: {
     name: 'Study',
     icon: BookOpen,
     heading: 'What do you want to learn?',
-    sub: () =>
-      'Your tutor teaches one concept at a time and checks you understood it before moving on.',
     placeholder: 'Name a topic, like terminal value',
   },
   mock: {
     name: 'Mock interview',
     icon: UsersRound,
     heading: 'Practice for the real conversation.',
-    sub: (role) => `A realistic mock for ${role}. Focused feedback when you finish.`,
     placeholder: 'Describe the mock you want',
   },
 }

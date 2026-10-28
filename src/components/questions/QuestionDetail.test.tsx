@@ -1,6 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { chapterOf, questionByNumber } from '@/data/questions'
+import { DIFFICULTIES, chapterOf, questionByNumber } from '@/data/questions'
+import { findLesson } from '@/data/sessions'
 import { QuestionDetail } from './QuestionDetail'
 
 const renderWith = (lessons?: string[], number = 'ACC-5') => {
@@ -138,9 +139,11 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   // None of the old extra controls: no answers switch, no separate voice or Discuss buttons
   expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Answer out loud' })).not.toBeInTheDocument()
-  // The breadcrumb names the topic, its section and the number; the topic links to the topic
+  // The breadcrumb is the topic and the number (not the section, which would only crowd it); the
+  // topic links to the topic
   const crumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
   expect(crumb.getByText('ACC-5')).toBeInTheDocument()
+  expect(crumb.queryByText(findLesson(questionByNumber('ACC-5')!.lesson)!.section.title)).toBeNull()
   await user.click(crumb.getByRole('button', { name: 'Accounting' }))
   expect(onTopic).toHaveBeenCalledTimes(1)
 
@@ -154,10 +157,13 @@ test('a question opens as a study card; the Coach opens only on request, beside 
   expect(weak).toHaveAttribute('aria-pressed', 'true')
   expect(mastered).toHaveAttribute('aria-pressed', 'false')
 
-  // Previous and Next sit under the card with the position; the full question is in the name
+  // Previous and Next are two round arrows around the bare position; the question each goes to
+  // is in its name. The card's side edges are no longer buttons too.
   const steps = within(screen.getByRole('navigation', { name: 'Previous and next question' }))
   expect(steps.getByText('1 of 2')).toBeInTheDocument()
   expect(steps.getByRole('button', { name: 'Back' })).toBeDisabled()
+  expect(steps.getByRole('button', { name: /^Next question: / })).toHaveTextContent('')
+  expect(document.querySelector('.question-edge')).toBeNull()
   await user.click(steps.getByRole('button', { name: /^Next question: / }))
   expect(onGo).toHaveBeenCalledWith(1)
 
@@ -271,8 +277,10 @@ describe('the note', () => {
     const panel = within(await open(u))
     expect(panel.getByRole('textbox', { name: 'Note' })).toHaveFocus()
     expect(panel.getByText('ACC-5')).toBeInTheDocument()
-    expect(panel.getByText(questionByNumber('ACC-5')!.q)).toBeInTheDocument()
-    expect(panel.getByText(/it’s sent to the AI Coach with your answer/)).toBeInTheDocument()
+    // The question is on the card behind it, so the panel doesn't repeat it; one sentence of privacy
+    expect(panel.queryByText(questionByNumber('ACC-5')!.q)).not.toBeInTheDocument()
+    expect(panel.getByRole('textbox', { name: 'Note' })).not.toHaveAttribute('placeholder')
+    expect(panel.getByText(/sent to the AI Coach with your answer/)).toBeInTheDocument()
     // Saved as you type: no buttons for it
     expect(panel.queryByRole('button', { name: /^(Save|Cancel)$/ })).not.toBeInTheDocument()
     expect(panel.queryByRole('button', { name: 'Delete note' })).not.toBeInTheDocument()
@@ -287,7 +295,9 @@ describe('the note', () => {
     expect(panel.getByRole('status')).toHaveTextContent('')
     // The pause is 400ms
     await waitFor(async () => expect(await saved()).toBe('Use EBITDA margin'), { timeout: 2000 })
+    // A check, for screen readers "Saved"
     expect(panel.getByRole('status')).toHaveTextContent('Saved')
+    expect(panel.getByRole('status').querySelector('svg')).toBeInTheDocument()
     // What is typed in the last moments is kept when it closes
     await u.type(panel.getByRole('textbox', { name: 'Note' }), '!')
     escape()
@@ -506,6 +516,8 @@ test('a drilled question says how the last drill went, with every past attempt o
     .getByText(/^Almost There/)
     .closest('[aria-describedby]')!
   expect(chip).toHaveAccessibleDescription('One more clean run nails it.')
+  // The band is spelled out here and nowhere else on the card, with no "last time" after it
+  expect(top).not.toHaveTextContent(/last time/)
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
   await user.click(screen.getByRole('button', { name: 'Your past attempts (2)' }))
   const past = within(screen.getByRole('region', { name: 'Past attempts' }))
@@ -545,4 +557,56 @@ test('the card is one frame: a drilled question adds no row above the actions, o
   // Revealing swaps the body's content, not the frame
   await userEvent.setup().click(screen.getByRole('button', { name: 'Reveal answer' }))
   expect(frame(card)).toEqual(bare)
+})
+
+test('the top row is icons: how hard, the last drill and its hint, the note, the shortcuts', async () => {
+  const user = userEvent.setup()
+  const { recordDrill, resetProgress, setNote } = await import('@/data/progress')
+  resetProgress()
+  const q = questionByNumber('ACC-5')!
+  recordDrill(q.id, { verdict: 'almost', points: ['hit', 'hit', 'missed'], hinted: true })
+  setNote(q.id, 'Remember the shield')
+  renderWith()
+  const row = within(screen.getByRole('article').firstElementChild as HTMLElement)
+  // The difficulty is its bars, named for screen readers (and its tooltip), not spelled out
+  const level = DIFFICULTIES.find((d) => d.id === q.difficulty)!.label
+  expect(row.getByText(level, { selector: '.sr-only' })).toBeInTheDocument()
+  // A hint is a bulb beside the band, which is spelled out here only
+  expect(row.getByText('Almost There')).toBeInTheDocument()
+  expect(row.getByText('With a hint', { selector: '.sr-only' })).toBeInTheDocument()
+  // Note and Shortcuts are icons whose names are their labels
+  expect(row.getByRole('button', { name: 'Edit note' })).toHaveTextContent('')
+  const keys = row.getByRole('button', { name: 'Shortcuts' })
+  expect(keys).toHaveTextContent('')
+  await user.click(keys)
+  const popover = within(screen.getByRole('dialog', { name: 'Keyboard shortcuts' }))
+  // Keys beside icons, no sentences: each row still has one name for a screen reader
+  expect(popover.getByText('Left and right arrows: previous and next question')).toBeInTheDocument()
+  expect(popover.getByText('Space: reveal or hide the answer')).toBeInTheDocument()
+  expect(popover.getByText('Escape: close the Coach')).toBeInTheDocument()
+  expect(popover.getAllByRole('listitem')).toHaveLength(3)
+  resetProgress()
+})
+
+test('a set or My questions has no Filters button, since there is nothing to filter', () => {
+  const list = [questionByNumber('ACC-5')!, questionByNumber('ACC-6')!]
+  render(
+    <QuestionDetail
+      list={list}
+      index={0}
+      bank={{
+        browsing: { scope: 'Set: Mixed', filters: [] },
+        topic: 'Mixed',
+        listFor: () => list,
+        onSwitch: () => {},
+        onBack: () => {},
+        onTopic: () => {},
+      }}
+      chapterOf={chapterOf}
+      onGo={() => {}}
+      onOpenLesson={() => {}}
+    />,
+  )
+  expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Contents' })).toHaveTextContent('')
 })

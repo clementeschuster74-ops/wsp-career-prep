@@ -22,9 +22,12 @@ export type FinishedItem = {
   kind: 'study' | 'mock'
   id: string
   title: string
-  // "Mock · 8.3/10 · Oct 6" or "Study · Oct 5".
+  // "8.3/10 · Oct 6" for a mock, "Oct 5" for a study session.
   meta: string
+  // What opening it does, in words: "See feedback", "Open", "Review 2 shaky concepts".
   action: string
+  // Shaky concepts left to review (a study session's).
+  shaky: number
   at: number
   to: string
 }
@@ -52,8 +55,9 @@ export function sessionItems(progress: Progress, role: string) {
     else
       finished.push({
         ...base,
-        meta: `Study · ${relativeDay(p.last)}`,
+        meta: relativeDay(p.last),
         action: p.shaky ? `Review ${p.shaky} shaky concept${p.shaky === 1 ? '' : 's'}` : 'Open',
+        shaky: p.shaky,
         to,
       })
   }
@@ -75,8 +79,9 @@ export function sessionItems(progress: Progress, role: string) {
       const avg = average(answers.map((a) => a.score))
       finished.push({
         ...base,
-        meta: `Mock · ${avg === null ? '' : `${outOf(avg)} · `}${relativeDay(m.updatedAt)}`,
+        meta: `${avg === null ? '' : `${outOf(avg)} · `}${relativeDay(m.updatedAt)}`,
         action: 'See feedback',
+        shaky: 0,
         to,
       })
     }

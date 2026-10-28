@@ -5,10 +5,13 @@ import {
   Flame,
   Gauge,
   ChevronRight,
+  Eye,
+  EyeOff,
   FilePlus2,
   Goal,
   LibraryBig,
   Plus,
+  SearchX,
 } from 'lucide-react'
 import {
   Fragment,
@@ -199,6 +202,19 @@ export function QuestionBank({
           0,
         )
 
+  // How many are outside the role: the hidden ones, or (once shown) those on screen, each tagged.
+  const outside = showOutside
+    ? groups.reduce(
+        (n, g) => n + g.questions.filter((x) => !isOwn(x) && tierOf(role, x) === 'other').length,
+        0,
+      )
+    : hidden
+  const outsideLabel = showOutside
+    ? `Showing questions outside your role too, tagged “${notAsked}”. Hide them`
+    : q
+      ? `${hidden} more ${hidden === 1 ? 'match' : 'matches'} outside your role. Show them`
+      : `${hidden} ${hidden === 1 ? 'question' : 'questions'} outside your role ${hidden === 1 ? 'is' : 'are'} hidden. Show them`
+
   // All questions pages through its list in order, then regrouped, so a topic can run across two
   // pages.
   const [pageSize, setPageSize] = useState(loadPageSize)
@@ -304,49 +320,66 @@ export function QuestionBank({
       })),
     },
   ]
-  // The tags are the list's toolbar; the question page's Filters panel offers them as a facet.
-  const tagFacet: Facet = {
-    key: 'tags',
-    multi: true,
-    label: 'Your tags',
-    selected: tags,
-    options: TAGS.map((t) => ({
-      id: t.id,
-      label: t.label,
-      icon: <TagIcon tag={t.id} on={tags.includes(t.id)} />,
-    })),
-  }
-  const on =
-    tiers.length + difficulties.length + scores.length + tags.length + (starredOnly ? 1 : 0)
   // Options within a filter add up (Hard or Medium; Mastered and Weak), and filters narrow together.
   const toggleIn = (set: (patch: Partial<QuestionView>) => void, key: string, id: string) =>
     set({
-      [key]: toggled([...facets, tagFacet].find((f) => f.key === key)!.selected, id),
+      [key]: toggled(facets.find((f) => f.key === key)!.selected, id),
     } as Partial<QuestionView>)
-  const clearButtons = (set: (patch: Partial<QuestionView>) => void) =>
-    set({ tiers: [], difficulties: [], scores: [], tags: [], starred: false })
-  const filterButtons = (set: (patch: Partial<QuestionView>) => void) => (
-    <FilterButtons
-      facets={[...facets, tagFacet]}
-      starred={starredOnly}
-      onToggle={(key, id) => toggleIn(set, key, id)}
-      onStarred={() => set({ starred: !starredOnly })}
-    />
-  )
-  // The question page's Filters menu: the same buttons, and Clear all.
-  const allFilters = (set: (patch: Partial<QuestionView>) => void) => (
-    <div className="space-y-3">
-      {filterButtons(set)}
-      {on > 0 && (
-        <button
-          type="button"
-          onClick={() => clearButtons(set)}
-          className="text-[12px] text-muted underline-offset-2 hover:text-ink-strong hover:underline"
-        >
-          Clear all
-        </button>
-      )}
+  // A study-state toggle: `active` colors it when on; off, it's muted ink with a row hover.
+  const stateButton = (on: boolean, active: string) =>
+    cn(
+      'touch-target flex size-[30px] items-center justify-center rounded-md transition-colors hover:bg-row',
+      on ? active : 'text-ink hover:text-ink-strong',
+    )
+  const stateGroup =
+    'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
+  // The study states as icons alone, empty until on, then filled in their color; each says what it
+  // shows on hover and to screen readers. Crown, star, triangle, as on each question. `set` applies
+  // a change: on the list it narrows the list, on a question the list being stepped through.
+  const studyStates = (set: (patch: Partial<QuestionView>) => void) => (
+    <div role="group" aria-label="Your tags" className={stateGroup}>
+      {TAGS.map(({ id, label }) => {
+        const on = tags.includes(id)
+        const { icon: Icon, mark, hint } = TAG_UI[id]
+        return (
+          <Fragment key={id}>
+            <Tooltip label={hint} id={`${hintId}-${id}`} side="bottom-start">
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={label}
+                aria-describedby={`${hintId}-${id}`}
+                onClick={() => set({ tags: toggled(tags, id) })}
+                className={stateButton(on, mark)}
+              >
+                <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+              </button>
+            </Tooltip>
+            {id === 'mastered' && (
+              <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-start">
+                <button
+                  type="button"
+                  aria-pressed={starredOnly}
+                  aria-label="Starred"
+                  aria-describedby={`${hintId}-starred`}
+                  onClick={() => set({ starred: !starredOnly })}
+                  className={stateButton(starredOnly, '')}
+                >
+                  <StarIcon className="star-fill size-[18px]" />
+                </button>
+              </Tooltip>
+            )}
+          </Fragment>
+        )
+      })}
     </div>
+  )
+  // The question page's Filters panel: the facets, then the study states. Taking the filters off is
+  // the panel's "Show all" button.
+  const allFilters = (set: (patch: Partial<QuestionView>) => void) => (
+    <FilterButtons facets={facets} onToggle={(key, id) => toggleIn(set, key, id)}>
+      {studyStates(set)}
+    </FilterButtons>
   )
 
   // The filters behind the open question's list, for its "Browsing" line, each removable there.
@@ -395,7 +428,7 @@ export function QuestionBank({
               label: 'Starred',
               icon: (
                 <StarIcon
-                  className="size-3.5 shrink-0 fill-current text-mark-star"
+                  className="size-3.5 shrink-0 fill-mark-star-fill text-mark-star"
                   strokeWidth={2}
                 />
               ),
@@ -513,7 +546,7 @@ export function QuestionBank({
               : fromMine
                 ? { scope: MINE, filters: [] }
                 : browsingFor((patch) => go(open, patch, false)),
-          topic: fromMine ? MINE : chapter,
+          topic: fromMine ? MINE : set && fromSet ? set.name : chapter,
           listFor,
           // Switching topic or showing all changes the list, so Back goes to that list, not the old one.
           onSwitch: (t, x) => go(x, { topic: t, mine: false, set: null }, false),
@@ -542,50 +575,37 @@ export function QuestionBank({
     )
   }
 
-  // An empty starred or tagged view explains how to fill it when nothing is starred or tagged
-  // yet; otherwise it's the filters (topic, search, the rest) that emptied it.
+  // An empty starred or tagged view says so when nothing is starred or tagged yet; otherwise it's
+  // the filters (topic, search, the rest) that emptied it: an icon and the way out.
   const emptyHint =
     starredOnly && Object.keys(progress.starred).length === 0
-      ? 'No starred questions yet. Star a question to save it here.'
+      ? 'No starred questions yet.'
       : tags.length > 0 && !Object.values(progress.tags).some((t) => tags.includes(t))
         ? `No questions marked ${TAGS.filter((t) => tags.includes(t.id))
             .map((t) => t.label)
-            .join(' or ')} yet. Mark one from its row in the list.`
+            .join(' or ')} yet.`
         : null
-  // Otherwise it names what emptied it: the list, the search and every filter on. A search of
-  // all questions looks in every topic.
-  const filterLabels = browsingFor(update)
-    .filters.filter((f) => f.key !== 'q')
-    .map((f) => f.label)
-  const where = q ? '' : ` in ${chapter}`
-  const matched = [
-    q && `“${query.trim()}”`,
-    filterLabels.length > 0 && `these filters: ${filterLabels.join(', ')}`,
-  ]
-    .filter(Boolean)
-    .join(' with ')
-  const linkButton = 'font-medium text-ink-strong underline underline-offset-2'
+  const hasFilters = browsingFor(update).filters.some((f) => f.key !== 'q')
   const empty = (
-    <p className="mx-auto mt-12 max-w-md text-center text-[13.5px] leading-normal text-card-body">
-      {emptyHint ?? `No questions${where} match ${matched || 'these filters'}.`}{' '}
+    <div className="mx-auto mt-12 flex flex-col items-center gap-4 text-center">
+      {emptyHint ? (
+        <p className="text-[13.5px] leading-normal text-card-body">{emptyHint}</p>
+      ) : (
+        <>
+          <SearchX aria-hidden="true" className="size-8 text-icon-muted" strokeWidth={1.5} />
+          <p className="sr-only">No matching questions</p>
+        </>
+      )}
       <button
         type="button"
         // Clearing the filters keeps the search, as the list's own Clear does
-        onClick={filterLabels.length > 0 ? () => update({ ...cleared, q: query }) : clear}
-        className={linkButton}
+        onClick={hasFilters ? () => update({ ...cleared, q: query }) : clear}
+        className={cn(secondaryButton, 'min-h-11 px-4')}
       >
         Clear filters
       </button>
-    </p>
+    </div>
   )
-  // A study-state toggle: `active` colors it when on; off, it's muted ink with a row hover.
-  const stateButton = (on: boolean, active: string) =>
-    cn(
-      'touch-target flex size-[30px] items-center justify-center rounded-md transition-colors hover:bg-row',
-      on ? active : 'text-ink hover:text-ink-strong',
-    )
-  const stateGroup =
-    'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
 
   // The title, the role, and the view tabs, over every view (the Sets tab's too).
   const top = (
@@ -701,7 +721,7 @@ export function QuestionBank({
       </div>
     )
 
-  // My questions: their own, with the one way to add more (and what they're for, before any).
+  // My questions: their own, with the one way to add more.
   const addButton = (className: string) => (
     <button
       type="button"
@@ -721,17 +741,10 @@ export function QuestionBank({
             icon={FilePlus2}
             title="No questions of your own yet"
             action={addButton('px-5 text-[14px]')}
-          >
-            Add questions from your interviews or notes. They work like the bank’s.
-          </EmptyList>
+          />
         ) : (
           <>
-            <div className="mt-5 flex items-center justify-between gap-4">
-              <p className="text-[13px] text-card-body">
-                {own.length} {own.length === 1 ? 'question' : 'questions'}, private to you
-              </p>
-              {addButton('px-4 text-[13.5px]')}
-            </div>
+            <div className="mt-5 flex justify-end">{addButton('px-4 text-[13.5px]')}</div>
             <YourList
               label={MINE}
               role={role}
@@ -762,55 +775,14 @@ export function QuestionBank({
       </div>
 
       {/* Search, the study states, then one Filters menu; what's on shows after it as removable
-          chips, so nothing before them moves when a filter is turned on. The menu's chips flow as
+          glyphs, so nothing before them moves when a filter is turned on. The menu's items flow as
           the toolbar's own items, so Filters keeps its place on the study states' line. Search
-          gives up width (to 200px) before anything wraps. On phones the menu opens from the
-          toolbar's left edge, wherever Filters lands, so it stays on screen. */}
-      <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
+          gives up width (to 200px) before anything wraps. Drill Starred waits at the right end of
+          the row, so the list below never jumps. On phones the menu opens from the toolbar's left
+          edge, wherever Filters lands, so it stays on screen. */}
+      <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>[data-filter-menu]]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
         <ListSearch value={query} onChange={setQuery} label="Search all questions" />
-        {/* The study states as icons alone, empty until on, then filled in their color; each says
-            what it shows on hover and to screen readers */}
-        <div role="group" aria-label="Your tags" className={stateGroup}>
-          {/* Crown, star, triangle, as on each question */}
-          {TAGS.map(({ id, label }) => {
-            const on = tags.includes(id)
-            const { icon: Icon, mark, hint } = TAG_UI[id]
-            return (
-              <Fragment key={id}>
-                <Tooltip label={hint} id={`${hintId}-${id}`} side="bottom-start">
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    aria-label={label}
-                    aria-describedby={`${hintId}-${id}`}
-                    onClick={() => update({ tags: toggled(tags, id) })}
-                    className={stateButton(on, mark)}
-                  >
-                    <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
-                  </button>
-                </Tooltip>
-                {id === 'mastered' && (
-                  <Tooltip
-                    label="Your saved questions"
-                    id={`${hintId}-starred`}
-                    side="bottom-start"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={starredOnly}
-                      aria-label="Starred"
-                      aria-describedby={`${hintId}-starred`}
-                      onClick={() => update({ starred: !starredOnly })}
-                      className={stateButton(starredOnly, '')}
-                    >
-                      <StarIcon className="star-fill size-[18px]" />
-                    </button>
-                  </Tooltip>
-                )}
-              </Fragment>
-            )
-          })}
-        </div>
+        {studyStates(update)}
         <FilterMenu
           facets={facets}
           sort={{
@@ -837,42 +809,35 @@ export function QuestionBank({
           onToggle={(key, id) => toggleIn(update, key, id)}
           onClear={() => update({ ...cleared, q: query, sort: 'number' })}
         />
+        {starredSet.length > 0 && (
+          <button
+            type="button"
+            onClick={drillStarred}
+            className={cn(secondaryButton, 'ml-auto min-h-[38px]')}
+          >
+            Drill Starred
+          </button>
+        )}
       </div>
 
       <div ref={topRef} className="scroll-mt-4" />
-      {starredSet.length > 0 && (
-        <div className="mt-4 flex justify-end">
-          <button type="button" onClick={drillStarred} className={secondaryButton}>
-            Drill Starred
-          </button>
-        </div>
-      )}
       {
         <>
           {groups.length === 0
             ? empty
-            : pageGroups.map((g, i) => (
-                <section key={g.chapter} aria-label={g.chapter} className="mt-5">
-                  {/* Searching: each topic labeled, with the other topics' results set apart */}
-                  {q &&
-                    g.chapter !== chapter &&
-                    (i === 0 || pageGroups[i - 1].chapter === chapter) && (
-                      <>
-                        {i === 0 && page === 1 && (
-                          <p className="mt-2 text-[13px] text-card-body">
-                            No matches in {chapter}.
-                          </p>
-                        )}
-                        <p className="mt-8 mb-1 text-[12px] font-medium text-muted">
-                          Also in other topics
-                        </p>
-                      </>
-                    )}
-                  {q && (
+            : pageGroups.map((g) => (
+                <section
+                  key={g.chapter}
+                  aria-label={g.chapter}
+                  className={cn('mt-5', q && g.chapter !== chapter && 'mt-8')}
+                >
+                  {/* Searching: the other topics' results are each headed by their topic */}
+                  {q && g.chapter !== chapter && (
                     <div className="mb-2.5 flex items-baseline justify-between gap-4">
                       <h2 className="text-[15px] font-semibold text-ink-strong">{g.chapter}</h2>
-                      <span className="text-[11.5px] text-card-body">
-                        {g.total} {g.total === 1 ? 'question' : 'questions'}
+                      <span className="text-[11.5px] text-card-body tabular-nums">
+                        {g.total}
+                        <span className="sr-only"> {g.total === 1 ? 'question' : 'questions'}</span>
                       </span>
                     </div>
                   )}
@@ -902,26 +867,26 @@ export function QuestionBank({
         </>
       }
 
-      {/* Questions never asked for the role: hidden, one click from showing, tagged when shown */}
+      {/* Questions never asked for the role: hidden, one click from showing, tagged when shown. The
+          eye and how many; the whole sentence is its tooltip and name. */}
       {(hidden > 0 || showOutside) && (
-        <p className="mt-6 text-[12.5px] text-card-body">
-          {showOutside ? (
-            <>Showing questions outside your role too, tagged “{notAsked}”. </>
-          ) : (
-            <>
-              {q
-                ? `${hidden} more ${hidden === 1 ? 'match' : 'matches'} outside your role.`
-                : `${hidden} ${hidden === 1 ? 'question' : 'questions'} outside your role ${hidden === 1 ? 'is' : 'are'} hidden.`}{' '}
-            </>
-          )}
-          <button
-            type="button"
-            onClick={() => update({ outside: !showOutside })}
-            className={linkButton}
-          >
-            {showOutside ? 'Hide Them' : 'Show Them'}
-          </button>
-        </p>
+        <div className="mt-6">
+          <Tooltip label={outsideLabel} side="top-start" wrap>
+            <button
+              type="button"
+              aria-label={outsideLabel}
+              onClick={() => update({ outside: !showOutside })}
+              className="touch-target flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-muted tabular-nums transition-colors hover:text-ink-strong"
+            >
+              {showOutside ? (
+                <Eye aria-hidden="true" className="size-4" strokeWidth={2} />
+              ) : (
+                <EyeOff aria-hidden="true" className="size-4" strokeWidth={2} />
+              )}
+              {outside > 0 && outside}
+            </button>
+          </Tooltip>
+        </div>
       )}
 
       {total > 0 && (
@@ -994,21 +959,18 @@ function Pager({
       aria-label="Pages"
       className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-card-body"
     >
-      <label className="flex items-center gap-2">
-        Show
-        <select
-          value={pageSize}
-          onChange={(e) => onPageSize(Number(e.target.value))}
-          className="h-8 rounded-md border border-field-border bg-surface px-2 text-ink"
-        >
-          {PAGE_SIZES.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-        per page
-      </label>
+      <select
+        aria-label="Questions per page"
+        value={pageSize}
+        onChange={(e) => onPageSize(Number(e.target.value))}
+        className="h-8 rounded-md border border-field-border bg-surface px-2 text-ink max-[900px]:h-11"
+      >
+        {PAGE_SIZES.map((n) => (
+          <option key={n} value={n}>
+            {n}
+          </option>
+        ))}
+      </select>
       <span>
         {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()}
       </span>

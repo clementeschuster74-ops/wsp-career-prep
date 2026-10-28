@@ -72,13 +72,13 @@ There is one agent and one setup. Every mock interview is the same five settings
 
 The agent asks one question at a time, in this order, and skips any step that's already filled.
 
-| #   | Question card title                                                                                                                                                                                        | Options (in order)                                                                    | Default / Skip     |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------ |
-| —   | _Role: not asked._ It comes from the app's "Preparing for" setting, so the opening is "Let's set up your Investment Banking mock interview." It can still be changed through Adjust setup or by saying so. |                                                                                       | Current role       |
-| 2   | **What kind of interview would you like to run?**                                                                                                                                                          | Full Interview · Technical-Heavy · Behavioral-Heavy · Focus on Specific Topics        | Full Interview     |
-| 2a  | _(only after Focus on Specific Topics)_ **Which topics?**                                                                                                                                                  | The role's technical topics, core topics first. **Multi-select**, with a Done button. | Role's core topics |
-| 3   | **How challenging should I make it?**                                                                                                                                                                      | Adaptive (recommended) · Standard · Advanced                                          | Adaptive           |
-| 4   | **Ready to begin?**                                                                                                                                                                                        | Start interview · Adjust setup                                                        | n/a (no Skip)      |
+| #   | Question card title                                                                                                                                                                            | Options (in order)                                                                    | Default / Skip     |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------ |
+| —   | _Role: not asked._ It comes from the app's "Preparing for" setting, so the opening is just the first question, with no greeting. It can still be changed through Adjust setup or by saying so. |                                                                                       | Current role       |
+| 2   | **What kind of interview would you like to run?**                                                                                                                                              | Full Interview · Technical-Heavy · Behavioral-Heavy · Focus on Specific Topics        | Full Interview     |
+| 2a  | _(only after Focus on Specific Topics)_ **Which topics?**                                                                                                                                      | The role's technical topics, core topics first. **Multi-select**, with a Done button. | Role's core topics |
+| 3   | **How challenging should I make it?**                                                                                                                                                          | Adaptive (recommended) · Standard · Advanced                                          | Adaptive           |
+| 4   | **Ready to begin?**                                                                                                                                                                            | Start interview · Adjust setup                                                        | n/a (no Skip)      |
 
 **Length and question source aren't asked.** They default to Standard length (about 15 questions) and the whole question bank. The student changes them through **Adjust setup** or by saying so ("make it 20 minutes", "use my starred questions").
 
@@ -86,16 +86,15 @@ The agent asks one question at a time, in this order, and skips any step that's 
 
 Each turn has a **one-line acknowledgment** of the last answer, then the **question in bold**, plus an optional one-sentence recommendation. Keep it short, like the screenshots:
 
-> **Turn 1.** Let's set up your mock interview.
-> **What role are you interviewing for?**
+> **Turn 1.** **What kind of interview would you like to run?** (The role comes from the app's setting.)
 
 > **Turn 2.** Investment Banking it is.
 > **What kind of mock interview do you want to run?**
 
 > **Turn 3.** Technical-heavy, got it.
-> **How challenging should I make it?** I'd recommend Adaptive: it starts at a typical first-round level and gets harder or easier depending on how you answer.
+> **How challenging should I make it?** (Adaptive is marked "(recommended)" in the card.)
 
-> **Confirmation turn.** Here's your interview: a technical-heavy Investment Banking interview, about 15 questions, adaptive difficulty. I'll hold all feedback until the end, like a real interviewer.
+> **Confirmation turn.** Here's your interview: a technical-heavy Investment Banking interview, about 15 questions, adaptive difficulty. Feedback comes at the end.
 > **Ready to begin?**
 
 **Rules for the agent's voice:**

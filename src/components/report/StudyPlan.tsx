@@ -1,4 +1,4 @@
-import { Check, ListChecks, X } from 'lucide-react'
+import { Check, ListChecks, MoveRight, X } from 'lucide-react'
 import { useState } from 'react'
 import { testItems } from '@/data/placement'
 import {
@@ -23,11 +23,28 @@ import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, PLAN_PATH, TEST_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// The study plan on Home, under the interview date in This week: the way in to the placement
-// test, then the plan's current week, with the whole plan in a dialog (at /home?plan).
+// The study plan on Home, the bottom row of the interview card in Upcoming: the way in to the
+// placement test, then the plan's current week, with the whole plan in a dialog (at /home?plan).
+// The row is one button: cyan words and an arrow for the next thing to do, the week with a
+// trailing arrow once there's a plan.
 
-const link =
-  'text-left text-ink underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink'
+// The row sits at the foot of its card, so its hover fill follows the card's rounded corners
+const ROW =
+  'group flex min-h-11 w-full items-center gap-2 rounded-b-[11px] px-4 py-2 text-left text-[13.5px] transition-colors hover:bg-row'
+const Arrow = ({ className }: { className: string }) => (
+  <MoveRight
+    aria-hidden="true"
+    className={cn('size-4 shrink-0 transition-transform group-hover:translate-x-0.5', className)}
+    strokeWidth={1.75}
+  />
+)
+// Cyan words and an arrow: what pressing the row does
+const Go = ({ children }: { children: React.ReactNode }) => (
+  <span className="flex min-w-0 items-center gap-1.5 font-medium text-brand">
+    {children}
+    <Arrow className="text-brand" />
+  </span>
+)
 
 export function PlanLine() {
   const progress = useProgress()
@@ -38,63 +55,64 @@ export function PlanLine() {
   if (!goals.interviewDate || daysUntil(goals.interviewDate) < 0) return null
   const test = progress.placement?.role === role ? progress.placement : undefined
   const plan = planApplies(progress.plan, role, goals.interviewDate) ? progress.plan! : null
-  let line: React.ReactNode
-  if (building) line = <span role="status">Building your plan…</span>
-  else if (plan && planStale(plan, role))
-    line = (
+  // What the row says and does
+  let say: React.ReactNode
+  let go: (() => void) | undefined
+  if (building) say = <span role="status">Building your plan…</span>
+  else if (plan && planStale(plan, role)) {
+    say = (
       <>
         <span className="min-w-0 flex-1">Plan out of date</span>
-        <button
-          type="button"
-          onClick={() => replan(role, goals, progress)}
-          className={cn(link, 'shrink-0 text-[12.5px]')}
-        >
-          Rebuild
-        </button>
+        <Go>Rebuild</Go>
       </>
     )
-  else if (plan) {
+    go = () => replan(role, goals, progress)
+  } else if (plan) {
     const w = planWeek(plan)
-    line = (
+    say = (
       <>
         <span className="min-w-0 flex-1">
           Week {w + 1} of {plan.weeks.length} · {plan.weeks[w].focus}
+          <span className="sr-only">. View plan</span>
         </span>
-        <button
-          type="button"
-          onClick={() => navigate(PLAN_PATH)}
-          className={cn(link, 'shrink-0 text-[12.5px]')}
-        >
-          View plan
-        </button>
+        <Arrow className="text-icon-muted" />
       </>
     )
+    go = () => navigate(PLAN_PATH)
   } else if (test && !test.finishedAt) {
     const items = testItems(test, progress.drills)
-    line = (
-      <button type="button" onClick={() => navigate(TEST_PATH)} className={link}>
+    say = (
+      <Go>
         Finish the placement test ({items.filter((i) => i.result).length} of{' '}
         {items.filter((i) => !i.dropped).length})
-      </button>
+      </Go>
     )
-  } else if (test)
-    line = (
-      <button type="button" onClick={() => replan(role, goals, progress)} className={link}>
-        Plan the days to your interview
-      </button>
-    )
-  else
-    line = (
-      <button type="button" onClick={() => navigate(TEST_PATH)} className={link}>
-        Plan it: take the placement test
-      </button>
-    )
+    go = () => navigate(TEST_PATH)
+  } else if (test) {
+    say = <Go>Plan the days to your interview</Go>
+    go = () => replan(role, goals, progress)
+  } else {
+    say = <Go>Take the placement test</Go>
+    go = () => navigate(TEST_PATH)
+  }
+  const icon = (
+    <ListChecks aria-hidden="true" className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
+  )
   return (
     <>
       {/* Keyed, so building the plan and the plan itself crossfade in. */}
-      <div key={`${building} ${!!plan}`} className="enter-fade flex items-center gap-2">
-        <ListChecks className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
-        {line}
+      <div key={`${building} ${!!plan}`} className="enter-fade">
+        {go ? (
+          <button type="button" onClick={go} className={ROW}>
+            {icon}
+            {say}
+          </button>
+        ) : (
+          <div className={cn(ROW, 'hover:bg-transparent')}>
+            {icon}
+            {say}
+          </div>
+        )}
       </div>
       {plan && params.has('plan') && (
         <PlanDialog

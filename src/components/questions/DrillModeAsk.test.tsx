@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { chapterOf, questionByNumber } from '@/data/questions'
 import { QuestionDetail } from './QuestionDetail'
@@ -37,6 +37,13 @@ test('the first drill asks once how to answer; closing it is the chat, remembere
   const { unmount } = render(<QuestionDetail {...props()} />)
   await user.click(askCoach())
   expect(ask()).toBeInTheDocument()
+  // The title and the two choices: no paragraph explaining them
+  expect(within(ask()!).queryByText(/real interview/)).not.toBeInTheDocument()
+  expect(
+    within(ask()!)
+      .getAllByRole('button')
+      .map((b) => b.textContent || b.getAttribute('aria-label')),
+  ).toEqual(['Close', 'Speak out loud', 'Type in chat'])
   // The default has focus. Escape (a modal dialog's cancel event; jsdom doesn't send one) is chat.
   expect(screen.getByRole('button', { name: 'Type in chat' })).toHaveFocus()
   fireEvent(ask()!, new Event('cancel', { cancelable: true }))

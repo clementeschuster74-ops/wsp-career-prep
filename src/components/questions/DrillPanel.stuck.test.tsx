@@ -37,7 +37,10 @@ test('"I don\'t know": asked again, then a short explanation to say back, then a
   )
   const result = within(await drill.findByRole('region', { name: 'Drill result' }))
   expect(result.getByText(/^Shaky/)).toBeInTheDocument()
-  expect(result.getByText(/needed help on this one, it counts as Shaky/)).toBeInTheDocument()
+  // A bulb beside the band carries the rule, as its description
+  expect(result.getByText('Needed help').closest('[aria-describedby]')).toHaveAccessibleDescription(
+    /needed help on this one, it counts as Shaky/,
+  )
   // Saved as Needs work, so Focus Areas can bring it back
   const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
   expect(saved.drills[question.id].verdict).toBe('needs-work')

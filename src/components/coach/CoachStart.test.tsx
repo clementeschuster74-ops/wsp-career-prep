@@ -195,9 +195,11 @@ test('the session type picker: a radio menu of Study and Mock interview by keybo
     screen.getByRole('heading', { level: 2, name: 'Practice for the real conversation.' }),
   ).toBeVisible()
   expect(field()).toHaveAttribute('placeholder', 'Describe the mock you want')
-  // Mock's suggestions sit above the bar, under their heading; each row's meta is just time and level
-  expect(await screen.findByRole('heading', { name: 'A good place to start' })).toBeVisible()
-  expect(screen.getAllByText(/^[^·]+ · (Standard|Advanced|Adaptive)$/)).toHaveLength(2)
+  // Mock's suggestions sit above the bar, under their heading (named for screen readers); each
+  // row's second line is just how long it runs, with no level
+  expect(await screen.findByRole('heading', { name: 'A good place to start' })).toBeInTheDocument()
+  expect(screen.getAllByText(/^\d+ min$/)).toHaveLength(2)
+  expect(screen.queryByText(/Standard|Advanced|Adaptive/)).not.toBeInTheDocument()
 })
 
 test('Study: typing lists matching sessions; Enter opens the best one or says none matched', async () => {
@@ -217,9 +219,10 @@ test('Study: typing lists matching sessions; Enter opens the best one or says no
   expect(window.location.pathname).toBe('/coach')
   expect(tab('Study')).toHaveAttribute('aria-selected', 'true')
 
-  // With no session to match, the list says so and sending asks the Coach instead
+  // With no session to match there's no list and no sentence, and sending asks the Coach instead
   await user.type(field(), 'qqqq')
-  expect(screen.getByText(/^No study session matches\./)).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Matching sessions' })).not.toBeInTheDocument()
+  expect(screen.queryByText(/No study session matches/)).not.toBeInTheDocument()
   takeCoachRequest()
   await user.keyboard('{Enter}')
   expect(takeCoachRequest()).toEqual({ kind: 'ask', text: 'qqqq' })
@@ -351,10 +354,14 @@ test('Jump back in: study and mock in progress, newest first, then suggestions',
   render(<App />)
   const list = within(await screen.findByRole('region', { name: 'Jump back in' }))
   const rows = list.getAllByRole('button', { name: /understood|Question/ })
-  expect(rows[0]).toHaveTextContent(/Question 1 of 8 · Today/)
+  // Where each stands is a meter, said in words to screen readers, with when
+  expect(rows[0]).toHaveTextContent(/Question 1 of 8, Today/)
   expect(rows[1]).toHaveTextContent(findLesson('acc-fs-4')!.lesson.title)
-  expect(rows[1]).toHaveTextContent(`1 of ${syllabusFor('acc-fs-4').length} understood · Today`)
-  expect(list.getAllByText(/^For you ·/)).toHaveLength(2)
+  expect(rows[1]).toHaveTextContent(`1 of ${syllabusFor('acc-fs-4').length} understood, Today`)
+  expect(rows[1].querySelector('.study-meter')).not.toBeNull()
+  // Two suggestions after them, with no second line to say why
+  expect(list.getAllByRole('button')).toHaveLength(5)
+  expect(list.queryByText(/For you|concepts/)).not.toBeInTheDocument()
   expect(list.getByRole('button', { name: 'See all' })).toBeInTheDocument()
 })
 
@@ -364,17 +371,57 @@ test('the study library: in progress, For you and finished, then every session',
   recordSessionConcept('acc-fs-4', syllabusFor('acc-fs-4')[0].id, 'understood')
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
+  // The heading says where you are, so the breadcrumb stops at Study
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Study\/All sessions/,
+    /^AI Coach\/Study(?!\/)/,
   )
-  const pick = within(await screen.findByRole('region', { name: 'Pick up where you left off' }))
+  const pick = within(await screen.findByRole('region', { name: 'In progress' }))
   expect(pick.getByRole('button', { name: /^Study/ })).toHaveTextContent(
     `Next: ${syllabusFor('acc-fs-4')[1].title}`,
   )
   const done = within(screen.getByRole('region', { name: 'Finished' }))
-  expect(done.getByText(/^Study · Today$/)).toBeInTheDocument()
-  await user.click(done.getByRole('button', { name: /^Open/ }))
+  // The whole row is the button: its verb is in its label, with no "Study ·" in front of the date
+  const row = done.getByRole('button', { name: /^Open: .*, study session, Today$/ })
+  expect(row).toHaveTextContent('Today')
+  expect(done.queryByText(/^Study ·/)).not.toBeInTheDocument()
+  await user.click(row)
   expect(window.location.pathname).toBe('/sessions/acc-fs-1')
+})
+
+test('the study library draws a section only when it has something, and a finished mock reads as its icon, score and date', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/sessions')
+  const first = render(<App />)
+  // Nothing started or finished: just the suggestions and the library, with no empty-state lines
+  await screen.findByRole('region', { name: 'For you' })
+  expect(screen.queryByRole('region', { name: 'In progress' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Finished' })).not.toBeInTheDocument()
+  expect(screen.queryByText(/show up here|Nothing to suggest/)).not.toBeInTheDocument()
+  first.unmount()
+
+  const mock = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', length: 'quick' },
+    'Investment Banking',
+    {
+      drills: {},
+      starred: {},
+    },
+  )
+  mock.done = true
+  mock.current = undefined
+  mock.rounds[0].answers = [{ number: 'ACC-5', asked: 'q', score: 8, takeaway: '' }]
+  saveMock(mock)
+  render(<App />)
+  const done = within(await screen.findByRole('region', { name: 'Finished' }))
+  const row = done.getByRole('button', {
+    name: /^See feedback: .*, mock interview, 8\.0\/10 · Today$/,
+  })
+  // No "Mock ·" in front, no outlined verb: the row is the button, with its score and date
+  expect(row).toHaveTextContent('8.0/10 · Today')
+  expect(row).not.toHaveTextContent(/Mock ·|See feedback|Open/)
+  expect(row.querySelector('.lucide-users-round')).not.toBeNull()
+  await user.click(row)
+  expect(window.location.pathname).toBe(`/mock-interviews/${mock.id}`)
 })
 
 test('Chat voice: the orb and the live transcript above the composer; typing goes to the session', async () => {

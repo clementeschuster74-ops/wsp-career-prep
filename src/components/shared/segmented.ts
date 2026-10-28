@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 
-// The app's segmented control (topics, the command center's range): tabs on a soft track, the
-// selected one raised on it. SegmentTabs (its own file) wires the track as a tablist that slides.
+// The app's segmented control (topics, the command center's range): round tabs on a round soft
+// track, the selected one raised on it by a pill that slides between them (.segment-slider, drawn
+// by SegmentTabs, its own file, which wires the track as a tablist that scrolls sideways).
 export const segmentTrack =
-  'flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-xl border border-card-border bg-row p-1'
+  'flex w-fit max-w-full min-w-0 overflow-x-auto rounded-full border border-card-border bg-row p-1'
 
 export const segmentTab = (selected: boolean, quiet?: boolean) =>
   cn(
-    'flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] whitespace-nowrap transition-[background-color,color,box-shadow] motion-reduce:transition-none',
+    'flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors motion-reduce:transition-none',
     selected
-      ? 'bg-surface font-medium text-ink-strong shadow-sm ring-1 ring-card-border'
-      : cn(quiet ? 'text-muted' : 'text-card-body', 'hover:bg-surface/60 hover:text-ink-strong'),
+      ? 'font-medium text-ink-strong'
+      : cn(quiet ? 'text-muted' : 'text-card-body', 'hover:text-ink-strong'),
   )
 
 // A track wider than its space scrolls sideways (no scrollbar); `more` says which edges have more
