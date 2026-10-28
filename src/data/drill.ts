@@ -12,13 +12,18 @@ export type Verdict = 'ready' | 'almost' | 'needs-work'
 // Needing to be taught caps it at 4, since the answer wasn't theirs. Delivery (how the answer was
 // built, judged against its framework) only matters at the top: every point with a delivery fail
 // is 9, Almost There, so Nailed It takes both. Drills from before delivery was judged, and rule-
-// scored ones, have none and keep their score.
+// scored ones, have none and keep their score. A hint caps it at 9 too: they got there with a nudge.
 export type Delivery = 'pass' | 'fail'
-export function outOf10(points: PointResult[], helped = false, delivery?: Delivery) {
+export function outOf10(
+  points: PointResult[],
+  helped = false,
+  delivery?: Delivery,
+  hinted = false,
+) {
   const credit = points.reduce((n, p) => n + (p === 'hit' ? 1 : p === 'partial' ? 0.5 : 0), 0)
   const score = points.length ? Math.round((credit / points.length) * 10) : 10
   if (helped) return Math.min(score, 4)
-  return delivery === 'fail' ? Math.min(score, 9) : score
+  return delivery === 'fail' || hinted ? Math.min(score, 9) : score
 }
 
 const WATCH_OUT = /^Watch out:\s*/i
@@ -63,6 +68,8 @@ export type DrillScore = {
   by: 'ai' | 'rules'
   // They were stuck and got the explanation before answering, so the score is capped at 4.
   helped?: boolean
+  // They took a hint before answering, so the score is capped at 9 (Almost There).
+  hinted?: boolean
   // The first attempt's score out of 10, when this is the retry after coaching.
   first?: number
   // What the answer left out or got wrong, a short sentence each (from the AI).
@@ -214,6 +221,38 @@ export const markHelped = (score: DrillScore): DrillScore => ({
   helped: true,
   verdict: 'needs-work',
 })
+
+// After a hint, the best it can be is Almost There, however the answer scores.
+export const markHinted = (score: DrillScore): DrillScore => ({
+  ...score,
+  hinted: true,
+  verdict: score.verdict === 'ready' ? 'almost' : score.verdict,
+})
+
+// Hints, in order, built only from the question's own content (no AI): how many steps the answer
+// has and the first of them (from its framework), then the next. A question without a framework
+// uses its first two key points. After those, there are no more.
+export function hintsFor(question: Pick<Question, 'framework' | 'keyPoints'>): string[] {
+  const bare = (t: string) => t.trim().replace(/\.+$/, '')
+  const steps = (question.framework ?? []).map(bare)
+  if (steps.length >= 2)
+    return [
+      `Build it in ${steps.length} steps. Start with: ${steps[0]}.`,
+      `Next step: ${steps[1]}.`,
+    ]
+  const points = (question.keyPoints ?? []).filter((p) => !isWatchOut(p)).map(bare)
+  return [
+    ...(points[0] ? [`Make sure you cover this: ${points[0]}.`] : []),
+    ...(points[1] ? [`And this: ${points[1]}.`] : []),
+  ]
+}
+export const NO_MORE_HINTS = 'That’s all the hints for this one. Show the answer if you’re stuck.'
+
+// Asking for a hint in words, typed or said ("hint", "can I get a hint?")
+export const wantsHint = (text: string) =>
+  /^\s*(a )?(hint|(can|could|may) i (get|have) a hint|give me a hint|any hints?)( please)?\W*$/i.test(
+    text,
+  )
 
 // Which wording to ask this time: any of the main question and its variants, at random. It never
 // repeats the wording asked last (`avoid`, or the most recent in `asked`), so a retry or the next

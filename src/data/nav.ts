@@ -6,6 +6,7 @@ import {
   House,
   LibraryBig,
   MessageCircleQuestion,
+  Route,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -16,6 +17,7 @@ export type Page =
   | 'coaching'
   | 'mock-interviews'
   | 'report-card'
+  | 'path'
   | 'resume-builder'
   | 'coach'
   | 'ask'
@@ -36,6 +38,12 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
     label: 'Home',
     icon: House,
     blurb: 'Your path to ready: what to do next, your level and your practice streak.',
+  },
+  {
+    id: 'path',
+    label: 'Path',
+    icon: Route,
+    blurb: 'Your five stages to ready, step by step, from your story to mock interviews.',
   },
   {
     id: 'question-bank',

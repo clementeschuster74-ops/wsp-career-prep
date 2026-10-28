@@ -27,6 +27,8 @@ export type Attempt = {
   verdict: Verdict
   points: PointResult[]
   helped?: boolean
+  // They took a hint, so it's Almost There at best.
+  hinted?: boolean
   wording?: string
   // What it missed, in a sentence, when the AI scored it.
   takeaway?: string
@@ -281,6 +283,7 @@ const attempt = (raw: unknown): raw is Attempt => {
     verdict(x.verdict) &&
     list(x.points, point) &&
     optional(x.helped, (v) => typeof v === 'boolean') &&
+    optional(x.hinted, (v) => typeof v === 'boolean') &&
     optional(x.wording, string) &&
     optional(x.takeaway, string) &&
     optional(x.delivery, (v) => v === 'pass' || v === 'fail') &&
@@ -939,6 +942,7 @@ export function recordDrill(
     verdict: Verdict
     points?: PointResult[]
     helped?: boolean
+    hinted?: boolean
     takeaway?: string
     delivery?: Delivery
   },
@@ -946,7 +950,7 @@ export function recordDrill(
 ) {
   const was = progress.drills[id]
   if (result.points?.length) {
-    const score = outOf10(result.points, result.helped, result.delivery)
+    const score = outOf10(result.points, result.helped, result.delivery, result.hinted)
     trackQuestion('drill', id, {
       detail: bandLabel(score),
       value: score,
@@ -961,6 +965,7 @@ export function recordDrill(
     verdict: result.verdict,
     points: result.points ?? [],
     ...(result.helped ? { helped: true } : {}),
+    ...(result.hinted ? { hinted: true } : {}),
     ...(result.takeaway ? { takeaway: result.takeaway } : {}),
     ...(result.delivery ? { delivery: result.delivery } : {}),
     ...(wording ? { wording } : {}),
@@ -1238,7 +1243,9 @@ export const useProgress = () => useSyncExternalStore(subscribe, currentProgress
 // The latest drill's score out of 10, when there is one.
 export function lastScore(record?: DrillRecord) {
   const last = record?.attempts?.at(-1)
-  return last?.points.length ? outOf10(last.points, last.helped, last.delivery) : undefined
+  return last?.points.length
+    ? outOf10(last.points, last.helped, last.delivery, last.hinted)
+    : undefined
 }
 
 // Which score band a question falls in, for the Question Bank's Score filter.

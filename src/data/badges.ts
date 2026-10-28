@@ -38,7 +38,7 @@ const attempts = (p: Progress) =>
     id,
     scores: (r.attempts ?? [])
       .filter((a) => a.points.length)
-      .map((a) => outOf10(a.points, a.helped, a.delivery)),
+      .map((a) => outOf10(a.points, a.helped, a.delivery, a.hinted)),
   }))
 
 // How many concepts the student last showed they understand in a study session's quick check,

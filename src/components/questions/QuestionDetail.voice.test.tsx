@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { chapterOf, questionByNumber } from '@/data/questions'
 import { QuestionDetail } from './QuestionDetail'
 
-vi.mock('@/lib/drillMode', () => ({ loadDrillMode: () => 'voice', saveDrillMode: vi.fn() }))
+// A student who picked speaking out loud
+vi.mock('@/lib/drillMode', () => ({
+  loadDrillMode: () => 'voice',
+  saveDrillMode: vi.fn(),
+  hasChosenDrillMode: () => true,
+}))
 // A browser that can talk, so the card offers answering out loud
 vi.mock('@/lib/speech', async (actual) => ({
   ...(await actual<typeof import('@/lib/speech')>()),
@@ -33,9 +38,9 @@ const props = () => {
 test('focus stays in the drill as it starts talking and as it switches to the chat', async () => {
   const user = userEvent.setup()
   render(<QuestionDetail {...props()} />)
-  // Voice starts inside the Coach (the card has no separate voice button)
+  // The drill starts the way they chose to answer: talking
   await user.click(screen.getByRole('button', { name: 'Ask Coach about this question' }))
-  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  await screen.findByRole('button', { name: 'End voice' })
   expect(screen.getByRole('dialog', { name: 'Coach' })).toContainElement(
     document.activeElement as HTMLElement,
   )

@@ -48,7 +48,7 @@ test('the AI’s pick among the stage’s items replaces it, with no label or re
   expect(upNext().queryByText(/Picked by AI/)).not.toBeInTheDocument()
 })
 
-test('the strip under the greeting names the stage you are on and opens Your path there', async () => {
+test('the strip under the greeting names the stage you are on and opens Path there', async () => {
   setRole(IB)
   vi.stubGlobal(
     'fetch',
@@ -63,39 +63,43 @@ test('the strip under the greeting names the stage you are on and opens Your pat
   expect(strip.getByText('Intern')).toBeInTheDocument()
   expect(strip.getByRole('button', { name: '0 drilled' })).toBeInTheDocument()
   expect(strip.getByRole('button', { name: '0 mocks passed' })).toBeInTheDocument()
-  await user.click(strip.getByRole('button', { name: /^Your Story, stage 1 of 5$/ }))
-  expect(window.location.pathname).toBe('/home/path')
+  // The five stages as icons on a line; where the path stands in words is in the cell's name
+  await user.click(
+    strip.getByRole('button', { name: /^Your Story, stage 1 of 5, just getting started$/ }),
+  )
+  expect(window.location.pathname).toBe('/path')
   expect(window.location.hash).toBe('#story')
 })
 
-test('Your path: five stages, the one you’re on open, each item opening its sealed drill that returns to Your path', async () => {
+test('Path: five stages as a map, the next step marked Start, each step opening its sealed drill that returns to Path', async () => {
   setRole(IB)
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => ({ ok: false })),
   )
   const user = userEvent.setup()
-  window.history.replaceState(null, '', '/home/path')
+  window.history.replaceState(null, '', '/path')
   render(<Home />)
-  const path = within(screen.getByRole('list', { name: 'Your path to ready' }))
-  expect(path.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-    'Your Story',
+  expect(screen.getByRole('heading', { level: 1, name: 'Path' })).toBeInTheDocument()
+  expect(screen.getByText('Just getting started')).toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Your Story, you’re here',
     'Core Technicals',
     'Depth',
     'Behavioral Stories',
     'Mock Interviews',
   ])
-  // Only the stage you're on starts open; the others fold to a line
-  expect(screen.getByRole('list', { name: 'Your Story checklist' })).toBeInTheDocument()
-  expect(screen.queryByRole('list', { name: 'Core Technicals checklist' })).not.toBeInTheDocument()
-  await user.click(screen.getAllByRole('button', { name: /^Show checklist/ })[0])
-  // Results as bands, never numbers
-  const core = within(screen.getByRole('list', { name: 'Core Technicals checklist' }))
-  await user.click(core.getByRole('button', { name: /^Accounting: 0 of \d+$/ }))
+  // Every stage's steps are on the map, the first of the stage you're on marked to start
+  const story = within(screen.getByRole('list', { name: 'Your Story steps' }))
+  expect(story.getAllByRole('button')[0]).toHaveAttribute('aria-current', 'step')
+  expect(story.getByText('Your Story trophy, not yet earned')).toBeInTheDocument()
+  // A set says how far it's got; results are bands, never numbers
+  const core = within(screen.getByRole('list', { name: 'Core Technicals steps' }))
+  await user.click(core.getByRole('button', { name: /^Core Accounting: 0 of \d+$/ }))
   const url = new URL(window.location.href)
   expect(url.pathname).toMatch(/^\/questions\/ACC-/)
   expect(url.searchParams.get('set')).toBe('core:accounting')
-  expect(url.searchParams.get('from')).toBe('/home/path')
+  expect(url.searchParams.get('from')).toBe('/path')
   expect(url.searchParams.get('drill')).toBe('1')
 })
 

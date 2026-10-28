@@ -224,7 +224,7 @@ export function SessionView({
           ? {
               number: fromQuestion.number,
               q: fromQuestion.q,
-              score: outOf10(last.points, last.helped, last.delivery),
+              score: outOf10(last.points, last.helped, last.delivery, last.hinted),
               takeaway: last.takeaway ?? '',
             }
           : null,

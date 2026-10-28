@@ -112,6 +112,17 @@ export function stages(r: Readiness, drills: Record<string, DrillRecord>): Stage
 // The stage to work on now: the first one not done, or none once ready.
 export const currentStage = (xs: Stage[]) => xs.find((s) => !s.done) ?? null
 
+// Where the whole path stands, in words, by how many stages are done (Scott's, 2026-10-23).
+const STANDING = [
+  'Just getting started',
+  'Off to a good start',
+  'Building momentum',
+  'Getting there',
+  'Almost ready',
+  'Interview ready',
+]
+export const standing = (xs: Stage[]) => STANDING[xs.filter((s) => s.done).length]
+
 // An item on a stage's checklist: what it is, where it stands (`detail`, the checklist's right
 // side), what's left to do on it in words (`task`, for Up next: "Redo your 3 Shaky questions"),
 // where it opens, and whether it's done.

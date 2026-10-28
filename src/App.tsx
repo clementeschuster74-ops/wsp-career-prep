@@ -255,7 +255,7 @@ export default function App() {
           <Suspense fallback={null}>
             <QuestionBank onOpenLesson={openLesson} />
           </Suspense>
-        ) : page === 'report-card' ? (
+        ) : page === 'report-card' || page === 'path' ? (
           <Suspense fallback={null}>
             <Home />
           </Suspense>

@@ -81,3 +81,31 @@ test("the AI's delivery read comes through, and a complete answer built badly is
   expect(plain.verdict).toBe('ready')
   expect(scoreAnswer(x, 'anything')).not.toHaveProperty('delivery')
 })
+
+test('hints come from the framework, or the first two key points without one', async () => {
+  const { hintsFor } = await import('./drill')
+  expect(hintsFor({ framework: ['Net income.', 'Add back D&A', 'Working capital'] })).toEqual([
+    'Build it in 3 steps. Start with: Net income.',
+    'Next step: Add back D&A.',
+  ])
+  expect(
+    hintsFor({ keyPoints: ['Watch out: not cash', 'It is non-cash.', 'Tax shield', 'Third'] }),
+  ).toEqual(['Make sure you cover this: It is non-cash.', 'And this: Tax shield.'])
+  expect(hintsFor({})).toEqual([])
+})
+
+test('a hint caps the score at Almost There; "hint" in words asks for one', async () => {
+  const { markHinted, wantsHint } = await import('./drill')
+  expect(outOf10(['hit', 'hit'], false, undefined, true)).toBe(9)
+  expect(outOf10(['hit', 'missed'], false, undefined, true)).toBe(5)
+  expect(markHinted(scoreAnswer(acc5, 'x')).hinted).toBe(true)
+  const full = scoreAnswer(
+    acc5,
+    'Depreciation lowers net income but is not a cash outflow. The cash went out earlier as capex ' +
+      'in investing. Its only cash effect is the tax shield: D&A times the tax rate.',
+  )
+  expect(markHinted(full).verdict).toBe('almost')
+  for (const t of ['hint', 'Hint?', 'can I get a hint', 'give me a hint please', 'any hints'])
+    expect(wantsHint(t)).toBe(true)
+  expect(wantsHint('the hint is in the tax shield')).toBe(false)
+})
