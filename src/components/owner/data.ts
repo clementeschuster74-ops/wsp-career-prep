@@ -156,6 +156,7 @@ export const PAGE_LABEL: Record<string, string> = {
   coaching: 'Study sessions',
   'mock-interviews': 'Mock interviews',
   'report-card': 'Home',
+  path: 'Path',
   'resume-builder': 'Resume Builder',
   coach: 'AI Coach',
   ask: 'Ask',

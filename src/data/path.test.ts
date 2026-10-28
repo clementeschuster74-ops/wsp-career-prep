@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'vitest'
 import { ROLES } from './curriculum'
 import { loadDemoProgress } from './demo'
-import { currentStage, stageItems, stages } from './path'
+import { currentStage, stageItems, stages, standing, type Stage } from './path'
 import { resetProgress, type DrillRecord, type Progress } from './progress'
 import { readiness, reportCard } from './readiness'
 
@@ -18,6 +18,14 @@ test('a fresh start is on Your Story, with nothing done', () => {
   expect(path.map((s) => s.id)).toEqual(['story', 'core', 'depth', 'stories', 'mocks'])
   expect(path.every((s) => !s.done && s.fill === 0)).toBe(true)
   expect(currentStage(path)?.id).toBe('story')
+})
+
+test('the path in words follows the stages done, none to all five', () => {
+  const path = (done: number) => Array.from({ length: 5 }, (_, i) => ({ done: i < done }) as Stage)
+  expect(standing(path(0))).toBe('Just getting started')
+  expect(standing(path(1))).toBe('Off to a good start')
+  expect(standing(path(4))).toBe('Almost ready')
+  expect(standing(path(5))).toBe('Interview ready')
 })
 
 test.each(ROLES)('the stages split the readiness rule exactly (%s)', (role) => {

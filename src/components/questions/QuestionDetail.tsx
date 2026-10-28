@@ -50,7 +50,7 @@ import { BEHAVIORAL } from '@/data/mock'
 import { findLesson } from '@/data/sessions'
 import { openCoach } from '@/lib/coachBridge'
 import { useDismiss } from '@/lib/dismiss'
-import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
+import { hasChosenDrillMode, loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
 import { runSummary, type Run } from '@/lib/run'
 import { exit, play, reducedMotion } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
@@ -58,6 +58,7 @@ import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard, Modal } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
+import { DrillModeAsk } from './DrillModeAsk'
 import { DrillPanel } from './DrillPanel'
 import {
   CoachIcon,
@@ -221,11 +222,20 @@ export function QuestionDetail({
     coachRef.current?.focus()
   }, [drilling])
   // Opens the Coach; with it already open, focus goes into it instead. The answer hides while the
-  // Coach asks for one.
+  // Coach asks for one. It starts the way the student answers (typing or talking), asked once
+  // before the first drill.
+  const [askingMode, setAskingMode] = useState(false)
   const openDrill = () => {
     if (drilling) return panelRef.current?.querySelector('textarea')?.focus()
+    if (!hasChosenDrillMode()) return setAskingMode(true)
     setShownFor(null)
-    setDrillMode('chat')
+    setDrillMode(loadDrillMode())
+  }
+  const startDrill = (mode: DrillMode) => {
+    saveDrillMode(mode)
+    setAskingMode(false)
+    setShownFor(null)
+    setDrillMode(mode)
   }
   // The panel plays its exit, then goes; focus moves back once it has.
   const endDrill = () => {
@@ -670,12 +680,15 @@ export function QuestionDetail({
         )}
       </div>
 
+      {askingMode && <DrillModeAsk onPick={startDrill} />}
       {drillMode && (
         <CoachPanel ref={panelRef} id={panelId} onClose={endDrill}>
           <DrillPanel
             key={x.id}
             question={x}
             startMode={drillMode}
+            // Answering with the answer on screen counts as helped
+            answerShown={revealed}
             onClose={endDrill}
             // The AI Coach knows only the bank's questions.
             onOpenInCoach={
@@ -1370,6 +1383,7 @@ function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) 
   const id = useId()
   const last = record?.attempts?.at(-1)
   const takeaway = last?.takeaway?.trim()
+  const hinted = !!last?.hinted && band !== 'shaky'
   const when = new Date(last?.at ?? record?.at ?? 0).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -1378,7 +1392,8 @@ function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) 
     band === 'shaky'
       ? takeaway || 'Drill it again to firm it up.'
       : band === 'almost'
-        ? takeaway || 'One more clean run nails it.'
+        ? takeaway ||
+          (hinted ? 'Drill it without a hint to nail it.' : 'One more clean run nails it.')
         : `You nailed this on ${when}. Drill it again anytime to keep it fresh.`
   return (
     <Tooltip id={id} label={tip} side="bottom-end" wrap>
@@ -1390,7 +1405,7 @@ function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) 
         <ScoreDot band={band} />
         <span>
           {SCORE_BANDS.find((b) => b.id === band)?.label}
-          <span className="max-[480px]:sr-only"> last time</span>
+          <span className="max-[480px]:sr-only"> last time{hinted && ' · with a hint'}</span>
         </span>
       </span>
     </Tooltip>
@@ -1415,9 +1430,13 @@ function PastAttempts({
             </span>
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 font-medium text-ink-strong">
-                <ScoreDot band={bandOf(outOf10(a.points, a.helped))} />
-                {bandLabel(outOf10(a.points, a.helped))}
-                {a.helped && <span className="font-normal text-muted">· with help</span>}
+                <ScoreDot band={bandOf(outOf10(a.points, a.helped, a.delivery, a.hinted))} />
+                {bandLabel(outOf10(a.points, a.helped, a.delivery, a.hinted))}
+                {a.helped ? (
+                  <span className="font-normal text-muted">· with help</span>
+                ) : (
+                  a.hinted && <span className="font-normal text-muted">· with a hint</span>
+                )}
               </span>
               {a.takeaway && <span className="mt-0.5 block text-card-body">{a.takeaway}</span>}
               {a.wording && a.wording !== question && (

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { CHAPTERS } from '@/data/curriculum'
 import {
+  movedHome,
   parseDrillSet,
   drillSetParam,
   placeLabel,
@@ -128,7 +129,12 @@ test('options within a filter add up: frequency, difficulty and score each take 
 
 test('the place a drill came from is named for Back', () => {
   expect(placeLabel('/home')).toBe('Home')
-  expect(placeLabel('/home/path')).toBe('Your path')
+  expect(placeLabel('/path')).toBe('Path')
+  // Home's old Your path is Path now
+  expect(placeLabel('/home/path')).toBe('Path')
+  expect(movedHome('/home/path?x=1')).toBe('/path?x=1')
+  expect(movedHome('/progress/path')).toBe('/path')
+  expect(movedHome('/home/pathway')).toBeNull()
   expect(placeLabel('/progress')).toBe('Home')
   expect(placeLabel('/questions?list=drills')).toBe('All questions')
   expect(placeLabel('/questions')).toBe('All questions')

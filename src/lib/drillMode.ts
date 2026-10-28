@@ -25,3 +25,15 @@ export function saveDrillMode(mode: DrillMode) {
     // Storage can be blocked; the choice still applies for this drill.
   }
 }
+
+// Whether the student has said how they want to answer. Before the first drill the question page
+// asks once (questions/DrillModeAsk); any saved mode counts, whether picked there or by switching
+// in a drill. Where the browser can't talk there's nothing to ask.
+export function hasChosenDrillMode(): boolean {
+  if (!(speechSupported && voiceSupported)) return true
+  try {
+    return localStorage.getItem(MODE_KEY) !== null
+  } catch {
+    return true
+  }
+}

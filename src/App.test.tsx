@@ -840,7 +840,9 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
   // The recommended next step, and the stage you're on
   const upNext = screen.getByRole('region', { name: 'Up next' })
   expect(within(upNext).getByRole('button', { name: /^Continue: / })).toBeInTheDocument()
-  expect(stand.getByRole('button', { name: /^Your Story, stage 1 of 5$/ })).toBeInTheDocument()
+  expect(
+    stand.getByRole('button', { name: /^Your Story, stage 1 of 5, just getting started$/ }),
+  ).toBeInTheDocument()
   const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement

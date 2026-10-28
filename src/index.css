@@ -325,6 +325,26 @@ select {
   fill: var(--color-icon-fill);
   opacity: 1;
 }
+/* A big icon's fill alone (its regular-weight outline hidden), under the same icon's light outline,
+   so a large icon isn't heavy (Path's stage icons). */
+.icon-fill-only path:not([opacity='0.2']) {
+  display: none;
+}
+
+/* Path's Start bubble over the step to do next bobs gently; still under reduced motion. */
+@keyframes path-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.path-bob {
+  animation: path-bob 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .path-bob {
+    animation: none;
+  }
+}
 
 /* "Working on it" dots: a slow fade in turn, never a bounce. */
 @keyframes wsp-typing {
@@ -2429,7 +2449,8 @@ select {
     background: var(--color-surface);
     color: var(--color-ink);
   }
-  .mobile-topic-picker + [role='tablist'] {
+  /* The tabs it stands for (ChapterTabs' slider) */
+  .mobile-topic-picker + * {
     display: none;
   }
   .app-workspace {

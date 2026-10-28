@@ -1,9 +1,10 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { segmentTab, segmentTrack, useSegmentFade } from '@/components/shared/segmented'
+import { SegmentTabs } from '@/components/shared/SegmentTabs'
+import { segmentTab } from '@/components/shared/segmented'
 import type { QuestionInfo } from '@/data/questionMeta'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
-import { cn, rovingTabs } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { BANDS, day, duration, type Band } from './data'
 
 // The command center's parts: stats in a hairline grid, charts in one hue (the chart step of Meter
@@ -100,17 +101,9 @@ export function Choice<T extends string | number>({
   value: T
   onChange: (value: T) => void
 }) {
-  // Wider than a phone, it scrolls sideways and fades at the edge, never cutting a tab off.
-  const { track, fade } = useSegmentFade(value)
+  // Wider than its space, it slides, never cutting a tab off.
   return (
-    <div
-      ref={track}
-      role="tablist"
-      aria-label={label}
-      className={segmentTrack}
-      style={fade}
-      {...rovingTabs}
-    >
+    <SegmentTabs label={label} selected={value}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -124,7 +117,7 @@ export function Choice<T extends string | number>({
           {o.label}
         </button>
       ))}
-    </div>
+    </SegmentTabs>
   )
 }
 

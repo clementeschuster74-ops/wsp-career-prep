@@ -1,17 +1,21 @@
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight, Lightbulb, X } from 'lucide-react'
 import { bandLabel } from '@/data/questionMeta'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
   explainFromKeyPoints,
+  hintsFor,
   pickWording,
   markHelped,
+  markHinted,
+  NO_MORE_HINTS,
   qualityOf,
   RETRY_COACHING,
   WHOLE_ANSWER,
   scoreAnswer,
   scoreFromAI,
   outOf10,
+  wantsHint,
   wantsRetry,
   type DrillScore,
 } from '@/data/drill'
@@ -32,7 +36,7 @@ import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
-import { brandButton } from '@/components/shared/buttons'
+import { brandButton, quietButton } from '@/components/shared/buttons'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
 import { CoachMark } from '../shared/CoachMark'
@@ -65,6 +69,10 @@ type Stage =
       helped?: boolean
       // Asked once more for the whole answer after a retry that only gave a piece of it.
       nudged?: boolean
+      // How many hints they've had on this go (any caps it at Almost There).
+      hints?: number
+      // They answered while the question's answer was on screen: helped, like being taught.
+      peeked?: boolean
       first?: DrillScore
     }
   | { kind: 'done'; score: DrillScore; drift: number }
@@ -79,6 +87,7 @@ let nextId = 0
 export function DrillPanel({
   question: base,
   startMode,
+  answerShown = false,
   onClose,
   onOpenInCoach,
   onNext,
@@ -86,6 +95,8 @@ export function DrillPanel({
 }: {
   question: Question
   startMode: DrillMode
+  // The question's answer is on screen beside the drill: an answer sent now counts as helped.
+  answerShown?: boolean
   onClose: () => void
   // Takes this question to the AI Coach for an open conversation about it (the header's link).
   onOpenInCoach?: () => void
@@ -160,7 +171,9 @@ export function DrillPanel({
     add({ from: 'student', text })
     setBusy(true)
     try {
+      if (stage.kind === 'answer' && wantsHint(text)) return hint()
       if (stage.kind === 'answer') {
+        const peeked = stage.peeked || answerShown
         const final = stage.attempt === 2 || !!stage.helped
         const ai = await aiAttempt(x, {
           attempt: stage.attempt,
@@ -210,7 +223,14 @@ export function DrillPanel({
         if (!final && quality !== 'strong') {
           const coaching = (fromAI && ai.reply) || RETRY_COACHING
           add({ from: 'coach', text: coaching })
-          setStage({ kind: 'answer', attempt: 2, reasked: stage.reasked, first: score })
+          setStage({
+            kind: 'answer',
+            attempt: 2,
+            reasked: stage.reasked,
+            hints: stage.hints,
+            peeked,
+            first: score,
+          })
           return { say: coaching }
         }
 
@@ -223,13 +243,16 @@ export function DrillPanel({
               stage.first.delivery?.result,
             ),
           }
-        if (stage.helped) score = markHelped(score)
+        // Taught it, or answered with the answer on screen: helped. A hint: Almost There at best.
+        if (stage.helped || peeked) score = markHelped(score)
+        else if (stage.hints) score = markHinted(score)
         recordDrill(
           x.id,
           {
             verdict: score.verdict,
             points: score.points.map((p) => p.result),
             helped: score.helped,
+            hinted: score.hinted,
             takeaway: score.takeaway,
             delivery: score.delivery?.result,
           },
@@ -237,7 +260,9 @@ export function DrillPanel({
         )
         const close =
           (fromAI && ai.reply) ||
-          (stage.helped ? 'Good, that’s the answer in your own words.' : 'Here’s how you did.')
+          (stage.helped || peeked
+            ? 'Good, that’s the answer in your own words.'
+            : 'Here’s how you did.')
         add({ from: 'result', score, text: close })
         setStage({ kind: 'done', score, drift: 0 })
         return { say: close, finished: true }
@@ -318,6 +343,7 @@ export function DrillPanel({
                 last.score.points.map((p) => p.result),
                 last.score.helped,
                 last.score.delivery?.result,
+                last.score.hinted,
               ),
               takeaway: last.score.takeaway ?? '',
             }
@@ -394,6 +420,25 @@ export function DrillPanel({
     if (view === 'voice') ask(say)
   }
   const openStudy = lesson ? becomeStudy : undefined
+
+  // ---- Hints (Get a hint, or "hint" typed or said): the next one built from the question's own
+  // content (hintsFor), then that there are none left. Any hint caps this go at Almost There.
+  const hints = hintsFor(base)
+  const hint = () => {
+    if (stage.kind !== 'answer') return { say: '' }
+    const n = stage.hints ?? 0
+    const line = hints[n] ?? NO_MORE_HINTS
+    add({ from: 'coach', text: line })
+    if (n < hints.length) setStage({ ...stage, hints: n + 1 })
+    return { say: line }
+  }
+  // From the button: the interviewer stops, gives the hint (out loud when talking) and listens again
+  const hintNow = () => {
+    if (busy) return
+    const { say } = hint()
+    if (view === 'voice') ask(say)
+    else inputRef.current?.focus({ preventScroll: true })
+  }
 
   // ---- Voice mode. Mute turns off only the mic: the interviewer still speaks.
   // The interviewer's latest line, asked out loud and shown as a caption under the orb.
@@ -686,6 +731,18 @@ export function DrillPanel({
 
       {/* Pinned to the bottom of the panel; the same bar in chat and voice */}
       <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pt-2 pb-[max(20px,env(safe-area-inset-bottom))]">
+        {/* While answering, a nudge is one tap away (typing or saying "hint" works too) */}
+        {stage.kind === 'answer' && (
+          <button
+            type="button"
+            onClick={hintNow}
+            disabled={busy}
+            className={cn(quietButton, 'mb-1 min-h-11 px-3 text-[13px] disabled:opacity-50')}
+          >
+            <Lightbulb className="size-4" strokeWidth={2} aria-hidden="true" />
+            Get a hint
+          </button>
+        )}
         <AIComposer
           inputRef={inputRef}
           label="Message"
@@ -758,7 +815,7 @@ function ResultCard({
   onNext?: () => void
 }) {
   const points = score.points.map((p) => p.result)
-  const ten = outOf10(points, score.helped, score.delivery?.result)
+  const ten = outOf10(points, score.helped, score.delivery?.result, score.hinted)
   // What was missed: the AI's sentences, or (scored without AI) the key points that fell short.
   const missed = score.missed ?? score.points.filter((p) => p.result !== 'hit').map((p) => p.point)
   const next = [
@@ -793,6 +850,12 @@ function ResultCard({
         <p className="text-card-body">
           Since you needed help on this one, it counts as Shaky for now. Drill it again later to
           raise it.
+        </p>
+      )}
+      {score.hinted && !score.helped && (
+        <p className="text-card-body">
+          You used a hint, so the best this one can be is Almost There. Drill it again without one
+          to nail it.
         </p>
       )}
       {/* Content (the key points, below) and delivery: how the answer was built */}

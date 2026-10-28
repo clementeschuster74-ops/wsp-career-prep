@@ -32,7 +32,7 @@ import {
 //   /home (old /progress, /report-card and /focus-areas links land there too)
 //   /home/test                  the placement test; /home?plan opens the study plan
 //   /home/achievements          every achievement
-//   /home/path                  Your path: the five stages with their checklists
+//   /path                       Path: the five stages as a winding map (old /home/path links too)
 //   /applications               the application tracker (?show=<stage|mine>&sort=<id>&q=<text>)
 // "/" and anything unknown show Home, the landing page.
 export const PAGE_PATH: Record<Page, string> = {
@@ -40,6 +40,7 @@ export const PAGE_PATH: Record<Page, string> = {
   coaching: '/sessions',
   'mock-interviews': '/mock-interviews',
   'report-card': '/home',
+  path: '/path',
   'resume-builder': '/resume-builder',
   coach: '/coach',
   ask: ASK_PATH,
@@ -51,17 +52,22 @@ export const PAGE_PATH: Record<Page, string> = {
   'command-center': '/command-center',
 }
 
+// Path, the journey (it was Home's /home/path).
+export const PATH_PATH = PAGE_PATH.path
+
 // Inside Home: the placement test, and the study plan's dialog.
 export const TEST_PATH = `${PAGE_PATH['report-card']}/test`
 export const ACHIEVEMENTS_PATH = `${PAGE_PATH['report-card']}/achievements`
-export const PATH_PATH = `${PAGE_PATH['report-card']}/path`
 export const PLAN_PATH = `${PAGE_PATH['report-card']}?plan`
 
 // Home's old addresses (it was Progress, and before that the Report Card and Focus Areas), each
-// with what came after it: /progress/test is /home/test.
+// with what came after it: /progress/test is /home/test. Home's old Your path is Path now.
 const OLD_HOME = /^\/(?:progress|report-card|focus-areas)(?=\/|$)/
-export const movedHome = (url: string) =>
-  OLD_HOME.test(url) ? url.replace(OLD_HOME, PAGE_PATH['report-card']) : null
+const OLD_PATH = /^\/home\/path(?=[?#]|$)/
+export function movedHome(url: string) {
+  const moved = url.replace(OLD_HOME, PAGE_PATH['report-card']).replace(OLD_PATH, PATH_PATH)
+  return moved === url ? null : moved
+}
 
 export function pageOf(path: string): Page {
   if (OLD_HOME.test(path)) return 'report-card'
@@ -260,9 +266,10 @@ export function questionsUrl(view: QuestionView, number?: string, drill = false)
 // What a drill's `from` path is called, for "Back to …".
 export function placeLabel(path: string | null | undefined) {
   if (!path) return 'Questions'
-  const [pathname, query = ''] = path.split('?')
+  const [pathname, query = ''] = (movedHome(path) ?? path).split('?')
   const page = pageOf(pathname)
-  if (page === 'report-card') return pathname === PATH_PATH ? 'Your path' : 'Home'
+  if (page === 'report-card') return 'Home'
+  if (page === 'path') return 'Path'
   if (page === 'coaching')
     return pathname.length > PAGE_PATH.coaching.length + 1 ? 'Study session' : 'Study sessions'
   if (page === 'mock-interviews') return 'Mock interviews'
