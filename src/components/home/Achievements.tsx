@@ -56,7 +56,7 @@ export function AchievementsCard({ className }: { className?: string }) {
           <span className="block text-[26px] leading-8 font-bold text-ink-strong">
             {earned.length}
           </span>
-          {`of ${badges.length} earned`}
+          {`of ${badges.length}`}
         </p>
         {shown.length > 0 && (
           <ul
@@ -80,23 +80,33 @@ export function AchievementsCard({ className }: { className?: string }) {
         )}
       </div>
       {first && (
-        <p className="mt-3 border-t border-card-border pt-3 text-[12.5px] text-ink">
-          <span className="text-muted">Next: </span>
-          {first.name} · {first.detail.replace(/\.$/, '').toLowerCase()}
+        <p className="mt-3 flex items-center gap-2.5 border-t border-card-border pt-3 text-[12.5px] text-ink">
+          <BadgeEmblem id={first.id} kind={first.kind} earned={false} size={22} />
+          <span className="sr-only">Next: </span>
+          <span className="min-w-0 break-words">
+            {first.name}
+            <span className="text-muted"> · {first.detail.replace(/\.$/, '').toLowerCase()}</span>
+          </span>
         </p>
       )}
       {next && (
         <div className="mt-3 border-t border-card-border pt-3">
-          <p className="flex items-baseline justify-between gap-2 text-[12.5px]">
-            <span className="min-w-0 break-words text-ink" title={next.detail}>
-              <span className="text-muted">Next: </span>
-              {next.name}
+          {/* The badge you're nearest, greyed, with how far along it is */}
+          <div className="flex items-center gap-2.5 text-[12.5px]">
+            <BadgeEmblem id={next.id} kind={next.kind} earned={false} size={22} />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 break-words text-ink">
+                  <span className="sr-only">Next: </span>
+                  {next.name}
+                </span>
+                <span className="shrink-0 text-muted tabular-nums">
+                  {next.have}/{next.need}
+                </span>
+              </span>
+              <Bar value={next.part} className="mt-1.5 h-1.5" />
             </span>
-            <span className="shrink-0 text-muted tabular-nums">
-              {next.have} of {next.need}
-            </span>
-          </p>
-          <Bar value={next.part} className="mt-1.5 h-1.5" />
+          </div>
         </div>
       )}
     </Panel>

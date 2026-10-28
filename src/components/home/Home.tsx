@@ -14,9 +14,7 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
   CircleCheck,
-  FileText,
   MessageCircleQuestion,
   MoveRight,
   Star,
@@ -37,7 +35,8 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { suggestionsFor } from '@/components/mock/suggestions'
-import { Panel, WeeklyGoal } from '@/components/report/Dashboard'
+import { ScoreDot } from '@/components/questions/MetaIcons'
+import { Bar, Panel, WeeklyGoal } from '@/components/report/Dashboard'
 import { PlacementTest } from '@/components/report/PlacementTest'
 import { ProgressMenu } from '@/components/report/ProgressMenu'
 import { ByTopic, HowItWorks } from '@/components/report/ReportCard'
@@ -154,9 +153,9 @@ function useTitleFocus() {
   return title
 }
 
-// Home's three columns, once the page is wide (896px). Narrower they open up, in reading order: Up
-// next across the top, then Upcoming beside Achievements and Quick actions beside the weekly goal
-// (from 576px), else one column.
+// Home's three columns, once the page is wide (896px). From 576px, two: Up next beside Upcoming
+// and the weekly goal, then Achievements beside Quick actions, which start below the fold
+// (useFold) so the first screen ends at a tile's edge. Narrower, one column in that order.
 const COLUMN = 'contents @4xl:flex @4xl:min-w-0 @4xl:flex-col @4xl:gap-3'
 
 function Overview() {
@@ -167,6 +166,7 @@ function Overview() {
   )
   const first = useStudentName().split(' ')[0]
   const title = useTitleFocus()
+  const grid = useFold()
   // The streak goes in the app's top bar: on phones and tablets that's the closed menu bar (the
   // sidebar keeps its right end for it, always in the page), else Home's own top row.
   const bar = usePhone() ? document.getElementById(TOP_BAR_END) : null
@@ -197,27 +197,27 @@ function Overview() {
 
         <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
 
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+        <div ref={grid} className="mt-3 grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
           <div className={COLUMN}>
             <UpNext
               stage={here}
               items={here ? items[here.id] : []}
               progress={progress}
               role={role}
-              className="order-1 @xl:col-span-2 @4xl:order-none @4xl:col-span-1 @4xl:flex-1"
+              className="order-1 @xl:row-span-2 @4xl:order-none @4xl:row-span-1 @4xl:flex-1"
             />
           </div>
           <div className={COLUMN}>
-            <AchievementsCard className="order-3 @4xl:order-none" />
+            <AchievementsCard className={cn('order-4 @4xl:order-none', BELOW_FOLD)} />
             <QuickActions
               role={role}
               progress={progress}
-              className="order-4 @4xl:order-none @4xl:flex-1"
+              className={cn('order-5 @4xl:order-none @4xl:flex-1', BELOW_FOLD)}
             />
           </div>
           <div className={COLUMN}>
             <Upcoming progress={progress} className="order-2 @4xl:order-none" />
-            <WeeklyGoal progress={progress} className="order-5 @4xl:order-none @4xl:flex-1" />
+            <WeeklyGoal progress={progress} className="order-3 @4xl:order-none @4xl:flex-1" />
           </div>
         </div>
       </div>
@@ -243,6 +243,36 @@ function Overview() {
       <PageFade />
     </div>
   )
+}
+
+// In two columns, the gap that starts Achievements and Quick actions just below the window's bottom
+// edge, so the first screen ends with the tiles above them whole. Measured, as it depends on what
+// those tiles hold; none in one or three columns.
+const BELOW_FOLD = '@xl:@max-4xl:mt-(--fold-gap)'
+function useFold() {
+  const grid = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const g = grid.current
+    if (!g) return
+    const place = () => {
+      g.style.removeProperty('--fold-gap')
+      if (getComputedStyle(g).gridTemplateColumns.split(' ').length !== 2) return
+      const below = g.querySelectorAll<HTMLElement>(':scope > * > section')
+      const first = [...below].filter((x) => !x.matches('[class*="--fold-gap"]'))
+      const bottom = Math.max(...first.map((x) => x.getBoundingClientRect().bottom)) + scrollY
+      // 24px under the edge, clear of the page's fade
+      g.style.setProperty('--fold-gap', `${Math.max(0, innerHeight + 24 - (bottom + 12))}px`)
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    for (const x of g.querySelectorAll(':scope > * > section')) observer.observe(x)
+    addEventListener('resize', place)
+    return () => {
+      observer.disconnect()
+      removeEventListener('resize', place)
+    }
+  }, [])
+  return grid
 }
 
 // Phones and tablets, where the sidebar is a menu under the app's top bar (index.css).
@@ -415,26 +445,18 @@ function UpNext({
   const others =
     stage && !compact ? items.filter((x) => `path:${x.id}` !== step.id).slice(0, 4) : []
   return (
-    <Panel
-      id="next-title"
-      title="Up next"
-      className={className}
-      action={stage && <span className="text-[12px] text-card-body">{stage.name}</span>}
-    >
+    <Panel id="next-title" title="Up next" className={className}>
       <button
         type="button"
         onClick={() => navigate(step.action.to)}
         aria-label={`${step.action.label}: ${step.title}. ${step.detail}`}
         className="group flex w-full flex-col items-start gap-1 rounded-xl border border-card-border px-4 py-3.5 text-left transition-colors hover:border-card-border-hover"
       >
-        {step.reason && <span className="text-[12px] font-medium text-brand">Picked by AI</span>}
         <span className="text-[20px] leading-snug font-semibold tracking-tight text-balance text-ink-strong">
           {step.title}
         </span>
-        <span className="text-[13px] leading-normal text-card-body">
-          {step.reason ?? step.detail}
-        </span>
-        <span className="mt-2 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="text-[13px] leading-normal text-card-body">{step.detail}</span>
+        <span className="mt-2 flex w-full items-center gap-4">
           <span className="flex items-center gap-1.5 text-[14px] font-semibold text-brand">
             {step.action.label}
             <MoveRight
@@ -443,15 +465,18 @@ function UpNext({
               strokeWidth={2}
             />
           </span>
+          {/* The stage's progress as a meter; the words are for screen readers */}
           {stage && (
-            <span className="text-[12.5px] text-card-body tabular-nums">{stage.status}</span>
+            <span className="ml-auto flex w-28 items-center gap-2">
+              <Bar value={stage.fill} className="h-1.5 flex-1" />
+              <span className="sr-only">{stage.status}</span>
+            </span>
           )}
         </span>
       </button>
       {others.length > 0 && (
-        <div className="mt-4">
-          <h3 className="text-[12.5px] font-medium text-card-body">Also in {stage!.name}</h3>
-          <ul className="-mx-2 mt-1">
+        <div className="mt-3">
+          <ul aria-label={`Also in ${stage!.name}`} className="-mx-2">
             {others.map((x) => (
               <li key={x.id}>
                 <StageRow stage={stage!.id} item={x} />
@@ -464,9 +489,9 @@ function UpNext({
         <button
           type="button"
           onClick={() => navigate(PATH_PATH)}
-          className="group mt-auto flex min-h-9 items-center gap-1 self-start pt-3 text-[13px] font-medium text-brand hover:underline"
+          className="group mt-auto flex min-h-9 items-center gap-1 self-start pt-2 text-[13px] font-medium text-brand hover:underline"
         >
-          Your path · all {STAGE_IDS.length} stages
+          Your path
           <MoveRight
             aria-hidden="true"
             className="size-3.5 transition-transform group-hover:translate-x-0.5"
@@ -485,7 +510,7 @@ function StageRow({ stage, item }: { stage: StageId; item: Item }) {
     <button
       type="button"
       onClick={() => navigate(item.to)}
-      className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row"
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row"
     >
       {item.done ? (
         <span
@@ -503,7 +528,17 @@ function StageRow({ stage, item }: { stage: StageId; item: Item }) {
       <span className="min-w-0 flex-1 text-[13.5px] font-medium break-words text-ink-strong">
         {itemName(stage, item)}
       </span>
-      <span className="shrink-0 text-[12.5px] text-card-body tabular-nums">{item.detail}</span>
+      {/* A question shows its band as the icon (none until drilled); a set, how far it's got */}
+      {item.band ? (
+        item.band !== 'none' && (
+          <span className="flex shrink-0 items-center">
+            <ScoreDot band={item.band} />
+            <span className="sr-only">{item.detail}</span>
+          </span>
+        )
+      ) : (
+        <span className="shrink-0 text-[12.5px] text-card-body tabular-nums">{item.detail}</span>
+      )}
     </button>
   )
 }
@@ -675,14 +710,17 @@ function StatStrip({
   const toNext = technical.done
     ? 'the top level'
     : more
-      ? `${more} ${more === 1 ? 'question' : 'questions'} to ${nextLevel}`
+      ? `${more} to ${nextLevel}`
       : `raise your average to reach ${nextLevel}`
   const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
   return (
     <section
       aria-label="Where you stand"
       className={cn(
-        'flex flex-wrap items-center justify-between gap-x-5 gap-y-0.5 rounded-xl border border-card-border bg-surface px-3 py-1',
+        // Tidy rows until there's room for one line: on a phone the stage and the level each a
+        // row, then the counts two by two; wider, the stage beside the level and the four counts
+        // in a row; from 896px all of it on one line
+        'grid grid-cols-2 items-center gap-x-4 rounded-xl border border-card-border bg-surface px-3 py-1 @xl:grid-cols-4 @4xl:flex @4xl:flex-wrap @4xl:justify-between @4xl:gap-x-3',
         className,
       )}
     >
@@ -697,9 +735,13 @@ function StatStrip({
           </span>
         }
         value={here ? here.name : 'Every stage done'}
-        label={here ? ` · stage ${path.indexOf(here) + 1} of ${path.length}` : ''}
+        label={<StagePips path={path} here={here} />}
+        className="col-span-2"
       />
-      <span className="flex min-h-11 items-center gap-1 px-1 text-[13px] text-card-body">
+      <span
+        className="col-span-2 flex min-h-11 items-center gap-1 px-1 text-[13px] text-card-body"
+        aria-label={`${technical.level}, ${technical.done ? 'the top level' : more ? `${more} ${more === 1 ? 'question' : 'questions'} to ${nextLevel}` : toNext}`}
+      >
         <ChartColumn
           aria-hidden="true"
           className="size-4.5 shrink-0 text-icon-muted"
@@ -726,11 +768,9 @@ function StatStrip({
       <StatLink
         to={questionsUrl({ ...ALL, scores: ['nailed'] })}
         icon={
-          <CircleCheck
-            aria-hidden="true"
-            className="size-4.5 shrink-0 text-icon-muted"
-            strokeWidth={1.75}
-          />
+          <span className="flex size-4.5 shrink-0 items-center justify-center">
+            <ScoreDot band="nailed" />
+          </span>
         }
         value={nailed}
         label=" nailed"
@@ -745,7 +785,7 @@ function StatStrip({
           />
         }
         value={sessions}
-        label={` ${plural(sessions, 'study session', 'study sessions')}`}
+        label={` ${plural(sessions, 'session', 'sessions')}`}
       />
       <StatLink
         to={PAGE_PATH['mock-interviews']}
@@ -768,17 +808,22 @@ function StatLink({
   icon,
   value,
   label,
+  className,
 }: {
   to: string
   icon: ReactNode
   value: ReactNode
-  label: string
+  label: ReactNode
+  className?: string
 }) {
   return (
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="group flex min-h-11 items-center gap-2 rounded-lg px-1 text-left text-[13px] text-card-body"
+      className={cn(
+        'group flex min-h-11 items-center gap-2 rounded-lg px-1 text-left text-[13px] text-card-body',
+        className,
+      )}
     >
       {icon}
       <span>
@@ -788,6 +833,28 @@ function StatLink({
         {label}
       </span>
     </button>
+  )
+}
+
+// The five stages as pips beside the stage you're on: green once done, cyan for this one.
+function StagePips({ path, here }: { path: Stage[]; here: Stage | null }) {
+  return (
+    <>
+      <span aria-hidden="true" className="ml-2.5 inline-flex items-center gap-1 align-middle">
+        {path.map((s) => (
+          <span
+            key={s.id}
+            className={cn(
+              'h-1.5 w-3.5 rounded-full',
+              s.done ? 'bg-progress' : s.id === here?.id ? 'bg-brand' : 'bg-ink/15',
+            )}
+          />
+        ))}
+      </span>
+      {here && (
+        <span className="sr-only">{`, stage ${path.indexOf(here) + 1} of ${path.length}`}</span>
+      )}
+    </>
   )
 }
 
@@ -964,13 +1031,14 @@ function Flame({ lit, size }: { lit: boolean; size: number }) {
 // but not all of it is drilled, or a study session in progress. Nothing started: none.
 function lastUnfinished(role: Role, progress: Progress) {
   const { drills } = progress
-  const items: { title: string; meta: string; at: number; to: string }[] = []
+  const items: { icon: LucideIcon; title: string; meta: string; at: number; to: string }[] = []
   for (const topic of chaptersFor(role)) {
     for (const tier of SET_TIERS) {
       const xs = setQuestions(role, topic, tier)
       const drilled = xs.filter((x) => drills[x.id])
       if (drilled.length > 0 && drilled.length < xs.length)
         items.push({
+          icon: Target,
           title: setName(topic, tier),
           meta: `${drilled.length} of ${xs.length}`,
           at: Math.max(...drilled.map((x) => drills[x.id].at)),
@@ -981,9 +1049,11 @@ function lastUnfinished(role: Role, progress: Progress) {
       if (sessionStatus(lesson, progress) !== 'in-progress') continue
       const checks = Object.values(progress.sessions[lesson.id] ?? {})
       const talks = Object.values(progress.conversations).filter((c) => c.lessonId === lesson.id)
+      // The book icon says it's a study session
       items.push({
+        icon: BookOpen,
         title: lesson.title,
-        meta: `Study session · ${CHAPTER_SHORT[topic]}`,
+        meta: '',
         at: Math.max(0, ...checks.map((c) => c.at), ...talks.map((c) => c.updatedAt)),
         to: `${PAGE_PATH.coaching}/${lesson.id}`,
       })
@@ -994,7 +1064,7 @@ function lastUnfinished(role: Role, progress: Progress) {
 
 // Quick actions, one row each with what it opens: back into what you left unfinished (a topic to
 // drill, before anything's started), a mock interview (yours in progress, if any), your starred
-// questions (the AI Coach, before any are starred), and the Resume Builder.
+// questions (the AI Coach, before any are starred). The Resume Builder is in the sidebar.
 function QuickActions({
   role,
   progress,
@@ -1007,20 +1077,16 @@ function QuickActions({
   const recent = lastUnfinished(role, progress)
   const starred = drillSetQuestions(role, { kind: 'starred' }, progress.starred)
   const ongoing = mocksByDate(progress).find((m) => !m.done)
-  const rows: { icon: LucideIcon; title: string; detail: string; to: string }[] = [
+  // Each row's second line says only what changes (what you'd resume, how many starred)
+  const rows: { icon: LucideIcon; title: string; detail?: string; to: string }[] = [
     recent
       ? {
-          icon: Target,
+          icon: recent.icon,
           title: 'Jump back in',
-          detail: `${recent.title} · ${recent.meta}`,
+          detail: recent.meta ? `${recent.title} · ${recent.meta}` : recent.title,
           to: recent.to,
         }
-      : {
-          icon: Target,
-          title: 'Drill a topic',
-          detail: 'Pick any topic',
-          to: PAGE_PATH['question-bank'],
-        },
+      : { icon: Target, title: 'Drill a topic', to: PAGE_PATH['question-bank'] },
     ongoing
       ? {
           icon: UsersRound,
@@ -1028,12 +1094,7 @@ function QuickActions({
           detail: mockTitle(ongoing),
           to: `${PAGE_PATH['mock-interviews']}/${ongoing.id}`,
         }
-      : {
-          icon: UsersRound,
-          title: 'Start a mock',
-          detail: 'Simulate an interview',
-          to: `${PAGE_PATH['mock-interviews']}/new`,
-        },
+      : { icon: UsersRound, title: 'Start a mock', to: `${PAGE_PATH['mock-interviews']}/new` },
     starred.length
       ? {
           icon: Star,
@@ -1041,18 +1102,7 @@ function QuickActions({
           detail: `${starred.length} ${starred.length === 1 ? 'question' : 'questions'}`,
           to: drillSetUrl({ kind: 'starred' }, starred[0].number, PAGE_PATH['report-card']),
         }
-      : {
-          icon: MessageCircleQuestion,
-          title: 'Ask AI Coach',
-          detail: 'Talk through any concept',
-          to: PAGE_PATH.coach,
-        },
-    {
-      icon: FileText,
-      title: 'Resume Builder',
-      detail: 'Get feedback on your resume',
-      to: PAGE_PATH['resume-builder'],
-    },
+      : { icon: MessageCircleQuestion, title: 'Ask AI Coach', to: PAGE_PATH.coach },
   ]
   return (
     <Panel id="quick-title" title="Quick actions" className={className}>
@@ -1069,12 +1119,13 @@ function QuickActions({
                 className="size-4.5 shrink-0 text-icon-muted"
                 strokeWidth={1.75}
               />
-              <span className="min-w-0 flex-1 text-[12.5px] text-card-body">
-                <span className="text-[13.5px] font-medium text-ink-strong">{title}</span>
-                {'  '}
-                {detail}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13.5px] font-medium text-ink-strong">{title}</span>
+                {detail && (
+                  <span className="block text-[12.5px] break-words text-card-body">{detail}</span>
+                )}
               </span>
-              <ChevronRight
+              <MoveRight
                 aria-hidden="true"
                 className="size-4 shrink-0 text-icon-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink-strong"
                 strokeWidth={1.75}
@@ -1120,9 +1171,7 @@ function WeakSpots({ progress, className }: { progress: Progress; className?: st
           )}
         </>
       ) : (
-        <p className="text-[13px] text-card-body">
-          None right now. An idea you miss on more than one question shows up here.
-        </p>
+        <p className="text-[13px] text-card-body">None right now.</p>
       )}
     </Panel>
   )
@@ -1144,8 +1193,8 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
         <span className="block text-[12px] break-words text-card-body">
           {/* Shaky in a study session alone can make it weak, with no question missed */}
           {CHAPTER_SHORT[w.concept.topic]}
-          {n > 0 && ` · missed in ${n} ${n === 1 ? 'question' : 'questions'}`}
-          {w.shaky ? ' · Shaky in a study session' : ''}
+          {n > 0 && ` · ${n} missed`}
+          {w.shaky ? ' · Shaky in study' : ''}
         </span>
       </span>
       <button
@@ -1203,9 +1252,7 @@ function MockHistory({
           )}
         </>
       ) : (
-        <p className="text-[13px] text-card-body">
-          None yet. A finished mock interview shows up here, with whether it passed.
-        </p>
+        <p className="text-[13px] text-card-body">None yet.</p>
       )}
     </Panel>
   )
@@ -1218,7 +1265,7 @@ function MockRow({ mock: m, role }: { mock: MockInterview; role: Role }) {
   const avg = answers.length ? answers.reduce((n, a) => n + a.score, 0) / answers.length : undefined
   let result: ReactNode = null
   if (counts) result = passed ? 'Passed' : 'Not passed'
-  else if (avg !== undefined) result = `${bandLabel(avg)} on average`
+  else if (avg !== undefined) result = bandLabel(avg)
   return (
     <li>
       <button
@@ -1231,8 +1278,7 @@ function MockRow({ mock: m, role }: { mock: MockInterview; role: Role }) {
             {mockTitle(m)}
           </span>
           <span className="block text-[12px] break-words text-card-body">
-            {new Date(m.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{' '}
-            · {answers.length} {answers.length === 1 ? 'answer' : 'answers'}
+            {new Date(m.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
           </span>
         </span>
         {result && (
@@ -1242,12 +1288,10 @@ function MockRow({ mock: m, role }: { mock: MockInterview; role: Role }) {
               counts && passed ? 'text-ink-strong' : 'text-card-body',
             )}
           >
-            {counts && (
-              <CircleCheck
-                aria-hidden="true"
-                className={cn('size-4', passed ? 'text-progress' : 'text-icon-faint')}
-                strokeWidth={2}
-              />
+            {counts ? (
+              <ScoreDot band={passed ? 'nailed' : 'none'} />
+            ) : (
+              avg !== undefined && <ScoreDot band={bandOf(avg)} />
             )}
             {result}
           </span>

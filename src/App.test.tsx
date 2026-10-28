@@ -835,13 +835,12 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
   // A level, not a number, and how many more questions the next one takes: a quarter of the 58
   // always- and 130 often-asked questions, less ACC-5 and ACC-6 (always asked for Investment
   // Banking)
-  expect(stand.getByText('Intern').parentElement).toHaveTextContent(
-    /^Intern · 45 questions to Analyst$/,
-  )
+  expect(stand.getByText('Intern').parentElement).toHaveTextContent(/^Intern · 45 to Analyst$/)
+  expect(stand.getByLabelText('Intern, 45 questions to Analyst')).toBeInTheDocument()
   // The recommended next step, and the stage you're on
   const upNext = screen.getByRole('region', { name: 'Up next' })
   expect(within(upNext).getByRole('button', { name: /^Continue: / })).toBeInTheDocument()
-  expect(stand.getByRole('button', { name: 'Your Story · stage 1 of 5' })).toBeInTheDocument()
+  expect(stand.getByRole('button', { name: /^Your Story, stage 1 of 5$/ })).toBeInTheDocument()
   const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement

@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import { practiceDays, practiceThisWeek } from '@/data/activity'
+import { practiceThisWeek } from '@/data/activity'
+import { ScoreDot } from '@/components/questions/MetaIcons'
 import { useGoalsEditor } from '@/lib/goalsEditor'
 import type { Progress } from '@/data/progress'
 import { ROLES, type Role } from '@/data/curriculum'
@@ -63,7 +64,6 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
   const { editing, open, close, save, opener, body } = useGoalsEditor(progress)
   const done = practiceThisWeek(progress)
   const left = goals.weeklyGoal - done
-  const never = practiceDays(progress).size === 0
   return (
     <Panel
       id="week-title"
@@ -73,7 +73,8 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
         !editing && (
           <span className="text-[12.5px] text-card-body tabular-nums">
             <span className="font-semibold text-ink-strong">{done}</span>
-            {` of ${goals.weeklyGoal} questions and concepts`}
+            {`/${goals.weeklyGoal}`}
+            <span className="sr-only"> questions and concepts this week</span>
           </span>
         )
       }
@@ -85,18 +86,21 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
           <>
             <Bar value={done / goals.weeklyGoal} className="mt-1 h-2" />
             <div className="mt-1.5 flex items-center justify-between gap-3">
-              <p className="text-[12.5px] text-card-body">
-                {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
+              {/* The deadline in a word; a check once it's reached */}
+              <p className="flex items-center gap-1.5 text-[12.5px] text-card-body">
+                {left > 0 ? (
+                  'By Saturday'
+                ) : (
+                  <>
+                    <ScoreDot band="nailed" />
+                    Reached
+                  </>
+                )}
               </p>
               <button ref={opener} type="button" onClick={open} className={quietButton}>
                 Edit
               </button>
             </div>
-            {never && (
-              <p className="mt-auto border-t border-card-border pt-2.5 text-[12.5px] text-card-body">
-                One answer today lights your first flame.
-              </p>
-            )}
           </>
         )}
       </div>
