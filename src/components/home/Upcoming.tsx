@@ -16,7 +16,6 @@ import {
 } from '@/lib/applicationDates'
 import { daysUntil, useGoals } from '@/lib/goals'
 import { useHeightShift } from '@/lib/motion'
-import { useRole } from '@/lib/role'
 import { cn } from '@/lib/utils'
 
 // Upcoming, on Home: the interview first (the bank, the day and the countdown, with the study plan
@@ -36,7 +35,6 @@ const link = 'flex items-center gap-1 text-[12.5px] font-medium text-brand hover
 
 export function Upcoming({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
-  const role = useRole()
   const { editing, open, close, save, opener, body } = useGoalsEditor(progress)
   const apps = ahead(useApplications())
   // The application being added ('new') or edited, else none
@@ -79,7 +77,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                   {goals.bank || 'Your interview'}
                 </span>
                 <span className="block text-[12.5px] text-card-body">
-                  Interview · {day(goals.interviewDate!, true)} · {role}
+                  {day(goals.interviewDate!, true)}
                 </span>
               </span>
               <span className="shrink-0 text-[12.5px] whitespace-nowrap text-card-body">
@@ -118,9 +116,6 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 ? 'When is your interview?'
                 : `Your interview on ${day(goals.interviewDate!)} has passed`}
             </h3>
-            <p className="text-[12.5px] text-card-body">
-              Add the bank and date, and your plan works back from it week by week.
-            </p>
             <button ref={opener} type="button" onClick={open} className={secondaryButton}>
               <Plus aria-hidden="true" className="size-3.5" strokeWidth={2} />
               {days === null ? 'Add your interview' : 'Update the date'}
@@ -174,7 +169,6 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                     <span className="text-[13.5px] font-medium text-ink-strong">
                       Add an application date
                     </span>
-                    {' · when it opens or closes'}
                   </span>
                 </button>
               </li>

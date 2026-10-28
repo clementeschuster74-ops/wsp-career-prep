@@ -1,7 +1,7 @@
 import { PASS, type Milestone, type MilestoneGroup, type MockKind } from './behavioral'
 import { drillSetUrl, setUrl, tierStart } from './drillOrder'
 import { lastScore, type DrillRecord } from './progress'
-import { bandLabel, bandOf } from './questionMeta'
+import { bandLabel, bandOf, type ScoreBand } from './questionMeta'
 import { questionByNumber, type QuestionInfo as Question } from './questionIndex'
 import { GOAL_AVERAGE, TOP, type Readiness } from './readiness'
 import { PAGE_PATH } from '@/lib/routes'
@@ -119,6 +119,8 @@ export type Item = {
   id: string
   title: string
   detail: string
+  // A single question's band, shown as its icon where there's room for no words.
+  band?: ScoreBand
   task: string
   to: string
   done: boolean
@@ -148,6 +150,7 @@ export function stageItems(
       id: m.id,
       title: m.name,
       detail: bandLabel(score),
+      band: bandOf(score),
       // Done once it's Nailed It
       task:
         score === undefined

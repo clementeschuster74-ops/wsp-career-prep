@@ -27,7 +27,7 @@ test('without AI, Up next is the first unfinished item of the stage you are on, 
   expect(upNext().queryByText(/Picked by AI/)).not.toBeInTheDocument()
 })
 
-test('the AI’s pick among the stage’s items replaces it, with its reason', async () => {
+test('the AI’s pick among the stage’s items replaces it, with no label or reason to read', async () => {
   setRole(IB)
   const second = storyQuestions(IB)[1]
   vi.stubGlobal(
@@ -39,12 +39,13 @@ test('the AI’s pick among the stage’s items replaces it, with its reason', a
   )
   render(<Home />)
   // The stage's other items are listed under the card, so wait for the pick itself
-  expect(await upNext().findByText('Picked by AI', {}, { timeout: 3000 })).toBeInTheDocument()
-  expect(
-    upNext().getByRole('button', {
-      name: `Continue: ${nameOf(second)}. Answer it for the first time`,
-    }),
-  ).toHaveTextContent('Your resume walk is the one you skip.')
+  const pick = await upNext().findByRole(
+    'button',
+    { name: `Continue: ${nameOf(second)}. Answer it for the first time` },
+    { timeout: 3000 },
+  )
+  expect(pick).not.toHaveTextContent('Your resume walk is the one you skip.')
+  expect(upNext().queryByText(/Picked by AI/)).not.toBeInTheDocument()
 })
 
 test('the strip under the greeting names the stage you are on and opens Your path there', async () => {
@@ -62,7 +63,7 @@ test('the strip under the greeting names the stage you are on and opens Your pat
   expect(strip.getByText('Intern')).toBeInTheDocument()
   expect(strip.getByRole('button', { name: '0 drilled' })).toBeInTheDocument()
   expect(strip.getByRole('button', { name: '0 mocks passed' })).toBeInTheDocument()
-  await user.click(strip.getByRole('button', { name: 'Your Story · stage 1 of 5' }))
+  await user.click(strip.getByRole('button', { name: /^Your Story, stage 1 of 5$/ }))
   expect(window.location.pathname).toBe('/home/path')
   expect(window.location.hash).toBe('#story')
 })
@@ -158,7 +159,7 @@ test('Upcoming asks the role, bank and date of the interview, and counts down to
   await user.type(screen.getByLabelText('Interview date'), day)
   await user.click(screen.getByRole('button', { name: 'Save' }))
   expect(upcoming.getByText('Goldman Sachs').closest('.rounded-xl')).toHaveTextContent(
-    new RegExp(`^Goldman SachsInterview · .+ · ${ROLES[1]}10 days`),
+    /^Goldman Sachs\w{3}, \w{3} \d{1,2}10 days/,
   )
   expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({ bank: 'Goldman Sachs' })
   expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(ROLES[1])
