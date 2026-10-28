@@ -31,7 +31,7 @@ const day = (date: string, weekday = false) => {
   })
 }
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
-const link = 'flex items-center gap-1 text-[12.5px] font-medium text-brand hover:underline'
+const link = 'flex items-center gap-1 text-[13.5px] font-medium text-brand hover:underline'
 
 export function Upcoming({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
@@ -76,11 +76,11 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 <span className="block text-[17px] leading-snug font-semibold tracking-tight break-words text-ink-strong">
                   {goals.bank || 'Your interview'}
                 </span>
-                <span className="block text-[12.5px] text-card-body">
+                <span className="block text-[13.5px] text-card-body">
                   {day(goals.interviewDate!, true)}
                 </span>
               </span>
-              <span className="shrink-0 text-[12.5px] whitespace-nowrap text-card-body">
+              <span className="shrink-0 text-[13.5px] whitespace-nowrap text-card-body">
                 {days > 1 ? (
                   <>
                     <span className="text-[26px] leading-7 font-bold text-ink-strong tabular-nums">
@@ -95,7 +95,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 )}
               </span>
             </div>
-            <div className="mt-2.5 flex items-center gap-2 border-t border-card-border pt-2 text-[12.5px] text-ink">
+            <div className="mt-2.5 flex items-center gap-2 border-t border-card-border pt-2 text-[13.5px] text-ink">
               <div className="min-w-0 flex-1">
                 <PlanLine />
               </div>
@@ -140,14 +140,14 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                     className="size-4.5 shrink-0 text-icon-muted"
                     strokeWidth={1.75}
                   />
-                  <span className="min-w-0 flex-1 text-[12.5px] text-card-body">
-                    <span className="text-[13.5px] font-medium break-words text-ink-strong">
+                  {/* The firm, then when and how long until, the row's width for each */}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-medium break-words text-ink-strong">
                       {a.firm}
                     </span>
-                    {` · ${a.kind === 'opens' ? 'Opens' : 'Closes'} ${day(a.date)}`}
-                  </span>
-                  <span className="shrink-0 text-[12.5px] whitespace-nowrap text-card-body tabular-nums">
-                    {countdown(daysUntil(a.date))}
+                    <span className="block text-[13.5px] text-card-body tabular-nums">
+                      {`${a.kind === 'opens' ? 'Opens' : 'Closes'} ${day(a.date)} · ${countdown(daysUntil(a.date))}`}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -165,8 +165,8 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                     className="size-4.5 shrink-0 text-icon-muted"
                     strokeWidth={1.75}
                   />
-                  <span className="min-w-0 flex-1 text-[12.5px] text-card-body">
-                    <span className="text-[13.5px] font-medium text-ink-strong">
+                  <span className="min-w-0 flex-1">
+                    <span className="text-[14px] font-medium text-ink-strong">
                       Add an application date
                     </span>
                   </span>

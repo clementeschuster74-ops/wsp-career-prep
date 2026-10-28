@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 import { practiceThisWeek, weekByDay } from '@/data/activity'
 import { ScoreDot } from '@/components/questions/MetaIcons'
 import { useGoalsEditor } from '@/lib/goalsEditor'
@@ -57,38 +57,25 @@ export function Bar({ value, className }: { value: number; className?: string })
   )
 }
 
-// The weekly goal: questions and concepts this week against it, and what's left by Saturday.
-// On day one, a line on what lights the first flame of the practice streak.
+// The weekly goal: a ring that fills with this week's questions and concepts, the days you practiced
+// under it, and the deadline (a check once it's reached).
 export function WeeklyGoal({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
   const { editing, open, close, save, opener, body } = useGoalsEditor(progress)
   const done = practiceThisWeek(progress)
   const left = goals.weeklyGoal - done
   return (
-    <Panel
-      id="week-title"
-      title="Weekly goal"
-      className={className}
-      action={
-        !editing && (
-          <span className="text-[12.5px] text-card-body tabular-nums">
-            <span className="font-semibold text-ink-strong">{done}</span>
-            {`/${goals.weeklyGoal}`}
-            <span className="sr-only"> questions and concepts this week</span>
-          </span>
-        )
-      }
-    >
+    <Panel id="week-title" title="Weekly goal" className={className}>
       <div ref={body} className="flex flex-1 flex-col">
         {editing ? (
           <GoalsForm onSave={save} onCancel={close} />
         ) : (
           <>
-            <Bar value={done / goals.weeklyGoal} className="mt-1 h-2" />
-            <WeekChart progress={progress} goal={goals.weeklyGoal} />
-            <div className="mt-1.5 flex items-center justify-between gap-3">
+            <GoalRing done={done} goal={goals.weeklyGoal} />
+            <WeekDots progress={progress} />
+            <div className="mt-2 flex items-center justify-between gap-3">
               {/* The deadline in a word; a check once it's reached */}
-              <p className="flex items-center gap-1.5 text-[12.5px] text-card-body">
+              <p className="flex items-center gap-1.5 text-[13.5px] text-card-body">
                 {left > 0 ? (
                   'By Saturday'
                 ) : (
@@ -98,7 +85,12 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
                   </>
                 )}
               </p>
-              <button ref={opener} type="button" onClick={open} className={quietButton}>
+              <button
+                ref={opener}
+                type="button"
+                onClick={open}
+                className={cn(quietButton, '-mr-3.5')}
+              >
                 Edit
               </button>
             </div>
@@ -111,32 +103,69 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-// The week day by day, Sunday to Saturday: a bar for each, full at the day's share of the goal (or the
-// busiest day, if more), today's letter in bold. It takes whatever height the card has to spare.
-function WeekChart({ progress, goal }: { progress: Progress; goal: number }) {
-  const week = weekByDay(progress)
-  const today = new Date().getDay()
-  const top = Math.max(...week, Math.ceil(goal / 7))
+// The goal as a ring that fills as the week adds up, the count in its middle. It takes the card's
+// spare height, up to 160px across.
+function GoalRing({ done, goal }: { done: number; goal: number }) {
+  const part = Math.min(1, done / goal) * 100
+  const ring = {
+    cx: 50,
+    cy: 50,
+    r: 44,
+    fill: 'none',
+    strokeWidth: 8,
+    transform: 'rotate(-90 50 50)',
+  }
   return (
-    <ol aria-label="This week, day by day" className="mt-4 flex min-h-16 flex-1 gap-1.5">
+    <div className="relative mt-1 min-h-20 flex-1">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        className="absolute inset-0 m-auto size-full max-h-40 max-w-40"
+      >
+        <circle {...ring} className="stroke-ink/10" />
+        {part > 0 && (
+          <circle
+            {...ring}
+            pathLength={100}
+            strokeDasharray={`${part} 100`}
+            strokeLinecap="round"
+            className="stroke-meter"
+          />
+        )}
+      </svg>
+      <p className="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
+        <span className="text-[28px] leading-8 font-bold text-ink-strong">{done}</span>
+        <span className="text-[13px] text-card-body">
+          of {goal}
+          <span className="sr-only"> questions and concepts this week</span>
+        </span>
+      </p>
+    </div>
+  )
+}
+
+// This week day by day, Sunday to Saturday: a filled dot for each day with practice, today's letter
+// in bold.
+function WeekDots({ progress }: { progress: Progress }) {
+  const week = weekByDay(progress)
+  // As of when Home opened
+  const [today] = useState(() => new Date().getDay())
+  return (
+    <ol aria-label="This week, day by day" className="mt-2 grid grid-cols-7">
       {week.map((n, i) => (
         <li
           key={DAY_NAMES[i]}
           aria-label={`${DAY_NAMES[i]}: ${n}`}
-          className="flex flex-1 flex-col items-center gap-1.5"
+          className="flex flex-col items-center gap-1.5"
         >
-          <span className="relative w-full max-w-3 flex-1 overflow-hidden rounded-full bg-ink/10">
-            <span
-              className="trend-bar absolute inset-x-0 bottom-0 rounded-full bg-meter"
-              style={
-                { '--i': i, height: `${Math.round(Math.min(1, n / top) * 100)}%` } as CSSProperties
-              }
-            />
-          </span>
+          <span
+            aria-hidden="true"
+            className={cn('size-2 rounded-full', n ? 'bg-meter' : 'bg-ink/15')}
+          />
           <span
             aria-hidden="true"
             className={cn(
-              'text-[11px] leading-none',
+              'text-[12px] leading-none',
               i === today ? 'font-semibold text-ink-strong' : 'text-muted',
             )}
           >

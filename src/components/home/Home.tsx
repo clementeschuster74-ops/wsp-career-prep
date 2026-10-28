@@ -10,7 +10,6 @@ import {
 import {
   ArrowRight,
   BookOpen,
-  ChartColumn,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -153,11 +152,17 @@ function useTitleFocus() {
   return title
 }
 
-// Home's three columns, once the page is wide (672px). From 576px, two: Up next beside Upcoming
-// and the weekly goal, then Achievements beside Quick actions. Narrower, one column in that order.
+// Home's three columns, once the page is wide (672px): Up next; Quick actions and Achievements;
+// Upcoming and the weekly goal. From 576px, two: Up next beside Quick actions and Upcoming, then the
+// weekly goal beside Achievements. Narrower, one column: Up next, Quick actions, Upcoming, the weekly
+// goal, Achievements.
 // In three columns the first screen fills the window down to Your progress, which starts just
 // below it: the tiles share the height to spare (rows spread out, the week chart grows), so there's
 // neither a gap above Your progress nor a card cut off at the bottom.
+// A row of Up next or Quick actions: it takes its share of the card's spare height, with a hairline
+// above it (not the first) inset to the text's edges, where the row's hover fill runs wider.
+const DIVIDED_ROW =
+  'relative flex flex-1 [li+&]:before:absolute [li+&]:before:inset-x-2 [li+&]:before:top-0 [li+&]:before:h-px [li+&]:before:bg-card-border'
 const COLUMN = 'contents @2xl:flex @2xl:min-w-0 @2xl:flex-col @2xl:gap-3'
 
 function Overview() {
@@ -175,7 +180,7 @@ function Overview() {
 
   return (
     <div className="home @container mx-auto pt-8 pb-16">
-      <div className="@2xl:flex @2xl:min-h-[calc(100dvh-var(--app-nav-height,0px)-4.5rem)] @2xl:flex-col">
+      <div className="@2xl:flex @2xl:min-h-[calc((100dvh-var(--app-nav-height,0px)-2.5rem)/var(--home-zoom)-2rem)] @2xl:flex-col">
         {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1
@@ -207,16 +212,17 @@ function Overview() {
             />
           </div>
           <div className={COLUMN}>
-            <AchievementsCard className="order-4 @2xl:order-none @2xl:grow" />
+            {/* Quick actions up top, beside Up next, where it's seen first */}
             <QuickActions
               role={role}
               progress={progress}
-              className="order-5 @2xl:order-none @2xl:grow"
+              className="order-2 @2xl:order-none @2xl:grow"
             />
+            <AchievementsCard className="order-5 @2xl:order-none @2xl:grow" />
           </div>
           <div className={COLUMN}>
-            <Upcoming progress={progress} className="order-2 @2xl:order-none" />
-            <WeeklyGoal progress={progress} className="order-3 @2xl:order-none @2xl:flex-1" />
+            <Upcoming progress={progress} className="order-3 @2xl:order-none" />
+            <WeeklyGoal progress={progress} className="order-4 @2xl:order-none @2xl:flex-1" />
           </div>
         </div>
       </div>
@@ -424,7 +430,7 @@ function UpNext({
         <span className="text-[20px] leading-snug font-semibold tracking-tight text-balance text-ink-strong">
           {step.title}
         </span>
-        <span className="text-[13px] leading-normal text-card-body">{step.detail}</span>
+        <span className="text-[14px] leading-normal text-card-body">{step.detail}</span>
         <span className="mt-2 flex w-full items-center gap-4">
           <span className="flex items-center gap-1.5 text-[14px] font-semibold text-brand">
             {step.action.label}
@@ -445,12 +451,9 @@ function UpNext({
       </button>
       {others.length > 0 && (
         <div className="mt-3 flex flex-1 flex-col">
-          <ul
-            aria-label={`Also in ${stage!.name}`}
-            className="-mx-2 flex flex-1 flex-col divide-y divide-card-border"
-          >
+          <ul aria-label={`Also in ${stage!.name}`} className="-mx-2 flex flex-1 flex-col">
             {others.map((x) => (
-              <li key={x.id} className="flex flex-1">
+              <li key={x.id} className={DIVIDED_ROW}>
                 <StageRow stage={stage!.id} item={x} />
               </li>
             ))}
@@ -509,7 +512,7 @@ function StageRow({ stage, item }: { stage: StageId; item: Item }) {
           </span>
         )
       ) : (
-        <span className="shrink-0 text-[12.5px] text-card-body tabular-nums">{item.detail}</span>
+        <span className="shrink-0 text-[13.5px] text-card-body tabular-nums">{item.detail}</span>
       )}
     </button>
   )
@@ -650,10 +653,10 @@ function ItemRow({ item }: { item: Item }) {
   )
 }
 
-// Where you stand, in one strip under the greeting (wrapping on narrow screens): the stage you're
-// on, your level (Intern to Managing Director, from your technical drills) with what the next one
-// takes and how it's worked out, then four numbers on quality and habit, not volume. Each opens
-// where it's worked on.
+// Where you stand, in one bar under the greeting: the stage you're on, your level (Intern to
+// Managing Director, from your technical drills) with what the next one takes and how it's worked
+// out, then four numbers on quality and habit, not volume. Each a cell with its label above its
+// value, split by hairlines; each opens where it's worked on.
 function StatStrip({
   role,
   progress,
@@ -689,144 +692,112 @@ function StatStrip({
     <section
       aria-label="Where you stand"
       className={cn(
-        // Tidy rows until there's room for one line: on a phone the stage and the level each a
-        // row, then the counts two by two; wider, the stage beside the level and the four counts
-        // in a row; from 896px all of it on one line
-        'grid grid-cols-2 items-center gap-x-4 rounded-xl border border-card-border bg-surface px-3 py-1 @xl:grid-cols-4 @5xl:flex @5xl:justify-between @5xl:gap-x-3',
+        // Hairlines are the gaps between cells over the border colour. On a phone the stage and
+        // the level each take a row, then the counts two by two; wider, the stage beside the level
+        // over the four counts; from 672px (three columns of tiles under it), one row.
+        'grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-card-border bg-card-border @xl:grid-cols-4 @2xl:grid-cols-[1.2fr_1.8fr_repeat(4,1fr)]',
         className,
       )}
     >
-      <StatLink
+      <StatCell
         to={here ? `${PATH_PATH}#${here.id}` : PATH_PATH}
-        icon={
-          <span
-            aria-hidden="true"
-            className="flex size-4.5 shrink-0 items-center justify-center rounded-full border-2 border-brand"
-          >
-            <span className="size-1.5 rounded-full bg-brand" />
-          </span>
-        }
-        value={here ? here.name : 'Every stage done'}
+        name={here ? `${here.name}, stage ${path.indexOf(here) + 1} of ${path.length}` : undefined}
         label={<StagePips path={path} here={here} />}
-        className="col-span-2"
+        value={here ? here.name : 'Every stage done'}
+        className="col-span-2 @2xl:col-span-1"
       />
-      <span
-        className="col-span-2 flex min-h-11 items-center gap-1 px-1 text-[13px] text-card-body"
+      <div
+        className="col-span-2 flex min-h-11 flex-col justify-center gap-1 bg-surface px-3 py-2.5 @2xl:col-span-1 @4xl:px-4"
         aria-label={`${technical.level}, ${technical.done ? 'the top level' : more ? `${more} ${more === 1 ? 'question' : 'questions'} to ${nextLevel}` : toNext}`}
       >
-        <ChartColumn
-          aria-hidden="true"
-          className="size-4.5 shrink-0 text-icon-muted"
-          strokeWidth={1.75}
-        />
-        <span className="ml-1">
-          <span className="text-[15px] font-semibold text-ink-strong">{technical.level}</span>
+        <span className="-my-2 flex items-center gap-0.5 text-[13px] text-card-body">
+          Level
+          <HowItWorks role={role} />
+        </span>
+        <span className="text-[13px] text-card-body">
+          <span className={VALUE}>{technical.level}</span>
           {` · ${toNext}`}
         </span>
-        <HowItWorks role={role} />
-      </span>
-      <StatLink
+      </div>
+      <StatCell
         to={questionsUrl({ ...ALL, scores: ['shaky', 'almost', 'nailed'] })}
-        icon={
-          <Target
-            aria-hidden="true"
-            className="size-4.5 shrink-0 text-icon-muted"
-            strokeWidth={1.75}
-          />
-        }
+        name={`${drilled} drilled`}
+        label="Drilled"
         value={drilled}
-        label=" drilled"
       />
-      <StatLink
+      <StatCell
         to={questionsUrl({ ...ALL, scores: ['nailed'] })}
-        icon={
-          <span className="flex size-4.5 shrink-0 items-center justify-center">
-            <ScoreDot band="nailed" />
-          </span>
-        }
+        name={`${nailed} nailed`}
+        label="Nailed It"
         value={nailed}
-        label=" nailed"
       />
-      <StatLink
+      <StatCell
         to={PAGE_PATH.coaching}
-        icon={
-          <BookOpen
-            aria-hidden="true"
-            className="size-4.5 shrink-0 text-icon-muted"
-            strokeWidth={1.75}
-          />
-        }
+        name={`${sessions} ${plural(sessions, 'session', 'sessions')}`}
+        label="Sessions"
         value={sessions}
-        label={` ${plural(sessions, 'session', 'sessions')}`}
       />
-      <StatLink
+      <StatCell
         to={PAGE_PATH['mock-interviews']}
-        icon={
-          <UsersRound
-            aria-hidden="true"
-            className="size-4.5 shrink-0 text-icon-muted"
-            strokeWidth={1.75}
-          />
-        }
+        name={`${passed} ${plural(passed, 'mock passed', 'mocks passed')}`}
+        label="Mocks passed"
         value={passed}
-        label={` ${plural(passed, 'mock passed', 'mocks passed')}`}
       />
     </section>
   )
 }
 
-function StatLink({
+const VALUE = 'text-[17px] leading-6 font-semibold text-ink-strong tabular-nums'
+
+// A cell of the bar: its label over its value, the whole cell opening where it's worked on. `name`
+// is what a screen reader says ("25 drilled"), the value first.
+function StatCell({
   to,
-  icon,
-  value,
+  name,
   label,
+  value,
   className,
 }: {
   to: string
-  icon: ReactNode
-  value: ReactNode
+  name?: string
   label: ReactNode
+  value: ReactNode
   className?: string
 }) {
   return (
     <button
       type="button"
       onClick={() => navigate(to)}
+      aria-label={name}
       className={cn(
-        'group flex min-h-11 items-center gap-2 rounded-lg px-1 text-left text-[13px] text-card-body',
+        'group flex min-h-11 flex-col justify-center gap-1 bg-surface px-3 py-2.5 text-left transition-colors hover:bg-row @4xl:px-4',
         className,
       )}
     >
-      {icon}
-      <span>
-        <span className="text-[15px] font-semibold text-ink-strong tabular-nums group-hover:text-brand">
-          {typeof value === 'number' ? value.toLocaleString() : value}
-        </span>
+      <span aria-hidden="true" className="flex min-h-5 items-center text-[13px] text-card-body">
         {label}
+      </span>
+      <span className={cn(VALUE, 'group-hover:text-brand')}>
+        {typeof value === 'number' ? value.toLocaleString() : value}
       </span>
     </button>
   )
 }
 
-// The five stages as pips beside the stage you're on: green once done, cyan for this one.
+// The five stages as pips over the stage you're on: green once done, cyan for this one.
 function StagePips({ path, here }: { path: Stage[]; here: Stage | null }) {
   return (
-    <>
-      <span aria-hidden="true" className="ml-2.5 inline-flex items-center gap-1 align-middle">
-        {path.map((s) => (
-          <span
-            key={s.id}
-            className={cn(
-              'h-1.5 w-3.5 rounded-full',
-              s.done ? 'bg-progress' : s.id === here?.id ? 'bg-brand' : 'bg-ink/15',
-            )}
-          />
-        ))}
-      </span>
-      {here && (
-        <span className="sr-only">{`, stage ${path.indexOf(here) + 1} of ${path.length}`}</span>
-      )}
-    </>
+    <span className="flex items-center gap-1">
+      {path.map((s) => (
+        <span
+          key={s.id}
+          className={cn(
+            'h-1.5 w-4 rounded-full',
+            s.done ? 'bg-progress' : s.id === here?.id ? 'bg-brand' : 'bg-ink/15',
+          )}
+        />
+      ))}
+    </span>
   )
 }
 
@@ -859,8 +830,11 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
     const b = button.current?.getBoundingClientRect()
     if (!open || !d || !b) return
     if (!d.open) d.showModal()
-    d.style.top = `${Math.max(8, Math.min(b.bottom + 6, innerHeight - d.offsetHeight - 8))}px`
-    d.style.left = `${Math.max(8, Math.min(b.right - d.offsetWidth, innerWidth - d.offsetWidth - 8))}px`
+    // Placed in window pixels, then divided by Home's zoom (index.css), which scales its CSS pixels
+    const z = (d as Element & { currentCSSZoom?: number }).currentCSSZoom ?? 1
+    const { width, height } = d.getBoundingClientRect()
+    d.style.top = `${Math.max(8, Math.min(b.bottom + 6, innerHeight - height - 8)) / z}px`
+    d.style.left = `${Math.max(8, Math.min(b.right - width, innerWidth - width - 8)) / z}px`
     const close = () => d.close()
     addEventListener('scroll', close)
     addEventListener('resize', close)
@@ -1078,9 +1052,9 @@ function QuickActions({
   ]
   return (
     <Panel id="quick-title" title="Quick actions" className={className}>
-      <ul className="-mx-2 flex flex-1 flex-col divide-y divide-card-border">
+      <ul className="-mx-2 flex flex-1 flex-col">
         {rows.map(({ icon: Icon, title, detail, to }) => (
-          <li key={title} className="flex flex-1">
+          <li key={title} className={DIVIDED_ROW}>
             <button
               type="button"
               onClick={() => navigate(to)}
@@ -1094,7 +1068,7 @@ function QuickActions({
               <span className="min-w-0 flex-1">
                 <span className="block text-[13.5px] font-medium text-ink-strong">{title}</span>
                 {detail && (
-                  <span className="block text-[12.5px] break-words text-card-body">{detail}</span>
+                  <span className="block text-[13.5px] break-words text-card-body">{detail}</span>
                 )}
               </span>
               <MoveRight

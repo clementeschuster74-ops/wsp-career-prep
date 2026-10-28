@@ -186,7 +186,7 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
       .getAllByRole('button')
       .map((b) => b.textContent)
   // A date already passed isn't listed
-  expect(rows()).toEqual([expect.stringMatching(/^Lazard · Opens .+27 days$/)])
+  expect(rows()).toEqual([expect.stringMatching(/^LazardOpens .+ · 27 days$/)])
 
   await user.click(upcoming.getByRole('button', { name: 'Add a date' }))
   const form = within(upcoming.getByRole('form', { name: 'Add an application date' }))
@@ -195,8 +195,8 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
   await user.type(form.getByLabelText('Date'), dayFrom(11))
   await user.click(form.getByRole('button', { name: 'Save' }))
   expect(rows()).toEqual([
-    expect.stringMatching(/^Goldman Sachs · Closes .+11 days$/),
-    expect.stringMatching(/^Lazard · Opens /),
+    expect.stringMatching(/^Goldman SachsCloses .+ · 11 days$/),
+    expect.stringMatching(/^LazardOpens /),
   ])
   // The dates live in the Applications tracker, one source for both pages
   const saved = JSON.parse(localStorage.getItem('applications')!) as {
@@ -213,7 +213,7 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
       name: 'Delete',
     }),
   )
-  expect(rows()).toEqual([expect.stringMatching(/^Lazard · /)])
+  expect(rows()).toEqual([expect.stringMatching(/^LazardOpens /)])
 })
 
 // Chrome 155 returns a promise from scrollTo; an effect that returns it breaks React on unmount,

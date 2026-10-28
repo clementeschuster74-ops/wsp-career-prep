@@ -241,6 +241,23 @@ select {
 .app-workspace > .mx-auto:where(:not(.question-detail, .page-narrow, .page-wide)) {
   max-width: 1120px;
 }
+/* Home scales up on a big full-screen window, so its type and tiles keep their proportion rather
+   than small text in tall cards. Zoom scales every length inside, the window height too, so Home's
+   first screen divides it back out (--home-zoom). */
+.home {
+  --home-zoom: 1;
+  zoom: var(--home-zoom);
+}
+@media (min-width: 1680px) and (min-height: 960px) {
+  .home {
+    --home-zoom: 1.12;
+  }
+}
+@media (min-width: 1880px) and (min-height: 1040px) {
+  .home {
+    --home-zoom: 1.25;
+  }
+}
 .app-workspace > .page-wide {
   max-width: 1600px;
 }
