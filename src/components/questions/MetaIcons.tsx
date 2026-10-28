@@ -14,7 +14,6 @@ import { isOwn } from '@/data/progress'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questionMeta'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
-import { secondaryButton } from '@/components/shared/buttons'
 
 // Small dark label beside its child on hover and keyboard focus: above or below it (or from its
 // left or right edge, where a centered one could run off a phone screen), or to its left where rows
@@ -253,22 +252,61 @@ export function TagIcon({ tag, on, className }: { tag: Tag; on: boolean; classNa
   )
 }
 
-// A colored dot for a score band (hollow for not drilled), matching the difficulty colors.
+// A score band as a progress ring, like the difficulty bars beside it: dashed while not drilled,
+// a third and two thirds filled for Shaky and Almost There, a solid check for Nailed It. In the
+// difficulty colors.
+const BAND_FILL = { none: 0, shaky: 1 / 3, almost: 2 / 3, nailed: 1 } as const
+const BAND_COLOR = {
+  none: 'text-icon-muted',
+  shaky: 'text-level-hard',
+  almost: 'text-level-medium',
+  nailed: 'text-level-easy',
+} as const
 export function ScoreDot({ band }: { band: ScoreBand }) {
+  // The inner pie: a circle of radius 2 drawn with a 4-wide stroke, dashed to the band's share.
+  const c = 2 * Math.PI * 2
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className={cn(
-        'size-2 shrink-0 rounded-full',
-        band === 'none'
-          ? 'border border-icon-muted'
-          : band === 'shaky'
-            ? 'bg-level-hard'
-            : band === 'almost'
-              ? 'bg-level-medium'
-              : 'bg-level-easy',
+      viewBox="0 0 16 16"
+      fill="none"
+      className={cn('size-3.5 shrink-0', BAND_COLOR[band])}
+    >
+      {band === 'nailed' ? (
+        <>
+          <circle cx="8" cy="8" r="7.25" fill="currentColor" />
+          <path
+            d="m5 8.25 2 2 4-4.25"
+            stroke="var(--color-surface)"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      ) : (
+        <>
+          <circle
+            cx="8"
+            cy="8"
+            r="6.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray={band === 'none' ? '2.2 2.2' : undefined}
+          />
+          {band !== 'none' && (
+            <circle
+              cx="8"
+              cy="8"
+              r="2"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeDasharray={`${c * BAND_FILL[band]} ${c}`}
+              transform="rotate(-90 8 8)"
+            />
+          )}
+        </>
       )}
-    />
+    </svg>
   )
 }
 
@@ -351,10 +389,9 @@ export function ToggleChip({
       aria-expanded={open}
       aria-controls={controls}
       onClick={onToggle}
-      className={cn(
-        secondaryButton,
-        'relative h-7 min-h-7 px-2.5 text-[12px] font-medium hover:text-ink-strong',
-      )}
+      // Plain text like the meta beside it; the touch target gives it a 44px hit area without
+      // making the line taller.
+      className="touch-target flex min-h-7! items-center gap-1.5 rounded text-[13px] text-muted transition-colors hover:text-ink-strong"
     >
       <Icon aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
       {label}

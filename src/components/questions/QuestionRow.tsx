@@ -101,9 +101,20 @@ export function QuestionRow({
           <div
             onPointerEnter={() => setWaysReady(true)}
             onFocus={() => setWaysReady(true)}
-            className="question-row-meta mt-1 ml-[74px] flex flex-wrap items-center gap-x-3 gap-y-1.5"
+            // Every item is as tall as the wordings chip, so the line sits the same distance under
+            // the question whether or not the chip shares it.
+            className="question-row-meta mt-1 ml-[74px] flex flex-wrap items-center gap-x-3 gap-y-1.5 *:min-h-7"
           >
             <QuestionMeta question={x} tier={tier} notAsked={notAsked} hideWays />
+            {x.variants && x.variants.length > 0 && (
+              <ToggleChip
+                icon={MessagesSquare}
+                label={`${x.variants.length + 1} wordings`}
+                open={waysOpen}
+                onToggle={() => setWaysOpen((o) => !o)}
+                controls={wordingsId}
+              />
+            )}
             {score !== undefined && (
               <span className="flex items-center gap-1.5 text-[13px] text-muted">
                 <ScoreDot band={scoreBandOf(drill)} />
@@ -115,15 +126,6 @@ export function QuestionRow({
                 <NotebookPen aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
                 Your note
               </span>
-            )}
-            {x.variants && x.variants.length > 0 && (
-              <ToggleChip
-                icon={MessagesSquare}
-                label={`${x.variants.length + 1} wordings`}
-                open={waysOpen}
-                onToggle={() => setWaysOpen((o) => !o)}
-                controls={wordingsId}
-              />
             )}
           </div>
           {x.variants && x.variants.length > 0 && (waysReady || waysOpen) && (
