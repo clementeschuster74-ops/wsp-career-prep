@@ -155,6 +155,9 @@ function useTitleFocus() {
 
 // Home's three columns, once the page is wide (672px). From 576px, two: Up next beside Upcoming
 // and the weekly goal, then Achievements beside Quick actions. Narrower, one column in that order.
+// In three columns the first screen fills the window down to Your progress, which starts just
+// below it: the tiles share the height to spare (rows spread out, the week chart grows), so there's
+// neither a gap above Your progress nor a card cut off at the bottom.
 const COLUMN = 'contents @2xl:flex @2xl:min-w-0 @2xl:flex-col @2xl:gap-3'
 
 function Overview() {
@@ -172,52 +175,54 @@ function Overview() {
 
   return (
     <div className="home @container mx-auto pt-8 pb-16">
-      {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1
-          ref={title}
-          tabIndex={-1}
-          className="page-greeting min-w-0 text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
-        >
-          {returning ? 'Welcome back' : 'Welcome'}, {first}
-        </h1>
-        <div className="flex items-center gap-1 max-[700px]:w-full">
-          {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
-          <div className="min-w-0 max-[700px]:flex-1">
-            <RolePicker />
+      <div className="@2xl:flex @2xl:min-h-[calc(100dvh-var(--app-nav-height,0px)-4.5rem)] @2xl:flex-col">
+        {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h1
+            ref={title}
+            tabIndex={-1}
+            className="page-greeting min-w-0 text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
+          >
+            {returning ? 'Welcome back' : 'Welcome'}, {first}
+          </h1>
+          <div className="flex items-center gap-1 max-[700px]:w-full">
+            {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
+            <div className="min-w-0 max-[700px]:flex-1">
+              <RolePicker />
+            </div>
+            <ProgressMenu />
           </div>
-          <ProgressMenu />
         </div>
-      </div>
 
-      <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
+        <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
 
-      <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-3">
-        <div className={COLUMN}>
-          <UpNext
-            stage={here}
-            items={here ? items[here.id] : []}
-            progress={progress}
-            role={role}
-            className="order-1 @xl:row-span-2 @2xl:order-none @2xl:row-span-1 @2xl:flex-1"
-          />
-        </div>
-        <div className={COLUMN}>
-          <AchievementsCard className="order-4 @2xl:order-none" />
-          <QuickActions
-            role={role}
-            progress={progress}
-            className="order-5 @2xl:order-none @2xl:flex-1"
-          />
-        </div>
-        <div className={COLUMN}>
-          <Upcoming progress={progress} className="order-2 @2xl:order-none" />
-          <WeeklyGoal progress={progress} className="order-3 @2xl:order-none @2xl:flex-1" />
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:flex-1 @2xl:grid-cols-3">
+          <div className={COLUMN}>
+            <UpNext
+              stage={here}
+              items={here ? items[here.id] : []}
+              progress={progress}
+              role={role}
+              className="order-1 @xl:row-span-2 @2xl:order-none @2xl:row-span-1 @2xl:flex-1"
+            />
+          </div>
+          <div className={COLUMN}>
+            <AchievementsCard className="order-4 @2xl:order-none @2xl:grow" />
+            <QuickActions
+              role={role}
+              progress={progress}
+              className="order-5 @2xl:order-none @2xl:grow"
+            />
+          </div>
+          <div className={COLUMN}>
+            <Upcoming progress={progress} className="order-2 @2xl:order-none" />
+            <WeeklyGoal progress={progress} className="order-3 @2xl:order-none @2xl:flex-1" />
+          </div>
         </div>
       </div>
 
       {/* Under the tiles: each card at its own height, so none stretches into empty space */}
-      <section aria-labelledby="progress-title" className="mt-8">
+      <section aria-labelledby="progress-title" className="mt-10">
         <h2
           id="progress-title"
           className="text-[17px] leading-6 font-semibold tracking-tight text-ink-strong"
@@ -439,10 +444,13 @@ function UpNext({
         </span>
       </button>
       {others.length > 0 && (
-        <div className="mt-3">
-          <ul aria-label={`Also in ${stage!.name}`} className="-mx-2">
+        <div className="mt-3 flex flex-1 flex-col">
+          <ul
+            aria-label={`Also in ${stage!.name}`}
+            className="-mx-2 flex flex-1 flex-col divide-y divide-card-border"
+          >
             {others.map((x) => (
-              <li key={x.id}>
+              <li key={x.id} className="flex flex-1">
                 <StageRow stage={stage!.id} item={x} />
               </li>
             ))}
@@ -1070,9 +1078,9 @@ function QuickActions({
   ]
   return (
     <Panel id="quick-title" title="Quick actions" className={className}>
-      <ul className="-mx-2">
+      <ul className="-mx-2 flex flex-1 flex-col divide-y divide-card-border">
         {rows.map(({ icon: Icon, title, detail, to }) => (
-          <li key={title}>
+          <li key={title} className="flex flex-1">
             <button
               type="button"
               onClick={() => navigate(to)}

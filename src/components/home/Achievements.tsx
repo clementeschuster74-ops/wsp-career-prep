@@ -51,7 +51,8 @@ export function AchievementsCard({ className }: { className?: string }) {
         </button>
       }
     >
-      <div className="flex items-center gap-4">
+      {/* The emblems take the height to spare, centered in it */}
+      <div className="flex flex-1 items-center gap-4">
         <p className="shrink-0 text-[13px] text-card-body tabular-nums">
           <span className="block text-[26px] leading-8 font-bold text-ink-strong">
             {earned.length}
