@@ -793,6 +793,19 @@ select {
   background: var(--color-brand-soft) padding-box;
   box-shadow: inset 0 0 0 1px var(--color-brand);
 }
+/* The Paper LBO's difficulty: the same switch, squared like the app's selects (8px track, its
+   indicator and tabs 3px inside it) and 14px. */
+.lbo-levels,
+.lbo-levels button {
+  border-radius: 8px;
+}
+.lbo-levels button {
+  font-size: 14px;
+}
+.lbo-levels::before {
+  border-width: 3px;
+  border-radius: 8px;
+}
 /* The actions above the composer: one row per action, no card borders. */
 .coach-actions {
   margin-bottom: 10px;
@@ -985,7 +998,7 @@ select {
   .lbo-levels button {
     min-width: 0;
     padding-inline: 4px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .app-workspace .coach-start-greeting h2 {
     font-size: 24px;

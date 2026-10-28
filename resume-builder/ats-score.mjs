@@ -55,11 +55,16 @@ export function atsMarkup(ats, { escapeHtml, fieldAction, fixAction = () => '' }
   <section class="ats-section" aria-labelledby="ats-parts-title">
     <h4 id="ats-parts-title">How your score adds up</h4>
     <dl class="ats-parts">${(ats.components || [])
-      .map(
-        (part) => `<div>
-      <dt>${escapeHtml(part.label)}</dt><dd class="ats-points">${Number(part.earned)} / ${Number(part.max)}</dd>
-      ${part.summary ? `<dd class="ats-part-summary">${escapeHtml(part.summary)}</dd>` : ''}</div>`,
-      )
+      .map((part) => {
+        // A thin bar under the name and points, full once every point is earned
+        const earned = Number(part.earned)
+        const max = Number(part.max)
+        const share = max > 0 ? Math.min(1, Math.max(0, earned / max)) : 0
+        return `<div>
+      <dt>${escapeHtml(part.label)}</dt><dd class="ats-points">${earned} / ${max}</dd>
+      <dd class="ats-bar" aria-hidden="true"${share === 1 ? ' data-full' : ''}><span style="width:${Math.round(share * 100)}%"></span></dd>
+      ${part.summary ? `<dd class="ats-part-summary">${escapeHtml(part.summary)}</dd>` : ''}</div>`
+      })
       .join('')}</dl>
     ${ats.explanation ? `<details class="ats-read"><summary>How it’s scored</summary><p class="ats-note">${escapeHtml(ats.explanation)}</p></details>` : ''}
   </section>`

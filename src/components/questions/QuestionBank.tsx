@@ -5,6 +5,7 @@ import {
   Flame,
   Gauge,
   ChevronRight,
+  FilePlus2,
   Goal,
   LibraryBig,
   Plus,
@@ -659,9 +660,9 @@ export function QuestionBank({
 
   if (lbo)
     return (
-      <div className="question-bank mx-auto w-full max-w-[1120px] pt-[47px] pb-16">
+      <div className="question-bank mx-auto w-full max-w-[1120px] pt-[47px] pb-4">
         {top}
-        <div className="mt-6">
+        <div className="mt-5">
           <PaperLbo />
         </div>
       </div>
@@ -683,9 +684,12 @@ export function QuestionBank({
       </div>
     )
 
+  // An empty list (StudySets, below) fills the page under the tabs and sits in the middle of it
+  const emptyFills =
+    'has-[>[data-empty]]:flex has-[>[data-empty]]:min-h-[calc(100dvh-var(--app-nav-height,0px))] has-[>[data-empty]]:flex-col'
   if (view.set != null)
     return (
-      <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
+      <div className={cn('question-bank mx-auto max-w-[1120px] pt-[47px] pb-16', emptyFills)}>
         {top}
         <StudySets setId={view.set} />
       </div>
@@ -704,12 +708,15 @@ export function QuestionBank({
   )
   if (mineView)
     return (
-      <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
+      <div className={cn('question-bank mx-auto max-w-[1120px] pt-[47px] pb-16', emptyFills)}>
         {top}
         {own.length === 0 ? (
-          <EmptyList title="No questions of your own yet" action={addButton('px-5 text-[14px]')}>
-            Add ones from your interviews or notes. They work like the bank’s: reveal the answer,
-            drill it with the Coach, mark it and leave notes.
+          <EmptyList
+            icon={FilePlus2}
+            title="No questions of your own yet"
+            action={addButton('px-5 text-[14px]')}
+          >
+            Add questions from your interviews or notes. They work like the bank’s.
           </EmptyList>
         ) : (
           <>

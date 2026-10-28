@@ -352,3 +352,14 @@ new MutationObserver((_, observer) => {
   for (const node of crm.querySelectorAll('.crm-record-due, .crm-task small, .crm-task-date'))
     node.classList.toggle('is-today', node.textContent.startsWith('Today'))
 }).observe(crm, { childList: true })
+
+// Rewrite with AI shows the original bullet as a quote above the suggestion: its fold-out stays open
+// (embedded.css styles the summary as a plain label), so it can't read as the suggestion's title.
+const copilotSource = document.querySelector('#panel-proposals .copilot-source')
+if (copilotSource) {
+  copilotSource.open = true
+  copilotSource.addEventListener('toggle', () => {
+    if (!copilotSource.open) copilotSource.open = true
+  })
+  copilotSource.querySelector('summary')?.setAttribute('tabindex', '-1')
+}

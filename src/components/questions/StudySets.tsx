@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Pencil, Play, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ListPlus, Pencil, Play, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { EmptyList, YourList } from '@/components/questions/YourList'
 import { ActionMenu } from '@/components/shared/ActionMenu'
@@ -151,9 +151,8 @@ export function StudySets({ setId }: { setId: string }) {
   return (
     <>
       {sets.length === 0 ? (
-        <EmptyList title="No study sets yet" action={aiButton(action)}>
-          A set is your own list of questions to practice in order. Make one with AI, or open any
-          question and choose Add to set from its ⋯ menu.
+        <EmptyList icon={ListPlus} title="No study sets yet" action={aiButton(action)}>
+          Your own lists of questions, practiced in order. Add to a set from any question’s ⋯ menu.
         </EmptyList>
       ) : (
         <>
