@@ -11,6 +11,12 @@ export const reducedMotion = () =>
 export const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--motion-${name}`).trim()
 
+// Production CSS can shorten milliseconds to seconds; Web Animations always takes milliseconds.
+export function motionDuration(name: string) {
+  const value = token(name)
+  return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000)
+}
+
 // Plays `keyframes` on an element once, on top of whatever just changed.
 export function play(
   el: Element | null | undefined,
@@ -19,7 +25,7 @@ export function play(
   easing = token('ease-out'),
 ) {
   if (!el?.animate || reducedMotion()) return
-  el.animate(keyframes, { duration: parseFloat(token(duration)), easing })
+  el.animate(keyframes, { duration: motionDuration(duration), easing })
 }
 
 // Sets data-closing on an element so its CSS exit plays, then calls `done` (at once when there is

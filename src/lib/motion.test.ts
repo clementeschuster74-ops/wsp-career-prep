@@ -1,4 +1,39 @@
-import { placeIndicator } from './motion'
+import { placeIndicator, play } from './motion'
+
+test.each([
+  ['180ms', 180],
+  ['.18s', 180],
+  ['0s', 0],
+])('play keeps the CSS duration %s in milliseconds', (css, milliseconds) => {
+  const el = document.createElement('div')
+  const animate = vi.fn<Element['animate']>()
+  el.animate = animate
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  document.documentElement.style.setProperty('--motion-reveal', css)
+  try {
+    play(el, [{ opacity: 0 }, { opacity: 1 }], 'reveal', 'linear')
+    expect(animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], {
+      duration: milliseconds,
+      easing: 'linear',
+    })
+  } finally {
+    document.documentElement.style.removeProperty('--motion-reveal')
+    vi.unstubAllGlobals()
+  }
+})
+
+test('play leaves the state change instant when reduced motion is requested', () => {
+  const el = document.createElement('div')
+  const animate = vi.fn<Element['animate']>()
+  el.animate = animate
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  try {
+    play(el, [{ opacity: 0 }, { opacity: 1 }], 'reveal', 'linear')
+    expect(animate).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
 
 // jsdom has no layout: give each element the box it would have.
 function box(el: HTMLElement, parent: Element | null, left: number, width: number, top = 2) {
