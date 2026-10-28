@@ -363,3 +363,175 @@ if (copilotSource) {
   })
   copilotSource.querySelector('summary')?.setAttribute('tabindex', '-1')
 }
+
+// Rewrite with AI, the quick refinements: chips that send at once (Shorter, More impact, Add a
+// number, More formal), a one-line instruction, arrows through the versions, ⌘/Ctrl+Enter to
+// replace, and Undo after replacing. Each drives the dialog's own controls (the version's Rewrite
+// style and instruction, the version select, Replace bullet, the header's Undo), so the rewrite
+// logic stays upstream's. The list re-renders on every change, so the controls are kept as nodes
+// and put back after each render.
+const copilot = document.getElementById('bullet-copilot')
+const proposalList = document.getElementById('proposal-list')
+if (copilot && proposalList) {
+  const REFINES = [
+    ['Shorter', 'shorter', ''],
+    [
+      'More impact',
+      'custom',
+      'Lead with a strong action verb and end on the result. Keep every fact as written.',
+    ],
+    ['Add a number', 'quantitative', ''],
+    ['More formal', 'professional', ''],
+  ]
+  const esc = (value) => CSS.escape(value)
+  const activeId = () => proposalList.querySelector('.proposal:not([hidden])')?.dataset.proposalId
+  const refineButton = (id) =>
+    id && proposalList.querySelector(`[data-refine-proposal="${esc(id)}"]`)
+  function refine(style, instruction) {
+    const id = activeId()
+    const run = refineButton(id)
+    const select = id && proposalList.querySelector(`[data-rewrite-style="${esc(id)}"]`)
+    const field = id && proposalList.querySelector(`[data-rewrite-instruction="${esc(id)}"]`)
+    if (!run || run.disabled || !select || !field) return false
+    select.value = style
+    field.value = instruction
+    run.click()
+    return true
+  }
+
+  const bar = document.createElement('div')
+  bar.className = 'copilot-refine'
+  bar.setAttribute('role', 'group')
+  bar.setAttribute('aria-label', 'Change the suggestion')
+  const chips = document.createElement('div')
+  chips.className = 'copilot-chips'
+  for (const [label, style, instruction] of REFINES) {
+    const chip = document.createElement('button')
+    chip.type = 'button'
+    chip.textContent = label
+    chip.addEventListener('click', () => refine(style, instruction))
+    chips.append(chip)
+  }
+  const ask = document.createElement('form')
+  ask.className = 'copilot-ask'
+  const askField = document.createElement('input')
+  askField.type = 'text'
+  askField.maxLength = 300
+  askField.enterKeyHint = 'send'
+  askField.placeholder = 'Describe a change'
+  askField.setAttribute('aria-label', 'Tell Wall Street Prep what to change')
+  const askSend = document.createElement('button')
+  askSend.type = 'submit'
+  askSend.setAttribute('aria-label', 'Rewrite with this change')
+  askSend.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  ask.append(askField, askSend)
+  ask.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const instruction = askField.value.trim()
+    if (instruction && refine('custom', instruction)) askField.value = ''
+  })
+  bar.append(chips, ask)
+
+  // ‹ 1 of 3 ›: steps the dialog's version select, which re-renders the suggestion
+  const stepper = document.createElement('div')
+  stepper.className = 'copilot-versions'
+  stepper.setAttribute('role', 'group')
+  stepper.setAttribute('aria-label', 'Versions')
+  const stepButton = (step, label, path) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.step = String(step)
+    button.setAttribute('aria-label', label)
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
+    return button
+  }
+  const previous = stepButton(-1, 'Previous version', 'm15 18-6-6 6-6')
+  const next = stepButton(1, 'Next version', 'm9 18 6-6-6-6')
+  const count = document.createElement('span')
+  count.setAttribute('aria-live', 'polite')
+  stepper.append(previous, count, next)
+  let refocus = null
+  stepper.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-step]')
+    const select = proposalList.querySelector('#proposal-version')
+    if (!button || button.disabled || !select) return
+    select.selectedIndex += Number(button.dataset.step)
+    refocus = button.dataset.step
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+
+  // After replacing (or adding): close, then a toast with Undo (the header's, so ⌘/Ctrl+Z agrees)
+  const seen = new Set()
+  const undoToast = document.createElement('div')
+  undoToast.className = 'toast copilot-toast'
+  undoToast.setAttribute('role', 'status')
+  undoToast.hidden = true
+  const undoText = document.createElement('span')
+  const undoButton = document.createElement('button')
+  undoButton.type = 'button'
+  undoButton.textContent = 'Undo'
+  undoToast.append(undoText, undoButton)
+  document.body.append(undoToast)
+  let undoTimer = 0
+  undoButton.addEventListener('click', () => {
+    undoToast.hidden = true
+    document.getElementById('undo')?.click()
+  })
+  function applied(message) {
+    clearTimeout(undoTimer)
+    undoText.textContent = /added/i.test(message) ? 'Bullet added' : 'Bullet replaced'
+    undoToast.hidden = false
+    undoTimer = setTimeout(() => {
+      undoToast.hidden = true
+    }, 8000)
+    requestAnimationFrame(() => document.getElementById('close-proposals')?.click())
+  }
+
+  const place = () => {
+    const option = activeId()
+    if (!option) return
+    const run = refineButton(option)
+    const busy = !run || run.disabled
+    for (const control of [...chips.children, askField, askSend]) control.disabled = busy
+    if (!bar.isConnected) proposalList.append(bar)
+    const select = proposalList.querySelector('#proposal-version')
+    if (select) {
+      const index = select.selectedIndex
+      const total = select.options.length
+      count.textContent = `${index + 1} of ${total}`
+      previous.disabled = select.disabled || index <= 0
+      next.disabled = select.disabled || index >= total - 1
+      if (!stepper.isConnected) proposalList.append(stepper)
+      if (refocus) {
+        const target =
+          refocus === '1' && !next.disabled ? next : previous.disabled ? next : previous
+        target.focus({ preventScroll: true })
+        refocus = null
+      }
+    } else stepper.remove()
+    const replace = proposalList.querySelector(
+      `[data-accept-proposal="${esc(option)}"][data-apply-mode="replace"]`,
+    )
+    replace?.setAttribute('aria-keyshortcuts', 'Meta+Enter Control+Enter')
+    const done = proposalList.querySelector(`[data-proposal-id="${esc(option)}"] .proposal-applied`)
+    if (done && !seen.has(`${option}:${done.textContent}`)) {
+      seen.add(`${option}:${done.textContent}`)
+      applied(done.textContent)
+    }
+  }
+  new MutationObserver(place).observe(proposalList, { childList: true })
+
+  copilot.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return
+    const option = activeId()
+    const replace =
+      option &&
+      proposalList.querySelector(
+        `[data-accept-proposal="${esc(option)}"][data-apply-mode="replace"]`,
+      )
+    if (!replace || replace.disabled) return
+    event.preventDefault()
+    replace.click()
+  })
+}
