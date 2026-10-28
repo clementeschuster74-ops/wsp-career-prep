@@ -961,6 +961,13 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
 :root[data-wsp-theme='dark'] .figma-icon {
   filter: brightness(0) invert(0.83);
 }
+/* The Coach mark drawn inline, the app's own (src/components/shared/CoachMark.tsx): upstream masks
+   a PNG, and a missing file left every Rewrite with AI and Coach button with a blank gap. */
+.workspace-coach-icon {
+  --coach-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M14.475 4.575A8.625 8.625 0 0 0 4.05 16.8L2.625 21.75l4.95-1.425A8.625 8.625 0 0 0 19.5 11.25' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='m17.475 2.775 1.125 2.775 2.775 1.125-2.775 1.125-1.125 2.775-1.125-2.775-2.775-1.125 2.775-1.125ZM21.525.375l.6 1.425 1.425.6-1.425.6-.6 1.425-.6-1.425-1.425-.6 1.425-.6Z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask: var(--coach-mark) center / contain no-repeat;
+  mask: var(--coach-mark) center / contain no-repeat;
+}
 /* The selected Resume and Design tabs keep their own grey icon; upstream swaps in its blue "-active" one. */
 :is(#tab-content, #tab-design)[aria-current='page'] > img {
   content: normal;
@@ -1465,9 +1472,19 @@ button.secondary,
 }
 #panel-score :is(#review-score-caption, #review-assess-help, #review-fix-help) {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   text-align: start;
+}
+/* The line under Assess resume with AI speaks only when there's news (assessing, a retry); at rest the
+   button says it all. It stays in the page for screen readers. */
+#panel-score #review-assess-help:not([data-state='loading'], [data-state='error']) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 #panel-score .review-score-copy select {
   background-color: var(--color-surface-subordinate);
@@ -1479,7 +1496,7 @@ button.secondary,
   gap: 2px;
   margin: 0 0 -6px;
   color: var(--color-muted-foreground);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 #panel-score :is(.review-field[hidden], [data-score-view='job'] .review-field) {
   display: none;
@@ -1491,7 +1508,7 @@ button.secondary,
   border-color: transparent;
   background-color: transparent;
   color: var(--color-strong-foreground);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 #panel-score .review-field select:hover {
@@ -1612,11 +1629,11 @@ button.secondary,
   padding-inline-start: 18px;
 }
 #panel-score .ats-section {
-  padding: 16px 0;
+  padding: 24px 0;
   border-bottom: 1px solid var(--color-divider);
 }
 #panel-score :is(.ats-section h4, .ats-content-title) {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.4;
@@ -1636,9 +1653,26 @@ button.secondary,
 #panel-score .ats-parts > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-  padding: 10px 0;
+  gap: 8px 12px;
+  padding: 16px 0;
   border-top: 1px solid var(--color-divider);
+}
+/* Each part's share as a thin bar under its name and points: cyan, green once every point is earned */
+#panel-score .ats-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+#panel-score .ats-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand);
+}
+#panel-score .ats-bar[data-full] > span {
+  background: var(--color-progress);
 }
 #panel-score .ats-parts dt {
   font-weight: 600;
@@ -1733,22 +1767,6 @@ button.secondary,
   #panel-score #review-detail-scroll {
     flex: 0 0 auto;
     overflow: visible;
-  }
-  .workspace-navigation #workspace-tab-inspector[data-score] > img {
-    display: none;
-  }
-  .workspace-navigation #workspace-tab-inspector[data-score]::before {
-    content: attr(data-score);
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 1.5px solid currentColor;
-    border-radius: 50%;
-    font-size: 0.8125rem;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
   }
 }
 
@@ -2793,4 +2811,233 @@ button.secondary,
       translate var(--motion-reveal) var(--motion-ease-out),
       width var(--motion-reveal) var(--motion-ease-out);
   }
+}
+
+/* ===== Rewrite with AI (dialog#bullet-copilot) =====
+   Read top to bottom: the original as a quote, then the suggestion with its version, the two
+   actions, what to clarify, and the fold-outs (each with a chevron). While it writes, a status line
+   and Cancel stand in for the result: no skeleton, and the settings wait until it's done. */
+.copilot-dialog {
+  --copilot-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.copilot-dialog .proposal-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 24px;
+}
+.copilot-dialog .panel-actions {
+  order: 0;
+  margin: 0;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-card-border);
+}
+.copilot-dialog h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+/* The original bullet: always open, a label over a quote (embedded.mjs keeps it open) */
+.copilot-dialog .copilot-source {
+  order: 1;
+  margin-top: 20px;
+}
+.copilot-dialog .copilot-source > summary {
+  display: block;
+  min-height: 0;
+  padding: 0 0 8px;
+  list-style: none;
+  pointer-events: none;
+}
+.copilot-dialog .copilot-source > summary::-webkit-details-marker {
+  display: none;
+}
+.copilot-dialog :is(.copilot-source > summary, .proposal-list::before, .evidence-questions h3) {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+.copilot-dialog .copilot-source .proposal-context {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--color-card-border-hover);
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+/* What it's doing: a pulsing dot and the words, Cancel beside them */
+.copilot-dialog .copilot-status-row {
+  order: 2;
+  align-items: center;
+  margin-top: 16px;
+}
+.copilot-dialog .copilot-status-row:not(:has(#ai-state:not(:empty))) {
+  display: none;
+}
+.copilot-dialog:has(.proposal) .copilot-status-row:has(#ai-state[data-state='ok']) {
+  display: none;
+}
+.copilot-dialog #ai-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--color-ink);
+}
+.copilot-dialog #ai-state[data-state='loading']::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copilot-dialog #ai-state[data-state='loading']::before {
+    animation: copilot-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes copilot-pulse {
+  50% {
+    opacity: 0.3;
+    scale: 0.75;
+  }
+}
+.copilot-dialog .copilot-connection {
+  order: 3;
+}
+.copilot-dialog .proposal-loading,
+#panel-proposals[aria-busy='true'] #copilot-settings {
+  display: none;
+}
+/* The suggestion: its label and version on one line, then the box, the actions, what to clarify */
+.copilot-dialog .proposal-list {
+  order: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  margin-top: 24px;
+}
+.copilot-dialog .proposal-list:has(.proposal)::before {
+  content: 'Suggestion';
+  grid-column: 1;
+}
+.copilot-dialog .proposal-list > *,
+.copilot-dialog .proposal:not([hidden]) > * {
+  grid-column: 1 / -1;
+}
+.copilot-dialog .proposal:not([hidden]) {
+  display: contents;
+}
+.copilot-dialog .proposal-versions {
+  grid-column: 2;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.copilot-dialog .proposal-versions select {
+  min-width: 96px;
+  font-size: 0.9375rem;
+}
+.copilot-dialog .proposal > textarea {
+  margin-top: 8px;
+  min-height: 132px;
+}
+.copilot-dialog .proposal-primary-actions {
+  margin-top: 12px;
+}
+.copilot-dialog .proposal-applied {
+  order: 3;
+}
+.copilot-dialog .evidence-questions {
+  order: 4;
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-page);
+}
+.copilot-dialog .evidence-questions h3 {
+  margin: 0 0 4px;
+}
+.copilot-dialog .evidence-questions p {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.copilot-dialog .evidence-questions p + p {
+  margin-top: 8px;
+}
+/* The fold-outs: a hairline above each, the label left, a chevron right that turns when open */
+.copilot-dialog .proposal-more {
+  order: 5;
+  margin-top: 16px;
+  border-top: 1px solid var(--color-card-border);
+}
+.copilot-dialog #copilot-settings {
+  order: 5;
+}
+.copilot-dialog:has(.proposal) #copilot-settings {
+  margin-top: 0;
+  border-top: 1px solid var(--color-card-border);
+}
+.copilot-dialog details:not(.copilot-source) > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-block: 12px;
+  list-style: none;
+  color: var(--color-ink-strong);
+  font-weight: 600;
+}
+.copilot-dialog details:not(.copilot-source) > summary::-webkit-details-marker {
+  display: none;
+}
+.copilot-dialog details:not(.copilot-source) > summary::after {
+  content: '';
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  background: var(--color-icon-muted);
+  -webkit-mask: var(--copilot-chevron) center / contain no-repeat;
+  mask: var(--copilot-chevron) center / contain no-repeat;
+}
+.copilot-dialog details[open]:not(.copilot-source) > summary::after {
+  rotate: 180deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copilot-dialog details:not(.copilot-source) > summary::after {
+    transition: rotate 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+.copilot-dialog details:not(.copilot-source) > summary:hover::after {
+  background: var(--color-ink-strong);
+}
+
+/* The selection's floating tools: Rewrite with AI as the one filled (cyan) action, Edit section quiet */
+.preview-refine-tools {
+  gap: 2px;
+  border-color: var(--color-card-border-hover);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+.preview-refine-tools button {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.preview-refine-tools #selection-refine {
+  background: var(--color-brand);
+  color: var(--color-page);
+}
+.preview-refine-tools #selection-refine:hover {
+  filter: brightness(1.08);
+}
+.preview-refine-tools #selection-open-section:hover {
+  background: var(--color-row);
 }

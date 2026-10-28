@@ -23,6 +23,7 @@ import {
   type Stage,
 } from '@/data/applications'
 import { FIRM_GROUPS, firmKey, listedFirm, type FirmGroupId } from '@/data/firms'
+import { programName } from '@/data/programName'
 import { postingsFor, useJobFeeds, type FeedPosting } from '@/data/jobFeeds'
 import { motionDuration, reducedMotion, token } from '@/lib/motion'
 import { navigate, useLocation } from '@/lib/router'
@@ -112,16 +113,29 @@ const fill = {
   recent: 'bg-date-soon font-semibold text-on-date-soon',
 }
 
-// A program's name, linked to its posting (a new tab).
-function PostingLink({ href, name }: { href: string; name: string }) {
+// A program's name in its short form ("Summer Analyst · FIG · London"); the full title stays as the
+// tooltip and in the accessible name. Linked to its posting (a new tab) when there is one.
+function ProgramName({ href, name }: { href?: string; name: string }) {
+  const short = programName(name)
+  const full = short === name ? null : <span className="sr-only"> ({name})</span>
+  if (!href) {
+    return (
+      <span title={name}>
+        {short}
+        {full}
+      </span>
+    )
+  }
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      title={name}
       className="rounded text-brand underline-offset-2 hover:underline"
     >
-      {name}
+      {short}
+      {full}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   )
@@ -234,11 +248,10 @@ function ApplicationRow({
               />
             </button>
           )}
-          {shown.link ? (
-            <PostingLink href={shown.link} name={shown.role || 'Posting'} />
-          ) : (
-            shown.role
-          )}
+          <ProgramName
+            href={shown.link || undefined}
+            name={shown.role || (shown.link ? 'Posting' : '')}
+          />
           {postings.length > 1 && (
             <span
               aria-hidden="true"
@@ -288,7 +301,9 @@ function ApplicationRow({
               <td className={cell}>
                 <span className="sr-only">{firm}</span>
               </td>
-              <ProgramCell>{link ? <PostingLink href={link} name={p.role} /> : p.role}</ProgramCell>
+              <ProgramCell>
+                <ProgramName href={link || undefined} name={p.role} />
+              </ProgramCell>
               <OpensCell opens={p.opened} closes={null} />
               {blank()}
               {blank(text)}

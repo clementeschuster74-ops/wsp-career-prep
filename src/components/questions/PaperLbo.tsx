@@ -41,7 +41,7 @@ const halt = (t: Timer, status: 'paused' | 'stopped'): Timer =>
   t.status === 'idle' ? t : { status, ms: elapsed(t, performance.now()), since: null }
 
 const card = 'rounded-2xl border border-card-border bg-surface'
-const action = 'min-h-11 px-5 text-[14px]'
+const action = 'min-h-11 rounded-lg px-5 text-[14px]'
 
 // The Paper LBO, Questions' last tab: a fictional buyout to work in your head. One wide card: the
 // title with New case and an optional timer, the difficulty, the case as a tinted brief, the two estimates as
@@ -143,7 +143,7 @@ export function PaperLbo() {
       aria-labelledby={`${id}-title`}
       className={cn(
         card,
-        'paper-lbo mx-auto max-w-[960px] px-11 pt-9 pb-10 max-sm:px-5 max-sm:pt-5 max-sm:pb-6',
+        'paper-lbo mx-auto max-w-[960px] px-9 pt-6 pb-6 max-sm:px-5 max-sm:pt-5 max-sm:pb-6',
       )}
     >
       <header className="flex flex-wrap items-center gap-x-2 gap-y-3">
@@ -154,7 +154,7 @@ export function PaperLbo() {
           Paper LBO
         </h2>
         {timer.status !== 'idle' && (
-          <span className="flex items-baseline gap-2 text-[13px] text-muted">
+          <span className="flex items-baseline gap-2 text-[14px] text-muted">
             Practice time
             <time
               role="timer"
@@ -207,8 +207,8 @@ export function PaperLbo() {
         )}
       </header>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        <span id={`${id}-level`} className="text-[13.5px] font-medium text-ink-strong">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+        <span id={`${id}-level`} className="text-[14px] font-medium text-ink-strong">
           Difficulty
         </span>
         <div
@@ -229,7 +229,10 @@ export function PaperLbo() {
             </button>
           ))}
         </div>
-        <p id={`${id}-level-about`} className="text-[13.5px] text-muted max-sm:w-full">
+        <p
+          id={`${id}-level-about`}
+          className="min-w-0 flex-[1_1_16rem] text-[14px] text-balance text-muted"
+        >
           {LBO_LEVELS.find((l) => l.id === level)!.blurb}
         </p>
       </div>
@@ -271,7 +274,7 @@ export function PaperLbo() {
         </div>
       )}
 
-      <p className="mt-6 rounded-xl bg-page px-6 py-5 text-[18px] leading-[1.65] text-pretty text-card-body max-sm:mt-4 max-sm:p-4 max-sm:text-[16px] [&_strong]:font-semibold [&_strong]:text-ink-strong [&_strong]:tabular-nums">
+      <p className="mt-4 rounded-lg bg-page px-5 py-4 text-[18px] leading-[1.55] text-pretty text-card-body max-sm:p-4 max-sm:text-[16px] [&_strong]:font-semibold [&_strong]:text-ink-strong [&_strong]:tabular-nums">
         Buy a business with <strong>{money(c.ebitda)} EBITDA</strong> at{' '}
         <strong>{multiple(c.entryMultiple)} EBITDA</strong>. Debt funds{' '}
         <strong>{pct(c.debtPercent)} of entry EV</strong>.
@@ -295,8 +298,8 @@ export function PaperLbo() {
       </p>
 
       {!solved && (
-        <form noValidate onSubmit={check} className="mt-8">
-          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+        <form noValidate onSubmit={check} className="mt-5">
+          <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Estimate
               id={`${id}-moic`}
               ref={moicRef}
@@ -304,7 +307,6 @@ export function PaperLbo() {
               unit="×"
               value={draft.moicInput}
               error={errors.moic && 'Enter a MOIC of 0 or more, like 2.5.'}
-              hint={`${id}-hint`}
               onChange={(v) => estimate('moic', v)}
             />
             <Estimate
@@ -314,18 +316,14 @@ export function PaperLbo() {
               unit="%"
               value={draft.irrInput}
               error={errors.irr && 'Enter an IRR of −100 or more, like 15.'}
-              hint={`${id}-hint`}
               onChange={(v) => estimate('irr', v)}
             />
           </div>
-          <p id={`${id}-hint`} className="mt-2 text-[12.5px] text-muted">
-            Enter IRR as 15 for 15%, and decimals with a point: 2.5.
-          </p>
-          <details className="mt-6 border-y border-card-border">
-            <summary className="flex min-h-12 cursor-pointer items-center text-[14px] font-semibold text-ink-strong">
+          <details className="mt-4 border-y border-card-border">
+            <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-semibold text-ink-strong">
               Assumptions &amp; scoring
             </summary>
-            <div className="space-y-3 pb-4 text-[13.5px] text-muted">
+            <div className="space-y-3 pb-4 text-[14px] text-muted">
               <p>{assumptions(c)}</p>
               <p>
                 Shortcuts: 2× in 3 years ≈ 26% a year, 2× in 5 ≈ 15%, 2.5× in 5 ≈ 20%, 3× in 5 ≈
@@ -335,7 +333,7 @@ export function PaperLbo() {
               <p>Within range means ±0.10× MOIC and ±1 percentage point IRR.</p>
             </div>
           </details>
-          <div className="mt-6 flex flex-wrap gap-2.5 max-sm:[&>*]:flex-1">
+          <div className="mt-4 flex flex-wrap gap-2.5 max-sm:[&>*]:flex-1">
             <button type="submit" className={cn(brandButton, action)}>
               Check answer
             </button>
@@ -513,12 +511,11 @@ function Estimate({
   unit: string
   value: string
   error: string | false
-  hint: string
   onChange: (value: string) => void
 }) {
   return (
     <div>
-      <label htmlFor={p.id} className="mb-2 block text-[13.5px] font-medium text-ink-strong">
+      <label htmlFor={p.id} className="mb-1.5 block text-[14px] font-medium text-ink-strong">
         {p.label}
       </label>
       <div className="relative">
@@ -531,20 +528,20 @@ function Estimate({
           maxLength={80}
           value={p.value}
           aria-invalid={!!p.error || undefined}
-          aria-describedby={cn(p.hint, p.error && `${p.id}-error`)}
+          aria-describedby={p.error ? `${p.id}-error` : undefined}
           onChange={(e) => p.onChange(e.currentTarget.value)}
-          className="block h-15 w-full min-w-0 rounded-[10px] border border-control-border bg-surface pr-16 pl-[18px] text-[24px] font-semibold tracking-[-0.01em] text-ink-strong tabular-nums transition-[border-color,box-shadow] hover:border-card-border-hover focus:border-focus focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-focus)_22%,transparent)] focus:outline-none aria-invalid:border-weak motion-reduce:transition-none max-[380px]:text-[20px]"
+          className="block h-14 w-full min-w-0 rounded-lg border border-control-border bg-surface pr-16 pl-[18px] text-[24px] font-semibold tracking-[-0.01em] text-ink-strong tabular-nums transition-[border-color,box-shadow] hover:border-card-border-hover focus:border-focus focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-focus)_22%,transparent)] focus:outline-none aria-invalid:border-weak motion-reduce:transition-none max-[380px]:text-[20px]"
         />
         {/* A divided suffix slot, so × reads as the multiple's unit and not as a clear button */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-3.5 right-0 flex w-13 items-center justify-center border-l border-card-border text-[18px] font-medium text-muted"
+          className="pointer-events-none absolute inset-y-3 right-0 flex w-13 items-center justify-center border-l border-card-border text-[18px] font-medium text-muted"
         >
           {p.unit}
         </span>
       </div>
       {p.error && (
-        <p id={`${p.id}-error`} className="mt-2 text-[12.5px] text-weak">
+        <p id={`${p.id}-error`} className="mt-2 text-[14px] text-weak">
           {p.error}
         </p>
       )}
@@ -555,7 +552,7 @@ function Estimate({
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[13px] text-muted">{label}</dt>
+      <dt className="text-[14px] text-muted">{label}</dt>
       <dd className="text-[44px] leading-[52px] font-semibold tracking-[-0.03em] text-ink-strong tabular-nums max-sm:text-[34px] max-sm:leading-10">
         {value}
       </dd>
@@ -567,7 +564,7 @@ function Grade({ ok, label, review }: { ok: boolean; label: string; review: stri
   return (
     <li
       className={cn(
-        'rounded-r-lg border-l-2 bg-page px-3.5 py-2.5 text-[13.5px]',
+        'rounded-r-lg border-l-2 bg-page px-3.5 py-2.5 text-[14px]',
         ok ? 'border-progress' : 'border-weak',
       )}
     >
@@ -593,7 +590,7 @@ type Row = [name: string, how: string, value: number]
 function Workings({ title, rows, note }: { title: string; rows: Row[]; note?: string }) {
   return (
     <section>
-      <h4 className="mb-2 text-[13.5px] font-semibold text-ink-strong">{title}</h4>
+      <h4 className="mb-2 text-[14px] font-semibold text-ink-strong">{title}</h4>
       <dl className="text-[14.5px]">
         {rows.map(([name, how, value], i) => (
           <div
@@ -615,7 +612,7 @@ function Workings({ title, rows, note }: { title: string; rows: Row[]; note?: st
           </div>
         ))}
       </dl>
-      {note && <p className="mt-3 text-[13.5px] text-muted">{note}</p>}
+      {note && <p className="mt-3 text-[14px] text-muted">{note}</p>}
     </section>
   )
 }
@@ -638,7 +635,7 @@ function Sensitivity({ c }: { c: LboCase }) {
     r ? `${moicText(r.moic)} MOIC · ${pct(r.irrPercent, 2)} Annual IRR` : 'Outside this model'
   return (
     <Disclosure title="See returns sensitivity">
-      <p className="text-[13.5px] text-muted">
+      <p className="text-[14px] text-muted">
         {c.growthPercent
           ? `EBITDA grows ${pct(c.growthPercent)} a year over the ${c.years}-year hold.`
           : `EBITDA stays at ${money(c.ebitda)} over the ${c.years}-year hold.`}{' '}
@@ -650,9 +647,9 @@ function Sensitivity({ c }: { c: LboCase }) {
         aria-label="Returns sensitivity"
         tabIndex={0}
         style={fade}
-        className="mt-3 overflow-x-auto rounded-[10px] border border-card-border"
+        className="mt-3 overflow-x-auto rounded-lg border border-card-border"
       >
-        <table className="w-full min-w-[34rem] border-collapse text-[13px] tabular-nums">
+        <table className="w-full min-w-[34rem] border-collapse text-[14px] tabular-nums">
           <caption className="sr-only">
             MOIC and annual IRR by exit multiple and repayment of initial debt
           </caption>
@@ -694,7 +691,7 @@ function Sensitivity({ c }: { c: LboCase }) {
                             {moicText(x.result.moic)}
                           </strong>
                           <span>{pct(x.result.irrPercent, 2)} IRR</span>
-                          {x.base && <span className="text-[12px] font-semibold">Base case</span>}
+                          {x.base && <span className="text-[13px] font-semibold">Base case</span>}
                         </>
                       ) : (
                         'Outside this model'
@@ -707,7 +704,7 @@ function Sensitivity({ c }: { c: LboCase }) {
           </tbody>
         </table>
       </div>
-      <div className="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px] text-card-body">
+      <div className="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-card-body">
         <p role="status" aria-live="polite" className="mr-auto">
           {!selected.base && selected.result && (
             <>
@@ -720,7 +717,7 @@ function Sensitivity({ c }: { c: LboCase }) {
           <button
             type="button"
             onClick={() => setPicked(null)}
-            className={cn(secondaryButton, 'min-h-11 px-4 text-[13.5px]')}
+            className={cn(secondaryButton, 'min-h-11 rounded-lg px-4 text-[14px]')}
           >
             Reset to base case
           </button>

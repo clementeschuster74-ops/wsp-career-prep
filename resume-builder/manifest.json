@@ -794,8 +794,8 @@
     },
     {
       "path": "wsp-ats-score.mjs",
-      "bytes": 11517,
-      "sha256": "085e0a71b43f7b85e0851eb1f2dabaf16514a4f0867eda1b68077ff70fe8cb96"
+      "bytes": 11875,
+      "sha256": "cb399ddb76a8dd616a1b605eab23ecfb9162771e273634dfbb45cf57863e2384"
     },
     {
       "path": "wsp-navigation.mjs",
