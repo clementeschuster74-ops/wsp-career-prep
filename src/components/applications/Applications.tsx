@@ -88,24 +88,24 @@ const list = (param: string | null) => (param ? param.split(',').filter(Boolean)
 const byFirm = (a: Row, b: Row) =>
   collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
 
-// Column headings, as Trackr's.
+// Column headings, as Trackr's, the dates in a word so the whole table fits a full-screen window.
 const COLUMNS = [
   'My status',
   'Company name',
   'Program name',
-  'Opening date',
-  'Closing date',
+  'Opens',
+  'Closes',
   'Latest stage',
   'Locations',
-  'Last year opening',
+  'Last year',
   'Materials',
   'Notes',
 ] as const
 
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
-const cell = 'border-t border-l border-card-border px-3 py-0.5 text-center whitespace-nowrap'
-// Text columns (latest stage, locations, notes). Every row stays one line, like Trackr's; long text
-// widens its column and the table scrolls sideways, so nothing is cut.
+const cell = 'border-t border-l border-card-border px-2.5 py-0.5 text-center whitespace-nowrap'
+// Text columns (latest stage, locations). A row stays one line, like Trackr's; long text widens its
+// column. Notes alone wrap, so a long one doesn't push the table past a full-screen window.
 const text = cn(cell, 'min-w-[100px]')
 // Date cells: green while open, blue when it opened in the last week (bold, it's news).
 const fill = {
@@ -285,7 +285,9 @@ function ApplicationRow({
           )}
         </td>
         {/* The notes' first line; the details hold the rest. */}
-        <td className={cn(text, 'min-w-[240px] text-left')}>{app?.notes.split('\n')[0]}</td>
+        <td className={cn(cell, 'max-w-[240px] min-w-[180px] text-left whitespace-normal')}>
+          {app?.notes.split('\n')[0]}
+        </td>
       </tr>
       {/* The firm's other postings, one row each: name, opening date, locations. */}
       {expanded &&
@@ -498,7 +500,7 @@ export function Applications() {
                       key={c}
                       scope="col"
                       className={cn(
-                        'h-8 bg-grid-head px-3 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
+                        'h-8 bg-grid-head px-2.5 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
                         i === 0 && 'sticky left-0 z-20 w-[200px] min-w-[200px]',
                         i === 0 && 'rounded-tl-lg',
                         i === columns.length - 1 && 'rounded-tr-lg',
