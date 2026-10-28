@@ -14,6 +14,21 @@ final class LaunchTests: XCTestCase {
         #endif
         app.launch()
 
+        let started = app.buttons["Get started"]
+        if started.waitForExistence(timeout: 10) {
+            started.tap()
+            let skip = app.buttons["Skip"]
+            XCTAssertTrue(skip.waitForExistence(timeout: 10))
+            skip.tap()
+            app.buttons["Continue"].tap()
+            let noDate = app.buttons["Not sure yet"]
+            XCTAssertTrue(noDate.waitForExistence(timeout: 10))
+            noDate.tap()
+            let home = app.buttons["Go to Home"]
+            XCTAssertTrue(home.waitForExistence(timeout: 10))
+            home.tap()
+        }
+
         // The welcome comes first on every launch (the web's once a session), and Home has no list:
         // the bank's list is Questions > All questions (a tab on iPhone, a sidebar row on iPad), a
         // segment that phones name "All".

@@ -1,0 +1,468 @@
+diff --git a/Apple/Features/Coach/ChatView.swift b/Apple/Features/Coach/ChatView.swift
+index 21a331f4..753497a7 100644
+--- a/Apple/Features/Coach/ChatView.swift
++++ b/Apple/Features/Coach/ChatView.swift
+@@ -25,9 +25,9 @@ import AppKit
+ // is the system navigation bar on every width (`coachBreadcrumb(.ask)`; Apple's guidelines: the
+ // system back button and edge swipe at every depth). Back pops to the start screen on its Chat tab,
+ // "AI Coach" is the AI Coach tab or sidebar item, and the title is "Chat" (the window title on the
+-// Mac). New chat (the Coach header's control) is the bar's leading button after Back, where
+-// ChatGPT's app keeps its pencil (clemente, 2026-10-16); the shell's New conversation isn't
+-// repeated beside it.
++// Mac). On iPhone, Chats opens the shell's conversation drawer after Back, with New chat beside
++// it, matching the reference's sidebar and pencil controls while keeping native back navigation.
++// The shell's New conversation isn't repeated beside them.
+ //
+ // Native touches: the system back button with its long-press history and edge swipe; New chat as a
+ // system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
+@@ -578,6 +578,7 @@ struct ChatView: View {
+     @Environment(GoalsStore.self) private var goals
+     @Environment(LearnerStore.self) private var learner
+     @Environment(\.isRegularWidth) private var regular
++    @Environment(\.showCoachChats) private var showCoachChats
+     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 
+     /// Explicit, because the private state above would make the memberwise init file-private and
+@@ -599,10 +600,22 @@ struct ChatView: View {
+         }
+         .frame(maxWidth: .infinity, maxHeight: .infinity)
+         .background(.page)
+-        // The web's Ask breadcrumb as the navigation bar ("Chat"); the Coach header's New chat sits
+-        // leading, after the back button, where ChatGPT's app keeps its pencil (clemente, 2026-10-16).
++        // Keep the system Back gesture; compact history and New chat share the leading toolbar.
+         .coachBreadcrumb(.ask)
+         .toolbar {
++            #if os(iOS)
++            if !regular, let showCoachChats {
++                ToolbarItem(placement: .navigation) {
++                    Button {
++                        focused = false
++                        showCoachChats()
++                    } label: {
++                        Label("Chats", systemImage: "sidebar.left")
++                    }
++                    .help("Chats")
++                }
++            }
++            #endif
+             if model.status != .loading && model.status != .unavailable {
+                 ToolbarItem(placement: .navigation) { newChat }
+             }
+diff --git a/Apple/Features/Coach/CoachChatsSheet.swift b/Apple/Features/Coach/CoachChatsSheet.swift
+index b697d559..f355a26e 100644
+--- a/Apple/Features/Coach/CoachChatsSheet.swift
++++ b/Apple/Features/Coach/CoachChatsSheet.swift
+@@ -1,35 +1,55 @@
+ import SwiftUI
+ 
+ #if os(iOS)
+-// iPhone AI Coach's Chats (design bb5510e, "Chat-app header"; clemente, 2026-10-16, after ChatGPT's
+-// iOS app): the bar's leading Chats button opens this system sheet, where ChatGPT keeps its
+-// sidebar, so past chats are reachable from the Coach itself. Close, the title "Chats", the
+-// system search field ("Search chats"), New chat, then Pinned and History as the sidebar lists
+-// them (every row: chats, study sessions and mocks, newest first), each row the sidebar's own
+-// (`ChatListRow`, with Pin and Unpin on chats). iPad and Mac keep the system sidebar.
+-
+-/// The bar's leading Chats button and its sheet.
+-struct CoachChatsButton: View {
+-    /// Opens a study session fresh: the shell's `openLesson`, as the sidebar's.
++// iPhone keeps the WSP tabs; conversation history opens above them from the leading edge.
++// The existing search, pinning and route handlers remain shared with the regular-width sidebar.
++struct CoachChatsPresentation: ViewModifier {
+     let onOpenLesson: (String) -> Void
++    let newConversation: () -> Void
+ 
+     @State private var shown = false
++    @Environment(Router.self) private var router
++    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 
+-    var body: some View {
+-        Button { shown = true } label: {
+-            Label("Chats", icon: "lucide.messages-square")
+-        }
+-        .help("Chats")
+-        .sheet(isPresented: $shown) {
+-            CoachChatsSheet(onOpenLesson: onOpenLesson)
+-        }
++    func body(content: Content) -> some View {
++        content
++            .environment(\.showCoachChats, { shown = true })
++            .allowsHitTesting(!shown)
++            .accessibilityHidden(shown)
++            .overlay {
++                GeometryReader { geometry in
++                    ZStack(alignment: .leading) {
++                        if shown {
++                            Color.black.opacity(0.35)
++                                .ignoresSafeArea()
++                                .onTapGesture { shown = false }
++                                .accessibilityHidden(true)
++                            CoachChatsSheet(onOpenLesson: onOpenLesson, close: { shown = false })
++                                .environment(\.shellNewConversation, newConversation)
++                                .frame(width: min(360, max(0, geometry.size.width - 44)))
++                                .frame(maxHeight: .infinity)
++                                .background(.page)
++                                .accessibilityAddTraits(.isModal)
++                                .transition(reduceMotion ? .opacity : .move(edge: .leading))
++                        }
++                    }
++                    .accessibilityAction(.escape) { shown = false }
++                    .onKeyPress(.escape) { shown = false; return .handled }
++                }
++                .allowsHitTesting(shown)
++                .accessibilityHidden(!shown)
++            }
++            .onChange(of: router.navigations) { shown = false }
++            .onChange(of: router.searching) { if router.searching { shown = false } }
++            .motion(Motion.navigation, value: shown)
+     }
+ }
+ 
+ struct CoachChatsSheet: View {
+     let onOpenLesson: (String) -> Void
++    let close: () -> Void
+ 
+-    @Environment(\.dismiss) private var dismiss
++    @AccessibilityFocusState private var closeFocused: Bool
+     @Environment(\.shellNewConversation) private var newConversation
+     @Environment(Router.self) private var router
+     @Environment(CoachBridge.self) private var bridge
+@@ -48,7 +68,7 @@ struct CoachChatsSheet: View {
+             List {
+                 if let newConversation {
+                     Button {
+-                        dismiss()
++                        close()
+                         newConversation()
+                     } label: {
+                         Label("New chat", icon: "lucide.message-square-plus")
+@@ -60,11 +80,8 @@ struct CoachChatsSheet: View {
+                     SwiftUI.Section("Pinned") { rows(lists.pinned) }
+                 }
+                 if !lists.recents.isEmpty {
+-                    SwiftUI.Section("History") { rows(lists.recents) }
++                    SwiftUI.Section("Recents") { rows(lists.recents) }
+                 }
+-            }
+-            .listStyle(.plain)
+-            .overlay {
+                 if lists.pinned.isEmpty && lists.recents.isEmpty {
+                     if query.isEmpty {
+                         // The sidebar's own empty line.
+@@ -79,15 +96,20 @@ struct CoachChatsSheet: View {
+                     }
+                 }
+             }
++            .listStyle(.plain)
++            .scrollContentBackground(.hidden)
++            .background(.page)
+             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search chats")
+             .navigationTitle("Chats")
+             .navigationBarTitleDisplayMode(.inline)
+             .toolbar {
+                 ToolbarItem(placement: .cancellationAction) {
+-                    Button(role: .close) { dismiss() }
++                    Button("Close chats", systemImage: "sidebar.left") { close() }
++                        .accessibilityFocused($closeFocused)
+                 }
+             }
+         }
++        .task { closeFocused = true }
+     }
+ 
+     private var currentLists: (pinned: [Sidebar.Row], recents: [Sidebar.Row]) {
+@@ -122,7 +144,7 @@ struct CoachChatsSheet: View {
+                 row: row,
+                 active: Sidebar.isActive(row, page: router.page, top: router.paths[.coach]?.last),
+                 open: {
+-                    dismiss()
++                    close()
+                     Sidebar.open(row, router: router, bridge: bridge, openLesson: onOpenLesson)
+                 },
+                 pin: pin,
+diff --git a/Apple/Features/Coach/CoachMode.swift b/Apple/Features/Coach/CoachMode.swift
+index 6a040fac..897b8ceb 100644
+--- a/Apple/Features/Coach/CoachMode.swift
++++ b/Apple/Features/Coach/CoachMode.swift
+@@ -226,7 +226,7 @@ struct CoachGreeting: View {
+         let line: CGFloat = isRegularWidth ? 36 : 30
+         return VStack(spacing: 8) {
+             Text(mode == .ask ? askHeading ?? mode.heading : mode.heading)
+-                .font(.custom(TextStyle.Weight.medium.postScriptName, size: size, relativeTo: .title2))
++                .font(.custom(TextStyle.Weight.regular.postScriptName, size: size, relativeTo: .title2))
+                 .tracking(-0.02 * size)
+                 .lineSpacing(max(0, line - size * 1.21))
+                 .foregroundStyle(.inkStrong)
+diff --git a/Apple/Features/Coach/CoachStartView.swift b/Apple/Features/Coach/CoachStartView.swift
+index ce738ce4..d409fc2d 100644
+--- a/Apple/Features/Coach/CoachStartView.swift
++++ b/Apple/Features/Coach/CoachStartView.swift
+@@ -17,8 +17,8 @@ import SwiftUI
+ // Header (clemente, 2026-10-16, after ChatGPT's iOS app: the Coach took too much room): on every
+ // width the system bar holds the Chat | Study switch as its centre item (on iPhone after a leading
+ // Chats button, CoachChatsSheet.swift), with no visible title
+-// ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window), New
+-// conversation as its trailing item, then the profile's initials on iPhone; the role ("Preparing
++// ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window), and
++// the profile's initials on iPhone; New chat lives in the conversation panel; the role ("Preparing
+ // for") is set in Profile and settings, not on this page (clemente, 2026-10-15). At accessibility
+ // sizes the switch drops back into the page as its first row. The greeting, the starters directly
+ // above the composer (within thumb reach), and the composer with the disclaimer under it keep the
+@@ -29,7 +29,7 @@ import SwiftUI
+ // Layout: the page is at least the screen's height, and Spacers above and below the greeting share
+ // what's left, so it sits centred and the starters stay just above the composer (the web's
+ // `margin-top: auto`); nothing is measured, so a switch moves nothing below the greeting.
+-// Native touches: New conversation as its own glass bar item; the web's Chat | Study switch
++// Native touches: history opens from the leading sidebar icon; the web's Chat | Study switch
+ // (CoachSwitch.tsx, C-02) is the system's segmented control in the bar, tinted Bankers' Green,
+ // with a selection haptic; the composer in the system's safe-area bar, with the scroll
+ // edge effect in place of a painted fade.
+@@ -62,8 +62,6 @@ struct CoachStartView: View {
+     @State private var speech = SpeechRecognizer()
+     @State private var viewport: CGFloat = 0
+     @State private var width: CGFloat = 0
+-    /// Where the bar put its centre item's centre, in the window (see `centredSwitch`).
+-    @State private var itemMid: CGFloat = 0
+     @FocusState private var field: Bool
+     /// focusComposer is used once per mount, not on every return to the screen.
+     @State private var focusUsed = false
+@@ -80,7 +78,7 @@ struct CoachStartView: View {
+     @Environment(LearnerStore.self) private var learner
+     @Environment(\.isRegularWidth) private var regular
+     @Environment(\.dynamicTypeSize) private var typeSize
+-    @Environment(\.shellNewConversation) private var newConversation
++    @Environment(\.showCoachChats) private var showChats
+ 
+     private var mode: CoachMode {
+         guard tab == .sessions else { return .ask }
+@@ -116,7 +114,7 @@ struct CoachStartView: View {
+                         .accessibilityLabel(mode.name)
+                 }
+                 // Fills the screen when it all fits, so the starters sit just above the composer.
+-                .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
++                .frame(maxWidth: 1120, alignment: .top)
+                 .padding(.horizontal, gutter)
+                 .frame(maxWidth: .infinity, alignment: .top)
+             }
+@@ -143,20 +141,35 @@ struct CoachStartView: View {
+         #endif
+         .toolbar {
+             if switchInBar {
+-                // After ChatGPT's Chat | Work switch, centred in the bar (see `centredSwitch`).
+-                ToolbarItem(placement: .principal) { centredSwitch }
++                ToolbarItem(placement: .principal) {
++                    modeSwitch.frame(width: regular ? 200 : min(200, max(128, width - 144)))
++                }
+                     .sharedBackgroundVisibility(.hidden)
+             }
+-            if let newConversation {
+-                NewConversationItem(action: newConversation)
+-            }
+             #if os(iOS)
+             // iPhone: Chats leading, where ChatGPT keeps its sidebar (design bb5510e); iPad and Mac
+             // have the system sidebar.
+             if !regular {
+-                ToolbarItem(placement: .topBarLeading) { CoachChatsButton(onOpenLesson: onOpenLesson) }
++                ToolbarItem(placement: .topBarLeading) {
++                    Button {
++                        field = false
++                        showChats?()
++                    } label: {
++                        Label("Chats", systemImage: "sidebar.left")
++                    }
++                    .accessibilityIdentifier("coach-chats")
++                }
++                .sharedBackgroundVisibility(.hidden)
+             }
+-            // The tab root's profile initials on iPhone, a fixed space after New conversation.
++            if !regular && field {
++                ToolbarItemGroup(placement: .keyboard) {
++                    Spacer()
++                    Button("Done", systemImage: "keyboard.chevron.compact.down") { field = false }
++                        .accessibilityLabel("Show navigation")
++                        .accessibilityHint("Dismisses the keyboard and restores the app tabs")
++                }
++            }
++            // Profile stays reachable without competing with a second new-chat button.
+             if !regular {
+                 ToolbarSpacer(.fixed, placement: .primaryAction)
+                 ProfileBarItem()
+@@ -214,21 +227,6 @@ struct CoachStartView: View {
+         .sensoryFeedback(.selection, trigger: tab)
+     }
+ 
+-    /// The bar lays its centre item out after the leading Chats button, not on the screen's centre
+-    /// (the Mac measured it 55 pt left on the 17e), so the item takes the whole free width and the
+-    /// switch moves to the window's centre inside it, staying inside the item so all of it takes
+-    /// taps. 128 pt still clears Chats and New chat on an SE. The segmented control draws its own
+-    /// track, so the item's glass is hidden, or it would stay behind where the bar put it.
+-    private var centredSwitch: some View {
+-        modeSwitch
+-            .frame(width: 128)
+-            .offset(x: regular || width == 0 || itemMid == 0 ? 0 : width / 2 - itemMid)
+-            .frame(maxWidth: .infinity)
+-            // The item's own frame, outside the offset: the offset moves what's inside it, so a
+-            // measure under it would read its own shift back.
+-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { itemMid = $0 }
+-    }
+-
+     // MARK: Greeting and actions (C-05, C-06)
+ 
+     /// The greeting centred in the room above the actions, which sit just above the composer, as in
+@@ -242,6 +240,8 @@ struct CoachStartView: View {
+         }
+         .frame(maxWidth: 760, alignment: .top)
+         .padding(.top, Self.introTop)
++        // The spacers must receive the viewport height, not an outer wrapping stack.
++        .frame(minHeight: switchInBar ? viewport : 0)
+         .frame(maxWidth: .infinity)
+     }
+ 
+@@ -250,7 +250,7 @@ struct CoachStartView: View {
+         return lines[greeting % lines.count]
+     }
+ 
+-    /// The greeting's least distance below the header (`padding-top: 32px`).
++    /// The greeting's least distance below the header.
+     nonisolated static let introTop: CGFloat = 32
+ 
+     @ViewBuilder private var actions: some View {
+@@ -349,11 +349,9 @@ struct CoachStartView: View {
+                     field = true
+                 })
+                 : nil,
+-            // The ChatGPT-like pill (design 98cd0e4): Surface with a hairline everywhere here, and
+-            // one row on the Chat tab. It keys to the tab and text size only, never to an attachment
+-            // or the picker, so nothing jumps under a tap (an attachment adds its own row above).
+-            style: .surface,
+-            oneRow: tab == .chat && !typeSize.isAccessibilitySize
++            // The reference gives typing a full row and keeps the controls underneath.
++            style: .filled,
++            oneRow: false
+         )
+     }
+ 
+diff --git a/Apple/Platform/AppShell.swift b/Apple/Platform/AppShell.swift
+index 79b26ccc..9e696712 100644
+--- a/Apple/Platform/AppShell.swift
++++ b/Apple/Platform/AppShell.swift
+@@ -686,6 +686,7 @@ private struct CompactShell: View {
+         #if os(iOS)
+         // `.onScrollDown` is iOS only.
+         .tabBarMinimizeBehavior(.onScrollDown)
++        .modifier(CoachChatsPresentation(onOpenLesson: openLesson, newConversation: newConversation))
+         #endif
+         .tint(.brand)
+         .onChange(of: router.navigations) {
+@@ -798,6 +799,7 @@ private struct CompactShell: View {
+ extension EnvironmentValues {
+     /// The shell's New conversation, for the AI Coach tab's toolbar on iPhone; nil elsewhere.
+     @Entry var shellNewConversation: (() -> Void)? = nil
++    @Entry var showCoachChats: (() -> Void)? = nil
+     /// The app is showing, not behind the welcome: a screen that moves VoiceOver focus as it first
+     /// opens (Progress's greeting, P-03) waits for this.
+     @Entry var shellRevealed: Bool = true
+diff --git a/Apple/Shared/Components/AIComposer.swift b/Apple/Shared/Components/AIComposer.swift
+index d35cde14..d4b4c725 100644
+--- a/Apple/Shared/Components/AIComposer.swift
++++ b/Apple/Shared/Components/AIComposer.swift
+@@ -375,7 +375,7 @@ struct AIComposer: View {
+                 }
+             } else {
+                 // Its own row, starting at the pill's padding as on the web.
+-                textField
++                textField.padding(.horizontal, 10)
+                 HStack(spacing: 8) {
+                     if !actions.isEmpty { actionsMenu }
+                     Spacer(minLength: 0)
+diff --git a/Apple/UITests/CoachLayoutTests.swift b/Apple/UITests/CoachLayoutTests.swift
+new file mode 100644
+index 00000000..562fc89e
+--- /dev/null
++++ b/Apple/UITests/CoachLayoutTests.swift
+@@ -0,0 +1,62 @@
++import XCTest
++
++#if os(iOS) && DEBUG
++final class CoachLayoutTests: XCTestCase {
++    @MainActor
++    func testStartersAndDrawerPreserveDraft() throws {
++        continueAfterFailure = false
++        let app = XCUIApplication()
++        // Existing isolated stores keep onboarding and the unsent draft away from student data.
++        app.launchArguments = ["-UITestFreshStore"]
++        app.launch()
++        defer { app.terminate() }
++        try XCTSkipIf(app.frame.width >= 600, "This regression covers the compact iPhone shell.")
++
++        for title in ["Get started", "Skip", "Continue", "Not sure yet", "Go to Progress"] {
++            let button = app.buttons[title]
++            XCTAssertTrue(button.waitForExistence(timeout: 30), "Missing onboarding action: \(title)")
++            button.tap()
++        }
++        let coachTab = app.tabBars.buttons["AI Coach"]
++        XCTAssertTrue(coachTab.waitForExistence(timeout: 10))
++        coachTab.tap()
++
++        let field = app.descendants(matching: .any).matching(identifier: "Chat message").firstMatch
++        XCTAssertTrue(field.waitForExistence(timeout: 10))
++        let starters = ["Build a prep plan", "Quiz a weak area", "Run a mock drill"].map { app.buttons[$0] }
++        for starter in starters {
++            XCTAssertTrue(starter.waitForExistence(timeout: 5))
++            XCTAssertTrue(starter.isHittable, "Starter must be visible without scrolling: \(starter.label)")
++        }
++        XCTAssertLessThanOrEqual(starters[0].frame.maxY, starters[1].frame.minY)
++        XCTAssertLessThanOrEqual(starters[1].frame.maxY, starters[2].frame.minY)
++        let composerGap = field.frame.minY - starters[2].frame.maxY
++        XCTAssertGreaterThanOrEqual(composerGap, 0, "Starters must not overlap the composer.")
++        XCTAssertLessThanOrEqual(composerGap, 64, "Starters should sit directly above the composer.")
++
++        field.tap()
++        let draft = "Keep this unsent draft"
++        field.typeText(draft)
++        let homeTab = app.tabBars.buttons["Home"]
++        XCTAssertFalse(homeTab.isHittable, "App tabs should hide while composing.")
++        let chats = app.buttons["coach-chats"]
++        XCTAssertTrue(chats.isHittable)
++        chats.tap()
++        let close = app.buttons["Close chats"]
++        XCTAssertTrue(close.waitForExistence(timeout: 5))
++        XCTAssertTrue(app.buttons["New chat"].isHittable)
++        XCTAssertTrue(app.searchFields["Search chats"].exists)
++        close.tap()
++        XCTAssertTrue(field.waitForExistence(timeout: 5))
++        XCTAssertEqual(field.value as? String, draft, "Opening history must preserve the unsent draft.")
++
++        field.tap()
++        let navigation = app.buttons["Show navigation"]
++        XCTAssertTrue(navigation.waitForExistence(timeout: 5))
++        navigation.tap()
++        XCTAssertTrue(homeTab.waitForExistence(timeout: 5))
++        XCTAssertTrue(homeTab.isHittable, "Dismissing the keyboard must restore the app tabs.")
++        XCTAssertEqual(field.value as? String, draft)
++    }
++}
++#endif
+diff --git a/Apple/docs/web-fixes.md b/Apple/docs/web-fixes.md
+index 84bac49f..62c0f9c1 100644
+--- a/Apple/docs/web-fixes.md
++++ b/Apple/docs/web-fixes.md
+@@ -137,3 +137,18 @@ Each difference is listed here.
+ | Mock interview, Show interview setup | A leading + (− when open) before "Show interview setup", in 13 px medium Muted | The system disclosure group: the same words in Muted with its trailing chevron, which turns when open; VoiceOver hears it expanded or collapsed | Apple/Features/Mock/InterviewRunnerView.swift |
+ | AI Coach, Study session type pill | 36 px tall, its 44 px hit area an invisible ::after | The shared outline pill, drawn 44 pt tall on iPhone and iPad (the touch rule) and 36 on the Mac | Apple/Features/Coach/ModePicker.swift |
+ | Study session, "In this session" rows | The current concept in semibold, the open conversation in medium | One weight throughout, so no row reflows as the tutor moves on or the student switches conversation (clemente, 06:24Z: text must not bounce): the current concept keeps its band, its mark and Ink Strong; the open conversation keeps Ink Strong and " · open" | Apple/Features/Study/SessionRail.swift |
++
++## AI Coach reference refinement (2026-10-16)
++
++The owner requested the supplied ChatGPT layout while retaining WSP tabs, colors and both themes.
++The start screen now gives the greeting's spacers the available viewport height, placing the
++three actions directly above the two-row composer. Chat/Study is a wider native segmented control;
++New chat moves into the leading conversation panel so the start header has fewer controls.
++The panel reuses chat search, pinned/history rows and navigation, and opens without replacing the
++current draft. It dismisses on Close, tapping the backdrop, accessibility Escape or navigation.
++Typing hides the tabs; interactive keyboard dismissal or the keyboard's Done button restores them.
++The conversation header also exposes the same panel beside its existing New chat action.
++
++This keeps primary destinations in the tab bar and confines the panel to conversation navigation,
++consistent with [Apple's sidebar guidance](https://developer.apple.com/design/human-interface-guidelines/sidebars).
++Verification results are reported with this change; this note does not assert device coverage.

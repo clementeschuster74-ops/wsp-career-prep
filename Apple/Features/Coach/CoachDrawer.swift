@@ -55,26 +55,6 @@ struct CoachDrawerItem: ToolbarContent {
     }
 }
 
-/// ChatGPT's top-right corner on the empty chat: Temporary chat, a dashed bubble that turns into
-/// a checked one while on. A temporary chat isn't saved to the history.
-struct TemporaryChatItem: ToolbarContent {
-    let on: Bool
-    let toggle: () -> Void
-
-    var body: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            Button(action: toggle) {
-                Image(icon: on ? "lucide.message-circle-check" : "lucide.message-circle-dashed")
-                    .foregroundStyle(.inkStrong)
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .accessibilityLabel("Temporary chat")
-            .accessibilityValue(on ? "On" : "Off")
-            .help(on ? "Turn off temporary chat" : "Temporary chat: not saved to your history")
-        }
-    }
-}
-
 /// Wraps the iPhone shell: the drawer sliding over it under a scrim.
 struct CoachDrawerHost<Content: View>: View {
     /// A swipe from the left edge opens it (the AI Coach's empty chat and conversation, where no
