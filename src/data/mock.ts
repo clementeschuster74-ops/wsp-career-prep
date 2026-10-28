@@ -1,7 +1,13 @@
 import { BEHAVIORAL_CHAPTER, CHAPTERS, type Chapter, type Role } from './curriculum'
 import { conceptsOf, focusAreas } from './focus'
 import { pickWording } from './drill'
-import { lastScore, newConversation, type DrillRecord, type MockInterview } from './progress'
+import {
+  lastScore,
+  newConversation,
+  type DrillRecord,
+  type MockInterview,
+  type MockList,
+} from './progress'
 import { bandOf } from './questionMeta'
 import { questionByNumber, TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 import { askTierOf, inPrep, type AskTier } from './relevance'
@@ -36,6 +42,8 @@ export type MockSetup = {
   format?: Format
   // The suggested interview it was started from, if any (for its card's last result).
   from?: string
+  // A fixed list of questions (by number) to ask, and what to call it: the pool is exactly these.
+  list?: MockList
 }
 
 // Formats beyond a standard interview. Each asks a fixed short script, in order. A Coffee chat is a
@@ -85,6 +93,14 @@ export const DEFAULT_SETUP: MockSetup = {
   difficulty: 'adaptive',
   length: 'interview',
 }
+
+// An interview of a fixed list: all of it, or the first MAX_COUNT picked by importance.
+export const listSetup = (list: MockList): MockSetup => ({
+  ...DEFAULT_SETUP,
+  list,
+  count: Math.min(list.numbers.length, MAX_COUNT),
+  whole: list.numbers.length <= MAX_COUNT,
+})
 
 export const LENGTHS: Record<
   Length,
@@ -180,8 +196,12 @@ export const topicOf = (x: Question) => TOPIC_OF.get(x.id)!
 // The pool an interview picks from: the source's questions in its topics. One that runs short is
 // topped up from the role's list in those topics, then (say a topic with a short list for the role)
 // the rest of the bank. Your own list's questions still come first (see `preferred`), and list
-// questions outweigh the rest when picking.
+// questions outweigh the rest when picking. A fixed list is the pool as it is, never topped up.
 export function interviewPool(setup: MockSetup, role: Role, lists: Lists) {
+  if (setup.list) {
+    const own = setup.list.numbers.flatMap((n) => questionByNumber(n) ?? [])
+    return { pool: own, toppedUp: 0, own }
+  }
   const topics = topicsFor(setup)
   const own = sourceQuestions(setup.source, role, lists, topics)
   const { rounds: r, perRound: per } = shapeOf(setup)
@@ -259,7 +279,11 @@ export const setupLine = (s: MockSetup) =>
   s.format
     ? FORMATS[s.format].label
     : [
-        s.topics.length ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}` : MIXES[s.mix].label,
+        s.list
+          ? s.list.name
+          : s.topics.length
+            ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}`
+            : MIXES[s.mix].label,
         s.source !== 'all' && SOURCES[s.source].label,
         DIFFICULTIES[s.difficulty].label,
         lengthLabel(s).label,
@@ -269,9 +293,17 @@ export const setupLine = (s: MockSetup) =>
 
 // The whole setup in one sentence, for the coordinator to confirm: "a technical-heavy Investment
 // Banking interview on LBO / Sponsors, about 15 questions from your starred questions, adaptive
-// difficulty".
+// difficulty". A fixed list is named, with how much of it is asked: "“Valuation drills” for
+// Investment Banking, all 6 questions, adaptive difficulty".
 export function setupSentence(s: MockSetup, role: Role) {
   if (s.format) return `a ${FORMATS[s.format].label.toLowerCase()} for ${role}`
+  if (s.list) {
+    const n = s.list.numbers.length
+    const size = s.whole
+      ? `all ${n} ${n === 1 ? 'question' : 'questions'}`
+      : `${s.count} of its ${n} questions`
+    return `“${s.list.name}” for ${role}, ${size}, ${DIFFICULTIES[s.difficulty].label.toLowerCase()} difficulty`
+  }
   const kind = { full: 'full', technical: 'technical-heavy', behavioral: 'behavioral-heavy' }[s.mix]
   const what = s.length === 'superday' && !s.count ? 'Superday' : 'interview'
   const on = s.mix !== 'behavioral' && s.topics.length ? ` on ${s.topics.join(', ')}` : ''

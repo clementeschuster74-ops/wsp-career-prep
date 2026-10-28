@@ -86,10 +86,9 @@
   --color-star: #94600a;
   /* The study marks' icons, brighter than the text colors above (graphics: 3:1 or more on white).
      A pressed star fills with a vivid gold inside its darker gold outline, which keeps the 3:1 edge. */
-  --color-mark-mastered: #1f9d5c;
-  --color-mark-weak: #ff3b30;
-  --color-mark-star: #c48600;
-  --color-mark-star-fill: #ffbe0b;
+  --color-mark-mastered: var(--color-brand);
+  --color-mark-weak: #e0605a;
+  --color-mark-star: #f2a900;
   /* The study card's marks until they are set: a graphite silver whose lightest step, the band of
      light across it, is still 3:1 on the white card (graphics). */
   --color-mark-silver-hi: #88929b;
@@ -166,10 +165,9 @@
   --color-shaky: #e0a42c;
   --color-weak: #f0756d;
   --color-star: #f5c451;
-  --color-mark-mastered: #5fd394;
-  --color-mark-weak: #ff5c57;
-  --color-mark-star: #ffc21a;
-  --color-mark-star-fill: #ffd23f;
+  --color-mark-mastered: var(--color-brand);
+  --color-mark-weak: #f0756d;
+  --color-mark-star: #f5c451;
   --color-mark-silver-hi: #f3f6f8;
   --color-mark-silver-mid: #d3dae0;
   --color-mark-silver-lo: #aeb8c1;
@@ -1517,9 +1515,6 @@ select {
 }
 [aria-pressed='true'] > svg .mark-fill {
   fill: currentColor;
-}
-[aria-pressed='true'] > .star-fill .mark-fill {
-  fill: var(--color-mark-star-fill);
 }
 .mark-icon {
   transition:

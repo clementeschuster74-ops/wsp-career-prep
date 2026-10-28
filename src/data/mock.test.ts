@@ -4,16 +4,19 @@ import {
   DEFAULT_SETUP,
   FORMATS,
   interviewPool,
+  listSetup,
+  MAX_COUNT,
   nextQuestion,
   roundOpening,
   setupLine,
+  setupSentence,
   nextTarget,
   pickNext,
   sourceQuestions,
   startMock,
   topicOf,
 } from './mock'
-import { questionByNumber } from './questions'
+import { questionByNumber, TOPIC_QUESTIONS } from './questions'
 import { tierOf } from './relevance'
 
 const empty = { drills: {}, starred: {} }
@@ -57,6 +60,42 @@ test('a list that runs short tops up from your list, its own questions first', (
     preferred: new Set(own!.map((x) => x.id)),
   })
   expect(first?.number).toBe('ACC-5')
+})
+
+test('a fixed list is the whole pool: each question once, behavioral first, never topped up', () => {
+  const ib = 'Investment Banking'
+  const numbers = ['VAL-3', 'ACC-1', 'BEH-1', 'ACC-6']
+  const setup = listSetup({ name: 'Valuation drills', numbers })
+  expect(setup).toMatchObject({ count: 4, whole: true, difficulty: 'adaptive', mix: 'full' })
+  const { pool, toppedUp } = interviewPool(setup, ib, empty)
+  expect(pool.map((x) => x.number).sort()).toEqual([...numbers].sort())
+  expect(toppedUp).toBe(0)
+
+  const m = startMock(setup, ib, empty)
+  const asked = [m.current!.number]
+  expect(asked).toEqual(['BEH-1'])
+  for (let i = 1; i < numbers.length; i++) {
+    m.rounds[0].answers.push({ number: m.current!.number, asked: 'q', score: 5, takeaway: '' })
+    const next = nextQuestion(m, ib, empty)!
+    m.current = { number: next.question.number, asked: next.asked, followUp: false }
+    asked.push(next.question.number)
+  }
+  expect([...asked].sort()).toEqual([...numbers].sort())
+  m.rounds[0].answers.push({ number: m.current!.number, asked: 'q', score: 5, takeaway: '' })
+  expect(nextQuestion(m, ib, empty)).toBeUndefined()
+})
+
+test('a fixed list is named, and one longer than a mock can ask says how much of it is', () => {
+  const ib = 'Investment Banking'
+  const short = listSetup({ name: 'Valuation drills', numbers: ['VAL-3', 'ACC-1'] })
+  expect(setupSentence(short, ib)).toBe(
+    '“Valuation drills” for Investment Banking, all 2 questions, adaptive difficulty',
+  )
+  expect(setupLine(short)).toBe('Valuation drills · Adaptive · All 2')
+  const numbers = TOPIC_QUESTIONS.Accounting.slice(0, MAX_COUNT + 5).map((x) => x.number)
+  const long = listSetup({ name: 'Everything', numbers })
+  expect(long).toMatchObject({ count: MAX_COUNT, whole: false })
+  expect(setupSentence(long, ib)).toContain(`${MAX_COUNT} of its ${numbers.length} questions`)
 })
 
 test('interviews draw from the role’s list: everything on it, and always-asked ones not tried', () => {

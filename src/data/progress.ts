@@ -148,6 +148,9 @@ export type SetupTurn =
   | { from: 'agent'; text?: string; bold?: string; after?: string }
   | { from: 'answered'; question: string; answer: string; skipped?: boolean }
 
+// A mock built from a fixed list of questions (by number), and what to call it.
+export type MockList = { name: string; numbers: string[] }
+
 export type MockInterview = {
   id: string
   role: string
@@ -160,6 +163,7 @@ export type MockInterview = {
     // A Coffee chat or Resume story (see mock.ts FORMATS), and the suggested interview it began as.
     format?: string
     from?: string
+    list?: MockList
   }
   // How it was set up: the coordinator's conversation, shown above the interview.
   setupTurns?: SetupTurn[]
@@ -349,6 +353,10 @@ const mock = (raw: unknown): raw is MockInterview => {
     strings(setup.topics) &&
     optional(setup.format, (v) => v === 'coffee-chat' || v === 'resume-story') &&
     optional(setup.from, string) &&
+    optional(setup.list, (v) => {
+      const l = record(v)
+      return string(l.name) && strings(l.numbers)
+    }) &&
     optional(x.setupTurns, (v) => list(v, setupTurn)) &&
     optional(x.current, (v) => {
       const c = record(v)
@@ -1205,9 +1213,11 @@ const LENGTH_NAME: Record<string, string> = {
 export const mockTitle = (m: MockInterview) =>
   m.setup.format
     ? FORMAT_NAME[m.setup.format]
-    : m.setup.length === 'superday'
-      ? `Superday · ${MIX_NAME[m.setup.mix]}`
-      : `${m.setup.topics.length ? m.setup.topics.join(', ') : MIX_NAME[m.setup.mix]} · ${LENGTH_NAME[m.setup.length]}`
+    : m.setup.list
+      ? m.setup.list.name
+      : m.setup.length === 'superday'
+        ? `Superday · ${MIX_NAME[m.setup.mix]}`
+        : `${m.setup.topics.length ? m.setup.topics.join(', ') : MIX_NAME[m.setup.mix]} · ${LENGTH_NAME[m.setup.length]}`
 
 // A new conversation's id and start time.
 export const newConversation = () => ({

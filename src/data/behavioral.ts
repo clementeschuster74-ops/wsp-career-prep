@@ -142,14 +142,17 @@ export const MOCK_NAME: Record<MockKind, string> = {
 export const PASS = { share: 0.75, min: 4 }
 
 export const mockKindOf = (m: MockInterview) => mockKindOfSetup(m.setup)
-// A setup's kind, saved or suggested.
+// A setup's kind, saved or suggested. A fixed list of questions is none of them: the role's mocks
+// are the kinds of interview, not a few chosen questions.
 export function mockKindOfSetup(s: {
   mix: string
   topics: readonly string[]
   difficulty: string
   length?: string
   format?: string
+  list?: unknown
 }): MockKind | null {
+  if (s.list) return null
   if (s.mix === 'behavioral' && !s.format) return 'behavioral'
   if (s.mix === 'technical' && s.topics.length !== 1) return 'technical'
   if (s.mix === 'full' && (s.difficulty === 'advanced' || s.length === 'superday')) return 'final'

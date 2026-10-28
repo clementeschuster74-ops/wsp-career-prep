@@ -3,7 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  MessageCircleQuestion,
+  FileText,
   MoveRight,
   Star,
   Target,
@@ -23,7 +23,7 @@ import {
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { suggestionsFor } from '@/components/mock/suggestions'
+import { suggestionsFor, timeOf } from '@/components/mock/suggestions'
 import { ScoreDot } from '@/components/questions/MetaIcons'
 import { Bar, Panel, WeeklyGoal } from '@/components/report/Dashboard'
 import { PlacementTest } from '@/components/report/PlacementTest'
@@ -45,7 +45,7 @@ import {
   tierStart,
 } from '@/data/drillOrder'
 import { conceptDrillSet, focusAreas, type WeakConcept } from '@/data/focus'
-import { sourceQuestions } from '@/data/mock'
+import { DEFAULT_SETUP, sourceQuestions } from '@/data/mock'
 import { learnerModel } from '@/data/learner'
 import { TOP_BAR_END } from '@/data/nav'
 import { ALL, useRecommendedStep, type Step } from '@/data/nextStep'
@@ -73,7 +73,7 @@ import { sessionStatus } from '@/data/sessionStatus'
 import { useGoals } from '@/lib/goals'
 import { useRole } from '@/lib/role'
 import { navigate, useLocation } from '@/lib/router'
-import { PAGE_PATH, PATH_PATH, questionsUrl, subpath } from '@/lib/routes'
+import { mockListUrl, PAGE_PATH, PATH_PATH, questionsUrl, subpath } from '@/lib/routes'
 import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
 import { AchievementsCard, AllAchievements } from './Achievements'
@@ -138,14 +138,14 @@ function useTitleFocus() {
   return title
 }
 
-// Home's three columns, once the page is wide (672px): Up next; Quick actions and Achievements;
-// Upcoming and the weekly goal. From 576px, two: Up next beside Quick actions and Upcoming, then the
-// weekly goal beside Achievements. Narrower, one column: Up next, Quick actions, Upcoming, the weekly
+// Home's three columns, once the page is wide (672px): Your next step; Quick actions and Achievements;
+// Upcoming and the weekly goal. From 576px, two: Your next step beside Quick actions and Upcoming, then the
+// weekly goal beside Achievements. Narrower, one column: Your next step, Quick actions, Upcoming, the weekly
 // goal, Achievements.
 // In three columns the first screen fills the window down to Your progress, which starts just
 // below it: the tiles share the height to spare (rows spread out, the week chart grows), so there's
 // neither a gap above Your progress nor a card cut off at the bottom.
-// A row of Up next or Quick actions: it takes its share of the card's spare height, with a hairline
+// A row of Your next step or Quick actions: it takes its share of the card's spare height, with a hairline
 // above it (not the first) inset to the text's edges, where the row's hover fill runs wider.
 const DIVIDED_ROW =
   'relative flex flex-1 [li+&]:before:absolute [li+&]:before:inset-x-2 [li+&]:before:top-0 [li+&]:before:h-px [li+&]:before:bg-card-border'
@@ -189,7 +189,7 @@ function Overview() {
 
         <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:flex-1 @2xl:grid-cols-3">
           <div className={COLUMN}>
-            <UpNext
+            <NextStep
               stage={here}
               items={here ? items[here.id] : []}
               progress={progress}
@@ -198,7 +198,7 @@ function Overview() {
             />
           </div>
           <div className={COLUMN}>
-            {/* Quick actions up top, beside Up next, where it's seen first */}
+            {/* Quick actions up top, beside Your next step, where it's seen first */}
             <QuickActions
               role={role}
               progress={progress}
@@ -349,11 +349,14 @@ function useNextStep(stage: Stage | null, items: Item[], progress: Progress, rol
   return step
 }
 
-// What to do next: the AI's pick among the unfinished items of the stage you're on (server/nextStep,
-// from what you've done), else the first of them; with every stage done, a mock interview to keep
-// it fresh. The pick is a card, the whole of it the link, with the stage's progress at its foot;
-// under it the stage's other items, then the way to Path.
-function UpNext({
+// Your next step, one big action: a mock interview in AI Coach on what's left of the stage you're
+// on, feedback at the end. A stage of single questions (Your Story, Behavioral Stories) takes them
+// all at once; a stage of topics takes the AI's pick among them (useNextStep), up to ten of its
+// questions not yet right; Mock Interviews opens the one to pass. Ringed in Prep Cyan, the first
+// thing seen. Under it the stage's checklist, where each part stands (not links: the card is the
+// way in), then the way to Path.
+const MOCK_MAX = 10
+function NextStep({
   stage,
   items,
   progress,
@@ -367,22 +370,39 @@ function UpNext({
   className?: string
 }) {
   const step = useNextStep(stage, items, progress, role)
-  const others = stage ? items.filter((x) => `path:${x.id}` !== step.id).slice(0, 4) : []
+  const left = items.filter((x) => !x.done)
+  const picked = left.find((x) => `path:${x.id}` === step.id) ?? left[0]
+  const whole = stage?.id === 'story' || stage?.id === 'stories'
+  const numbers = whole
+    ? left.flatMap((x) => x.numbers)
+    : (picked?.numbers.slice(0, MOCK_MAX) ?? [])
+  const name = !stage || !picked ? '' : whole ? stage.name : itemName(stage.id, picked)
+  const to = !stage
+    ? PAGE_PATH['mock-interviews']
+    : numbers.length
+      ? mockListUrl(name, numbers)
+      : (picked?.to ?? PATH_PATH)
+  const title = !stage ? 'Every stage is done' : numbers.length ? name : (picked?.title ?? name)
+  const meta = numbers.length
+    ? `${numbers.length} ${numbers.length === 1 ? 'question' : 'questions'} · ${timeOf({ ...DEFAULT_SETUP, count: numbers.length })}`
+    : !stage
+      ? 'Keep it fresh'
+      : (picked?.task ?? '')
   return (
-    <Panel id="next-title" title="Up next" className={className}>
+    <Panel id="next-title" title="Your next step" className={className}>
       <button
         type="button"
-        onClick={() => navigate(step.action.to)}
-        aria-label={`${step.action.label}: ${step.title}. ${step.detail}`}
-        className="group flex w-full flex-col items-start gap-1 rounded-xl border border-card-border px-4 py-3.5 text-left transition-colors hover:border-card-border-hover"
+        onClick={() => navigate(to)}
+        aria-label={`Start mock interview: ${title}, ${meta}`}
+        className="group flex w-full flex-col items-start gap-1 rounded-xl border-[1.5px] border-brand bg-brand-soft/60 px-4 py-4 text-left transition-colors hover:bg-brand-soft"
       >
         <span className="text-[20px] leading-snug font-semibold tracking-tight text-balance text-ink-strong">
-          {step.title}
+          {title}
         </span>
-        <span className="text-[14px] leading-normal text-card-body">{step.detail}</span>
-        <span className="mt-2 flex w-full items-center gap-4">
+        <span className="text-[14px] leading-normal text-card-body">{meta}</span>
+        <span className="mt-3 flex w-full items-center gap-4">
           <span className="flex items-center gap-1.5 text-[14px] font-semibold text-brand">
-            {step.action.label}
+            Start mock
             <MoveRight
               aria-hidden="true"
               className="size-4 transition-transform group-hover:translate-x-0.5"
@@ -398,16 +418,14 @@ function UpNext({
           )}
         </span>
       </button>
-      {others.length > 0 && (
-        <div className="mt-3 flex flex-1 flex-col">
-          <ul aria-label={`Also in ${stage!.name}`} className="-mx-2 flex flex-1 flex-col">
-            {others.map((x) => (
-              <li key={x.id} className={DIVIDED_ROW}>
-                <StageRow stage={stage!.id} item={x} />
-              </li>
-            ))}
-          </ul>
-        </div>
+      {stage && items.length > 0 && (
+        <ul aria-label={stage.name} className="mt-3 flex flex-1 flex-col">
+          {items.slice(0, 5).map((x) => (
+            <li key={x.id} className={DIVIDED_ROW}>
+              <StageRow stage={stage.id} item={x} />
+            </li>
+          ))}
+        </ul>
       )}
       <button
         type="button"
@@ -425,15 +443,11 @@ function UpNext({
   )
 }
 
-// One of the stage's other items under Up next: a check once done (an empty circle until then),
-// its name and where it stands; the whole row opens it.
+// A part of the stage under Your next step: a check once done (an empty circle until then), its
+// name and where it stands.
 function StageRow({ stage, item }: { stage: StageId; item: Item }) {
   return (
-    <button
-      type="button"
-      onClick={() => navigate(item.to)}
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row"
-    >
+    <div className="flex min-h-11 w-full items-center gap-3 py-1.5">
       {item.done ? (
         <span
           aria-label="Done"
@@ -447,7 +461,7 @@ function StageRow({ stage, item }: { stage: StageId; item: Item }) {
           className="size-4.5 shrink-0 rounded-full border-[1.5px] border-control-border"
         />
       )}
-      <span className="min-w-0 flex-1 text-[13.5px] font-medium break-words text-ink-strong">
+      <span className="min-w-0 flex-1 text-[13.5px] break-words text-ink-strong">
         {itemName(stage, item)}
       </span>
       {/* A question shows its band as the icon (none until drilled); a set, how far it's got */}
@@ -461,7 +475,7 @@ function StageRow({ stage, item }: { stage: StageId; item: Item }) {
       ) : (
         <span className="shrink-0 text-[13.5px] text-card-body tabular-nums">{item.detail}</span>
       )}
-    </button>
+    </div>
   )
 }
 
@@ -621,7 +635,7 @@ function StageTrail({ path, here }: { path: Stage[]; here: Stage | null }) {
             ) : (
               <Icon
                 size={18}
-                weight={s.id === here?.id ? 'fill' : 'regular'}
+                weight={s.id === here?.id ? 'fill' : 'duotone'}
                 className={s.id === here?.id ? 'text-brand' : 'text-icon-faint'}
               />
             )}
@@ -839,9 +853,9 @@ function lastUnfinished(role: Role, progress: Progress) {
   return items.sort((a, b) => b.at - a.at)[0] ?? null
 }
 
-// Quick actions, one row each with what it opens: back into what you left unfinished (a topic to
-// drill, before anything's started), a mock interview (yours in progress, if any), your starred
-// questions (the AI Coach, before any are starred). The Resume Builder is in the sidebar.
+// Quick actions, one row each with what it opens: back into what you left unfinished (your starred
+// questions, or a topic to drill, before anything's started), a mock interview (yours in progress,
+// if any), and your resume.
 function QuickActions({
   role,
   progress,
@@ -863,7 +877,14 @@ function QuickActions({
           detail: recent.meta ? `${recent.title} · ${recent.meta}` : recent.title,
           to: recent.to,
         }
-      : { icon: Target, title: 'Drill a topic', to: PAGE_PATH['question-bank'] },
+      : starred.length
+        ? {
+            icon: Star,
+            title: 'Drill starred',
+            detail: `${starred.length} ${starred.length === 1 ? 'question' : 'questions'}`,
+            to: drillSetUrl({ kind: 'starred' }, starred[0].number, PAGE_PATH['report-card']),
+          }
+        : { icon: Target, title: 'Drill a topic', to: PAGE_PATH['question-bank'] },
     ongoing
       ? {
           icon: UsersRound,
@@ -872,14 +893,8 @@ function QuickActions({
           to: `${PAGE_PATH['mock-interviews']}/${ongoing.id}`,
         }
       : { icon: UsersRound, title: 'Start a mock', to: `${PAGE_PATH['mock-interviews']}/new` },
-    starred.length
-      ? {
-          icon: Star,
-          title: 'Drill starred',
-          detail: `${starred.length} ${starred.length === 1 ? 'question' : 'questions'}`,
-          to: drillSetUrl({ kind: 'starred' }, starred[0].number, PAGE_PATH['report-card']),
-        }
-      : { icon: MessageCircleQuestion, title: 'Ask AI Coach', to: PAGE_PATH.coach },
+    // AI Coach is in the sidebar already; the resume is the other half of being ready
+    { icon: FileText, title: 'Work on your resume', to: PAGE_PATH['resume-builder'] },
   ]
   return (
     <Panel id="quick-title" title="Quick actions" className={className}>

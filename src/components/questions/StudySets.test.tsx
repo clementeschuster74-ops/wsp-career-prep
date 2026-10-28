@@ -52,6 +52,24 @@ test('a set lists and steps through its questions in its own order', async () =>
   expect(screen.getByText('2 of 3')).toBeInTheDocument()
 })
 
+test('Mock interview opens the coordinator on the set’s questions, in the set’s order', async () => {
+  const user = userEvent.setup()
+  const set = saveSet({ name: 'Valuation drills', items: [id('VAL-3'), id('ACC-1')] })
+  window.history.replaceState(null, '', `/questions?list=set&set=${set.id}`)
+  render(<StudySets setId={set.id} />)
+  await user.click(screen.getByRole('button', { name: 'Mock interview' }))
+  const url = new URL(window.location.href)
+  expect(url.pathname).toBe('/mock-interviews/new')
+  expect(url.searchParams.get('name')).toBe('Valuation drills')
+  expect(url.searchParams.get('q')).toBe('VAL-3,ACC-1')
+})
+
+test('a set with no questions has no Mock interview', () => {
+  const set = saveSet({ name: 'Empty' })
+  render(<StudySets setId={set.id} />)
+  expect(screen.queryByRole('button', { name: 'Mock interview' })).not.toBeInTheDocument()
+})
+
 test('a set renames, and deletes only after confirming', async () => {
   const user = userEvent.setup()
   const set = saveSet({ name: 'Old name', items: [id('ACC-1')] })

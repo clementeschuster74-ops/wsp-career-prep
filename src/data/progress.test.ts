@@ -4,6 +4,7 @@ import {
   backupText,
   deleteMine,
   deleteSet,
+  mockTitle,
   readBackup,
   recordGame,
   recordReveal,
@@ -82,6 +83,46 @@ test('a restored backup with broken parts keeps only what is well formed', () =>
   expect(p.starred).toEqual({})
   expect(Object.keys(p.mine)).toEqual(['my-3'])
   expect(p.sets).toEqual({})
+})
+
+test('a saved mock reads with or without a fixed list, and a malformed list drops the mock', () => {
+  const mock = (id: string, extra = {}) => ({
+    id,
+    role: 'Investment Banking',
+    startedAt: 1,
+    updatedAt: 1,
+    done: true,
+    target: 'medium',
+    // An older mock: no list, and a difficulty the app no longer offers
+    setup: {
+      mix: 'full',
+      topics: [],
+      source: 'all',
+      difficulty: 'mixed',
+      length: 'interview',
+      ...extra,
+    },
+    rounds: [{ turns: [], answers: [] }],
+  })
+  restoreBackup(
+    JSON.stringify({
+      kind: 'wsp-interview-prep-progress',
+      version: 1,
+      progress: {
+        mocks: {
+          old: mock('old'),
+          listed: mock('listed', { list: { name: 'Valuation drills', numbers: ['VAL-3'] } }),
+          bad: mock('bad', { list: { name: 'Valuation drills', numbers: [3] } }),
+        },
+      },
+    }),
+  )
+  const { mocks } = current()
+  expect(Object.keys(mocks).sort()).toEqual(['listed', 'old'])
+  expect(mocks.old.setup.list).toBeUndefined()
+  expect(mockTitle(mocks.old)).toBe('Full interview · Standard length')
+  expect(mocks.listed.setup.list).toEqual({ name: 'Valuation drills', numbers: ['VAL-3'] })
+  expect(mockTitle(mocks.listed)).toBe('Valuation drills')
 })
 
 test('the activity log: undated actions are logged with their time, capped, backed up and reset', () => {

@@ -8,44 +8,35 @@ import { setRole } from '@/lib/role'
 import { Home } from './Home'
 
 const IB = 'Investment Banking'
-const upNext = () => within(screen.getByRole('region', { name: 'Up next' }))
+const nextStep = () => within(screen.getByRole('region', { name: 'Your next step' }))
 const nameOf = (n: string) => questionByNumber(n)!.q.replace(/\.$/, '')
 
-test('without AI, Up next is the first unfinished item of the stage you are on, with no reason', async () => {
+test('Your next step is one mock interview on what’s left of the stage, its parts a checklist, the AI’s reason unread', async () => {
   setRole(IB)
   window.history.replaceState(null, '', '/home')
-  const ask = vi.fn(async () => ({ ok: false }))
-  vi.stubGlobal('fetch', ask)
-  render(<Home />)
-  const first = nameOf(storyQuestions(IB)[0])
-  expect(
-    upNext().getByRole('button', { name: `Continue: ${first}. Answer it for the first time` }),
-  ).toBeInTheDocument()
-  await vi.waitFor(() => expect(ask).toHaveBeenCalledWith('/api/plan/next', expect.anything()), {
-    timeout: 3000,
-  })
-  expect(upNext().queryByText(/Picked by AI/)).not.toBeInTheDocument()
-})
-
-test('the AI’s pick among the stage’s items replaces it, with no label or reason to read', async () => {
-  setRole(IB)
-  const second = storyQuestions(IB)[1]
+  const story = storyQuestions(IB)
+  const reason = 'Your resume walk is the one you skip.'
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ id: `path:${second}`, reason: 'Your resume walk is the one you skip.' }),
-    })),
+    vi.fn(async () => ({ ok: true, json: async () => ({ id: `path:${story[1]}`, reason }) })),
   )
+  const user = userEvent.setup()
   render(<Home />)
-  // The stage's other items are listed under the card, so wait for the pick itself
-  const pick = await upNext().findByRole(
-    'button',
-    { name: `Continue: ${nameOf(second)}. Answer it for the first time` },
-    { timeout: 3000 },
-  )
-  expect(pick).not.toHaveTextContent('Your resume walk is the one you skip.')
-  expect(upNext().queryByText(/Picked by AI/)).not.toBeInTheDocument()
+  const card = nextStep().getByRole('button', {
+    name: new RegExp(`^Start mock interview: Your Story, ${story.length} questions · \\d+ min$`),
+  })
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/plan/next', expect.anything()), {
+    timeout: 3000,
+  })
+  expect(card).not.toHaveTextContent(reason)
+  // Each question is listed with where it stands, not as a link of its own
+  expect(nextStep().getByText(nameOf(story[1]))).toBeInTheDocument()
+  expect(nextStep().queryByRole('button', { name: nameOf(story[1]) })).not.toBeInTheDocument()
+  await user.click(card)
+  expect(window.location.pathname).toBe('/mock-interviews/new')
+  const params = new URLSearchParams(window.location.search)
+  expect(params.get('name')).toBe('Your Story')
+  expect(params.get('q')?.split(',')).toEqual(story)
 })
 
 test('the strip under the greeting names the stage you are on and opens Path there', async () => {
@@ -58,7 +49,7 @@ test('the strip under the greeting names the stage you are on and opens Path the
   window.history.replaceState(null, '', '/home')
   render(<Home />)
   const strip = within(screen.getByRole('region', { name: 'Where you stand' }))
-  // No timeline of stages on Home: the one you're on, with the rest of it under Up next
+  // No timeline of stages on Home: the one you're on, with the rest of it under Your next step
   expect(screen.queryByRole('region', { name: 'Your path' })).not.toBeInTheDocument()
   expect(strip.getByText('Intern')).toBeInTheDocument()
   expect(strip.getByRole('button', { name: '0 drilled' })).toBeInTheDocument()
@@ -119,10 +110,12 @@ test('the practice streak is in the top bar, grey at 0, and opens the last seven
   expect(days).toHaveLength(7)
   expect(days[6]).toHaveAccessibleName(/: not yet$/)
   expect(streak.getByRole('button', { name: /Answer a question to start one/ })).toBeInTheDocument()
-  // Nothing started or starred yet: Quick actions offers a topic and the AI Coach instead
+  // Nothing started or starred yet: Quick actions offers a topic, and the resume (AI Coach is
+  // in the sidebar)
   const quick = within(screen.getByRole('region', { name: 'Quick actions' }))
   expect(quick.getByRole('button', { name: /^Drill a topic/ })).toBeInTheDocument()
-  expect(quick.getByRole('button', { name: /^Ask AI Coach/ })).toBeInTheDocument()
+  expect(quick.getByRole('button', { name: /^Work on your resume/ })).toBeInTheDocument()
+  expect(quick.queryByRole('button', { name: /^Ask AI Coach/ })).not.toBeInTheDocument()
   expect(quick.queryByRole('button', { name: /^Jump back in/ })).not.toBeInTheDocument()
 })
 

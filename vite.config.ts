@@ -23,9 +23,10 @@ function drillApi(): Plugin {
   }
 }
 
-// Each phosphor icon ships six weights, but lesson icons draw only duotone (LessonIcon) and the two
-// status icons only fill (StatusIcon, SessionLists), so a build keeps just that one. Another
-// weight would draw nothing: add it here first.
+// Each phosphor icon ships six weights, and a build keeps only the ones drawn: duotone (lesson
+// icons, Home's stages ahead) and fill (status icons, earned badges, the stage you're on), plus
+// light for Path's two pictures (PathMap). Another weight would draw nothing: add it here first.
+const LIGHT = new Set(['BookOpenUser', 'ChatsCircle'])
 function phosphorWeights(): Plugin {
   return {
     name: 'phosphor-weights',
@@ -33,11 +34,13 @@ function phosphorWeights(): Plugin {
     transform(code, id) {
       const icon = /@phosphor-icons[\\/]react[\\/]dist[\\/]defs[\\/](\w+)\.es\.js$/.exec(id)?.[1]
       if (!icon) return
-      const keep = icon === 'CheckCircle' || icon === 'CircleHalf' ? 'fill' : 'duotone'
-      const entry = new RegExp(`\\n  \\[\\n    "${keep}",[\\s\\S]*?\\n  \\]`).exec(code)?.[0]
+      const keep = ['duotone', 'fill', ...(LIGHT.has(icon) ? ['light'] : [])].map(
+        (w) => new RegExp(`\\n  \\[\\n    "${w}",[\\s\\S]*?\\n  \\]`).exec(code)?.[0],
+      )
       const weights = /new Map\(\[[\s\S]*\n\]\)/
-      if (!entry || !weights.test(code)) this.error(`${icon}: no ${keep} weight to keep`)
-      return code.replace(weights, `new Map([${entry}\n])`)
+      if (keep.some((x) => !x) || !weights.test(code))
+        this.error(`${icon}: a weight to keep is missing`)
+      return code.replace(weights, `new Map([${keep.join(',')}\n])`)
     },
   }
 }

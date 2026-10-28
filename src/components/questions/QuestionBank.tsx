@@ -11,6 +11,7 @@ import {
   Plus,
 } from 'lucide-react'
 import {
+  Fragment,
   Suspense,
   lazy,
   useId,
@@ -392,7 +393,12 @@ export function QuestionBank({
             {
               key: 'starred',
               label: 'Starred',
-              icon: <StarIcon className="size-3.5 shrink-0 text-star" strokeWidth={2} />,
+              icon: (
+                <StarIcon
+                  className="size-3.5 shrink-0 fill-current text-mark-star"
+                  strokeWidth={2}
+                />
+              ),
               remove: () => set({ starred: false }),
             },
           ]
@@ -575,8 +581,8 @@ export function QuestionBank({
   // A study-state toggle: `active` colors it when on; off, it's muted ink with a row hover.
   const stateButton = (on: boolean, active: string) =>
     cn(
-      'touch-target flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors max-[700px]:px-2',
-      on ? active : 'text-ink hover:bg-row hover:text-ink-strong',
+      'touch-target flex size-[30px] items-center justify-center rounded-md transition-colors hover:bg-row',
+      on ? active : 'text-ink hover:text-ink-strong',
     )
   const stateGroup =
     'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
@@ -762,41 +768,48 @@ export function QuestionBank({
           toolbar's left edge, wherever Filters lands, so it stays on screen. */}
       <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
         <ListSearch value={query} onChange={setQuery} label="Search all questions" />
-        <div role="group" aria-label="Your tags" className="flex gap-2 max-[700px]:gap-1.5">
+        {/* The study states as icons alone, empty until on, then filled in their color; each says
+            what it shows on hover and to screen readers */}
+        <div role="group" aria-label="Your tags" className={stateGroup}>
+          {/* Crown, star, triangle, as on each question */}
           {TAGS.map(({ id, label }) => {
             const on = tags.includes(id)
-            const { icon: Icon, color, filled, tint, hint } = TAG_UI[id]
+            const { icon: Icon, mark, hint } = TAG_UI[id]
             return (
-              <div key={id} className={stateGroup}>
+              <Fragment key={id}>
                 <Tooltip label={hint} id={`${hintId}-${id}`} side="bottom-start">
                   <button
                     type="button"
                     aria-pressed={on}
+                    aria-label={label}
                     aria-describedby={`${hintId}-${id}`}
                     onClick={() => update({ tags: toggled(tags, id) })}
-                    className={stateButton(on, cn(color, tint, filled && '[&>svg]:fill-current'))}
+                    className={stateButton(on, mark)}
                   >
-                    <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                    {label}
+                    <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
                   </button>
                 </Tooltip>
-              </div>
+                {id === 'mastered' && (
+                  <Tooltip
+                    label="Your saved questions"
+                    id={`${hintId}-starred`}
+                    side="bottom-start"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={starredOnly}
+                      aria-label="Starred"
+                      aria-describedby={`${hintId}-starred`}
+                      onClick={() => update({ starred: !starredOnly })}
+                      className={stateButton(starredOnly, '')}
+                    >
+                      <StarIcon className="star-fill size-[18px]" />
+                    </button>
+                  </Tooltip>
+                )}
+              </Fragment>
             )
           })}
-          <div className={stateGroup}>
-            <Tooltip label="Your saved questions" id={`${hintId}-starred`} side="bottom-end">
-              <button
-                type="button"
-                aria-pressed={starredOnly}
-                aria-describedby={`${hintId}-starred`}
-                onClick={() => update({ starred: !starredOnly })}
-                className={stateButton(starredOnly, 'bg-star/10 text-star')}
-              >
-                <StarIcon className="star-fill size-3.5" />
-                Starred
-              </button>
-            </Tooltip>
-          </div>
         </div>
         <FilterMenu
           facets={facets}

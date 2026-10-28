@@ -17,7 +17,7 @@ import { itemName } from './stages'
 // The path to ready as a winding map: Scott's Duolingo-style path (2026-10-23), copied. Each stage
 // opens with a banner that sticks while you scroll through it, its checklist as round, pressable
 // steps snaking down the page, and a trophy closing it. The step to do next (the AI's pick, as
-// Home's Up next) is blue under a bobbing Start bubble. Every step opens its drill: the order is a
+// Home's next step) is blue under a bobbing Start bubble. Every step opens its drill: the order is a
 // suggestion. In the hollows the curve leaves on the left, Scott's pictures ask an example question.
 // Names wrap as far as they need, never cut (our rule; Scott clamped them to two lines). His art
 // had white backgrounds, cleared to transparent so it sits on the page in light and dark.
