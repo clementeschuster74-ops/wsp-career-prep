@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
-import { useState, type ComponentProps, type ReactNode } from 'react'
-import { practiceThisWeek } from '@/data/activity'
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { practiceThisWeek, weekByDay } from '@/data/activity'
 import { ScoreDot } from '@/components/questions/MetaIcons'
 import { useGoalsEditor } from '@/lib/goalsEditor'
 import type { Progress } from '@/data/progress'
@@ -85,6 +85,7 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
         ) : (
           <>
             <Bar value={done / goals.weeklyGoal} className="mt-1 h-2" />
+            <WeekChart progress={progress} goal={goals.weeklyGoal} />
             <div className="mt-1.5 flex items-center justify-between gap-3">
               {/* The deadline in a word; a check once it's reached */}
               <p className="flex items-center gap-1.5 text-[12.5px] text-card-body">
@@ -105,6 +106,45 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
         )}
       </div>
     </Panel>
+  )
+}
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+// The week day by day, Sunday to Saturday: a bar for each, full at the day's share of the goal (or the
+// busiest day, if more), today's letter in bold. It takes whatever height the card has to spare.
+function WeekChart({ progress, goal }: { progress: Progress; goal: number }) {
+  const week = weekByDay(progress)
+  const today = new Date().getDay()
+  const top = Math.max(...week, Math.ceil(goal / 7))
+  return (
+    <ol aria-label="This week, day by day" className="mt-4 flex min-h-16 flex-1 gap-1.5">
+      {week.map((n, i) => (
+        <li
+          key={DAY_NAMES[i]}
+          aria-label={`${DAY_NAMES[i]}: ${n}`}
+          className="flex flex-1 flex-col items-center gap-1.5"
+        >
+          <span className="relative w-full max-w-3 flex-1 overflow-hidden rounded-full bg-ink/10">
+            <span
+              className="trend-bar absolute inset-x-0 bottom-0 rounded-full bg-meter"
+              style={
+                { '--i': i, height: `${Math.round(Math.min(1, n / top) * 100)}%` } as CSSProperties
+              }
+            />
+          </span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              'text-[11px] leading-none',
+              i === today ? 'font-semibold text-ink-strong' : 'text-muted',
+            )}
+          >
+            {DAY_NAMES[i][0]}
+          </span>
+        </li>
+      ))}
+    </ol>
   )
 }
 

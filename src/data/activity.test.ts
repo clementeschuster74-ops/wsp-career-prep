@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest'
-import { practiceStats, practiceDays, practiceThisWeek, scoreByWeek, streaks } from './activity'
+import {
+  practiceStats,
+  practiceDays,
+  practiceThisWeek,
+  scoreByWeek,
+  streaks,
+  weekByDay,
+} from './activity'
 import type { Progress } from './progress'
 import { questionByNumber } from './questions'
 
@@ -38,6 +45,8 @@ test('stats follow the range; the streak runs back from today', () => {
 test('this week counts from Sunday; the score trend averages each week', () => {
   // 2026-10-09 is a Friday, so both recent days (Thursday, Friday) fall in this week.
   expect(practiceThisWeek(progress, now)).toBe(3)
+  // The same, a day at a time: Thursday's answer and concept, Friday's answer
+  expect(weekByDay(progress, now)).toEqual([0, 0, 0, 0, 2, 1, 0])
   const weeks = scoreByWeek(progress, 12, now)
   expect(weeks).toHaveLength(12)
   expect(weeks.at(-1)).toMatchObject({ answers: 2, average: 7.5 })
