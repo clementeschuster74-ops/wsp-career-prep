@@ -945,7 +945,7 @@ private struct InterviewResults: View {
                         .accessibilityHidden(true)
                 }
             }
-            // `.interview-primary`: the Bankers' Green pill with an arrow.
+            // `.interview-primary`: the Prep Cyan pill with an arrow.
             .pillButton(.brand)
             .frame(maxWidth: 820, alignment: .leading)
             .frame(maxWidth: .infinity)

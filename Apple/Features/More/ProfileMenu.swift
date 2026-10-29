@@ -37,7 +37,7 @@ import SwiftUI
 //
 // Native touches: the system popover (Liquid Glass, no background of its own); the web's radios
 // are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
-// the system toggle, tinted Bankers' Green; a selection haptic on each change.
+// the system toggle, tinted Prep Cyan; a selection haptic on each change.
 
 /// The profile button as an iPhone tab root's bar item: the initials and the first name in the
 /// bar's glass (owner, 2026-10-21: "the icon and the name").
@@ -81,15 +81,12 @@ struct ProfileButton: View {
                     // A hairline ring: the avatar's Tab fill alone vanishes on the sidebar's gray.
                     ProfileAvatar(name: name, large: true)
                         .overlay(Circle().strokeBorder(Color.cardBorder))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: name)
-                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(.inkStrong)
-                        Text(verbatim: roleStore.role)
-                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(.muted)
-                    }
-                    .multilineTextAlignment(.leading)
+                    // The name alone, as the web's footer since 2026-10-29; VoiceOver still hears
+                    // the role.
+                    Text(verbatim: name)
+                        .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                        .foregroundStyle(.inkStrong)
+                        .multilineTextAlignment(.leading)
                 }
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .contentShape(.rect)

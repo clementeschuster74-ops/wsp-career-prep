@@ -2311,7 +2311,7 @@ private struct StepButton: View {
 }
 
 extension View {
-    /// The card's Reveal and Back / Next on the shared outline: Bankers' Green when it is the step
+    /// The card's Reveal and Back / Next on the shared outline: Prep Cyan when it is the step
     /// to take (Reveal answer, Next once the answer shows), otherwise quiet: Hide answer the web's
     /// Row Tint pill, Back and Next (`outlined`) its white pill with a Card Border Hover rule
     /// (QuestionDetail.tsx:229-231). Only the colours change, so a button keeps keyboard focus as

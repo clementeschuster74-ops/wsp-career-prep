@@ -173,7 +173,7 @@ struct PlacementTestView: View {
 
 // MARK: - Shared pieces
 
-/// The workspace's h1 with the test's icon (index.css: 28/36, 25 pt Bankers' Green icon).
+/// The workspace's h1 with the test's icon (index.css: 28/36, 25 pt Prep Cyan icon).
 private struct PlacementTitle: View {
     let text: String
 
@@ -316,7 +316,7 @@ private struct PlacementStart: View {
 
     private func factRow(_ fact: PlacementCopy.Fact) -> some View {
         HStack(alignment: .center, spacing: 14) {
-            // The web's glyph in Bankers' Green on a 42 pt Brand Soft chip.
+            // The web's glyph in Prep Cyan on a 42 pt Brand Soft chip.
             MetaSymbol(fact.icon, size: 22)
                 .foregroundStyle(Color.brand)
                 .frame(width: 42, height: 42)

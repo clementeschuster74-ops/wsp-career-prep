@@ -22,8 +22,8 @@ import SwiftUI
 // progress).
 //
 // What moved and why (web-fixes rows):
-// - The web's own drawing (the 240 px wash, the sliding Bankers' Green Soft highlight, row tints,
-//   the focus ring) is the system sidebar's: its selection tinted Bankers' Green, hover, focus and
+// - The web's own drawing (the 240 px wash, the sliding Brand Soft highlight, row tints, the
+//   focus ring) is the system sidebar's: its selection in Prep Cyan on Brand Soft, hover, focus and
 //   width (240 pt to start, as on the web; the student can drag it; at accessibility text sizes
 //   it widens with the text, so every name keeps whole words). Only the unselected rows'
 //   icons stay the web's Ink (clemente, 16:11Z); the selected row keeps the system's contrast.
@@ -404,7 +404,7 @@ extension Sidebar {
             [
                 HistoryGroup(label: "Drills", symbol: "lucide.target", rows: drills),
                 HistoryGroup(label: "Study sessions", symbol: "lucide.book-open", rows: study),
-                HistoryGroup(label: "Mock interviews", symbol: "lucide.messages-square", rows: mocks),
+                HistoryGroup(label: "Mock interviews", symbol: "lucide.users-round", rows: mocks),
                 HistoryGroup(label: "Chats", symbol: "lucide.message-square-text", rows: chats.filter { !$0.pinned }),
             ]
         }
@@ -646,7 +646,7 @@ private struct HistoryRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Utils.relativeDay(row.at))
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 13, relativeTo: .caption))
                     .foregroundStyle(.muted)
                     .monospacedDigit()
             }

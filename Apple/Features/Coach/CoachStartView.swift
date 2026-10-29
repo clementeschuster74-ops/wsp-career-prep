@@ -730,7 +730,7 @@ extension ActionList where Action == EmptyView {
 }
 
 /// One action as a line (ChatGPT's starter rows, a little thicker): a 20 pt muted icon, the title
-/// in 16 pt, wrapping rather than truncating, and a meta line under it, Bankers' Green for a
+/// in 16 pt, wrapping rather than truncating, and a meta line under it, Prep Cyan for a
 /// suggestion and muted for work in progress; at least 56 pt tall, with the system's press.
 struct ActionRow: View {
     /// An `Image(icon:)` name: an SF Symbol, or the web's own Lucide glyph.

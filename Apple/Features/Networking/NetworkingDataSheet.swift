@@ -64,19 +64,17 @@ struct CrmDataSheet: View {
             Form {
                 Section {
                     Button { exporting = .backup } label: { Label("Download backup", icon: "lucide.download") }
+                        .accessibilityHint("Back up all Networking records, including archived items. Resumes, jobs and Coach chats are separate.")
                     Button { exporting = .csv } label: { Label("Export contacts CSV", icon: "lucide.download") }
                 } header: {
                     Text("Export")
-                } footer: {
-                    Text("Back up all Networking records, including archived items. Resumes, jobs and Coach chats are separate.")
                 }
                 Section {
                     Button { picking = .csv; chosen = .csv } label: { Label("Choose CSV file", icon: "lucide.upload") }
                         .disabled(!store.error.isEmpty)
+                        .accessibilityHint("Review a CSV before adding contacts. Existing contacts stay.")
                 } header: {
                     Text("Import contacts")
-                } footer: {
-                    Text("Review a CSV before adding contacts. Existing contacts stay.")
                 }
                 Section {
                     Button { picking = .backup; chosen = .backup } label: { Label("Choose backup file", icon: "lucide.upload") }
