@@ -440,11 +440,6 @@ private struct PlacementRunner: View {
                     .onAppear { AccessibilityNotification.Announcement(line).post() }
                     .onChange(of: line) { _, now in AccessibilityNotification.Announcement(now).post() }
             }
-            Text(verbatim: "Answers save as you go. Results and your plan come at the end.")
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .foregroundStyle(Color.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
         }
         .sensoryFeedback(.impact(weight: .light), trigger: model.submitted)
         // Every question answered and scored: the test is done (the results replace this screen),
@@ -845,8 +840,8 @@ private struct PlacementResults: View {
                 .font(.inter(.medium, size: 13.5, relativeTo: .footnote))
                 .foregroundStyle(Color.inkStrong)
             if t.stopped {
-                Text(verbatim: "Stopped early: study it before more questions")
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                Text(verbatim: "Stopped early")
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(Color.cardBody)
             }
         }
@@ -1216,15 +1211,13 @@ enum PlacementCopy {
         "\(tally.right) right · \(tally.partly) partly right · \(tally.wrong) wrong"
     }
 
-    /// "Thu, Oct 15 · Investment Banking · 24 answered (Accounting stopped early) · scored by AI".
+    /// "Thu, Oct 15 · Investment Banking", and how many were scored by key terms when the AI
+    /// wasn't available (PlacementTest.tsx `Results`).
     static func resultsMeta(
         _ test: Progress.Placement, role: String, topics: [Placement.TestTopic], in catalog: Catalog
     ) -> String {
-        let stopped = topics.filter(\.stopped).map { Curriculum.short($0.topic, in: catalog) }
-        let scored = test.byRules > 0 ? "\(test.byRules) scored by key terms, AI wasn’t available" : "scored by AI"
-        return "\(Plan.formatDay(test.startedAt)) · \(role) · \(Tally(topics).answered) answered"
-            + (stopped.isEmpty ? "" : " (\(stopped.joined(separator: ", ")) stopped early)")
-            + " · \(scored)"
+        "\(Plan.formatDay(test.startedAt)) · \(role)"
+            + (test.byRules > 0 ? " · \(test.byRules) scored by key terms, AI wasn’t available" : "")
     }
 
     static func statusLine(

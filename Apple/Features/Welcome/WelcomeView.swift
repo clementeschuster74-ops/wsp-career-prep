@@ -610,9 +610,9 @@ private struct RoleList: View {
     }
 
     #if os(iOS)
-    /// One role: its own card, filled Brand Soft with a Bankers' Green border and name when chosen
-    /// (`border-brand bg-brand-soft text-brand`, Welcome.tsx:352-371). The weight and the check's
-    /// room never change, so choosing a role never rewraps its name.
+    /// One role: its own card, filled Brand Soft with a Prep Cyan border and name when chosen
+    /// (`border-brand bg-brand-soft text-brand`, Welcome.tsx), no check (the web's choice, and
+    /// lead decision 3 for rows the app draws itself).
     private func row(_ role: String) -> some View {
         let chosen = role == roles.role
         return Button {
@@ -620,15 +620,10 @@ private struct RoleList: View {
         } label: {
             HStack(spacing: 12) {
                 Text(verbatim: role)
-                    .font(.inter(.regular, size: 15, relativeTo: .body))
+                    .font(.inter(chosen ? .medium : .regular, size: 15, relativeTo: .body))
                     .foregroundStyle(chosen ? Color.brand : Color.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(icon: "lucide.check")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.brand)
-                    .opacity(chosen ? 1 : 0)
-                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
