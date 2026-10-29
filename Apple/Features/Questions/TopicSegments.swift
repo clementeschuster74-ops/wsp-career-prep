@@ -75,7 +75,7 @@ struct TopicSegments: View {
             HStack(spacing: 6) {
                 Text(verbatim: short)
                 Text(verbatim: "\(n)")
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 13, relativeTo: .caption))
                     .monospacedDigit()
                     .foregroundStyle(selected ? Color.brand : .muted)
             }

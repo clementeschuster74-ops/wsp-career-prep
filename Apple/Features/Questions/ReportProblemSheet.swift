@@ -415,7 +415,7 @@ struct ReportProblemSheet: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(ReportProblem.noteHint)
-                            .font(.inter(.regular, size: 12, relativeTo: .caption))
+                            .font(.inter(.regular, size: 13, relativeTo: .caption))
                             .foregroundStyle(.muted)
                             .accessibilityHidden(true)
                         if let failure = model.failure {

@@ -463,7 +463,7 @@ struct SearchRowLabel: View {
                 if !wide {
                     title
                     Text(verbatim: SearchResults.phoneLine(row))
-                        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                        .font(.inter(.regular, size: 13, relativeTo: .caption))
                         .foregroundStyle(style(.muted, .secondary))
                         .fixedSize(horizontal: false, vertical: true)
                 } else if stacked {
@@ -481,7 +481,7 @@ struct SearchRowLabel: View {
                 }
                 if let snippet = row.snippet {
                     marked(snippet)
-                        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                        .font(.inter(.regular, size: 13, relativeTo: .caption))
                         .foregroundStyle(style(.muted, .secondary))
                 }
             }
@@ -523,7 +523,7 @@ struct SearchRowLabel: View {
                     .fixedSize()
             }
         }
-        .font(.inter(.regular, size: 12, relativeTo: .caption))
+        .font(.inter(.regular, size: 13, relativeTo: .caption))
         .foregroundStyle(style(.muted, .secondary))
     }
 
@@ -550,11 +550,11 @@ private struct SearchGroupHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(label)
-                .font(.inter(.medium, size: 12, relativeTo: .caption))
+                .font(.inter(.medium, size: 13, relativeTo: .caption))
                 .foregroundStyle(.muted)
             if let count {
                 Text(String(count))
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 13, relativeTo: .caption))
                     .foregroundStyle(.mutedFaint)
                     .monospacedDigit()
             }
