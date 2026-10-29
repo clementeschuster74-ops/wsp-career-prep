@@ -246,6 +246,14 @@ enum Readiness {
         )
     }
 
+    /// How many more of the always- and often-asked questions to practice for the next level (Home's
+    /// "18 to Associate"); 0 at the top, or when only the average holds it back.
+    static func questionsToNext(_ m: Measure) -> Int {
+        if m.done { return 0 }
+        if m.levelIndex == NEEDS.count - 1 { return m.toGoal.more }
+        return max(0, Int((NEEDS[m.levelIndex + 1].coverage * Double(m.total)).rounded(.up)) - m.practiced)
+    }
+
     /// What's left to reach the goal, in the order to do it (src/components/home/Home.tsx
     /// `goalText`), e.g. "Left: practice 12 more questions · bring your average close to Nailed It
     /// (now Shaky)."

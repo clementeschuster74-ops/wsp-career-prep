@@ -5,7 +5,7 @@ import Foundation
 /// DeepSeek or the rules (Plan.swift) made it. Pure functions only. JSON values are read as
 /// `Progress.Raw`, the way the web reads `unknown`.
 enum PlanSchema {
-    static let WEEKLY_GOALS = [10, 20, 30, 50]
+    static let WEEKLY_GOALS = [5, 10, 15, 20, 25, 30, 40, 50]
     private static let MAX_WEEKS = 12
 
     enum TestResult: String, Codable, CaseIterable, Hashable, Sendable {

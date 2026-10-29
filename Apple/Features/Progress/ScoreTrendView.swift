@@ -3,10 +3,12 @@ import Charts
 import SwiftUI
 
 /// src/components/report/ScoreTrend.tsx. Whether the student is improving: their average drill
-/// score for each of the last 12 weeks, one Swift Charts bar per week out of 10. Weeks without a
-/// scored drill get no bar rather than reading as 0. Under the chart, one line describes the week
-/// shown ("This week: average 8.2 across 66 answers"); a short Bankers' Green rule sits under that
-/// week's bar. Until the first scored drill the card holds the web's empty copy instead.
+/// score for each of the last 12 weeks, one Swift Charts bar per week, against the bands (Shaky,
+/// Almost There, Nailed It), never as numbers: their icons sit on the gridlines. Weeks without a
+/// scored drill get no bar rather than reading as Shaky. Under the chart, the week shown with its
+/// band ("This week ● Almost There"; VoiceOver reads the whole sentence); a short Prep Cyan rule
+/// sits under that week's bar. Until the first scored drill the grid is drawn empty under "After
+/// your first drill".
 /// ReportCardView places it on Progress (two thirds of the row beside Mock interviews on iPad and
 /// Mac).
 ///
@@ -68,9 +70,14 @@ enum ScoreTrendRules {
     /// A week's accessible name, and the line under the chart for the week shown.
     static func describe(_ weeks: [Activity.Week], _ i: Int, calendar: Calendar) -> String {
         let w = weeks[i]
-        let label = i == LAST ? "This week" : "Week of \(date(w.start, calendar: calendar))"
+        let label = weekName(weeks, i, calendar: calendar)
         guard let average = w.average else { return "\(label): no scored drills" }
         return "\(label): \(QuestionMeta.bandLabel(average)) on average across \(plural(w.answers, "answer"))"
+    }
+
+    /// "This week", or "Week of Oct 5".
+    static func weekName(_ weeks: [Activity.Week], _ i: Int, calendar: Calendar) -> String {
+        i == LAST ? "This week" : "Week of \(date(weeks[i].start, calendar: calendar))"
     }
 
     /// The label under a column: "Now" for this week, the date every fourth week, else nothing.
@@ -109,20 +116,9 @@ private struct ScoreTrendCard: View {
     let weeks: [Activity.Week]
 
     var body: some View {
+        // With no scored drill yet the grid is drawn empty, under one short line.
         Panel(title: "Score trend") {
-            Text("How your drills went, by week")
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .foregroundStyle(.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 12)
-            if ScoreTrendRules.hasScores(weeks) {
-                ScoreTrendChart(weeks: weeks)
-            } else {
-                Text(ScoreTrendRules.EMPTY)
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            ScoreTrendChart(weeks: weeks, empty: !ScoreTrendRules.hasScores(weeks))
         }
     }
 }
@@ -131,6 +127,8 @@ private struct ScoreTrendCard: View {
 
 private struct ScoreTrendChart: View {
     let weeks: [Activity.Week]
+    /// No scored drill yet: the grid alone, and the short line under it.
+    let empty: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The week the arrow keys move from (the web's roving tab stop).
@@ -165,12 +163,35 @@ private struct ScoreTrendChart: View {
         VStack(alignment: .leading, spacing: 0) {
             chart(calendar)
                 .padding(.top, 8)
-            Text(line)
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+                .allowsHitTesting(!empty)
+                .accessibilityHidden(empty)
+            Group {
+                if empty {
+                    Text("After your first drill")
+                        .accessibilityLabel(ScoreTrendRules.EMPTY)
+                } else {
+                    // The week shown: its name and its band; the whole sentence is for VoiceOver.
+                    let w = weeks[shown]
+                    HStack(spacing: 6) {
+                        Text(ScoreTrendRules.weekName(weeks, shown, calendar: calendar))
+                        if let average = w.average {
+                            ScoreDot(band: QuestionMeta.bandOf(average))
+                            Text(verbatim: QuestionMeta.bandLabel(average))
+                                .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.inkStrong)
+                        } else {
+                            Text("No scored drills")
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(line)
+                }
+            }
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .monospacedDigit()
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
         }
         // The web's `aria-live="polite"` line.
         .onChange(of: line) { _, text in AccessibilityNotification.Announcement(text).post() }
@@ -216,9 +237,9 @@ private struct ScoreTrendChart: View {
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
                     .foregroundStyle(value.index == 0 ? Color.cardBorderHover : Color.cardBorder)
                 AxisValueLabel {
-                    Text(verbatim: QuestionMeta.bandLabel(value.as(Double.self) ?? 0))
-                        .font(Self.axisFont)
-                        .foregroundStyle(.muted)
+                    // Each band's icon on its gridline: Nailed It at the top, Almost There where it
+                    // begins, Shaky at the foot.
+                    ScoreDot(band: QuestionMeta.bandOf(value.as(Double.self) ?? 0))
                         .accessibilityHidden(true)
                 }
             }

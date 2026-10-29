@@ -111,6 +111,25 @@ struct ActivityTests {
         #expect(Activity.streaks(["2026-10-07", "2026-10-08"], now: at(2026, 10, 9, 0, 1)) == (current: 2, longest: 2))
     }
 
+    /// activity.test.ts "a week in a row earns a streak freeze, and a missed day spends it".
+    @Test func aWeekInARowEarnsAFreezeAndAMissedDaySpendsIt() {
+        func run(_ from: Int, _ n: Int) -> [String] {
+            (0..<n).map { Activity.dayKey(at(2026, 10, from + $0, 9)) }
+        }
+        let days = Set(run(1, 7) + run(9, 2))
+        let now = at(2026, 10, 10, 12)
+        let state = Activity.streakState(days, now: now)
+        #expect(state.current == 9 && state.longest == 9 && state.freezes == 0 && state.toNext == 5)
+        #expect(state.frozen == ["2026-10-08"])
+        // Two missed days with one freeze: the second breaks it.
+        #expect(Activity.streakState(Set(run(1, 7) + run(10, 1)), now: now).current == 1)
+        // At most two held, and none to earn while holding them.
+        let full = Activity.streakState(Set(run(1, 21)), now: at(2026, 10, 21, 12))
+        #expect(full.freezes == 2 && full.toNext == 0)
+        // Plain runs (the daily puzzle) never freeze.
+        #expect(Activity.streaks(days, now: now, freeze: false) == (current: 2, longest: 7))
+    }
+
     @Test func thisWeekCountsFromSundayAndTheScoreTrendAveragesEachWeek() async throws {
         let catalog = try await ContentStore.shared.content()
         let p = try Self.fixture(catalog)

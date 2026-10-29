@@ -29,7 +29,7 @@ struct GoalsStoreTests {
             let store = GoalsStore(defaults: defaults)
             #expect(store.goals == GoalsStore.Goals(interviewDate: nil, bank: "", weeklyGoal: 20))
             #expect(GoalsStore.MAX_BANK == 60)
-            #expect(GoalsStore.WEEKLY_GOALS == [10, 20, 30, 50])
+            #expect(GoalsStore.WEEKLY_GOALS == [5, 10, 15, 20, 25, 30, 40, 50])
         }
     }
 
