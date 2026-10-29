@@ -577,62 +577,19 @@ struct CoachStartView: View {
 
 // MARK: - Starters (shared with ChatView)
 
-/// The Chat's conversation starters as ChatGPT's suggestions: stacked lines just above the
-/// composer, each a pastel duotone icon (the website's icon fills, which say what something is)
-/// and its words on one line. A tap acts at once; nothing goes into the field.
+/// Chat's three starters (CoachStart.tsx): the web's action rows, ClipboardList, Target and
+/// UsersRound in Icon Muted, the same rows as Jump back in. A tap acts at once; nothing goes into the field.
 struct CoachStarters: View {
     let pick: (String) -> Void
 
-    /// Phosphor's MapTrifold, Target and UsersThree, on light blue, salmon and violet.
-    private static let icons: [(name: String, fill: Int)] = [("map-trifold", 0), ("target", 3), ("users-three", 2)]
+    private static let icons = ["lucide.clipboard-list", "lucide.target", "lucide.users-round"]
 
     var body: some View {
         ActionList(title: "Conversation starters") {
             ForEach(Array(ChatModel.STARTERS.enumerated()), id: \.offset) { i, starter in
-                StarterRow(icon: Self.icons[i].name, fill: Curriculum.iconFill(row: Self.icons[i].fill), title: starter) {
-                    pick(starter)
-                }
+                ActionRow(icon: Self.icons[i], title: starter) { pick(starter) }
             }
         }
-    }
-}
-
-/// One suggestion: a 28 pt duotone icon, then the words in 17 pt Ink, whole and wrapped (the
-/// Whole Words Rule), at least 54 pt tall, with the system's press.
-struct StarterRow: View {
-    let icon: String
-    let fill: Color
-    let title: String
-    let action: () -> Void
-
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 28
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Image(icon: "phosphor.\(icon).fill").foregroundStyle(fill)
-                    Image(icon: "phosphor.\(icon)").foregroundStyle(.inkStrong)
-                }
-                .font(.system(size: size))
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
-                Text(title)
-                    .font(.inter(.regular, size: 17, relativeTo: .body))
-                    .foregroundStyle(.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-        .buttonStyle(.borderless)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
     }
 }
 
