@@ -27,8 +27,11 @@ extension ReadyPath.StageId {
 struct HomeHero: View {
     let data: HomeData
     let others: [HomeRules.Other]
-    /// How many of `others` to show: three on iPhone, five on iPad and Mac.
+    /// How many of `others` to show: up to three on iPhone (fewer, or none, when the screen is
+    /// short), five on iPad and Mac.
     let limit: Int
+    /// Height to spare on the first screen, shared by the rows (the web's rows spread out).
+    var extra: CGFloat = 0
 
     @Environment(GoalsStore.self) private var goals
     @Environment(Router.self) private var router
@@ -43,10 +46,11 @@ struct HomeHero: View {
     @State private var requests = RequestMemo()
     @State private var otherRequests = RequestMemo()
 
-    init(data: HomeData, others: [HomeRules.Other], limit: Int) {
+    init(data: HomeData, others: [HomeRules.Other], limit: Int, extra: CGFloat = 0) {
         self.data = data
         self.others = others
         self.limit = limit
+        self.extra = extra
     }
 
     var body: some View {
@@ -72,7 +76,8 @@ struct HomeHero: View {
                     .foregroundStyle(.inkStrong)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-                SectionLink(title: "Path") { router.open(.yourPath(stage: data.here?.id.rawValue)) }
+                // Path's own destination, which opens on the step to do next (in this stage).
+                SectionLink(title: "Path") { router.goToPage(.path) }
                     .accessibilityLabel("Path, \(HomeRules.stageName(data.path, here: data.here))")
             }
             .padding(.horizontal, 16)
@@ -83,6 +88,7 @@ struct HomeHero: View {
                     ForEach(rows, id: \.step.id) { other in
                         Rectangle().fill(Color.brand.opacity(0.2)).frame(height: 1)
                         OtherRow(other: other)
+                            .padding(.vertical, extra / CGFloat(rows.count) / 2)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -151,8 +157,8 @@ struct HomeHero: View {
                 }
                 .font(.inter(.semibold, size: 16, relativeTo: .body))
                 .foregroundStyle(.brand)
-                .frame(minHeight: 44)
-                .padding(.top, 8)
+                // No 44 pt box of its own: the whole face is the button.
+                .padding(.top, 12)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
