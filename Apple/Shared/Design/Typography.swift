@@ -12,8 +12,9 @@ enum TextStyle: CaseIterable {
         case .headline: (28, 28, .title, .semibold, -0.035)
         case .title: (17, 15, .headline, .semibold, -0.015)
         case .body: (16, 13.5, .body, .regular, 0)
-        case .label: (13, 12, .footnote, .medium, 0)
-        case .caption: (12, 11, .caption, .medium, 0)
+        // The web's floor: nothing under 13 px (less small text, 2026-10-29), on the Mac too.
+        case .label: (13, 13, .footnote, .medium, 0)
+        case .caption: (13, 13, .caption, .medium, 0)
         }
     }
 

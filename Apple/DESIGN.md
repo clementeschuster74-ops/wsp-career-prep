@@ -42,12 +42,12 @@ colors:
   card-border-hover-dark: '#3a414a'
   control-border: '#76828c'
   control-border-dark: '#6b7783'
-  mark-mastered: '#1f9d5c'
-  mark-mastered-dark: '#5fd394'
-  mark-weak: '#ff3b30'
-  mark-weak-dark: '#ff5c57'
-  mark-star: '#c48600'
-  mark-star-dark: '#ffc21a'
+  mark-mastered: '#0284c7'
+  mark-mastered-dark: '#38bdf8'
+  mark-weak: '#e5383b'
+  mark-weak-dark: '#ff5b5b'
+  mark-star: '#c98a00'
+  mark-star-dark: '#fbbf24'
   weak: '#b42318'
   weak-dark: '#f0756d'
   shaky: '#8a5a12'
@@ -85,7 +85,7 @@ typography:
     fontWeight: 500
   caption:
     fontFamily: 'Inter'
-    fontSize: '12pt'
+    fontSize: '13pt'
     fontWeight: 500
 rounded:
   sm: '6pt'
@@ -218,15 +218,19 @@ Prep Cyan is the app's tint (`AccentColor`), so system controls and links pick i
 
 ### Semantic
 
-- **Marks** (`mark-mastered` crown, `mark-star` star, `mark-weak` triangle) and the study states
-  (`weak`, `shaky`, `star`): meanings locked.
+- **Marks** (`mark-mastered` crown in sky cyan, `mark-star` star in gold, `mark-weak` triangle in
+  red, the website's since 2026-10-28) and the study states (`weak`, `shaky`, `star`): meanings
+  locked.
+- **Applications tracker** (`date-open` and `date-soon` cell fills with their `on-` text,
+  `grid-head` and `grid-band` with `on-grid`, the program pills `pill` and `pill-on`): the tracker
+  only. **Path map** (`path-*`): Path only.
 - **Difficulty** (`level-easy`, `level-medium`, `level-hard`) and **frequency tiers**
   (`tier-always`, `tier-usually`).
 
 ### Named Rules
 
 **The Highlighter Rule.** Prep Cyan marks what is selected or current; Progress Green marks what is
-done, understood, mastered or improving. Neither is a large fill or a decorative wash. Green never
+done, understood or improving (the Mastered crown keeps its own cyan mark color). Neither is a large fill or a decorative wash. Green never
 marks selection, links or the focus ring.
 
 **The Token Rule.** Colors only through the `Token` styles (`.ink`, `.muted`, `.brand`, …), never a
@@ -246,8 +250,10 @@ iPhone and iPad sizes, then the Mac's (the website's desktop scale):
 - **Headline** (600, 28 pt, -0.035em, with Title): page headings where the website has them.
 - **Title** (600, 17 pt / Mac 15 pt, -0.015em, with Headline): section headings, question prompts.
 - **Body** (400, 16 pt / Mac 13.5 pt, with Body): answers, coach messages, descriptions.
-- **Label** (500, 13 pt / Mac 12 pt, with Footnote): metadata, chips, buttons, fields.
-- **Caption** (500, 12 pt / Mac 11 pt, with Caption): the smallest metadata; 11 pt is the floor.
+- **Label** (500, 13 pt, with Footnote): metadata, chips, buttons, fields.
+- **Caption** (500, 13 pt, with Caption): the smallest metadata. 13 pt is the floor on every
+  device, as the website's "less small text" (2026-10-29): a helper line that would need a smaller
+  size goes, or stays for VoiceOver only.
 
 System chrome (tab bar labels, navigation titles, menus, alerts) keeps the system font, because
 Apple draws it.
