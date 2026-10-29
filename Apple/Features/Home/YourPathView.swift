@@ -249,10 +249,6 @@ private struct PathNode: View {
         let start = look == .next
         let name = HomeRules.itemName(stage, item, in: catalog)
         ZStack(alignment: .topLeading) {
-            if let art {
-                PathPicture(art: art, n: n, phone: phone)
-                    .position(x: artX, y: 37)
-            }
             Button {
                 router.openAddress(item.to, in: catalog)
             } label: {
@@ -278,6 +274,13 @@ private struct PathNode: View {
             .accessibilityAddTraits(.isButton)
         }
         .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
+        // Drawn over the row, as the web's absolutely placed picture: it adds nothing to its height.
+        .overlay {
+            if let art {
+                PathPicture(art: art, n: n, phone: phone)
+                    .position(x: artX, y: 37)
+            }
+        }
     }
 }
 
