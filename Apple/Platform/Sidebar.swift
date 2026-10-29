@@ -110,10 +110,11 @@ struct Sidebar: View {
         VStack(spacing: 0) {
             List(selection: $selection) {
                 SwiftUI.Section {
-                    ForEach(Page.allCases.filter(\.isTab), id: \.self) { destination($0) }
+                    // Path sits right after Home, in the web's order (lead decision 5).
+                    ForEach(Page.allCases.filter { $0.isTab || $0 == .path }, id: \.self) { destination($0) }
                 }
                 SwiftUI.Section("Explore") {
-                    ForEach(Page.allCases.filter { !$0.isTab }, id: \.self) { destination($0) }
+                    ForEach(Page.allCases.filter { !$0.isTab && $0 != .path }, id: \.self) { destination($0) }
                 }
                 SwiftUI.Section("Chats") {
                     Label { rowTitle("Search") } icon: {

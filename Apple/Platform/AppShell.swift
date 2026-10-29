@@ -175,6 +175,7 @@ struct AppShell: View {
     @ViewBuilder private func root(_ page: Page) -> some View {
         switch page {
         case .progress: HomeView()
+        case .path: YourPathView(stage: nil)
         case .questions: QuestionBankView()
         case .coach:
             let key = startKey

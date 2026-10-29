@@ -1,37 +1,31 @@
 import SwiftUI
 
-// Home, the landing page (src/components/home/Home.tsx `Overview`), which replaced Progress, the
-// Report Card and Focus Areas: where the student is on the way to ready and what to do next, on one
-// screen, then what they left unfinished. The placement test (/home/test), Your path (/home/path)
-// and the achievements (/home/achievements) are screens of their own, routes the shell pushes.
+// Home, the landing page (src/components/home/Home.tsx `Overview`): where the student is on the way
+// to ready and what to do next. The placement test (/home/test) and the achievements
+// (/home/achievements) are screens of their own, routes the shell pushes; Path (/path) is its own
+// place, also pushed from here.
 //
-// Home v2 (owner, 2026-10-23): a dense bento in the web's colours and shapes (white tiles, 12 pt
-// corners, line icons), in the web's order:
-//   Today            Up next (a plain tile, "Up next" and its action in Prep Cyan), the week
-//                    against the goal with the interview and the week's plan, the four counts.
-//   Jump back in     what's unfinished, when there is something.
-//   Your path        the road to the interview, the stage the student is on with its checklist
-//                    (folds away, remembered).
-//   Where you stand  Your level, Weak spots, By topic.
-//   Your record      the Score trend, Achievements.
-// The First Screen Rule (DESIGN.md): the first screen ends at the end of the last block that fits,
-// what follows starting below the screen's edge. That start closes up as the page scrolls (what
-// follows rises twice as fast until it sits in place), so no empty band shows once scrolling starts
-// (owner, 2026-10-23: "make the page move up when you scroll"); scrolling down also hides the tab
-// bar (`hidesTabBarOnScroll`).
-// iPhone ("Today", owner, 2026-10-23, chosen on the design canvas): Up next, Your path at a glance
-// and the week make the first screen, in the web's cards and colors; then Jump back in, Where you
-// stand, and Your record with the counts two by two. One column of tiles, 16 pt margins, 12 pt gaps. iPad and Mac:
-// Up next beside the week, the counts four across, Your level beside Weak spots, at most 1120
-// wide. At accessibility text sizes everything is one column. The practice streak is the top
-// bar's flame and run. The greeting, with the interview countdown under it when there is one, is
-// the bar's title on iPad and Mac; on iPhone it heads the page and wraps, since the bar's large
-// title shares its row with the flame and initials and a name ran under them.
+// The hierarchy (owner, 2026-10-29, "Hero + sections": less bento, hierarchical boxes with some
+// bento), every piece of the web's Home kept:
+//   Your next step   the hero: the stage track, the step, "Start mock →", then what to do instead.
+//   At a glance      the bento: the level beside the weekly goal, then the four counts.
+//   Quick actions, Upcoming dates, Achievements, Your progress (Weak spots, Mock interviews, the
+//                    Score trend, By topic): titled sections of full-width cards.
+// iPhone: one column in that order, 16 pt margins. iPad and Mac: a main column (the hero, Quick
+// actions, Your progress) beside a 340 pt rail (At a glance, Upcoming dates, Achievements), at most
+// 1120 wide. At accessibility text sizes everything is one column. The practice streak is the top
+// bar's flame. The greeting, with the interview countdown under it when there is one, is the bar's
+// title on iPad and Mac; on iPhone it heads the page and wraps.
 //
-// Native touches: large title, bar items with the system's glass, system sheets and popovers,
-// Dynamic Type that stacks the grid.
+// The First Screen Rule (DESIGN.md): in each column, the first screen ends at the end of the last
+// section that fits; what follows starts below the screen's edge and closes up as the page
+// scrolls (it rises twice as fast until it sits in place), so no empty band shows once scrolling
+// starts. Scrolling down also hides the iPhone tab bar (`hidesTabBarOnScroll`).
+//
+// Native touches: bar items with the system's glass, system sheets and popovers, Dynamic Type
+// that stacks the bento.
 
-/// What Home and Your path both read: readiness for the role, the path's stages and their
+/// What Home and Path both read: readiness for the role, the path's stages and their
 /// checklists, and the stage the student is on.
 struct HomeData {
     let progress: Progress.State
@@ -42,7 +36,7 @@ struct HomeData {
     /// The checklists of the stages asked for (Home reads only the one the student is on).
     let items: [ReadyPath.StageId: [ReadyPath.Item]]
 
-    /// `from` is the page the drills return to: Home, or Your path.
+    /// `from` is the page the drills return to: Home, or Path.
     init(_ progress: Progress.State, role: String, from: String = ReadyPath.HOME, allStages: Bool = false, in catalog: Catalog) {
         let report = Readiness.readiness(role, progress, in: catalog)
         let path = ReadyPath.stages(report, progress.drills)
@@ -66,7 +60,7 @@ struct HomeData {
     var nextItem: ReadyPath.Item? { hereItems.first { !$0.done } }
 
     /// The suggested interview of each kind the Mock Interviews stage counts (the Superday first,
-    /// for a final round), opened at its setup (Home.tsx:360-380).
+    /// for a final round), opened at its setup (Home.tsx `useMockLinks`).
     static func mockLinks(_ role: String, _ progress: Progress.State, in catalog: Catalog) -> [Behavioral.MockKind: String] {
         let lists = Mock.Lists(drills: progress.drills, starred: progress.starred)
         let all = MockSuggestions.suggestionsFor(
@@ -84,20 +78,25 @@ struct HomeData {
     }
 }
 
-/// What Home's tiles read beyond `HomeData`, worked out with it once per change of progress, role
-/// or content, never again while the page measures its layout.
+/// What Home's sections read beyond `HomeData`, worked out with it once per change of progress,
+/// role or content, never again while the page measures its layout.
 struct HomeTilesData {
-    let jump: [HomeRules.Jump]
     let counts: HomeRules.Counts
     let badges: [Badges.Status]
     let weak: [Focus.WeakConcept]
+    let quick: [HomeRules.Quick]
+    let others: [HomeRules.Other]
+    /// The finished mock interviews, latest first.
+    let mocks: [Progress.MockInterview]
 
     init(_ data: HomeData, in catalog: Catalog) {
         let progress = data.progress
-        jump = HomeRules.jumpBackIn(progress, role: data.role, in: catalog)
         counts = HomeRules.counts(progress, role: data.role, in: catalog)
         badges = Badges.badgeStatus(progress, data.role, in: catalog)
         weak = Focus.focusAreas(progress.drills, progress.focus, progress.sessions, in: catalog).concepts
+        quick = HomeRules.quickActions(progress, role: data.role, in: catalog)
+        others = HomeRules.others(data.role, progress, in: catalog)
+        mocks = Progress.mocksByDate(progress).filter(\.done)
     }
 }
 
@@ -120,8 +119,8 @@ struct HomeView: View {
         let first = HomeRules.firstName(Student.studentName(learnerStore.learner.name))
         let greeting = HomeRules.greeting(returning: HomeRules.returning(progress), first: first)
         let countdown = HomeRules.countdown(days: goalsStore.goals.interviewDate.map { GoalsStore.daysUntil($0) })
-        // The layout's own state lives in HomePhases, so measuring it never works the data out again.
-        HomePhases(
+        // The layout's own state lives in HomePage, so measuring it never works the data out again.
+        HomePage(
             data: data, tiles: HomeTilesData(data, in: content),
             heading: isRegularWidth ? nil : (greeting, countdown))
             .background(.page)
@@ -152,29 +151,49 @@ struct HomeView: View {
     }
 }
 
-/// The phases in their scroll view, and the layout state the First Screen Rule needs.
-private struct HomePhases: View {
+/// The sections in their scroll view, and the layout state the First Screen Rule needs.
+private struct HomePage: View {
     let data: HomeData
     let tiles: HomeTilesData
     /// iPhone: the greeting and the countdown, heading the page.
     let heading: (greeting: String, countdown: String?)?
 
-    @Environment(GoalsStore.self) private var goalsStore
-    @Environment(Router.self) private var router
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// The First Screen Rule (DESIGN.md): the scroll view's visible height and what lies under its
-    /// bottom edge (the tab bar, the home indicator), and where each block's tiles end in the page,
-    /// so the first screen ends at the end of a block.
+    /// The First Screen Rule: the scroll view's visible height and what lies under its bottom edge
+    /// (the tab bar, the home indicator), and where each section sits in the page.
     @State private var fold = Fold()
-    @State private var ends: [Int: CGFloat] = [:]
-    /// How far the page has scrolled, up to `lift` (past it nothing here changes).
+    @State private var frames: [Slot: Span] = [:]
+    /// How far the page has scrolled, up to the largest lift (past it nothing here changes).
     @State private var scrolled: CGFloat = 0
 
-    /// The blocks in order: Today (Up next; on iPhone Your path at a glance, then the week), Jump
-    /// back in, then the phases (wide only: Your path in full).
-    private enum Block: Int, CaseIterable {
-        case today, week, jump, path, stand, record
+    /// The sections in reading order. Wide, the hero, Quick actions and Your progress make the
+    /// main column; At a glance, Upcoming dates and Achievements the rail.
+    private enum Slot: Int, CaseIterable {
+        case hero, glance, quick, upcoming, achievements, progress
+    }
+
+    private struct Span: Equatable {
+        var minY: CGFloat
+        var maxY: CGFloat
+    }
+
+    private struct Fold: Equatable {
+        var width: CGFloat = 0
+        var visible: CGFloat = 0
+        var under: CGFloat = 0
+    }
+
+    /// Two columns on a regular width; one at accessibility text sizes.
+    private var wide: Bool { isRegularWidth && !typeSize.isAccessibilitySize }
+    private var gutter: CGFloat { isRegularWidth ? 24 : 16 }
+
+    private func column(_ slot: Slot) -> Int {
+        guard wide else { return 0 }
+        switch slot {
+        case .hero, .quick, .progress: return 0
+        case .glance, .upcoming, .achievements: return 1
+        }
     }
 
     var body: some View {
@@ -191,37 +210,43 @@ private struct HomePhases: View {
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, gutter)
                     .padding(.bottom, 16)
                 }
-                block(.today) { today }
-                if !wide {
-                    // iPhone (owner, 2026-10-23, "Today"): the week ends the first screen; the
-                    // counts move to Your record.
-                    block(.week) { ThisWeek(progress: data.progress) }
-                    if !tiles.jump.isEmpty {
-                        block(.jump) { HomeJumpBackIn(items: tiles.jump) }
+                if wide {
+                    HStack(alignment: .top, spacing: 24) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            slot(.hero) { hero }
+                            slot(.quick) { QuickActionsSection(rows: tiles.quick) }
+                            slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
+                        }
+                        .frame(minWidth: 0, maxWidth: .infinity)
+                        VStack(alignment: .leading, spacing: 0) {
+                            slot(.glance) { glance }
+                            slot(.upcoming) { UpcomingSection(progress: data.progress) }
+                            slot(.achievements) { AchievementsSection(badges: tiles.badges) }
+                        }
+                        .frame(width: 340)
                     }
                 } else {
-                    block(.path, heading: PhaseHeader("Your path") {
-                        PhaseLink(title: HomeRules.pathCount(data.path)) { router.open(.yourPath()) }
-                    }) {
-                        PathTiles(
-                            path: data.path, here: data.here, items: data.hereItems,
-                            interview: goalsStore.goals.interviewDate.map(GoalsStore.interviewDay)
-                        )
-                    }
+                    slot(.hero) { hero }
+                    slot(.glance) { glance }
+                    slot(.quick) { QuickActionsSection(rows: tiles.quick) }
+                    slot(.upcoming) { UpcomingSection(progress: data.progress) }
+                    slot(.achievements) { AchievementsSection(badges: tiles.badges) }
+                    slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
                 }
-                block(.stand, heading: PhaseHeader("Where you stand")) { stand }
-                block(.record, heading: PhaseHeader("Your record")) { record }
             }
-            .environment(\.bentoTiles, true)
+            // Both bounds on each frame: the column takes the width offered (at most 1120) even if
+            // a child asks for more, so no child can widen the scroll content past the window.
+            .frame(minWidth: 0, maxWidth: 1120, alignment: .leading)
+            .padding(.horizontal, gutter)
+            .frame(minWidth: 0, maxWidth: .infinity)
             .padding(.top, 8)
             .padding(.bottom, 40)
             .coordinateSpace(.named(Self.page))
         }
         .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, y in
-            let next = min(y, lift)
+            let next = min(y, maxLift)
             if next != scrolled { scrolled = next }
         }
         .hidesTabBarOnScroll()
@@ -236,114 +261,60 @@ private struct HomePhases: View {
 
     private static let page = "home.page"
 
-    private struct Fold: Equatable {
-        var width: CGFloat = 0
-        var visible: CGFloat = 0
-        var under: CGFloat = 0
+    private var hero: some View {
+        HomeHero(data: data, others: tiles.others, limit: wide ? 5 : 3)
     }
 
-    /// Two columns on a regular width; one at accessibility text sizes.
-    private var wide: Bool { isRegularWidth && !typeSize.isAccessibilitySize }
-    private var gutter: CGFloat { isRegularWidth ? 24 : 16 }
-
-    /// The last block that shows whole on the first screen, before the last block (which needs no
-    /// room after it); nil when not even Today fits, as at large text sizes.
-    private var lastOnFirstScreen: Block? {
-        guard fold.visible > 0 else { return nil }
-        let fits = ends.filter { $0.key < Block.record.rawValue && $0.value <= fold.visible }.map(\.key)
-        return fits.max().flatMap(Block.init(rawValue:))
-    }
-
-    /// How much lower what follows the first screen starts at first: down past the screen's bottom
-    /// edge, so the screen ends at the last block that fits, never cut off by the edge or the tab bar.
-    private var lift: CGFloat {
-        guard let last = lastOnFirstScreen, let end = ends[last.rawValue] else { return 0 }
-        return max(0, fold.visible + fold.under - end - Self.gap(last))
-    }
-
-    private static func gap(_ block: Block) -> CGFloat { block == .today ? 12 : 28 }
-
-    /// A block: its heading, if it has one, then its tiles in the page's column. A block after the
-    /// first screen is drawn `lift` lower, less what has been scrolled: as the page moves up, it
-    /// rises into place, closing the gap (drawn lower only, so its place in the page, and what
-    /// `ends` measures to decide the first screen, never moves).
-    private func block(
-        _ which: Block, heading: (some View)? = Optional<EmptyView>.none, @ViewBuilder tiles: () -> some View
-    ) -> some View {
-        let gap = Self.gap(which)
-        let after = lastOnFirstScreen.map { which.rawValue > $0.rawValue } ?? false
-        return VStack(alignment: .leading, spacing: 12) {
-            if let heading { heading }
-            tiles()
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.page)).maxY } action: {
-                    ends[which.rawValue] = $0
-                }
-        }
-        // Both bounds on each frame: the column takes the width offered (at most 1120) even if a
-        // child asks for more, so no child can widen the scroll content past the window.
-        .frame(minWidth: 0, maxWidth: 1120, alignment: .leading)
-        .padding(.horizontal, gutter)
-        .frame(minWidth: 0, maxWidth: .infinity)
-        .padding(.bottom, gap)
-        .offset(y: after ? max(0, lift - scrolled) : 0)
-    }
-
-    /// iPhone: Up next, then Your path at a glance (the week follows as a block of its own). Wide, a
-    /// bento: Up next beside the week, then Jump back in beside the counts two by two (the counts
-    /// four across when there is nothing to jump back to), so Your path still fits the first screen.
-    @ViewBuilder private var today: some View {
-        let progress = data.progress
-        let upNext = UpNextCard(stage: data.here, items: data.hereItems, progress: progress, role: data.role)
-        let week = ThisWeek(progress: progress)
+    /// At a glance: on iPhone the level beside the weekly goal over the counts in a row; in the
+    /// rail the level, the counts two by two, then the weekly goal.
+    @ViewBuilder private var glance: some View {
+        let level = LevelTile(report: data.report)
+        let goal = WeeklyGoalTile(progress: data.progress)
         VStack(spacing: 12) {
             if wide {
-                HomeGrid(columns: 2, spacing: 12) {
-                    upNext
-                    week
-                }
-                if tiles.jump.isEmpty {
-                    StatisticsCard(counts: tiles.counts, across: 4)
-                } else {
-                    HomeGrid(columns: 2, spacing: 12) {
-                        HomeJumpBackIn(items: tiles.jump)
-                        StatisticsCard(counts: tiles.counts, across: 2)
-                    }
-                }
-            } else {
-                upNext
-                PathGlance(path: data.path, here: data.here)
-            }
-        }
-    }
-
-    @ViewBuilder private var stand: some View {
-        let level = LevelCard(report: data.report)
-        let weak = WeakSpots(weak: tiles.weak)
-        let topics = ByTopic(topics: data.report.card.topics, progress: data.progress)
-        if wide {
-            VStack(spacing: 12) {
-                HomeGrid(columns: 2, spacing: 12) {
-                    level
-                    weak
-                }
-                topics
-            }
-        } else {
-            VStack(spacing: 12) {
                 level
-                weak
-                topics
+                CountsGrid(counts: tiles.counts, across: 2)
+                goal
+            } else {
+                HomeGrid(columns: typeSize.isAccessibilitySize ? 1 : 2, spacing: 12) {
+                    level
+                    goal
+                }
+                CountsGrid(counts: tiles.counts)
             }
         }
     }
 
-    @ViewBuilder private var record: some View {
-        let trend = ScoreTrendView(progress: data.progress)
-        let achievements = AchievementsTile(badges: tiles.badges)
-        VStack(spacing: 12) {
-            if !wide { StatisticsCard(counts: tiles.counts, across: 2) }
-            trend
-            achievements
-        }
+    // MARK: The First Screen Rule
+
+    /// Where each column's first cut section starts, and how much lower it (and what follows it in
+    /// the column) is drawn: down past the screen's bottom edge, so the first screen ends at the
+    /// last section that fits. None when the column's first section doesn't fit either (large
+    /// text sizes) or nothing is cut.
+    private func lift(_ col: Int) -> (from: Slot, by: CGFloat)? {
+        guard fold.visible > 0 else { return nil }
+        let slots = Slot.allCases.filter { column($0) == col && frames[$0] != nil }
+        guard let cut = slots.first(where: { frames[$0]!.maxY > fold.visible }), cut != slots.first,
+              let start = frames[cut]?.minY, start < fold.visible + fold.under
+        else { return nil }
+        return (cut, fold.visible + fold.under - start)
+    }
+
+    private var maxLift: CGFloat { max(lift(0)?.by ?? 0, lift(1)?.by ?? 0) }
+
+    /// A section in its column: measured where it sits in the page, then drawn `lift` lower (less
+    /// what has been scrolled) when it starts after the first screen. Drawn lower only, so its
+    /// place in the page, and what `frames` measures, never moves.
+    private func slot(_ which: Slot, @ViewBuilder content: () -> some View) -> some View {
+        let shift = lift(column(which)).flatMap { which.rawValue >= $0.from.rawValue ? $0.by : nil } ?? 0
+        return content()
+            .onGeometryChange(for: Span.self) {
+                let f = $0.frame(in: .named(Self.page))
+                return Span(minY: f.minY, maxY: f.maxY)
+            } action: {
+                frames[which] = $0
+            }
+            .padding(.bottom, which == .hero && !wide ? 16 : 28)
+            .offset(y: max(0, shift - scrolled))
     }
 }

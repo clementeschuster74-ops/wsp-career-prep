@@ -1,14 +1,12 @@
 import SwiftUI
 
-// Home's cards (src/components/home/Home.tsx), each in the web's words: Up next, the practice
-// streak, Statistics (the four counts and the Achievements row), Your level with Your path (one
-// card, the five stages in a row), Jump back in, Weak spots and Mock interviews. HomeView lays them
-// out (one column on iPhone, two on iPad and Mac); Your path reuses Up next. The lists are
-// DashboardView's `Panel` over compact `HomeRow`s. Nothing here decides a rule: HomeRules does,
-// pinned to the web's rendered page by HomeViewTests.
+// Home's shared pieces (src/components/home/Home.tsx): the row every list card uses, the practice
+// streak (the bar's flame and its details), the level's ladder and how it's worked out, Weak spots
+// and Mock interviews. HomeView lays the page out; HomeHero, HomeGlance and HomeSections hold its
+// parts. Nothing here decides a rule: HomeRules does.
 //
-// Native touches: whole-card buttons with one accessibility name, system sheets and popovers,
-// system meters, Dynamic Type that stacks the layouts, one polite announcement for the streak line.
+// Native touches: whole-row buttons with one accessibility name, system sheets and popovers,
+// system meters, Dynamic Type that stacks the rows.
 
 extension Router {
     /// The web's `navigate(to)` for an in-app address a step, row or action carries.
@@ -48,12 +46,13 @@ struct DuotoneIcon: View {
     }
 }
 
-/// A row of a Home card that opens something: a title over its meta, what sits at the end (a
-/// result, an action's name), then the chevron. At least 52 pt tall; the row is the button. At
-/// accessibility sizes the end goes under the text.
+/// A row of a Home card that opens something: a plain line icon (the web's 18 px Lucide glyph in
+/// Icon Muted, never boxed), a title over its detail, what sits at the end (a result, an action's
+/// name), then the chevron. At least 52 pt tall; the row is the button. At accessibility sizes the
+/// end goes under the text.
 struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
-    /// A line glyph at the row's start, as the web's rows have.
+    /// A Lucide or Phosphor glyph name ("lucide.target").
     let icon: String?
     let meta: Meta
     let trailing: Trailing
@@ -77,15 +76,19 @@ struct HomeRow<Meta: View, Trailing: View>: View {
             layout {
                 HStack(spacing: 12) {
                     if let icon {
-                        DuotoneIcon(icon, size: 28)
+                        Image(icon: icon)
+                            .font(.system(size: 18, weight: .regular))
+                            .foregroundStyle(.iconMuted)
+                            .frame(width: 22)
+                            .accessibilityHidden(true)
                     }
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: title)
-                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                            .font(.inter(.medium, size: 15, relativeTo: .subheadline))
                             .foregroundStyle(.inkStrong)
                         meta
                             .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(.muted)
+                            .foregroundStyle(.cardBody)
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -129,178 +132,7 @@ struct ShowAllButton: View {
     }
 }
 
-// MARK: - Up next
-
-/// The one thing to do next, the largest card: the AI's pick among the unfinished items of the
-/// stage the student is on (a second after what it would be asked settles, once per request, the
-/// pick cached in NextStep), else the first of them; with every stage done, a mock interview to
-/// keep it fresh (Home.tsx:410-474).
-///
-/// Home's v2 (owner, 2026-10-23): a tile like the others, no cyan fill and no giant button ("I do
-/// not like that giant blue button"); the web's small Prep Cyan pill for the action. The road to
-/// the interview has its own tile (`PathGlance`).
-struct UpNextCard: View {
-    let stage: ReadyPath.Stage?
-    let items: [ReadyPath.Item]
-    let progress: Progress.State
-    let role: String
-
-    @Environment(GoalsStore.self) private var goals
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-    @Environment(\.panelsInList) private var inList
-    @Environment(\.isRegularWidth) private var isRegularWidth
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private struct Asked: Equatable {
-        let body: String
-        let pickId: String?
-        let reason: String?
-    }
-    @State private var asked: Asked?
-    @State private var requests = RequestMemo()
-
-    // Explicit: the private state would make the memberwise init file-private.
-    init(stage: ReadyPath.Stage?, items: [ReadyPath.Item], progress: Progress.State, role: String) {
-        self.stage = stage
-        self.items = items
-        self.progress = progress
-        self.role = role
-    }
-
-    var body: some View {
-        let steps = NextStep.candidates(stage, items, in: catalog)
-        let request = requests.body(role: role, progress: progress, goals: goals.goals, catalog: catalog) {
-            NextStep.requestBody(steps, Learner.learnerModel(role: role, progress: progress, goals: goals.goals, in: catalog))
-        }
-        let cached = NextStep.cachedPick(request)?.pick
-        let pick: (id: String?, reason: String?) =
-            asked?.body == request ? (asked?.pickId, asked?.reason) : (cached?.id, cached?.reason)
-        let chosen = HomeRules.recommended(steps, pickId: pick.id, reason: pick.reason)
-        let step = chosen?.step ?? HomeRules.DONE_STEP
-        let kicker = HomeRules.kicker(step: chosen?.step, stage: stage)
-        Group {
-            if inList {
-                SwiftUI.Section {
-                    face(step, reason: chosen?.reason, kicker: kicker)
-                        .listRowInsets(.homeCard)
-                }
-                .listRowBackground(Color.surface)
-            } else {
-                face(step, reason: chosen?.reason, kicker: kicker)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .homeCardSurface()
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Up next")
-        .task(id: request) {
-            guard !steps.isEmpty, NextStep.cachedPick(request) == nil else { return }
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled else { return }
-            let reply = await NextStep.askNextStep(request)
-            guard !Task.isCancelled else { return }
-            asked = Asked(body: request, pickId: reply?.id, reason: reply?.reason)
-        }
-    }
-
-    /// The web's Up next, compact (owner, 2026-10-23: "too big and could be more polished"): "Up
-    /// next · stage" in Prep Cyan with where the stage stands at the right, the step, the AI's reason,
-    /// then "Picked by AI" and the action as a small Prep Cyan pill. The whole card is one button, as
-    /// the web's is.
-    private func face(_ step: NextStep.Step, reason: String?, kicker: String) -> some View {
-        Button {
-            router.openAddress(step.action.to, in: catalog)
-        } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        eyebrow(kicker)
-                        Spacer(minLength: 8)
-                        status
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        eyebrow(kicker)
-                        status
-                    }
-                }
-                Text(verbatim: step.title)
-                    .font(.inter(.semibold, size: 20, relativeTo: .title3))
-                    .tracking(-0.4)
-                    .foregroundStyle(.inkStrong)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
-                if let reason {
-                    Text(verbatim: readable(reason))
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .lineSpacing(2)
-                        .foregroundStyle(.cardBody)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                }
-                Spacer(minLength: 12)
-                let bottom = typeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                    : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-                bottom {
-                    Group {
-                        if reason != nil {
-                            // Kept on one line with its sparkle, never "AI" alone.
-                            Text("\(Image(icon: "phosphor.sparkle"))\u{00A0}Picked\u{00A0}by\u{00A0}AI")
-                                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                                .foregroundStyle(.muted)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: 6) {
-                        Text(verbatim: step.action.label)
-                        Image(icon: "lucide.arrow-right")
-                            .accessibilityHidden(true)
-                    }
-                    .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
-                    .foregroundStyle(.page)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 36)
-                    .background(Color.brand, in: .capsule)
-                    .fixedSize()
-                }
-            }
-            .multilineTextAlignment(.leading)
-            // Beside the week on iPad, the action sits at the card's foot.
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(HomeRules.upNextLabel(step))
-        .accessibilityValue(reason.map { "\(readable($0)) Picked by AI" } ?? "")
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func eyebrow(_ kicker: String) -> some View {
-        Text(verbatim: kicker)
-            .font(.inter(.semibold, size: 13, relativeTo: .footnote))
-            .foregroundStyle(.brand)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder private var status: some View {
-        if let stage {
-            Text(verbatim: stage.status)
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func readable(_ reason: String) -> String {
-        HomeRules.readable(reason) { catalog.question(number: $0)?.q }
-    }
-}
-
-/// Up next's request, kept while the role, progress, goals and content it was built from stay the
+/// An AI pick's request, kept while the role, progress, goals and content it was built from stay the
 /// same: building it (the student model, serialised to JSON, more than once when it's long) ran on
 /// every redraw of the card. The candidates come from the same inputs.
 @MainActor final class RequestMemo {
@@ -322,9 +154,11 @@ struct UpNextCard: View {
 
 // MARK: - Practice streak
 
-/// The run so far with the flame, the best, and the last seven days as dated tiles (filled when
-/// practiced, today outlined until it is); unless today is done, a nudge to the next thing on the
-/// path (Home.tsx:650-757). It opens from the bar's streak item.
+/// "Practice streak" (Home.tsx `PracticeStreak`): the run so far with the flame, the best, the
+/// last seven days as dated tiles (filled when practiced, a snowflake where a streak freeze kept the
+/// run, today outlined until it's done), the freezes held and when the next is earned, and, unless
+/// today is done, a nudge to the next thing on the path. The native daily reminder follows. It opens
+/// from the bar's streak item.
 struct StreakDetail: View {
     let progress: Progress.State
     /// The first unfinished item of the stage the student is on.
@@ -336,24 +170,24 @@ struct StreakDetail: View {
 
     var body: some View {
         let days = Activity.practiceDays(progress)
-        let streak = Activity.streaks(days)
-        let week = HomeRules.week(days)
+        let streak = Activity.streakState(days)
+        let week = HomeRules.week(days, frozen: streak.frozen)
         let doneToday = week.last?.practiced ?? false
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 DuotoneIcon(
-                    "flame", fill: HomeRules.flame(current: streak.current, doneToday: doneToday) == .lit ? .tierAlways : nil,
-                    outline: streak.current > 0 ? .inkStrong : .iconFaint, size: 44
+                    "flame", fill: HomeRules.flame(current: streak.current, doneToday: doneToday) == .lit ? .tierAlways : .tab,
+                    outline: doneToday ? .inkStrong : .iconFaint, size: 44
                 )
-                .opacity(streak.current > 0 ? 1 : 0.6)
                 Text("\(Text(String(streak.current)).font(.inter(.bold, size: 32, relativeTo: .largeTitle)).foregroundStyle(.inkStrong).monospacedDigit()) \(Text("\(HomeRules.streakUnit(streak.current)) in a row").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.cardBody))")
+                    .contentTransition(.numericText())
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(streak.current) \(HomeRules.streakUnit(streak.current)) in a row")
                 Spacer(minLength: 0)
                 if let best = HomeRules.best(streak.longest) {
                     Text(best)
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.cardBody)
                         .monospacedDigit()
                 }
@@ -362,7 +196,7 @@ struct StreakDetail: View {
                 ForEach(week) { tile in
                     VStack(spacing: 6) {
                         Text(tile.weekday)
-                            .font(.inter(tile.isToday ? .semibold : .regular, size: 10, relativeTo: .caption2))
+                            .font(.inter(tile.isToday ? .semibold : .regular, size: 13, relativeTo: .footnote))
                             .foregroundStyle(tile.isToday ? Color.inkStrong : Color.muted)
                         dayTile(tile)
                     }
@@ -373,6 +207,28 @@ struct StreakDetail: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("The last seven days")
+            .padding(.top, 16)
+            // The freezes held, and how many more days in a row earn the next.
+            HStack(spacing: 10) {
+                Image(icon: "lucide.snowflake")
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(streak.freezes > 0 ? Color.brand : Color.iconFaint)
+                    .accessibilityHidden(true)
+                Text("\(Text(String(streak.freezes)).font(.inter(.semibold, size: 14, relativeTo: .subheadline)).monospacedDigit()) \(streak.freezes == 1 ? "streak freeze" : "streak freezes")")
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(.inkStrong)
+                    .accessibilityLabel("\(HomeRules.freezeCount(streak.freezes)): each one keeps your streak when you miss a day")
+                Spacer(minLength: 8)
+                if streak.toNext > 0 {
+                    Text("+1 in \(streak.toNext) \(streak.toNext == 1 ? "day" : "days")")
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .monospacedDigit()
+                        .foregroundStyle(.cardBody)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
+            .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1) }
             .padding(.top, 16)
             if !doneToday, let next {
                 Button {
@@ -400,33 +256,39 @@ struct StreakDetail: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// A dated tile: filled in progress green once practiced, today outlined until it is, the
-    /// other days hairlined.
+    /// A dated tile: filled in Progress Green once practiced, Brand Soft with a snowflake where a
+    /// freeze kept the run, today outlined until it's done, the other days hairlined.
     private func dayTile(_ tile: HomeRules.Tile) -> some View {
-        Text(String(tile.day))
-            .font(.inter(.medium, size: 11, relativeTo: .caption2))
-            .monospacedDigit()
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(tile.state == .practiced ? Color.onInk : tile.state == .today ? Color.inkStrong : Color.muted)
-            .frame(maxWidth: 36, maxHeight: 36)
-            .aspectRatio(1, contentMode: .fit)
-            .background {
-                switch tile.state {
-                case .practiced: RoundedRectangle(cornerRadius: 8).fill(Color.progress)
-                case .today: RoundedRectangle(cornerRadius: 8).strokeBorder(Color.inkStrong, lineWidth: 2)
-                case .missed:
-                    RoundedRectangle(cornerRadius: 8).fill(Color.page)
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.cardBorder))
-                }
+        Group {
+            if tile.state == .frozen {
+                Image(icon: "lucide.snowflake")
+                    .font(.system(size: 16, weight: .medium))
+            } else {
+                Text(String(tile.day))
+                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                    .monospacedDigit()
             }
-            .frame(maxWidth: .infinity)
+        }
+        .foregroundStyle(tile.state == .practiced ? Color.onInk : tile.state == .frozen ? Color.brand : tile.state == .today ? Color.inkStrong : Color.muted)
+        .frame(maxWidth: 36, minHeight: 36)
+        .aspectRatio(1, contentMode: .fit)
+        .background {
+            switch tile.state {
+            case .practiced: RoundedRectangle(cornerRadius: 8).fill(Color.progress)
+            case .frozen: RoundedRectangle(cornerRadius: 8).fill(Color.brandSoft)
+            case .today: RoundedRectangle(cornerRadius: 8).strokeBorder(Color.inkStrong, lineWidth: 2)
+            case .missed:
+                RoundedRectangle(cornerRadius: 8).fill(Color.page)
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.cardBorder))
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
 /// The streak in the top bar, Duolingo-style: Scott's flame and the run, no chip. Coral once today
-/// is practiced, grey otherwise; it lights with a small pop and the fill coming in when practice
-/// newly counts while the bar shows (none under Reduce Motion). Opens "Practice streak" in a sheet
-/// (iPhone) or popover (iPad).
+/// is practiced, grey otherwise; it lights with a small pop when practice newly counts while the
+/// bar shows (none under Reduce Motion). Opens "Practice streak" in a sheet (iPhone) or popover.
 struct StreakBarItem: View {
     let progress: Progress.State
     let next: ReadyPath.Item?
@@ -438,15 +300,15 @@ struct StreakBarItem: View {
 
     var body: some View {
         let days = Activity.practiceDays(progress)
-        let streak = Activity.streaks(days)
+        let streak = Activity.streakState(days)
         let doneToday = days.contains(Activity.dayKey(Progress.now()))
         let lit = HomeRules.flame(current: streak.current, doneToday: doneToday) == .lit
         Button {
             open = true
         } label: {
             HStack(spacing: 4) {
-                // The fill is always there, clear until lit, so it can come in.
-                DuotoneIcon("flame", fill: Color.tierAlways.opacity(lit ? 1 : 0), outline: lit ? .inkStrong : .iconFaint, size: 28)
+                // The fill is always there (Tab until lit), so the coral can come in.
+                DuotoneIcon("flame", fill: lit ? Color.tierAlways : Color.tab, outline: lit ? .inkStrong : .iconFaint, size: 28)
                     .keyframeAnimator(initialValue: 1.0, trigger: lights) { icon, scale in
                         icon.scaleEffect(scale)
                     } keyframes: { _ in
@@ -454,8 +316,9 @@ struct StreakBarItem: View {
                         SpringKeyframe(1, duration: 0.3)
                     }
                 Text(String(streak.current))
-                    .font(.inter(.bold, size: 15, relativeTo: .subheadline))
+                    .font(.inter(.bold, size: 17, relativeTo: .headline))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
                     .foregroundStyle(lit ? Color.inkStrong : Color.muted)
             }
             .animation(reduceMotion ? nil : Motion.control, value: lit)
@@ -466,119 +329,56 @@ struct StreakBarItem: View {
             if nowLit { lights += 1 }
         }
         .accessibilityLabel("Practice streak")
-        .accessibilityValue(HomeRules.streakValue(current: streak.current, doneToday: doneToday))
+        .accessibilityValue(HomeRules.streakValue(current: streak.current, doneToday: doneToday, freezes: streak.freezes))
         .accessibilityAddTraits(.isButton)
         .streakSheet(isPresented: $open, progress: progress, next: next)
     }
 }
 
-// MARK: - Statistics
-
-/// The four counts on quality and habit, not volume (Home.tsx:838-895), as the web lays them: four
-/// small tiles, each the count with an arrow, what it counts under it, opening that. `across` a row
-/// (four, or two by two where the words wouldn't fit whole), one a row at accessibility sizes.
-struct StatisticsCard: View {
-    let counts: HomeRules.Counts
-    var across = 2
-
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        HomeGrid(columns: typeSize.isAccessibilitySize ? 1 : across, spacing: 12) {
-            ForEach(Array(HomeRules.statList(counts).enumerated()), id: \.offset) { _, stat in
-                count(stat)
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Statistics")
+extension View {
+    /// "Practice streak": the run, the week, the freezes and the reminder, in a sheet on iPhone and a
+    /// popover on iPad and Mac, as tall as what it holds.
+    func streakSheet(isPresented: Binding<Bool>, progress: Progress.State, next: ReadyPath.Item?) -> some View {
+        modifier(StreakSheet(open: isPresented, progress: progress, next: next))
     }
+}
 
-    private func count(_ stat: (value: Int, label: String, to: String)) -> some View {
-        Button {
-            router.openAddress(stat.to, in: catalog)
-        } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(HomeRules.count(stat.value))
-                        .font(.inter(.bold, size: 24, relativeTo: .title2))
-                        .monospacedDigit()
-                        .foregroundStyle(.inkStrong)
-                    Spacer(minLength: 0)
-                    Image(icon: "lucide.arrow-right")
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(.iconMuted)
+private struct StreakSheet: ViewModifier {
+    @Binding var open: Bool
+    let progress: Progress.State
+    let next: ReadyPath.Item?
+    /// The sheet's content height, so the sheet is as tall as what it holds.
+    @State private var fitted: CGFloat = 360
+
+    func body(content: Content) -> some View {
+        content.popover(isPresented: $open, arrowEdge: .top) {
+            NavigationStack {
+                ScrollView {
+                    StreakDetail(progress: progress, next: next, onOpen: { open = false })
+                        .padding(16)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
                 }
-                Text(stat.label)
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.muted)
+                .navigationTitle("Practice streak")
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { open = false }
+                    }
+                }
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .homeCardSurface()
-            .contentShape(.rect)
+            .frame(minWidth: 320, idealWidth: 360, minHeight: 300)
+            // Bar and drag indicator are about 60 pt; a larger text size grows it, and it scrolls
+            // from the large detent rather than clipping.
+            .presentationDetents([.height(fitted + 60), .large])
+            .presentationDragIndicator(.visible)
+            .presentationCompactAdaptation(.sheet)
         }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(stat.label)
-        .accessibilityValue(HomeRules.count(stat.value))
-        .accessibilityAddTraits(.isButton)
     }
 }
 
 // MARK: - Your level
-
-/// Where the student stands for the role (Home.tsx:611-645): the level on its ladder and what is
-/// left to the goal, with how it is worked out behind the info button. Your path has a phase of its
-/// own now (`RoadTile`, `StageHereTile`).
-struct LevelCard: View {
-    let report: Readiness.Report
-
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let technical = report.technical
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                Text("Your level")
-                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                // The glyph sits on the card's 16 pt margin, its 44 pt target running past it.
-                HowItWorks(role: report.role)
-                    .padding(.trailing, -14)
-            }
-            .padding(.vertical, typeSize.isAccessibilitySize ? 8 : 0)
-            .frame(minHeight: 44)
-            Text(verbatim: HomeRules.levelTitle(report))
-                .font(.inter(.bold, size: 28, relativeTo: .title))
-                .tracking(-0.5)
-                .foregroundStyle(.inkStrong)
-            Ladder(index: technical.levelIndex, progress: technical.progress)
-                .padding(.top, 12)
-            // The goal is the top level; the others are milestones on the way.
-            Text("\(Text("Goal: \(HomeRules.goal).").font(.inter(.semibold, size: 14, relativeTo: .subheadline)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
-                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .homeCardSurface()
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Your level")
-    }
-}
 
 /// The four levels in a row, the current one marked and filled as far as they've come toward the
 /// next. Each rung is the system meter (`Bar`).
@@ -607,7 +407,7 @@ struct Ladder: View {
             VStack(alignment: .leading, spacing: 6) {
                 Bar(value: Double(HomeRules.ladderFill(i, index: index, progress: progress)) / 100, height: 8, tint: .progress)
                 Text(verbatim: stacked ? level.rawValue : level.rawValue.replacingOccurrences(of: " ", with: "\n"))
-                    .font(.inter(i == index ? .semibold : .regular, size: 12, relativeTo: .caption))
+                    .font(.inter(i == index ? .semibold : .regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(i == index ? Color.inkStrong : Color.muted)
                     .fixedSize(horizontal: true, vertical: true)
             }
@@ -619,66 +419,12 @@ struct Ladder: View {
     }
 }
 
-/// How the level is worked out: the info button at the top right of Your level. A popover on iPad
-/// and Mac, as on the web; a sheet on iPhone.
-struct HowItWorks: View {
-    let role: String
-    @Environment(\.isRegularWidth) private var isRegularWidth
-    @State private var open = false
-
-    var body: some View {
-        // The quiet pill as an icon: 44 pt on iPhone and iPad (index.css's touch rule), the Mac's
-        // own size there.
-        Button {
-            open.toggle()
-        } label: {
-            Label {
-                Text("How your level is worked out")
-            } icon: {
-                // The web's Info at 16 px, stroke 2, in Icon Muted.
-                Image(icon: "lucide.info")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(.iconMuted)
-            }
-        }
-        .labelStyle(.iconOnly)
-        .pillButton(.quiet)
-        .popover(isPresented: Binding(get: { open && isRegularWidth }, set: { open = $0 }), arrowEdge: .bottom) {
-            ScrollView {
-                LevelExplanation(role: role).padding(16)
-            }
-            .frame(width: 340)
-            .frame(maxHeight: 520)
-        }
-        .sheet(isPresented: Binding(get: { open && !isRegularWidth }, set: { open = $0 })) {
-            NavigationStack {
-                ScrollView {
-                    LevelExplanation(role: role)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
-                }
-                .navigationTitle("How your level is worked out")
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar {
-                    // The system's close button, as the plan sheet has (Esc presses it).
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { open = false }
-                    }
-                }
-            }
-            .presentationDetents([.medium, .large])
-        }
-    }
-}
-
-/// The popover's text, the web's copy exactly (ReportCard.tsx `HowItWorks`).
-private struct LevelExplanation: View {
+/// How the level is worked out, the web's copy exactly (ReportCard.tsx `HowItWorks`).
+struct LevelExplanation: View {
     let role: String
 
     private func strong(_ s: String) -> Text {
-        Text(s).font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)
+        Text(s).font(.inter(.medium, size: 14, relativeTo: .subheadline)).foregroundStyle(.inkStrong)
     }
 
     var body: some View {
@@ -694,83 +440,18 @@ private struct LevelExplanation: View {
             Text("Managing Director is the goal; the others are milestones on the way. Each topic’s next step gets you closer to it: practice its questions, then raise your average.")
             Text("Each topic gets its level the same way, from its own questions.")
         }
-        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
         .foregroundStyle(.cardBody)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// A stage's circle: a check once done, else its number, filled in for the stage the student is on.
-struct StageMark: View {
-    let stage: ReadyPath.Stage
-    let n: Int
-    let here: Bool
-
-    @ScaledMetric private var size: CGFloat
-
-    init(stage: ReadyPath.Stage, n: Int, here: Bool, size: CGFloat = 32) {
-        self.stage = stage
-        self.n = n
-        self.here = here
-        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
-    }
-
-    var body: some View {
-        ZStack {
-            if stage.done {
-                Circle().fill(Color.progress)
-                Image(icon: "lucide.check")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(.onInk)
-            } else if here {
-                Circle().fill(Color.inkStrong)
-                Text(String(n)).foregroundStyle(.onInk)
-            } else {
-                Circle().fill(Color.page)
-                Circle().strokeBorder(Color.cardBorder, lineWidth: 2)
-                Text(String(n)).foregroundStyle(.cardBody)
-            }
-        }
-        .font(.inter(.semibold, size: 13, relativeTo: .footnote))
-        .monospacedDigit()
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Jump back in
-
-/// What the student started and hasn't finished, most recent first (Home.tsx:762-835).
-struct HomeJumpBackIn: View {
-    let items: [HomeRules.Jump]
-
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-
-    var body: some View {
-        Panel(title: "Jump back in", rows: true) {
-            PanelRows(items, id: \.key) { item in
-                HomeRow(title: item.title, icon: Self.icon(item), action: { router.openAddress(item.to, in: catalog) }) {
-                    Text(verbatim: item.meta)
-                }
-            }
-        }
-    }
-
-    /// A study session's light bulb, a drill set's arrows back round, the starred questions' list.
-    private static func icon(_ item: HomeRules.Jump) -> String {
-        if item.key.hasPrefix("study-") { return "lightbulb" }
-        if item.key == "starred" { return "list-bullets" }
-        return "arrows-counter-clockwise"
-    }
-}
-
 // MARK: - Weak spots
 
-/// The concepts the student keeps missing, worst first, each with one way to fix it: Learn (its
-/// study session, opened on it) or, once learned there, Test yourself (a short drill on its
-/// questions). Five, then Show all (Home.tsx:895-975). The whole row is that one action.
+/// The concepts the student keeps missing, worst first, each a row that opens one way to fix it:
+/// Learn (its study session, opened on it) or, once learned there, Test yourself (a short drill on
+/// its questions). Five, then Show all (Home.tsx `WeakSpots`).
 struct WeakSpots: View {
     let weak: [Focus.WeakConcept]
 
@@ -782,20 +463,11 @@ struct WeakSpots: View {
     }
 
     var body: some View {
-        Panel(title: "Weak spots", rows: true, action: {
-            if !weak.isEmpty {
-                Text(String(weak.count))
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
-                    .monospacedDigit()
-                    .foregroundStyle(.cardBody)
-            }
-        }, content: {
+        Panel(title: "Weak spots", rows: !weak.isEmpty) {
             if weak.isEmpty {
                 Text(HomeRules.WEAK_EMPTY)
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 12)
+                    .foregroundStyle(.cardBody)
             } else {
                 PanelRows(all ? weak : Array(weak.prefix(HomeRules.SHOWN)), id: \.concept.id) { WeakRow(weak: $0) }
                 if weak.count > HomeRules.SHOWN {
@@ -803,7 +475,7 @@ struct WeakSpots: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-        })
+        }
     }
 }
 
@@ -815,17 +487,70 @@ private struct WeakRow: View {
 
     var body: some View {
         let link = HomeRules.weakLink(weak)
-        HomeRow(title: weak.concept.title, icon: "warning", action: { router.openAddress(link.to, in: catalog) }) {
+        HomeRow(title: weak.concept.title, action: { router.openAddress(link.to, in: catalog) }) {
             Text(verbatim: HomeRules.weakMeta(weak, in: catalog))
         } trailing: {
-            // The one action as a Prep Cyan pill: what to do next.
+            // The one action, in Prep Cyan words: what to do next.
             Text(link.label)
-                .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.brand)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 34)
-                .background(Color.brandSoft, in: .capsule)
         }
-        .accessibilityLabel("\(link.label): \(weak.concept.title)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(HomeRules.weakLabel(weak, in: catalog))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: - Mock interviews
+
+/// The finished mock interviews, latest first (Home.tsx `MockHistory`): the three kinds the path
+/// counts say Passed or Not passed, the rest how the answers went on average, as a band. Each opens
+/// its results. Five, then Show all.
+struct MockHistory: View {
+    let mocks: [Progress.MockInterview]
+    let role: String
+
+    @State private var all = false
+    @Environment(Router.self) private var router
+    @Environment(\.content) private var catalog
+
+    init(mocks: [Progress.MockInterview], role: String) {
+        self.mocks = mocks
+        self.role = role
+    }
+
+    var body: some View {
+        Panel(title: "Mock interviews", rows: !mocks.isEmpty) {
+            if mocks.isEmpty {
+                Text(HomeRules.MOCKS_EMPTY)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.cardBody)
+            } else {
+                PanelRows(all ? mocks : Array(mocks.prefix(HomeRules.SHOWN)), id: \.id) { row($0) }
+                if mocks.count > HomeRules.SHOWN {
+                    ShowAllButton(all: all, count: mocks.count) { all.toggle() }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    private func row(_ m: Progress.MockInterview) -> some View {
+        let result = HomeRules.mockResult(m, role: role, in: catalog)
+        let band = HomeRules.mockBand(m, role: role, in: catalog)
+        return HomeRow(title: Progress.mockTitle(m), action: {
+            router.openAddress("\(Routes.WebPage.mockInterviews.path)/\(m.id)", in: catalog)
+        }) {
+            Text(verbatim: HomeRules.mockMeta(m))
+        } trailing: {
+            if let result {
+                HStack(spacing: 6) {
+                    if let band { ScoreDot(band: band) }
+                    Text(verbatim: result.text)
+                        .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(result.counts && result.passed ? Color.inkStrong : Color.cardBody)
+                }
+            }
+        }
     }
 }

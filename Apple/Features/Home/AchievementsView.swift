@@ -1,8 +1,8 @@
 import SwiftUI
 
 // Achievements (src/components/home/Achievements.tsx; data/badges): milestones from what the app
-// already saves, never part of readiness. On Home, the Statistics card's bottom row says how many
-// are earned and opens the whole list at /home/achievements, by kind, as framed tiles: each earned
+// already saves, never part of readiness. On Home, the Achievements section says how many are earned,
+// shows the latest and the nearest, and opens the whole list at /home/achievements, by kind, as framed tiles: each earned
 // one with its date, the rest greyed with where they stand, and an (i) that says how it is earned.
 //
 // iPhone layout: the page is a screen pushed on the Home tab, large title "Achievements" with the
@@ -77,12 +77,15 @@ private struct AchievementTile: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
-            Text(HomeRules.badgeStatus(badge))
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-                .multilineTextAlignment(.center)
-                .padding(.top, 4)
+            // A locked badge's grey emblem already says "not yet"; only dates and counts show.
+            if HomeRules.badgeStatus(badge) != "Not yet" {
+                Text(HomeRules.badgeStatus(badge))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .monospacedDigit()
+                    .foregroundStyle(.muted)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4)
+            }
         }
         // The emblem and the words are one thing to VoiceOver; the (i) stays its own button.
         .accessibilityElement(children: .ignore)
@@ -107,7 +110,7 @@ private struct AchievementTile: View {
             .accessibilityLabel("How to earn \(badge.name)")
             .popover(isPresented: $info, arrowEdge: .top) {
                 Text(verbatim: badge.detail)
-                    .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 260, alignment: .leading)
