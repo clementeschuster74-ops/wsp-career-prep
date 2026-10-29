@@ -3,10 +3,11 @@ import Testing
 @testable import WSPPrep
 
 /// ApplicationsStore against src/data/applications.ts and src/data/applications.test.ts: the checks on
-/// a saved list (a damaged entry is dropped or repaired without costing the others, the 500 cap, an id
-/// seen twice), the date and link cleaning (the link cases are `new URL(…).href`'s own outputs), saving,
-/// replacing and removing, and the saved text. Each store test uses its own UserDefaults suite, never
-/// the real one.
+/// a saved list (a damaged entry is dropped or repaired without costing the others, a first-version
+/// entry, the 500 cap, an id seen twice), the date and link cleaning (the link cases are
+/// `new URL(…).href`'s own outputs), saving, replacing and removing, the star, the status set in a
+/// row, Home's dates (src/lib/applicationDates.ts), and the saved text. Each store test uses its own
+/// UserDefaults suite, never the real one.
 @MainActor
 struct ApplicationsStoreTests {
     /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
@@ -19,8 +20,22 @@ struct ApplicationsStoreTests {
 
     /// The web test's `draft`.
     private let draft = ApplicationDraft(
-        firm: "Goldman Sachs", role: "2028 Summer Analyst", stage: .applied, applied: "2026-10-01"
+        firm: "Goldman Sachs", program: .sa2028, role: "Investment Banking Summer Analyst", stage: .applied,
+        opens: "2026-09-15", applied: "2026-10-01", locations: "New York"
     )
+
+    /// The web test's `{ ...draft, id, updated }` as JSON.
+    private func json(_ id: String, firm: String = "Goldman Sachs", extra: String = "") -> String {
+        #"{"id":"\#(id)","firm":"\#(firm)","program":"sa-2028","role":"Investment Banking Summer Analyst","stage":"applied","opens":"2026-09-15","closes":null,"lastYear":null,"applied":"2026-10-01","latest":"","locations":"New York","coverLetter":"","link":"","notes":""\#(extra)}"#
+    }
+
+    private func app(_ id: String, updated: Double = 0, starred: Bool = false) -> JobApplication {
+        JobApplication(
+            id: id, firm: "Goldman Sachs", program: .sa2028, role: "Investment Banking Summer Analyst", stage: .applied,
+            opens: "2026-09-15", closes: nil, lastYear: nil, applied: "2026-10-01", latest: "", locations: "New York",
+            coverLetter: nil, link: "", notes: "", starred: starred, updated: updated
+        )
+    }
 
     private func saved(_ defaults: UserDefaults) throws -> [String: Any] {
         let text = try #require(defaults.string(forKey: "applications"))
@@ -37,50 +52,72 @@ struct ApplicationsStoreTests {
         withSuite { defaults in
             defaults.set(#"""
             {"v":1,"items":[
-              {"id":"good","firm":"Goldman Sachs","role":"2028 Summer Analyst","stage":"applied","applied":"2026-10-01","next":null,"link":"","notes":"","updated":5},
-              {"id":"good","firm":"Duplicate id","role":"2028 Summer Analyst","stage":"applied","applied":"2026-10-01","next":null,"link":"","notes":""},
-              {"id":"no-firm","firm":"  ","stage":"applied"},
-              {"id":"bad id!","firm":"Goldman Sachs"},
+              \#(json("good", extra: #","updated":5"#)),
+              \#(json("good", firm: "Duplicate id")),
+              \#(json("no-firm", firm: "  ")),
+              \#(json("bad id!")),
               null,
-              {"id":"repaired","firm":"  Evercore  ","stage":"hired","applied":"2026-02-30","next":"soon","link":"javascript:alert(1)","notes":7,"updated":null}
+              {"id":"repaired","firm":"  Evercore  ","program":"sa-2099","stage":"hired","applied":"2026-02-30","closes":"soon",
+               "coverLetter":"maybe","link":"javascript:alert(1)","notes":7,"updated":1e400}
             ]}
             """#, forKey: "applications")
             #expect(ApplicationsStore(defaults: defaults).applications == [
+                app("good", updated: 5),
                 JobApplication(
-                    id: "good", firm: "Goldman Sachs", role: "2028 Summer Analyst", stage: .applied,
-                    applied: "2026-10-01", next: nil, link: "", notes: "", updated: 5
-                ),
-                JobApplication(
-                    id: "repaired", firm: "Evercore", role: "", stage: .notApplied, applied: nil, next: nil,
-                    link: "", notes: "", updated: 0
+                    id: "repaired", firm: "Evercore", program: .sa2027, role: "", stage: .notApplied, opens: nil,
+                    closes: nil, lastYear: nil, applied: nil, latest: "", locations: "", coverLetter: nil, link: "",
+                    notes: "", starred: false, updated: 0
                 ),
             ])
         }
     }
 
+    @Test func aFirstVersionEntryGoesUnderTheFirstProgramAndKeepsItsNextDateInItsNotes() throws {
+        let apps = ApplicationsStore.read(Progress.parse(Data(#"""
+        {"v":1,"items":[
+          {"id":"old","firm":"Lazard","stage":"interview","next":"2026-11-03","notes":"Call"},
+          {"id":"bare","firm":"Evercore","stage":"superday","next":"2026-11-04","notes":""},
+          {"id":"bad","firm":"Lazard","next":"soon","notes":"Call"},
+          {"id":"new","firm":"Lazard","program":"ft-2027","next":"2026-11-03","notes":"Call"}
+        ]}
+        """#.utf8)))
+        #expect(apps.map(\.program) == [.sa2027, .sa2027, .sa2027, .ft2027])
+        #expect(apps.map(\.stage) == [.interview, .superday, .notApplied, .notApplied])
+        // A v2 entry's stray `next` is not a date of the student's.
+        #expect(apps.map(\.notes) == ["Call\nNext date: 2026-11-03", "Next date: 2026-11-04", "Call", "Call"])
+    }
+
     @Test func eachFieldIsCheckedAndCut() {
         let long = String(repeating: "x", count: 600)
         let text = #"""
-        {"v":1,"items":[
-          {"id":"a","firm":" \#(long) ","role":"\#(long)","stage":"offer","applied":"2024-02-29","next":"2023-02-29",
-           "link":"goldmansachs.com","notes":"  \#(String(repeating: "n", count: 2100))","updated":-4},
-          {"id":"b","firm":"Lazard","link":"https://example.com/\#(long)","updated":"soon","stage":7}
+        {"v":2,"items":[
+          {"id":"a","firm":" \#(long) ","program":"insight","role":"\#(long)","stage":"case-study","applied":"2024-02-29","opens":"2023-02-29",
+           "lastYear":"2025-10-01","latest":" \#(long) ","locations":" \#(long) ","coverLetter":"not-required",
+           "link":"goldmansachs.com","notes":"  \#(String(repeating: "n", count: 2100))","updated":-4,"starred":true},
+          {"id":"b","firm":"Lazard","link":"https://example.com/\#(long)","updated":"soon","stage":7,"starred":"yes"}
         ]}
         """#
         let apps = ApplicationsStore.read(Progress.parse(Data(text.utf8)))
         #expect(apps.count == 2)
         #expect(apps[0].firm == String(repeating: "x", count: 80))
+        #expect(apps[0].program == .insight)
         #expect(apps[0].role == String(repeating: "x", count: 120))
-        #expect(apps[0].stage == .offer)
+        #expect(apps[0].stage == .caseStudy)
         #expect(apps[0].applied == "2024-02-29")
-        #expect(apps[0].next == nil)
+        #expect(apps[0].opens == nil)
+        #expect(apps[0].lastYear == "2025-10-01")
+        #expect(apps[0].latest == String(repeating: "x", count: 80))
+        #expect(apps[0].locations == String(repeating: "x", count: 120))
+        #expect(apps[0].coverLetter == .notRequired)
         #expect(apps[0].link == "https://goldmansachs.com/")
+        #expect(apps[0].starred)
         // Notes are cut, not trimmed.
         #expect(apps[0].notes == "  " + String(repeating: "n", count: 1998))
         #expect(apps[0].updated == 0)
         #expect(apps[1].link == "")
         #expect(apps[1].updated == 0)
         #expect(apps[1].stage == .notApplied)
+        #expect(!apps[1].starred)
     }
 
     @Test func idsAreAsciiWordsOfUpTo64Characters() {
@@ -191,28 +228,61 @@ struct ApplicationsStoreTests {
         #expect(ApplicationsStore.cleanLink(prefix + String(repeating: "a", count: 481)) == nil)
     }
 
+
+    // MARK: Open or not
+
+    @Test func openStatusFollowsTheDatesTheStudentHas() {
+        let today = "2026-10-24"
+        let status = { ApplicationsStore.openStatus(opens: $0, closes: $1, today: today) }
+        #expect(status("2026-10-01", "2026-11-01") == .open)
+        #expect(status("2026-10-24", "2026-10-24") == .open)
+        #expect(status("2026-11-01", nil) == .upcoming)
+        #expect(status("2026-09-01", "2026-10-23") == .closed)
+        #expect(status(nil, "2026-11-01") == .unknown)
+        #expect(status(nil, nil) == .unknown)
+    }
+
+    @Test func recentlyOpenedIsOpenAndOpenedWithinTheLastWeek() {
+        let today = "2026-10-24"
+        let recent = { ApplicationsStore.recentlyOpened(opens: $0, closes: $1, today: today) }
+        #expect(recent("2026-10-24", nil))
+        #expect(recent("2026-10-18", nil))
+        #expect(!recent("2026-10-17", nil))
+        #expect(!recent("2026-10-20", "2026-10-22"))
+        #expect(!recent("2026-10-30", nil))
+        // Across a month's start.
+        #expect(ApplicationsStore.recentlyOpened(opens: "2026-10-27", closes: nil, today: "2026-11-02"))
+        #expect(!ApplicationsStore.recentlyOpened(opens: "2026-10-27", closes: nil, today: "2026-11-03"))
+    }
+
+    @Test func datesReadAsTheWebsAndPlacesSplit() {
+        #expect(ApplicationsStore.dayLabel("2026-10-23") == "23 Oct 26")
+        #expect(ApplicationsStore.dayLabel("2027-01-05") == "05 Jan 27")
+        #expect(ApplicationsStore.placesOf("New York, London; Hong Kong / ") == ["New York", "London", "Hong Kong"])
+        #expect(ApplicationsStore.placesOf("") == [])
+    }
+
     // MARK: Saving
 
     @Test func savingAddsEditsByIdAndRemoves() throws {
         try withSuite { defaults in
             let store = ApplicationsStore(defaults: defaults)
-            let added = try #require(store.save(
-                ApplicationDraft(firm: draft.firm, role: draft.role, stage: .applied, applied: draft.applied, link: "goldmansachs.com/careers"),
-                now: 10
-            ))
+            var link = draft
+            link.link = "goldmansachs.com/careers"
+            let added = try #require(store.save(link, now: 10))
             #expect(added.link == "https://goldmansachs.com/careers")
             #expect(added.updated == 10)
             var edit = ApplicationDraft(added)
             edit.stage = .interview
-            edit.next = "2026-11-03"
+            edit.closes = "2026-11-03"
             store.save(edit, now: 20)
             var expected = added
             expected.stage = .interview
-            expected.next = "2026-11-03"
+            expected.closes = "2026-11-03"
             expected.updated = 20
             #expect(store.applications == [expected])
 
-            // No firm, a link that isn't http(s), a date that isn't a day (kept as none), an id that can't be one.
+            // No firm, a link that isn't http(s), an id that can't be one; a date that isn't a day is none.
             #expect(store.save(ApplicationDraft(firm: " ")) == nil)
             #expect(store.save(ApplicationDraft(firm: "Lazard", link: "javascript:alert(1)")) == nil)
             #expect(store.save(ApplicationDraft(id: "bad id!", firm: "Lazard")) == nil)
@@ -223,7 +293,7 @@ struct ApplicationsStoreTests {
             store.remove(added.id)
             #expect(store.applications.isEmpty)
             let file = try saved(defaults)
-            #expect(file["v"] as? Int == 1)
+            #expect(file["v"] as? Int == 2)
             #expect((file["items"] as? [Any])?.isEmpty == true)
         }
     }
@@ -266,20 +336,42 @@ struct ApplicationsStoreTests {
         try withSuite { defaults in
             let store = ApplicationsStore(defaults: defaults)
             store.save(ApplicationDraft(
-                firm: "J.P. Morgan", role: "Summer Analyst", stage: .superday, applied: "2026-10-01",
+                firm: "J.P. Morgan", program: .ft2028, role: "Summer Analyst", stage: .superday, closes: "2026-11-01",
+                applied: "2026-10-01", latest: "Second round", locations: "New York; London", coverLetter: .required,
                 link: "https://careers.jpmorgan.com/us/en/students", notes: "Ask for Priya \"in markets\""
             ), now: 1_761_200_000_123)
             let text = try #require(defaults.string(forKey: "applications"))
             #expect(text.contains("https://careers.jpmorgan.com/us/en/students"))
-            #expect(text.contains(#""next":null"#))
+            #expect(text.contains(#""opens":null"#))
+            #expect(try saved(defaults)["v"] as? Int == 2)
             let item = try #require(items(defaults).first)
             #expect(item["firm"] as? String == "J.P. Morgan")
+            #expect(item["program"] as? String == "ft-2028")
             #expect(item["stage"] as? String == "superday")
-            #expect(item["applied"] as? String == "2026-10-01")
-            #expect(item["next"] is NSNull)
+            #expect(item["closes"] as? String == "2026-11-01")
+            #expect(item["opens"] is NSNull)
+            #expect(item["coverLetter"] as? String == "required")
             #expect(item["updated"] as? Int == 1_761_200_000_123)
-            #expect(Set(item.keys) == ["id", "firm", "role", "stage", "applied", "next", "link", "notes", "updated"])
+            // The web's keys exactly; `starred` only when on.
+            #expect(Set(item.keys) == ["id", "firm", "program", "role", "stage", "opens", "closes", "lastYear", "applied",
+                                       "latest", "locations", "coverLetter", "link", "notes", "updated"])
             #expect(ApplicationsStore(defaults: defaults).applications == store.applications)
+        }
+    }
+
+    @Test func aWebEntryRoundTripsUnchanged() throws {
+        try withSuite { defaults in
+            defaults.set(#"{"v":2,"items":[\#(json("w1", extra: #","starred":true,"updated":7"#))]}"#, forKey: "applications")
+            let store = ApplicationsStore(defaults: defaults)
+            var edit = ApplicationDraft(try #require(store.applications.first))
+            edit.notes = "Called"
+            store.save(edit, now: 9)
+            let item = try #require(items(defaults).first)
+            #expect(item["starred"] as? Bool == true)
+            #expect(item["notes"] as? String == "Called")
+            #expect(item["opens"] as? String == "2026-09-15")
+            #expect(item["locations"] as? String == "New York")
+            #expect(item["coverLetter"] as? String == "")
         }
     }
 
@@ -289,219 +381,89 @@ struct ApplicationsStoreTests {
         #expect(store.applications.count == 1)
     }
 
+    // MARK: The star
+
+    @Test func starringMakesTheEntryWhenThereIsNoneAndASecondToggleUnstarsIt() throws {
+        try withSuite { defaults in
+            let store = ApplicationsStore(defaults: defaults)
+            let made = try #require(store.toggleStar("Lazard", in: .sa2028))
+            #expect(made.firm == "Lazard" && made.program == .sa2028 && made.stage == .notApplied && made.starred)
+            #expect(try items(defaults).first?["starred"] as? Bool == true)
+            // The same firm, however it is spelled, is the same entry; another program is another.
+            store.toggleStar("lazard", in: .sa2027)
+            #expect(store.applications.map { [$0.program.rawValue, "\($0.starred)"] } == [["sa-2028", "true"], ["sa-2027", "true"]])
+            store.toggleStar("LAZARD", in: .sa2028)
+            #expect(store.applications.map { [$0.id == made.id, $0.starred] } == [[true, false], [false, true]])
+            #expect(try items(defaults).first?.keys.contains("starred") == false)
+            // Starring again keeps what the student wrote.
+            var edit = ApplicationDraft(store.applications[0])
+            edit.notes = "Hi"
+            store.save(edit)
+            let again = try #require(store.toggleStar("Lazard", in: .sa2028))
+            #expect(again.id == made.id && again.notes == "Hi" && again.starred)
+        }
+    }
+
     // MARK: Status
 
     @Test func aStatusSetOnAListedFirmIsSavedAndBackToNotAppliedGoesWhenNothingElseIsWritten() throws {
         try withSuite { defaults in
             let store = ApplicationsStore(defaults: defaults)
-            let row = ApplicationsLogic.Row(key: "Goldman Sachs", firm: "Goldman Sachs")
-            store.setStage(.offer, of: row)
+            store.setStage(.offer, firm: "Goldman Sachs", in: .sa2028, app: nil)
             let app = try #require(store.applications.first)
             #expect(store.applications.count == 1)
-            #expect(app.firm == "Goldman Sachs")
-            #expect(app.stage == .offer)
-            #expect(app.role == "" && app.applied == nil && app.next == nil && app.link == "" && app.notes == "")
+            #expect(app.firm == "Goldman Sachs" && app.program == .sa2028 && app.stage == .offer && !app.hasDetails)
 
             // The same status again changes nothing.
-            store.setStage(.offer, of: ApplicationsLogic.Row(key: app.id, firm: app.firm, app: app))
+            store.setStage(.offer, firm: app.firm, in: .sa2028, app: app)
             #expect(store.applications.first?.updated == app.updated)
 
-            store.setStage(.notApplied, of: ApplicationsLogic.Row(key: app.id, firm: app.firm, app: app))
+            store.setStage(.notApplied, firm: app.firm, in: .sa2028, app: app)
             #expect(store.applications.isEmpty)
-            let remaining = try items(defaults)
-            #expect(remaining.isEmpty)
+            #expect(try items(defaults).isEmpty)
         }
     }
 
     @Test func backToNotAppliedKeepsWhatWasWrittenAndTheStudentsOwnFirms() throws {
         let store = ApplicationsStore(defaults: nil)
         let noted = try #require(store.save(ApplicationDraft(firm: "Lazard", stage: .applied, notes: "Met Sam")))
+        let starred = try #require(store.save(ApplicationDraft(firm: "Evercore", stage: .applied, starred: true)))
         let own = try #require(store.save(ApplicationDraft(firm: "Blackstone", stage: .applied)))
-        store.setStage(.notApplied, of: ApplicationsLogic.Row(key: noted.id, firm: noted.firm, app: noted))
-        store.setStage(.notApplied, of: ApplicationsLogic.Row(key: own.id, firm: own.firm, app: own))
-        #expect(store.applications.map(\.stage) == [.notApplied, .notApplied])
-        #expect(store.applications.map(\.firm) == ["Lazard", "Blackstone"])
+        for app in [noted, starred, own] { store.setStage(.notApplied, firm: app.firm, in: app.program, app: app) }
+        #expect(store.applications.map(\.stage) == [.notApplied, .notApplied, .notApplied])
+        #expect(store.applications.map(\.firm) == ["Lazard", "Evercore", "Blackstone"])
     }
-}
 
-/// The firm list (src/data/firms.ts) and what Applications.tsx shows of it.
-@MainActor
-struct ApplicationsLogicTests {
-    private func store(_ drafts: [(ApplicationDraft, Double)]) -> ApplicationsStore {
+    @Test func theStatusesAreTheWebsInOrder() throws {
+        let ts = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/data/applications.ts"), encoding: .utf8)
+        let web = ts.matches(of: /\{ id: '([a-z0-9-]+)', label: '([^']+)' \}/).map { (String($0.1), String($0.2)) }
+        let stages = ApplicationStage.allCases.map { ($0.rawValue, $0.label) }
+        let programs = ApplicationProgram.allCases.map { ($0.rawValue, $0.label) }
+        let covers = CoverLetter.allCases.map { ($0.rawValue, $0.label) }
+        #expect((programs + stages + covers).map { "\($0.0)=\($0.1)" } == web.map { "\($0.0)=\($0.1)" })
+        #expect(ApplicationStage.allCases.filter(\.isInterviewing) == [.phone, .video, .interview, .superday])
+    }
+
+    // MARK: Home's dates
+
+    @Test func aDateOnHomeGoesOnTheFirmsEntryInTheFirstProgramOrANewOne() throws {
         let store = ApplicationsStore(defaults: nil)
-        for (draft, now) in drafts { store.save(draft, now: now) }
-        return store
-    }
-
-    /// Goldman (applied, next date), Evercore (offer), Lazard (interview, next date), and Blackstone,
-    /// which isn't listed.
-    private var tracked: ApplicationsStore {
-        store([
-            (ApplicationDraft(firm: "Goldman Sachs", role: "Summer Analyst", stage: .applied, applied: "2026-10-01", next: "2026-11-03"), 10),
-            (ApplicationDraft(firm: "Evercore", stage: .offer), 30),
-            (ApplicationDraft(firm: "Lazard", stage: .interview, next: "2026-10-20"), 20),
-            (ApplicationDraft(firm: "Blackstone", stage: .applied), 40),
-        ])
-    }
-
-    private func firms(_ groups: [ApplicationsLogic.Group], _ id: Firms.GroupID) -> [String] {
-        groups.first { $0.id == id }?.rows.map(\.firm) ?? []
-    }
-
-    /// 12:00 on 2026-10-14 where the test runs, as GoalsStoreTests builds its times.
-    private var now: Date {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
-        return calendar.date(from: DateComponents(year: 2026, month: 10, day: 14, hour: 12))!
-    }
-
-    // MARK: The firm list
-
-    @Test func firmNamesMatchTheListWhateverTheirCaseSpacingOrPunctuation() {
-        #expect(Firms.listed("JP Morgan")?.group == .bulgeBracket)
-        #expect(Firms.listed("JP Morgan")?.name == "J.P. Morgan")
-        #expect(Firms.listed("moelis and company")?.name == "Moelis & Company")
-        #expect(Firms.listed("societe generale")?.name == "Société Générale")
-        #expect(Firms.listed("  GOLDMAN   sachs ")?.name == "Goldman Sachs")
-        #expect(Firms.listed("Blackstone") == nil)
-        #expect(Firms.key("Moelis & Company") == "moelisandcompany")
-        #expect(Firms.key("Société Générale") == "societegenerale")
-    }
-
-    /// The same banks, groups and order as firms.ts.
-    @Test func theListIsTheWebs() throws {
-        let ts = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/data/firms.ts"), encoding: .utf8)
-        let web = ts.matches(of: /id: '([a-z-]+)',\s*label: '([^']+)',\s*firms: \[([^\]]*)\]/).map { match in
-            (id: String(match.1), label: String(match.2), firms: match.3.matches(of: /'([^']+)'/).map { String($0.1) })
-        }
-        #expect(web.count == 4)
-        #expect(Firms.groups.map(\.id.rawValue) == web.map(\.id))
-        #expect(Firms.groups.map(\.label) == web.map(\.label))
-        #expect(Firms.groups.map(\.firms) == web.map(\.firms))
-        #expect(Firms.all.count == 48)
-    }
-
-    // MARK: Rows
-
-    @Test func everyListedFirmIsARowAndAnApplicationReplacesItsFirm() {
-        let groups = ApplicationsLogic.groups([])
-        #expect(groups.map(\.id) == [.bulgeBracket, .eliteBoutique, .middleMarket, .more, .yours])
-        #expect(groups.map(\.rows.count) == [8, 8, 10, 22, 0])
-        #expect(groups.flatMap(\.rows).allSatisfy { $0.app == nil && $0.stage == .notApplied })
-        #expect(groups.last?.label == "Your firms")
-
-        let store = tracked
-        // A second application at Goldman is a second row; "JP Morgan" lands on J.P. Morgan, as typed.
-        store.save(ApplicationDraft(firm: "Goldman Sachs", role: "Spring Week", stage: .applied))
-        store.save(ApplicationDraft(firm: "JP Morgan", stage: .applied))
-        let rows = ApplicationsLogic.groups(store.applications)
-        #expect(firms(rows, .bulgeBracket) == ["Bank of America", "Barclays", "Citi", "Deutsche Bank", "Goldman Sachs", "Goldman Sachs", "JP Morgan", "Morgan Stanley", "UBS"])
-        #expect(firms(rows, .eliteBoutique).contains("Evercore"))
-        #expect(firms(rows, .yours) == ["Blackstone"])
-        #expect(rows.flatMap(\.rows).filter { $0.app != nil }.count == 6)
-    }
-
-    // MARK: Show, search and sort
-
-    @Test func showPicksTheApplicationsAtAStatusAndCountsThem() {
-        let apps = tracked.applications
-        let groups = ApplicationsLogic.groups(apps)
-        #expect(ApplicationsLogic.Show.options.map(\.label) == ["All firms", "My applications", "Applied", "Online test", "Interview", "Superday", "Offer", "Rejected"])
-        let counts = ApplicationsLogic.Show.options.map { ApplicationsLogic.count($0, groups, apps) }
-        #expect(counts == [49, 4, 2, 0, 1, 0, 1, 0])
-
-        func shown(_ show: ApplicationsLogic.Show) -> [ApplicationsLogic.Group] {
-            ApplicationsLogic.visible(groups, show: show, query: "", sort: .firm)
-        }
-        #expect(shown(.all).map(\.id) == [.bulgeBracket, .eliteBoutique, .middleMarket, .more, .yours])
-        #expect(shown(.mine).map(\.id) == [.bulgeBracket, .eliteBoutique, .yours])
-        #expect(firms(shown(.mine), .eliteBoutique) == ["Evercore", "Lazard"])
-        #expect(shown(.stage(.offer)).map(\.id) == [.eliteBoutique])
-        #expect(firms(shown(.stage(.offer)), .eliteBoutique) == ["Evercore"])
-        #expect(shown(.stage(.superday)).isEmpty)
-    }
-
-    @Test func searchIgnoresCaseSpacingAndPunctuationAndReadsTheRole() {
-        let groups = ApplicationsLogic.groups(tracked.applications)
-        func found(_ query: String) -> [String] {
-            ApplicationsLogic.visible(groups, show: .all, query: query, sort: .firm).flatMap(\.rows).map(\.firm)
-        }
-        #expect(found("goldman") == ["Goldman Sachs"])
-        #expect(found("SACHS") == ["Goldman Sachs"])
-        #expect(found("moelis and") == ["Moelis & Company"])
-        #expect(found("j.p.") == ["J.P. Morgan"])
-        #expect(found("summer analyst") == ["Goldman Sachs"])
-        #expect(found("zzz").isEmpty)
-        // A query with no letter or digit matches everything.
-        #expect(found("  ").count == 49)
-        #expect(found("--").count == 49)
-    }
-
-    @Test func eachSortOrdersAGroupAsTheWebDoes() {
-        let groups = ApplicationsLogic.groups(tracked.applications)
-        func elite(_ sort: ApplicationsLogic.Sort) -> [String] {
-            firms(ApplicationsLogic.visible(groups, show: .all, query: "", sort: sort), .eliteBoutique)
-        }
-        let rest = ["Centerview Partners", "Moelis & Company", "Perella Weinberg Partners", "PJT Partners", "Qatalyst Partners", "Rothschild & Co"]
-        #expect(elite(.firm) == ["Centerview Partners", "Evercore", "Lazard", "Moelis & Company", "Perella Weinberg Partners", "PJT Partners", "Qatalyst Partners", "Rothschild & Co"])
-        #expect(elite(.stage) == ["Evercore", "Lazard"] + rest)
-        #expect(elite(.next) == ["Lazard", "Centerview Partners", "Evercore"] + rest.dropFirst())
-        #expect(elite(.updated) == ["Evercore", "Lazard"] + rest)
-
-        let bulge = firms(ApplicationsLogic.visible(groups, show: .all, query: "", sort: .stage), .bulgeBracket)
-        #expect(bulge.first == "Goldman Sachs")
-        #expect(ApplicationsLogic.Sort.allCases.map(\.label) == ["Firm A–Z", "Furthest along", "Next date", "Last updated"])
-    }
-
-    @Test func furthestAlongRanksTheStatuses() {
-        let apps = store(ApplicationStage.allCases.enumerated().map { (ApplicationDraft(firm: "Firm \($0.offset)", stage: $0.element), Double($0.offset)) }).applications
-        let sorted = ApplicationsLogic.visible(ApplicationsLogic.groups(apps), show: .mine, query: "", sort: .stage).last?.rows ?? []
-        #expect(sorted.map(\.stage) == [.offer, .superday, .interview, .onlineTest, .applied, .rejected, .notApplied])
-    }
-
-    @Test func moreBanksStartsFoldedOnlyInAllFirmsWithNothingSearched() {
-        #expect(ApplicationsLogic.startsFolded(.more, show: .all, query: ""))
-        #expect(ApplicationsLogic.startsFolded(.more, show: .all, query: " ,"))
-        #expect(!ApplicationsLogic.startsFolded(.more, show: .all, query: "hsbc"))
-        #expect(!ApplicationsLogic.startsFolded(.more, show: .mine, query: ""))
-        #expect(!ApplicationsLogic.startsFolded(.bulgeBracket, show: .all, query: ""))
-        #expect(!ApplicationsLogic.startsFolded(.yours, show: .all, query: ""))
-    }
-
-    // MARK: Words
-
-    @Test func emptyStatesSayWhatToDo() {
-        #expect(ApplicationsLogic.empty(show: .stage(.offer), query: "").title == "None at Offer yet")
-        #expect(ApplicationsLogic.empty(show: .stage(.offer), query: "").message == "Try another search, or see every firm.")
-        #expect(ApplicationsLogic.empty(show: .mine, query: "").title == "No applications yet")
-        #expect(ApplicationsLogic.empty(show: .mine, query: "").message == "Set a firm’s status in All firms as you apply, or add a firm that isn’t listed.")
-        #expect(ApplicationsLogic.empty(show: .mine, query: "  lazard ").title == "Nothing matches “lazard”")
-        #expect(ApplicationsLogic.empty(show: .mine, query: "lazard").message == "Try another search, or see every firm.")
-        #expect(ApplicationsLogic.empty(show: .stage(.interview), query: "x").title == "Nothing matches “x”")
-    }
-
-    @Test func datesInARowReadAsTheWebsDo() {
-        #expect(ApplicationsLogic.dayLabel("2026-10-01", now: now) == "Oct 1")
-        #expect(ApplicationsLogic.dayLabel("2027-01-05", now: now) == "Jan 5, 2027")
-        #expect(ApplicationsLogic.dayLabel("2025-09-30", now: now) == "Sep 30, 2025")
-        #expect(ApplicationsLogic.nextLabel("2026-10-20", now: now) == "Next Oct 20, in 6 days")
-        #expect(ApplicationsLogic.nextLabel("2026-10-15", now: now) == "Next Oct 15, tomorrow")
-        #expect(ApplicationsLogic.nextLabel("2026-10-14", now: now) == "Next Oct 14, today")
-        #expect(ApplicationsLogic.nextLabel("2026-10-13", now: now) == "Next Oct 13, passed")
-        #expect(ApplicationsLogic.nextLabel("2027-01-05", now: now) == "Next Jan 5, 2027, in 83 days")
-    }
-
-    @Test func aRowsSecondLineJoinsTheRoleAndDates() throws {
-        let store = tracked
-        let goldman = try #require(store.applications.first)
-        #expect(ApplicationsLogic.details(goldman, now: now) == ["Summer Analyst", "Applied Oct 1", "Next Nov 3, in 20 days"])
-        #expect(ApplicationsLogic.details(store.applications[1], now: now).isEmpty)
-        #expect(ApplicationsLogic.details(store.applications[2], now: now) == ["Next Oct 20, in 6 days"])
-        #expect(ApplicationsLogic.details(nil, now: now).isEmpty)
-    }
-
-    @Test func theStatusesAreTheWebsInOrder() {
-        #expect(ApplicationStage.allCases.map(\.rawValue) == ["not-applied", "applied", "online-test", "interview", "superday", "offer", "rejected"])
-        #expect(ApplicationStage.allCases.map(\.label) == ["Not applied", "Applied", "Online test", "Interview", "Superday", "Offer", "Rejected"])
+        let tracked = try #require(store.save(ApplicationDraft(firm: "Lazard", program: .sa2027, stage: .applied)))
+        store.save(ApplicationDraft(firm: "Evercore", program: .ft2027))
+        // The firm's entry in the first program, matched without case, keeps the tracker's spelling.
+        store.setDate("2026-11-03", of: .closes, firm: " lazard ")
+        #expect(store.applications.first { $0.id == tracked.id }?.closes == "2026-11-03")
+        #expect(store.applications.first { $0.id == tracked.id }?.firm == "Lazard")
+        // A firm only in another program gets a new entry in the first.
+        let new = try #require(store.setDate("2026-10-30", of: .opens, firm: "Evercore"))
+        #expect(new.program == .sa2027 && new.opens == "2026-10-30" && store.applications.count == 3)
+        // Editing one moves it to its new kind and may rename the firm.
+        let moved = try #require(store.setDate("2026-12-01", of: .opens, firm: "Lazard Frères", entry: (tracked.id, .closes)))
+        #expect(moved.id == tracked.id && moved.firm == "Lazard Frères" && moved.opens == "2026-12-01" && moved.closes == nil)
+        #expect(moved.stage == .applied)
+        // Deleting one clears that date and leaves the rest.
+        store.clearDate(.opens, entry: tracked.id)
+        let cleared = try #require(store.applications.first { $0.id == tracked.id })
+        #expect(cleared.opens == nil && cleared.stage == .applied && cleared.firm == "Lazard Frères")
     }
 }

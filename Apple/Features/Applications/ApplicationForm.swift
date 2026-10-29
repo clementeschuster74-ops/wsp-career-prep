@@ -51,16 +51,22 @@ struct ApplicationForm: View {
         _role = State(initialValue: start.role)
         _stage = State(initialValue: start.stage)
         _applied = State(initialValue: start.applied ?? "")
-        _next = State(initialValue: start.next ?? "")
+        _next = State(initialValue: start.closes ?? "")
         _link = State(initialValue: start.link)
         _notes = State(initialValue: start.notes)
     }
 
     private var draft: ApplicationDraft {
-        ApplicationDraft(
-            id: app?.id, firm: firm, role: role, stage: stage, applied: applied.isEmpty ? nil : applied,
-            next: next.isEmpty ? nil : next, link: link, notes: notes
-        )
+        // What the form doesn't show (the program, other dates, the star…) stays as saved.
+        var draft = initial
+        draft.firm = firm
+        draft.role = role
+        draft.stage = stage
+        draft.applied = applied.isEmpty ? nil : applied
+        draft.closes = next.isEmpty ? nil : next
+        draft.link = link
+        draft.notes = notes
+        return draft
     }
 
     private var title: String {
@@ -98,7 +104,7 @@ struct ApplicationForm: View {
                 Section {
                     OptionalDay(title: "Applied on", day: $applied)
                     VStack(alignment: .leading, spacing: 4) {
-                        OptionalDay(title: "Next date", day: $next)
+                        OptionalDay(title: "Closes", day: $next)
                         Text("A deadline, test or interview.")
                             .textStyle(.caption)
                             .foregroundStyle(.muted)
