@@ -544,9 +544,9 @@ private struct RowAnswer: View {
 
     /// lucide ChevronRight at a 1.75 stroke (regular), 22 pt beside the 28 pt marks.
     static var open: some View {
-        // Prep Cyan: the row's call to action.
+        // Icon Muted, as the web's row (`text-icon-muted`, QuestionRow.tsx).
         MetaSymbol("lucide.chevron-right", size: 22, weight: .medium)
-            .foregroundStyle(.brand)
+            .foregroundStyle(.iconMuted)
     }
 }
 
