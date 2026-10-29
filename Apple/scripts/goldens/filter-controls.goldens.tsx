@@ -225,7 +225,7 @@ test('filter controls goldens', async () => {
       const level = document.querySelector(`[data-level="${key}"]`)!
       subs[key] = {
         name: level.getAttribute('aria-label'),
-        heading: level.querySelector('p')!.textContent,
+        heading: level.querySelector('p')?.textContent ?? null,
         options: [...level.querySelectorAll('[data-item]')].map((o) => ({
           label: o.textContent,
           checked: o.getAttribute('aria-checked') === 'true',

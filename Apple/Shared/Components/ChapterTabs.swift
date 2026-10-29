@@ -15,10 +15,10 @@ import SwiftUI
 /// up-down chevrons, in the app's tint; the Mac's pop-up button), with its own keyboard and focus.
 ///
 /// `order` puts the topics in another order (e.g. by role; every topic in catalog order when nil).
-/// `all` adds a last choice for every topic, selected when `value` is nil. `count` puts a number
+/// `all` adds a first choice for every topic, selected when `value` is nil. `count` puts a number
 /// beside each topic's name.
 struct ChapterTabs: View {
-    /// The extra last choice (the web's `all`): Your list's "All topics".
+    /// The extra first choice (the web's `all`): "All", every topic.
     struct All {
         let label: String
         var count: Int? = nil
@@ -66,7 +66,8 @@ struct ChapterTabs: View {
         return topics.contains(value) ? .topic(value) : nil
     }
 
-    private var choices: [Choice] { topics.map(Choice.topic) + (all != nil ? [Choice.all] : []) }
+    /// All first, as the web's tabs and select have it.
+    private var choices: [Choice] { (all != nil ? [Choice.all] : []) + topics.map(Choice.topic) }
 
     private func label(_ choice: Choice) -> String {
         switch choice {

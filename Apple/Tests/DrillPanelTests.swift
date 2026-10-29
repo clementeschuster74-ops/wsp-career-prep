@@ -122,6 +122,37 @@ import Testing
         quality: .strong, results: [.hit, .hit, .hit], notes: ["", "", ""], fell_into_trap: false,
         takeaway: "", missed: [], reply: "Synthetic completed score")
 
+    // MARK: DrillPanel.hint.test.tsx
+
+    @Test func aHintComesFromTheQuestionAndCapsTheResultAtAlmostThere() async throws {
+        let (catalog, x) = try await Self.acc5()
+        var h = Harness(catalog: catalog)
+        defer { h.clean() }
+        h.ai.attempt = { _, _ in Self.scored }
+        let m = h.model(x, .chat)
+        await say(m, "hint")
+        #expect(m.messages.last?.text == Drill.hintsFor(x).first)
+        m.hintNow()
+        m.hintNow()
+        #expect(m.messages.last?.text == Drill.NO_MORE_HINTS)
+        await say(m, DrillTests.fullAnswer)
+        let saved = try #require(h.progress.state.drills[x.id]?.attempts?.last)
+        #expect(saved.hinted == true)
+        #expect(Progress.lastScore(h.progress.state.drills[x.id]) == 9)
+    }
+
+    @Test func answeringWithTheAnswerOnScreenCountsAsHelped() async throws {
+        let (catalog, x) = try await Self.acc5()
+        var h = Harness(catalog: catalog)
+        defer { h.clean() }
+        h.ai.attempt = { _, _ in Self.scored }
+        let m = h.model(x, .chat)
+        m.answerShown = true
+        await say(m, DrillTests.fullAnswer)
+        #expect(h.progress.state.drills[x.id]?.attempts?.last?.helped == true)
+        #expect(m.messages.last?.text == "Synthetic completed score")
+    }
+
     // MARK: DrillPanel.ai.test.tsx
 
     @Test func withAICoachesOneRetryInItsOwnWordsThenScoresAndDebriefs() async throws {
@@ -571,13 +602,12 @@ import Testing
 
     @Test func resultOptionsFollowTheScoreAndWhatTheDrillOffers() {
         #expect(
-            DrillResultCard.options(ten: 10, study: false, next: false)
-                == [DrillResultCard.Option(label: "Try again", detail: "Redo it to lock it in.")])
+            DrillResultCard.options(study: false, next: false)
+                == [DrillResultCard.Option(label: "Try again", icon: "arrow.counterclockwise")])
         #expect(
-            DrillResultCard.options(ten: 7, study: true, next: true).map(\.label)
+            DrillResultCard.options(study: true, next: true).map(\.label)
                 == ["Try again", "Study the concepts", "Next question"])
-        #expect(DrillResultCard.options(ten: 7, study: true, next: true)[0].detail == "Redo it and aim to nail it.")
-        #expect(DrillResultCard.options(ten: 7, study: false, next: true).map(\.label) == ["Try again", "Next question"])
+        #expect(DrillResultCard.options(study: false, next: true).map(\.label) == ["Try again", "Next question"])
     }
 
     @Test func whatYouMissedIsTheAIsSentencesOrTheShortKeyPoints() async throws {
@@ -606,8 +636,12 @@ import Testing
         #expect(DrillResultCard.HELPED == "Since you needed help on this one, it counts as Shaky for now. Drill it again later to raise it.")
         #expect(DrillResultCard.deliveryTitle(.pass) == "Well built")
         #expect(DrillResultCard.deliveryTitle(.fail) == "How you built it")
-        #expect(DrillResultCard.options(ten: 10, study: false, next: false)[0].detail == "Redo it to lock it in.")
-        #expect(DrillResultCard.options(ten: 9, study: false, next: false)[0].detail == "Redo it and aim to nail it.")
+        #expect(DrillResultCard.capped(helped)?.label == "Needed help")
+        var hinted = Drill.markHinted(all)
+        #expect(DrillResultCard.band(hinted) == .almost)
+        #expect(DrillResultCard.capped(hinted)?.rule == DrillResultCard.HINTED)
+        hinted.hinted = nil
+        #expect(DrillResultCard.capped(hinted) == nil)
     }
 
     @Test func theSavedDeliveryStandsInForTheNewestResultOnly() async throws {

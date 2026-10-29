@@ -44,8 +44,8 @@ struct AppShellTests {
 
     /// /sessions with no topic, or topic=all, opens on Accounting (App.tsx:93-94).
     @Test func libraryOpensOnAccounting() {
-        #expect(ShellRules.libraryTopic(nil) == "Accounting")
-        #expect(ShellRules.libraryTopic("all") == "Accounting")
+        #expect(ShellRules.libraryTopic(nil) == nil)
+        #expect(ShellRules.libraryTopic("all") == nil)
         #expect(ShellRules.libraryTopic("Valuation") == "Valuation")
     }
 

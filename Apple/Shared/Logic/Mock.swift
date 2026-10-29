@@ -50,10 +50,12 @@ enum Mock {
         var format: Format?
         /// The suggested interview it was started from, if any (for its card's last result).
         var from: String?
+        /// A fixed list of questions (by number) to ask, and what to call it: the pool is exactly these.
+        var list: List?
 
         init(
             mix: Mix, topics: [String], source: Source, difficulty: Difficulty, length: Length,
-            count: Int? = nil, whole: Bool? = nil, format: Format? = nil, from: String? = nil
+            count: Int? = nil, whole: Bool? = nil, format: Format? = nil, from: String? = nil, list: List? = nil
         ) {
             self.mix = mix
             self.topics = topics
@@ -64,6 +66,7 @@ enum Mock {
             self.whole = whole
             self.format = format
             self.from = from
+            self.list = list
         }
 
         /// A stored setup (the web's `m.setup as MockSetup`). Stored strings include legacy values
@@ -78,7 +81,7 @@ enum Mock {
                 difficulty: Difficulty(rawValue: stored.difficulty) ?? .standard,
                 length: Length(rawValue: stored.length) ?? Mock.DEFAULT_SETUP.length,
                 count: stored.count.flatMap { $0.isFinite ? Int(exactly: $0.rounded(.towardZero)) : nil },
-                whole: stored.whole, format: stored.format, from: stored.from
+                whole: stored.whole, format: stored.format, from: stored.from, list: stored.list
             )
         }
 
@@ -86,7 +89,8 @@ enum Mock {
         var stored: Progress.MockInterview.Setup {
             .init(
                 mix: mix.rawValue, topics: topics, source: source.rawValue, difficulty: difficulty.rawValue,
-                length: length.rawValue, count: count.map(Double.init), whole: whole, format: format, from: from
+                length: length.rawValue, count: count.map(Double.init), whole: whole, format: format, from: from,
+                list: list
             )
         }
     }
@@ -96,6 +100,29 @@ enum Mock {
     /// something beyond the resume, then your questions for them. A Resume story is the resume
     /// walkthrough on its own, timed, always with a follow-up.
     typealias Format = Progress.MockInterview.Setup.Format
+
+    /// mock.ts `MockList`: a fixed list of questions by number ("BEH-1"), and what to call it.
+    typealias List = Progress.MockInterview.MockList
+
+    /// The fixed list a link names (MockInterviews.tsx `listOf`): the bank questions it knows, once
+    /// each, called `name` (trimmed, at most 60 characters, "Your questions" when blank). None of
+    /// them is no list.
+    static func listOf(name: String?, numbers: [String], in catalog: Catalog) -> List? {
+        var seen = Set<String>()
+        let known = numbers.filter { seen.insert($0).inserted && catalog.question(number: $0) != nil }
+        guard !known.isEmpty else { return nil }
+        let title = Progress.slice(Utils.trim(name ?? ""), Progress.LIMITS.name)
+        return List(name: title.isEmpty ? "Your questions" : title, numbers: known)
+    }
+
+    /// An interview of a fixed list: all of it, or the first `MAX_COUNT` picked by importance.
+    static func listSetup(_ list: List) -> Setup {
+        var s = DEFAULT_SETUP
+        s.list = list
+        s.count = min(list.numbers.count, MAX_COUNT)
+        s.whole = list.numbers.count <= MAX_COUNT
+        return s
+    }
 
     struct FormatInfo: Hashable, Sendable {
         var label: String
@@ -274,6 +301,11 @@ enum Mock {
     /// the role) the rest of the bank. Your own list's questions still come first (see
     /// `preferred`), and list questions outweigh the rest when picking.
     static func interviewPool(_ setup: Setup, _ role: String, _ lists: Lists, in catalog: Catalog) -> Pool {
+        // A fixed list is the pool as it is, never topped up.
+        if let list = setup.list {
+            let own = list.numbers.compactMap { catalog.question(number: $0) }
+            return Pool(pool: own, toppedUp: 0, own: own)
+        }
         let topics = topicsFor(setup, in: catalog)
         let own = sourceQuestions(setup.source, role, lists, topics, in: catalog)
         let shape = shapeOf(setup)
@@ -354,7 +386,7 @@ enum Mock {
         if let format = s.format { return FORMATS[format]!.label }
         let mix = MIXES[s.mix]!.label
         return [
-            s.topics.isEmpty ? mix : "\(mix): \(s.topics.joined(separator: ", "))",
+            s.list?.name ?? (s.topics.isEmpty ? mix : "\(mix): \(s.topics.joined(separator: ", "))"),
             s.source != .all ? SOURCES[s.source]!.label : nil,
             DIFFICULTIES[s.difficulty]!.label,
             lengthLabel(s).label,
@@ -369,6 +401,13 @@ enum Mock {
     /// questions, adaptive difficulty".
     static func setupSentence(_ s: Setup, _ role: String) -> String {
         if let format = s.format { return "a \(FORMATS[format]!.label.lowercased()) for \(role)" }
+        if let list = s.list {
+            let n = list.numbers.count
+            let size = s.whole == true
+                ? "all \(n) \(n == 1 ? "question" : "questions")"
+                : "\(s.count ?? 0) of its \(n) questions"
+            return "“\(list.name)” for \(role), \(size), \(DIFFICULTIES[s.difficulty]!.label.lowercased()) difficulty"
+        }
         let kind: String =
             switch s.mix {
             case .full: "full"

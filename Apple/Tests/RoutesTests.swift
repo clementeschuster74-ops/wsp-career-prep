@@ -356,6 +356,8 @@ struct RoutesTests {
         #expect(try await Self.target("/mock-interviews?source=needs-work") == Routes.Target(page: .coach, path: [.mockSetup(start: "needs-work")]))
         #expect(try await Self.target("/mock-interviews/new") == Routes.Target(page: .coach, path: [.mockSetup(start: nil)]))
         #expect(try await Self.target("/mock-interviews/new?start=s-1") == Routes.Target(page: .coach, path: [.mockSetup(start: "s-1")]))
+        #expect(try await Self.target("/mock-interviews/new?name=Your+Story&q=BEH-1,BEH-2,MY-1") == Routes.Target(
+            page: .coach, path: [.mockSetup(list: .init(name: "Your Story", numbers: ["BEH-1", "BEH-2"]))]))
         #expect(try await Self.target("/mock-interviews/m-1") == Routes.Target(page: .coach, path: [.mock(id: "m-1")]))
     }
 

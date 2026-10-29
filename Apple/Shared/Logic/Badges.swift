@@ -50,7 +50,7 @@ enum Badges {
     private static func attempts(_ p: Progress.State) -> [[Int]] {
         p.drills.keys.sorted().map { id in
             (p.drills[id]?.attempts ?? []).filter { !$0.points.isEmpty }
-                .map { Drill.outOf10($0.points, $0.helped ?? false, $0.delivery) }
+                .map { Drill.outOf10($0.points, $0.helped ?? false, $0.delivery, $0.hinted ?? false) }
         }
     }
 

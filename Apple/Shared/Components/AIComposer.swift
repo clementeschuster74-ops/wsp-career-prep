@@ -706,11 +706,9 @@ struct AIComposer: View {
                 Button {
                     item.action()
                 } label: {
-                    Label(icon: item.icon) {
-                        Text(item.label)
-                        if let detail = item.detail { Text(detail) }
-                    }
+                    Label(icon: item.icon) { Text(item.label) }
                 }
+                .accessibilityHint(item.detail ?? "")
                 .disabled(busy || disabled)
             }
         } label: {

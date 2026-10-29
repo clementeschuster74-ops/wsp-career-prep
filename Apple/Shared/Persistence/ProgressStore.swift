@@ -156,6 +156,7 @@ import Synchronization
             verdict: result.verdict,
             points: result.points ?? [],
             helped: result.helped == true ? true : nil,
+            hinted: result.hinted == true ? true : nil,
             wording: said,
             takeaway: result.takeaway?.isEmpty == false ? result.takeaway : nil,
             delivery: result.delivery

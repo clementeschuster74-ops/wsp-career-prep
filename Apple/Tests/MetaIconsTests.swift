@@ -30,13 +30,12 @@ struct MetaIconsTests {
             let icon: String
         }
         struct Dot: Decodable {
-            let fill: String?
-            let border: String?
+            let color: String
+            /// The ring is dashed while not drilled.
+            let dashed: Bool
         }
         struct Tag: Decodable {
-            let color: String
             let mark: String
-            let tint: String
             let filled: Bool
             let hint: String
             /// Whether the TagIcon fills, off then on.
@@ -95,16 +94,15 @@ struct MetaIconsTests {
         for band in QuestionMeta.ScoreBand.allCases {
             let web = try #require(golden.dots[band.rawValue])
             let dot = MetaIcons.dot(band)
-            #expect((dot.hollow ? web.border : web.fill) == dot.color.rawValue, "\(band)")
-            #expect((dot.hollow ? web.fill : web.border) == nil, "\(band)")
+            #expect(dot.color.rawValue == web.color, "\(band)")
+            #expect((band == .none) == web.dashed, "\(band)")
         }
         #expect(golden.tags.count == QuestionMeta.Tag.allCases.count)
         for tag in QuestionMeta.Tag.allCases {
             let web = try #require(golden.tags[tag.rawValue])
             let ui = TagUI.of(tag)
-            #expect("text-\(ui.color.rawValue)" == web.color)
+            // The web dropped TAG_UI's label color and tint (b5d436a5): the marks alone.
             #expect("text-\(ui.mark.rawValue)" == web.mark)
-            #expect("bg-\(ui.tint.rawValue)" + (ui.tintOpacity < 1 ? "/\(Int((ui.tintOpacity * 100).rounded()))" : "") == web.tint)
             #expect(ui.filled == web.filled)
             #expect(ui.hint == web.hint)
             #expect([false, true].map { $0 && ui.filled && ui.icon.fills } == web.fills)
@@ -151,12 +149,12 @@ struct MetaIconsTests {
         #expect(MetaIcons.markScale(pressed: true, lit: true, reduceMotion: true) == 1)
     }
 
-    /// The study card's marks: Mastered is Progress Green (done), the others keep their own colors;
-    /// an unset mark is silver (three tokens), which the row's icons never use.
-    @Test func masteredIsProgressGreenAndUnsetMarksAreSilver() {
+    /// The study card's marks: each in its mark color (the crown filled); an unset mark is silver
+    /// (three tokens), which the row's icons never use.
+    @Test func marksTakeTheirMarkColorsAndUnsetMarksAreSilver() {
         let mastered = TagUI.of(.mastered)
-        #expect(mastered.color == .progress && mastered.tint == .progressSoft && mastered.filled)
-        #expect(TagUI.of(.weak).color == .weak)
+        #expect(mastered.mark == .markMastered && mastered.filled)
+        #expect(TagUI.of(.weak).mark == .markWeak)
         #expect([Token.markSilverHi, .markSilverMid, .markSilverLo].map(\.rawValue) == ["mark-silver-hi", "mark-silver-mid", "mark-silver-lo"])
     }
 

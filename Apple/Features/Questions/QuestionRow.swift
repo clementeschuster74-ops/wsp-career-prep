@@ -405,8 +405,8 @@ extension StudyMark {
 
 /// The row's type, in CSS px as points (the Mac too, against the web at Laptop L).
 private enum RowType {
-    /// `text-[12px] font-medium`: the number, "Ideal answer" and "Your note".
-    static let label = Font.custom(TextStyle.Weight.medium.postScriptName, size: 12, relativeTo: .caption)
+    /// `text-[13px] font-medium`: the number.
+    static let label = Font.custom(TextStyle.Weight.medium.postScriptName, size: 13, relativeTo: .footnote)
     /// `text-[15px] leading-[1.55] font-medium`: the question (Inter's own line is 1.21 em).
     static let question = Font.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body)
     static let questionLineSpacing: CGFloat = 5
@@ -447,8 +447,9 @@ private struct RowWording: View {
     }
 }
 
-/// Under the question: its meta line, its last drill score (on the number's line instead when
-/// stacked), "Your note", then the "N wordings" chip (QuestionRow.tsx's order).
+/// Under the question: its meta icons, the "N wordings" chip as plain text, then the last drill's
+/// band ring and the note's icon, their words in tooltips and for VoiceOver (QuestionRow.tsx's
+/// order, 810f0655).
 private struct RowMeta: View {
     let question: Question
     let tier: Relevance.Tier?
@@ -462,69 +463,66 @@ private struct RowMeta: View {
     var body: some View {
         Flow(spacing: 12, rowSpacing: 6) {
             QuestionMetaLine(question: question, tier: tier, notAsked: notAsked, hideWays: true)
-            if let score { RowScore(score: score, band: band) }
-            if hasNote {
-                HStack(spacing: 6) {
-                    // lucide NotebookPen, `size-3.5` at a 1.75 stroke.
-                    MetaSymbol("lucide.notebook-pen", weight: .regular)
-                    Text(verbatim: "Your note")
-                }
-                .font(QuestionMetaLine.font)
-                .foregroundStyle(.muted)
-                .accessibilityElement(children: .combine)
-            }
             if let wordings = MetaIcons.wordingsLabel(question) {
                 ToggleChip(icon: "lucide.messages-square", label: wordings, open: detailsOpen, onToggle: onDetails)
+            }
+            if let score { RowScore(score: score, band: band) }
+            if hasNote {
+                // lucide NotebookPen, 16 px at a 1.75 stroke.
+                MetaSymbol("lucide.notebook-pen", size: 16, weight: .regular)
+                    .foregroundStyle(.iconMuted)
+                    .frame(minHeight: 28)
+                    .help("Your note")
+                    .accessibilityElement()
+                    .accessibilityLabel("Your note")
             }
         }
     }
 }
 
-/// Its band's name ("Almost There") after the band's dot, kept together.
+/// The last drill's band as its ring alone; the band's name ("Almost There") is its tooltip and
+/// VoiceOver label.
 private struct RowScore: View {
     let score: Int
     let band: QuestionMeta.ScoreBand
 
     var body: some View {
-        HStack(spacing: 6) {
-            ScoreDot(band: band)
-            Text(verbatim: QuestionMeta.bandLabel(Double(score)))
-        }
-        .font(QuestionMetaLine.font)
-        .foregroundStyle(.muted)
-        .fixedSize()
-        .accessibilityElement(children: .combine)
+        let label = QuestionMeta.bandLabel(Double(score))
+        ScoreDot(band: band)
+            .frame(minHeight: 28)
+            .help(label)
+            .accessibilityElement()
+            .accessibilityLabel(label)
     }
 }
 
-/// "Ideal answer" and the answer, then "Your note" and the note when there is one.
+/// The answer, then the student's note beside its NotebookPen icon when there is one (no labels:
+/// QuestionRow.tsx:214-228; VoiceOver hears "Your note").
 private struct RowAnswer: View {
     let answer: String
     let note: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "Ideal answer")
-                .font(RowType.label)
-                .foregroundStyle(.muted)
-                .padding(.bottom, 8)
             AnswerText(text: answer)
                 .font(RowType.answer)
                 .lineSpacing(RowType.answerLineSpacing)
                 .foregroundStyle(.ink)
             if let note {
-                Text(verbatim: "Your note")
-                    .font(RowType.label)
-                    .foregroundStyle(.muted)
-                    .padding(.top, 20)
-                    .padding(.bottom, 8)
-                Text(verbatim: note)
-                    .font(RowType.answer)
-                    .lineSpacing(RowType.answerLineSpacing)
-                    .foregroundStyle(.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    MetaSymbol("lucide.notebook-pen", size: 16, weight: .regular)
+                        .foregroundStyle(.iconMuted)
+                    Text(verbatim: note)
+                        .font(RowType.answer)
+                        .lineSpacing(RowType.answerLineSpacing)
+                        .foregroundStyle(.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                }
+                .padding(.top, 20)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(verbatim: "Your note: \(note)"))
             }
         }
     }

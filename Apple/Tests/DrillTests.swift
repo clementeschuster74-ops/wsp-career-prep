@@ -19,6 +19,29 @@ struct DrillTests {
 
     // MARK: drill.test.ts
 
+    @Test func hintsComeFromTheFrameworkOrTheFirstTwoKeyPoints() async throws {
+        var x = try await Self.acc5()
+        x.framework = ["Net income.", "Add back D&A", "Working capital"]
+        #expect(Drill.hintsFor(x) == ["Build it in 3 steps. Start with: Net income.", "Next step: Add back D&A."])
+        x.framework = nil
+        x.keyPoints = ["Watch out: not cash", "It is non-cash.", "Tax shield", "Third"]
+        #expect(Drill.hintsFor(x) == ["Make sure you cover this: It is non-cash.", "And this: Tax shield."])
+        x.keyPoints = nil
+        #expect(Drill.hintsFor(x).isEmpty)
+        for t in ["hint", "Hint?", "can I get a hint", "give me a hint please", "any hints"] { #expect(Drill.wantsHint(t)) }
+        #expect(!Drill.wantsHint("the hint is in the tax shield"))
+    }
+
+    @Test func aHintCapsTheScoreAtAlmostThere() async throws {
+        #expect(Drill.outOf10([.hit, .hit], false, nil, true) == 9)
+        #expect(Drill.outOf10([.hit, .missed], false, nil, true) == 5)
+        let x = try await Self.acc5()
+        #expect(Drill.markHinted(Drill.scoreAnswer(x, "x")).hinted == true)
+        let full = Drill.scoreAnswer(x, Self.fullAnswer)
+        #expect(full.verdict == .ready)
+        #expect(Drill.markHinted(full).verdict == .almost)
+    }
+
     @Test func aKeyPointIsCoveredWhenTheAnswerUsesMostOfItsMainTerms() {
         let point = "Depreciation lowers net income but isn’t a cash outflow"
         #expect(Drill.scorePoint(point, "Depreciation lowers net income, but there is no cash outflow") == .hit)

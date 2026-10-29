@@ -87,10 +87,7 @@ struct StudySetsView<Header: View>: View {
             SwiftUI.Section {
                 header.modifier(SetsColumn(gutter: gutter))
                 if sets.isEmpty {
-                    SetsEmpty(
-                        icon: "lucide.list-ordered", title: "No study sets yet",
-                        text: "A set is your own list of questions to practice in order. Make one with AI, or open any question and choose Add to set from its ⋯ menu."
-                    ) {
+                    SetsEmpty(icon: "lucide.list-plus", title: "No study sets yet") {
                         newSetButton
                         aiButton
                     }
@@ -147,7 +144,6 @@ struct StudySetsView<Header: View>: View {
     /// `py-5`), between `card-border` separators (`divide-y border-y`).
     private func setRow(_ s: Progress.StudySet) -> some View {
         let count = StudySets.questionsByIds(s.items, progress.state, in: content).count
-        let meta = StudySets.countLabel(count) + (s.by == .ai ? " · Made by the Coach" : "") + " · " + Utils.relativeDay(s.at)
         return Button { open(s.id) } label: {
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -156,9 +152,7 @@ struct StudySetsView<Header: View>: View {
                         .font(.inter(.medium, size: 15, relativeTo: .body))
                         .lineSpacing(5)
                         .foregroundStyle(.inkStrong)
-                    Text(meta)
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.muted)
+                    SetMeta(count: count, byCoach: s.by == .ai)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -238,6 +232,30 @@ extension StudySetsView where Header == EmptyView {
 /// An empty state in the web's words: a line icon, the title, the text, then its buttons at their
 /// own size, side by side or stacked when they don't fit. Not the system's ContentUnavailableView:
 /// in a List row its action area squeezed a pill into a tall bar with no words (owner, 2026-10-23).
+/// A set's meta (StudySets.tsx `SetMeta`): a checklist and how many questions, and the Coach's mark
+/// when it made the set; the words are tooltips and VoiceOver's.
+private struct SetMeta: View {
+    let count: Int
+    let byCoach: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 6) {
+                MetaSymbol("lucide.list-checks", size: 16).foregroundStyle(.iconMuted)
+                Text(verbatim: count.formatted()).monospacedDigit()
+            }
+            .help(StudySets.countLabel(count))
+            if byCoach {
+                CoachMark(size: 16).foregroundStyle(.iconMuted).help("Made by the Coach")
+            }
+        }
+        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+        .foregroundStyle(.muted)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(StudySets.countLabel(count) + (byCoach ? ", made by the Coach" : ""))
+    }
+}
+
 private struct SetsEmpty<Actions: View>: View {
     let icon: String?
     let title: String
@@ -402,17 +420,29 @@ struct StudySetScreen: View {
     /// The set's count, then Practice in order while it has questions (`mt-2`).
     private func top(_ set: Progress.StudySet, questions: [Question]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(StudySets.countLabel(questions.count) + (set.by == .ai ? " · Made by the Coach" : ""))
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
-            if let first = questions.first {
-                Button {
-                    router.open(.question(number: first.number, list: StudySets.setView(set.id)))
-                } label: {
-                    Label("Practice in order", icon: "lucide.play")
-                        .pillLabel(.medium, size: 13.5, sides: 0)
+            SetMeta(count: questions.count, byCoach: set.by == .ai)
+            // Its two ways to practice, together on a row of their own.
+            HStack(spacing: 8) {
+                if let first = questions.first {
+                    Button {
+                        router.open(.question(number: first.number, list: StudySets.setView(set.id)))
+                    } label: {
+                        Label("Practice in order", icon: "lucide.play")
+                            .pillLabel(.medium, size: 13.5, sides: 0)
+                    }
+                    .pillButton(.primary)
                 }
-                .pillButton(.primary)
+                // A mock asks the bank's questions; the student's own (MY-1…) can't be asked in one.
+                let askable = questions.map(\.number).filter { content.question(number: $0) != nil }
+                if !askable.isEmpty {
+                    Button {
+                        CoachMode.openMockList(set.name, askable, in: content, router: router)
+                    } label: {
+                        Label("Mock interview", icon: "lucide.users-round")
+                            .pillLabel(.medium, size: 13.5, sides: 0)
+                    }
+                    .pillButton(.secondary)
+                }
             }
         }
         .padding(.top, 16)
@@ -875,7 +905,7 @@ struct AddToSetSheet: View {
                 .foregroundStyle(.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(StudySets.countLabel(s.items.count))
-                .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                .font(.inter(.regular, size: 13, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.muted)
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(s.items.count)))
@@ -929,11 +959,6 @@ private struct AISetSheet: View {
                         .accessibilityHint(Self.hint)
                     } header: {
                         Text("What do you want to practice?")
-                    } footer: {
-                        Text(Self.hint)
-                            .font(.inter(.regular, size: 12, relativeTo: .caption))
-                            .foregroundStyle(.muted)
-                            .accessibilityHidden(true)
                     }
                     SwiftUI.Section {
                         Picker("Questions", selection: $model.count) {

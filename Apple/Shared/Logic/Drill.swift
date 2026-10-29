@@ -23,13 +23,15 @@ enum Drill {
     /// A drill's score out of 10, from its key points: full credit for a hit, half for a partial.
     /// Needing to be taught caps it at 4, since the answer wasn't theirs. A delivery fail caps it at
     /// 9, so Nailed It takes every point and a pass (no delivery verdict scores on content alone).
-    /// No points scores 10. Halves round up, as JavaScript's `Math.round` does for these
-    /// non-negative scores.
-    static func outOf10(_ points: [PointResult], _ helped: Bool = false, _ delivery: Delivery? = nil) -> Int {
+    /// A hint caps it at 9 too: they got there with a nudge. No points scores 10. Halves round up,
+    /// as JavaScript's `Math.round` does for these non-negative scores.
+    static func outOf10(
+        _ points: [PointResult], _ helped: Bool = false, _ delivery: Delivery? = nil, _ hinted: Bool = false
+    ) -> Int {
         let credit = points.reduce(0.0) { n, p in n + (p == .hit ? 1 : p == .partial ? 0.5 : 0) }
         let score = points.isEmpty ? 10 : Int((credit / Double(points.count) * 10).rounded(.toNearestOrAwayFromZero))
         if helped { return min(score, 4) }
-        return delivery == .fail ? min(score, 9) : score
+        return delivery == .fail || hinted ? min(score, 9) : score
     }
 
     /// A "Watch out: …" key point is a trap to avoid, not something to say. The web's
@@ -111,6 +113,8 @@ enum Drill {
         var by: ScoredBy
         /// They were stuck and got the explanation before answering, so the score is capped at 4.
         var helped: Bool?
+        /// They took a hint before answering, so the score is capped at 9 (Almost There).
+        var hinted: Bool?
         /// The first attempt's score out of 10, when this is the retry after coaching.
         var first: Int?
         /// What the answer left out or got wrong, a short sentence each (from the AI).
@@ -283,6 +287,42 @@ enum Drill {
         helped.helped = true
         helped.verdict = .needsWork
         return helped
+    }
+
+    /// After a hint, the best it can be is Almost There, however the answer scores.
+    static func markHinted(_ score: DrillScore) -> DrillScore {
+        var hinted = score
+        hinted.hinted = true
+        if hinted.verdict == .ready { hinted.verdict = .almost }
+        return hinted
+    }
+
+    /// Hints, in order, built only from the question's own content (no AI): how many steps the
+    /// answer has and the first of them (from its framework), then the next. A question without a
+    /// framework uses its first two key points. After those, there are no more.
+    static func hintsFor(_ question: Question) -> [String] {
+        func bare(_ t: String) -> String {
+            var s = Utils.trim(t)
+            while s.hasSuffix(".") { s.removeLast() }
+            return s
+        }
+        let steps = (question.framework ?? []).map(bare)
+        if steps.count >= 2 {
+            return ["Build it in \(steps.count) steps. Start with: \(steps[0]).", "Next step: \(steps[1])."]
+        }
+        let points = (question.keyPoints ?? []).filter { !isWatchOut($0) }.map(bare)
+        return (points.first.map { ["Make sure you cover this: \($0)."] } ?? [])
+            + (points.count > 1 ? ["And this: \(points[1])."] : [])
+    }
+
+    static let NO_MORE_HINTS = "That’s all the hints for this one. Show the answer if you’re stuck."
+
+    /// Asking for a hint in words, typed or said ("hint", "can I get a hint?").
+    static func wantsHint(_ text: String) -> Bool {
+        text.range(
+            of: #"^\s*(a )?(hint|(can|could|may) i (get|have) a hint|give me a hint|any hints?)( please)?\W*$"#,
+            options: [.regularExpression, .caseInsensitive]
+        ) != nil
     }
 
     /// Which wording to ask this time: any of the main question and its variants, at random. It never
