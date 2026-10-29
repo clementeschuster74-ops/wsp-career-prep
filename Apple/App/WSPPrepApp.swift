@@ -20,9 +20,9 @@ import AppKit
 // conversation no shortcut; ⌘N is New Window on the Mac, so it takes ⇧⌘O, the shortcut chat apps
 // use for a new chat.
 //
-// View menu: the seven destinations in the web's sidebar order, ⌘1 to ⌘7, through the focused
+// View menu: the eight destinations in the web's sidebar order, ⌘1 to ⌘8, through the focused
 // window's `Router.goToPage` as the sidebar does (an iPad with a hardware keyboard lists them when
-// ⌘ is held). On iPhone width ⌘1 to ⌘7 select the destination's tab, or Explore for the four
+// ⌘ is held). On iPhone width ⌘1 to ⌘8 select the destination's tab, or Explore for the five
 // under it. Search (⌘K) follows them, as in the sidebar; File keeps New conversation. Then the
 // system's Show or Hide Sidebar (⌃⌘S, `SidebarCommands`) in place of the web's sidebar toggle,
 // and Show or Hide Inspector (⌃⌘I, `InspectorCommands`) for a study session's "In this session"
@@ -130,7 +130,7 @@ struct AppCommands: Commands {
         action()
     }
 
-    /// ⌘1 to ⌘7, in the web's sidebar order.
+    /// ⌘1 to ⌘8, in the web's sidebar order.
     static func destination(_ page: Page) -> KeyboardShortcut {
         let number = (Page.allCases.firstIndex(of: page) ?? 0) + 1
         return KeyboardShortcut(KeyEquivalent(Character(String(number))), modifiers: .command)

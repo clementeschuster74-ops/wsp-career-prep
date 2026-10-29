@@ -46,7 +46,7 @@ struct GoalsStoreTests {
             ("not json", .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
             ("null", .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
             ("[1,2]", .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
-            (#"{"interviewDate":"next week","bank":5,"weeklyGoal":25}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
+            (#"{"interviewDate":"next week","bank":5,"weeklyGoal":35}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
             (#"{"interviewDate":"2026-1-5","weeklyGoal":"30"}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
             (#"{"interviewDate":"2026-10-14\n","weeklyGoal":true}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
             (#"{"interviewDate":"２０２６-10-14"}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
@@ -85,12 +85,12 @@ struct GoalsStoreTests {
     @Test func setGoalsStoresWhatItIsGiven() throws {
         try withSuite { defaults in
             let store = GoalsStore(defaults: defaults)
-            store.setGoals(.init(interviewDate: "2026-11-02", bank: "  Evercore ", weeklyGoal: 25))
-            #expect(store.goals == .init(interviewDate: "2026-11-02", bank: "  Evercore ", weeklyGoal: 25))
+            store.setGoals(.init(interviewDate: "2026-11-02", bank: "  Evercore ", weeklyGoal: 35))
+            #expect(store.goals == .init(interviewDate: "2026-11-02", bank: "  Evercore ", weeklyGoal: 35))
             let text = try #require(defaults.string(forKey: "goals"))
             let json = try #require(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
             #expect(json["bank"] as? String == "  Evercore ")
-            #expect(json["weeklyGoal"] as? Int == 25)
+            #expect(json["weeklyGoal"] as? Int == 35)
             #expect(GoalsStore(defaults: defaults).goals == .init(interviewDate: "2026-11-02", bank: "Evercore", weeklyGoal: 20))
         }
     }

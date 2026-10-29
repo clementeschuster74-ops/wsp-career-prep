@@ -16,7 +16,7 @@
     },
     {
       "text": "{\"interviewDate\":\"2026-1-20\",\"bank\":\"  JPM  \",\"weeklyGoal\":15}",
-      "goals": { "interviewDate": null, "bank": "JPM", "weeklyGoal": 20 }
+      "goals": { "interviewDate": null, "bank": "JPM", "weeklyGoal": 15 }
     },
     {
       "text": "{\"interviewDate\":\"2026-99-99\",\"bank\":7,\"weeklyGoal\":\"20\"}",

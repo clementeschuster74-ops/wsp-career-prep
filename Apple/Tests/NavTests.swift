@@ -2,24 +2,23 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-/// The destinations match src/data/nav.ts `PAGES`: same ids, order, labels and blurbs, but for
-/// Progress, named "Home" (owner question H1).
+/// The destinations match src/data/nav.ts `PAGES`: same ids, order and labels, but for Progress,
+/// named "Home" (owner question H1). The web's pages carry no blurbs any more.
 struct NavTests {
     @Test func pagesMatchTheWeb() throws {
         let ts = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/data/nav.ts"), encoding: .utf8)
-        let web = ts.matches(of: /id: '([a-z-]+)',\s*label: '([^']+)',\s*icon: \w+,\s*blurb:\s*(?:'([^']*)'|"([^"]*)")/).map {
-            (id: String($0.1), label: String($0.2), blurb: String($0.3 ?? $0.4 ?? ""))
+        let web = ts.matches(of: /id: '([a-z-]+)',\s*label: '([^']+)'/).map {
+            (id: String($0.1), label: String($0.2))
         }
-        #expect(web.count == 7)
+        #expect(web.count == 8)
         #expect(Page.allCases.map(\.rawValue) == web.map { $0.id })
         // The app says "Coach" where the web says "AI Coach" (owner, 2026-10-23).
         #expect(Page.allCases.map(\.label) == web.map { $0.label == "AI Coach" ? "Coach" : $0.label })
-        #expect(Page.allCases.map(\.blurb) == web.map { $0.blurb })
     }
 
     @Test func tabsAndMoreRows() {
         #expect(Page.allCases.filter(\.isTab) == [.progress, .questions, .coach])
-        #expect(Page.allCases.filter { !$0.isTab } == [.resume, .networking, .applications, .books])
+        #expect(Page.allCases.filter { !$0.isTab } == [.path, .resume, .networking, .applications, .books])
         #expect(Set(Page.phoneTabs) == Set(Page.allCases.filter(\.isTab)))
     }
 
