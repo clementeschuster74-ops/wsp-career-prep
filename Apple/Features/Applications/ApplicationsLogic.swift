@@ -110,15 +110,7 @@ enum ApplicationsLogic {
 
     /// How far along a status is, furthest first.
     private static func rank(_ stage: ApplicationStage) -> Int {
-        switch stage {
-        case .offer: 0
-        case .superday: 1
-        case .interview: 2
-        case .onlineTest: 3
-        case .applied: 4
-        case .rejected: 5
-        case .notApplied: 6
-        }
+        ApplicationStage.allCases.count - 1 - (ApplicationStage.allCases.firstIndex(of: stage) ?? 0)
     }
 
     /// Intl.Collator('en', { sensitivity: 'base' }): case and accents don't count.
@@ -143,7 +135,7 @@ enum ApplicationsLogic {
         case .next:
             // Soonest first; no date last ("none" sorts after any digit).
             return { a, b in
-                let (x, y) = (a.app?.next ?? "none", b.app?.next ?? "none")
+                let (x, y) = (a.app?.closes ?? "none", b.app?.closes ?? "none")
                 return x != y ? x < y : byFirm(a, b) == .orderedAscending
             }
         case .updated:
@@ -184,7 +176,7 @@ enum ApplicationsLogic {
         return [
             app.role,
             app.applied.map { "Applied \(dayLabel($0, now: now))" } ?? "",
-            app.next.map { nextLabel($0, now: now) } ?? "",
+            app.closes.map { nextLabel($0, now: now) } ?? "",
         ].filter { !$0.isEmpty }
     }
 
@@ -207,18 +199,6 @@ extension ApplicationsStore {
     /// Sets a row's status where it is. A listed firm taken back to Not applied with nothing else
     /// written goes from the list: the row is as it was.
     func setStage(_ stage: ApplicationStage, of row: ApplicationsLogic.Row) {
-        guard stage != row.stage else { return }
-        guard let app = row.app else {
-            save(ApplicationDraft(firm: row.firm, stage: stage))
-            return
-        }
-        if stage == .notApplied, Firms.listed(app.firm) != nil,
-           app.role.isEmpty, app.applied == nil, app.next == nil, app.link.isEmpty, app.notes.isEmpty {
-            remove(app.id)
-        } else {
-            var draft = ApplicationDraft(app)
-            draft.stage = stage
-            save(draft)
-        }
+        setStage(stage, firm: row.firm, in: row.app?.program ?? .sa2027, app: row.app)
     }
 }
