@@ -106,15 +106,12 @@ private struct WeekView: View {
         let days = games.weekOf(monday)
         VStack(alignment: .leading, spacing: 0) {
             Text("Brain Teasers").textStyle(.title).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
-            Text("A couple of minutes a day on the same material as your drills.")
-                .textStyle(.label).foregroundStyle(.cardBody).padding(.top, 4)
 
-            weekBar(at: at, weeks: weeks, days: days).padding(.top, 20)
+            weekBar(at: at, weeks: weeks, days: days).padding(.top, 16)
 
             ForEach(GameID.allCases, id: \.self) { game in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(game.name).textStyle(.title).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
-                    Text(game.blurb).textStyle(.label).foregroundStyle(.cardBody).padding(.top, 2)
                     dayCards(game, days).padding(.top, 12)
                 }
                 .padding(.top, 28)
