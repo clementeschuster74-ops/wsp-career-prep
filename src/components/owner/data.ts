@@ -62,10 +62,29 @@ export type Summary = {
     aiMessages: number
     mocks: number
     averageScore: number | null
+    // Students who practiced: revealed, drilled, studied, ran a mock or asked the AI.
+    practicing?: number
   }
+  // The same range just before, for growth (newer servers only).
+  previous?: {
+    since: string
+    students: number
+    newStudents: number
+    activeSeconds: number
+    drills: number
+    aiMessages: number
+    mocks: number
+    practicing: number
+  }
+  // Twelve weeks (Monday, UTC), this one last.
+  weekly?: Week[]
+  // Each first week's students, and how many were active each week after (0 is that week).
+  retention?: { week: string; students: number; active: number[] }[]
+  audience?: Audience
+  ai?: { surface: string; turns: number }[]
   journey: { step: string; students: number }[]
   daily: { day: string; students: number; seconds: number }[]
-  hours: { weekday: number; hour: number; seconds: number }[]
+  hours: { weekday: number; hour: number; seconds: number; students?: number }[]
   pages: { page: string; seconds: number; views: number; students: number }[]
   questions: QuestionStats[]
   bands: Record<Band, number>
@@ -85,6 +104,29 @@ export type Summary = {
     atRisk: string[]
   }[]
   reports: Report[]
+}
+export type Week = {
+  week: string
+  students: number
+  practicing: number
+  new: number
+  returning: number
+  drills: number
+  ai: number
+  seconds: number
+}
+// Active today, in the last 7 and 30 days, and everyone ever seen by how long since.
+export type Audience = {
+  today: number
+  week: number
+  month: number
+  practicingWeek: number
+  practicingMonth: number
+  averageDaily: number
+  everyone: number
+  seenWeek: number
+  seenMonth: number
+  dormant: number
 }
 export type Event = {
   at: string
@@ -164,6 +206,13 @@ export const PAGE_LABEL: Record<string, string> = {
   'practice-tools': 'Practice tools',
   'paper-lbo': 'Paper LBO',
   networking: 'Networking',
+}
+export const AI_SURFACE: Record<string, string> = {
+  ask: 'Ask',
+  coach: 'Drill coach',
+  study: 'Study sessions',
+  mock: 'Mock interviews',
+  resume: 'Resume Builder',
 }
 const AI_LABEL: Record<string, string> = {
   ask: 'Ask',

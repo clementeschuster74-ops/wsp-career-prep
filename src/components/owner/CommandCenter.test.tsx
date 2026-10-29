@@ -225,7 +225,9 @@ test('usage and results for everyone, narrowed by role', async () => {
   expect(acc).toHaveTextContent(/4\.0\/10n = 2.*50%n = 2.*1\.5n = 1 of 2.*—/)
   const val = within(questions).getByRole('link', { name: 'VAL-7' }).closest('tr')!
   expect(val).toHaveTextContent(/−0\.12n = 16/)
-  expect(screen.getByText('· n = 4')).toBeInTheDocument() // Beside the average drill score
+  // The average drill score sits with how many drills it's from
+  const drills = screen.getByRole('heading', { name: 'Drill results' }).closest('section')!
+  expect(drills).toHaveTextContent(/4 drills.*Average score6\.5\/10/)
 
   // Students at risk, with plain reasons.
   const students = screen.getByRole('heading', { name: 'Students' }).closest('section')!

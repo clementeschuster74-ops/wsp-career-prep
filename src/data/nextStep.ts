@@ -94,9 +94,9 @@ export const requestBody = (steps: Step[], learner: object) =>
 const hash = (s: string) =>
   [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36)
 
-function cachedPick(body: string): { pick: Pick } | null {
+function cachedPick(body: string, cache = CACHE): { pick: Pick } | null {
   try {
-    const c = JSON.parse(localStorage.getItem(CACHE) ?? 'null') as {
+    const c = JSON.parse(localStorage.getItem(cache) ?? 'null') as {
       key: string
       at: number
       pick: Pick
@@ -119,9 +119,9 @@ function cachedPick(body: string): { pick: Pick } | null {
 }
 
 // Asks the server (a requestBody), keeping a reply only if it names one of the steps offered, with
-// a reason.
-export async function askNextStep(body: string): Promise<Pick> {
-  const hit = cachedPick(body)
+// a reason. Each list the AI picks from keeps its own cache.
+export async function askNextStep(body: string, cache = CACHE): Promise<Pick> {
+  const hit = cachedPick(body, cache)
   if (hit) return hit.pick
   let pick: Pick = null
   try {
@@ -140,7 +140,7 @@ export async function askNextStep(body: string): Promise<Pick> {
     // No server, no key, offline or too slow: the rule-based step stays.
   }
   try {
-    localStorage.setItem(CACHE, JSON.stringify({ key: hash(body), at: Date.now(), pick }))
+    localStorage.setItem(cache, JSON.stringify({ key: hash(body), at: Date.now(), pick }))
   } catch {
     // Storage can be blocked; it's asked again next time.
   }
@@ -150,22 +150,28 @@ export async function askNextStep(body: string): Promise<Pick> {
 // The step to show: the AI's pick with its reason (at once when it's cached), else the rule-based
 // one, which also shows while the AI is asked. Asked a second after the request settles (the weak
 // spots load on demand), not on every render.
-export function useRecommendedStep(steps: Step[], learner: object): Step & { reason?: string } {
+export function useRecommendedStep(
+  steps: Step[],
+  learner: object,
+  // A second list (Home's resume row) names its own cache
+  list?: string,
+): Step & { reason?: string } {
+  const cache = list ? `${CACHE}:${list}` : CACHE
   const body = requestBody(steps, learner)
   const [asked, setAsked] = useState<{ body: string; pick: Pick } | null>(null)
   useEffect(() => {
-    if (cachedPick(body)) return
+    if (cachedPick(body, cache)) return
     let live = true
     const timer = setTimeout(
-      () => void askNextStep(body).then((pick) => live && setAsked({ body, pick })),
+      () => void askNextStep(body, cache).then((pick) => live && setAsked({ body, pick })),
       1000,
     )
     return () => {
       live = false
       clearTimeout(timer)
     }
-  }, [body])
-  const pick = asked?.body === body ? asked.pick : cachedPick(body)?.pick
+  }, [body, cache])
+  const pick = asked?.body === body ? asked.pick : cachedPick(body, cache)?.pick
   const chosen = pick && steps.find((s) => s.id === pick.id)
   return chosen ? { ...chosen, reason: pick.reason } : steps[0]
 }

@@ -32,7 +32,10 @@ flow and the design system.
   Design on 2026-10-24 (the first screen lighter, the rest a scroll below, no clipped text, no
   timeline of stages). The practice streak is in the top bar (the phone's closed menu bar, else the
   greeting row): the flame and the run, coral once today is practiced; it opens the last seven days
-  as dated tiles, Best and the nudge (derived from `src/data/activity.ts` practice days). Under the
+  as dated tiles, Best, the streak freezes held and when the next is earned, and the nudge (derived
+  from `src/data/activity.ts` practice days: every 7 days in a row earn a freeze, up to 2 held; a
+  missed day spends one and the run carries on over it, shown as a snowflake tile; nothing more is
+  saved, so every surface agrees). Under the
   greeting, Where you stand: the stage you're on, the level with the questions the next takes
   (`questionsToNext`, `src/data/readiness.ts`) and its (i), and four counts (drilled, nailed, study
   sessions, mocks passed). Then three columns from 896px: Up next (the pick, the stage's other
@@ -48,6 +51,10 @@ flow and the design system.
     items of the path stage the student is on, sent with the student model. The first unfinished
     item is the fallback with no key, a failed or invalid reply, and while the AI is asked. The
     pick is cached in the browser for a day (ten minutes if the AI wasn't available).
+  - **Quick actions' resume row** is the AI's pick the same way (its own cache,
+    `next-step-ai:resume`) among `src/data/resumeSteps.ts`: tailor the resume for a job being
+    applied to (soonest to close first), then a bank followed in Applications, then the interview's
+    bank, and always last, improving the resume score.
   - **Your path** (`/home/path`, `src/data/path.ts`): five stages in a suggested order: Your Story,
     Core Technicals, Depth, Behavioral Stories, Mock Interviews. They split the readiness rule
     exactly (below), so every stage done is ready. Each has a checklist (`stageItems`); an item
@@ -93,25 +100,35 @@ flow and the design system.
   (one line; a link when there is a posting), Opening date (green once open, blue in its first
   week), Closing date (green while open), Latest stage, Locations ("N locations" when several), Last
   year opening, Materials (CL when a cover letter is required), Notes (first line). Banks' own
-  postings (`src/data/jobFeeds.ts`): the tracker reads the Resume Builder's job catalog (`POST
-/api/jobs`, `runtime/resume/job_catalog.py`, which refreshes each source every 6 hours), sorts
-  titles into programs (`programOf`; written against ~570 live bank titles in October 2026: insight
-  programs, then other teams and levels skipped, then summer / full-time / a plain internship that
-  isn't off-cycle, needing exactly one year 2027 or 2028; "Class of" only when no other year) and
-  fills the program name, link, opening date and locations a student left empty (their own values
-  always win; a feed link never attaches to a name they wrote). A firm with several postings shows ▸
-  and a count, like Trackr, and opens them as rows of their own. Opening dates only when the feed
-  says exactly: Workday's "Posted N Days Ago" counted from the source's last refresh, and only when
-  every board of that bank refreshed without error on the same day (a refresh time in the future is
-  ignored); Lever/Ashby dates; not Greenhouse, whose date is the last edit. No feed gives closing
-  dates today. The last good feed is kept in `localStorage['job-feeds']` (`{ v: 1, fetchedAt, data:
-{ updatedAt, firms, postings } }`). A failed load (30-second timeout) keeps it shown, is logged as
-  a console warning, sets `refreshError`, and is retried after 10 seconds, doubling up to 5 minutes
-  while the page is in view; the tracker also reloads when the tab comes back after 30 minutes. Live
-  sources: Workday boards (Houlihan Lokey, Citi, Baird, Bank of America, Mizuho via Greenhill,
-  Rothschild & Co, Moelis, PJT Partners, Perella Weinberg Partners), Goldman Sachs, Morgan Stanley,
-  and Greenhouse/Lever/Ashby boards (FT Partners, LionTree, William Blair, Raine Group, Ardea
-  Partners, Solomon Partners). Trackr's data is not used (its terms forbid scraping and reuse). The
+  postings (`src/data/jobFeeds.ts`): the tracker reads the gateway's tracker feed (`GET
+/api/tracker`, `resume-builder/tracker_feeds.py` with its registry `tracker_sources.json`: 103
+  official public boards for 63 of the 76 listed banks, several per bank where they exist, read
+  in a background thread every 3 hours, 4 at a time, 45 seconds a board, a failing board backing off
+  from 5 minutes to 2 hours and keeping its last good postings; Workday, Greenhouse, Lever, Ashby,
+  Oracle, Oleeo Atom feeds, Eightfold, Radancy, Phenom and the banks' own APIs; never past a bot
+  check, and robots.txt respected). It keeps campus and early-insight titles, remembers each
+  posting's first and last day, and closes one only after every board that listed it was read
+  without it (`closes` is that day, or the board's own application deadline while open). The history
+  is `tracker.json` in `WSP_TRACKER_DIR`, else `/tmp/wsp-tracker` hosted (lost on deploy) or
+  `.private/tracker/` locally; just after a start every board reads 0 and the app asks again in 20
+  seconds. Not connected: Centerview, Qatalyst, M. Klein, Allen (no board), UBS, BNP Paribas,
+  Needham (bot checks or a session), SMBC (no Americas board), Nomura, Scotiabank, Société Générale,
+  Stifel, Union Square (HTML only); Jefferies is read only from its experienced board. An older
+  gateway without the feed falls back to the Resume Builder's (`POST /api/jobs`). The tracker is US
+  only (`src/data/usLocations.ts`: a posting only abroad is left out, one in several places shows
+  its US ones), sorts titles into programs (`programOf`; written against ~570 live bank titles in
+  October 2026: insight programs, then other teams and levels skipped, then summer / full-time / a
+  plain internship that isn't off-cycle, needing exactly one year 2027 or 2028; "Class of" only when
+  no other year) and fills the program name, link, dates and locations a student left empty (their
+  own values always win; a feed link never attaches to a name they wrote, and one that came down
+  has none). A bank whose boards were all read with nothing in a program says Not open. A firm with
+  several postings shows ▸ and a count, like Trackr, and opens them as rows of their own. Opening
+  dates only when a board says exactly (a publish date; Workday's "Posted N Days Ago" at the read;
+  never Greenhouse's last-edit date). The last good feed is kept in `localStorage['job-feeds']` (`{
+v: 1, fetchedAt, data: { updatedAt, firms, postings } }`). A failed load (30-second timeout) keeps
+  it shown, is logged as a console warning, sets `refreshError`, and is retried after 10 seconds,
+  doubling up to 5 minutes while the page is in view; the tracker also reloads when the tab comes
+  back after 30 minutes. Trackr's data is not used (its terms forbid scraping and reuse). The
   program, search and filters are in the URL. Saved in `localStorage['applications']` as `{ v: 2,
 items }` (`src/data/applications.ts`; a v1 entry goes under the first program, its next date kept
   in its notes): checked entry by entry on read, each write starts from what's saved (two tabs keep
@@ -647,9 +664,17 @@ last two minutes, with the UTC hour and weekday), answers revealed, marks, each 
 10, band and which key points it hit, partly made or missed (in the question's order), study
 concepts understood or shaky, answered AI turns by mode, study sessions and mock interviews started
 and finished, with a finished mock's average (`src/lib/analytics.ts`, hooked into
-`src/data/progress.ts` and `src/lib/aiTransport.ts`). The command center shows everyone (topics
-weakest first, questions by time, lowest score or most marked weak, when students practice,
-filterable by role) and each student on their own page (`/command-center?student=<id>`: topics they
+`src/data/progress.ts` and `src/lib/aiTransport.ts`). The command center shows everyone as a bento
+(`src/components/owner/`, `store.summary()`): the range's headline figures with their change from
+the range before (practicing, active and new students, drills, AI turns, mocks, active time),
+students each week for 12 weeks (new and returning), who's around (active today, 7 and 30 days,
+daily over monthly, and everyone split by when last seen, so dormant students don't swell a rate),
+every day (students or time), how far students got, when students practice (students per weekday
+and hour in the owner's time zone) and the peak hours, retention by first week, drill results,
+where the time goes and where students ask the AI; then topics weakest first, questions by time,
+lowest score or most marked weak, students and reports, filterable by role. Export downloads the
+whole summary as JSON with what each field means, the students as CSV, or copies a Markdown brief
+for ChatGPT (`insights.ts`) and each student on their own page (`/command-center?student=<id>`: topics they
 do well or badly on, the key points their drills keep missing, time and score trend per question,
 study concepts, mocks, reports and recent activity), where the owner can also change the student's
 name and role: their app takes the change with the reply to its next usage batch

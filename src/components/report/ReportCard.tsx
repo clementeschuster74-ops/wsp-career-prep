@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Info } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { CURRICULA, type Role } from '@/data/curriculum'
 import { conceptsUnderstood } from '@/data/focus'
 import { ALL, topicAction } from '@/data/nextStep'
@@ -176,24 +177,48 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
   )
 }
 
-// How the level is worked out, folded into an info button at the top right of the module.
+// How the level is worked out, folded into an info button. The panel opens down from it, drawn over
+// the page (portalled into the app shell, fixed under the button and kept 16px inside the window),
+// so a card that clips its corners, like Home's stat strip, can't cut it off; scrolling closes it.
+const PANEL_WIDTH = 340
 export function HowItWorks({ role }: { role: Role }) {
-  const [open, setOpen] = useState(false)
+  const [at, setAt] = useState<{
+    top: number
+    left: number
+    width: number
+    maxHeight: number
+  } | null>(null)
+  const open = at !== null
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const show = () => {
+    const r = rootRef.current!.getBoundingClientRect()
+    const width = Math.min(PANEL_WIDTH, window.innerWidth - 32)
+    setAt({
+      top: r.bottom + 6,
+      left: Math.max(16, Math.min(r.left, window.innerWidth - width - 16)),
+      width,
+      maxHeight: window.innerHeight - r.bottom - 22,
+    })
+  }
   // It fades out before it unmounts.
-  const close = () => exit(panelRef.current, () => setOpen(false))
+  const close = () => exit(panelRef.current, () => setAt(null))
   useEffect(() => {
     if (!open) return
-    const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) close()
-    }
+    const inside = (t: EventTarget | null) =>
+      rootRef.current?.contains(t as Node) || panelRef.current?.contains(t as Node)
+    const onPointerDown = (e: PointerEvent) => !inside(e.target) && close()
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    const onScroll = (e: Event) => !inside(e.target) && close()
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', close)
     }
   }, [open])
   return (
@@ -210,45 +235,48 @@ export function HowItWorks({ role }: { role: Role }) {
         aria-label="How your level is worked out"
         aria-expanded={open}
         aria-controls="level-explanation"
-        onClick={() => (open ? close() : setOpen(true))}
+        onClick={() => (open ? close() : show())}
         className="flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
       >
         <Info className="size-4" strokeWidth={2} />
       </button>
-      {open && (
-        <div
-          ref={panelRef}
-          id="level-explanation"
-          role="dialog"
-          aria-label="How your level is worked out"
-          className="report-explanation wsp-popover absolute top-full right-0 z-30 mt-1.5 w-[340px] space-y-2.5 rounded-xl border border-card-border bg-surface p-4 text-[12.5px] leading-normal text-card-body shadow-lg"
-        >
-          <p>
-            Your level rests on the{' '}
-            <span className="font-medium text-ink-strong">always- and often-asked questions</span>{' '}
-            for {role}, the same list Questions opens on.
-          </p>
-          <p>
-            <span className="font-medium text-ink-strong">Coverage</span> is how many of them you’ve
-            practiced. <span className="font-medium text-ink-strong">Strength</span> is how your
-            latest drills on those went, on average.
-          </p>
-          <p>The levels:</p>
-          <ul className="space-y-1">
-            <li>Analyst: a quarter covered, at the top of Shaky on average</li>
-            <li>Associate: 60% covered, Almost There on average</li>
-            <li>
-              Managing Director: every always-asked question practiced with none Shaky, 90% of the
-              often-asked ones, and close to Nailed It on average
-            </li>
-          </ul>
-          <p>
-            Managing Director is the goal; the others are milestones on the way. Each topic’s next
-            step gets you closer to it: practice its questions, then raise your average.
-          </p>
-          <p>Each topic gets its level the same way, from its own questions.</p>
-        </div>
-      )}
+      {at &&
+        createPortal(
+          <div
+            ref={panelRef}
+            id="level-explanation"
+            role="dialog"
+            aria-label="How your level is worked out"
+            style={at}
+            className="report-explanation wsp-popover fixed z-50 space-y-2.5 overflow-y-auto rounded-xl border border-card-border bg-surface p-4 text-[13.5px] leading-normal text-card-body shadow-lg"
+          >
+            <p>
+              Your level rests on the{' '}
+              <span className="font-medium text-ink-strong">always- and often-asked questions</span>{' '}
+              for {role}, the same list Questions opens on.
+            </p>
+            <p>
+              <span className="font-medium text-ink-strong">Coverage</span> is how many of them
+              you’ve practiced. <span className="font-medium text-ink-strong">Strength</span> is how
+              your latest drills on those went, on average.
+            </p>
+            <p>The levels:</p>
+            <ul className="space-y-1">
+              <li>Analyst: a quarter covered, at the top of Shaky on average</li>
+              <li>Associate: 60% covered, Almost There on average</li>
+              <li>
+                Managing Director: every always-asked question practiced with none Shaky, 90% of the
+                often-asked ones, and close to Nailed It on average
+              </li>
+            </ul>
+            <p>
+              Managing Director is the goal; the others are milestones on the way. Each topic’s next
+              step gets you closer to it: practice its questions, then raise your average.
+            </p>
+            <p>Each topic gets its level the same way, from its own questions.</p>
+          </div>,
+          rootRef.current!.closest('.app-shell') ?? document.body,
+        )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, UsersRound, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookOpen, Compass, Target, UsersRound, type LucideIcon } from 'lucide-react'
 import { ActionList, ActionRow } from './CoachStart'
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { WeakIcon } from '@/components/questions/MetaIcons'
@@ -29,9 +29,20 @@ function useSessionData() {
   return { progress, role, ...sessionItems(progress, role) }
 }
 
-// Above the start screen's composer: up to three sessions to pick up (study and mock), then two
-// suggestions for the picked type; while searching Study, the sessions that match. Titles are for
-// screen readers (the rows speak for themselves), and a list with nothing to show isn't drawn.
+// Above the start screen's composer: three rows, like Chat's starters, each a different kind of
+// step where there are enough (the newest session to pick up, then a session that teaches a weak
+// spot, then one new from your list; for Mock, its suggestions), each with its own icon; while
+// searching Study, the three sessions that match best. Where each stands is said to screen readers
+// only, and a list with nothing to show isn't drawn.
+const SHOWN = 3
+type Row = {
+  key: string
+  icon: LucideIcon
+  title: string
+  time?: string
+  hidden?: string
+  onClick: () => void
+}
 export function JumpBackIn({
   type,
   query,
@@ -45,7 +56,7 @@ export function JumpBackIn({
   const weak = useWeakLessons(progress)
   const lists = { drills: progress.drills, starred: progress.starred }
   if (type === 'study' && query) {
-    const matches = matchingLessons(query).slice(0, 4)
+    const matches = matchingLessons(query).slice(0, SHOWN)
     // None: sending it asks the Coach, with no list or sentence in the way
     if (!matches.length) return null
     return (
@@ -61,67 +72,69 @@ export function JumpBackIn({
       </ActionList>
     )
   }
-  const suggestions =
+  const started: Row[] = inProgress.map((item) => ({
+    key: item.id,
+    icon: KIND_ICON[item.kind],
+    title: item.title,
+    hidden: `${item.kind === 'study' ? item.progress : item.next}, ${relativeDay(item.at)}`,
+    onClick: () => goTo(item.to),
+  }))
+  const suggested: Row[] =
     type === 'study'
-      ? forYouSessions(role, progress, weak, 4)
+      ? forYouSessions(role, progress, weak, 6)
           .filter((p) => !inProgress.some((i) => i.id === p.lesson.id))
-          .slice(0, 2)
-          .map(({ lesson }) => (
-            <ActionRow
-              key={lesson.id}
-              icon={BookOpen}
-              title={lesson.title}
-              onClick={() => onOpenLesson(lesson.id)}
-            />
-          ))
-      : suggestionsFor(role, (s) => sourceQuestions(s, role, lists).length, progress.drills)
-          .slice(0, 2)
-          .map((s) => (
-            <ActionRow
-              key={s.id}
-              icon={UsersRound}
-              title={s.title}
-              time={s.time}
-              onClick={() => openMockSetup(s.id)}
-            />
-          ))
-  if (!inProgress.length && !suggestions.length) return null
+          .map(({ lesson }) => ({
+            key: lesson.id,
+            icon: weak[lesson.id]?.length ? Target : Compass,
+            title: lesson.title,
+            onClick: () => onOpenLesson(lesson.id),
+          }))
+      : suggestionsFor(role, (s) => sourceQuestions(s, role, lists).length, progress.drills).map(
+          (s) => ({
+            key: s.id,
+            icon: UsersRound,
+            title: s.title,
+            time: s.time,
+            onClick: () => openMockSetup(s.id),
+          }),
+        )
+  const all = [...started, ...suggested]
+  // The first of each kind, in order, then the rest of the list fills any row left
+  const rows = all.filter((r, i) => all.findIndex((x) => x.icon === r.icon) === i).slice(0, SHOWN)
+  for (const r of all) if (rows.length < SHOWN && !rows.includes(r)) rows.push(r)
+  if (!rows.length) return null
   return (
     <ActionList
       title={
         inProgress.length ? 'Jump back in' : type === 'study' ? 'For you' : 'A good place to start'
       }
       hideTitle
-      action={
-        <SeeAll to={type === 'study' || inProgress.length ? '/sessions' : '/mock-interviews'} />
-      }
     >
-      {inProgress.slice(0, 3).map((item) => (
+      {rows.map(({ key, ...row }, i) => (
         <ActionRow
-          key={item.id}
-          icon={KIND_ICON[item.kind]}
-          title={item.title}
-          meter={item.share}
-          hidden={`${item.kind === 'study' ? item.progress : item.next}, ${relativeDay(item.at)}`}
-          onClick={() => goTo(item.to)}
+          key={key}
+          {...row}
+          end={
+            i === rows.length - 1 && (
+              <SeeAll
+                to={type === 'study' || inProgress.length ? '/sessions' : '/mock-interviews'}
+              />
+            )
+          }
         />
       ))}
-      {suggestions}
     </ActionList>
   )
 }
 
-// The list's way to everything: its last row, the arrow in the icons' column and the words in cyan.
+// The list's way to everything: at its last row's right end, the words in cyan, then an arrow that
+// sways toward where it goes while the pointer is on it.
 const SeeAll = ({ to }: { to: string }) => (
-  <button type="button" className="coach-action text-brand" onClick={() => goTo(to)}>
-    <span className="coach-action-icon">
-      <ArrowRight className="size-[18px] text-brand" strokeWidth={2} aria-hidden="true" />
-    </span>
-    <span className="font-medium">See all</span>
+  <button type="button" className="coach-see-all" onClick={() => goTo(to)}>
+    See all
+    <ArrowRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
   </button>
 )
-
-const SHOWN = 3
 
 // The library page's overview: everything in progress, For you, and what's finished. A section with
 // nothing in it isn't drawn.

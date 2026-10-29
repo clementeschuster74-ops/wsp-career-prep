@@ -5,7 +5,8 @@ import type { QuestionInfo } from '@/data/questionMeta'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
-import { BANDS, day, duration, type Band } from './data'
+import { BANDS, day, duration, type Audience, type Band, type Summary, type Week } from './data'
+import { changeText, hourName, localHours, localZone, weekName, WEEKDAYS } from './insights'
 
 // The command center's parts: stats in a hairline grid, charts in one hue (the chart step of Meter
 // Cyan) with a readout above each that follows the pointer or the arrow keys, drill bands in the
@@ -15,7 +16,7 @@ import { BANDS, day, duration, type Band } from './data'
 export function Stat({ label, value, n }: { label: string; value: string; n?: number }) {
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end gap-1 bg-surface px-4 py-3.5">
-      <dt className="text-[12.5px] leading-snug text-muted">
+      <dt className="text-[13px] leading-snug text-muted">
         {label}
         {!!n && <span className="whitespace-nowrap"> · n = {n.toLocaleString()}</span>}
       </dt>
@@ -155,11 +156,11 @@ export function Columns({
   const shown = data[at ?? data.length - 1]
   return (
     <figure>
-      <p className="text-[13px] text-muted">
+      <p className="text-[14px] text-muted">
         {day(shown.day)} ·{' '}
         <span className="font-semibold text-ink-strong">{format(shown.value)}</span>
       </p>
-      <div className="mt-2 text-[11.5px] text-muted tabular-nums">{max ? format(max) : ''}</div>
+      <div className="mt-2 text-[13px] text-muted tabular-nums">{max ? format(max) : ''}</div>
       <div
         role="img"
         tabIndex={0}
@@ -185,7 +186,7 @@ export function Columns({
           </div>
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-[11.5px] text-muted">
+      <div className="mt-1.5 flex justify-between text-[13px] text-muted">
         <span>{day(data[0].day)}</span>
         <span>{day(data[data.length - 1].day)}</span>
       </div>
@@ -204,67 +205,65 @@ export function Columns({
   )
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-// Active time by weekday and hour (UTC): one hue, light to dark; the readout above names each hour.
-export function Heatmap({
-  cells,
-}: {
-  cells: { weekday: number; hour: number; seconds: number }[]
-}) {
-  const grid = Array.from({ length: 7 * 24 }, () => 0)
-  for (const c of cells) grid[c.weekday * 24 + c.hour] += c.seconds
+// Students active by weekday and hour, in the owner's own time: one hue, light to dark; the readout
+// above names each hour and its students and active time. Older servers send time only.
+export function Heatmap({ cells }: { cells: Summary['hours'] }) {
+  const zone = localZone()
+  const { students, seconds } = localHours(cells, zone.offset)
+  const byStudents = students.some(Boolean)
+  const grid = byStudents ? students : seconds
   const max = Math.max(...grid)
   const busiest = grid
-    .map((s, i) => ({ s, i }))
-    .filter((c) => c.s)
-    .sort((a, b) => b.s - a.s)
+    .map((v, i) => ({ v, i }))
+    .filter((c) => c.v)
+    .sort((a, b) => b.v - a.v)
   const { at, setAt, onKeyDown, clear } = useReadout(grid.length, busiest[0]?.i ?? 0)
   const shown = at ?? busiest[0]?.i
-  const name = (i: number) =>
-    `${WEEKDAYS[Math.floor(i / 24)]} ${String(i % 24).padStart(2, '0')}:00`
-  const level = (s: number) => (s ? Math.max(0.15, s / max) : 0)
+  const name = (i: number) => `${WEEKDAYS[Math.floor(i / 24)]} ${hourName(i % 24)}`
+  const people = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'student' : 'students'}`
+  const reading = (i: number) =>
+    byStudents ? `${people(students[i])} · ${duration(seconds[i])}` : duration(seconds[i])
   return (
     <figure>
-      <p className="text-[13px] text-muted">
+      <p className="text-[14px] text-muted">
         {shown === undefined ? (
-          'No time recorded yet.'
+          'No activity yet.'
         ) : (
           <>
-            {name(shown)} UTC ·{' '}
-            <span className="font-semibold text-ink-strong">{duration(grid[shown])}</span>
+            {name(shown)} · <span className="font-semibold text-ink-strong">{reading(shown)}</span>
           </>
         )}
       </p>
       <div
         role="img"
         tabIndex={0}
-        aria-label={`Active time by weekday and hour, UTC. Busiest: ${
+        aria-label={`${byStudents ? 'Students active' : 'Active time'} by weekday and hour, ${zone.name}. Busiest: ${
           busiest
             .slice(0, 3)
-            .map((c) => `${name(c.i)} (${duration(c.s)})`)
+            .map((c) => `${name(c.i)} (${reading(c.i)})`)
             .join(', ') || 'none yet'
         }. The arrow keys read each hour above.`}
         onKeyDown={(e) => onKeyDown(e, 24)}
         onPointerLeave={clear}
         onBlur={clear}
-        className="mt-3 grid grid-cols-[2.25rem_1fr] gap-x-2 gap-y-0.5"
+        className="mt-3 grid grid-cols-[2.5rem_1fr] gap-x-2 gap-y-1"
       >
         {WEEKDAYS.map((w, d) => (
           <div key={w} className="contents">
-            <span className="text-[11.5px] leading-[14px] text-muted">{w}</span>
-            <div className="grid grid-cols-24 gap-0.5">
-              {grid.slice(d * 24, d * 24 + 24).map((s, h) => {
+            <span className="text-[13px] leading-7 text-muted">{w}</span>
+            <div className="grid grid-cols-24 gap-[3px]">
+              {grid.slice(d * 24, d * 24 + 24).map((v, h) => {
                 const i = d * 24 + h
                 return (
                   <div
                     key={h}
                     onPointerEnter={() => setAt(i)}
                     className={cn(
-                      'h-3.5 rounded-[2px]',
-                      s ? 'bg-chart' : 'bg-row',
+                      'h-7 rounded-[3px]',
+                      v ? 'bg-chart' : 'bg-row',
                       at === i && 'ring-2 ring-ink-strong',
                     )}
-                    style={s ? { opacity: level(s) } : undefined}
+                    style={v ? { opacity: Math.max(0.18, v / max) } : undefined}
                   />
                 )
               })}
@@ -272,13 +271,313 @@ export function Heatmap({
           </div>
         ))}
         <span />
-        <div className="mt-1 flex justify-between text-[11.5px] text-muted">
-          <span>00:00</span>
-          <span>12:00</span>
-          <span>23:00</span>
+        <div className="mt-1 flex justify-between text-[13px] text-muted">
+          <span>12 AM</span>
+          <span>6 AM</span>
+          <span>12 PM</span>
+          <span>6 PM</span>
+          <span>11 PM</span>
         </div>
       </div>
+      <div
+        aria-hidden="true"
+        className="mt-4 flex items-center justify-end gap-1.5 text-[13px] text-muted"
+      >
+        Fewer
+        {[0.18, 0.4, 0.6, 0.8, 1].map((o) => (
+          <span key={o} className="size-4 rounded-[3px] bg-chart" style={{ opacity: o }} />
+        ))}
+        More
+      </div>
     </figure>
+  )
+}
+
+// The busiest hours of the week, most students first: when a reminder or a new feature lands best.
+export function PeakHours({ cells }: { cells: Summary['hours'] }) {
+  const { students, seconds } = localHours(cells, localZone().offset)
+  const byStudents = students.some(Boolean)
+  const grid = byStudents ? students : seconds
+  const top = grid
+    .map((v, i) => ({ v, i }))
+    .filter((c) => c.v)
+    .sort((a, b) => b.v - a.v || seconds[b.i] - seconds[a.i])
+    .slice(0, 6)
+  const days = WEEKDAYS.map((w, d) => ({
+    w,
+    v: grid.slice(d * 24, d * 24 + 24).reduce((a, b) => a + b, 0),
+  })).sort((a, b) => b.v - a.v)
+  if (!top.length) return <Empty>No activity yet.</Empty>
+  return (
+    <>
+      <Bars
+        rows={top.map((c) => ({
+          key: String(c.i),
+          label: `${WEEKDAYS[Math.floor(c.i / 24)]} ${hourName(c.i % 24)}`,
+          value: c.v,
+          text: byStudents
+            ? `${c.v.toLocaleString()} ${c.v === 1 ? 'student' : 'students'}`
+            : duration(c.v),
+        }))}
+      />
+      <p className="mt-4 border-t border-card-border pt-3 text-[14px] text-ink">
+        Busiest day <span className="font-semibold text-ink-strong">{days[0].w}</span>
+      </p>
+    </>
+  )
+}
+
+// Growth: students each week as columns, those back from an earlier week under the new ones; the
+// readout above follows the pointer or the arrow keys (the latest week by default).
+export function WeekBars({ weeks }: { weeks: Week[] }) {
+  const { at, setAt, onKeyDown, clear } = useReadout(weeks.length, weeks.length - 1)
+  const max = Math.max(1, ...weeks.map((w) => w.students))
+  const w = weeks[at ?? weeks.length - 1]
+  return (
+    <figure>
+      <p className="text-[14px] text-muted">
+        Week of {weekName(w.week)}
+        {at === null || at === weeks.length - 1 ? ' (so far)' : ''} ·{' '}
+        <span className="font-semibold text-ink-strong">
+          {w.practicing.toLocaleString()} practicing
+        </span>{' '}
+        of {w.students.toLocaleString()} active · {w.new.toLocaleString()} new ·{' '}
+        {w.drills.toLocaleString()} drills
+      </p>
+      <div
+        role="img"
+        tabIndex={0}
+        aria-label="Students each week, new and returning; the arrow keys read each week above."
+        onKeyDown={(e) => onKeyDown(e)}
+        onPointerLeave={clear}
+        onBlur={clear}
+        className="mt-4 flex h-44 items-end gap-2 border-b border-card-border"
+      >
+        {weeks.map((x, i) => (
+          <div
+            key={x.week}
+            onPointerEnter={() => setAt(i)}
+            className={cn(
+              'flex h-full min-w-0 flex-1 flex-col justify-end transition-opacity motion-reduce:transition-none',
+              at !== null && at !== i && 'opacity-50',
+            )}
+          >
+            <div
+              className="trend-bar rounded-t-[4px] bg-chart/35"
+              style={{ height: `${(x.new / max) * 100}%`, ['--i' as string]: i }}
+            />
+            <div
+              className={cn('trend-bar bg-chart', !x.new && 'rounded-t-[4px]')}
+              style={{ height: `${((x.students - x.new) / max) * 100}%`, ['--i' as string]: i }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex justify-between text-[13px] text-muted">
+        <span>{weekName(weeks[0].week)}</span>
+        <span>{weekName(weeks[weeks.length - 1].week)}</span>
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-2.5 rounded-sm bg-chart" />
+          Returning
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-2.5 rounded-sm bg-chart/35" />
+          New
+        </li>
+      </ul>
+      <table className="sr-only">
+        <caption>Students each week</caption>
+        <thead>
+          <tr>
+            <th scope="col">Week of</th>
+            <th scope="col">Active</th>
+            <th scope="col">Practicing</th>
+            <th scope="col">New</th>
+            <th scope="col">Drills</th>
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((x) => (
+            <tr key={x.week}>
+              <th scope="row">{weekName(x.week)}</th>
+              <td>{x.students}</td>
+              <td>{x.practicing}</td>
+              <td>{x.new}</td>
+              <td>{x.drills}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  )
+}
+
+// Who's around: active today, this week and this month, how often monthly students come back daily,
+// and everyone ever seen split by when they were last seen, so a month-old visitor doesn't swell a
+// rate meant for current students.
+export function AudienceCard({ a }: { a: Audience }) {
+  const parts = [
+    { key: 'week', label: 'This week', value: a.seenWeek, color: 'bg-chart' },
+    { key: 'month', label: 'Earlier this month', value: a.seenMonth, color: 'bg-chart/45' },
+    { key: 'dormant', label: 'Away 30+ days', value: a.dormant, color: 'bg-ink/15' },
+  ]
+  const pct = (n: number) => (a.everyone ? Math.round((n / a.everyone) * 100) : 0)
+  return (
+    <>
+      <dl className="grid grid-cols-3 gap-3">
+        {[
+          ['Today', a.today],
+          ['7 days', a.week],
+          ['30 days', a.month],
+        ].map(([label, value]) => (
+          <div key={label} className="flex flex-col-reverse">
+            <dt className="text-[13px] text-muted">{label}</dt>
+            <dd className="text-[26px] leading-tight font-semibold text-ink-strong tabular-nums">
+              {Number(value).toLocaleString()}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-[14px] text-ink">
+        <span className="font-semibold text-ink-strong tabular-nums">
+          {a.month ? Math.round((a.averageDaily / a.month) * 100) : 0}%
+        </span>{' '}
+        daily of monthly ·{' '}
+        <span className="font-semibold text-ink-strong tabular-nums">{a.practicingWeek}</span>{' '}
+        practiced this week
+      </p>
+      <div className="mt-5 border-t border-card-border pt-4">
+        <p className="text-[14px] text-ink">
+          Everyone, <span className="font-semibold text-ink-strong">{a.everyone}</span>, last seen
+        </p>
+        <div
+          role="img"
+          aria-label={parts.map((x) => `${x.label}: ${x.value} (${pct(x.value)}%)`).join(', ')}
+          className="mt-2 flex h-3 gap-0.5 overflow-hidden rounded-[4px]"
+        >
+          {parts
+            .filter((x) => x.value)
+            .map((x) => (
+              <div key={x.key} className={x.color} style={{ width: `${pct(x.value)}%` }} />
+            ))}
+        </div>
+        <ul className="mt-3 space-y-1.5 text-[13px]">
+          {parts.map((x) => (
+            <li key={x.key} className="flex items-center gap-2">
+              <span aria-hidden="true" className={cn('size-2.5 rounded-sm', x.color)} />
+              <span className="text-ink">{x.label}</span>
+              <span className="ml-auto text-muted tabular-nums">
+                {x.value.toLocaleString()} · {pct(x.value)}%
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+// Retention by first week: each cohort's size, then the share active each week after, shaded.
+export function Retention({
+  cohorts,
+}: {
+  cohorts: { week: string; students: number; active: number[] }[]
+}) {
+  const span = Math.max(...cohorts.map((c) => c.active.length))
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-separate border-spacing-1 text-[13px] tabular-nums">
+        <thead>
+          <tr className="text-muted">
+            <th scope="col" className="pr-2 text-left font-medium">
+              First week
+            </th>
+            <th scope="col" className="pr-2 text-right font-medium">
+              Students
+            </th>
+            {Array.from({ length: span }, (_, k) => (
+              <th key={k} scope="col" className="min-w-11 text-center font-medium">
+                {k ? `+${k}` : 'Wk 0'}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {cohorts.map((c) => (
+            <tr key={c.week}>
+              <th scope="row" className="pr-2 text-left font-normal whitespace-nowrap text-ink">
+                {weekName(c.week)}
+              </th>
+              <td className="pr-2 text-right text-ink">{c.students}</td>
+              {Array.from({ length: span }, (_, k) => {
+                const n = c.active[k]
+                const share = n === undefined || !c.students ? null : n / c.students
+                return (
+                  <td
+                    key={k}
+                    className={cn(
+                      'h-9 rounded-[4px] text-center',
+                      share === null ? '' : share >= 0.5 ? 'text-on-ink' : 'text-ink-strong',
+                    )}
+                    style={
+                      share === null
+                        ? undefined
+                        : {
+                            background: `color-mix(in oklab, var(--color-chart) ${Math.round(8 + share * 92)}%, var(--color-surface))`,
+                          }
+                    }
+                  >
+                    {share === null ? '' : `${Math.round(share * 100)}%`}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// A headline figure with its change from the range before: green up, red down.
+export function Kpi({
+  label,
+  value,
+  pct,
+  days,
+}: {
+  label: string
+  value: string
+  pct?: number | null
+  days: number
+}) {
+  const text = changeText(pct ?? null)
+  return (
+    <div className="flex min-w-0 flex-col justify-between gap-2 bg-surface px-4 py-3.5">
+      <dt className="text-[13px] leading-snug text-muted">{label}</dt>
+      <dd className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink-strong tabular-nums">
+          {value}
+        </span>
+        {text && (
+          <span
+            className={cn(
+              'text-[13px] font-semibold tabular-nums',
+              pct === Infinity || (pct ?? 0) > 0
+                ? 'text-progress'
+                : (pct ?? 0) < 0
+                  ? 'text-weak'
+                  : 'text-muted',
+            )}
+          >
+            {text}
+            <span className="sr-only"> from the previous {days} days</span>
+          </span>
+        )}
+      </dd>
+    </div>
   )
 }
 
@@ -293,7 +592,7 @@ export function Bars({
     <ul className="space-y-3">
       {rows.map((r) => (
         <li key={r.key}>
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
+          <div className="flex items-baseline justify-between gap-3 text-[14px]">
             <span className="min-w-0 text-ink">{r.label}</span>
             <span className="shrink-0 text-muted tabular-nums">{r.text}</span>
           </div>
@@ -328,7 +627,7 @@ export function BandBar({
       className={cn('min-w-0', compact ? 'w-24' : 'w-full max-w-sm', className)}
       title={compact ? legend : undefined}
     >
-      {label && <p className="mb-1.5 text-[12.5px] text-muted">{label}</p>}
+      {label && <p className="mb-1.5 text-[13px] text-muted">{label}</p>}
       <div role="img" aria-label={legend} className="flex h-2.5 gap-0.5">
         {BANDS.filter((b) => bands[b.band]).map((b, i, shown) => (
           <div
@@ -343,7 +642,7 @@ export function BandBar({
         ))}
       </div>
       {!compact && (
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-muted">
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
           {BANDS.map((b) => (
             <li key={b.band} className="flex items-center gap-1.5">
               <span aria-hidden="true" className={cn('size-2 rounded-full', b.color)} />
@@ -388,7 +687,7 @@ export function Table({
     <div className="overflow-x-auto rounded-xl border border-card-border bg-surface">
       <table className="w-full text-left text-[13.5px]">
         <thead>
-          <tr className="border-b border-card-border text-[12px] text-muted">
+          <tr className="border-b border-card-border text-[13px] text-muted">
             {head.map((h, i) => (
               <th
                 key={h}
@@ -429,7 +728,7 @@ export function Measured({ value, n, of }: { value: string | null; n: number; of
   return (
     <>
       {value}
-      <span className="block text-[12px] whitespace-nowrap text-muted">
+      <span className="block text-[13px] whitespace-nowrap text-muted">
         n = {n.toLocaleString()}
         {of !== undefined && ` of ${of.toLocaleString()}`}
       </span>
@@ -451,9 +750,7 @@ export function QuestionCell({ number, info }: { number: string; info?: Question
       >
         {number}
       </a>
-      {info && (
-        <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-muted">{info.q}</p>
-      )}
+      {info && <p className="mt-0.5 text-[13px] leading-snug text-muted">{info.q}</p>}
     </div>
   )
 }

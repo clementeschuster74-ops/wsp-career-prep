@@ -285,21 +285,12 @@ export default function App() {
               </span>
             </Breadcrumb>
             <h1 className="mt-4">Study sessions</h1>
-            {/* What's in progress, For you and finished; a search or filter goes straight to the
-                library below. */}
-            {!query.trim() && !statusFilter && (
-              <div>
-                <Suspense fallback={null}>
-                  <SessionsOverview onOpenLesson={openLesson} />
-                </Suspense>
-              </div>
-            )}
-            {/* The whole library a topic at a time. Search and the Status filter share the heading's
-                line, like the Question Bank's toolbar: the menu's chips flow as the toolbar's own
-                items, so they wrap below only when a filter is on. On phones the menu opens from
-                the toolbar's left edge, wherever Filters lands. */}
-            <div className="study-library-toolbar mt-10 flex flex-wrap items-center gap-2 max-[700px]:relative max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents">
-              <h2 className="mr-auto text-[15px] font-semibold text-ink-strong">All sessions</h2>
+            {/* The whole library a topic at a time, its controls first, above everything else on
+                the page: search and the Status filter on one line, like the Question Bank's toolbar
+                (the menu's chips flow as the toolbar's own items, so they wrap below only when a
+                filter is on; on phones the menu opens from the toolbar's left edge), then the
+                topics. */}
+            <div className="study-library-toolbar mt-6 flex flex-wrap items-center gap-2 max-[700px]:relative max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:flex-[1_1_240px]">
               <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
               <FilterMenu
                 facets={[
@@ -337,6 +328,15 @@ export default function App() {
                 count={(c) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)}
               />
             </div>
+            {/* What's in progress, For you and finished; a search or filter goes straight to the
+                library. */}
+            {!query.trim() && !statusFilter && (
+              <div>
+                <Suspense fallback={null}>
+                  <SessionsOverview onOpenLesson={openLesson} />
+                </Suspense>
+              </div>
+            )}
             <div className="mt-3">
               {query.trim() ? (
                 <SessionSearchResults

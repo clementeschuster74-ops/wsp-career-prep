@@ -2189,7 +2189,7 @@ button.secondary,
   overflow: visible;
   border-radius: 0;
 }
-#crm-workspace :is(.crm-list-head, .crm-avatar, .crm-empty-icon) {
+#crm-workspace :is(.crm-list-head, .crm-avatar) {
   display: none;
 }
 #crm-workspace .crm-record-list {
@@ -2301,44 +2301,104 @@ button.secondary,
   font-variant-numeric: tabular-nums;
 }
 
-/* Empty states: one title and one line, left in the column; the header holds the add action. */
-#crm-workspace .crm-columns:not(.has-detail):has(.crm-results.is-empty),
-#crm-workspace .crm-results.is-empty {
-  display: block;
+/* Empty states, as on Questions (EmptyList): a plain 40px icon, the title, and the one way to fill it
+   (Import contacts beside Add contact for the first contact), centered in the space under the tabs.
+   The line under the title stays for screen readers only, and the header's add steps aside. */
+#crm-workspace:has(.crm-results.is-empty) {
+  display: flex;
+  flex-direction: column;
+}
+#crm-workspace:has(.crm-results.is-empty)
+  :is(.crm-scroll, .crm-collection, .crm-columns:not(.has-detail), .crm-results.is-empty) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 #crm-workspace .crm-empty {
-  max-width: none;
-  margin: 0;
-  padding: 12px 0 0;
-  text-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 26rem;
+  margin: auto;
+  padding: 48px 0;
+  text-align: center;
+  animation: wsp-crm-enter var(--motion-view) backwards;
+}
+@keyframes wsp-crm-enter {
+  from {
+    opacity: 0;
+  }
+}
+#crm-workspace .crm-empty-icon {
+  width: auto;
+  height: auto;
+  margin: 0 0 20px;
+  border-radius: 0;
+  background: none;
+  color: var(--color-muted);
+}
+#crm-workspace .crm-empty-icon svg {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.25;
 }
 #crm-workspace .crm-empty h3 {
   color: var(--color-ink-strong);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 20px;
+  line-height: 28px;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
 #crm-workspace .crm-empty p {
-  max-width: 60ch;
-  margin: 4px 0 0;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 #crm-workspace .crm-empty-actions {
-  justify-content: flex-start;
-  margin-top: 16px;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
 }
-#crm-workspace
-  .crm-empty-actions
-  > :is([data-crm-action='add'], [data-crm-action='import-contacts']),
-#crm-workspace
-  .crm-empty-actions:not(:has([data-crm-action='clear'], [data-crm-action='new-contact'])) {
+#crm-workspace .crm-empty-actions:empty {
   display: none;
 }
-#crm-workspace .crm-empty-actions > button {
+/* Both pills one size, as Questions' empty states (over the general button rules below) */
+#crm-workspace .crm-empty-actions > :is(button.primary, button.secondary) {
   flex: none;
+  min-height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+/* The secondary first, as Questions' Sets puts New set before Make a set with AI */
+#crm-workspace .crm-empty-actions > [data-crm-action='import-contacts'] {
+  order: -1;
+}
+#crm-workspace:has(#crm-results .crm-empty [data-crm-action='add']) #crm-add {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #crm-workspace .crm-empty {
+    animation: none;
+  }
+}
+/* Less small text: hints a form or dialog makes plain on its own stay for screen readers only (the
+   firm hint is still the select's description). Status lines, the Gmail steps and Restore's warning
+   stay in view. */
+#crm-workspace
+  :is(#crm-record-form, #crm-draft-form)
+  .crm-form-content
+  > .crm-form-hint:first-child,
+#crm-workspace .crm-dialog .crm-field-hint,
+#crm-workspace .crm-data-section:not(:has(#crm-restore-file)) > p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* Follow-ups with no contacts: "Add a contact first" is the one action, not a mislabelled header add. */
 #crm-workspace:has(#crm-results .crm-empty [data-crm-action='new-contact']) #crm-add {

@@ -1,5 +1,14 @@
-import { ChartColumn, LogOut, RotateCw } from 'lucide-react'
+import {
+  ChartColumn,
+  ClipboardCopy,
+  Download,
+  FileJson,
+  LogOut,
+  RotateCw,
+  Sheet,
+} from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
+import { ActionMenu } from '@/components/shared/ActionMenu'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { OWNER_FLAG } from '@/lib/analytics'
 import { navigate, useLocation } from '@/lib/router'
@@ -7,6 +16,7 @@ import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 import {
   ago,
+  AI_SURFACE,
   byTopic,
   duration,
   ownerGet,
@@ -21,8 +31,10 @@ import {
   type Report,
   type Summary,
 } from './data'
+import { change, chatBrief, download, exportJson, localZone, studentsCsv } from './insights'
 import { StudentPage } from './StudentPage'
 import {
+  AudienceCard,
   BandBar,
   Bars,
   Card,
@@ -30,13 +42,15 @@ import {
   Columns,
   Empty,
   Heatmap,
+  Kpi,
   Measured,
   Notice,
+  PeakHours,
   QuestionCell,
+  Retention,
   Section,
-  Stat,
-  Stats,
   Table,
+  WeekBars,
 } from './ui'
 
 // The owner's command center (resume-builder/store.py): how students use the app and how they do,
@@ -45,6 +59,10 @@ import {
 // that opens. On the owner's own computer without a password set, it's open.
 
 const RANGES = [7, 30, 90] as const
+const people = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'student' : 'students'}`
+const fileName = (s: Summary) =>
+  `wall-street-prep-usage-${new Date().toISOString().slice(0, 10)}-${s.days}-days${s.role ? `-${s.role.toLowerCase().replace(/[^a-z]+/g, '-')}` : ''}`
+const zone = `Your time (${localZone().name})`
 type QuestionSort = 'time' | 'score' | 'weak'
 const shown = (m: Measure | undefined, format: (v: number) => string) =>
   !m || m.value === null ? null : format(m.value)
@@ -56,6 +74,8 @@ export function CommandCenter() {
   const [role, setRole] = useState('')
   const [sort, setSort] = useState<QuestionSort>('time')
   const [atRisk, setAtRisk] = useState(false)
+  const [daily, setDaily] = useState<'students' | 'time'>('students')
+  const [copied, setCopied] = useState(false)
   const [summary, setSummary] = useState<Summary | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'signin' | 'nodb' | 'error'>('loading')
   const [load, setLoad] = useState(0)
@@ -92,6 +112,7 @@ export function CommandCenter() {
     return <StudentPage visitor={visitor} onBack={() => navigate(PAGE_PATH['command-center'])} />
 
   const t = summary?.totals
+  const p = summary?.previous
   const studentDays = summary?.daily.reduce((sum, d) => sum + d.students, 0) ?? 0
   const reportsInRange = summary?.reports.filter((r) => r.receivedAt.slice(0, 10) >= summary.since)
   const topics = summary && catalog ? byTopic(summary.questions, catalog.topicOf) : []
@@ -113,15 +134,10 @@ export function CommandCenter() {
   return (
     <div className="mx-auto w-full pt-8 pb-16">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-2.5 text-ink-strong">
-            <ChartColumn aria-hidden="true" strokeWidth={1.75} />
-            Command center
-          </h1>
-          <p className="mt-1 text-[13.5px] text-muted">
-            How students use Wall Street Prep Interview Prep, and how they do. Days are in UTC.
-          </p>
-        </div>
+        <h1 className="flex min-w-0 items-center gap-2.5 text-ink-strong">
+          <ChartColumn aria-hidden="true" strokeWidth={1.75} />
+          Command center
+        </h1>
         {summary && (
           <div className="flex flex-wrap items-center gap-2">
             <Choice
@@ -149,6 +165,39 @@ export function CommandCenter() {
                 </option>
               ))}
             </select>
+            {/* Everything here, for ChatGPT or a program: the summary with what each field means,
+                the students as a sheet, or a brief to paste */}
+            <span role="status" className="text-[13px] text-progress">
+              {copied ? 'Copied' : ''}
+            </span>
+            <ActionMenu
+              label="Export data"
+              icon={<Download aria-hidden="true" className="size-4.5" strokeWidth={2} />}
+              className={cn(quietButton, 'size-11 text-icon-muted')}
+              actions={[
+                {
+                  icon: FileJson,
+                  label: 'Download all data (JSON)',
+                  onSelect: () =>
+                    download(`${fileName(summary)}.json`, exportJson(summary), 'application/json'),
+                },
+                {
+                  icon: Sheet,
+                  label: 'Download students (CSV)',
+                  onSelect: () =>
+                    download(`${fileName(summary)}-students.csv`, studentsCsv(summary), 'text/csv'),
+                },
+                {
+                  icon: ClipboardCopy,
+                  label: 'Copy brief for ChatGPT',
+                  onSelect: () =>
+                    void navigator.clipboard?.writeText(chatBrief(summary, topics)).then(() => {
+                      setCopied(true)
+                      setTimeout(() => setCopied(false), 2500)
+                    }),
+                },
+              ]}
+            />
             <button
               type="button"
               onClick={() => reload(() => setLoad((n) => n + 1))}
@@ -210,22 +259,56 @@ export function CommandCenter() {
               Couldn’t refresh; showing the last loaded numbers.
             </p>
           )}
-          <Stats>
-            <Stat label="Active students" value={t.students.toLocaleString()} />
-            <Stat label="New students" value={t.newStudents.toLocaleString()} />
-            <Stat label="Came back another day" value={t.returning.toLocaleString()} />
-            <Stat label="Active time" value={duration(t.activeSeconds)} />
-            <Stat
-              label="Per student, per day"
-              value={studentDays ? duration(Math.round(t.activeSeconds / studentDays)) : '—'}
-              n={studentDays}
+          {/* The range's headline figures, each with its change from the range before */}
+          <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-card-border bg-card-border sm:grid-cols-4 2xl:grid-cols-8">
+            <Kpi
+              label="Practicing students"
+              value={(t.practicing ?? t.students).toLocaleString()}
+              pct={change(t.practicing ?? 0, p?.practicing)}
+              days={summary.days}
             />
-            <Stat label="Questions practiced" value={t.questions.toLocaleString()} />
-            <Stat label="Drills scored" value={t.drills.toLocaleString()} />
-            <Stat label="Average drill score" value={score(t.averageScore)} n={t.drills} />
-            <Stat label="AI turns" value={t.aiMessages.toLocaleString()} />
-            <Stat label="Mock interviews finished" value={t.mocks.toLocaleString()} />
-          </Stats>
+            <Kpi
+              label="Active students"
+              value={t.students.toLocaleString()}
+              pct={change(t.students, p?.students)}
+              days={summary.days}
+            />
+            <Kpi
+              label="New students"
+              value={t.newStudents.toLocaleString()}
+              pct={change(t.newStudents, p?.newStudents)}
+              days={summary.days}
+            />
+            <Kpi
+              label="Came back another day"
+              value={t.returning.toLocaleString()}
+              days={summary.days}
+            />
+            <Kpi
+              label="Drills scored"
+              value={t.drills.toLocaleString()}
+              pct={change(t.drills, p?.drills)}
+              days={summary.days}
+            />
+            <Kpi
+              label="AI turns"
+              value={t.aiMessages.toLocaleString()}
+              pct={change(t.aiMessages, p?.aiMessages)}
+              days={summary.days}
+            />
+            <Kpi
+              label="Mocks finished"
+              value={t.mocks.toLocaleString()}
+              pct={change(t.mocks, p?.mocks)}
+              days={summary.days}
+            />
+            <Kpi
+              label="Active time"
+              value={duration(t.activeSeconds)}
+              pct={change(t.activeSeconds, p?.activeSeconds)}
+              days={summary.days}
+            />
+          </dl>
 
           {t.students === 0 && (
             <p className="mt-6 text-[14px] text-muted">
@@ -233,42 +316,58 @@ export function CommandCenter() {
             </p>
           )}
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            <Card title="Active students by day">
-              <Columns
-                label="Active students"
-                data={summary.daily.map((d) => ({ day: d.day, value: d.students }))}
-                format={(n) => `${n.toLocaleString()} ${n === 1 ? 'student' : 'students'}`}
-              />
-            </Card>
-            <Card title="Active time by day">
-              <Columns
-                label="Active time"
-                data={summary.daily.map((d) => ({ day: d.day, value: d.seconds }))}
-                format={duration}
-              />
-            </Card>
-            <Card
-              title="When students practice"
-              aside={<span className="text-[12.5px] text-muted">UTC</span>}
-            >
-              <Heatmap cells={summary.hours} />
-            </Card>
-            <Card title="Where the time goes">
-              {summary.pages.length ? (
-                <Bars
-                  rows={summary.pages.map((p) => ({
-                    key: p.page,
-                    label: PAGE_LABEL[p.page] ?? p.page,
-                    value: p.seconds,
-                    text: `${duration(p.seconds)} · ${p.students.toLocaleString()} ${p.students === 1 ? 'student' : 'students'}`,
-                  }))}
-                />
+          {/* A bento of twelve columns: each row's lead chart takes eight, its companion four */}
+          <div className="mt-4 grid gap-4 lg:grid-cols-12">
+            <Card title="Students each week" className="lg:col-span-8">
+              {summary.weekly?.length ? (
+                <WeekBars weeks={summary.weekly} />
               ) : (
-                <Empty>No time recorded yet.</Empty>
+                <Columns
+                  label="Active students"
+                  data={summary.daily.map((d) => ({ day: d.day, value: d.students }))}
+                  format={people}
+                />
               )}
             </Card>
-            <Card title="How far students got">
+            <Card title="Who’s around" className="lg:col-span-4">
+              {summary.audience ? (
+                <AudienceCard a={summary.audience} />
+              ) : (
+                <Empty>Shows once the server is updated.</Empty>
+              )}
+            </Card>
+            <Card
+              title="Every day"
+              className="lg:col-span-8"
+              aside={
+                <Choice
+                  label="Daily measure"
+                  value={daily}
+                  onChange={setDaily}
+                  options={[
+                    { value: 'students', label: 'Students' },
+                    { value: 'time', label: 'Active time' },
+                  ]}
+                />
+              }
+            >
+              <Columns
+                key={daily}
+                label={daily === 'students' ? 'Active students' : 'Active time'}
+                data={summary.daily.map((d) => ({
+                  day: d.day,
+                  value: daily === 'students' ? d.students : d.seconds,
+                }))}
+                format={daily === 'students' ? people : duration}
+              />
+              <p className="mt-3 text-[14px] text-ink">
+                <span className="font-semibold text-ink-strong">
+                  {studentDays ? duration(Math.round(t.activeSeconds / studentDays)) : '—'}
+                </span>{' '}
+                per student on a day they came
+              </p>
+            </Card>
+            <Card title="How far students got" className="lg:col-span-4">
               {t.students ? (
                 <Bars
                   max={t.students}
@@ -276,18 +375,91 @@ export function CommandCenter() {
                     key: j.step,
                     label: j.step,
                     value: j.students,
-                    text: `${j.students.toLocaleString()} of ${t.students.toLocaleString()} · ${Math.round((j.students / t.students) * 100)}%`,
+                    text: `${j.students.toLocaleString()} · ${Math.round((j.students / t.students) * 100)}%`,
                   }))}
                 />
               ) : (
                 <Empty>No students yet.</Empty>
               )}
             </Card>
-            <Card title="Drill results">
+            <Card
+              title="When students practice"
+              className="lg:col-span-8"
+              aside={<span className="text-[13px] text-muted">{zone}</span>}
+            >
+              <Heatmap cells={summary.hours} />
+            </Card>
+            <Card title="Peak hours" className="lg:col-span-4">
+              <PeakHours cells={summary.hours} />
+            </Card>
+            <Card title="Retention by first week" className="lg:col-span-8">
+              {summary.retention?.length ? (
+                <Retention cohorts={summary.retention} />
+              ) : (
+                <Empty>No new students in the last eight weeks yet.</Empty>
+              )}
+            </Card>
+            <Card title="Drill results" className="lg:col-span-4">
               {t.drills ? (
-                <BandBar bands={summary.bands} label={`${t.drills.toLocaleString()} drills`} />
+                <>
+                  <BandBar bands={summary.bands} label={`${t.drills.toLocaleString()} drills`} />
+                  <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-card-border pt-4">
+                    <div className="flex flex-col-reverse">
+                      <dt className="text-[13px] text-muted">Average score</dt>
+                      <dd className="text-[22px] font-semibold text-ink-strong tabular-nums">
+                        {score(t.averageScore)}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col-reverse">
+                      <dt className="text-[13px] text-muted">Per practicing student</dt>
+                      <dd className="text-[22px] font-semibold text-ink-strong tabular-nums">
+                        {t.practicing ? (t.drills / t.practicing).toFixed(1) : '—'}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col-reverse">
+                      <dt className="text-[13px] text-muted">Questions practiced</dt>
+                      <dd className="text-[22px] font-semibold text-ink-strong tabular-nums">
+                        {t.questions.toLocaleString()}
+                      </dd>
+                    </div>
+                    <div className="flex flex-col-reverse">
+                      <dt className="text-[13px] text-muted">Nailed It</dt>
+                      <dd className="text-[22px] font-semibold text-ink-strong tabular-nums">
+                        {Math.round((summary.bands['Nailed It'] / t.drills) * 100)}%
+                      </dd>
+                    </div>
+                  </dl>
+                </>
               ) : (
                 <Empty>No drills yet.</Empty>
+              )}
+            </Card>
+            <Card title="Where the time goes" className="lg:col-span-6">
+              {summary.pages.length ? (
+                <Bars
+                  rows={summary.pages.map((pg) => ({
+                    key: pg.page,
+                    label: PAGE_LABEL[pg.page] ?? pg.page,
+                    value: pg.seconds,
+                    text: `${duration(pg.seconds)} · ${people(pg.students)}`,
+                  }))}
+                />
+              ) : (
+                <Empty>No time recorded yet.</Empty>
+              )}
+            </Card>
+            <Card title="Where students ask the AI" className="lg:col-span-6">
+              {summary.ai?.length ? (
+                <Bars
+                  rows={summary.ai.map((x) => ({
+                    key: x.surface,
+                    label: AI_SURFACE[x.surface] ?? x.surface,
+                    value: x.turns,
+                    text: `${x.turns.toLocaleString()} ${x.turns === 1 ? 'turn' : 'turns'}`,
+                  }))}
+                />
+              ) : (
+                <Empty>No AI turns yet.</Empty>
               )}
             </Card>
           </div>

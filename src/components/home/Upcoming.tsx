@@ -17,7 +17,7 @@ import {
   type Application,
 } from '@/lib/applicationDates'
 import { daysUntil, MAX_BANK, useGoals } from '@/lib/goals'
-import { useHeightShift } from '@/lib/motion'
+import { exit, useHeightShift } from '@/lib/motion'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
@@ -40,7 +40,7 @@ const day = (date: string, weekday = false) => {
   })
 }
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
-// A row of the list: an icon and its words, the whole row the button
+// A row of the list: its words (the interview's with an icon), the whole row the button
 const ROW =
   'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
 const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
@@ -63,15 +63,24 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
   // move; only a form taller than the list grows it, in one ease (useHeightShift)
   const body = useHeightShift<HTMLDivElement>(form)
   const [rest, setRest] = useState(0)
+  // Opening or closing the form, what's shown fades out first; the new one then rises in (the
+  // form, enter-rise) or fades in (the list, useHeightShift) as the card eases to its height
+  const swap = (change: () => void, after?: () => void) =>
+    exit(body.current, () => {
+      flushSync(change)
+      body.current?.removeAttribute('data-closing')
+      after?.()
+    })
   const edit = (draft: Draft, from: HTMLElement) => {
     back.current = from
     setRest(body.current?.offsetHeight ?? 0)
-    setForm(draft)
+    swap(() => setForm(draft))
   }
-  const closeForm = () => {
-    flushSync(() => setForm(null))
-    back.current?.focus()
-  }
+  const closeForm = () =>
+    swap(
+      () => setForm(null),
+      () => back.current?.focus(),
+    )
   // The study plan's interview: the bank (optional) and the day; null clears it
   const setInterview = (bank: string, interviewDate: string | null) =>
     saveGoals(goals, { ...goals, bank, interviewDate }, role, progress)
@@ -98,15 +107,16 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
         className,
       )}
       action={
-        // A plus at the card's top right, like Weekly goal's pencil; hidden, not removed, while the
-        // form is open, so focus can come back to it
+        // A plus at the card's top right, like Weekly goal's pencil; while the form is open it turns
+        // and fades away (inert, not removed, so focus can come back to it)
         <button
           type="button"
           onClick={(e) => edit({ kind: 'closes', firm: '', date: '' }, e.currentTarget)}
           aria-label="Add a date"
+          inert={!!form}
           className={cn(
-            'touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong',
-            form && 'invisible',
+            'touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-[color,background-color,opacity,rotate,scale] duration-(--motion-disclosure) ease-(--motion-ease-out) hover:bg-row hover:text-ink-strong motion-reduce:transition-none',
+            form && 'scale-75 rotate-90 opacity-0',
           )}
         >
           <Plus aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
@@ -117,7 +127,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
         ref={body}
         style={form ? { minHeight: rest } : undefined}
         // flex-auto, not flex-1: its height (which useHeightShift animates) is what it starts from
-        className="flex min-h-0 flex-auto flex-col"
+        className="fade-swap flex min-h-0 flex-auto flex-col"
       >
         {/* The form takes the card on its own, so it fits without scrolling */}
         <div hidden={!!form}>
@@ -175,7 +185,11 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 }
                 className={ROW}
               >
-                <Landmark aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
+                <Landmark
+                  aria-hidden="true"
+                  className="size-5.5 shrink-0 text-icon-muted"
+                  strokeWidth={1.75}
+                />
                 {days === null ? (
                   <span className="text-[14px] font-medium text-brand">Add your interview</span>
                 ) : (
@@ -245,8 +259,8 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                       }
                       className={LIST_ROW}
                     >
-                      <Landmark aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
-                      {/* The bank, then its interview stage or when and how long until */}
+                      {/* The bank, then its interview stage or when and how long until; the
+                          interview above keeps the one icon */}
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-medium break-words text-ink-strong">
                           {b.firm}
@@ -327,7 +341,7 @@ function DateForm({
         e.preventDefault()
         onCancel()
       }}
-      className="flex flex-1 flex-col"
+      className="enter-rise flex flex-1 flex-col"
     >
       <Field label="Firm">
         <Input

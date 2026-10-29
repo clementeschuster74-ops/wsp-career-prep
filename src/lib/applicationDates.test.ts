@@ -51,6 +51,8 @@ test("a starred bank is open when its dates or a live posting's opening day say 
     url: 'https://example.com/job',
     location: 'London',
     opened: dayFrom(-3),
+    closes: null as string | null,
+    closed: false,
   })
   const banks = banksOf(
     [
@@ -74,4 +76,24 @@ test("a starred bank is open when its dates or a live posting's opening day say 
     ['Goldman Sachs', 'sa-2028', null, false],
     ['Small Advisory Co', 'sa-2027', null, false],
   ])
+  // With no date of its own, a starred bank's next date is its live posting's deadline; one that
+  // came down gives none
+  const deadline = dayFrom(17)
+  const [perella, raine] = banksOf(
+    [
+      entry('Perella Weinberg Partners', 'sa-2028', { starred: true }),
+      entry('Raine Group', 'sa-2028', { starred: true }),
+    ],
+    [
+      { ...posting('Perella Weinberg Partners', 'sa-2028'), closes: deadline },
+      { ...posting('Raine Group', 'sa-2028'), closes: dayFrom(5), closed: true },
+    ],
+  )
+  expect(perella.next).toEqual({
+    id: 'Perella Weinberg Partners:closes',
+    firm: 'Perella Weinberg Partners',
+    kind: 'closes',
+    date: deadline,
+  })
+  expect(raine.next).toBeNull()
 })

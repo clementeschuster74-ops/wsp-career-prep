@@ -14,7 +14,7 @@ export function RolePicker() {
           aria-label="Role"
           value={role}
           onChange={(e) => setRole(e.target.value as Role)}
-          className="min-h-11 cursor-pointer appearance-none items-center rounded-lg border border-control-border bg-surface py-2 pr-9 pl-3 text-[13px] leading-5 font-medium text-ink-strong hover:bg-row"
+          className="min-h-11 cursor-pointer appearance-none items-center rounded-lg border border-control-border bg-surface py-2 pr-9 pl-3 text-[14px] leading-5 font-medium text-ink-strong hover:bg-row"
         >
           {ROLES.map((r) => (
             <option key={r}>{r}</option>

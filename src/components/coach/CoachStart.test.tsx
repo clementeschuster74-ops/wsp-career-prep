@@ -198,7 +198,7 @@ test('the session type picker: a radio menu of Study and Mock interview by keybo
   // Mock's suggestions sit above the bar, under their heading (named for screen readers); each
   // row's second line is just how long it runs, with no level
   expect(await screen.findByRole('heading', { name: 'A good place to start' })).toBeInTheDocument()
-  expect(screen.getAllByText(/^\d+ min$/)).toHaveLength(2)
+  expect(screen.getAllByText(/^\d+ min$/)).toHaveLength(3)
   expect(screen.queryByText(/Standard|Advanced|Adaptive/)).not.toBeInTheDocument()
 })
 
@@ -338,7 +338,7 @@ test('voice in Sessions is Mock’s: it starts setup in voice, with the typed me
   speechOn.value = false
 }, 15000)
 
-test('Jump back in: study and mock in progress, newest first, then suggestions', async () => {
+test('Jump back in: three rows, study and mock in progress newest first, then a suggestion', async () => {
   // The study a second older than the mock: saved in the same millisecond, they'd tie.
   const now = Date.now()
   vi.spyOn(Date, 'now').mockReturnValue(now - 1000)
@@ -354,13 +354,17 @@ test('Jump back in: study and mock in progress, newest first, then suggestions',
   render(<App />)
   const list = within(await screen.findByRole('region', { name: 'Jump back in' }))
   const rows = list.getAllByRole('button', { name: /understood|Question/ })
-  // Where each stands is a meter, said in words to screen readers, with when
+  // Where each stands is said in words to screen readers, with when; no meter
   expect(rows[0]).toHaveTextContent(/Question 1 of 8, Today/)
   expect(rows[1]).toHaveTextContent(findLesson('acc-fs-4')!.lesson.title)
   expect(rows[1]).toHaveTextContent(`1 of ${syllabusFor('acc-fs-4').length} understood, Today`)
-  expect(rows[1].querySelector('.study-meter')).not.toBeNull()
-  // Two suggestions after them, with no second line to say why
-  expect(list.getAllByRole('button')).toHaveLength(5)
+  expect(list.queryByText('', { selector: '.study-meter' })).not.toBeInTheDocument()
+  // Three rows in all, each with its own icon (the mock, the study, then a suggestion), and See all
+  expect(list.getAllByRole('button')).toHaveLength(4)
+  const icons = list
+    .getAllByRole('listitem')
+    .map((li) => li.querySelector('svg')?.getAttribute('class'))
+  expect(new Set(icons.slice(0, 3)).size).toBe(3)
   expect(list.queryByText(/For you|concepts/)).not.toBeInTheDocument()
   expect(list.getByRole('button', { name: 'See all' })).toBeInTheDocument()
 })

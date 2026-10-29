@@ -34,7 +34,7 @@ test('back from setup opens Study with Mock picked; the old address lists all in
   const user = userEvent.setup()
   render(<App />)
   const crumb = await screen.findByRole('navigation', { name: 'Breadcrumb' })
-  expect(crumb).toHaveTextContent(/^AI Coach\/Study\/Mock interview\s*Setup/)
+  expect(crumb).toHaveTextContent(/^AI Coach\/Study\/Setup/)
   await user.click(within(crumb).getByRole('button', { name: 'Back to Study' }))
   expect(window.location.pathname).toBe('/coach')
   expect(screen.getByRole('tab', { name: 'Study' })).toHaveAttribute('aria-selected', 'true')

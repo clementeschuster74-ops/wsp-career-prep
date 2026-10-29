@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest'
 import {
+  dayKey,
   practiceStats,
   practiceDays,
   practiceThisWeek,
   scoreByWeek,
+  streakState,
   streaks,
   weekByDay,
 } from './activity'
@@ -81,4 +83,24 @@ test('a finished mock or daily game is a practice day, and counts toward the sta
   )
   expect(practiceStats(extra, 7, now).streak).toBe(4)
   expect(practiceStats(progress, 7, now).streak).toBe(2)
+})
+
+test('a week in a row earns a streak freeze, and a missed day spends it so the run carries on', () => {
+  const run = (from: number, n: number) =>
+    Array.from({ length: n }, (_, i) => dayKey(new Date(2026, 9, from + i, 9).getTime()))
+  // Oct 1-7 practiced (a freeze earned), Oct 8 missed (spent), Oct 9-10 practiced
+  const days = new Set([...run(1, 7), ...run(9, 2)])
+  const at = new Date(2026, 9, 10, 12).getTime()
+  const state = streakState(days, at)
+  expect(state).toMatchObject({ current: 9, longest: 9, freezes: 0, toNext: 5 })
+  expect([...state.frozen]).toEqual(['2026-10-08'])
+  // Two missed days with one freeze: the second breaks it
+  expect(streakState(new Set([...run(1, 7), ...run(10, 1)]), at).current).toBe(1)
+  // At most two held, and none to earn while holding them
+  expect(streakState(new Set(run(1, 21)), new Date(2026, 9, 21, 12).getTime())).toMatchObject({
+    freezes: 2,
+    toNext: 0,
+  })
+  // Plain runs (the daily puzzle) never freeze
+  expect(streaks(days, at, false)).toEqual({ current: 2, longest: 7 })
 })

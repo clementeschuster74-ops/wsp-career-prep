@@ -25,6 +25,7 @@ import time
 from threading import BoundedSemaphore, Condition, Event, Lock, Thread
 
 import live_voice
+import tracker_feeds
 from reports import parse as parse_report
 from store import ROLES, Store, Unavailable, clean_name, parse_events
 
@@ -165,6 +166,8 @@ def body_limit(path):
         return 1024
     if path == '/api/job-watch':
         return 4096
+    if path == '/api/tracker':
+        return 0  # A read: nothing is sent to it.
     if path == '/api/voice/transcribe':
         return 6 * 1024 * 1024  # A two-minute recording (live_voice.MAX_AUDIO) in base64 and JSON.
     if path in REPORT_PATHS:
@@ -455,7 +458,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.slot_admitted:
                 self.server.slots.release()
             if path.startswith(('/api/', '/coach-api/', '/_internal/')):
-                known = path in PAID_ROUTES or path in OWNER_PATHS or path in {'/api/import', '/api/job-watch', '/_internal/ai-admission'}
+                known = path in PAID_ROUTES or path in OWNER_PATHS or path in {'/api/import', '/api/job-watch', '/api/tracker', '/_internal/ai-admission'}
                 route = path if known else '/coach-api/other' if path.startswith('/coach-api/') else '/api/other'
                 print(json.dumps({'id': self.request_id, 'route': route, 'status': self.response_status,
                                   'ms': round((time.monotonic() - started) * 1000, 1), 'provider': self.provider,
@@ -879,6 +882,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.audio(path)
         if path in OWNER_PATHS:
             return self.owner_data(path)
+        if path == '/api/tracker':  # The banks' own job boards, kept up to date in the background (tracker_feeds.py).
+            if self.command not in {'GET', 'HEAD'}:
+                return self.error(405, 'Method not allowed.')
+            return self.respond(200, tracker_feeds.TRACKER.response())
         if path == '/version' and self.command in {'GET', 'HEAD'}:
             return self.proxy(self.server.interview_port)
         if path.startswith('/coach-api/'):

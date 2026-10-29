@@ -21,6 +21,8 @@ const posting = (id: string, role: string, opened: string | null): FeedPosting =
   url: `https://higher.gs.com/roles/${id}`,
   location: 'New York',
   opened,
+  closes: null,
+  closed: false,
 })
 
 test('a status set in one program is saved there, filtered by, and gone when set back', async () => {
@@ -125,7 +127,7 @@ test('an entry at a firm the tracker doesn’t list stays saved, though not show
   expect(saved.map((a) => a.firm).sort()).toEqual(['Lazard', 'Small Advisory Co'])
 })
 
-test('a star beside a firm follows it: pressed when on, kept with its entry, reachable by keyboard', async () => {
+test("a star leading a firm's row follows it: pressed when on, kept with its entry, reachable by keyboard", async () => {
   const user = userEvent.setup()
   feed.postings = []
   localStorage.removeItem('applications')
@@ -135,8 +137,9 @@ test('a star beside a firm follows it: pressed when on, kept with its entry, rea
   const saved = () => JSON.parse(localStorage.getItem('applications')!).items
   const off = screen.getByRole('button', { name: 'Star Evercore' })
   expect(off).toHaveAttribute('aria-pressed', 'false')
-  // The star is not part of the row's name
-  expect(screen.getByRole('rowheader', { name: 'Evercore' })).toContainElement(off)
+  // The star leads the row, before its status; the row's name is the firm alone
+  const row = screen.getByRole('rowheader', { name: 'Evercore' }).closest('tr')!
+  expect(row.cells[0]).toContainElement(off)
   off.focus()
   await user.keyboard('{Enter}')
   const on = screen.getByRole('button', { name: 'Star Evercore', pressed: true })

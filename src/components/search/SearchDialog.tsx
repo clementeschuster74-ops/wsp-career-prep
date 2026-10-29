@@ -1,5 +1,5 @@
 import { BookOpen, MessageSquareText, Search, UsersRound, X } from 'lucide-react'
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useCoachChats } from '@/data/coachChats'
 import {
   chapterOf,
@@ -201,12 +201,11 @@ export function SearchDialog({
             placeholder="Search your history"
             className="search-input h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink-strong placeholder:text-search-placeholder"
           />
-          <Kbd className="mr-2 max-sm:hidden pointer-coarse:hidden">esc</Kbd>
           <button
             type="button"
             aria-label="Close search"
             data-close
-            className="hidden size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-row hover:text-ink max-sm:flex pointer-coarse:flex"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-row hover:text-ink"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -306,17 +305,6 @@ export function SearchDialog({
     </Modal>
   )
 }
-
-const Kbd = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <kbd
-    className={cn(
-      'inline-flex h-6 min-w-6 items-center justify-center rounded-[5px] border border-card-border bg-page px-1.5 font-sans text-[13px] leading-none font-medium text-muted',
-      className,
-    )}
-  >
-    {children}
-  </kbd>
-)
 
 // `text` with every word of the query highlighted.
 function Marked({ text, query }: { text: string; query: string }) {
