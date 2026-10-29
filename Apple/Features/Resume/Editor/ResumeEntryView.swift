@@ -195,6 +195,8 @@ extension EnvironmentValues {
     @Entry var resumeMove: @MainActor (String) -> Void = { _ in }
     /// The section, item or bullet just opened or typed in, for Coach.
     @Entry var resumeOpened: @MainActor (String) -> Void = { _ in }
+    /// Opens Rewrite with AI on a bullet (the editor's sheet).
+    @Entry var resumeRewrite: @MainActor (String) -> Void = { _ in }
 }
 
 /// One bullet: its text typed in place, dimmed when hidden, with the web's bullet actions. While
@@ -221,6 +223,7 @@ private struct ResumeBulletRow: View {
     @Environment(\.resumeReport) private var report
     @Environment(\.resumeMove) private var move
     @Environment(\.resumeOpened) private var opened
+    @Environment(\.resumeRewrite) private var rewrite
 
     init(bullet: JSONValue, inJob: Bool, inTransaction: Bool) {
         self.bullet = bullet
@@ -304,6 +307,10 @@ private struct ResumeBulletRow: View {
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) { run { try library.remove(id) } } label: { Label("Delete", icon: "lucide.trash") }
             ResumeNodes.visibilityButton(bullet) { run { try library.toggleHidden(id) } }
+        }
+        // The web's selection toolbar makes Rewrite with AI its one filled, Prep Cyan action.
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            if aiOn { rewriteButton.tint(.brand) }
         }
         .contextMenu { actions }
         .accessibilityValue(bullet.isHidden ? Text("Hidden from resume") : level == 1 ? Text("Sub-bullet") : Text(verbatim: ""))
@@ -426,6 +433,7 @@ private struct ResumeBulletRow: View {
 
     @ViewBuilder private var actions: some View {
         let id = bullet.nodeID
+        if aiOn { rewriteButton }
         Button { copy() } label: { Label("Copy bullet", icon: "web.rb-bullet-copy") }
         Button { run { try library.duplicateBullet(id) } } label: { Label("Duplicate bullet", icon: "web.rb-menu-duplicate") }
         if inTransaction {
@@ -446,6 +454,16 @@ private struct ResumeBulletRow: View {
         }
         ResumeNodes.visibilityButton(bullet) { run { try library.toggleHidden(id) } }
         Button(role: .destructive) { run { try library.remove(id) } } label: { Label("Delete bullet", icon: "lucide.trash") }
+    }
+
+    /// app.js `bulletQuickActions` "Rewrite with AI": shown while the workspace's AI is on.
+    private var aiOn: Bool { library.engine?.aiConfigured == true }
+
+    private var rewriteButton: some View {
+        Button {
+            library.endTextEdit()
+            rewrite(bullet.nodeID)
+        } label: { Label("Rewrite with AI", icon: "web.coach-mark") }
     }
 
     private func run(_ change: () throws -> Void) {
