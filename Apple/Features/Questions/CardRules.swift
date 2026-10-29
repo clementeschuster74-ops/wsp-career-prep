@@ -55,18 +55,21 @@ struct LastResult: Equatable, Sendable {
     let band: QuestionMeta.ScoreBand
     let label: String
     let tip: String
+    /// The latest drill took a hint (and wasn't Shaky): a bulb beside the band.
+    var hinted = false
 
     static func of(_ record: Progress.DrillRecord?, timeZone: TimeZone = .current) -> LastResult? {
         let band = Progress.scoreBandOf(record)
         guard band != .none, let label = QuestionMeta.SCORE_BANDS.first(where: { $0.id == band })?.label else { return nil }
         let last = record?.attempts?.last
         let takeaway = last?.takeaway?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        let hinted = last?.hinted == true && band != .shaky
         let tip = switch band {
         case .shaky: takeaway ?? "Drill it again to firm it up."
-        case .almost: takeaway ?? "One more clean run nails it."
+        case .almost: takeaway ?? (hinted ? "Drill it without a hint to nail it." : "One more clean run nails it.")
         default: "You nailed this on \(day(last?.at ?? record?.at ?? 0, timeZone)). Drill it again anytime to keep it fresh."
         }
-        return LastResult(band: band, label: label, tip: tip)
+        return LastResult(band: band, label: label, tip: tip, hinted: hinted)
     }
 
     /// "Oct 18": the web's `toLocaleDateString('en-US', { month: 'short', day: 'numeric' })`.
@@ -92,6 +95,8 @@ struct PastAttempt: Equatable, Identifiable, Sendable {
     let band: QuestionMeta.ScoreBand
     let label: String
     let helped: Bool
+    /// They took a hint ("· with a hint", when not helped).
+    var hinted = false
     let takeaway: String?
     let askedAs: String?
     var id: Double { at }
@@ -108,7 +113,8 @@ struct PastAttempt: Equatable, Identifiable, Sendable {
             let wording = a.wording.flatMap { $0.isEmpty || $0 == question ? nil : $0 }
             return PastAttempt(
                 at: a.at, date: LastResult.day(a.at, timeZone), band: QuestionMeta.bandOf(ten),
-                label: QuestionMeta.bandLabel(ten), helped: a.helped == true, takeaway: takeaway, askedAs: wording)
+                label: QuestionMeta.bandLabel(ten), helped: a.helped == true, hinted: a.hinted == true,
+                takeaway: takeaway, askedAs: wording)
         }
     }
 }

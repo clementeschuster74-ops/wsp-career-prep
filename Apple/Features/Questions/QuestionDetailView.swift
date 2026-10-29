@@ -276,7 +276,8 @@ struct QuestionDetailView: View {
             } else {
                 ScreenControls {
                     if regular {
-                        filtersButton(walk)
+                        // A set or My questions has no filters to offer.
+                        if walk.controls { filtersButton(walk) }
                         contentsButton(walk)
                     } else {
                         listMenu(walk)
@@ -523,21 +524,15 @@ struct QuestionDetailView: View {
         return Button {
             filtersOpen.toggle()
         } label: {
-            HStack(spacing: 8) {
-                Label(icon: "lucide.sliders-horizontal") { Text(verbatim: "Filters") }
-                if on > 0 {
-                    Text(verbatim: "\(on)")
-                        .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .foregroundStyle(.onInk)
-                        .padding(.horizontal, 4)
-                        .frame(minWidth: 16, minHeight: 16)
-                        .background(Color.inkStrong, in: .capsule)
-                        .accessibilityHidden(true)
+            // The sliders alone, a Prep Cyan dot while any filter is on.
+            Image(icon: "lucide.sliders-horizontal")
+                .overlay(alignment: .topTrailing) {
+                    if on > 0 {
+                        Circle().fill(Color.brand).frame(width: 8, height: 8).offset(x: 4, y: -3)
+                    }
                 }
-            }
         }
+        .help("Filters")
         .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
         .popover(isPresented: $filtersOpen) { filtersPanel(walk) }
     }
@@ -546,7 +541,7 @@ struct QuestionDetailView: View {
     private func filtersPanel(_ walk: QuestionWalk) -> some View {
         NavigationStack {
             ScrollView {
-                FiltersPanel(walk: walk, position: walk.position, apply: { patch in refilter(walk, patch) })
+                FiltersPanel(walk: walk, apply: { patch in refilter(walk, patch) })
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -577,7 +572,9 @@ struct QuestionDetailView: View {
             contentsOpen = true
         } label: {
             Label("Contents", icon: "lucide.list-ordered")
+                .labelStyle(.iconOnly)
         }
+        .help("Contents")
         .popover(isPresented: $contentsOpen) { contentsPanel(walk) }
     }
 
@@ -1485,7 +1482,6 @@ private struct QuestionCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var stageWidth: CGFloat = 300
     @State private var headerWidth: CGFloat = 320
-    @State private var hovering = false
     @State private var showLastResult = false
     /// The title grows with Dynamic Type from its width-based size.
     @ScaledMetric(relativeTo: .title) private var typeScale: CGFloat = 1
@@ -1533,15 +1529,11 @@ private struct QuestionCard: View {
         .padding(.top, regular ? 14 : 6)
         .padding(.bottom, regular ? 20 : 16)
         .modifier(CardSurface())
-        .overlay {
-            if regular { edges }
-        }
         // iPhone: a tap anywhere on the card turns it over; its buttons and rows keep their own
         // taps, and a swipe or scroll is never a tap.
         .contentShape(.rect)
         .gesture(TapGesture().onEnded { flip(to: !revealed) }, including: regular ? .subviews : .all)
         .rotation3DEffect(.degrees(turn), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
-        .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: x.q))
         // iPhone: the question leaves when the answer shows (and comes back when it hides), so
@@ -1592,9 +1584,6 @@ private struct QuestionCard: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { headerWidth = $0 }
     }
 
-    /// Beside the last-result chip, a narrow row keeps only the difficulty's bars (and the chip drops
-    /// "last time"), so the number still fits.
-    private var narrow: Bool { headerWidth < 400 }
 
     /// iPhone: the number, the topic (opening the topic's list), the difficulty, the last result and
     /// the note on one line, as the prototype's deck card, whose position is the bar's title.
@@ -1644,9 +1633,9 @@ private struct QuestionCard: View {
 
     private var topic: some View {
         Button(action: onTopic) {
+            // Wraps rather than cuts (the Whole Words Rule).
             Text(verbatim: walk.chapterOf(x))
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44)
                 .contentShape(.rect)
         }
@@ -1654,24 +1643,17 @@ private struct QuestionCard: View {
         .tint(Color.muted)
     }
 
-    /// Topic / section / number: the topic opens the topic's list, the section truncates.
+    /// Topic / number: the topic opens the topic's list and wraps rather than cuts.
     private var crumb: some View {
         HStack(spacing: 8) {
             Button(action: onTopic) {
                 Text(verbatim: walk.chapterOf(x))
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(minHeight: 44)
                     .contentShape(.rect)
             }
             .buttonStyle(.borderless)
             .tint(Color.muted)
-            .layoutPriority(2)
-            if let section = Sessions.findLesson(x.lesson, in: walk.catalog)?.section.title {
-                Text(verbatim: "/").foregroundStyle(.iconFaint).accessibilityHidden(true)
-                Text(verbatim: section)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(section)
-            }
             Text(verbatim: "/").foregroundStyle(.iconFaint).accessibilityHidden(true)
             Text(verbatim: x.number)
                 .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
@@ -1686,24 +1668,27 @@ private struct QuestionCard: View {
 
     private var difficulty: some View {
         let label = QuestionMeta.DIFFICULTIES.first { $0.id == x.difficulty }?.label ?? ""
-        return HStack(spacing: 6) {
-            DifficultyIcon(level: x.difficulty)
-            if !(narrow && LastResult.of(record) != nil) { Text(verbatim: label) }
-        }
-        .frame(minHeight: 44)
-        .fixedSize()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: label))
+        // The bars alone, the level's name in the tooltip and for VoiceOver.
+        return DifficultyIcon(level: x.difficulty, size: 16)
+            .frame(minHeight: 44)
+            .fixedSize()
+            .help(label)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: label))
     }
 
-    /// How the last drill went: its band and a dot ("Almost There last time"). Tapping it shows the
-    /// one thing to work on, or what to do next (the web's tooltip), in a popover on every device.
+    /// How the last drill went: its ring and band (the one place the band is spelled out), and a
+    /// bulb when it took a hint. Tapping it shows the one thing to work on, or what to do next (the
+    /// web's tooltip), in a popover on every device.
     @ViewBuilder private var lastResult: some View {
         if let result = LastResult.of(record) {
             Button { showLastResult = true } label: {
                 HStack(spacing: 6) {
                     ScoreDot(band: result.band)
-                    Text(verbatim: narrow ? result.label : "\(result.label) last time").lineLimit(1)
+                    Text(verbatim: result.label).fixedSize()
+                    if result.hinted {
+                        MetaSymbol("lightbulb", size: 16).foregroundStyle(.iconMuted).padding(.leading, 2)
+                    }
                 }
                 .frame(minHeight: 44)
                 .contentShape(.rect)
@@ -1712,7 +1697,7 @@ private struct QuestionCard: View {
             .tint(Color.muted)
             .fixedSize()
             .help(result.tip)
-            .accessibilityLabel(Text(verbatim: "\(result.label) last time"))
+            .accessibilityLabel(Text(verbatim: result.hinted ? "\(result.label), with a hint" : result.label))
             .accessibilityHint(Text(verbatim: result.tip))
             .popover(isPresented: $showLastResult) {
                 Text(verbatim: result.tip)
@@ -1731,10 +1716,7 @@ private struct QuestionCard: View {
         if !note.isEmpty {
             let preview = NotePreview.text(note)
             Button { onDialog(.note) } label: {
-                HStack(spacing: 6) {
-                    MetaSymbol("lucide.notebook-pen")
-                    if regular { Text(verbatim: "Note") }
-                }
+                MetaSymbol("lucide.notebook-pen", size: 16)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
             }
@@ -1873,16 +1855,16 @@ private struct QuestionCard: View {
                     .accessibilityFocused($answerFocused)
             }
             if let tip {
-                VStack(alignment: .leading, spacing: 8) {
-                    CardLabel(text: "Coaching tip")
-                    Text(verbatim: tip)
-                        .font(.inter(.regular, size: 14.5, relativeTo: .body))
-                        .lineSpacing(5)
-                        .foregroundStyle(.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                }
-                .padding(.top, hasKeyPoints ? 20 : 0)
+                // No heading: a 2 pt Prep Cyan rule at its left says it's the coach's line.
+                Text(verbatim: tip)
+                    .font(.inter(.regular, size: 14.5, relativeTo: .body))
+                    .lineSpacing(5)
+                    .foregroundStyle(.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .padding(.leading, 14)
+                    .overlay(alignment: .leading) { Rectangle().fill(.brand).frame(width: 2) }
+                    .padding(.top, hasKeyPoints ? 20 : 0)
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: "Coaching tip"))
             }
@@ -2063,23 +2045,6 @@ private struct QuestionCard: View {
                 .foregroundStyle(MarkStyle.of(starred, .markStar))
         }
     }
-
-    // MARK: Edges
-
-    /// The card's side edges step back and next for the pointer (32 pt strips, shown while the
-    /// card is pointed at); the keyboard has the buttons and the arrow keys.
-    private var edges: some View {
-        HStack(spacing: 0) {
-            if let prev = walk.neighbor(-1) {
-                CardEdge(side: .leading, shown: hovering) { onStep(prev) }
-            }
-            Spacer(minLength: 0)
-            if let next = walk.neighbor(1) {
-                CardEdge(side: .trailing, shown: hovering) { onStep(next) }
-            }
-        }
-        .accessibilityHidden(true)
-    }
 }
 
 /// A mark's color: its own once set, the silver gradient until then (index.css `--color-mark-silver-*`).
@@ -2193,7 +2158,11 @@ private struct PastAttemptsList: View {
                         HStack(spacing: 6) {
                             ScoreDot(band: a.band)
                             Text(verbatim: a.label).font(.inter(.medium, size: 14, relativeTo: .subheadline)).foregroundStyle(.inkStrong)
-                            if a.helped { Text(verbatim: "· with help").foregroundStyle(.muted) }
+                            if a.helped {
+                                Text(verbatim: "· with help").foregroundStyle(.muted)
+                            } else if a.hinted {
+                                Text(verbatim: "· with a hint").foregroundStyle(.muted)
+                            }
                         }
                         if let takeaway = a.takeaway { Text(verbatim: takeaway).foregroundStyle(.cardBody) }
                         if let askedAs = a.askedAs { Text(verbatim: "Asked as: \(askedAs)").foregroundStyle(.muted) }
@@ -2256,41 +2225,6 @@ private struct CardLabel: View {
     }
 }
 
-/// A side edge of the card: a chevron in a full-height strip, quiet until the card is pointed at,
-/// tinted under the pointer.
-private struct CardEdge: View {
-    let side: HorizontalEdge
-    let shown: Bool
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Image(icon: side == .leading ? "lucide.chevron-left" : "lucide.chevron-right")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(hovering ? Color.inkStrong : .iconMuted)
-                .frame(width: 32)
-                .frame(maxHeight: .infinity)
-                .background {
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: side == .leading ? 15 : 0, bottomLeadingRadius: side == .leading ? 15 : 0,
-                        bottomTrailingRadius: side == .trailing ? 15 : 0, topTrailingRadius: side == .trailing ? 15 : 0,
-                        style: .continuous
-                    )
-                    .fill(hovering ? Color.row : .clear)
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .focusable(false)
-        .opacity(shown ? 1 : 0)
-        .motion(Motion.feedback, value: shown)
-        .motion(Motion.feedback, value: hovering)
-        .onHover { hovering = $0 }
-        .padding(1)
-    }
-}
-
 // MARK: - Back / N of M / Next
 
 /// Inside the card at its foot (iPad and Mac): Back at the left, the position in the middle, Next
@@ -2306,7 +2240,6 @@ private struct StepsRow: View {
         let primary = revealed && next != nil
         HStack(spacing: 12) {
             StepButton(kind: .back, target: walk.neighbor(-1), primary: false, onStep: onStep)
-                .studyPill(prominent: false, outlined: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             StepsPosition(position: walk.position)
             Group {
@@ -2318,7 +2251,6 @@ private struct StepsRow: View {
                     .studyPill(prominent: true, outlined: true)
                 } else {
                     StepButton(kind: .next, target: next, primary: primary, onStep: onStep)
-                        .studyPill(prominent: primary, outlined: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -2344,7 +2276,9 @@ private struct StepsPosition: View {
     }
 }
 
-/// Back or Next with its arrow, named for the question it goes to, disabled at the walk's end.
+/// Back or Next as a round chevron around the bare position (QuestionDetail.tsx:562-597), named
+/// for the question it goes to, disabled at the walk's end; Next fills Prep Cyan once the answer
+/// shows.
 private struct StepButton: View {
     enum Kind { case back, next }
     let kind: Kind
@@ -2355,17 +2289,13 @@ private struct StepButton: View {
 
     var body: some View {
         Button { if let target { onStep(target) } } label: {
-            HStack(spacing: 8) {
-                if kind == .back { arrow("lucide.arrow-left") }
-                Text(verbatim: kind == .back ? "Back" : "Next")
-                if kind == .next { arrow("lucide.arrow-right") }
-            }
-            .contentShape(.rect)
-            // One weight either way: the fill shows the main action, so Next never widens and
-            // "n of N" stays put.
-            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+            arrow(kind == .back ? "lucide.chevron-left" : "lucide.chevron-right")
         }
+        .outlineButton(
+            .circle, fill: primary ? Color.brand : .surface, border: primary ? Color.brand : .cardBorderHover,
+            foreground: primary ? Color.page : .inkStrong)
         .disabled(target == nil)
+        .help(kind == .back ? "Back" : "Next")
         .accessibilityLabel(Text(verbatim: label))
     }
 
@@ -2374,9 +2304,9 @@ private struct StepButton: View {
         return kind == .back ? "Back to the previous question: \(target.q)" : "Next question: \(target.q)"
     }
 
-    /// ArrowLeft and ArrowRight, 16 px at a 2 stroke.
+    /// ChevronLeft and ChevronRight, 20 px at a 2 stroke.
     private func arrow(_ name: String) -> some View {
-        MetaSymbol(name, size: 16, weight: .medium)
+        MetaSymbol(name, size: 20, weight: .medium)
     }
 }
 
@@ -2404,16 +2334,15 @@ private struct ShortcutsButton: View {
 
     var body: some View {
         Button { open.toggle() } label: {
-            Label("Shortcuts", icon: "lucide.keyboard")
-                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                // The target, 44 pt on iPad's touch screen, is the label's frame.
-                #if os(iOS)
-                .frame(minHeight: 44)
+            // The keyboard alone; "Shortcuts" is its tooltip and name.
+            MetaSymbol("lucide.keyboard", size: 16)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
-                #endif
         }
         .buttonStyle(.borderless)
         .tint(Color.muted)
+        .help("Shortcuts")
+        .accessibilityLabel("Shortcuts")
         .accessibilityValue(Text(verbatim: open ? "Expanded" : "Collapsed"))
         .popover(isPresented: $open, arrowEdge: .top) {
             Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 10) {
@@ -2465,18 +2394,19 @@ private struct Kbd: View {
 /// all) and the list's own filter buttons, so filters change without going back to the list.
 private struct FiltersPanel: View {
     let walk: QuestionWalk
-    let position: String
     let apply: ((inout QuestionView) -> Void) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            BrowsingLine(
-                scope: walk.scope,
-                filters: walk.filters,
-                position: position,
-                onRemove: { chip in apply { QuestionWalk.remove(chip, from: &$0) } },
-                onShowAll: showAll
-            )
+            // What's on, removable, and the way to take them all off (none: the line goes).
+            if !walk.filters.isEmpty || showAll != nil {
+                BrowsingLine(
+                    scope: walk.scope,
+                    filters: walk.filters,
+                    onRemove: { chip in apply { QuestionWalk.remove(chip, from: &$0) } },
+                    onShowAll: showAll
+                )
+            }
             if walk.controls {
                 VStack(alignment: .leading, spacing: 12) {
                     FilterButtons(
@@ -2485,25 +2415,11 @@ private struct FiltersPanel: View {
                         onToggle: { key, id in apply { QuestionWalk.toggle(key, id, in: &$0) } },
                         onStarred: { apply { $0.starred.toggle() } }
                     )
-                    if on > 0 {
-                        Button {
-                            apply {
-                                $0.tiers = []
-                                $0.difficulties = []
-                                $0.scores = []
-                                $0.tags = []
-                                $0.starred = false
-                            }
-                        } label: {
-                            TextLinkLabel(text: "Clear all")
-                        }
-                        .buttonStyle(.borderless)
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
-                        .tint(Color.muted)
-                    }
                 }
-                .padding(.top, 12)
-                .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
+                .padding(.top, !walk.filters.isEmpty || showAll != nil ? 12 : 0)
+                .overlay(alignment: .top) {
+                    if !walk.filters.isEmpty || showAll != nil { Rectangle().fill(.cardBorder).frame(height: 1) }
+                }
             }
         }
         .sensoryFeedback(.selection, trigger: walk.view)
@@ -2514,11 +2430,6 @@ private struct FiltersPanel: View {
         guard walk.showAll else { return nil }
         let apply = apply
         return { apply(QuestionWalk.showAll) }
-    }
-
-    private var on: Int {
-        let v = walk.view
-        return v.tiers.count + v.difficulties.count + v.scores.count + v.tags.count + (v.starred ? 1 : 0)
     }
 
     /// Frequency, Difficulty, Score and Your tags, as the list page's facets.
@@ -2546,36 +2457,44 @@ private struct FiltersPanel: View {
     }
 }
 
-/// "Browsing: Accounting · Hard · Always asked — 12 of 45 · Show all in Accounting": which list
-/// Back, Next and Contents walk. Without `onRemove` (in Contents) the line only reports.
+/// Which list Back, Next and Contents walk (QuestionDetail.tsx `BrowsingLine`): each filter on as
+/// its glyph (removable where `onRemove` is given), how many questions there are where `count` is
+/// given, and "Show all in …" as an icon that takes the filters off on this question. Without
+/// `onRemove` (in Contents) the line only reports.
 private struct BrowsingLine: View {
     let scope: String
     let filters: [QuestionWalk.Filter]
-    let position: String
+    var count: Int? = nil
     var onRemove: ((QuestionWalk.Chip) -> Void)? = nil
     var onShowAll: (() -> Void)? = nil
 
     var body: some View {
-        Flow(spacing: 8) {
-            Text(verbatim: "Browsing:")
-            Text(verbatim: scope).font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)
+        Flow(spacing: 6) {
             ForEach(filters, id: \.key) { f in
                 FilterChipButton(chip: FilterControls.FilterChip(
                     key: f.key, label: f.label, icon: icon(f.chip),
                     remove: onRemove == nil ? nil : { onRemove?(f.chip) }))
             }
-            Text(verbatim: "—").accessibilityHidden(true)
-            Text(verbatim: position).monospacedDigit()
+            if let count {
+                Text(verbatim: count.formatted())
+                    .monospacedDigit()
+                    .frame(minHeight: 30)
+                    .accessibilityLabel("\(count.formatted()) \(count == 1 ? "question" : "questions")")
+            }
             if let onShowAll {
-                Text(verbatim: "·").accessibilityHidden(true)
                 Button(action: onShowAll) {
-                    TextLinkLabel(text: "Show all in \(scope)")
+                    // Lucide FilterX's meaning: the filters off.
+                    MetaSymbol("line.3.horizontal.decrease.circle", size: 16)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
-                .tint(Color.inkStrong)
+                .tint(Color.ink)
+                .help("Show all in \(scope)")
+                .accessibilityLabel("Show all in \(scope)")
             }
         }
-        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+        .font(.inter(.regular, size: 13, relativeTo: .footnote))
         .foregroundStyle(.muted)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "Browsing"))
@@ -2592,19 +2511,6 @@ private struct BrowsingLine: View {
         case .tag(let t): AnyView(TagIcon(tag: t, on: true))
         case .starred: AnyView(StudyMark.star.image(filled: false).foregroundStyle(.star))
         }
-    }
-}
-
-/// A text button's label (Clear all, Show all in …): on touch screens its frame is the 44 pt target.
-private struct TextLinkLabel: View {
-    let text: String
-
-    var body: some View {
-        Text(verbatim: text)
-            #if os(iOS)
-            .frame(minHeight: 44)
-            .contentShape(.rect)
-            #endif
     }
 }
 
@@ -2672,7 +2578,7 @@ private struct ContentsPanel: View {
                 BrowsingLine(
                     scope: otherTopic ? topic : walk.scope,
                     filters: walk.filters,
-                    position: "\(count.formatted()) \(count == 1 ? "question" : "questions")"
+                    count: count
                 )
                 HStack(spacing: 8) {
                     #if os(macOS)
