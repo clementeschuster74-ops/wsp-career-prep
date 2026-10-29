@@ -31,9 +31,12 @@ enum SessionItems {
         let kind: Kind
         let id: String
         let title: String
-        /// "Mock · 8.3/10 · Oct 6" or "Study · Oct 5".
+        /// "8.3/10 · Oct 6" for a mock, "Oct 5" for a study session.
         let meta: String
+        /// What opening it does, in words: "See feedback", "Open", "Review 2 shaky concepts".
         let action: String
+        /// Shaky concepts left to review (a study session's).
+        let shaky: Int
         let at: Double
         let to: Route
     }
@@ -69,8 +72,9 @@ enum SessionItems {
             } else {
                 finished.append(FinishedItem(
                     kind: .study, id: lesson.id, title: lesson.title,
-                    meta: "Study · \(Utils.relativeDay(p.last, now))",
+                    meta: Utils.relativeDay(p.last, now),
                     action: p.shaky > 0 ? "Review \(p.shaky) shaky concept\(p.shaky == 1 ? "" : "s")" : "Open",
+                    shaky: p.shaky,
                     at: p.last, to: to
                 ))
             }
@@ -92,8 +96,9 @@ enum SessionItems {
                 let avg = Mock.average(answers.map(\.score))
                 finished.append(FinishedItem(
                     kind: .mock, id: m.id, title: title,
-                    meta: "Mock · \(avg.map { "\(Mock.outOf($0)) · " } ?? "")\(Utils.relativeDay(m.updatedAt, now))",
+                    meta: "\(avg.map { "\(Mock.outOf($0)) · " } ?? "")\(Utils.relativeDay(m.updatedAt, now))",
                     action: "See feedback",
+                    shaky: 0,
                     at: m.updatedAt, to: to
                 ))
             }

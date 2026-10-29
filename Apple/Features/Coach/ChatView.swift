@@ -1022,7 +1022,7 @@ struct ChatView: View {
                 // under the thumb.
                 style: .surface)
             Text("Coach can make mistakes. Double-check important answers.")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1357,7 +1357,7 @@ private struct BranchOriginLine: View {
                     Text(origin.sourceTitle)
                 }
             }
-            .font(.inter(.medium, size: 12, relativeTo: .caption))
+            .font(.inter(.medium, size: 13, relativeTo: .caption))
             .foregroundStyle(.mutedFaint)
             .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)

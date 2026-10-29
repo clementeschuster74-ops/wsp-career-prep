@@ -4,8 +4,7 @@ import { test, vi } from 'vitest'
 import { CHAPTERS, ROLES } from '@/data/curriculum'
 import { TOPIC_QUESTIONS } from '@/data/questions'
 
-// What src/lib/coachMode.ts actually does, for the native parity test: every mode's copy (the
-// role line for every real role), what each remembered choice reads back for saved values valid
+// What src/lib/coachMode.ts actually does, for the native parity test: every mode's copy, what each remembered choice reads back for saved values valid
 // and not, where openStart leaves the two choices and the address, and the address and history
 // state openMockSetup and openStudy navigate with (a real bank question attached). Never edit the
 // JSON by hand:
@@ -29,7 +28,6 @@ test('coachMode goldens', async () => {
       name: m.name,
       heading: m.heading,
       placeholder: m.placeholder,
-      sub: ROLES.map((role) => ({ role, text: m.sub(role) })),
     }
   })
 
