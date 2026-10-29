@@ -144,16 +144,21 @@ struct AchievementsSection: View {
     let badges: [Badges.Status]
 
     @Environment(Router.self) private var router
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let earned = badges.filter(\.earned).count
         let card = HomeRules.achievementsCard(badges)
+        // At accessibility sizes the count goes over the emblems, which keep the card's width.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 16))
         VStack(alignment: .leading, spacing: 8) {
             HomeSectionHeader("Achievements") {
                 SectionLink(title: "View all") { router.open(.achievements) }
             }
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 16) {
+                layout {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(String(earned))
                             .font(.inter(.bold, size: 28, relativeTo: .title))
