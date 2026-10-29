@@ -1,54 +1,29 @@
 import Foundation
 
 /// What src/components/applications/Applications.tsx decides, as plain values the screen draws and
-/// ApplicationsStoreTests pins: the rows (every listed firm, or each application at it, then the
-/// student's own firms), what Show picks, the search, the sort, and the dates in a row.
+/// ApplicationsLogicTests pins: one program's rows (every listed firm in its tier's ranked order:
+/// each application at it, or the firm alone, with the firm's postings on its first row), what each
+/// row shows (the student's own values, the newest posting's where they left one empty), and the
+/// search and filters.
 enum ApplicationsLogic {
-    // MARK: Show and Sort
-
-    /// What the Show select picks: every listed firm, every application, or the ones at one status.
-    enum Show: Hashable, Identifiable, Sendable {
-        case all, mine, stage(ApplicationStage)
-
-        /// The select's options, in the web's order: the status "Not applied" is every untracked row, so it isn't one.
-        static let options: [Show] = [.all, .mine] + ApplicationStage.allCases.filter { $0 != .notApplied }.map(Show.stage)
-
-        var id: Self { self }
-
-        var label: String {
-            switch self {
-            case .all: "All firms"
-            case .mine: "My applications"
-            case .stage(let stage): stage.label
-            }
-        }
-    }
-
-    enum Sort: String, CaseIterable, Identifiable, Sendable {
-        case firm, stage, next, updated
-
-        var id: String { rawValue }
-
-        var label: String {
-            switch self {
-            case .firm: "Firm A–Z"
-            case .stage: "Furthest along"
-            case .next: "Next date"
-            case .updated: "Last updated"
-            }
-        }
-    }
-
-    // MARK: Rows
-
-    /// A row: a listed firm not tracked yet, or one application.
+    /// A row: a listed firm not tracked in this program yet, or one application; with the firm's
+    /// postings on its careers site in this program (on its first row only, so none shows twice).
+    /// `live`: the firm's boards are read, so no posting means none is open.
     struct Row: Identifiable, Hashable, Sendable {
         let key: String
         let firm: String
         var app: JobApplication?
+        var postings: [FeedPosting] = []
+        var live = false
 
         var id: String { key }
         var stage: ApplicationStage { app?.stage ?? .notApplied }
+
+        /// The firm and program, what the row's controls are named for.
+        var name: String {
+            guard let role = app?.role, !role.isEmpty else { return firm }
+            return "\(firm), \(role)"
+        }
     }
 
     struct Group: Identifiable, Sendable {
@@ -57,148 +32,154 @@ enum ApplicationsLogic {
         var rows: [Row]
     }
 
-    /// Every listed firm (each application at it, or the firm alone), then the student's own firms.
-    static func groups(_ apps: [JobApplication]) -> [Group] {
-        // Each application's listed firm is looked up once, not once per firm.
-        var at: [String: [Row]] = [:]
-        var yours: [Row] = []
-        for app in apps {
-            let row = Row(key: app.id, firm: app.firm, app: app)
-            if let listed = Firms.listed(app.firm) { at[listed.name, default: []].append(row) } else { yours.append(row) }
+    /// Every listed firm in its tier's order, each application at it in `program` (by role), or the
+    /// firm alone, with the feed's postings; `read` are the firms whose boards were read (none until
+    /// the feed is in). Entries at firms not listed stay saved, not shown.
+    static func groups(_ apps: [JobApplication], program: ApplicationProgram, postings: [FeedPosting] = [],
+                       read: Set<String> = []) -> [Group] {
+        var at: [String: [JobApplication]] = [:]
+        for app in apps where app.program == program {
+            if let listed = Firms.listed(app.firm) { at[listed.name, default: []].append(app) }
         }
+        // Each firm's postings in this program, sorted once.
+        let byFirm = Dictionary(grouping: postings.filter { $0.program == program }, by: \.firm)
         return Firms.groups.map { group in
-            Group(id: group.id, label: group.label, rows: group.firms.flatMap { at[$0] ?? [Row(key: $0, firm: $0)] })
-        } + [Group(id: .yours, label: "Your firms", rows: yours)]
-    }
-
-    /// The number beside a Show option: for All firms every row, otherwise the applications it picks.
-    static func count(_ show: Show, _ groups: [Group], _ apps: [JobApplication]) -> Int {
-        switch show {
-        case .all: groups.reduce(0) { $0 + $1.rows.count }
-        case .mine: apps.count
-        case .stage(let stage): apps.filter { $0.stage == stage }.count
+            Group(id: group.id, label: group.label, rows: group.firms.flatMap { firm -> [Row] in
+                let postings = byFirm[firm].map { JobFeeds.postingsFor($0, firm: firm, program: program) } ?? []
+                let live = read.contains(firm)
+                let mine = (at[firm] ?? []).stableSorted { collate($0.role, $1.role) == .orderedAscending }
+                // Keyed by the firm and place, so the row (and focus on its status) stays put when
+                // its first status is set.
+                guard !mine.isEmpty else { return [Row(key: "\(firm)-0", firm: firm, postings: postings, live: live)] }
+                return mine.enumerated().map { i, app in
+                    Row(key: "\(firm)-\(i)", firm: app.firm, app: app, postings: i == 0 ? postings : [], live: live)
+                }
+            })
         }
     }
 
-    /// The groups with what Show, the search and the sort leave, without the groups left empty.
-    static func visible(_ groups: [Group], show: Show, query: String, sort: Sort) -> [Group] {
-        let key = Firms.key(query)
+    // MARK: What a row shows
+
+    /// Applications.tsx `shownOf`: the student's own program name, link, dates and locations, each
+    /// one they left empty taken from the firm's newest posting (its link only with its name, so a
+    /// name the student wrote never links to another program; a posting that has come down, no
+    /// link). Its closing date is the deadline the board gives, or the day the posting came down.
+    struct Shown: Hashable, Sendable {
+        var role: String
+        var link: String
+        var opens: String?
+        var closes: String?
+        var locations: String
+    }
+
+    static func shown(_ row: Row) -> Shown {
+        let app = row.app, p = row.postings.first
+        let ownRole = app?.role ?? ""
+        let postingLink = (ownRole.isEmpty && p != nil && p?.closed == false) ? (ApplicationsStore.cleanLink(p?.url) ?? "") : ""
+        return Shown(
+            role: ownRole.isEmpty ? (p?.role ?? "") : ownRole,
+            link: (app?.link ?? "").isEmpty ? postingLink : app!.link,
+            opens: app?.opens ?? p?.opened,
+            closes: app?.closes ?? p?.closes,
+            locations: (app?.locations ?? "").isEmpty ? (p?.location ?? "") : app!.locations
+        )
+    }
+
+    // MARK: Search and filters
+
+    /// The filters' "Open status" choices.
+    enum OpenFilter: String, CaseIterable, Identifiable, Sendable {
+        case open, recent
+        var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .open: "Open programs only"
+            case .recent: "Recently opened only"
+            }
+        }
+    }
+
+    /// What the tracker shows: the program, the search and the filters (the web keeps them in its
+    /// address: /applications?program=sa-2028&status=applied&q=lazard).
+    struct Query: Hashable, Sendable {
+        var program: ApplicationProgram = .sa2027
+        var query = ""
+        var status: Set<ApplicationStage> = []
+        var open: OpenFilter?
+        /// Places as the student picked them, matched without case.
+        var places: [String] = []
+        var cover: CoverLetter?
+
+        var filtered: Bool { !status.isEmpty || open != nil || !places.isEmpty || cover != nil }
+
+        /// The web's address parameters, as Routes reads them (Applications.tsx `viewUrl`).
+        init(program: ApplicationProgram = .sa2027, query: String = "", status: Set<ApplicationStage> = [],
+             open: OpenFilter? = nil, places: [String] = [], cover: CoverLetter? = nil) {
+            self.program = program
+            self.query = query
+            self.status = status
+            self.open = open
+            self.places = places
+            self.cover = cover
+        }
+
+        init(params: [String: String]) {
+            let list = { (key: String) in (params[key] ?? "").split(separator: ",").map(String.init).filter { !$0.isEmpty } }
+            self.init(
+                program: params["program"].flatMap(ApplicationProgram.init(rawValue:)) ?? .sa2027,
+                query: params["q"] ?? "",
+                status: Set(list("status").compactMap(ApplicationStage.init(rawValue:))),
+                open: params["open"].flatMap(OpenFilter.init(rawValue:)),
+                places: list("loc"),
+                cover: params["cover"].flatMap(CoverLetter.init(rawValue:))
+            )
+        }
+    }
+
+    /// The places the table shows in this program, once each, A to Z (and the ones picked, so the
+    /// filter shows them even when nothing there has them any more).
+    static func places(_ groups: [Group], picked: [String]) -> [String] {
+        var seen: [String: String] = [:]
+        for place in groups.flatMap({ $0.rows }).flatMap({ ApplicationsStore.placesOf(shown($0).locations) }) + picked
+        where seen[place.lowercased()] == nil {
+            seen[place.lowercased()] = place
+        }
+        return seen.values.sorted { collate($0, $1) == .orderedAscending }
+    }
+
+    /// The groups with the rows the search and filters leave, without the groups left empty.
+    static func visible(_ groups: [Group], view: Query, today: String = Activity.dayKey(Progress.now())) -> [Group] {
+        let query = Firms.key(view.query)
+        let places = Set(view.places.map { $0.lowercased() })
         return groups.compactMap { group in
             var group = group
-            group.rows = group.rows
-                .filter { row in
-                    switch show {
-                    case .all: true
-                    case .mine: row.app != nil
-                    case .stage(let stage): row.app?.stage == stage
-                    }
+            group.rows = group.rows.filter { row in
+                let s = shown(row)
+                if !view.status.isEmpty, !view.status.contains(row.stage) { return false }
+                switch view.open {
+                case .open?: if ApplicationsStore.openStatus(opens: s.opens, closes: s.closes, today: today) != .open { return false }
+                case .recent?: if !ApplicationsStore.recentlyOpened(opens: s.opens, closes: s.closes, today: today) { return false }
+                case nil: break
                 }
+                if !places.isEmpty, !ApplicationsStore.placesOf(s.locations).contains(where: { places.contains($0.lowercased()) }) { return false }
+                if let cover = view.cover, row.app?.coverLetter != cover { return false }
                 // Nothing searched keeps every row (Foundation's `contains("")` is false).
-                .filter { key.isEmpty || Firms.key("\($0.firm) \($0.app?.role ?? "")").contains(key) }
-                .stableSorted(by: order(sort))
+                return query.isEmpty || Firms.key("\(row.firm) \(s.role) \(s.locations)").contains(query)
+            }
             return group.rows.isEmpty ? nil : group
         }
     }
 
-    /// A group is folded once the student folds it; until then More banks is folded in All firms
-    /// with nothing searched.
-    static func startsFolded(_ id: Firms.GroupID, show: Show, query: String) -> Bool {
-        id == .more && show == .all && Firms.key(query).isEmpty
-    }
-
-    // MARK: Order
-
-    /// How far along a status is, furthest first.
-    private static func rank(_ stage: ApplicationStage) -> Int {
-        ApplicationStage.allCases.count - 1 - (ApplicationStage.allCases.firstIndex(of: stage) ?? 0)
+    /// The title when the search and filters leave nothing.
+    static func empty(_ view: Query) -> String {
+        let searched = Utils.trim(view.query)
+        return searched.isEmpty ? "Nothing in \(view.program.label) matches these filters" : "Nothing matches “\(searched)”"
     }
 
     /// Intl.Collator('en', { sensitivity: 'base' }): case and accents don't count.
-    private static func collate(_ a: String, _ b: String) -> ComparisonResult {
+    static func collate(_ a: String, _ b: String) -> ComparisonResult {
         a.compare(b, options: [.caseInsensitive, .diacriticInsensitive], range: nil, locale: english)
     }
 
     private static let english = Locale(identifier: "en")
-
-    private static func byFirm(_ a: Row, _ b: Row) -> ComparisonResult {
-        let firm = collate(a.firm, b.firm)
-        return firm != .orderedSame ? firm : collate(a.app?.role ?? "", b.app?.role ?? "")
-    }
-
-    /// The web's comparators as "comes before"; a tie keeps the order the rows were in.
-    private static func order(_ sort: Sort) -> (Row, Row) -> Bool {
-        switch sort {
-        case .firm:
-            return { byFirm($0, $1) == .orderedAscending }
-        case .stage:
-            return { rank($0.stage) != rank($1.stage) ? rank($0.stage) < rank($1.stage) : byFirm($0, $1) == .orderedAscending }
-        case .next:
-            // Soonest first; no date last ("none" sorts after any digit).
-            return { a, b in
-                let (x, y) = (a.app?.closes ?? "none", b.app?.closes ?? "none")
-                return x != y ? x < y : byFirm(a, b) == .orderedAscending
-            }
-        case .updated:
-            // Most recent first; a firm not tracked yet last.
-            return { a, b in
-                let (x, y) = (a.app?.updated ?? -1, b.app?.updated ?? -1)
-                return x != y ? x > y : byFirm(a, b) == .orderedAscending
-            }
-        }
-    }
-
-    // MARK: Dates in a row
-
-    /// "Oct 1", with the year when it isn't this year ("Oct 1, 2027"). `date` is `YYYY-MM-DD`.
-    static func dayLabel(_ date: String, now: Date = .now) -> String {
-        let parts = date.split(separator: "-").compactMap { Int($0) }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
-        guard parts.count == 3, let day = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return date }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = parts[0] == calendar.component(.year, from: now) ? "MMM d" : "MMM d, y"
-        return formatter.string(from: day)
-    }
-
-    /// "Next Oct 14, in 3 days" / "tomorrow" / "today" / "passed".
-    static func nextLabel(_ date: String, now: Date = .now) -> String {
-        let days = GoalsStore.daysUntil(date, now.timeIntervalSince1970 * 1000)
-        let when = days > 1 ? "in \(days) days" : days == 1 ? "tomorrow" : days == 0 ? "today" : "passed"
-        return "Next \(dayLabel(date, now: now)), \(when)"
-    }
-
-    /// A row's second line: the role, when it was applied and the next date, joined by " · ".
-    static func details(_ app: JobApplication?, now: Date = .now) -> [String] {
-        guard let app else { return [] }
-        return [
-            app.role,
-            app.applied.map { "Applied \(dayLabel($0, now: now))" } ?? "",
-            app.closes.map { nextLabel($0, now: now) } ?? "",
-        ].filter { !$0.isEmpty }
-    }
-
-    // MARK: The empty list
-
-    /// The title and line when Show and the search leave nothing. All firms with no search is never empty.
-    static func empty(show: Show, query: String) -> (title: String, message: String) {
-        let searched = Utils.trim(query)
-        let title = !searched.isEmpty ? "Nothing matches “\(searched)”"
-            : show == .mine ? "No applications yet"
-            : "None at \(show.label) yet"
-        let message = show == .mine && searched.isEmpty
-            ? "Set a firm’s status in All firms as you apply, or add a firm that isn’t listed."
-            : "Try another search, or see every firm."
-        return (title, message)
-    }
-}
-
-extension ApplicationsStore {
-    /// Sets a row's status where it is. A listed firm taken back to Not applied with nothing else
-    /// written goes from the list: the row is as it was.
-    func setStage(_ stage: ApplicationStage, of row: ApplicationsLogic.Row) {
-        setStage(stage, firm: row.firm, in: row.app?.program ?? .sa2027, app: row.app)
-    }
 }
