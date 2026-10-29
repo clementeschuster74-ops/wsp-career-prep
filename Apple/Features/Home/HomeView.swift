@@ -219,12 +219,15 @@ private struct HomePage: View {
                             slot(.quick) { QuickActionsSection(data: data, quick: tiles.quick) }
                             slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
                         }
+                        // Each column at its own height: offered the row's, the tiles grew to fill it.
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(minWidth: 0, maxWidth: .infinity)
                         VStack(alignment: .leading, spacing: 0) {
                             slot(.glance) { glance }
                             slot(.upcoming) { UpcomingSection(progress: data.progress) }
                             slot(.achievements) { AchievementsSection(badges: tiles.badges) }
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(width: 340)
                     }
                 } else {
