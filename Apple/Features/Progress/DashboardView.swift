@@ -103,11 +103,6 @@ struct Panel<Action: View, Content: View>: View {
     }
 }
 
-extension EdgeInsets {
-    /// A card's padding in the iPhone Home list: 14 above and below, 16 at the sides.
-    static let homeCard = EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
-}
-
 extension Panel where Action == EmptyView {
     init(title: String, rows: Bool = false, @ViewBuilder content: () -> Content) {
         self.init(title: title, rows: rows, action: { EmptyView() }, content: content)

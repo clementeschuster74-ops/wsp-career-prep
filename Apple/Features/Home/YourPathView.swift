@@ -183,7 +183,6 @@ private struct PathStageSteps: View {
 
     /// How far each step sits right of the centre line, at the path's full 700 pt, repeating.
     private static let BULGE: [CGFloat] = [0, 48, 80, 48]
-    private static let BEND = 2
 
     /// The centre line, a little left of the middle (further left on a phone, where names need room).
     private var center: CGFloat { width * (width >= 520 ? 0.46 : 0.38) }
