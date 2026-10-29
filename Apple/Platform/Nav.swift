@@ -14,6 +14,7 @@ extension Page {
     var label: String {
         switch self {
         case .progress: "Home"
+        case .path: "Path"
         case .questions: "Questions"
         case .coach: "Coach"
         case .resume: "Resume Builder"
@@ -31,6 +32,7 @@ extension Page {
     @MainActor var icon: Image {
         switch self {
         case .progress: Image(systemName: "house")
+        case .path: Image(icon: "lucide.route")
         case .questions: Image(icon: "lucide.library-big")
         case .coach: Image(icon: "web.coach-mark")
         case .resume: Image(icon: "lucide.file-text")
@@ -43,6 +45,7 @@ extension Page {
     var blurb: String {
         switch self {
         case .progress: "Your path to ready: what to do next, your level and your practice streak."
+        case .path: "The five stages to ready, as a map."
         case .questions: "Browse and study technical interview questions and answers by topic."
         case .coach: "Work through a topic with a coach who asks questions, pushes on weak spots, and explains when you're stuck."
         case .resume: "Create, refine, and export your recruiting resume."
@@ -56,7 +59,7 @@ extension Page {
     var isTab: Bool {
         switch self {
         case .progress, .questions, .coach: true
-        case .resume, .networking, .applications, .books: false
+        case .path, .resume, .networking, .applications, .books: false
         }
     }
 

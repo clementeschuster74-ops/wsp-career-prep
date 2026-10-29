@@ -22,6 +22,7 @@ struct ExploreView: View {
                 header("Career tools")
             }
             SwiftUI.Section {
+                row(.path)
                 row(.books)
             } header: {
                 header("Learning resources")

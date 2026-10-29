@@ -13,9 +13,9 @@ import Foundation
 ///
 /// Named `ReadyPath` (the web's `path.ts`) so it doesn't shadow SwiftUI's `Path`.
 enum ReadyPath {
-    /// Home, where a stage's drills return by default, and Your path (`PAGE_PATH`, `PATH_PATH`).
+    /// Home, where a stage's drills return by default, and Path (`PAGE_PATH`, `PATH_PATH`).
     static let HOME = "/home"
-    static let YOUR_PATH = "/home/path"
+    static let PATH = "/path"
 
     enum StageId: String, CaseIterable, Hashable, Sendable {
         case story, core, depth, stories, mocks
@@ -26,13 +26,17 @@ enum ReadyPath {
     struct Stage: Hashable, Sendable {
         var id: StageId
         var name: String
-        /// What it takes, in a few words.
+        /// The pass bar, in a few words; empty for a stage whose steps say it all.
         var about: String
         var done: Bool
         /// How far along, 0 to 1.
         var fill: Double
-        /// Where it stands ("12 of 26 drilled").
+        /// Where it stands ("12 of 26 drilled"), in words.
         var status: String
+        /// The same count as numbers (the map's "64/117"), and how many of it are Shaky.
+        var have: Int
+        var total: Int
+        var shaky: Int
     }
 
     private static func drilled(_ x: Question, _ drills: Readiness.Drills) -> Bool {
@@ -51,7 +55,6 @@ enum ReadyPath {
 
         let story = group(.story)
         let stories = group(.stories) + group(.piece)
-        let pieceName = group(.piece).first?.name ?? ""
         let mocks = group(.mock)
 
         let alwaysDrilled = always.filter { drilled($0, drills) }.count
@@ -67,39 +70,43 @@ enum ReadyPath {
         ]
         func fill(_ have: Int, _ of: Int) -> Double { of > 0 ? Double(have) / Double(of) : 1 }
         func of(_ have: Int, _ need: Int, _ what: String) -> String { "\(have) of \(need) \(what)" }
-        let piece = pieceName.hasPrefix("A ") ? "a " + pieceName.dropFirst(2) : pieceName
         return [
             Stage(
                 id: .story, name: "Your Story",
-                about: "Nail the \(story.count) behavioral questions every interview asks",
+                about: "",
                 done: count(story) == story.count, fill: fill(count(story), story.count),
-                status: of(count(story), story.count, "done")
+                status: of(count(story), story.count, "done"),
+                have: count(story), total: story.count, shaky: 0
             ),
             Stage(
                 id: .core, name: "Core Technicals",
-                about: "Drill all \(always.count) always-asked questions, none left Shaky",
+                about: "None left Shaky",
                 done: solid == always.count, fill: fill(solid, always.count),
-                status: of(alwaysDrilled, always.count, "drilled") + (alwaysShaky > 0 ? " · \(alwaysShaky) Shaky" : "")
+                status: of(alwaysDrilled, always.count, "drilled") + (alwaysShaky > 0 ? " · \(alwaysShaky) Shaky" : ""),
+                have: alwaysDrilled, total: always.count, shaky: alwaysShaky
             ),
             Stage(
                 id: .depth, name: "Depth",
-                about: "Drill \(needed) of the \(usually.count) often-asked questions, averaging near Nailed It",
+                about: "Average near Nailed It",
                 done: usuallyDrilled >= needed && (strength ?? 0) >= Readiness.GOAL_AVERAGE,
                 fill: depthParts.reduce(0, +) / Double(depthParts.count),
                 status: of(min(usuallyDrilled, needed), needed, "drilled")
-                    + (strength == nil || usuallyDrilled == 0 ? "" : " · average \(QuestionMeta.bandLabel(strength))")
+                    + (strength == nil || usuallyDrilled == 0 ? "" : " · average \(QuestionMeta.bandLabel(strength))"),
+                have: min(usuallyDrilled, needed), total: needed, shaky: 0
             ),
             Stage(
                 id: .stories, name: "Behavioral Stories",
-                about: "Nail your 4 stories and \(piece)",
+                about: "",
                 done: count(stories) == stories.count, fill: fill(count(stories), stories.count),
-                status: of(count(stories), stories.count, "done")
+                status: of(count(stories), stories.count, "done"),
+                have: count(stories), total: stories.count, shaky: 0
             ),
             Stage(
                 id: .mocks, name: "Mock Interviews",
-                about: "Pass three, 75% Almost There or better: behavioral, technical, final round",
+                about: "Almost There or better",
                 done: count(mocks) == mocks.count, fill: fill(count(mocks), mocks.count),
-                status: of(count(mocks), mocks.count, "passed")
+                status: of(count(mocks), mocks.count, "passed"),
+                have: count(mocks), total: mocks.count, shaky: 0
             ),
         ]
     }
@@ -108,6 +115,12 @@ enum ReadyPath {
     static func currentStage(_ xs: [Stage]) -> Stage? {
         xs.first { !$0.done }
     }
+
+    /// Where the whole path stands, in words, by how many stages are done (Scott's, 2026-10-23).
+    static let STANDING = [
+        "Just getting started", "Off to a good start", "Building momentum", "Getting there", "Almost ready", "Interview ready",
+    ]
+    static func standing(_ xs: [Stage]) -> String { STANDING[min(STANDING.count - 1, xs.filter(\.done).count)] }
 
     /// Where an item opens: a sealed drill that picks up where it left off, or a mock interview
     /// (the suggested interview's id, or Mock interviews' own page without one).
@@ -128,6 +141,11 @@ enum ReadyPath {
         var to: String
         var target: Target
         var done: Bool
+        /// A single question's band, shown as its icon where there's room for no words.
+        var band: QuestionMeta.ScoreBand? = nil
+        /// The questions still to get right, by number: what a mock on it asks (Home's next step).
+        /// None for a mock interview.
+        var numbers: [String] = []
     }
 
     /// Everything a stage is made of, as a checklist that adds up to it, in the role's order:
@@ -162,7 +180,8 @@ enum ReadyPath {
                 id: m.id, title: m.name, detail: QuestionMeta.bandLabel(score),
                 // Done once it's Nailed It
                 task: score == nil ? "Answer it for the first time" : "Get it to Nailed It (last time: \(QuestionMeta.bandLabel(score)))",
-                to: open.to, target: open.target, done: m.done
+                to: open.to, target: open.target, done: m.done,
+                band: QuestionMeta.bandOf(score), numbers: m.done ? [] : [number]
             )
         }
         switch stage {
@@ -188,7 +207,8 @@ enum ReadyPath {
                             : fresh > 0
                                 ? "Drill the \(fresh) left" + (shaky > 0 ? ", then redo \(shaky) Shaky" : "")
                                 : "Redo your \(shaky) Shaky \(shaky == 1 ? "question" : "questions")",
-                        to: open.to, target: open.target, done: fresh == 0 && shaky == 0
+                        to: open.to, target: open.target, done: fresh == 0 && shaky == 0,
+                        numbers: always.filter { band($0) == .none || band($0) == .shaky }.map(\.number)
                     )
                 ]
             }
@@ -221,7 +241,8 @@ enum ReadyPath {
                             ? "Bring its average near Nailed It (now \(QuestionMeta.bandLabel(average)))"
                             : "Drill \(more) more",
                     to: open.to, target: open.target,
-                    done: covered && (average >= Readiness.GOAL_AVERAGE || strong)
+                    done: covered && (average >= Readiness.GOAL_AVERAGE || strong),
+                    numbers: usually.filter { band($0) != .nailed }.map(\.number)
                 )
                 return (item, average)
             }
@@ -232,7 +253,8 @@ enum ReadyPath {
                 Item(
                     id: "depth:average", title: "Your average", detail: QuestionMeta.bandLabel(strength),
                     task: "Bring your average near Nailed It" + (strength.map { " (now \(QuestionMeta.bandLabel($0)))" } ?? ""),
-                    to: weakest.item.to, target: weakest.item.target, done: strong
+                    to: weakest.item.to, target: weakest.item.target, done: strong,
+                    numbers: weakest.item.numbers
                 )
             ]
         case .mocks:

@@ -220,11 +220,13 @@ enum DrillOrder {
     static func placeLabel(_ path: String?) -> String {
         guard let path, !path.isEmpty else { return "Questions" }
         let split = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
-        let pathname = String(split[0])
+        let pathname = Routes.movedHome(String(split[0])) ?? String(split[0])
         let query = split.count > 1 ? String(split[1]) : ""
         switch Routes.pageOf(pathname) {
         case .reportCard:
-            return pathname == "/home/path" ? "Path" : "Home"
+            return "Home"
+        case .path:
+            return "Path"
         case .coaching:
             return pathname.count > Routes.WebPage.coaching.path.count + 1 ? "Study session" : "Study sessions"
         case .mockInterviews:

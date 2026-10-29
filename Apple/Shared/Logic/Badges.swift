@@ -213,7 +213,7 @@ enum Badges {
                 Check(earned: $0.progress.games.values.contains { $0.solved && $0.mistakes == 0 })
             },
             Badge(id: "daily-puzzler", name: "7-Day Puzzler", detail: "Play a daily brain teaser 7 days in a row.", kind: .game) {
-                count(Activity.streaks(Set($0.progress.games.keys.map { String($0.suffix(10)) }), now: $0.now).longest, 7)
+                count(Activity.streaks(Set($0.progress.games.keys.map { String($0.suffix(10)) }), now: $0.now, freeze: false).longest, 7)
             },
             Badge(id: "games-25", name: "25 Brain Teasers", detail: "Finish 25 daily brain teasers.", kind: .game) {
                 count($0.progress.games.count, 25)

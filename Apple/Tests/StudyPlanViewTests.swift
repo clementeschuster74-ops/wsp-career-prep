@@ -74,7 +74,7 @@ struct StudyPlanViewTests {
                 progress, role: c.role, interviewDate: c.interviewDate, building: c.building, now: c.now, in: catalog
             )
             let parts = line.map { l -> [String] in
-                if case .week = l { return [StudyPlanRules.label(l), StudyPlanRules.VIEW_PLAN] }
+                if l == .stale { return [StudyPlanRules.label(l), StudyPlanRules.REBUILD] }
                 return [StudyPlanRules.label(l)]
             }
             #expect(parts == c.line, "\(c.label)")

@@ -1,5 +1,5 @@
 {
-  "WEEKLY_GOALS": [10, 20, 30, 50],
+  "WEEKLY_GOALS": [5, 10, 15, 20, 25, 30, 40, 50],
   "PLAN_STAGES": ["story", "core", "depth", "stories"],
   "PLAN_MOCKS": ["behavioral", "technical", "final"],
   "weeksUntil": [
@@ -373,7 +373,7 @@
     },
     { "name": "role feff", "patch": { "role": "﻿IB" }, "ok": false },
     { "name": "role nel", "patch": { "role": "IB" }, "ok": true },
-    { "name": "goal 15", "patch": { "weeklyGoal": 15 }, "ok": false },
+    { "name": "goal 15", "patch": { "weeklyGoal": 15 }, "ok": true },
     { "name": "goal 50", "patch": { "weeklyGoal": 50 }, "ok": true },
     {
       "name": "13 topics",

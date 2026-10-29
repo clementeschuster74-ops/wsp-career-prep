@@ -1,15 +1,14 @@
 import SwiftUI
 
-/// src/components/report/StudyPlan.tsx. The study plan on Home, under the interview date in
-/// This week (DashboardView places `PlanLine(showsPlan:)` there, bound to `Router.showsPlan`): the
+/// src/components/report/StudyPlan.tsx. The study plan on Home, the bottom row of the interview
+/// card in Upcoming dates (`PlanLine(showsPlan:)`, bound to `Router.showsPlan`): the
 /// way in to the placement test, then the plan's current week (or "Plan out of date" with
 /// Rebuild, when it lists a question no longer on the role's path), with the whole plan in a sheet
 /// (the web's dialog at /home?plan).
 ///
-/// iPhone layout (compared with the web at 375 px): the plan line is already one row and stays as
-/// it is (list-checks icon, then "Building your plan…", the test link, or "Week N of M · focus"
-/// with View plan at the end), each link a full 44 pt tall, as the web's touch rule makes it. At
-/// accessibility text sizes View plan drops under the week instead of squeezing it. The plan
+/// iPhone layout: the plan line is one row button, 44 pt tall at least (list-checks icon, then
+/// "Building your plan…", the cyan words of the next thing to do with an arrow, or "Week N of M ·
+/// focus" with a muted arrow that shows the plan). The plan
 /// dialog, which the web shows full screen at this width (its `max-[700px]` rule), becomes a native
 /// sheet at the large detent in the system's bar: the title "Your plan to …" with "N weeks at G a
 /// week · made … · planned by …" as its subtitle, and the system close button (the web's X and its
@@ -44,6 +43,7 @@ enum StudyPlanRules {
 
     /// The plan line's state, in the web's order of precedence.
     enum Line: Hashable, Sendable {
+        var isWeek: Bool { if case .week = self { true } else { false } }
         case building
         /// The plan lists a question that is no longer on the role's path (`Plan.planStale`).
         case stale
@@ -92,7 +92,7 @@ enum StudyPlanRules {
         return .planDays
     }
 
-    /// The line's text (the week's, before View plan).
+    /// The line's text (the week's; pressing it shows the plan).
     static func label(_ line: Line) -> String {
         switch line {
         case .building: "Building your plan…"
@@ -100,7 +100,7 @@ enum StudyPlanRules {
         case .week(let index, let count, let focus): "Week \(index + 1) of \(count) · \(focus)"
         case .finishTest(let answered, let of): "Finish the placement test (\(answered) of \(of))"
         case .planDays: "Plan the days to your interview"
-        case .takeTest: "Plan it: take the placement test"
+        case .takeTest: "Take the placement test"
         }
     }
 
@@ -261,59 +261,71 @@ struct PlanLine: View {
         }
     }
 
-    private func row(_ line: StudyPlanRules.Line) -> some View {
-        HStack(alignment: .center, spacing: 8) {
+    /// The row is one button (StudyPlan.tsx `ROW`): the list icon, then Prep Cyan words and an
+    /// arrow for the next thing to do, or the week with a muted arrow once there's a plan. While the
+    /// plan builds, the words alone.
+    @ViewBuilder private func row(_ line: StudyPlanRules.Line) -> some View {
+        let words = StudyPlanRules.label(line)
+        let content = HStack(spacing: 8) {
             Image(icon: "lucide.list-checks")
-                .font(.system(size: 14, weight: .medium))
-                .frame(width: 16, height: 16)
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(.iconMuted)
                 .accessibilityHidden(true)
             switch line {
             case .building:
-                Text(StudyPlanRules.label(line))
-                    .fixedSize(horizontal: false, vertical: true)
-            case .stale:
-                staleLine(line)
+                Text(words)
             case .week:
-                weekLine(line)
-            case .finishTest, .takeTest:
-                PlanLink(title: StudyPlanRules.label(line)) { router.open(.placementTest()) }
-            case .planDays:
-                PlanLink(title: StudyPlanRules.label(line)) {
-                    planner.replan(roles.role, goals.goals, in: content)
-                }
+                Text(words).frame(maxWidth: .infinity, alignment: .leading)
+                arrow(.iconMuted)
+            case .stale:
+                Text(words).frame(maxWidth: .infinity, alignment: .leading)
+                go(StudyPlanRules.REBUILD)
+            case .finishTest, .takeTest, .planDays:
+                go(words)
             }
         }
-        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
         .foregroundStyle(.ink)
-    }
-
-    @ViewBuilder private func weekLine(_ line: StudyPlanRules.Line) -> some View {
-        planLine(line, PlanLink(title: StudyPlanRules.VIEW_PLAN, size: 12.5) { setShown(true) })
-    }
-
-    /// "Plan out of date" with Rebuild, which makes the plan again from the finished test.
-    @ViewBuilder private func staleLine(_ line: StudyPlanRules.Line) -> some View {
-        planLine(line, PlanLink(title: StudyPlanRules.REBUILD, size: 12.5) {
-            planner.replan(roles.role, goals.goals, in: content)
-        })
-    }
-
-    @ViewBuilder private func planLine(_ line: StudyPlanRules.Line, _ view: PlanLink) -> some View {
-        let text = Text(StudyPlanRules.label(line))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 2) {
-                text
-                view
-            }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
+        if let action = action(line) {
+            Button(action: action) { content }
+                .buttonStyle(.plain)
+                #if os(iOS)
+                .hoverEffect(.highlight)
+                #endif
+                .accessibilityLabel(line.isWeek ? "\(words). \(StudyPlanRules.VIEW_PLAN)" : line == .stale ? "\(words). \(StudyPlanRules.REBUILD)" : words)
         } else {
-            HStack(spacing: 8) {
-                text
-                view.layoutPriority(1)
-            }
+            content
         }
+    }
+
+    /// What pressing the row does; none while the plan builds.
+    private func action(_ line: StudyPlanRules.Line) -> (() -> Void)? {
+        switch line {
+        case .building: nil
+        case .week: { setShown(true) }
+        case .stale, .planDays: { planner.replan(roles.role, goals.goals, in: content) }
+        case .finishTest, .takeTest: { router.open(.placementTest()) }
+        }
+    }
+
+    /// Prep Cyan words and an arrow: what pressing the row does.
+    private func go(_ title: String) -> some View {
+        HStack(spacing: 6) {
+            Text(title).font(.inter(.medium, size: 14, relativeTo: .subheadline))
+            arrow(.brand)
+        }
+        .foregroundStyle(.brand)
+    }
+
+    private func arrow(_ color: Color) -> some View {
+        Image(icon: "lucide.arrow-right")
+            .font(.system(size: 15, weight: .regular))
+            .foregroundStyle(color)
+            .accessibilityHidden(true)
     }
 
     private func sheetShown(_ hasPlan: Bool) -> Binding<Bool> {
@@ -325,29 +337,6 @@ struct PlanLine: View {
 
     private func setShown(_ shown: Bool) {
         if let showsPlan { showsPlan.wrappedValue = shown } else { ownShowsPlan = shown }
-    }
-}
-
-/// The plan line's links: the system's borderless button in Ink, the web's Card Border Hover
-/// underline under the text, 44 pt tall on iPhone and iPad.
-private struct PlanLink: View {
-    let title: String
-    var size: CGFloat = 13
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.inter(.regular, size: size, relativeTo: .footnote))
-                .underline(color: .cardBorderHover)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                #if os(iOS)
-                .frame(minHeight: 44)
-                #endif
-        }
-        .buttonStyle(.borderless)
-        .tint(.ink)
     }
 }
 
