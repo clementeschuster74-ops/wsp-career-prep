@@ -24,7 +24,7 @@ import SwiftUI
 /// collapses to its first column in compact widths and can't hold row headers or picked cells).
 ///
 /// Native touches:
-/// - Difficulty is a segmented `Picker` in Bankers' Green (iPhone: the shared `systemSelect` menu).
+/// - Difficulty is a segmented `Picker` in Prep Cyan (iPhone: the shared `systemSelect` menu).
 ///   With estimates typed, picking a level asks first; Keep working puts the picker back on the
 ///   case's level.
 /// - "Replace your estimates with a new … case?" (New case or another level with estimates typed)

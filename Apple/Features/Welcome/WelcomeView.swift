@@ -6,8 +6,8 @@ import SwiftUI
 // what it shows. A new student (no name or skip saved, and no progress, goals or role from earlier
 // use, W-02) gets the landing, then a short setup, one question at a time: their name, the role
 // they're preparing for and the interview date, then "You're set" (W-04 to W-14). Anyone who has
-// used the app before gets a welcome back, by name if they gave one, with the role in Bankers'
-// Green; the role and the name can be changed there, and someone who never picked a role is asked
+// used the app before gets a welcome back, by name if they gave one, with the role in Prep
+// Cyan; the role and the name can be changed there, and someone who never picked a role is asked
 // for it first (W-16 to W-20). Its own full screen on Page: the logo (and setup's count) at the
 // top, the content anchored a little below in a 760 pt column, so nothing jumps between steps
 // (W-03, W-05); each step slides 12 pt in from the side it comes from while fading, a crossfade
@@ -610,7 +610,7 @@ private struct RoleList: View {
     }
 
     #if os(iOS)
-    /// One role: its own card, filled Brand Soft with a Bankers' Green border and name when chosen
+    /// One role: its own card, filled Brand Soft with a Prep Cyan border and name when chosen
     /// (`border-brand bg-brand-soft text-brand`, Welcome.tsx:352-371). The weight and the check's
     /// room never change, so choosing a role never rewraps its name.
     private func row(_ role: String) -> some View {
@@ -1004,7 +1004,7 @@ private struct Subline: View {
         role = nil
     }
 
-    /// "Preparing for <role>.", the role in Bankers' Green.
+    /// "Preparing for <role>.", the role in Prep Cyan.
     init(preparingFor role: String) {
         text = "Preparing for \(role)."
         self.role = role

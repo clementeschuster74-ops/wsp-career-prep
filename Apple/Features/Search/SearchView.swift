@@ -527,7 +527,7 @@ struct SearchRowLabel: View {
         .foregroundStyle(style(.muted, .secondary))
     }
 
-    /// The text with every word of the query on Bankers' Green Soft.
+    /// The text with every word of the query on Brand Soft.
     private func marked(_ text: String) -> Text {
         var out = AttributedString()
         for part in SearchResults.marked(text, query) {
