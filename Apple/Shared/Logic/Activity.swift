@@ -120,38 +120,72 @@ enum Activity {
         return days
     }
 
-    /// The `dayKey` of the calendar day before `key` (YYYY-MM-DD); nil for a key that isn't one.
-    private static func dayBefore(_ key: String) -> String? {
-        let parts = key.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        // Noon, so no daylight-saving gap can land on another day.
-        let noon = DateComponents(year: parts[0], month: parts[1], day: parts[2] - 1, hour: 12)
-        return calendar.date(from: noon).map { dayKey($0.timeIntervalSince1970 * 1000) }
+    /// The run so far and the streak freezes (`streakState`).
+    struct Streak: Hashable, Sendable {
+        var current: Int
+        var longest: Int
+        /// Freezes held, 0 to `FREEZE_MAX`.
+        var freezes: Int
+        /// Missed days a freeze covered, as `dayKey`s.
+        var frozen: Set<String>
+        /// More days in a row to earn the next freeze; 0 while holding the most.
+        var toNext: Int
     }
 
-    /// Consecutive days with practice: the current run (ending today, or yesterday while today has
-    /// none yet, so a streak isn't shown as broken in the morning) and the longest ever. Days are
-    /// counted on the calendar, so a daylight-saving change can't skip or repeat one.
-    static func streaks(_ days: Set<String>, now: Double = Progress.now()) -> (current: Int, longest: Int) {
+    /// Every `FREEZE_EVERY` days in a row earn a freeze, up to `FREEZE_MAX` held.
+    static let FREEZE_EVERY = 7
+    static let FREEZE_MAX = 2
+
+    /// Consecutive days with practice: the current run (today counts once practiced; until then the
+    /// run stands, so a streak isn't shown as broken in the morning) and the longest ever. Days are
+    /// counted on the calendar, so a daylight-saving change can't skip or repeat one. Streak freezes
+    /// repair a break on their own: a missed day spends one and the run carries on over it (that
+    /// day adds nothing). All of it is worked out from the practice days, so nothing more is saved.
+    /// `freeze` false counts plain runs (the daily puzzle).
+    static func streakState(_ days: Set<String>, now: Double = Progress.now(), freeze: Bool = true) -> Streak {
         let cal = calendar
         let today = cal.startOfDay(for: date(now))
-        func back(_ n: Int) -> String { dayKey(cal.date(byAdding: .day, value: -n, to: today)!.timeIntervalSince1970 * 1000) }
-        var current = 0
-        var n = days.contains(back(0)) ? 0 : 1
-        while days.contains(back(n)) {
-            current += 1
-            n += 1
-        }
+        let todayKey = dayKey(now)
+        var state = Streak(current: 0, longest: 0, freezes: 0, frozen: [], toNext: 0)
+        var earning = 0
         // Days after today don't count (saved data can't be ahead of now).
-        var longest = 0
-        var run = 0
-        var prev = ""
-        for key in days.filter({ $0 <= back(0) }).sorted() {
-            run = prev == dayBefore(key) ? run + 1 : 1
-            longest = max(longest, run)
-            prev = key
+        if let first = days.filter({ $0 <= todayKey }).min() {
+            let parts = first.split(separator: "-").compactMap { Int($0) }
+            // Noon, so no daylight-saving gap can land on another day.
+            var day = cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) ?? today
+            while true {
+                let key = dayKey(day.timeIntervalSince1970 * 1000)
+                if key > todayKey { break }
+                if days.contains(key) {
+                    state.current += 1
+                    state.longest = max(state.longest, state.current)
+                    if freeze {
+                        earning += 1
+                        if earning == FREEZE_EVERY {
+                            earning = 0
+                            state.freezes = min(FREEZE_MAX, state.freezes + 1)
+                        }
+                    }
+                } else if key == todayKey {
+                    // Today isn't over: the run stands until it is.
+                } else if state.current > 0 && state.freezes > 0 {
+                    state.freezes -= 1
+                    state.frozen.insert(key)
+                } else {
+                    state.current = 0
+                    earning = 0
+                }
+                day = cal.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86_400)
+            }
         }
-        return (current, max(longest, current))
+        state.toNext = freeze && state.freezes < FREEZE_MAX ? FREEZE_EVERY - earning : 0
+        return state
+    }
+
+    /// The run and the longest, freezes counted (`streaks`).
+    static func streaks(_ days: Set<String>, now: Double = Progress.now(), freeze: Bool = true) -> (current: Int, longest: Int) {
+        let s = streakState(days, now: now, freeze: freeze)
+        return (s.current, s.longest)
     }
 
     /// The figures for a range: the last `days` days including today, or everything when nil.
@@ -172,6 +206,16 @@ enum Activity {
     static func practiceThisWeek(_ p: Progress.State, now: Double = Progress.now()) -> Int {
         let from = startOfWeek(now)
         return events(p).lazy.filter { $0.at >= from }.count
+    }
+
+    /// This week's practice a day at a time, Sunday to Saturday (days still ahead are 0).
+    static func weekByDay(_ p: Progress.State, now: Double = Progress.now()) -> [Int] {
+        let days = activityByDay(p)
+        let sunday = date(startOfWeek(now))
+        return (0..<7).map { i in
+            let day = calendar.date(byAdding: .day, value: i, to: sunday) ?? sunday
+            return total(days[dayKey(day.timeIntervalSince1970 * 1000)])
+        }
     }
 
     /// Average drill score (out of 10) for each of the last `weeks` weeks, oldest first, with how

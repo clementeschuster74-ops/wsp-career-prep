@@ -6,8 +6,8 @@ import SwiftUI
 // what it shows. A new student (no name or skip saved, and no progress, goals or role from earlier
 // use, W-02) gets the landing, then a short setup, one question at a time: their name, the role
 // they're preparing for and the interview date, then "You're set" (W-04 to W-14). Anyone who has
-// used the app before gets a welcome back, by name if they gave one, with the role in Prep
-// Cyan; the role and the name can be changed there, and someone who never picked a role is asked
+// used the app before gets a welcome back, by name if they gave one, with the role in Bankers'
+// Green; the role and the name can be changed there, and someone who never picked a role is asked
 // for it first (W-16 to W-20). Its own full screen on Page: the logo (and setup's count) at the
 // top, the content anchored a little below in a 760 pt column, so nothing jumps between steps
 // (W-03, W-05); each step slides 12 pt in from the side it comes from while fading, a crossfade
@@ -611,8 +611,8 @@ private struct RoleList: View {
 
     #if os(iOS)
     /// One role: its own card, filled Brand Soft with a Prep Cyan border and name when chosen
-    /// (`border-brand bg-brand-soft text-brand`, Welcome.tsx:352-371). The weight and the check's
-    /// room never change, so choosing a role never rewraps its name.
+    /// (`border-brand bg-brand-soft text-brand`, Welcome.tsx), no check (the web's choice, and
+    /// lead decision 3 for rows the app draws itself).
     private func row(_ role: String) -> some View {
         let chosen = role == roles.role
         return Button {
@@ -620,15 +620,10 @@ private struct RoleList: View {
         } label: {
             HStack(spacing: 12) {
                 Text(verbatim: role)
-                    .font(.inter(.regular, size: 15, relativeTo: .body))
+                    .font(.inter(chosen ? .medium : .regular, size: 15, relativeTo: .body))
                     .foregroundStyle(chosen ? Color.brand : Color.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(icon: "lucide.check")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.brand)
-                    .opacity(chosen ? 1 : 0)
-                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -1004,7 +999,7 @@ private struct Subline: View {
         role = nil
     }
 
-    /// "Preparing for <role>.", the role in Prep Cyan.
+    /// "Preparing for <role>.", the role in Bankers' Green.
     init(preparingFor role: String) {
         text = "Preparing for \(role)."
         self.role = role

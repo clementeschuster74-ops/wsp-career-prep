@@ -193,7 +193,6 @@ struct PlacementTestViewTests {
             let line: String?
             let timer: String?
             let question: String?
-            let footer: String?
             // Runner and results
             let meta: String?
             // Results
@@ -253,7 +252,6 @@ struct PlacementTestViewTests {
                 #expect(PlacementCopy.askMeta(next.topic, always: always, in: catalog) == c.meta, "\(c.label)")
                 #expect(PlacementCopy.timerLabel(Placement.SECONDS_PER_QUESTION) == c.timer)
                 #expect(next.question.q == c.question)
-                #expect(c.footer == "Answers save as you go. Results and your plan come at the end.")
 
             default:
                 let t = try #require(test)
@@ -268,7 +266,7 @@ struct PlacementTestViewTests {
                 let rows = topics.map { tp in
                     Golden.Topic(
                         topic: tp.topic,
-                        note: tp.stopped ? "Stopped early: study it before more questions" : nil,
+                        note: tp.stopped ? "Stopped early" : nil,
                         counts: PlacementCopy.topicCounts(tp))
                 }
                 #expect(rows.map(\.topic) == c.topics?.map(\.topic), "\(c.label)")

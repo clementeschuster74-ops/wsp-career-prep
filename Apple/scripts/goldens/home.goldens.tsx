@@ -10,11 +10,10 @@ import { TOPIC_QUESTIONS } from '@/data/questions'
 import { setLearner } from '@/lib/learner'
 import { setRole } from '@/lib/role'
 
-// Real output of src/components/home/Home.tsx (Home, the landing page; it replaced the Progress
-// page, ReportCard.tsx) for the native parity test (Apple/Tests/HomeViewTests.swift): the greeting,
-// Up next (rule-based with no AI, and the AI's pick with its reason), the practice streak, the four
-// counts, Your level (level, ladder fills, stages done, the goal line), the path strip, Weak spots,
-// Mock interviews and every By topic row. Each scenario carries its progress as a backup, which the
+// Real output of src/components/home/Home.tsx (Home, the landing page) for the native parity test
+// (Apple/Tests/HomeViewTests.swift): the greeting, Your next step, the practice streak with its
+// freezes, the strip (the stage, the level and the four counts), Quick actions, the weekly goal,
+// Achievements, Weak spots, Mock interviews and every By topic row. Each scenario carries its progress as a backup, which the
 // Swift test reads back. Rendered in UTC with the AI unreachable unless the scenario says so. Never
 // edit the JSON by hand:
 //   npx vitest run --config Apple/scripts/goldens/home.vitest.config.ts
@@ -42,31 +41,28 @@ async function capture(label: string, role: Role, name: string, load: () => void
   })
 
   const h1 = screen.getByRole('heading', { level: 1 })
-  const upNext = screen.getByRole('region', { name: 'Up next' })
+  const next = screen.getByRole('region', { name: 'Your next step' })
+  const heroButton = next.querySelector('button')!
   // The streak is the bar's flame; its details open in a dialog.
   await act(async () => {
     screen.getByRole('button', { name: /^Practice streak, / }).click()
   })
   const streak = screen.getByRole('dialog', { name: 'Practice streak' })
-  const level = screen.getByRole('region', { name: 'Your level' })
-  const ladder = within(level)
-    .getAllByRole('listitem')
-    .map((li) => ({
-      label: text(li.querySelector(':scope > span:last-child')),
-      current: li.getAttribute('aria-current') === 'step',
-      width: (li.querySelector('.meter-fill') as HTMLElement).style.width,
-    }))
+  const strip = screen.getByRole('region', { name: 'Your stats at a glance' })
+  const levelCell = strip.querySelector(':scope > div[aria-label]') as HTMLElement
   const topicsPanel = screen.getByRole('region', { name: 'By topic' })
   const topics = [...topicsPanel.querySelectorAll('li')].map((li) => {
     const row = li.firstElementChild!
     const [name, levelCell, avg, goal, action] = [...row.children] as HTMLElement[]
-    const blocks = levelCell.querySelectorAll(':scope > span.block')
+    // The level, then ", n of m practiced" for screen readers, then the dotted concepts link
+    const practiced = levelCell.querySelector(':scope > .sr-only')
+    const concepts = levelCell.querySelector(':scope > span.block [tabindex]')
     const button = action.querySelector('button')
     return {
       topic: text(name),
       level: text(levelCell.firstChild),
-      count: text(blocks[0]),
-      concepts: blocks[1] ? text(blocks[1].querySelector('[tabindex]')) : null,
+      count: practiced ? text(practiced) : null,
+      concepts: concepts ? text(concepts) : null,
       avg: avg.dataset.empty === undefined ? text(avg.lastChild) : null,
       goal: goal.dataset.empty === undefined ? text(goal.lastElementChild) : null,
       action: button ? { label: text(button), name: button.getAttribute('aria-label') } : null,
@@ -75,30 +71,37 @@ async function capture(label: string, role: Role, name: string, load: () => void
   })
   const rows = (panel: string) =>
     [...screen.getByRole('region', { name: panel }).querySelectorAll('li')].map(text)
+  const achievements = screen.getByRole('region', { name: 'Achievements' })
+  const quick = screen.getByRole('region', { name: 'Quick actions' })
+  const week = screen.getByRole('region', { name: 'Weekly goal' })
   const result = {
     label,
     role,
     name,
     backup,
     greeting: text(h1),
-    interviewLine: text(h1.nextElementSibling),
-    upNext: {
-      button: upNext.querySelector('button')!.getAttribute('aria-label'),
-      texts: [...upNext.querySelectorAll('button > span')].map(text),
-    },
+    hero: { name: heroButton.getAttribute('aria-label'), title: text(heroButton.querySelector('span')) },
     streak: {
       count: text(streak.querySelector('p span:nth-of-type(1)')),
       best: text(streak.querySelector('h2 + span')),
       days: within(streak).getAllByRole('listitem').map((li) => li.getAttribute('aria-label')),
+      freezes: [...streak.querySelectorAll('p')].find((p) => /streak freeze/.test(p.textContent ?? ''))?.textContent ?? null,
       nudge: text(streak.querySelector(':scope > div > button')),
     },
-    stats: [...screen.getByRole('region', { name: 'Statistics' }).querySelectorAll('button')].map(text),
-    level: text(level.querySelector('p')),
-    ladder,
-    stagesDone: text([...level.querySelectorAll('p')].find((p) => / stages done\./.test(p.textContent ?? ''))),
-    goal: text([...level.querySelectorAll('p')].find((p) => p.textContent?.startsWith('Goal:'))),
-    path: region('Your path').getAllByRole('button').slice(1).map((b) => b.getAttribute('aria-label')),
-    weakSpots: rows('Weak spots'),
+    stats: [...strip.querySelectorAll(':scope > button')].map((b) => b.getAttribute('aria-label')),
+    level: { name: levelCell.getAttribute('aria-label'), text: text(levelCell.lastElementChild) },
+    quick: [...quick.querySelectorAll('li button')].map((b) =>
+      [...b.querySelectorAll(':scope > span > span')].map(text),
+    ),
+    week: text(week.querySelector('p')),
+    achievements: {
+      count: text(achievements.querySelector('p')),
+      shown: [...achievements.querySelectorAll('ul li')].map((li) => li.getAttribute('aria-label')),
+      next: text(achievements.querySelector(':scope p.border-t, :scope div.border-t')),
+    },
+    weakSpots: [...screen.getByRole('region', { name: 'Weak spots' }).querySelectorAll('li button')].map((b) =>
+      b.getAttribute('aria-label'),
+    ),
     mockInterviews: rows('Mock interviews'),
     topics,
   }
@@ -133,29 +136,5 @@ test('home goldens', async () => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
 
-  // The AI's pick among the stage's items (Home.test.tsx's second case): a fresh student, the AI
-  // naming the second candidate it was offered.
-  resetProgress()
-  setRole('Investment Banking')
-  window.history.replaceState(null, '', '/home')
-  const reason = 'Your resume walk is the one you skip.'
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (_: string, init?: { body?: string }) => ({
-      ok: true,
-      json: async () => ({ id: JSON.parse(init?.body ?? '{}').candidates?.[1]?.id, reason }),
-    })),
-  )
-  render(<Home />)
-  const panel = screen.getByRole('region', { name: 'Up next' })
-  await vi.waitFor(() => within(panel).getByText(/Picked by AI/), { timeout: 3000 })
-  const ai = {
-    reason,
-    button: panel.querySelector('button')!.getAttribute('aria-label'),
-    texts: [...panel.querySelectorAll('button > span')].map(text),
-  }
-  cleanup()
-  vi.unstubAllGlobals()
-
-  out('home.json', { timeZone: 'UTC', made: MADE, scenarios, ai })
+  out('home.json', { timeZone: 'UTC', made: MADE, scenarios })
 }, 60_000)

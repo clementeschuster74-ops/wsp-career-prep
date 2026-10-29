@@ -110,7 +110,7 @@ enum ReportProblem {
         case .question(let number, _, _)?: path = "/questions/\(number)"
         case .studySet?: path = "/questions"
         case .placementTest?: path = "/home/test"
-        case .yourPath?: path = "/home/path"
+        case .yourPath?: path = "/path"
         case .achievements?: path = "/home/achievements"
         case .chat?: path = "/ask"
         case .studyLibrary?: path = "/sessions"
@@ -121,6 +121,7 @@ enum ReportProblem {
         case nil:
             switch page {
             case .progress: path = "/home"
+            case .path: path = "/path"
             case .questions: path = "/questions"
             case .coach: path = "/coach"
             case .resume: path = "/resume-builder"

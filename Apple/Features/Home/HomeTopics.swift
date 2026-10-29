@@ -1,10 +1,12 @@
 import SwiftUI
 
 // By topic (src/components/report/ReportCard.tsx `ByTopic`), the last card on Home: each technical
-// topic on the role's list, its level, how many of its questions are practiced and how many of its
-// concepts are understood, and its one next step. The web's table and its Avg and To goal columns
-// give way to two lines a topic, the same on every screen: the name over one meta line, the next
-// step at the end. The whole row opens the topic on Your list, as the web's stretched link does.
+// topic on the role's list, its level (with how many of its concepts are understood under it), the
+// average on its questions as a band, how far it is to the goal, and its one next step. The web's
+// table becomes two lines a topic, the same on every screen: the name, level and concepts over the
+// band and the to-goal meter, the next step at the end. A topic not practiced yet is just its name
+// and that step. The whole row opens the topic's always- and often-asked questions, as the web's
+// stretched link does.
 
 /// The card: a heading over the topics' rows.
 struct ByTopic: View {
@@ -20,10 +22,10 @@ struct ByTopic: View {
     }
 }
 
-/// A topic on the list, opening it on Your list. The level, with how many of its always- and
-/// often-asked questions are practiced and how many of its concepts are understood, then one thing
-/// to do: whichever of practicing more or scoring higher holds the topic back, opening Your list
-/// on just those questions.
+/// A topic on the list. Practiced: its level and concepts understood, the band of its average and
+/// a meter to the goal; then one thing to do: whichever of practicing more or scoring higher holds
+/// the topic back, opening just those questions. What the meter and counts stand for ("2 of 38
+/// practiced", "84% to goal") is for VoiceOver.
 private struct TopicRow: View {
     let grade: Readiness.TopicGrade
     let progress: Progress.State
@@ -42,19 +44,17 @@ private struct TopicRow: View {
             : AnyLayout(HStackLayout(spacing: 8))
         let concepts = HomeRules.conceptsText(HomeRules.concepts(t.topic, progress, in: content))
         layout {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 name
-                meta(concepts)
+                if HomeRules.started(t) {
+                    meta(concepts)
+                    standing
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // The level at a glance over the one next step, so the name keeps the width.
-            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                LevelMeter(index: t.practiced > 0 ? Readiness.LEVELS.firstIndex(of: t.level) : nil)
-                    .padding(.top, 4)
-                next(NextStep.topicAction(t))
-            }
+            next(NextStep.topicAction(t))
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 10)
         .frame(minHeight: 52)
         // The name is the row's link, stretched over it; the next step sits above it.
         .contentShape(.rect)
@@ -65,9 +65,10 @@ private struct TopicRow: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// The topic's always- and often-asked questions in All questions.
     private func openTopic() {
-        var view = QuestionView()
-        view.yours = true
+        var view = NextStep.ALL
+        view.tiers = [.always, .usually]
         view.topic = t.topic
         router.openAddress(Routes.questionsUrl(view), in: content)
     }
@@ -83,13 +84,13 @@ private struct TopicRow: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.borderless)
+        .accessibilityLabel(HomeRules.started(t) ? t.topic : "\(t.topic), not tested, \(HomeRules.countText(t))")
     }
 
-    /// "Almost There · 21 of 38 practiced · 54 of 90 concepts understood", the last part a dotted
-    /// link that says what "understood" means (P-60): a popover on a tap or a keyboard press, a
-    /// tooltip under a pointer.
+    /// "Almost There · 54 of 90 concepts", the last part a dotted link that says what
+    /// "understood" means: a popover on a tap or a keyboard press, a tooltip under a pointer.
     private func meta(_ concepts: String?) -> some View {
-        var line = AttributedString("\(HomeRules.levelText(t).text) · \(HomeRules.countText(t))")
+        var line = AttributedString(HomeRules.levelText(t).text)
         if let concepts {
             var link = AttributedString(concepts)
             link.link = URL(string: "wsp-concepts:note")
@@ -99,25 +100,47 @@ private struct TopicRow: View {
         return Text(line)
             .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .monospacedDigit()
-            .foregroundStyle(.muted)
-            .tint(.muted)
+            .foregroundStyle(.cardBody)
+            .tint(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
             .environment(\.openURL, OpenURLAction { _ in
                 explaining = true
                 return .handled
             })
             .help(HomeRules.CONCEPTS_NOTE)
+            .accessibilityLabel("\(HomeRules.levelText(t).text), \(HomeRules.countText(t))\(concepts.map { ", \($0)" } ?? "")")
             .accessibilityHint(concepts == nil ? "" : HomeRules.CONCEPTS_NOTE)
             .popover(isPresented: $explaining, arrowEdge: .bottom) {
                 // The web's Tooltip text, at most 240 wide, in the system's popover.
                 Text(HomeRules.CONCEPTS_NOTE)
-                    .textStyle(.caption)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 240, alignment: .leading)
                     .padding(12)
                     .presentationCompactAdaptation(.popover)
             }
+    }
+
+    /// The average as its band, and the meter to the goal.
+    private var standing: some View {
+        HStack(spacing: 12) {
+            if let avg = t.strength {
+                HStack(spacing: 6) {
+                    ScoreDot(band: QuestionMeta.bandOf(avg))
+                    Text(verbatim: QuestionMeta.bandLabel(avg))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(.ink)
+                }
+                .fixedSize()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Average score \(QuestionMeta.bandLabel(avg))")
+            }
+            Bar(value: t.goalProgress, height: 6)
+                .frame(maxWidth: 120)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(HomeRules.toGoal(t))
+        }
     }
 
     @ViewBuilder
@@ -132,7 +155,7 @@ private struct TopicRow: View {
                         .font(.system(size: 14, weight: .semibold))
                         .accessibilityHidden(true)
                 }
-                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.brand)
                 .frame(minHeight: 44)
                 .contentShape(.rect)
@@ -142,32 +165,14 @@ private struct TopicRow: View {
         } else {
             HStack(spacing: 4) {
                 Image(icon: "lucide.check")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.levelEasy)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.progress)
                     .accessibilityHidden(true)
                 Text("Done")
-                    .font(.inter(.medium, size: 12, relativeTo: .caption))
+                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.inkStrong)
             }
             .frame(minHeight: 44)
         }
-    }
-}
-
-/// A topic's level at a glance: the four levels as short rungs, Progress Green up to the one it has
-/// reached, all grey when it isn't tested. Decorative; the meta line says the level in words.
-struct LevelMeter: View {
-    /// The level's place in `Readiness.LEVELS`, nil when not tested.
-    let index: Int?
-
-    var body: some View {
-        HStack(spacing: 3) {
-            ForEach(Readiness.LEVELS.indices, id: \.self) { i in
-                Capsule()
-                    .fill(index.map { i <= $0 } == true ? Color.progress : Color.tab)
-                    .frame(width: 14, height: 6)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }

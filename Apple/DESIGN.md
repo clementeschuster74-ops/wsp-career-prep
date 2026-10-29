@@ -279,8 +279,14 @@ from weight and size, never a new face or a fixed size that ignores Dynamic Type
 
 **The Real Container Rule.** A container marks a real object, boundary or state: the question card,
 sheets, menus, charts. No panels inside panels, no boxed rows, no floating dashboard tiles. Home is
-the one exception (owner, 2026-10-23): a dense bento in four phases (Today, Your path, Where you
-stand, Your record), each tile one job, read in a Z, top left to bottom right.
+the one exception, and keeps a clear hierarchy (owner, 2026-10-29, "Hero + sections"): first the
+hero, Your next step, one card ringed in Prep Cyan on Brand Soft that is the button; then a small
+At a glance bento (the level beside the weekly goal, the four counts in one hairline grid); then
+titled sections of full-width cards (Quick actions, Upcoming dates, Achievements, Your progress),
+a Title-size heading with at most one action at its end. On iPad and Mac a main column (the hero,
+Quick actions, Your progress) runs beside a 340 pt rail (At a glance, Upcoming dates,
+Achievements). Hierarchy comes from type size and spacing (28 pt between sections, 12 pt inside
+the bento), never from shadows or eyebrows.
 
 **The Whole Words Rule.** Text is never clipped by default (owner, 2026-10-23). On Home above all,
 every line shows in full: no line limits, no "…", no scaling text down to fit. Words wrap and the
@@ -367,7 +373,7 @@ growth lower for a frame, with the rows under it gone.
 
 **Stays the website's** (exact specs in `../DESIGN.md`, Components): the question card (study
 card), question rows with their marks, chips, the underline tabs, the Chat/Study switch, the
-practice grid, meters and charts, Recommended next step and This week, panels, the pill buttons
+practice grid, meters and charts, Your next step and the weekly goal ring, panels, the pill buttons
 (`pillButton`: primary, brand, secondary, quiet, on the system's button styles; 44 pt on iPhone and
 iPad, the system size on the Mac), the AI composer and messages, the voice orb, the logo.
 
