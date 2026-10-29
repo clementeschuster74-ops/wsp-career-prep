@@ -15,6 +15,14 @@ enum Token: String, CaseIterable, Sendable {
     case mutedFaint = "muted-faint"
     case levelEasy = "level-easy", levelMedium = "level-medium", levelHard = "level-hard"
     case searchBorder = "search-border", searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
+    // Path's map (Path.tsx): done lime, next blue, the rest grey, each with its darker lip.
+    case pathDone = "path-done", pathDoneLip = "path-done-lip", pathNext = "path-next", pathNextLip = "path-next-lip"
+    case pathOpen = "path-open", pathOpenLip = "path-open-lip", pathOpenIcon = "path-open-icon", pathBanner = "path-banner"
+    // The Applications tracker: date cells (open, opened this week), the column header and tier
+    // bands, and the program pills.
+    case dateOpen = "date-open", onDateOpen = "on-date-open", dateSoon = "date-soon", onDateSoon = "on-date-soon"
+    case gridHead = "grid-head", gridBand = "grid-band", onGrid = "on-grid"
+    case pill, onPill = "on-pill", pillOn = "pill-on", onPillOn = "on-pill-on"
 
     var hex: (light: UInt32, dark: UInt32) {
         switch self {
@@ -52,10 +60,10 @@ enum Token: String, CaseIterable, Sendable {
         case .shaky: (0x8a5a12, 0xe0a42c)
         case .weak: (0xb42318, 0xf0756d)
         case .star: (0x94600a, 0xf5c451)
-        case .markMastered: (0x1f9d5c, 0x5fd394)
-        case .markWeak: (0xff3b30, 0xff5c57)
-        case .markStar: (0xc48600, 0xffc21a)
-        case .markStarFill: (0xffbe0b, 0xffd23f)
+        case .markMastered: (0x0284c7, 0x38bdf8)
+        case .markWeak: (0xe5383b, 0xff5b5b)
+        case .markStar: (0xc98a00, 0xfbbf24)
+        case .markStarFill: (0xfbbf24, 0xfbbf24)
         case .markSilverHi: (0x88929b, 0xf3f6f8)
         case .markSilverMid: (0x6e7983, 0xd3dae0)
         case .markSilverLo: (0x59636c, 0xaeb8c1)
@@ -64,6 +72,25 @@ enum Token: String, CaseIterable, Sendable {
         case .levelEasy: (0x3fb27f, 0x3fb27f)
         case .levelMedium: (0xe0a42c, 0xe0a42c)
         case .levelHard: (0xe0605a, 0xe0605a)
+        case .pathDone: (0x72ffab, 0x72ffab)
+        case .pathDoneLip: (0x3fcf7c, 0x3fcf7c)
+        case .pathNext: (0x0b8ecc, 0x0b8ecc)
+        case .pathNextLip: (0x076a99, 0x076a99)
+        case .pathOpen: (0xe6e9ec, 0x2a3038)
+        case .pathOpenLip: (0xc9ced3, 0x1b1f25)
+        case .pathOpenIcon: (0xaab1b8, 0x6b7580)
+        case .pathBanner: (0x06709e, 0x06709e)
+        case .dateOpen: (0x93c47d, 0x3f6b33)
+        case .onDateOpen: (0x0f1318, 0xf2f4f6)
+        case .dateSoon: (0x8ec5ff, 0x2b5c8a)
+        case .onDateSoon: (0x0f1318, 0xf2f4f6)
+        case .gridHead: (0x1c244b, 0x1c244b)
+        case .gridBand: (0x000000, 0x000000)
+        case .onGrid: (0xffffff, 0xffffff)
+        case .pill: (0x06709e, 0x183a4c)
+        case .onPill: (0xffffff, 0xd7e9f3)
+        case .pillOn: (0x1c244b, 0x86d3f7)
+        case .onPillOn: (0xffffff, 0x0f1318)
         }
     }
 
@@ -153,6 +180,25 @@ extension ShapeStyle where Self == Color {
     static var searchBorder: Color { Color(.searchBorder) }
     static var searchIcon: Color { Color(.searchIcon) }
     static var searchPlaceholder: Color { Color(.searchPlaceholder) }
+    static var pathDone: Color { Color(.pathDone) }
+    static var pathDoneLip: Color { Color(.pathDoneLip) }
+    static var pathNext: Color { Color(.pathNext) }
+    static var pathNextLip: Color { Color(.pathNextLip) }
+    static var pathOpen: Color { Color(.pathOpen) }
+    static var pathOpenLip: Color { Color(.pathOpenLip) }
+    static var pathOpenIcon: Color { Color(.pathOpenIcon) }
+    static var pathBanner: Color { Color(.pathBanner) }
+    static var dateOpen: Color { Color(.dateOpen) }
+    static var onDateOpen: Color { Color(.onDateOpen) }
+    static var dateSoon: Color { Color(.dateSoon) }
+    static var onDateSoon: Color { Color(.onDateSoon) }
+    static var gridHead: Color { Color(.gridHead) }
+    static var gridBand: Color { Color(.gridBand) }
+    static var onGrid: Color { Color(.onGrid) }
+    static var pill: Color { Color(.pill) }
+    static var onPill: Color { Color(.onPill) }
+    static var pillOn: Color { Color(.pillOn) }
+    static var onPillOn: Color { Color(.onPillOn) }
     /// The web's dialog backdrop (Modal.tsx `backdrop:bg-black/25`), the same in light and dark.
     static var scrim: Color { Color.black.opacity(Token.scrimOpacity) }
 }
