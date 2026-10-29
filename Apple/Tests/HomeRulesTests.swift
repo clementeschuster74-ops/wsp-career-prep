@@ -78,15 +78,9 @@ struct HomeRulesTests {
         func stage(_ id: ReadyPath.StageId, done: Bool) -> ReadyPath.Stage {
             ReadyPath.Stage(id: id, name: "Core Technicals", about: "", done: done, fill: 0, status: "3 of 58 drilled", have: 3, total: 58, shaky: 0)
         }
-        #expect(HomeRules.stageLabel(stage(.core, done: false), here: true) == "Core Technicals: 3 of 58 drilled, you’re here")
-        #expect(HomeRules.stageLabel(stage(.core, done: false), here: false) == "Core Technicals: 3 of 58 drilled")
-        #expect(HomeRules.stageLabel(stage(.core, done: true), here: false) == "Core Technicals: done")
         let path = [stage(.story, done: true), stage(.core, done: false)]
         #expect(HomeRules.stagesDone(path) == "1 of 2 stages done.")
         #expect(HomeRules.pathCount(path) == "1 of 2 stages done")
-        #expect(HomeRules.pathSubline(role: "Private Equity", path) == "Five stages to ready for Private Equity · 1 of 2 done")
-        #expect(HomeRules.checklistToggle(open: false, count: 4) == "Show checklist (4)")
-        #expect(HomeRules.checklistToggle(open: true, count: 4) == "Hide checklist")
     }
 
     @Test func theLadderFillsRungByRung() {

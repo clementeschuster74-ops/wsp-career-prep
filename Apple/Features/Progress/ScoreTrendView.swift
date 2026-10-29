@@ -347,10 +347,7 @@ private struct ScoreTrendDescriptor: AXChartDescriptorRepresentable {
     }
 
     private var names: [String] {
-        let calendar = ScoreTrendRules.calendar
-        return weeks.indices.map { i in
-            i == ScoreTrendRules.LAST ? "This week" : "Week of \(ScoreTrendRules.date(weeks[i].start, calendar: calendar))"
-        }
+        weeks.indices.map { ScoreTrendRules.weekName(weeks, $0, calendar: ScoreTrendRules.calendar) }
     }
 
     private var xAxis: AXCategoricalDataAxisDescriptor {
