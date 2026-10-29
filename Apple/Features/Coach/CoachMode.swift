@@ -64,17 +64,6 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         ]
     }
 
-    /// The line under the heading, for the role being prepared for.
-    func sub(_ role: String) -> String {
-        switch self {
-        case .ask:
-            "Ask about any question or concept. Attach a question from the bank so your coach sees it."
-        case .study:
-            "Your tutor teaches one concept at a time and checks you understood it before moving on."
-        case .mock: "A realistic mock for \(role). Focused feedback when you finish."
-        }
-    }
-
     var placeholder: String {
         switch self {
         case .ask: "Ask Coach"
@@ -204,27 +193,15 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// The start screen's greeting: the mode's heading and the line under it (`.coach-start-greeting`
+/// The start screen's greeting: the mode's heading (`.coach-start-greeting`
 /// in src/index.css). A mode change swaps it with a short fade in, as the web's keyed `enter-fade`.
 struct CoachGreeting: View {
     let mode: CoachMode
-    /// The role being prepared for (`RoleStore.role`), named in Mock interview's line.
-    let role: String
     /// Chat's heading for this visit (`askHeadings`); nil keeps the web's.
     let askHeading: String?
 
-    /// Explicit: the private `@ScaledMetric` would make the memberwise init file-private.
-    init(mode: CoachMode, role: String, askHeading: String? = nil) {
-        self.mode = mode
-        self.role = role
-        self.askHeading = askHeading
-    }
-
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// max-width: 56ch at 14px: Inter's "0" is 1292/2048 em, so 56 × 8.83 ≈ 495pt, scaled with
-    /// the line's Dynamic Type size.
-    @ScaledMetric(relativeTo: .subheadline) private var subWidth: CGFloat = 495
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -257,17 +234,6 @@ struct CoachGreeting: View {
                 .lineSpacing(max(0, line - size * 1.21))
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
-            // iPhone shows Chat's and Study's heading alone, as ChatGPT does (the design prototype's
-            // Coach drops the explanatory line); the placeholder and the chips say the rest. Mock
-            // interview keeps its line, which names the role being practised for (C-04).
-            // Chat's greeting stands alone on every width, as ChatGPT's (owner, 2026-10-23).
-            if mode == .mock || (isRegularWidth && mode == .study) {
-                Text(mode.sub(role))
-                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
-                    .lineSpacing(14 * (1.5 - 1.21))
-                    .foregroundStyle(.cardBody)
-                    .frame(maxWidth: subWidth)
-            }
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -279,7 +245,7 @@ struct CoachGreeting: View {
 #Preview {
     @Previewable @State var mode = CoachMode.mock
     VStack(alignment: .leading) {
-        CoachGreeting(mode: mode, role: Curriculum.ROLES[0])
+        CoachGreeting(mode: mode, askHeading: nil)
         Button("Next mode") {
             mode = CoachMode.allCases[(CoachMode.allCases.firstIndex(of: mode)! + 1) % CoachMode.allCases.count]
         }

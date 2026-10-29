@@ -292,27 +292,20 @@ private struct RailContent: View {
                     .foregroundStyle(.inkStrong)
                     .accessibilityAddTraits(.isHeader)
             }
-            Text(verbatim: SessionRail.summary(props.syllabus, props.status))
-                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                .foregroundStyle(.cardBody)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .motion(Motion.morph, value: props.status)
-            // The understood bar; the summary line above says the same, so VoiceOver skips it.
+            // The understood bar; VoiceOver reads it as "N of M understood · K shaky" (S-02: the
+            // web says it to screen readers only).
             ProgressView(value: SessionRail.fraction(props.syllabus, props.status))
                 .progressViewStyle(MeterStyle(track: .tab))
                 .motion(Motion.morph, value: SessionRail.fraction(props.syllabus, props.status))
-                .accessibilityHidden(true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(SessionRail.summary(props.syllabus, props.status))
                 .padding(.top, 2)
         }
     }
 
     private func footer(_ started: String?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let started {
-                Text(verbatim: started)
-                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
+            if started != nil {
                 if props.conversations.count > 1 {
                     VStack(spacing: 0) {
                         ForEach(props.conversations) { c in
@@ -344,6 +337,9 @@ private struct RailContent: View {
         .overlay(alignment: .top) {
             Rectangle().fill(.cardBorder).frame(height: 1)
         }
+        // "Started Jan 3 · 2 conversations", said to VoiceOver only (S-02).
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(started ?? "")
     }
 }
 
@@ -368,14 +364,9 @@ private struct ConceptRow: View {
                     .foregroundStyle(now ? Color.inkStrong : Color.ink)
                 if now {
                     Text(verbatim: item.goal)
-                        .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                        .lineSpacing(12.5 * (1.45 - 1.21))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .lineSpacing(13 * (1.45 - 1.21))
                         .foregroundStyle(.cardBody)
-                }
-                if mark == .shaky {
-                    Text(verbatim: SessionRail.shakyNote)
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
-                        .foregroundStyle(.shaky)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -396,6 +387,8 @@ private struct ConceptRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+        // Said to VoiceOver only (S-02); the half-filled mark shows it.
+        .accessibilityValue(mark == .shaky ? SessionRail.shakyNote : "")
     }
 }
 
@@ -452,11 +445,11 @@ private struct ConversationRow: View {
             // conversations never reflows a row.
             layout {
                 Text(verbatim: SessionRail.date(conversation.updatedAt))
-                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(isOpen ? Color.inkStrong : Color.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: SessionRail.conversationDetail(conversation, open: open))
-                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .monospacedDigit()
             }

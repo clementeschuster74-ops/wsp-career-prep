@@ -18,7 +18,7 @@ import { JumpBackIn, SessionsOverview } from '@/components/coach/SessionLists'
 // for Study and Mock interview, with and without a Study search, and what the study library's
 // overview (SessionsOverview) shows, before and after Show all, for real roles and progress states
 // built from the bundled curriculum and focus.json's real drill histories: titles, See all and
-// where it goes, each row's icon, title, meta and what it opens, empty lines. Written once per time
+// where it goes, each row's icon, title, time, what it says to screen readers and what it opens. Written once per time
 // zone, since "Today" / "Oct 6" are local days. Never edit the JSON by hand:
 //   npx vitest run --config Apple/scripts/goldens/session-lists.vitest.config.ts
 type Progress = ReturnType<typeof useProgress>
@@ -156,14 +156,23 @@ const scenarios = (): Record<string, Progress> => {
 type Row = {
   icon: string
   title: string
-  meta: string | null
-  suggestion: boolean
+  time: string | null
+  hidden: string | null
   opens: string[]
 }
 
-const iconOf = (button: Element) => {
-  const c = button.querySelector('svg')?.getAttribute('class') ?? ''
-  return c.includes('book-open') ? 'study' : c.includes('users-round') ? 'mock' : c
+// A row's Lucide icon by its class: a study session, a mock, a weak spot's lesson, a new one.
+const iconOf = (el: Element) => {
+  const c = el.querySelector('svg')?.getAttribute('class') ?? ''
+  return c.includes('book-open')
+    ? 'study'
+    : c.includes('users-round')
+      ? 'mock'
+      : c.includes('target')
+        ? 'target'
+        : c.includes('compass')
+          ? 'compass'
+          : c
 }
 const click = (el: Element) => {
   calls.list.length = 0
@@ -175,27 +184,36 @@ const settle = () =>
     await import('@/data/focus')
     await new Promise((r) => setTimeout(r, 0))
   })
+// The text a node shows, without what it says to screen readers only.
+const shown = (el: Element) =>
+  [...el.childNodes]
+    .filter((n) => !(n instanceof Element && n.classList.contains('sr-only')))
+    .map((n) => n.textContent)
+    .join('')
 
 async function jumpBackIn(type: 'study' | 'mock', query: string) {
   const { container } = render(
     <JumpBackIn type={type} query={query} onOpenLesson={(id) => calls.list.push(['lesson', id])} />,
   )
   await settle()
-  const section = container.querySelector('section')!
-  const head = section.querySelector('.coach-actions-head')!
-  const link = head.querySelector('button')
+  const section = container.querySelector('section')
+  if (!section) {
+    cleanup()
+    return null
+  }
+  const link = section.querySelector('button.coach-see-all')
   const rows: Row[] = [...section.querySelectorAll('button.coach-action')].map((b) => ({
     icon: iconOf(b),
-    title: b.querySelector('.line-clamp-2')!.textContent!,
-    meta: b.querySelector('.coach-action-meta')?.textContent ?? null,
-    suggestion: b.querySelector('.coach-action-meta')?.hasAttribute('data-suggestion') ?? false,
+    title: b.querySelector('.min-w-0 > span.block')!.textContent!,
+    time: b.querySelector('.coach-action-meta')?.textContent ?? null,
+    hidden: b.querySelector('.sr-only')?.textContent?.replace(/^, /, '') ?? null,
     opens: click(b),
   }))
   const result = {
-    title: head.querySelector('h2')!.textContent!,
+    title: section.querySelector('h2')!.textContent!,
+    hideTitle: section.querySelector('h2')!.classList.contains('sr-only'),
     seeAll: link ? { text: link.textContent!, opens: click(link) } : null,
     rows,
-    empty: section.querySelector('.coach-action-empty')?.textContent?.trim() ?? null,
   }
   cleanup()
   return result
@@ -203,20 +221,17 @@ async function jumpBackIn(type: 'study' | 'mock', query: string) {
 
 function readOverview(container: HTMLElement) {
   return [...container.querySelectorAll('section')].map((s) => {
-    const head = s.querySelector('h2')!
-    const aside = head.nextElementSibling?.textContent ?? null
     const toggle = s.querySelector('button.coach-start-link')
     return {
-      title: head.textContent!,
-      aside,
-      empty: s.querySelector(':scope > p')?.textContent ?? null,
+      title: s.querySelector('h2')!.textContent!,
       inProgress: [...s.querySelectorAll('button.study-row')].map((b) => {
         const spans = b.querySelectorAll('.min-w-0 > span')
         return {
-          badge: b.querySelector('.study-badge')!.textContent!,
-          title: spans[0].textContent!,
+          icon: iconOf(b),
+          spokenKind: spans[0].querySelector('.sr-only')!.textContent!,
+          title: shown(spans[0]),
           next: spans[1].textContent!,
-          progress: b.querySelector('.study-row-meter > span')!.textContent!,
+          progress: b.querySelector('.study-row-meter > .sr-only')!.textContent!,
           width: (b.querySelector('.study-meter > span') as HTMLElement).style.width,
           when: b.querySelector('.study-row-when')!.textContent!,
           opens: click(b),
@@ -225,24 +240,19 @@ function readOverview(container: HTMLElement) {
       toggle: toggle
         ? { text: toggle.textContent!, expanded: toggle.getAttribute('aria-expanded') }
         : null,
-      cards: [...s.querySelectorAll('button.study-card')].map((b) => {
-        const spans = b.querySelectorAll(':scope > span')
+      cards: [...s.querySelectorAll('button.study-card')].map((b) => ({
+        title: b.textContent!,
+        opens: click(b),
+      })),
+      finished: [...s.querySelectorAll('button.study-done')].map((b) => {
+        const meta = b.querySelector('.study-done-meta')!
         return {
-          title: spans[0].children[0].textContent!,
-          concepts: spans[0].children[1].textContent!,
-          intro: spans[1].textContent!,
+          icon: iconOf(b),
+          title: b.children[1].textContent!,
+          shaky: meta.querySelector('.text-shaky')?.textContent ?? null,
+          meta: meta.lastChild?.textContent ?? '',
+          spoken: b.getAttribute('aria-label')!,
           opens: click(b),
-        }
-      }),
-      finished: [...s.querySelectorAll('li.study-done')].map((li) => {
-        const button = li.querySelector('button')!
-        return {
-          label: li.querySelector('[role="img"]')!.getAttribute('aria-label'),
-          title: li.children[1].textContent!,
-          meta: li.children[2].textContent!,
-          action: button.childNodes[0].textContent!,
-          spoken: button.textContent!,
-          opens: click(button),
         }
       }),
     }

@@ -50,7 +50,8 @@ test('meta icons goldens', () => {
       role,
       tier,
       hideWays,
-      items: [...line.children].map((c) => c.textContent),
+      // An icon's words are its tooltip and screen-reader text; the wordings chip is plain text.
+      items: [...line.children].map((c) => c.querySelector('.sr-only')?.textContent ?? c.textContent),
     }
   })
   const levels = Object.fromEntries(
@@ -74,16 +75,16 @@ test('meta icons goldens', () => {
   const dots = Object.fromEntries(
     SCORE_BANDS.map(({ id }) => {
       const dot = html(<ScoreDot band={id} />)
-      return [id, { fill: token(dot, 'bg-'), border: token(dot, 'border-') }]
+      return [id, { color: token(dot, 'text-'), dashed: !!dot.querySelector('circle')?.getAttribute('stroke-dasharray') }]
     }),
   )
   const tags = Object.fromEntries(
     TAGS.map(({ id }) => {
-      const { color, mark, tint, filled, hint } = TAG_UI[id]
+      const { mark, filled, hint } = TAG_UI[id]
       const fills = [false, true].map((on) =>
         html(<TagIcon tag={id} on={on} />).classList.contains('fill-current'),
       )
-      return [id, { color, mark, tint, filled, hint, fills }]
+      return [id, { mark, filled, hint, fills }]
     }),
   )
   writeFileSync(
