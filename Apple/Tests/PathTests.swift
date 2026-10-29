@@ -18,18 +18,31 @@ struct PathTests {
             let r = Readiness.readiness(c.role, c.progress, in: catalog)
             let stages = ReadyPath.stages(r, c.progress.drills)
             #expect(
-                stages.map { Golden.Stage(id: $0.id.rawValue, name: $0.name, about: $0.about, done: $0.done, fill: $0.fill, status: $0.status) } == c.stages,
+                stages.map { Golden.Stage(id: $0.id.rawValue, name: $0.name, about: $0.about, done: $0.done, fill: $0.fill, status: $0.status, have: $0.have, total: $0.total, shaky: $0.shaky) } == c.stages,
                 "\(c.name)"
             )
             #expect(ReadyPath.currentStage(stages)?.id.rawValue == c.stage, "\(c.name)")
             for stage in ReadyPath.STAGE_IDS {
                 let items = ReadyPath.stageItems(stage, r, c.progress.drills, in: catalog)
                 #expect(
-                    items.map { Golden.Item(id: $0.id, title: $0.title, detail: $0.detail, task: $0.task, to: $0.to, done: $0.done) } == c.items[stage.rawValue],
+                    items.map { Golden.Item(id: $0.id, title: $0.title, detail: $0.detail, task: $0.task, to: $0.to, done: $0.done, band: $0.band?.rawValue, numbers: $0.numbers) } == c.items[stage.rawValue],
                     "\(c.name) \(stage)"
                 )
             }
         }
+    }
+
+    /// The path in words follows the stages done, none to all five (path.test.ts).
+    @Test func standingFollowsTheStagesDone() {
+        func path(_ done: Int) -> [ReadyPath.Stage] {
+            (0..<5).map { i in
+                ReadyPath.Stage(id: .story, name: "", about: "", done: i < done, fill: 0, status: "", have: 0, total: 0, shaky: 0)
+            }
+        }
+        #expect(ReadyPath.standing(path(0)) == "Just getting started")
+        #expect(ReadyPath.standing(path(1)) == "Off to a good start")
+        #expect(ReadyPath.standing(path(4)) == "Almost ready")
+        #expect(ReadyPath.standing(path(5)) == "Interview ready")
     }
 
     /// Every row says where it opens: a sealed drill whose address is the row's `to`, or a mock.
@@ -40,12 +53,12 @@ struct PathTests {
         for c in try Self.golden().cases {
             let r = Readiness.readiness(c.role, c.progress, in: catalog)
             for stage in ReadyPath.STAGE_IDS {
-                for item in ReadyPath.stageItems(stage, r, c.progress.drills, home: ReadyPath.YOUR_PATH, in: catalog) {
+                for item in ReadyPath.stageItems(stage, r, c.progress.drills, home: ReadyPath.PATH, in: catalog) {
                     switch item.target {
                     case .drill(let link):
                         drills += 1
                         #expect(link.url == item.to, "\(c.name) \(item.id)")
-                        #expect(link.from == ReadyPath.YOUR_PATH)
+                        #expect(link.from == ReadyPath.PATH)
                         #expect(catalog.question(number: link.number) != nil, "\(c.name) \(item.id)")
                         switch stage {
                         case .story: #expect(link.set == .story)

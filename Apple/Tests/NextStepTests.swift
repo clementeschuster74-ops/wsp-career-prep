@@ -27,6 +27,9 @@ struct NextStepTests {
             let done: Bool
             let fill: Double
             let status: String
+            let have: Int
+            let total: Int
+            let shaky: Int
         }
         struct Item: Decodable, Equatable {
             let id: String
@@ -35,6 +38,8 @@ struct NextStepTests {
             let task: String
             let to: String
             let done: Bool
+            let band: String?
+            let numbers: [String]
         }
         struct Case: Decodable {
             let name: String
@@ -116,7 +121,7 @@ struct NextStepTests {
         #expect(steps.first?.id == "path:core:\(items.first { !$0.done }!.title)")
         #expect(NextStep.candidates(nil, items, in: catalog).isEmpty)
         let depth = ReadyPath.stageItems(.depth, r, c.progress.drills, in: catalog)
-        let named = NextStep.candidates(ReadyPath.Stage(id: .depth, name: "Depth", about: "", done: false, fill: 0, status: ""), depth, in: catalog)
+        let named = NextStep.candidates(ReadyPath.Stage(id: .depth, name: "Depth", about: "", done: false, fill: 0, status: "", have: 0, total: 0, shaky: 0), depth, in: catalog)
         #expect(!named.isEmpty)
         #expect(named.allSatisfy { $0.id == "path:depth:average" ? $0.title == "Your average" : $0.title.hasPrefix("Depth ") })
     }
