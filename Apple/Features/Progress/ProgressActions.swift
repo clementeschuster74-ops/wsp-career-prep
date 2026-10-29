@@ -125,7 +125,7 @@ struct ProgressActions: View {
     private var resetConfirm: Confirm {
         Confirm(
             title: "Reset your progress?",
-            message: "This clears your drills, marks, notes, your own questions, study sessions and mock interviews from this device. Download a backup first to keep a copy.",
+            message: "This clears your drills, marks, notes, your own questions, study sets and sessions, mock interviews, Brain Teaser results, placement test, study plan and achievements from this device. Download a backup first to keep a copy.",
             action: "Reset",
             role: .destructive
         ) { [progress = self.progress] in

@@ -84,7 +84,6 @@ function capture(label: string, role: Role, goals: Goals) {
       meta: text(form.querySelector('p')),
       timer: text(form.querySelectorAll('p')[1]),
       question: text(form.querySelector('h2')),
-      footer: text([...document.querySelectorAll('p')].at(-1)),
     }
   }
   const card = document.querySelector('h1 + p + div')!
