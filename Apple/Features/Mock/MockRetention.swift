@@ -22,6 +22,7 @@ import Observation
     /// The web's `${start}:${message}`.
     struct SetupKey: Hashable, Sendable {
         var start: String?
+        var list: Mock.List? = nil
         var message: String?
     }
 

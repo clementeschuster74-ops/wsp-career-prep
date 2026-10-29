@@ -230,7 +230,7 @@ enum Activity {
                 // Rounded: a daylight-saving change makes some weeks an hour long or short.
                 let i = jsRound((startOfWeek(a.at) - first) / (7 * DAY))
                 guard i >= 0, i < Double(weeks), !a.points.isEmpty else { continue }
-                totals[Int(i)] += Double(Drill.outOf10(a.points, a.helped ?? false, a.delivery))
+                totals[Int(i)] += Double(Drill.outOf10(a.points, a.helped ?? false, a.delivery, a.hinted ?? false))
                 answers[Int(i)] += 1
             }
         }

@@ -12,6 +12,51 @@ struct MockTests {
 
     // MARK: mock.test.ts
 
+    @Test func aFixedListIsTheWholePoolEachQuestionOnceBehavioralFirstNeverToppedUp() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let numbers = ["VAL-3", "ACC-1", "BEH-1", "ACC-6"]
+        let setup = Mock.listSetup(.init(name: "Valuation drills", numbers: numbers))
+        #expect(setup.count == 4 && setup.whole == true && setup.difficulty == .adaptive && setup.mix == .full)
+        let p = Mock.interviewPool(setup, Self.ib, Self.empty, in: catalog)
+        #expect(p.pool.map(\.number).sorted() == numbers.sorted())
+        #expect(p.toppedUp == 0)
+
+        var m = Mock.startMock(setup, Self.ib, Self.empty, in: catalog)
+        var asked = [try #require(m.current).number]
+        #expect(asked == ["BEH-1"])
+        for _ in 1..<numbers.count {
+            m.rounds[0].answers.append(.init(number: m.current!.number, asked: "q", score: 5, takeaway: ""))
+            let next = try #require(Mock.nextQuestion(m, Self.ib, Self.empty, in: catalog))
+            m.current = .init(number: next.question.number, asked: next.asked, followUp: false)
+            asked.append(next.question.number)
+        }
+        #expect(asked.sorted() == numbers.sorted())
+        m.rounds[0].answers.append(.init(number: m.current!.number, asked: "q", score: 5, takeaway: ""))
+        #expect(Mock.nextQuestion(m, Self.ib, Self.empty, in: catalog) == nil)
+        // The record keeps the list, so its title is the list's name.
+        #expect(Progress.mockTitle(m) == "Valuation drills")
+    }
+
+    @Test func aFixedListIsNamedAndOneLongerThanAMockCanAskSaysHowMuchOfItIs() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let short = Mock.listSetup(.init(name: "Valuation drills", numbers: ["VAL-3", "ACC-1"]))
+        #expect(Mock.setupSentence(short, Self.ib) == "“Valuation drills” for Investment Banking, all 2 questions, adaptive difficulty")
+        #expect(Mock.setupLine(short) == "Valuation drills · Adaptive · All 2")
+        let numbers = (catalog.topicQuestions["Accounting"] ?? []).prefix(Mock.MAX_COUNT + 5).map(\.number)
+        let long = Mock.listSetup(.init(name: "Everything", numbers: Array(numbers)))
+        #expect(long.count == Mock.MAX_COUNT && long.whole == false)
+        #expect(Mock.setupSentence(long, Self.ib).contains("\(Mock.MAX_COUNT) of its \(numbers.count) questions"))
+    }
+
+    @Test func aListLinkKeepsKnownBankQuestionsOnceAndNamesItself() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let list = try #require(Mock.listOf(name: "  Your Story  ", numbers: ["BEH-1", "BEH-1", "MY-1", "NOPE", "BEH-2"], in: catalog))
+        #expect(list == .init(name: "Your Story", numbers: ["BEH-1", "BEH-2"]))
+        #expect(Mock.listOf(name: "", numbers: ["BEH-1"], in: catalog)?.name == "Your questions")
+        #expect(Mock.listOf(name: "x", numbers: ["NOPE", ""], in: catalog) == nil)
+    }
+
+
     @Test func aFullInterviewOpensOnABehavioralQuestionThenAsksTechnicalOnes() async throws {
         let catalog = try await ContentStore.shared.content()
         let m = Mock.startMock(Mock.DEFAULT_SETUP, Self.ib, Self.empty, in: catalog)
