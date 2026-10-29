@@ -339,7 +339,7 @@ enum HomeRules {
         let icon: String
         let to: String
         /// "25 drilled", the cell's VoiceOver name.
-        var label: String { "\(count(value)) \(unit)" }
+        var label: String { "\(value) \(unit)" }
     }
 
     nonisolated static func statList(_ c: Counts) -> [Stat] {
@@ -509,6 +509,50 @@ enum HomeRules {
             mock = Quick(icon: "lucide.users-round", title: "Start a mock", detail: nil, to: "\(Routes.WebPage.mockInterviews.path)/new")
         }
         return [first, mock]
+    }
+
+    /// Home's resume row (src/data/resumeSteps.ts): where the resume could go next, best first, for
+    /// the AI to pick from (its own cache, `RESUME_LIST`). Jobs being applied to first (the soonest
+    /// to close first), then banks followed, then the interview's bank, one per bank, and always,
+    /// last, raising the resume's score.
+    nonisolated static let RESUME_LIST = "resume"
+
+    nonisolated static func resumeSteps(
+        _ apps: [JobApplication], goals: GoalsStore.Goals, to: String = Routes.WebPage.resumeBuilder.path,
+        today: String = Activity.dayKey(Progress.now())
+    ) -> [NextStep.Step] {
+        let applying: Set<ApplicationStage> = [.interested, .applied, .onlineTest, .caseStudy, .hirevue, .phone, .video, .interview, .superday]
+        func short(_ date: String) -> String { UpcomingRules.day(date) }
+        func closes(_ a: JobApplication) -> String {
+            a.closes.flatMap { $0 >= today ? " · closes \(short($0))" : nil } ?? ""
+        }
+        func soonest(_ a: JobApplication, _ b: JobApplication) -> Bool {
+            let x = a.closes.flatMap { $0 >= today ? $0 : nil } ?? "9999"
+            let y = b.closes.flatMap { $0 >= today ? $0 : nil } ?? "9999"
+            return x < y
+        }
+        func tailor(_ firm: String, _ detail: String) -> NextStep.Step {
+            NextStep.Step(
+                id: "resume:\(UpcomingRules.firmKey(firm))", title: "Tailor your resume for \(firm)", detail: detail,
+                action: NextStep.Action(label: "Tailor", to: to)
+            )
+        }
+        let program = { (a: JobApplication) in a.role.isEmpty ? a.program.label : a.role }
+        let doing = apps.filter { applying.contains($0.stage) }.stableSorted(by: soonest)
+            .map { tailor($0.firm, $0.stage.label + closes($0)) }
+        let followed = apps.filter { $0.starred && !applying.contains($0.stage) }.stableSorted(by: soonest)
+            .map { tailor($0.firm, program($0) + closes($0)) }
+        let interview = goals.bank.isEmpty ? [] : [
+            tailor(goals.bank, goals.interviewDate.map { "Your interview, \(short($0))" } ?? "Your interview"),
+        ]
+        var seen = Set<String>()
+        let steps = (doing + followed + interview).filter { seen.insert($0.id).inserted }
+        return Array(steps.prefix(8)) + [
+            NextStep.Step(
+                id: "resume:score", title: "Improve your resume score", detail: "Scored out of 100 in Resume Builder",
+                action: NextStep.Action(label: "Improve", to: to)
+            ),
+        ]
     }
 
     // MARK: By topic

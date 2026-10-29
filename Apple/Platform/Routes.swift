@@ -71,6 +71,7 @@ enum Routes {
     static let TEST_PATH = "\(WebPage.reportCard.path)/test"
     static let PLAN_PATH = "\(WebPage.reportCard.path)?plan"
     static let PATH_PATH = WebPage.path.path
+    static let ACHIEVEMENTS_PATH = "\(WebPage.reportCard.path)/achievements"
 
     /// Home's old addresses (it was Progress, and before that the Report Card and Focus Areas),
     /// moved to /home with whatever came after them: /progress/test is /home/test (`movedHome`).

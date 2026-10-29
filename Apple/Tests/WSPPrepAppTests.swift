@@ -16,9 +16,9 @@ struct WSPPrepAppTests {
         #expect(AppCommands.newConversation != AppCommands.search)
     }
 
-    /// The View menu: ⌘1 to ⌘7 in the web's sidebar order, clear of ⌘K and ⇧⌘O.
+    /// The View menu: ⌘1 to ⌘8 in the web's sidebar order, clear of ⌘K and ⇧⌘O.
     @Test func destinationsAreCommandNumbersInSidebarOrder() {
-        #expect(Page.allCases.map(AppCommands.destination) == (1...7).map {
+        #expect(Page.allCases.map(AppCommands.destination) == (1...8).map {
             KeyboardShortcut(KeyEquivalent(Character(String($0))), modifiers: .command)
         })
         #expect(!Page.allCases.map(AppCommands.destination).contains(AppCommands.search))
