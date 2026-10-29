@@ -364,9 +364,13 @@ struct LessonIcon: View {
     let icon: String
     let fill: Color
 
-    init(icon: String, fill: Color) {
+    /// `box` 47 is the curriculum row's; the glyphs scale with it.
+    init(icon: String, fill: Color, box: CGFloat = 47) {
         self.icon = icon
         self.fill = fill
+        _box = ScaledMetric(wrappedValue: box, relativeTo: .body)
+        _glyph = ScaledMetric(wrappedValue: box * 30 / 47, relativeTo: .body)
+        _webGlyph = ScaledMetric(wrappedValue: box * 36 / 47, relativeTo: .body)
     }
 
     @ScaledMetric(relativeTo: .body) private var box: CGFloat = 47

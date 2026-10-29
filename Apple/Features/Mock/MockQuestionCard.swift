@@ -12,11 +12,12 @@ import SwiftUI
 // is the web's phone card: the question, then one full-width row per option (number badge, label
 // and tag, the detail or the reason it's disabled under it), "Something else" with Skip or Done at
 // the end, in the web's type (title 14.5 pt, options and "Something else" 14, details and numbers
-// 12.5) on every device. Where it sits is the coordinator's call (MockCoordinator.swift): in the
+// 13) on every device. Where it sits is the coordinator's call (MockCoordinator.swift): in the
 // page in place of the composer on iPhone, docked above the composer on iPad and Mac. The keyboard
-// highlight and the Return hint show only with a hardware keyboard or a pointer (the web
-// lights the first option at every size), so a touch-only iPhone shows plain numbered rows: on
-// touch nothing can move the highlight or press Return. Every row and button is at least 44 pt
+// highlight and the Return hint show only with a hardware keyboard or a pointer, and the option
+// numbers only then too (always on the Mac), as the web hides them for a coarse pointer
+// (M-03): on touch nothing can type a number, move the highlight or press Return. A checkbox keeps
+// its box, an outline in Control Border while off. Every row and button is at least 44 pt
 // tall; at accessibility sizes Skip/Done go under "Something else" instead of beside it.
 
 /// One choice on the card.
@@ -188,8 +189,8 @@ struct MockQuestionCard: View {
                         .foregroundStyle(.inkStrong)
                     if let line = option.disabled ?? option.detail {
                         Text(line)
-                            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                            .lineSpacing(12.5 * (1.375 - 1.21))
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                            .lineSpacing(13 * (1.375 - 1.21))
                             .foregroundStyle(.cardBody)
                     }
                 }
@@ -225,24 +226,38 @@ struct MockQuestionCard: View {
         return Text("\(option.label) \(Text(tag).foregroundStyle(.muted))")
     }
 
-    /// The option's number, or its checkbox when picking several.
-    private func badge(number: Int, on: Bool, focused: Bool) -> some View {
-        ZStack {
-            if multi != nil {
+    /// The option's checkbox when picking several (filled in Ink Strong when on, an outline when
+    /// off), else its bare number for the keyboard, only while one is connected.
+    @ViewBuilder private func badge(number: Int, on: Bool, focused: Bool) -> some View {
+        if multi != nil {
+            ZStack {
                 if on {
-                    Image(systemName: "checkmark").font(.system(.footnote, weight: .bold))
+                    RoundedRectangle(cornerRadius: 6).fill(.inkStrong)
+                    Image(systemName: "checkmark").font(.system(.footnote, weight: .bold)).foregroundStyle(.onInk)
+                } else {
+                    RoundedRectangle(cornerRadius: 6).strokeBorder(.controlBorder)
                 }
-            } else {
-                Text("\(number)").font(.inter(.regular, size: 12.5, relativeTo: .footnote)).monospacedDigit()
             }
+            .frame(width: badgeSize, height: badgeSize)
+            .accessibilityHidden(true)
+        } else if keyboard {
+            Text("\(number)")
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .monospacedDigit()
+                .foregroundStyle(focused ? Color.inkStrong : Color.muted)
+                .frame(width: badgeSize, height: badgeSize)
+                .accessibilityHidden(true)
         }
-        .frame(width: badgeSize, height: badgeSize)
-        .foregroundStyle(multi != nil && on ? Color.onInk : focused ? Color.inkStrong : Color.muted)
-        .background(
-            multi != nil && on ? Color.inkStrong : focused ? Color.cardBorder : Color.row,
-            in: .rect(cornerRadius: 6)
-        )
-        .accessibilityHidden(true)
+    }
+
+    /// The numbers are for typing: always on the Mac; elsewhere while the card has keyboard focus
+    /// (only a hardware keyboard gives it) or a pointer is over it.
+    private var keyboard: Bool {
+        #if os(macOS)
+        true
+        #else
+        highlights
+        #endif
     }
 
     private var footer: some View {

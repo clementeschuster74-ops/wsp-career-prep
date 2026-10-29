@@ -11,13 +11,11 @@ import Testing
 @MainActor
 struct CoachModeTests {
     struct Golden: Decodable {
-        struct Sub: Decodable { let role: String; let text: String }
         struct Mode: Decodable {
             let mode: CoachMode
             let name: String
             let heading: String
             let placeholder: String
-            let sub: [Sub]
         }
         struct Saved: Decodable { let key: String; let saved: String?; let value: String }
         struct Start: Decodable {
@@ -76,8 +74,6 @@ struct CoachModeTests {
             #expect(g.mode.name == g.name)
             #expect(g.mode.heading == g.heading)
             #expect(g.mode.placeholder == g.placeholder)
-            #expect(g.sub.map(\.role) == Curriculum.ROLES)
-            for s in g.sub { #expect(g.mode.sub(s.role) == s.text) }
         }
     }
 

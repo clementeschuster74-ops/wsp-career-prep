@@ -996,6 +996,7 @@ struct QuestionWalk {
         } else {
             scope = all ? QuestionBank.ALL : chapter
         }
+        topic = fromMine ? Self.MINE : fromSet ? set?.name ?? chapter : all ? QuestionBank.ALL : chapter
         let plain = sealed == nil && !fromSet && !fromMine
         filters = plain ? Self.filters(view, q, catalog) : []
         controls = plain
@@ -1004,8 +1005,8 @@ struct QuestionWalk {
         showAll = narrowed && plain
     }
 
-    /// Contents' topic for this walk: "My questions" or the topic.
-    var topic: String { fromMine ? Self.MINE : chapter }
+    /// Contents' topic for this walk: "My questions", the set's name, All topics or the topic.
+    let topic: String
 
     /// "Accounting · Medium": the walk's scope and its filters.
     var setName: String { ([scope] + filters.map(\.label)).joined(separator: " · ") }
@@ -2079,7 +2080,7 @@ private struct AnswerDisclosure<Content: View>: View {
                             .foregroundStyle(.inkStrong)
                         if let detail {
                             Text(verbatim: detail)
-                                .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                                .font(.inter(.regular, size: 13, relativeTo: .caption))
                                 .monospacedDigit()
                                 .foregroundStyle(.muted)
                         }
@@ -2379,7 +2380,7 @@ private struct Kbd: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(.inter(.medium, size: 12, relativeTo: .caption))
+            .font(.inter(.medium, size: 13, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
             .padding(.horizontal, 6)
             .frame(minWidth: 24, minHeight: 22)
@@ -2606,7 +2607,7 @@ private struct ContentsPanel: View {
                         } header: {
                             if let title = run.title {
                                 Text(verbatim: title)
-                                    .font(.inter(.medium, size: 11.5, relativeTo: .caption))
+                                    .font(.inter(.medium, size: 13, relativeTo: .caption))
                                     .foregroundStyle(.muted)
                                     .textCase(nil)
                             }
@@ -2652,7 +2653,7 @@ private struct ContentsPanel: View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(verbatim: x.number)
-                    .font(.inter(.medium, size: 12, relativeTo: .caption))
+                    .font(.inter(.medium, size: 13, relativeTo: .caption))
                     .monospacedDigit()
                     .foregroundStyle(.muted)
                     .lineLimit(1)
@@ -2705,7 +2706,7 @@ private struct ContentsPanel: View {
         #if os(iOS)
         .controlSize(.large)
         #endif
-        .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+        .font(.inter(.medium, size: 13, relativeTo: .footnote))
         .tint(starredOnly ? Color.star : Color.ink)
         .fixedSize()
     }

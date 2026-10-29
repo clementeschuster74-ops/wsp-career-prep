@@ -28,7 +28,7 @@ struct NotePanel: View {
             VStack(alignment: .leading, spacing: 0) {
                 editor
                 Text(verbatim: Self.hint)
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 13, relativeTo: .caption))
                     .foregroundStyle(.muted)
                     .padding(.top, 8)
                     .accessibilityHidden(true)
@@ -108,7 +108,7 @@ struct NotePanel: View {
                 .buttonStyle(.borderless)
             }
         }
-        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+        .font(.inter(.regular, size: 13, relativeTo: .caption))
         .foregroundStyle(.muted)
         .frame(minHeight: 44)
     }

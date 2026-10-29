@@ -30,13 +30,12 @@ struct MetaIconsTests {
             let icon: String
         }
         struct Dot: Decodable {
-            let fill: String?
-            let border: String?
+            let color: String
+            /// The ring is dashed while not drilled.
+            let dashed: Bool
         }
         struct Tag: Decodable {
-            let color: String
             let mark: String
-            let tint: String
             let filled: Bool
             let hint: String
             /// Whether the TagIcon fills, off then on.
@@ -95,8 +94,8 @@ struct MetaIconsTests {
         for band in QuestionMeta.ScoreBand.allCases {
             let web = try #require(golden.dots[band.rawValue])
             let dot = MetaIcons.dot(band)
-            #expect((dot.hollow ? web.border : web.fill) == dot.color.rawValue, "\(band)")
-            #expect((dot.hollow ? web.fill : web.border) == nil, "\(band)")
+            #expect(dot.color.rawValue == web.color, "\(band)")
+            #expect((band == .none) == web.dashed, "\(band)")
         }
         #expect(golden.tags.count == QuestionMeta.Tag.allCases.count)
         for tag in QuestionMeta.Tag.allCases {

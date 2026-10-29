@@ -237,7 +237,6 @@ struct CoachStartView: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .tint(.brand)
         .sensoryFeedback(.selection, trigger: tab)
     }
 
@@ -294,7 +293,7 @@ struct CoachStartView: View {
 
     private var greetingAndActions: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CoachGreeting(mode: mode, role: roles.role, askHeading: askHeading)
+            CoachGreeting(mode: mode, askHeading: askHeading)
                 // Centred in what the actions leave; at large sizes it just stacks and scrolls.
                 .frame(maxWidth: .infinity, minHeight: max(0, viewport - Self.introTop - actionsHeight))
             actions
@@ -346,7 +345,7 @@ struct CoachStartView: View {
         VStack(spacing: 0) {
             composer
             Text("Coach can make mistakes. Double-check important answers.")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -588,7 +587,7 @@ struct CoachStarters: View {
     private static let icons: [(name: String, fill: Int)] = [("map-trifold", 0), ("target", 3), ("users-three", 2)]
 
     var body: some View {
-        ActionList(title: "Conversation starters", hideTitle: true) {
+        ActionList(title: "Conversation starters") {
             ForEach(Array(ChatModel.STARTERS.enumerated()), id: \.offset) { i, starter in
                 StarterRow(icon: Self.icons[i].name, fill: Curriculum.iconFill(row: Self.icons[i].fill), title: starter) {
                     pick(starter)
@@ -646,71 +645,34 @@ extension EnvironmentValues {
 
 /// A short list of actions above the composer, as ChatGPT's starters (clemente, 2026-10-16: "lines
 /// stack on top of each other with the most useful at the top, make the lines a little thicker"):
-/// a 13 pt heading with an optional action at its end (Study's See all), then one line per action,
-/// stacked, no fills or borders. `hideTitle` names it for VoiceOver only, when the lines speak for
-/// themselves; `empty` replaces the lines with a sentence (no match). It fades in when it appears;
-/// on the start screen's first view its lines also rise in turn.
-struct ActionList<Rows: View, Action: View>: View {
+/// one line per action, stacked, no fills or borders, named by `title` for VoiceOver only (the lines
+/// speak for themselves). It fades in when it appears; on the start screen's first view its lines
+/// also rise in turn.
+struct ActionList<Rows: View>: View {
     let title: String
-    let hideTitle: Bool
-    let empty: String?
     let rows: Rows
-    let action: Action
 
     @Environment(\.coachActionsRise) private var rise
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var entered = false
 
-    init(
-        title: String,
-        hideTitle: Bool = false,
-        empty: String? = nil,
-        @ViewBuilder rows: () -> Rows,
-        @ViewBuilder action: () -> Action
-    ) {
+    init(title: String, @ViewBuilder rows: () -> Rows) {
         self.title = title
-        self.hideTitle = hideTitle
-        self.empty = empty
         self.rows = rows()
-        self.action = action()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !hideTitle {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(title)
-                        .font(.custom(TextStyle.Weight.medium.postScriptName, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.cardBody)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                    action
-                }
-                .frame(minHeight: 24)
-                .padding(.horizontal, 14)
-                .padding(.bottom, 4)
-            }
-            if let empty {
-                // `.coach-action-empty`: 12/14 padding, 13.5 pt Card Body.
-                Text(empty)
-                    .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
-                    .foregroundStyle(.cardBody)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                Group(subviews: rows) { subviews in
-                    ForEach(Array(subviews.enumerated()), id: \.element.id) { index, row in
-                        row
-                            .opacity(rise && !entered ? 0 : 1)
-                            .offset(y: rise && !entered && !reduceMotion ? 8 : 0)
-                            .animation(
-                                Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)
-                                    .delay(Double(index) * 0.03),
-                                value: entered
-                            )
-                    }
+            Group(subviews: rows) { subviews in
+                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, row in
+                    row
+                        .opacity(rise && !entered ? 0 : 1)
+                        .offset(y: rise && !entered && !reduceMotion ? 8 : 0)
+                        .animation(
+                            Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)
+                                .delay(Double(index) * 0.03),
+                            value: entered
+                        )
                 }
             }
         }
@@ -723,36 +685,25 @@ struct ActionList<Rows: View, Action: View>: View {
     }
 }
 
-extension ActionList where Action == EmptyView {
-    init(title: String, hideTitle: Bool = false, empty: String? = nil, @ViewBuilder rows: () -> Rows) {
-        self.init(title: title, hideTitle: hideTitle, empty: empty, rows: rows) { EmptyView() }
-    }
-}
-
-/// One action as a line (ChatGPT's starter rows, a little thicker): a 20 pt muted icon, the title
-/// in 16 pt, wrapping rather than truncating, and a meta line under it, Prep Cyan for a
-/// suggestion and muted for work in progress; at least 56 pt tall, with the system's press.
+/// One action as a line (ChatGPT's starter rows, a little thicker): a 20 pt muted icon and the
+/// title in 16 pt, wrapping rather than truncating; a mock suggestion adds its length with a clock.
+/// `hidden` (where it stands, and when) is said to VoiceOver only. At least 56 pt tall, with the
+/// system's press.
 struct ActionRow: View {
     /// An `Image(icon:)` name: an SF Symbol, or the web's own Lucide glyph.
     let icon: String
     let title: String
-    let meta: String?
-    let suggestion: Bool
+    let time: String?
+    let hidden: String?
     let action: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 20
 
-    init(
-        icon: String,
-        title: String,
-        meta: String? = nil,
-        suggestion: Bool = false,
-        action: @escaping () -> Void
-    ) {
+    init(icon: String, title: String, time: String? = nil, hidden: String? = nil, action: @escaping () -> Void) {
         self.icon = icon
         self.title = title
-        self.meta = meta
-        self.suggestion = suggestion
+        self.time = time
+        self.hidden = hidden
         self.action = action
     }
 
@@ -769,10 +720,14 @@ struct ActionRow: View {
                     Text(title)
                         .font(.custom(TextStyle.Weight.regular.postScriptName, size: 16, relativeTo: .body))
                         .foregroundStyle(.inkStrong)
-                    if let meta {
-                        Text(meta)
-                            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(suggestion ? Color.brand : Color.muted)
+                    if let time {
+                        // `.coach-action-meta`: a 14 pt clock and the length, 13 pt Card Body.
+                        HStack(spacing: 5) {
+                            MetaSymbol("lucide.clock", size: 14)
+                            Text(time)
+                        }
+                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(.cardBody)
                     }
                 }
                 .multilineTextAlignment(.leading)
@@ -789,6 +744,7 @@ struct ActionRow: View {
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
+        .accessibilityValue(hidden ?? "")
     }
 }
 
