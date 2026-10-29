@@ -183,6 +183,8 @@ struct ResumeRewriteSheet: View {
                 TextField("Describe a change", text: $ask)
                     .submitLabel(.send)
                     .onSubmit(sendAsk)
+                    // The web's maxLength.
+                    .onChange(of: ask) { if ask.count > 300 { ask = String(ask.prefix(300)) } }
                     .accessibilityLabel("Tell Wall Street Prep what to change")
                 Button(action: sendAsk) {
                     Image(icon: "lucide.arrow-right").frame(width: 44, height: 44)
