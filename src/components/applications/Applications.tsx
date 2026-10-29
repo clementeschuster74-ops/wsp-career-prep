@@ -16,12 +16,14 @@ import {
   removeApplication,
   saveApplication,
   STAGES,
+  toggleStar,
   useApplications,
   type Application,
   type CoverLetter,
   type ProgramId,
   type Stage,
 } from '@/data/applications'
+import { StarIcon } from '@/components/questions/MetaIcons'
 import { FIRM_GROUPS, firmKey, listedFirm, type FirmGroupId } from '@/data/firms'
 import { programName } from '@/data/programName'
 import { postingsFor, useJobFeeds, type FeedPosting } from '@/data/jobFeeds'
@@ -225,8 +227,21 @@ function ApplicationRow({
         <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit p-0 has-[[aria-expanded=true]]:z-40">
           <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
         </td>
-        <th scope="row" className={cn(cell, 'font-normal')}>
-          {firm}
+        {/* The row's header is the firm alone, not the star's words too. */}
+        <th scope="row" aria-label={firm} className={cn(cell, 'font-normal')}>
+          <div className="flex items-center gap-1">
+            {/* Starred, the bank's dates show on Home. */}
+            <button
+              type="button"
+              aria-pressed={!!app?.starred}
+              aria-label={`Star ${firm}`}
+              onClick={() => toggleStar(firm, program, app)}
+              className="-my-0.5 flex size-7 shrink-0 items-center justify-center rounded text-icon-muted transition-colors hover:text-ink-strong pointer-coarse:size-11"
+            >
+              <StarIcon className="star-fill size-[18px]" />
+            </button>
+            <span className="flex-1">{firm}</span>
+          </div>
         </th>
         <ProgramCell>
           {postings.length > 1 && (

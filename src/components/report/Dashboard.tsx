@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Pencil } from 'lucide-react'
+import { Check, Pencil } from 'lucide-react'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { practiceThisWeek, weekByDay } from '@/data/activity'
 import { useGoalsEditor } from '@/lib/goalsEditor'
@@ -57,10 +57,12 @@ export function Bar({ value, className }: { value: number; className?: string })
 }
 
 // The weekly goal: a ring that fills with this week's questions and concepts, and the days you
-// practiced under it. Edit goals is a pencil at the card's top right; once the goal is reached the
-// ring turns green with a check inside.
+// practiced under it. A pencil at the card's top right edits the goal in place, at the card's size
+// (the role is Home's top row, the bank and date Upcoming's); once the goal is reached the ring
+// turns green with a check inside.
 export function WeeklyGoal({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
+  const role = useRole()
   const { editing, open, close, save, opener, body } = useGoalsEditor(progress)
   const done = practiceThisWeek(progress)
   return (
@@ -69,27 +71,33 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
       title="Weekly goal"
       className={className}
       action={
-        !editing && (
-          <button
-            ref={opener}
-            type="button"
-            onClick={open}
-            aria-label="Edit goals"
-            className="touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
-          >
-            <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          </button>
-        )
+        // Hidden while editing, not removed: its touch target sets the header's height on phones
+        <button
+          ref={opener}
+          type="button"
+          onClick={open}
+          aria-label="Edit weekly goal"
+          className={cn(
+            'touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong',
+            editing && 'invisible',
+          )}
+        >
+          <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </button>
       }
     >
-      <div ref={body} className="flex flex-1 flex-col">
-        {editing ? (
-          <GoalsForm onSave={save} onCancel={close} />
-        ) : (
-          <>
-            <GoalRing done={done} goal={goals.weeklyGoal} />
-            <WeekDots progress={progress} />
-          </>
+      {/* The form lies over the hidden ring, so the card keeps the ring's size */}
+      <div ref={body} className="grid flex-1 *:col-start-1 *:row-start-1">
+        <div className={cn('flex flex-col', editing && 'invisible')}>
+          <GoalRing done={done} goal={goals.weeklyGoal} />
+          <WeekDots progress={progress} />
+        </div>
+        {editing && (
+          <WeeklyGoalForm
+            done={done}
+            onSave={(weeklyGoal) => save({ ...goals, weeklyGoal }, role)}
+            onCancel={close}
+          />
         )}
       </div>
     </Panel>
@@ -184,6 +192,58 @@ function WeekDots({ progress }: { progress: Progress }) {
   )
 }
 
+// The weekly goal alone, labeled by the card's title; Cancel and Save at the card's foot, and
+// between them, where the card has room (index.css), the ring with the goal being picked.
+function WeeklyGoalForm({
+  done,
+  onSave,
+  onCancel,
+}: {
+  done: number
+  onSave: (weeklyGoal: number) => void
+  onCancel: () => void
+}) {
+  const [weekly, setWeekly] = useState(useGoals().weeklyGoal)
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(weekly)
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return
+        e.preventDefault()
+        onCancel()
+      }}
+      className="flex flex-col"
+    >
+      <Select
+        autoFocus
+        aria-labelledby="week-title"
+        value={weekly}
+        onChange={(e) => setWeekly(Number(e.target.value))}
+      >
+        {WEEKLY_GOALS.map((n) => (
+          <option key={n} value={n}>
+            {n} a week
+          </option>
+        ))}
+      </Select>
+      <div className="goal-preview">
+        <GoalRing done={done} goal={weekly} />
+      </div>
+      <div className="mt-3 flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className={cn(quietButton, 'min-h-11 px-4')}>
+          Cancel
+        </button>
+        <button type="submit" className={cn(primaryButton, 'min-h-11 px-5')}>
+          Save
+        </button>
+      </div>
+    </form>
+  )
+}
+
 // What the plan is tailored to (the role, which is the app's one role setting, and the bank), then
 // the date and the weekly goal: a two-column grid of equal fields (one column when the card is narrow), with
 // Cancel and Save under it on the right. Selects look like the role picker's.
@@ -254,7 +314,8 @@ export function GoalsForm({
           </Select>
         </Field>
       </div>
-      <div className="mt-5 flex justify-end gap-2">
+      {/* Kept in sight while the fields scroll under it (Upcoming, on a short window) */}
+      <div className="sticky -bottom-1 mt-2 flex justify-end gap-2 bg-surface pt-3 pb-1">
         <button type="button" onClick={onCancel} className={cn(quietButton, 'min-h-11 px-4')}>
           Cancel
         </button>
@@ -295,16 +356,7 @@ export function Input(props: ComponentProps<'input'>) {
   return <input {...props} className={cn(FIELD, props.className)} />
 }
 
-// A select drawn like the role picker's: no native arrow, a muted chevron in its place.
+// A select drawn like the fields around it; its chevron is every select's (index.css).
 export function Select(props: ComponentProps<'select'>) {
-  return (
-    <span className="relative block">
-      <select {...props} className={cn(FIELD, 'cursor-pointer appearance-none truncate pr-9')} />
-      <ChevronDown
-        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-icon-muted"
-        strokeWidth={1.75}
-        aria-hidden="true"
-      />
-    </span>
-  )
+  return <select {...props} className={cn(FIELD, 'truncate')} />
 }

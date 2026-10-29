@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { dayKey } from './activity'
+import { firmKey } from './firms'
 
 // The student's applications (the Applications page): each firm and program they're applying to,
 // where it stands, the dates and details they've found, the posting and their notes. Kept in this
@@ -65,6 +66,8 @@ export type Application = {
   // The posting, an http(s) address ('' when not given).
   link: string
   notes: string
+  // A bank the student follows: its dates show on Home. Kept only when on.
+  starred?: boolean
   // When it last changed (ms).
   updated: number
 }
@@ -156,6 +159,7 @@ function readItem(x: unknown): Application | null {
       0,
       FIELD_LIMITS.notes,
     ),
+    ...(o.starred === true && { starred: true }),
     updated:
       typeof o.updated === 'number' && Number.isFinite(o.updated) ? Math.max(0, o.updated) : 0,
   }
@@ -277,6 +281,17 @@ export function saveApplication(draft: ApplicationDraft, now = Date.now()): Appl
 }
 
 export const removeApplication = (id: string) => write(fromDisk().filter((a) => a.id !== id))
+
+// Follows a firm in a program, or stops; its entry is made when the student has none yet. `app` is
+// the entry itself, for a row of a firm that has several in the program.
+export function toggleStar(
+  firm: string,
+  program: ProgramId,
+  app = items.find((a) => a.program === program && firmKey(a.firm) === firmKey(firm)),
+) {
+  const { starred, ...rest } = app ?? blankApplication(firm, program)
+  return saveApplication({ ...rest, ...(!starred && { starred: true }) })
+}
 
 export const currentApplications = () => items
 export const useApplications = () =>

@@ -58,9 +58,10 @@ flow and the design system.
     feed readiness. `BadgeWatcher` loads the checks lazily and shows one toast, which opens the list.
 - **Questions** (`/questions`): browse by topic, with multi-select filters (Frequency, Difficulty,
   Score, your tags; options within a filter add up) and the topics as one segmented row by short
-  name (`src/components/home/ChapterTabs.tsx`). All questions hides the questions never asked for
-  the role until "Show Them" (`outside=1`). Tabs: Drills, All questions, My questions, Sets, Paper LBO, Brain Teasers
-  (`src/components/questions/QuestionBank.tsx`). A question page reveals the ideal answer and key
+  name (`src/components/home/ChapterTabs.tsx`), led by an All tab (`topic=all`) that lists every
+  topic's questions under its topic heading, in the role's order. All questions hides the
+  questions never asked for the role until "Show Them" (`outside=1`). Tabs: Drills, All questions,
+  My questions, Sets, Paper LBO, Brain Teasers (`src/components/questions/QuestionBank.tsx`). A question page reveals the ideal answer and key
   points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
   - Sealed drills have their data: `?set=<kind>[:<topic>[:<lesson>]]&from=<path>` in
     `src/lib/routes.ts` (core, depth, lesson, starred, story, stories), the sets in
@@ -244,7 +245,7 @@ its role and date and only until that date (`planApplies`, `src/data/plan.ts`).
 **The plan** (`src/data/plan.ts`, `src/data/planSchema.ts`, `server/plan.ts`) schedules the path:
 
 - The browser builds the request: test results by topic, today and the interview date, the bank,
-  the weekly goal (10, 20, 30 or 50, `WEEKLY_GOALS` in `src/data/planSchema.ts`), the path's
+  the weekly goal (5 to 50, `WEEKLY_GOALS` in `src/data/planSchema.ts`), the path's
   questions still to do, each tagged with its `stage` (Your Story and Behavioral Stories until
   Nailed It, Core and Depth until 8+), the mock interviews not yet passed, the study sessions
   that teach the student's weak concepts, and the student model.

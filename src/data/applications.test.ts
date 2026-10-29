@@ -142,6 +142,62 @@ test("a change starts from what's saved, so another tab's entries stay", async (
   expect(currentApplications().map((a) => a.firm)).toEqual(['Goldman Sachs', 'Lazard', 'Evercore'])
 })
 
+test('a star is kept when on; old entries load without one and a malformed one is dropped, not the entry', async () => {
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      v: 2,
+      items: [
+        { ...draft, id: 'old', updated: 5 },
+        { ...draft, id: 'on', starred: true },
+        { ...draft, id: 'off', starred: false },
+        { ...draft, id: 'text', starred: 'yes' },
+      ],
+    }),
+  )
+  const { currentApplications, saveApplication } = await load()
+  const [old, on, off, text] = currentApplications()
+  // Nothing about an old entry changes, not even a key
+  expect(old).toEqual({ ...draft, id: 'old', updated: 5 })
+  expect(Object.keys(old)).not.toContain('starred')
+  expect(on.starred).toBe(true)
+  expect([off.firm, text.firm]).toEqual(['Goldman Sachs', 'Goldman Sachs'])
+  expect([off, text].map((a) => 'starred' in a)).toEqual([false, false])
+  // It round-trips through what's saved
+  saveApplication({ ...on, notes: 'Called' })
+  expect(JSON.parse(localStorage.getItem(KEY)!).items[1]).toMatchObject({
+    id: 'on',
+    starred: true,
+    notes: 'Called',
+  })
+})
+
+test('starring makes the entry when there is none, and a second toggle unstars it', async () => {
+  const { toggleStar, saveApplication, currentApplications } = await load()
+  const made = toggleStar('Lazard', 'sa-2028')!
+  expect(made).toMatchObject({
+    firm: 'Lazard',
+    program: 'sa-2028',
+    stage: 'not-applied',
+    starred: true,
+  })
+  expect(JSON.parse(localStorage.getItem(KEY)!).items).toEqual([made])
+  // The same firm, however it is spelled, is the same entry; another program is another
+  toggleStar('lazard', 'sa-2027')
+  expect(currentApplications().map((a) => [a.program, a.starred])).toEqual([
+    ['sa-2028', true],
+    ['sa-2027', true],
+  ])
+  toggleStar('LAZARD', 'sa-2028')
+  expect(currentApplications().map((a) => [a.id === made.id, 'starred' in a])).toEqual([
+    [true, false],
+    [false, true],
+  ])
+  // Starring again keeps what the student wrote
+  saveApplication({ ...currentApplications()[0], notes: 'Hi' })
+  expect(toggleStar('Lazard', 'sa-2028')).toMatchObject({ id: made.id, notes: 'Hi', starred: true })
+})
+
 test('firm names match the list whatever their case, spacing or punctuation', () => {
   expect(listedFirm('JP Morgan')).toEqual({ group: 'bulge-bracket', name: 'J.P. Morgan' })
   expect(listedFirm('moelis and company')?.name).toBe('Moelis & Company')

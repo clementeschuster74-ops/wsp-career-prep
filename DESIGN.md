@@ -332,7 +332,8 @@ Refined and restrained.
 
 - **Topics** (`src/components/home/ChapterTabs.tsx`, on Questions and Study Sessions): one
   segmented row on a Row Tint track, each topic by its short name (the full name on hover) with its
-  question count; the selected one is raised on Surface with a hairline ring. The row stays one line:
+  question count, led on Questions by All (every topic, each under its heading); the selected one is
+  raised on Surface with a hairline ring. The row stays one line:
   when it is wider than the page it scrolls sideways and fades at the edge with more, never wrapping
   onto several rows. Phones get a select instead.
 - **Study marks** (MetaIcons: `CrownIcon`, `WeakIcon`, `StarIcon`, one set for every surface) are

@@ -29,3 +29,49 @@ test("Home's old application dates move into the tracker once, and delete clears
   removeApplication(`${lazard.id}:closes`)
   expect(currentApplications()).toEqual([expect.objectContaining({ firm: 'Lazard', closes: null })])
 })
+
+test("a starred bank is open when its dates or a live posting's opening day say so, and a date ahead comes first", async () => {
+  const { blankApplication } = await import('@/data/applications')
+  const { banksOf } = await import('./applicationDates')
+  const dayFrom = (n: number) => {
+    const d = new Date(Date.now() + n * 86_400_000)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  const entry = (firm: string, program: 'sa-2027' | 'sa-2028', patch: object, id = firm) => ({
+    ...blankApplication(firm, program),
+    id,
+    updated: 0,
+    ...patch,
+  })
+  const posting = (firm: string, program: 'sa-2027' | 'sa-2028') => ({
+    id: `${firm}-${program}`,
+    firm,
+    program,
+    role: 'Summer Analyst',
+    url: 'https://example.com/job',
+    location: 'London',
+    opened: dayFrom(-3),
+  })
+  const banks = banksOf(
+    [
+      entry('Goldman Sachs', 'sa-2027', { starred: true }),
+      entry('Goldman Sachs', 'sa-2028', { starred: true }, 'gs-2028'),
+      entry('Lazard', 'sa-2027', { starred: true, closes: dayFrom(9) }),
+      entry('Evercore', 'sa-2027', { starred: true, opens: dayFrom(-20), closes: dayFrom(-1) }),
+      entry('Small Advisory Co', 'sa-2027', { starred: true }),
+      entry('Moelis & Company', 'sa-2027', { opens: dayFrom(-5) }),
+    ],
+    [
+      posting('Goldman Sachs', 'sa-2027'),
+      posting('Lazard', 'sa-2027'),
+      posting('Evercore', 'sa-2027'),
+    ],
+  )
+  expect(banks.map((b) => [b.firm, b.program, b.next?.kind ?? null, b.open])).toEqual([
+    ['Lazard', 'sa-2027', 'closes', false],
+    ['Evercore', 'sa-2027', null, false],
+    ['Goldman Sachs', 'sa-2027', null, true],
+    ['Goldman Sachs', 'sa-2028', null, false],
+    ['Small Advisory Co', 'sa-2027', null, false],
+  ])
+})

@@ -206,7 +206,9 @@ function Overview() {
             />
             <AchievementsCard className="order-5 @2xl:order-none @2xl:grow" />
           </div>
-          <div className={COLUMN}>
+          {/* The row's height, whatever the cards hold: Upcoming's list or form scrolls in its card
+              (see Upcoming) and Weekly goal's form fits its own, so the first screen never grows. */}
+          <div className={cn(COLUMN, '@2xl:contain-size')}>
             <Upcoming progress={progress} className="order-3 @2xl:order-none" />
             <WeeklyGoal progress={progress} className="order-4 @2xl:order-none @2xl:flex-1" />
           </div>

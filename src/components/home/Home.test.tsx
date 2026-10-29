@@ -155,7 +155,7 @@ test('Upcoming asks the role, bank and date of the interview, and counts down to
   setGoals({ interviewDate: null, bank: '', weeklyGoal: 20 })
   const user = userEvent.setup()
   render(<Home />)
-  const upcoming = within(screen.getByRole('region', { name: 'Upcoming' }))
+  const upcoming = within(screen.getByRole('region', { name: 'Upcoming dates' }))
   // One row of cyan words, no question above it and no pill
   expect(upcoming.queryByRole('heading', { name: 'When is your interview?' })).toBeNull()
   const add = upcoming.getByRole('button', { name: 'Add your interview' })
@@ -199,7 +199,7 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
   saveApplication({ firm: 'Old Bank', kind: 'closes', date: dayFrom(-2) })
   const user = userEvent.setup()
   render(<Home />)
-  const upcoming = within(screen.getByRole('region', { name: 'Upcoming' }))
+  const upcoming = within(screen.getByRole('region', { name: 'Upcoming dates' }))
   const rows = () =>
     within(upcoming.getByRole('list', { name: 'Application dates' }))
       .getAllByRole('button')
@@ -239,6 +239,103 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
   expect(rows()).toEqual([expect.stringMatching(/^LazardOpens /)])
 })
 
+// The tracker's entries are read once per module, so a test starts from none by telling it storage
+// changed.
+const noApplications = () => {
+  localStorage.removeItem('applications')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'applications' }))
+}
+
+test('Upcoming follows the starred banks: a bank icon, when each opens or closes, soonest first, the rest after', async () => {
+  setRole(IB)
+  noApplications()
+  const { blankApplication, saveApplication } = await import('@/data/applications')
+  const dayFrom = (n: number) => {
+    const d = new Date(Date.now() + n * 86_400_000)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  const add = (firm: string, patch: object) =>
+    saveApplication({ ...blankApplication(firm, 'sa-2027'), ...patch })
+  add('Lazard', { opens: dayFrom(27), starred: true })
+  // Starred and open now by its own dates, starred with no date at all
+  add('Jefferies', { opens: dayFrom(-9), starred: true })
+  add('Evercore', { starred: true })
+  // Not starred: listed for its date ahead only
+  add('Moelis & Company', { closes: dayFrom(5) })
+  add('Old Bank', { closes: dayFrom(-2) })
+  render(<Home />)
+  const list = within(
+    within(screen.getByRole('region', { name: 'Upcoming dates' })).getByRole('list', {
+      name: 'Application dates',
+    }),
+  )
+  expect(list.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    expect.stringMatching(/^Moelis & CompanyCloses .+ · 5 days$/),
+    expect.stringMatching(/^LazardOpens .+ · 27 days$/),
+    'Evercore',
+    'JefferiesOpen',
+  ])
+  const lazard = list.getByRole('button', { name: /^Lazard/ })
+  expect(lazard.querySelector('.lucide-landmark')).not.toBeNull()
+  expect(lazard.querySelector('.lucide-calendar-clock')).toBeNull()
+  // Nothing to say about the program while a bank is there once
+  expect(list.queryByText(/Summer Analyst/)).toBeNull()
+})
+
+test('Upcoming names the program only when a bank is there twice', async () => {
+  setRole(IB)
+  noApplications()
+  const { toggleStar } = await import('@/data/applications')
+  toggleStar('Lazard', 'sa-2027')
+  toggleStar('Lazard', 'sa-2028')
+  toggleStar('Evercore', 'sa-2028')
+  render(<Home />)
+  const list = within(screen.getByRole('list', { name: 'Application dates' }))
+  expect(list.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    'Evercore',
+    'Lazard · Summer Analyst 2027',
+    'Lazard · Summer Analyst 2028',
+  ])
+})
+
+test('a starred bank with no date opens its form to add one, which lands on that entry', async () => {
+  setRole(IB)
+  noApplications()
+  const { toggleStar } = await import('@/data/applications')
+  toggleStar('Evercore', 'sa-2028')
+  const user = userEvent.setup()
+  render(<Home />)
+  await user.click(screen.getByRole('button', { name: 'Evercore' }))
+  const form = within(screen.getByRole('form', { name: 'Edit Evercore' }))
+  // Nothing saved yet to delete
+  expect(form.queryByRole('button', { name: 'Delete' })).toBeNull()
+  const date = new Date(Date.now() + 12 * 86_400_000)
+  await user.type(
+    form.getByLabelText('Date'),
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
+  )
+  await user.click(form.getByRole('button', { name: 'Save' }))
+  expect(screen.getByRole('button', { name: /^EvercoreCloses .+ · 12 days$/ })).toBeInTheDocument()
+  const { items } = JSON.parse(localStorage.getItem('applications')!)
+  expect(items).toMatchObject([{ firm: 'Evercore', program: 'sa-2028', starred: true }])
+})
+
+test('with no bank starred and no date, Upcoming sends the student to the tracker', async () => {
+  setRole(IB)
+  noApplications()
+  window.history.replaceState(null, '', '/home')
+  const user = userEvent.setup()
+  render(<Home />)
+  const upcoming = within(screen.getByRole('region', { name: 'Upcoming dates' }))
+  // A plus still adds a date by hand
+  expect(upcoming.getByRole('button', { name: 'Add a date' })).toBeInTheDocument()
+  const row = upcoming.getByRole('button', { name: 'Star banks to follow' })
+  expect(row.querySelector('svg')).not.toBeNull()
+  expect(upcoming.queryByText('Add an application date')).toBeNull()
+  await user.click(row)
+  expect(window.location.pathname).toBe('/applications')
+})
+
 test('the role picker is just its select, and Home has no "Preparing for" words', () => {
   setRole(IB)
   render(<Home />)
@@ -261,7 +358,7 @@ test('the strip draws the stages as a track: the one you are on larger, the rest
   expect(nextStep().getByRole('list', { name: 'Your Story' })).toHaveClass('@max-xl:hidden')
 })
 
-test('Weekly goal: a pencil edits the goals; once reached the ring is green with a check, no "By Saturday" or "Reached"', async () => {
+test('Weekly goal: a pencil edits the goal in place; once reached the ring is green with a check, no "By Saturday" or "Reached"', async () => {
   resetProgress()
   setRole(IB)
   const { setGoals } = await import('@/lib/goals')
@@ -279,8 +376,17 @@ test('Weekly goal: a pencil edits the goals; once reached the ring is green with
   expect(week.queryByText('By Saturday')).not.toBeInTheDocument()
   expect(week.queryByText('Reached')).not.toBeInTheDocument()
   expect(week.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
-  await user.click(week.getByRole('button', { name: 'Edit goals' }))
-  expect(week.getByRole('combobox', { name: 'Weekly goal' })).toBeInTheDocument()
+  await user.click(week.getByRole('button', { name: 'Edit weekly goal' }))
+  // Just the goal: the role is Home's top row, the bank and date Upcoming's
+  expect(week.getAllByRole('combobox')).toHaveLength(1)
+  await user.selectOptions(week.getByRole('combobox', { name: 'Weekly goal' }), '30')
+  await user.click(week.getByRole('button', { name: 'Save' }))
+  expect((await import('@/lib/goals')).currentGoals()).toMatchObject({
+    weeklyGoal: 30,
+    interviewDate: null,
+    bank: '',
+  })
+  expect(week.getByRole('button', { name: 'Edit weekly goal' })).toHaveFocus()
 })
 
 test('Weak spots: whole-row buttons ending in cyan words, with no count and no evidence text', async () => {
@@ -362,7 +468,7 @@ test('Upcoming: a passed interview is one row to update, no pill', async () => {
   setGoals({ interviewDate: '2020-01-15', bank: '', weeklyGoal: 20 })
   const user = userEvent.setup()
   render(<Home />)
-  const row = within(screen.getByRole('region', { name: 'Upcoming' })).getByRole('button', {
+  const row = within(screen.getByRole('region', { name: 'Upcoming dates' })).getByRole('button', {
     name: /^Your interview on Jan 15 has passedUpdate the date$/,
   })
   expect(row).not.toHaveClass('border')

@@ -300,7 +300,7 @@ export function AttachedQuestion({
   )
 }
 
-// A filter under the search, styled like the role picker's select.
+// A filter under the search, styled like the role picker's select (its chevron is index.css's).
 function Select({
   label,
   value,
@@ -313,20 +313,13 @@ function Select({
   children: ReactNode
 }) {
   return (
-    <span className="relative min-w-0 flex-1 basis-28">
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 w-full cursor-pointer appearance-none truncate rounded-lg border border-control-border bg-surface py-2 pr-9 pl-3 text-[13px] leading-5 text-ink-strong hover:bg-row"
-      >
-        {children}
-      </select>
-      <ChevronDown
-        className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-icon-muted"
-        strokeWidth={1.75}
-        aria-hidden="true"
-      />
-    </span>
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="min-h-11 min-w-0 flex-1 basis-28 truncate rounded-lg border border-control-border bg-surface py-2 pl-3 text-[13px] leading-5 text-ink-strong hover:bg-row"
+    >
+      {children}
+    </select>
   )
 }
