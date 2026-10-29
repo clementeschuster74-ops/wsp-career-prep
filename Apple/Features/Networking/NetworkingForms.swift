@@ -160,12 +160,12 @@ private struct CrmContactForm: View {
             Section {
                 TextField("Full name (required)", text: $row.name)
                 TextField("Role / title", text: $row.role)
-                firmPicker
+                // The directory's line is the firm picker's description, for VoiceOver only (the
+                // web's "less small text", 2026-10-28).
+                firmPicker.accessibilityHint(screen.directory.hint)
                 Picker("Relationship", selection: $row.status) {
                     ForEach(CrmRules.statuses, id: \.self) { Text($0).tag($0) }
                 }
-            } footer: {
-                Text(screen.directory.hint)
             }
             Section {
                 TextField("Email", text: $row.email).crmEmailField()
@@ -331,8 +331,7 @@ private struct CrmActivityForm: View {
                 }
                 DatePicker("Date", selection: dayBinding($row.date), in: earliestDay..., displayedComponents: .date)
                 TextField("What happened? (required)", text: $row.note, axis: .vertical).lineLimit(3...10)
-            } footer: {
-                Text("Record outreach you completed. Nothing is sent from this form.")
+                    .accessibilityHint("Record outreach you completed. Nothing is sent from this form.")
             }
         }
     }
@@ -437,8 +436,7 @@ private struct CrmDraftSheet: View {
                     LabeledContent("To") { Text(contact?.email ?? "").foregroundStyle(.muted).textSelection(.enabled) }
                     TextField("Subject (required)", text: $subject)
                     TextField("Message", text: $messageText, axis: .vertical).lineLimit(8...20)
-                } footer: {
-                    Text("Nothing is sent from here. Copy the message or open it in your mail app, then log it as sent.")
+                        .accessibilityHint("Nothing is sent from here. Copy the message or open it in your mail app, then log it as sent.")
                 }
                 Section {
                     Button { copy() } label: { Label("Copy", systemImage: "doc.on.doc") }
