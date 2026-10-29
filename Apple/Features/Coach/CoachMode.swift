@@ -161,6 +161,14 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// A mock interview of exactly these questions (bank numbers such as "BEH-1"), called `name`: the
+    /// setup opens on "Ready to begin?" (the web's `navigate(mockListUrl(name, numbers))`). A study
+    /// set and Home's next step start one. Numbers the bank doesn't know (a student's own MY-n) are
+    /// left out; with none left it opens a plain setup, as the web's link does.
+    @MainActor static func openMockList(_ name: String, _ numbers: [String], in catalog: Catalog, router: Router) {
+        router.open(.mockSetup(list: Mock.listOf(name: name, numbers: numbers, in: catalog)))
+    }
+
     /// A question attached to a study turn, and whether the student has shown its answer (`open`:
     /// it shows now; `shown`: it has been shown, which the tutor is told, S-43).
     struct Attached: Hashable, Sendable {

@@ -242,6 +242,35 @@ struct MockCoordinatorTests {
         return String(decoding: data, as: UTF8.self).contains(text)
     }
 
+    @Test func aFixedListOpensOnItsConfirmationKeepsItThroughDifficultyAndDropsItOnLength() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let store = ProgressStore(fileURL: nil)
+        var started: [String] = []
+        let list = Mock.List(name: "Valuation drills", numbers: ["VAL-3", "ACC-1"])
+        let model = MockCoordinatorModel(
+            start: nil, list: list, appRole: "Investment Banking", progress: store, catalog: catalog,
+            onStart: { started.append($0) }
+        )
+        #expect(model.step == .confirm)
+        #expect(Self.says(model.turns, "Here’s your interview: “Valuation drills” for Investment Banking, all 2 questions, adaptive difficulty."))
+        func pick(_ id: String) { model.pick(model.cardOptions.first { $0.id == id }!) }
+        pick("adjust"); pick("difficulty"); pick("standard")
+        #expect(model.setup.list == list && model.setup.count == 2 && model.setup.difficulty == .standard)
+        pick("adjust"); pick("length"); pick("quick")
+        #expect(model.setup.list == nil && model.setup.count == nil && model.setup.whole == nil)
+        pick("start")
+        #expect(started.count == 1)
+        // A list kept to the start is the saved interview's own.
+        let fresh = MockCoordinatorModel(
+            start: nil, list: list, appRole: "Investment Banking", progress: store, catalog: catalog,
+            onStart: { started.append($0) }
+        )
+        fresh.pick(fresh.cardOptions.first { $0.id == "start" }!)
+        let id = try #require(started.last)
+        let saved = try #require(store.mockById(id))
+        #expect(saved.setup.list == list && Progress.mockTitle(saved) == "Valuation drills")
+    }
+
     @Test func resetPreventsAPendingSetupFromCreatingAnInterview() async throws {
         let catalog = try await ContentStore.shared.content()
         let store = ProgressStore(fileURL: nil)

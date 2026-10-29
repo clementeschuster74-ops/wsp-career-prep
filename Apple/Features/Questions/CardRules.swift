@@ -103,7 +103,7 @@ struct PastAttempt: Equatable, Identifiable, Sendable {
     static func list(_ record: Progress.DrillRecord?, question: String, timeZone: TimeZone = .current) -> [PastAttempt] {
         let scored = (record?.attempts ?? []).filter { !$0.points.isEmpty }
         return scored.suffix(6).reversed().map { a in
-            let ten = Double(Drill.outOf10(a.points, a.helped ?? false, a.delivery))
+            let ten = Double(Drill.outOf10(a.points, a.helped ?? false, a.delivery, a.hinted ?? false))
             let takeaway = a.takeaway?.isEmpty == false ? a.takeaway : nil
             let wording = a.wording.flatMap { $0.isEmpty || $0 == question ? nil : $0 }
             return PastAttempt(

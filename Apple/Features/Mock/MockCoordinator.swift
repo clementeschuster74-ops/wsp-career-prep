@@ -42,12 +42,15 @@ import SwiftUI
 /// `MockRetention` under the web's key, so Back or the AI Coach tab and back finds it as it was (M-09).
 struct MockCoordinator: View {
     let start: String?
+    /// A fixed list of questions to ask: the setup opens on its confirmation, like a suggestion.
+    let list: Mock.List?
     let message: String?
     let voice: Bool
     let active: Bool
 
-    init(start: String?, message: String? = nil, voice: Bool = false, active: Bool = true) {
+    init(start: String?, list: Mock.List? = nil, message: String? = nil, voice: Bool = false, active: Bool = true) {
         self.start = start?.isEmpty == false ? start : nil
+        self.list = list
         self.message = message?.isEmpty == false ? message : nil
         self.voice = voice
         self.active = active
@@ -69,10 +72,10 @@ struct MockCoordinator: View {
             }
         }
         .onAppear {
-            let (router, roles, progress, catalog, start) = (self.router, self.roles, self.progress, self.catalog, self.start)
-            let kept = retention.setup(for: MockRetention.SetupKey(start: start, message: message)) {
+            let (router, roles, progress, catalog, start, list) = (self.router, self.roles, self.progress, self.catalog, self.start, self.list)
+            let kept = retention.setup(for: MockRetention.SetupKey(start: start, list: list, message: message)) {
                 MockCoordinatorModel(
-                    start: start, appRole: roles.role, progress: progress, catalog: catalog,
+                    start: start, list: list, appRole: roles.role, progress: progress, catalog: catalog,
                     onStart: { id in router.replace(with: .mock(id: id)) }
                 )
             }
@@ -173,13 +176,23 @@ struct MockCoordinator: View {
 
     /// A Coffee chat or Resume story is a fixed script, and a suggested interview's card remembers
     /// its result: change any setting and it's a standard interview of your own (MockCoordinator.tsx
-    /// `edited`).
+    /// `edited`). A fixed list of questions stays through a change of difficulty, but not of what is
+    /// asked or how many: that is a standard interview too.
     nonisolated static func edited(_ s: Mock.Setup, _ was: Mock.Setup) -> Mock.Setup {
-        if s.mix == was.mix && s.topics == was.topics && s.difficulty == was.difficulty && s.length == was.length
-            && s.source == was.source && s.count == was.count && s.whole == was.whole { return s }
+        let sameSize = s.mix == was.mix && s.topics == was.topics && s.length == was.length
+            && s.source == was.source && s.count == was.count && s.whole == was.whole
+        if sameSize && s.difficulty == was.difficulty { return s }
         var own = s
         own.format = nil
         own.from = nil
+        if !sameSize {
+            own.list = nil
+            // "All 6 questions" was the list's
+            if was.list != nil && own.source == .all {
+                own.count = nil
+                own.whole = nil
+            }
+        }
         return own
     }
 
@@ -252,6 +265,7 @@ struct MockCoordinator: View {
 
     init(
         start: String?,
+        list: Mock.List? = nil,
         appRole: String,
         progress: ProgressStore,
         catalog: Catalog,
@@ -272,13 +286,16 @@ struct MockCoordinator: View {
         self.coordinator = coordinator
         self.onStart = onStart
         role = appRole
-        setup = suggestion?.setup ?? Mock.DEFAULT_SETUP
-        filled = suggestion != nil ? [.role, .mix, .topics, .difficulty] : [.role]
-        step = suggestion != nil ? .confirm : .mix
+        let ready = suggestion?.setup ?? list.map(Mock.listSetup)
+        setup = ready ?? Mock.DEFAULT_SETUP
+        filled = ready != nil ? [.role, .mix, .topics, .difficulty] : [.role]
+        step = ready != nil ? .confirm : .mix
         if let suggestion {
             let available = suggestion.setup.source == .all
                 ? nil : Mock.sourceQuestions(suggestion.setup.source, appRole, lists, in: catalog).count
             turns = [.agent(text: Self.pickedLine(suggestion, appRole, available), bold: Self.QUESTION[.confirm], after: nil)]
+        } else if let ready {
+            turns = [.agent(text: Self.confirmation(ready, appRole, nil), bold: Self.QUESTION[.confirm], after: nil)]
         } else {
             turns = [.agent(text: "Let’s set up your \(appRole) mock interview.", bold: Self.QUESTION[.mix], after: nil)]
         }
@@ -519,7 +536,8 @@ struct MockCoordinator: View {
                 message: message,
                 answering: Self.QUESTION[open],
                 role: wasRole,
-                setup: wasSetup,
+                // The AI's request format has no list: only the rest of the setup goes.
+                setup: { var s = wasSetup; s.list = nil; return s }(),
                 roles: Curriculum.ROLES,
                 topics: catalog.chapters.map(\.name).filter { $0 != Mock.BEHAVIORAL },
                 lists: InterviewAI.Lists(

@@ -101,8 +101,9 @@ enum Route: Codable, Hashable, Sendable {
     case studySession(lesson: String, from: String? = nil, conversation: String? = nil, focus: String? = nil, at: Int? = nil)
     /// Mock interview's home (a bare /mock-interviews).
     case mockHome
-    /// A new mock's setup; `start` is a suggested interview's id.
-    case mockSetup(start: String? = nil)
+    /// A new mock's setup; `start` is a suggested interview's id, `list` a fixed list of questions to
+    /// ask (the web's /mock-interviews/new?name=…&q=…), which opens on "Ready to begin?".
+    case mockSetup(start: String? = nil, list: Mock.List? = nil)
     /// One mock: its run or its results.
     case mock(id: String)
 
