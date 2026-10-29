@@ -565,7 +565,7 @@ struct AIComposer: View {
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
         .motion(Motion.control, value: stopping)
-        // Send, the one solid Bankers' Green control; with nothing to send, its hairline only, or
+        // Send, the one solid Prep Cyan control; with nothing to send, its hairline only, or
         // in the surface style a Row circle with no hairline.
         .roundControl(
             fill: .brand,

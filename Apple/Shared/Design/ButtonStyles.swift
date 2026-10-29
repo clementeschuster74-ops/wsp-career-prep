@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The web's four pill buttons (src/components/shared/buttons.ts) as the system's buttons, in the
-/// web's colours and type: Ink Strong and Bankers' Green filled (`.borderedProminent`), the hairline
+/// web's colours and type: Ink Strong and Prep Cyan filled (`.borderedProminent`), the hairline
 /// one (`outlineButton()`) and the bare one (`.borderless`), all capsules. Disabled, hover, press
 /// and focus are the system's. They take the large control size: on iPhone and iPad the web's 44 pt
 /// touch target (the bare one, which has no sizes, gets a 44 pt minimum), on the Mac toward the
@@ -12,7 +12,7 @@ import SwiftUI
 enum PillKind: Sendable {
     /// Ink Strong fill: the main action.
     case primary
-    /// Bankers' Green fill: the key action in a flow (start, send, reveal).
+    /// Prep Cyan fill: the key action in a flow (start, send, reveal).
     case brand
     /// The quiet actions beside them: Ink on Surface inside a hairline.
     case secondary

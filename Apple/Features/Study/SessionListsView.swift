@@ -48,7 +48,7 @@ enum SessionLists {
         let key: String
         let title: String
         let meta: String
-        /// Bankers' Green meta: a suggestion, not something in progress.
+        /// Prep Cyan meta: a suggestion, not something in progress.
         let suggestion: Bool
         let target: Target
 
@@ -491,7 +491,7 @@ private struct SessionPickUpRow: View {
         #endif
     }
 
-    /// The design's `.sl-badge` (3d10cb7): a Brand Soft pill, 12 pt semibold Bankers' Green.
+    /// The design's `.sl-badge` (3d10cb7): a Brand Soft pill, 12 pt semibold Prep Cyan.
     private var badge: some View {
         Text(SessionLists.badge(item.kind))
             .font(.inter(.semibold, size: 12, relativeTo: .caption))
@@ -688,7 +688,7 @@ private struct SessionFinishedRow: View {
 // MARK: - Styles
 
 private extension View {
-    /// `.coach-start-link`: 13 pt medium Bankers' Green on the system's borderless button. The label
+    /// `.coach-start-link`: 13 pt medium Prep Cyan on the system's borderless button. The label
     /// carries the 44 pt hit area; the negative margin keeps it from pushing the line apart
     /// (`min-height: 44px; margin-block: -12px`).
     func sessionLink() -> some View {
