@@ -224,7 +224,7 @@ enum DrillOrder {
         let query = split.count > 1 ? String(split[1]) : ""
         switch Routes.pageOf(pathname) {
         case .reportCard:
-            return pathname == "/home/path" ? "Your path" : "Home"
+            return pathname == "/home/path" ? "Path" : "Home"
         case .coaching:
             return pathname.count > Routes.WebPage.coaching.path.count + 1 ? "Study session" : "Study sessions"
         case .mockInterviews:

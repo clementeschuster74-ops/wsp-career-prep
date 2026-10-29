@@ -277,6 +277,13 @@ enum QuestionBank {
         return OutsideNote(text: text, button: "Show them")
     }
 
+    /// How many are outside the role: the hidden ones, or (once shown) those listed, each tagged.
+    static func outsideCount(_ lists: Lists, _ view: QuestionView, _ role: String, in catalog: Catalog) -> Int {
+        view.outside == true
+            ? lists.questions.count { notAskedTag($0, view, role, in: catalog) != nil }
+            : lists.hidden
+    }
+
     /// The tag on a never-asked question when they're shown.
     static func notAsked(_ role: String) -> String { "Not asked for \(role)" }
 
@@ -783,9 +790,7 @@ struct QuestionBankView: View {
         if let note = QuestionBank.outsideNote(view, hidden: lists.hidden, role: role) {
             // The eye and how many; the whole sentence is its name and tooltip.
             let showing = view.outside == true
-            let shown = showing
-                ? lists.questions.count { QuestionBank.notAskedTag($0, view, role, in: content) != nil }
-                : lists.hidden
+            let shown = QuestionBank.outsideCount(lists, view, role, in: content)
             Button { update { $0.outside = showing ? nil : true } } label: {
                 HStack(spacing: 6) {
                     MetaSymbol(showing ? "eye" : "eye.slash", size: 16, weight: .medium)
@@ -884,7 +889,7 @@ struct QuestionBankView: View {
     /// "66 questions", rolling to its new number.
     private func countLine(_ lists: QuestionBank.Lists) -> some View {
         Text(verbatim: QuestionBank.countLabel(lists.questions.count))
-            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .monospacedDigit()
             .foregroundStyle(.cardBody)
             // One line, never squeezed: a compressed count broke inside "questions".

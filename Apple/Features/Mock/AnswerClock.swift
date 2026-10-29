@@ -55,7 +55,7 @@ struct AnswerClockView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let elapsed = AnswerClock.elapsed(since: since, now: context.date.timeIntervalSince1970 * 1000)
             Text(verbatim: "\(AnswerClock.clock(elapsed)) / \(AnswerClock.clock(limit))")
-                .font(.custom(TextStyle.Weight.medium.postScriptName, size: 12.5, relativeTo: .caption))
+                .font(.custom(TextStyle.Weight.medium.postScriptName, size: 13, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(color(AnswerClock.tone(elapsed: elapsed, limit: limit)))
                 .accessibilityElement(children: .ignore)

@@ -12,7 +12,7 @@ import { QuestionBank } from '@/components/questions/QuestionBank'
 // Real outputs of src/components/questions/QuestionBank.tsx's list views (Apple/docs/questions-spec.md
 // §3-4): for each address and set of marks, the selected view tab, the topic chips with their counts,
 // every question shown in order (page size 500, plus the pager's total), the search headings, the
-// empty message and its buttons, the filter chips, the search box's name, My questions' count line,
+// empty message and its buttons, the filter chips, the search box's name, the outside-the-role eye,
 // and the address each control goes to (the view tabs, a topic, All topics, the first row's Open,
 // typing and clearing a search, the empty state's buttons). Never edit the JSON by hand:
 //   npx vitest run --config Apple/scripts/goldens/question-bank.vitest.config.ts
@@ -130,29 +130,28 @@ test('question bank goldens', async () => {
       chapter: s.getAttribute('aria-label'),
       heading: text(s.querySelector('h2')),
       count: text(s.querySelector('h2 + span')),
-      noMatches: q('p').some((p) => s.contains(p) && p.textContent?.startsWith('No matches in ')),
-      alsoIn: q('p').some((p) => s.contains(p) && p.textContent === 'Also in other topics'),
     }))
-    const emptyP = q('p.text-center').find((p) => p.childNodes[0]?.textContent?.startsWith('No '))
-    const empty = emptyP
+    // The empty state: a line when nothing is starred or tagged yet (else an icon, named for
+    // screen readers), and its button.
+    const emptyBox = q('div.text-center').find((d) =>
+      [...d.querySelectorAll('button')].some((b) => b.textContent === 'Clear filters'),
+    )
+    const empty = emptyBox
       ? {
-          text: emptyP.childNodes[0].textContent,
-          buttons: [...emptyP.querySelectorAll('button')].map((b) => b.textContent),
+          text: text(emptyBox.querySelector('p:not(.sr-only)')),
+          buttons: [...emptyBox.querySelectorAll('button')].map((b) => b.textContent),
         }
       : null
     const chips = q('button[aria-label^="Remove "]').map((b) => b.getAttribute('aria-label')!.slice(7))
     const search = container.querySelector('input[type=search]')?.getAttribute('aria-label') ?? null
-    const note = q('p').find((p) => /outside your role/.test(p.textContent ?? ''))
+    // The questions outside the role: an eye and how many, the whole sentence its name.
+    const note = container.querySelector('button[aria-label*="outside your role"]')
     const outsideNote = note
-      ? {
-          text: [...note.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(),
-          button: note.querySelector('button')?.textContent ?? null,
-        }
+      ? { label: note.getAttribute('aria-label'), count: text(note) }
       : null
     const tagged = q('ul.question-list > li')
       .filter((li) => li.textContent?.includes('Not asked for '))
       .map((li) => li.querySelector('button[aria-label^="Open question "]')!.getAttribute('aria-label')!.slice('Open question '.length))
-    const mineLine = q('p').find((p) => p.textContent?.includes('private to you'))?.textContent ?? null
     const mineEmpty = q('h2').find((h) => h.textContent === 'No questions of your own yet') ? true : false
 
     const leads: Record<string, string | null> = {}
@@ -167,7 +166,7 @@ test('question bank goldens', async () => {
       leads.topic = view((root) =>
         fireEvent.click(root.querySelectorAll('[role=tablist][aria-label=Topic] [role=tab]')[1]),
       ).to
-      const all = topics.findIndex((t) => t.label === 'All topics')
+      const all = topics.findIndex((t) => t.label === 'All')
       if (all >= 0)
         leads.allTopics = view((root) =>
           fireEvent.click(root.querySelectorAll('[role=tablist][aria-label=Topic] [role=tab]')[all]),
@@ -184,14 +183,13 @@ test('question bank goldens', async () => {
       act(() => void fireEvent.change(input(), { target: { value: '' } }))
       leads.clear = here()
     }
-    if (note?.querySelector('button'))
-      leads.outside = view((root) => {
-        const n = [...root.querySelectorAll('p')].find((p) => /outside your role/.test(p.textContent ?? ''))
-        fireEvent.click(n!.querySelector('button')!)
-      }).to!
+    if (note)
+      leads.outside = view((root) =>
+        fireEvent.click(root.querySelector('button[aria-label*="outside your role"]')!),
+      ).to!
     for (const label of empty?.buttons ?? [])
       leads[`empty:${label}`] = view((root) =>
-        fireEvent.click([...root.querySelectorAll('p.text-center button')].find((b) => b.textContent === label)!),
+        fireEvent.click([...root.querySelectorAll('div.text-center button')].find((b) => b.textContent === label)!),
       ).to
 
     results.push({
@@ -207,7 +205,6 @@ test('question bank goldens', async () => {
       empty,
       chips,
       search,
-      mineLine,
       mineEmpty,
       outsideNote,
       tagged,
