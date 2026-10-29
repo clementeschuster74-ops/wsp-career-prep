@@ -134,10 +134,7 @@ struct ProfileButton: View {
                     .toolbar {
                         // While editing, Cancel takes the close button's place.
                         if draft == nil {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button(role: .close) { open = false }
-                                    .accessibilityLabel("Close profile")
-                            }
+                            SheetClose(label: "Close profile") { open = false }
                         }
                     }
             }

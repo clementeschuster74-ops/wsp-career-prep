@@ -83,9 +83,7 @@ struct ResumeRewriteSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { close() }
-                }
+                SheetClose { close() }
             }
         }
         .task { if options.isEmpty, working == nil { generate(instruction: Self.goals["improve"]!) } }

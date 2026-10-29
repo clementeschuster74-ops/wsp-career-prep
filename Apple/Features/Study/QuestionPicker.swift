@@ -257,10 +257,7 @@ private struct Chooser: View {
                     text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search questions")
                 .searchFocused($searching)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { close() }
-                            .keyboardShortcut(.cancelAction)
-                    }
+                    SheetClose(label: "Close") { close() }
                 }
         }
     }

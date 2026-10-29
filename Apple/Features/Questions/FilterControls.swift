@@ -303,10 +303,7 @@ private struct FilterList: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                        .keyboardShortcut(.cancelAction)
-                }
+                SheetClose(label: "Close") { dismiss() }
             }
         }
         // The popover's size on iPad and the Mac; the sheet ignores it.

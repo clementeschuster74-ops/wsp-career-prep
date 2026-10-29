@@ -1231,9 +1231,7 @@ private struct LboDisclosure<Content: View>: View {
                         .navigationBarTitleDisplayMode(.inline)
                         #endif
                         .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button(role: .close) { isExpanded = false }
-                            }
+                            SheetClose { isExpanded = false }
                         }
                     }
                     .presentationDetents([.medium, .large])

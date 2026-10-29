@@ -18,19 +18,38 @@ enum PillKind: Sendable {
     case secondary
     /// No fill at rest (Edit goals, Cancel, Stop for now).
     case quiet
+    /// Prep Cyan text, no fill: a section's one trailing action (Add, View all, Practice, Skip).
+    case tertiary
+}
+
+/// The redesign's two pill heights (Figma "Pill v2"): Large 52 for a screen's main action at the
+/// bottom, Compact 44 everywhere else. iPhone and iPad only; the Mac keeps the system sizes.
+enum PillSize: Sendable {
+    case large, compact
 }
 
 extension View {
-    /// One of the web's pill buttons on the system's button styles. See `PillKind`.
-    func pillButton(_ kind: PillKind) -> some View {
-        modifier(PillButtonModifier(kind: kind))
+    /// One of the pill buttons. See `PillKind`. On iPhone and iPad they are the 2026-10-29
+    /// redesign's pills (Ink, Prep Cyan or Row fill, 17 pt labels, 52 or 44 tall); on the Mac the
+    /// system's button styles in the web's colours.
+    func pillButton(_ kind: PillKind, size: PillSize = .compact) -> some View {
+        modifier(PillButtonModifier(kind: kind, size: size))
     }
 }
 
 private struct PillButtonModifier: ViewModifier {
     let kind: PillKind
+    let size: PillSize
 
     func body(content: Content) -> some View {
+        #if os(iOS)
+        content.buttonStyle(PillStyle(kind: kind, size: size))
+        #else
+        mac(content)
+        #endif
+    }
+
+    private func mac(_ content: Content) -> some View {
         styled(content)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
@@ -50,9 +69,56 @@ private struct PillButtonModifier: ViewModifier {
             #else
             content.buttonStyle(.borderless).tint(.cardBody)
             #endif
+        case .tertiary: content.buttonStyle(.borderless).tint(.brand)
         }
     }
 }
+
+#if os(iOS)
+/// The redesign's pill (Figma "Pill v2"): Ink Strong or Prep Cyan fill with a 17 pt semibold label,
+/// Row fill with a 17 pt medium label, or text only (quiet in Card Body, tertiary in Prep Cyan).
+/// Full capsule, 52 or 44 tall, 44 pt wide at least; pressed dims, disabled fades to 40%.
+private struct PillStyle: ButtonStyle {
+    let kind: PillKind
+    let size: PillSize
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let filled = kind == .primary || kind == .brand || kind == .secondary
+        configuration.label
+            .textStyle(kind == .primary || kind == .brand ? .title : .bodyMedium)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(foreground)
+            .padding(.horizontal, filled ? (size == .large ? 24 : 18) : 8)
+            .padding(.vertical, 8)
+            .frame(minWidth: 44, minHeight: size == .large ? 52 : 44)
+            .background(fill, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .primary: .onInk
+        case .brand: .page
+        case .secondary: .ink
+        case .quiet: .cardBody
+        case .tertiary: .brand
+        }
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .primary: .inkStrong
+        case .brand: .brand
+        case .secondary: .row
+        case .quiet, .tertiary: .clear
+        }
+    }
+}
+#endif
 
 /// The system's `.borderedProminent` with the label's color set inside the label: the Mac's
 /// prominent bezel draws its own white text over a `foregroundStyle` from outside, which is 1.4:1
@@ -179,6 +245,8 @@ private struct TouchTargetBorderless: PrimitiveButtonStyle {
         Button("Check answer") {}.pillButton(.primary)
         Button("Show solution") {}.pillButton(.secondary)
         Button("Edit goals") {}.pillButton(.quiet)
+        Button("View all") {}.pillButton(.tertiary)
+        Button("Get started") {}.pillButton(.primary, size: .large)
         Button("Check answer") {}.pillButton(.primary).disabled(true)
     }
     .padding(24)

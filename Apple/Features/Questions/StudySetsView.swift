@@ -879,10 +879,7 @@ struct AddToSetSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                        .keyboardShortcut(.cancelAction)
-                }
+                SheetClose(label: "Close") { dismiss() }
             }
         }
         .tint(.brand)

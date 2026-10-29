@@ -43,10 +43,7 @@ struct NotePanel: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                        .accessibilityLabel("Close note")
-                }
+                SheetClose(label: "Close note") { dismiss() }
             }
         }
         .tint(.brand)

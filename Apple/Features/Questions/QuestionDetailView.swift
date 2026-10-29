@@ -550,10 +550,7 @@ struct QuestionDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { filtersOpen = false }
-                        .keyboardShortcut(.cancelAction)
-                }
+                SheetClose(label: "Close") { filtersOpen = false }
             }
         }
         // The popover's size on iPad and the Mac (the web panel's up to 640 pt); the sheet
@@ -2550,11 +2547,7 @@ private struct ContentsPanel: View {
                 .searchFocused($findFocused)
                 #endif
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close, action: onClose)
-                            .keyboardShortcut(.cancelAction)
-                            .accessibilityLabel(Text(verbatim: "Close contents"))
-                    }
+                    SheetClose(label: "Close contents", action: onClose)
                 }
         }
         .task { if focusFind { findFocused = true } }
@@ -2999,10 +2992,7 @@ struct FinishSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                        .keyboardShortcut(.cancelAction)
-                }
+                SheetClose(label: "Close") { dismiss() }
             }
         }
         .presentationDetents([.height(300), .large])

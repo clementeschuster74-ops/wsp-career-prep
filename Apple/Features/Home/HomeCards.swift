@@ -363,9 +363,7 @@ private struct StreakSheet: ViewModifier {
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { open = false }
-                    }
+                    SheetClose { open = false }
                 }
             }
             .frame(minWidth: 320, idealWidth: 360, minHeight: 300)
