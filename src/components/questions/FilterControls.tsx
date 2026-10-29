@@ -6,7 +6,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { ArrowDownUp, Check, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowDownUp, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
+import { makeRoomBelow } from '@/lib/dropDown'
 import { cn } from '@/lib/utils'
 import { StarIcon, Tooltip } from './MetaIcons'
 
@@ -34,7 +35,7 @@ const group =
   'filter-options flex h-[30px] shrink-0 divide-x divide-control-border overflow-hidden rounded-md border border-control-border'
 const button = (on: boolean) =>
   cn(
-    'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none',
+    'flex items-center gap-1.5 px-2.5 text-[13px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none',
     on
       ? 'bg-brand-soft font-medium text-ink-strong'
       : 'text-ink hover:bg-row hover:text-ink-strong',
@@ -88,7 +89,7 @@ export function FilterItem({
   side = 'top-start',
 }: Omit<FilterChip, 'key'> & { side?: 'top-start' | 'top-end' }) {
   const look = cn(
-    'flex h-[30px] items-center justify-center rounded-md bg-brand-soft text-[12px] text-ink-strong [&>svg]:size-4',
+    'flex h-[30px] items-center justify-center rounded-md bg-brand-soft text-[13px] text-ink-strong [&>svg]:size-4',
     icon ? 'w-[30px]' : 'gap-1.5 px-2.5',
   )
   return (
@@ -160,20 +161,16 @@ export function FilterMenu({
     setOpen(false)
     setSub(null)
   }
-  // On a short screen the menu opens upward when there's more room above the button than below,
-  // and is held to that room (it scrolls inside, see index.css), so it never runs off the screen.
+  // The menu always opens downward; on a short screen the page scrolls up to make room, and the
+  // menu is held to the room there is (it scrolls inside, see index.css), so it never runs off.
   const menuRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const menu = menuRef.current
-    if (!open || !menu || !buttonRef.current) return
-    const b = buttonRef.current.getBoundingClientRect()
-    // Below the phone's top bar, which the workspace's top margin makes room for
-    const bar = parseFloat(getComputedStyle(menu.closest('.app-workspace') ?? menu).marginTop) || 0
-    const below = window.innerHeight - b.bottom - 12
-    const above = b.top - bar - 12
-    const up = menu.offsetHeight > below && above > below
-    menu.toggleAttribute('data-up', up)
-    menu.style.setProperty('--menu-room', `${up ? above : below}px`)
+    const button = buttonRef.current
+    if (!open || !menu || !button) return
+    // From the button's foot to the menu's top, then 6px clear of the window's edge
+    const gap = menu.getBoundingClientRect().top - button.getBoundingClientRect().bottom + 6
+    menu.style.setProperty('--menu-room', `${makeRoomBelow(button, menu.offsetHeight, gap)}px`)
   }, [open])
   useEffect(() => {
     if (!open || !focusRoot.current) return
@@ -238,14 +235,8 @@ export function FilterMenu({
   }
 
   const row =
-    'flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] text-ink-strong transition-colors hover:bg-row focus-visible:bg-row focus-visible:outline-none'
-  const check = (on: boolean) => (
-    <Check
-      aria-hidden="true"
-      className={cn('ml-auto size-3.5 shrink-0 text-ink-strong', !on && 'invisible')}
-      strokeWidth={2.5}
-    />
-  )
+    'flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] text-ink-strong transition-colors hover:bg-row focus-visible:bg-row focus-visible:outline-none aria-checked:bg-brand-soft aria-checked:font-semibold aria-checked:text-brand'
+
   // A facet (or Sort) in the menu, with what it's set to under its name and its options beside it.
   const facetRow = (
     key: string,
@@ -277,7 +268,7 @@ export function FilterMenu({
         </span>
         <span className="flex min-w-0 flex-col">
           {label}
-          {value && <span className="text-[11.5px] text-muted">{value}</span>}
+          {value && <span className="text-[13px] text-muted">{value}</span>}
         </span>
         <ChevronRight
           aria-hidden="true"
@@ -311,7 +302,6 @@ export function FilterMenu({
                 </span>
               )}
               {o.label}
-              {check(isOn(o.id))}
             </button>
           ))}
         </div>
@@ -362,7 +352,7 @@ export function FilterMenu({
             role="menu"
             aria-label="Filters"
             data-level="root"
-            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg data-up:top-auto data-up:bottom-full data-up:mt-0 data-up:mb-1.5"
+            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg"
           >
             {facets.map((f) =>
               facetRow(
@@ -399,7 +389,6 @@ export function FilterMenu({
                   />
                 </span>
                 Starred
-                {check(!!starred)}
               </button>
             )}
             {sort &&

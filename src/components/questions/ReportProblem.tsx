@@ -101,7 +101,7 @@ export function ReportDialog({ question, onClose }: { question?: Question; onClo
     >
       {state === 'sent' ? (
         <>
-          <p role="status" className="mt-2 text-[14px] leading-relaxed text-ink">
+          <p role="status" className="enter-fade mt-2 text-[14px] leading-relaxed text-ink">
             {id
               ? `Report sent. Thanks for flagging ${id}.`
               : 'Feedback sent. Thanks for letting us know.'}
@@ -172,12 +172,12 @@ export function ReportDialog({ question, onClose }: { question?: Question; onClo
             onChange={(e) => setNote(e.target.value)}
             className="mt-1.5 block w-full resize-y rounded-lg border border-control-border bg-surface px-3 py-2 text-[14px] leading-normal text-ink placeholder:text-placeholder"
           />
-          <p id={hintId} className="mt-1.5 text-[12px] text-muted">
+          <p id={hintId} className="mt-1.5 text-[13px] text-muted">
             Up to {MAX_NOTE} characters. Leave out names and anything confidential.
           </p>
 
           {state !== 'idle' && state !== 'sending' && (
-            <p role="alert" className="mt-4 text-[13px] leading-snug text-weak">
+            <p role="alert" className="enter-fade mt-4 text-[13px] leading-snug text-weak">
               Couldn’t send the report. {FAILED[state]}
             </p>
           )}

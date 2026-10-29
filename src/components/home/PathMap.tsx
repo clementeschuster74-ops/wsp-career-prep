@@ -214,7 +214,7 @@ function Node({
         {start && (
           <span
             aria-hidden="true"
-            className="path-bob absolute bottom-full left-1/2 z-[1] mb-3 -translate-x-1/2 rounded-lg border-2 border-card-border bg-surface px-3 py-1.5 text-[12.5px] font-bold tracking-wide whitespace-nowrap text-brand uppercase"
+            className="path-bob absolute bottom-full left-1/2 z-[1] mb-3 -translate-x-1/2 rounded-lg border-2 border-card-border bg-surface px-3 py-1.5 text-[13px] font-bold tracking-wide whitespace-nowrap text-brand uppercase"
           >
             Start
             <span className="absolute top-full left-1/2 -mt-[5px] size-2.5 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-card-border bg-surface" />

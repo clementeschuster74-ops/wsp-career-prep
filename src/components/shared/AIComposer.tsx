@@ -29,7 +29,8 @@ import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/spee
 import { startWaveform } from '@/lib/waveform'
 import './AIComposer.css'
 
-// One row of the + menu: an icon in a circle, the title, and a short line under it.
+// One row of the + menu: an icon in a circle and the title; the short line under it is only read
+// out (aria-describedby).
 export type Action = { icon: LucideIcon; label: string; detail?: string; onClick: () => void }
 
 // Chat and study attach a bank question the same way.
@@ -513,7 +514,7 @@ function ActionsMenu({ actions, disabled }: { actions: Action[]; disabled: boole
                   {label}
                 </span>
                 {detail && (
-                  <span id={`${id}-${i}-detail`} className="wsp-composer-menu-detail">
+                  <span id={`${id}-${i}-detail`} className="sr-only">
                     {detail}
                   </span>
                 )}

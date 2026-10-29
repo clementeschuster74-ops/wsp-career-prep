@@ -9,6 +9,7 @@ import {
   useApplications as useEntries,
   type Application as Entry,
   type ProgramId,
+  type Stage,
 } from '@/data/applications'
 import { listedFirm } from '@/data/firms'
 import { postingsFor, useJobFeeds, type FeedPosting } from '@/data/jobFeeds'
@@ -58,33 +59,41 @@ export function removeApplication(rowId: string) {
   if (found) saveEntry({ ...found.entry, [found.kind]: null })
 }
 
-// One bank on Home: its next date still ahead (today counts), else whether it is open now, by its
-// own dates or a live posting's opening day.
+// One bank on Home: the interview stage the tracker has it at, if any; its next date still ahead
+// (today counts); else whether it is open now, by its own dates or a live posting's opening day.
 export type Bank = {
   id: string
   firm: string
   program: ProgramId
+  interviewing: Stage | null
   next: Application | null
   open: boolean
 }
 
+// The tracker statuses that mean the student is interviewing there
+const INTERVIEWING = new Set<Stage>(['phone', 'video', 'interview', 'superday'])
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
+// What matters first: interviews, then banks opening, then banks closing, then the rest
+const rank = (b: Bank) => (b.interviewing ? 0 : b.next?.kind === 'opens' ? 1 : b.next ? 2 : 3)
 
-// The starred banks and the others with a date ahead: soonest date first, then those with none
-// (starred) by name.
+// The banks the tracker has at an interview stage, the starred ones and the others with a date
+// ahead: interviews, openings, closings, each soonest first; then those with no date (starred) by
+// name.
 export function banksOf(entries: Entry[], postings: readonly FeedPosting[]): Bank[] {
   return entries
     .flatMap((e): Bank[] => {
+      const interviewing = INTERVIEWING.has(e.stage) ? e.stage : null
       const next = rowsOf([e]).find((r) => daysUntil(r.date) >= 0) ?? null
-      if (!next && !e.starred) return []
+      if (!interviewing && !next && !e.starred) return []
       const listed = listedFirm(e.firm)
       const posting = listed && postingsFor(postings, listed.name, e.program)[0]
       const opens = e.opens || posting?.opened || null
       const open = !next && openStatus({ opens, closes: e.closes }) === 'open'
-      return [{ id: e.id, firm: e.firm, program: e.program, next, open }]
+      return [{ id: e.id, firm: e.firm, program: e.program, interviewing, next, open }]
     })
     .sort(
       (a, b) =>
+        rank(a) - rank(b) ||
         (a.next?.date ?? '9999').localeCompare(b.next?.date ?? '9999') ||
         collator.compare(a.firm, b.firm),
     )

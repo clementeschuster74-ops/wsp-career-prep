@@ -38,11 +38,10 @@ export function BackToWeek({ onBack }: { onBack: () => void }) {
 // What follows a finished game: how it went, and the two places to go from here.
 export function Finished({ line, onBack }: { line: string; onBack: () => void }) {
   return (
-    <section aria-label="Result" className="mt-8 border-t border-card-border pt-5">
+    <section aria-label="Result" className="enter-rise mt-8 border-t border-card-border pt-5">
       <p role="status" className="text-[15px] font-semibold text-ink-strong">
         {line}
       </p>
-      <p className="mt-0.5 text-[13px] text-card-body">A new one every day.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={onBack} className={primaryButton}>
           Back to Brain Teasers

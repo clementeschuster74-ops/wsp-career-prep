@@ -12,6 +12,13 @@ const IB = 'Investment Banking'
 const nextStep = () => within(screen.getByRole('region', { name: 'Your next step' }))
 const nameOf = (n: string) => questionByNumber(n)!.q.replace(/\.$/, '')
 
+// A day n calendar days from today (whatever daylight saving does in between), as a Date
+const calendarDay = (n: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return d
+}
+
 test('Your next step is one mock interview on what’s left of the stage, its parts a checklist, the AI’s reason unread', async () => {
   setRole(IB)
   window.history.replaceState(null, '', '/home')
@@ -144,14 +151,13 @@ test('on phones the streak goes in the app bar the sidebar keeps for it', () => 
   vi.unstubAllGlobals()
 })
 
-test('Upcoming asks the role, bank and date of the interview, and counts down to it', async () => {
+test('Upcoming adds the interview in the date form (Interview, the firm optional) and counts down to it', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => ({ ok: false })),
   )
-  const { ROLES } = await import('@/data/curriculum')
   const { setGoals } = await import('@/lib/goals')
-  setRole(ROLES[0])
+  setRole(IB)
   setGoals({ interviewDate: null, bank: '', weeklyGoal: 20 })
   const user = userEvent.setup()
   render(<Home />)
@@ -161,30 +167,39 @@ test('Upcoming asks the role, bank and date of the interview, and counts down to
   const add = upcoming.getByRole('button', { name: 'Add your interview' })
   expect(add).not.toHaveClass('border')
   await user.click(add)
-  expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toHaveFocus()
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Interviewing for' }), ROLES[1])
-  await user.type(screen.getByRole('textbox', { name: /^Bank/ }), '  Goldman Sachs ')
-  const date = new Date(Date.now() + 10 * 86_400_000)
+  // The same small form as every date, set to Interview: no role or weekly goal in it
+  const form = within(upcoming.getByRole('form', { name: 'Add a date' }))
+  expect(form.getByRole('combobox', { name: 'What' })).toHaveValue('interview')
+  expect(form.getAllByRole('combobox')).toHaveLength(1)
+  expect(form.getByRole('textbox', { name: 'Firm' })).toHaveFocus()
+  await user.type(form.getByRole('textbox', { name: 'Firm' }), '  Goldman Sachs ')
+  const date = calendarDay(10)
   const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-  await user.type(screen.getByLabelText('Interview date'), day)
-  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await user.type(form.getByLabelText('When'), day)
+  await user.click(form.getByRole('button', { name: 'Save' }))
   expect(upcoming.getByText('Goldman Sachs').closest('.rounded-xl')).toHaveTextContent(
     /^Goldman Sachs\w{3}, \w{3} \d{1,2}10 days/,
   )
-  expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({ bank: 'Goldman Sachs' })
-  expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(ROLES[1])
-  // The card itself opens the goals form: no Edit beside the plan row
+  expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({
+    bank: 'Goldman Sachs',
+    interviewDate: day,
+  })
+  // The card itself opens the interview in the form: no Edit beside the plan row
   expect(upcoming.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
-  await user.click(upcoming.getByRole('button', { name: /^Goldman Sachs.*edit goals$/ }))
-  expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+  await user.click(upcoming.getByRole('button', { name: /^Goldman Sachs.*edit$/ }))
+  expect(
+    within(upcoming.getByRole('form', { name: 'Edit Goldman Sachs' })).getByRole('combobox', {
+      name: 'What',
+    }),
+  ).toHaveValue('interview')
+  await user.click(upcoming.getByRole('button', { name: 'Cancel' }))
   // The plan row is a whole-row button: cyan words, an arrow, no "Plan it:" lead-in
   const plan = upcoming.getByRole('button', { name: 'Take the placement test' })
   expect(plan).toHaveClass('w-full')
   expect(upcoming.queryByText(/Plan it/)).not.toBeInTheDocument()
 })
 
-test('Upcoming lists the application dates still ahead, soonest first, each opening to edit or delete', async () => {
+test('Upcoming lists the application dates still ahead, openings before closings, each opening to edit or delete', async () => {
   setRole(IB)
   vi.stubGlobal(
     'fetch',
@@ -192,7 +207,7 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
   )
   const { saveApplication } = await import('@/lib/applicationDates')
   const dayFrom = (n: number) => {
-    const d = new Date(Date.now() + n * 86_400_000)
+    const d = calendarDay(n)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   }
   saveApplication({ firm: 'Lazard', kind: 'opens', date: dayFrom(27) })
@@ -208,14 +223,16 @@ test('Upcoming lists the application dates still ahead, soonest first, each open
   expect(rows()).toEqual([expect.stringMatching(/^LazardOpens .+ · 27 days$/)])
 
   await user.click(upcoming.getByRole('button', { name: 'Add a date' }))
-  const form = within(upcoming.getByRole('form', { name: 'Add an application date' }))
+  const form = within(upcoming.getByRole('form', { name: 'Add a date' }))
   expect(form.getByRole('textbox', { name: 'Firm' })).toHaveFocus()
+  expect(form.getByRole('combobox', { name: 'What' })).toHaveValue('closes')
   await user.type(form.getByRole('textbox', { name: 'Firm' }), ' Goldman Sachs ')
-  await user.type(form.getByLabelText('Date'), dayFrom(11))
+  await user.type(form.getByLabelText('When'), dayFrom(11))
   await user.click(form.getByRole('button', { name: 'Save' }))
+  // Openings come before closings, however soon
   expect(rows()).toEqual([
-    expect.stringMatching(/^Goldman SachsCloses .+ · 11 days$/),
     expect.stringMatching(/^LazardOpens /),
+    expect.stringMatching(/^Goldman SachsCloses .+ · 11 days$/),
   ])
   // The dates live in the Applications tracker, one source for both pages
   const saved = JSON.parse(localStorage.getItem('applications')!) as {
@@ -246,12 +263,12 @@ const noApplications = () => {
   window.dispatchEvent(new StorageEvent('storage', { key: 'applications' }))
 }
 
-test('Upcoming follows the starred banks: a bank icon, when each opens or closes, soonest first, the rest after', async () => {
+test('Upcoming follows the tracker: interview stages first, then openings, then closings, the rest after', async () => {
   setRole(IB)
   noApplications()
   const { blankApplication, saveApplication } = await import('@/data/applications')
   const dayFrom = (n: number) => {
-    const d = new Date(Date.now() + n * 86_400_000)
+    const d = calendarDay(n)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   }
   const add = (firm: string, patch: object) =>
@@ -263,6 +280,8 @@ test('Upcoming follows the starred banks: a bank icon, when each opens or closes
   // Not starred: listed for its date ahead only
   add('Moelis & Company', { closes: dayFrom(5) })
   add('Old Bank', { closes: dayFrom(-2) })
+  // At an interview stage in the tracker: listed first, starred or not
+  add('Centerview Partners', { stage: 'interview' })
   render(<Home />)
   const list = within(
     within(screen.getByRole('region', { name: 'Upcoming dates' })).getByRole('list', {
@@ -270,8 +289,9 @@ test('Upcoming follows the starred banks: a bank icon, when each opens or closes
     }),
   )
   expect(list.getAllByRole('button').map((b) => b.textContent)).toEqual([
-    expect.stringMatching(/^Moelis & CompanyCloses .+ · 5 days$/),
+    'Centerview PartnersFace-to-face Interview',
     expect.stringMatching(/^LazardOpens .+ · 27 days$/),
+    expect.stringMatching(/^Moelis & CompanyCloses .+ · 5 days$/),
     'Evercore',
     'JefferiesOpen',
   ])
@@ -306,12 +326,13 @@ test('a starred bank with no date opens its form to add one, which lands on that
   const user = userEvent.setup()
   render(<Home />)
   await user.click(screen.getByRole('button', { name: 'Evercore' }))
-  const form = within(screen.getByRole('form', { name: 'Edit Evercore' }))
+  const form = within(screen.getByRole('form', { name: 'Add a date' }))
+  expect(form.getByRole('textbox', { name: 'Firm' })).toHaveValue('Evercore')
   // Nothing saved yet to delete
   expect(form.queryByRole('button', { name: 'Delete' })).toBeNull()
-  const date = new Date(Date.now() + 12 * 86_400_000)
+  const date = calendarDay(12)
   await user.type(
-    form.getByLabelText('Date'),
+    form.getByLabelText('When'),
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
   )
   await user.click(form.getByRole('button', { name: 'Save' }))
@@ -358,10 +379,10 @@ test('the strip draws the stages as a track: the one you are on larger, the rest
   expect(nextStep().getByRole('list', { name: 'Your Story' })).toHaveClass('@max-xl:hidden')
 })
 
-test('Weekly goal: a pencil edits the goal in place; once reached the ring is green with a check, no "By Saturday" or "Reached"', async () => {
+test('Weekly goal: the pencil puts − and + beside the ring, each step saved at once; once reached the ring is green with a check, no "By Saturday" or "Reached"', async () => {
   resetProgress()
   setRole(IB)
-  const { setGoals } = await import('@/lib/goals')
+  const { setGoals, currentGoals } = await import('@/lib/goals')
   setGoals({ interviewDate: null, bank: '', weeklyGoal: 10 })
   const user = userEvent.setup()
   const { unmount } = render(<Home />)
@@ -375,18 +396,24 @@ test('Weekly goal: a pencil edits the goal in place; once reached the ring is gr
   expect(week.getByText(/^Goal reached/)).toHaveClass('sr-only')
   expect(week.queryByText('By Saturday')).not.toBeInTheDocument()
   expect(week.queryByText('Reached')).not.toBeInTheDocument()
-  expect(week.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
-  await user.click(week.getByRole('button', { name: 'Edit weekly goal' }))
-  // Just the goal: the role is Home's top row, the bank and date Upcoming's
-  expect(week.getAllByRole('combobox')).toHaveLength(1)
-  await user.selectOptions(week.getByRole('combobox', { name: 'Weekly goal' }), '30')
-  await user.click(week.getByRole('button', { name: 'Save' }))
-  expect((await import('@/lib/goals')).currentGoals()).toMatchObject({
-    weeklyGoal: 30,
-    interviewDate: null,
-    bank: '',
-  })
-  expect(week.getByRole('button', { name: 'Edit weekly goal' })).toHaveFocus()
+  // Nothing to edit until the pencil; no form, no list, no Save
+  expect(week.queryByRole('button', { name: /^(Raise|Lower) weekly goal$/ })).toBeNull()
+  const pencil = week.getByRole('button', { name: 'Change weekly goal' })
+  await user.click(pencil)
+  expect(pencil).toHaveAttribute('aria-pressed', 'true')
+  expect(week.queryByRole('combobox')).toBeNull()
+  expect(week.queryByRole('button', { name: /Save|Cancel/ })).toBeNull()
+  await user.click(week.getByRole('button', { name: 'Raise weekly goal' }))
+  await user.click(week.getByRole('button', { name: 'Raise weekly goal' }))
+  expect(currentGoals()).toMatchObject({ weeklyGoal: 20, interviewDate: null, bank: '' })
+  expect(week.getByText(/^of 20/)).toBeInTheDocument()
+  for (let i = 0; i < 3; i++)
+    await user.click(week.getByRole('button', { name: 'Lower weekly goal' }))
+  expect(currentGoals().weeklyGoal).toBe(5)
+  expect(week.getByRole('button', { name: 'Lower weekly goal' })).toBeDisabled()
+  // Done (the pencil, now a check) or Escape puts the ring back alone
+  await user.click(pencil)
+  expect(week.queryByRole('button', { name: 'Raise weekly goal' })).toBeNull()
 })
 
 test('Weak spots: whole-row buttons ending in cyan words, with no count and no evidence text', async () => {
@@ -473,7 +500,7 @@ test('Upcoming: a passed interview is one row to update, no pill', async () => {
   })
   expect(row).not.toHaveClass('border')
   await user.click(row)
-  expect(screen.getByRole('combobox', { name: 'Interviewing for' })).toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: 'What' })).toHaveValue('interview')
 })
 
 // Chrome 155 returns a promise from scrollTo; an effect that returns it breaks React on unmount,

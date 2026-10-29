@@ -242,7 +242,7 @@ export function SearchDialog({
               >
                 <div
                   id={`${id}-${label}`}
-                  className="flex items-baseline gap-1.5 px-2.5 pt-1.5 pb-1 text-[12px] font-medium text-muted"
+                  className="flex items-baseline gap-1.5 px-2.5 pt-1.5 pb-1 text-[13px] font-medium text-muted"
                 >
                   {label}
                   {q && (
@@ -279,18 +279,18 @@ export function SearchDialog({
                           </span>
                           {/* The date always shows; on phones the topic gives the title its room */}
                           {row.meta && (
-                            <span className="max-w-[40%] shrink-0 truncate text-[12px] text-muted max-sm:hidden">
+                            <span className="max-w-[40%] shrink-0 truncate text-[13px] text-muted max-sm:hidden">
                               {row.meta}
                             </span>
                           )}
                           {row.at && (
-                            <span className="shrink-0 text-[12px] whitespace-nowrap text-muted">
+                            <span className="shrink-0 text-[13px] whitespace-nowrap text-muted">
                               {shortDate(row.at)}
                             </span>
                           )}
                         </div>
                         {row.snippet && (
-                          <p className="mt-0.5 truncate text-[12.5px] text-muted">
+                          <p className="mt-0.5 truncate text-[13px] text-muted">
                             <Marked text={row.snippet} query={q} />
                           </p>
                         )}
@@ -302,24 +302,6 @@ export function SearchDialog({
             ))}
           </div>
         )}
-
-        <div className="flex h-9 shrink-0 items-center gap-4 border-t border-card-border px-4 text-[12px] text-muted max-sm:hidden pointer-coarse:hidden">
-          <span className="flex items-center gap-1.5">
-            <span className="flex gap-0.5">
-              <Kbd>↑</Kbd>
-              <Kbd>↓</Kbd>
-            </span>
-            navigate
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Kbd>↵</Kbd>
-            open
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Kbd>esc</Kbd>
-            close
-          </span>
-        </div>
       </div>
     </Modal>
   )
@@ -328,7 +310,7 @@ export function SearchDialog({
 const Kbd = ({ children, className }: { children: ReactNode; className?: string }) => (
   <kbd
     className={cn(
-      'inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-card-border bg-page px-1 font-sans text-[11px] leading-none font-medium text-muted',
+      'inline-flex h-6 min-w-6 items-center justify-center rounded-[5px] border border-card-border bg-page px-1.5 font-sans text-[13px] leading-none font-medium text-muted',
       className,
     )}
   >

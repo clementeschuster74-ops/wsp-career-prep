@@ -104,7 +104,7 @@ export function MyQuestionDialog({
   // An error under its field, read out with it.
   const error = (key: keyof typeof errors) =>
     errors[key] && (
-      <p id={`${id}-${key}-error`} className="mt-1.5 text-[12.5px] text-weak">
+      <p id={`${id}-${key}-error`} className="mt-1.5 text-[13px] text-weak">
         {errors[key]}
       </p>
     )
@@ -167,7 +167,7 @@ export function MyQuestionDialog({
             {...described('points', `${id}-points-hint`)}
             className={cn('question-note', field, border(errors.points))}
           />
-          <p id={`${id}-points-hint`} className="mt-1.5 text-[12px] text-muted">
+          <p id={`${id}-points-hint`} className="sr-only">
             Up to {LIMITS.keyPoints}, one per bullet. Drills score your answer on them.
           </p>
           {error('points')}
@@ -210,9 +210,6 @@ export function MyQuestionDialog({
           </div>
         </div>
       </div>
-      <p className="mt-4 text-[12px] text-muted">
-        Saved on this device. With a topic, it’s also listed there.
-      </p>
 
       <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
         <button

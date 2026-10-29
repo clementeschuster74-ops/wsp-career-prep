@@ -191,7 +191,15 @@ function Tile({ b }: { b: ReturnType<typeof badgeStatus>[number] }) {
       >
         {b.name}
       </span>
-      <span className="mt-1 text-[12px] leading-snug text-muted tabular-nums">{status}</span>
+      {/* A locked badge's grey emblem already says "not yet"; only dates and counts are shown. */}
+      <span
+        className={cn(
+          'mt-1 text-[13px] leading-snug text-muted tabular-nums',
+          status === 'Not yet' && 'sr-only',
+        )}
+      >
+        {status}
+      </span>
     </div>
   )
 }

@@ -114,7 +114,7 @@ function RailContent({
         <h2 id={titleId} className="text-[15px] font-semibold text-ink-strong">
           In this session
         </h2>
-        <p className="mt-1.5 text-[12.5px] text-card-body">
+        <p className="sr-only">
           {understood} of {syllabus.length} understood{shaky > 0 && ` · ${shaky} shaky`}
         </p>
         <span className="study-meter mt-2" aria-hidden="true">
@@ -146,15 +146,11 @@ function RailContent({
                   {item.title}
                 </span>
                 {now && (
-                  <span className="mt-1 block text-[12.5px] leading-[1.45] text-card-body">
+                  <span className="mt-1 block text-[13px] leading-[1.45] text-card-body">
                     {item.goal}
                   </span>
                 )}
-                {state === 'shaky' && (
-                  <span className="mt-0.5 block text-[12px] text-shaky">
-                    Shaky, we’ll come back to it
-                  </span>
-                )}
+                {state === 'shaky' && <span className="sr-only">Shaky, we’ll come back to it</span>}
               </span>
             </li>
           )
@@ -164,7 +160,7 @@ function RailContent({
         <div className="mt-auto flex flex-col gap-2 border-t border-card-border pt-3.5">
           {started !== undefined && (
             <>
-              <p className="text-[12.5px] text-card-body">
+              <p className="sr-only">
                 Started {date(started)} · {conversations.length}{' '}
                 {conversations.length === 1 ? 'conversation' : 'conversations'}
               </p>

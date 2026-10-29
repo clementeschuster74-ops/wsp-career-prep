@@ -18,7 +18,7 @@ import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { PAGES, TOP_BAR_END, type Page } from '@/data/nav'
 import { cn, relativeDay } from '@/lib/utils'
 import { useCoachChats } from '@/data/coachChats'
-import { useIndicator } from '@/lib/motion'
+import { exit, useIndicator } from '@/lib/motion'
 import { mockHistory, studyHistory } from '@/data/historySearch'
 import { useProgress } from '@/data/progress'
 import { openCoach, pinCoachChat } from '@/lib/coachBridge'
@@ -68,7 +68,7 @@ function HistoryRow({
       >
         <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={1.75} aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{row.title}</span>
-        <span className="shrink-0 text-[12px] text-muted">{relativeDay(row.at)}</span>
+        <span className="shrink-0 text-[13px] text-muted">{relativeDay(row.at)}</span>
       </button>
     </li>
   )
@@ -110,10 +110,13 @@ function ChatPanel({
   onClose: () => void
 }) {
   const titleId = useId()
-  const close = () => {
-    dialog.current?.close()
-    onClose()
-  }
+  // It fades out first; data-closing is cleared with the close, so the next opening starts clean.
+  const close = () =>
+    exit(dialog.current, () => {
+      dialog.current?.removeAttribute('data-closing')
+      dialog.current?.close()
+      onClose()
+    })
   const shown = groups.filter((g) => g.rows.length)
   return (
     <dialog
@@ -144,7 +147,7 @@ function ChatPanel({
           <section key={g.label} aria-label={g.label} className="mt-1">
             {/* A lone group needs no label: the panel's title says what it holds. */}
             {groups.length > 1 && (
-              <h3 className="flex h-8 items-center px-2.5 text-[12px] font-medium text-muted">
+              <h3 className="flex h-8 items-center px-2.5 text-[13px] font-medium text-muted">
                 {g.label}
                 <span className="ml-auto text-muted-faint">{g.rows.length}</span>
               </h3>
@@ -305,7 +308,7 @@ function RowSection({
       className={control ? 'mt-1.5' : 'mt-4'}
     >
       {control ?? (
-        <p id={id} className="px-4 pb-1 text-[12px] font-medium text-muted">
+        <p id={id} className="px-4 pb-1 text-[13px] font-medium text-muted">
           {label}
         </p>
       )}
@@ -714,7 +717,7 @@ export function Sidebar({
               onClick={() => openFromSidebar(onSearch)}
             >
               {!rail && !mobile && (
-                <kbd aria-hidden="true" className="ml-auto font-sans text-[12px] text-muted">
+                <kbd aria-hidden="true" className="ml-auto font-sans text-[13px] text-muted">
                   {SEARCH_KEYS}
                 </kbd>
               )}

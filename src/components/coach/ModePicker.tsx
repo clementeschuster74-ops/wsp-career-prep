@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { COACH_MODES, type CoachMode, type SessionType } from '@/lib/coachMode'
 import { exit } from '@/lib/motion'
@@ -135,11 +135,6 @@ export function SessionPicker({
                   aria-hidden="true"
                 />
                 <span className="flex-1">{m.name}</span>
-                <Check
-                  className={cn('ml-3.5 size-4 shrink-0 text-brand', mode !== value && 'invisible')}
-                  strokeWidth={2.25}
-                  aria-hidden="true"
-                />
               </button>
             )
           })}

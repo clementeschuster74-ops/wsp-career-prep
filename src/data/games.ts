@@ -12,17 +12,9 @@ import groupItPuzzles from './games/group-it.json'
 //   Order Up   put an answer framework's steps in order, three questions a day.
 
 export type GameId = 'group-it' | 'order-up'
-export const GAMES: { id: GameId; name: string; blurb: string }[] = [
-  {
-    id: 'group-it',
-    name: 'Group It',
-    blurb: 'Sixteen terms, four hidden groups. Find them before you make four mistakes.',
-  },
-  {
-    id: 'order-up',
-    name: 'Order Up',
-    blurb: 'Put the steps of three interview answers in the order you’d say them.',
-  },
+export const GAMES: { id: GameId; name: string }[] = [
+  { id: 'group-it', name: 'Group It' },
+  { id: 'order-up', name: 'Order Up' },
 ]
 
 // Day 1 is the first day of the games (a Monday); each day after gets the next puzzle, looping when

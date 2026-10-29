@@ -117,7 +117,7 @@ export function StudySets({ setId }: { setId: string }) {
     // A mock asks the bank's questions; the student's own (MY-1…) can't be asked in one.
     const askable = questions.flatMap((x) => (questionByNumber(x.number) ? x.number : []))
     return (
-      <div className="mt-4">
+      <div className="enter-fade mt-4">
         <button
           type="button"
           onClick={() => navigate(setsUrl(''))}
@@ -212,7 +212,7 @@ export function StudySets({ setId }: { setId: string }) {
           }
         />
       ) : (
-        <>
+        <div className="enter-fade">
           <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
             {newButton(cn(secondaryButton, 'min-h-11 px-4 text-[13.5px]'))}
             {aiButton(cn(primaryButton, 'min-h-11 px-4 text-[13.5px]'))}
@@ -243,7 +243,7 @@ export function StudySets({ setId }: { setId: string }) {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
       {dialogs}
     </>
@@ -338,7 +338,7 @@ export function AddToSetDialog({ question, onClose }: { question: Question; onCl
                 className="size-4 shrink-0 accent-(--color-brand)"
               />
               <span className="min-w-0 flex-1 break-words">{s.name}</span>
-              <span className="shrink-0 text-[12.5px] text-muted tabular-nums">
+              <span className="shrink-0 text-[13px] text-muted tabular-nums">
                 {countLabel(s.items.length)}
               </span>
             </label>
@@ -522,7 +522,7 @@ function AISetDialog({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-4 text-[13px] leading-snug text-weak">
+        <p role="alert" className="enter-fade mt-4 text-[13px] leading-snug text-weak">
           {error}
         </p>
       )}

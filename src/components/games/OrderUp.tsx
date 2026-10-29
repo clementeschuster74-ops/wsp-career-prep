@@ -34,7 +34,7 @@ export function OrderUp({ role, day, onBack }: { role: Role; day: string; onBack
       {questions ? (
         <Rounds role={role} day={day} questions={questions} onBack={onBack} />
       ) : failed ? (
-        <p role="alert" className="mt-4 text-[13px] text-ink">
+        <p role="alert" className="enter-fade mt-4 text-[13px] text-ink">
           Today’s questions didn’t load. Check your connection and{' '}
           <button
             type="button"
@@ -159,7 +159,7 @@ function Rounds({
   return (
     <div ref={box}>
       <p className="mt-4 text-[13px] text-card-body">
-        Question {round + 1} of {rounds.length}. Tap the steps in the order you’d say them.
+        Question {round + 1} of {rounds.length}
       </p>
       <p className="mt-3 text-[15px] leading-snug font-medium text-ink-strong">“{r.question.q}”</p>
       <ol aria-label="Your order" className="mt-4 space-y-2">
@@ -168,7 +168,7 @@ function Rounds({
           const bad = checked && wrong(slot)
           return (
             <li key={slot} className="flex items-start gap-3">
-              <span className="mt-2.5 w-4 shrink-0 text-center text-[12px] font-semibold text-muted">
+              <span className="mt-2.5 w-4 shrink-0 text-center text-[13px] font-semibold text-muted">
                 {slot + 1}
               </span>
               <div
@@ -218,7 +218,7 @@ function Rounds({
 
       {checked ? (
         <>
-          <p role="status" className="mt-4 text-[13px] font-medium text-ink-strong">
+          <p role="status" className="enter-fade mt-4 text-[13px] font-medium text-ink-strong">
             {off ? `${off} of ${r.steps.length} steps out of place.` : 'All in order.'}
           </p>
           <div className="mt-3">

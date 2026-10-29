@@ -65,23 +65,11 @@ const AFTER: Partial<Record<Step, string>> = {
   topics: 'Pick as many as you like.',
 }
 
-const PRACTICE: { id: Practice; label: string; detail: string }[] = [
-  {
-    id: 'full',
-    label: 'Full interview',
-    detail: 'Behavioral and technical, like the real thing',
-  },
-  {
-    id: 'technical',
-    label: 'Technical-heavy',
-    detail: 'Accounting, valuation, M&A, LBOs and more',
-  },
-  { id: 'behavioral', label: 'Behavioral-heavy', detail: 'Your story, motivation and judgment' },
-  {
-    id: 'topics',
-    label: 'Focus on specific topics',
-    detail: 'Technical questions on topics you pick',
-  },
+const PRACTICE: { id: Practice; label: string }[] = [
+  { id: 'full', label: 'Full interview' },
+  { id: 'technical', label: 'Technical-heavy' },
+  { id: 'behavioral', label: 'Behavioral-heavy' },
+  { id: 'topics', label: 'Focus on specific topics' },
 ]
 const ADJUST: { id: Step | 'none'; label: string }[] = [
   { id: 'role', label: 'Role' },
@@ -588,10 +576,7 @@ export function MockCoordinator({
                         return {
                           id: src,
                           label: SOURCE_LABEL[src],
-                          detail:
-                            n === null
-                              ? `The questions that matter most for ${role}`
-                              : `${n} ${n === 1 ? 'question' : 'questions'}`,
+                          tag: n === null ? undefined : `(${n})`,
                           disabled: n === 0 ? SOURCES[src].empty : undefined,
                         }
                       })

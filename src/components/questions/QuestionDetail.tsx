@@ -1014,11 +1014,11 @@ function NotePanel({
             onChange={(e) => change(e.target.value)}
             className="question-note block min-h-32 w-full flex-1 rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
           />
-          <p id={hintId} className="mt-2 text-[12px] text-muted">
+          <p id={hintId} className="sr-only">
             Saved on this device and sent to the AI Coach with your answer.
           </p>
           {/* A fixed row, so nothing moves as it saves or when Delete appears */}
-          <div className="mt-1 flex min-h-11 items-center gap-3 text-[12.5px] text-muted">
+          <div className="mt-1 flex min-h-11 items-center gap-3 text-[13px] text-muted">
             <span role="status" className="flex size-5 items-center justify-center">
               {saved && (
                 <>
@@ -1244,7 +1244,7 @@ function Contents({
             return (
               <li key={x.id}>
                 {newTopic && (
-                  <p className="px-2 pt-4 pb-1 text-[11.5px] font-medium text-muted">{topic}</p>
+                  <p className="px-2 pt-4 pb-1 text-[13px] font-medium text-muted">{topic}</p>
                 )}
                 <button
                   ref={!otherTopic && i === index ? currentRef : undefined}
@@ -1258,7 +1258,7 @@ function Contents({
                       : 'text-ink hover:bg-row hover:text-ink-strong',
                   )}
                 >
-                  <span className="w-[62px] shrink-0 text-[12px] font-medium whitespace-nowrap text-muted tabular-nums">
+                  <span className="w-[62px] shrink-0 text-[13px] font-medium whitespace-nowrap text-muted tabular-nums">
                     {numberOf(x)}
                   </span>
                   <span className="min-w-0 flex-1">{x.q}</span>
@@ -1305,7 +1305,7 @@ function BrowsingLine({
     <div
       role="group"
       aria-label="Browsing"
-      className={cn('flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted', className)}
+      className={cn('flex flex-wrap items-center gap-1.5 text-[13px] text-muted', className)}
     >
       {browsing.filters.map((f) => (
         <FilterItem key={f.key} label={f.label} icon={f.icon} remove={f.remove} />

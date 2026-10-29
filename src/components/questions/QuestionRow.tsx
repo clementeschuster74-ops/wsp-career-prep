@@ -92,7 +92,7 @@ export function QuestionRow({
             className="flex w-full items-start gap-3 text-left after:absolute after:inset-0 after:rounded-xl"
           >
             {/* Permanent number, the same under any filter */}
-            <span className="mt-[2.5px] w-[62px] shrink-0 text-[12px] font-medium whitespace-nowrap text-muted tabular-nums">
+            <span className="mt-[2.5px] w-[62px] shrink-0 text-[13px] font-medium whitespace-nowrap text-muted tabular-nums">
               {numberOf(x)}
             </span>
             <span className="min-w-0 flex-1 text-[15px] leading-[1.55] font-medium text-ink-strong">

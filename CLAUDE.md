@@ -56,6 +56,10 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 - UI: follow `DESIGN.md` and reuse existing components and `--color-*` tokens. Use Impeccable
   commands (`/critique`, `/polish`, `/audit`, ...). Must work light and dark, 320px to desktop,
   200% zoom, keyboard, visible focus, 44px targets, reduced motion.
+- Menus and dropdowns: always open downward from their control, never flipped up over it (scroll
+  to make room, `src/lib/dropDown.ts`); only a composer pinned to the window's bottom opens up. The
+  chosen option is bold Prep Cyan on the Brand Soft tint, with no check icon. A star or mark sits
+  right before its name.
 - Always: a dashboard's first screen fits the viewport as a complete composition, ending at the end
   of a section, never cut off mid-tile at the bottom; scrolling after that is fine. Never clip
   text. Details in `Apple/DESIGN.md` (The First Screen Rule, The Whole Words Rule).

@@ -96,11 +96,8 @@ function WeekView({
       >
         Brain Teasers
       </h2>
-      <p className="mt-1 text-[13px] text-card-body">
-        A couple of minutes a day on the same material as your drills.
-      </p>
 
-      <div className="mt-5 flex items-center gap-1">
+      <div className="mt-4 flex items-center gap-1">
         <button
           type="button"
           aria-label="Earlier week"
@@ -138,8 +135,8 @@ function WeekView({
           >
             {g.name}
           </h3>
-          <p className="mt-0.5 text-[13px] text-card-body">{g.blurb}</p>
-          <ul className="mt-3 grid gap-2 @md:grid-cols-4 @2xl:grid-cols-7">
+          {/* Another week's days fade in (keyed, so only a week change replays it) */}
+          <ul key={monday} className="enter-fade mt-3 grid gap-2 @md:grid-cols-4 @2xl:grid-cols-7">
             {days.map((key) => {
               const played = games[`${g.id}:${key}`]
               const open = isOpen(key)
@@ -163,7 +160,7 @@ function WeekView({
                     <span className="flex items-baseline gap-1.5 @md:flex-col @md:gap-0">
                       <span
                         className={cn(
-                          'text-[11.5px] font-medium',
+                          'text-[13px] font-medium',
                           isToday ? 'text-brand' : 'text-muted',
                         )}
                       >
@@ -178,7 +175,7 @@ function WeekView({
                         {date}
                       </span>
                     </span>
-                    <span className="flex items-center gap-1.5 text-[12.5px]">
+                    <span className="flex items-center gap-1.5 text-[13px]">
                       {tag ? (
                         <>
                           <ScoreDot band={tag.band} />

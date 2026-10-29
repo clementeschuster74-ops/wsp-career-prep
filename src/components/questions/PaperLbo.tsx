@@ -226,10 +226,7 @@ export function PaperLbo() {
             </button>
           ))}
         </div>
-        <p
-          id={`${id}-level-about`}
-          className="min-w-0 flex-[1_1_16rem] text-[14px] text-balance text-muted"
-        >
+        <p id={`${id}-level-about`} className="sr-only">
           {LBO_LEVELS.find((l) => l.id === level)!.blurb}
         </p>
       </div>
@@ -237,7 +234,7 @@ export function PaperLbo() {
       {saveFailed && (
         <p
           role="alert"
-          className="mt-4 rounded-lg border border-card-border px-4 py-3 text-[14px] text-card-body"
+          className="enter-fade mt-4 rounded-lg border border-card-border px-4 py-3 text-[14px] text-card-body"
         >
           This case couldn’t be saved on this device. Your work stays here until you leave.
         </p>
@@ -316,7 +313,7 @@ export function PaperLbo() {
               onChange={(v) => estimate('irr', v)}
             />
           </div>
-          <details className="mt-4 border-y border-card-border">
+          <details className="fold mt-4 border-y border-card-border">
             <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-semibold text-ink-strong">
               Assumptions &amp; scoring
             </summary>
@@ -351,7 +348,7 @@ export function PaperLbo() {
           tabIndex={-1}
           aria-labelledby={`${id}-solution`}
           role="region"
-          className="mt-8 border-t border-card-border pt-7 outline-none"
+          className="enter-rise mt-8 border-t border-card-border pt-7 outline-none"
         >
           <h3 id={`${id}-solution`} className="question-card-label">
             Solution
@@ -573,7 +570,7 @@ function Grade({ ok, label, review }: { ok: boolean; label: string; review: stri
 
 function Disclosure({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="mt-6 border-t border-card-border">
+    <details className="fold mt-6 border-t border-card-border">
       <summary className="flex min-h-12 cursor-pointer items-center text-[14px] font-semibold text-ink-strong">
         {title}
       </summary>

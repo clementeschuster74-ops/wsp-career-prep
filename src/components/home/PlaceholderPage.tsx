@@ -3,12 +3,10 @@ import type { LucideIcon } from 'lucide-react'
 // Stand-in for sections that aren't designed yet.
 export function PlaceholderPage({
   title,
-  blurb,
   icon: Icon,
   message = 'Coming soon',
 }: {
   title: string
-  blurb: string
   icon: LucideIcon
   message?: string
 }) {
@@ -21,7 +19,6 @@ export function PlaceholderPage({
       <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-card-border-hover px-6 py-16 text-center">
         <Icon className="size-7 text-icon-muted" strokeWidth={1.75} />
         <p className="mt-3 text-[14px] font-medium text-ink-strong">{message}</p>
-        <p className="mt-1 max-w-sm text-[12.5px] leading-normal text-card-body">{blurb}</p>
       </div>
     </div>
   )

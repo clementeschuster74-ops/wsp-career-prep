@@ -86,9 +86,10 @@ flow and the design system.
   hidden from screen readers) stays at the top of the window, matching the real columns' widths and
   sideways scroll. The status menu floats (fixed) under or over its cell and closes on scroll or
   resize like a native dropdown. Tier bands, all open at first: Bulge Bracket, Elite Boutique,
-  Middle Market, More banks (`src/data/firms.ts`, names only). Columns as Trackr's: My status
-  (`StatusMenu.tsx`, Trackr's 13 stages from Interested to Not Applied; only Not Applied italic;
-  saved ids keep their meaning, e.g. `superday` is Assessment Centre), Company name, Program name
+  Middle Market, Regionals (`src/data/firms.ts`, names only: Trackr's tiers plus the owner's calls).
+  Columns as Trackr's: My status (`StatusMenu.tsx`, Trackr's 13 stages from Interested to Not
+  Applied; only Not Applied italic; saved ids keep their meaning, e.g. `superday` is Assessment
+  Centre), Company name, Program name
   (one line; a link when there is a posting), Opening date (green once open, blue in its first
   week), Closing date (green while open), Latest stage, Locations ("N locations" when several), Last
   year opening, Materials (CL when a cover letter is required), Notes (first line). Banks' own

@@ -62,7 +62,7 @@ export function EmptyList({
   return (
     <div
       data-empty
-      className="mx-auto my-auto flex max-w-[26rem] flex-col items-center py-12 text-center"
+      className="enter-fade mx-auto my-auto flex max-w-[26rem] flex-col items-center py-12 text-center"
     >
       {Icon && <Icon aria-hidden="true" className="mb-5 size-10 text-muted" strokeWidth={1.25} />}
       <h2 className="text-[20px] leading-7 font-semibold tracking-[-0.015em] text-ink-strong">

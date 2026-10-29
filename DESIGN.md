@@ -529,7 +529,7 @@ also the polite live region. The orb shrinks on short screens so the pill never 
 **Mode slot.** Between the field and the controls sits one optional slot for the AI Coach's mode.
 On the start screen's Sessions it holds the type picker, a compact 36px pill (icon, Study or Mock,
 chevron; 13px, 44px hit area) whose ~200px radio menu opens upward with two 44px rows: a plain
-muted icon, the name, and a Prep Cyan check on the current type. Inside a
+muted icon and the name, the current type's name in Prep Cyan (no check). Inside a
 conversation it is a quiet Muted label, because the mode is fixed there. In a narrow composer the
 field takes the first row and +, the mode, dictation (and Mock's voice) and send share the second;
 below a 336px composer the pill drops its name and keeps its icon and chevron.
@@ -641,8 +641,8 @@ three, study and mock together) and two suggestions for the type, with a See all
 
 AI Coach / Sessions / Study / All sessions: small titled sections (in progress, For you, Finished),
 then every session with search, topic tabs and filters. Work in progress sits in one
-hairline-bordered list (a type badge, title, next step, a count with a thin Meter Cyan bar,
-when); suggestions are two-column cards with "N concepts"; finished rows carry their meta and one
+hairline-bordered list (a type badge, title, next step, a thin Meter Cyan bar whose count is
+for screen readers, when); suggestions are two-column cards with "N concepts"; finished rows carry their meta and one
 action. Empty sections say so in one honest line. Each session card's 36px Phosphor duotone icon
 fills with its row's color from `ICON_FILLS` (`src/data/curriculum.ts`: light blue, mint, violet,
 salmon, periwinkle, peach, blue-grey, pink), the same in both themes, under the ink outline: the
@@ -651,10 +651,10 @@ one deliberate exception to the Twin Token Rule, kept because students recognise
 ### Study session rail
 
 From 1100px a study session has a 320px Surface rail, "In this session", beside the 720px chat:
-the understood count and bar, then the syllabus in order, one mark per concept (understood is a
-filled Progress Green check, shaky a half-filled Shaky circle with its note, current a Prep
-Cyan ring and dot on a Row Tint band with its goal, not started a faint ring), and a footer with
-when it started, its conversations and New conversation. Narrower, a "Concept X of Y" button in the
+a bar (its understood count for screen readers), then the syllabus in order, one mark per
+concept (understood is a filled Progress Green check, shaky a half-filled Shaky circle, current a
+Prep Cyan ring and dot on a Row Tint band with its goal, not started a faint ring), and New
+conversation; the marks and bar carry what words used to, which stay for screen readers. Narrower, a "Concept X of Y" button in the
 breadcrumb bar opens the same content as a modal sheet (from the side; from the bottom on phones).
 
 ### Coach Conversation (signature)

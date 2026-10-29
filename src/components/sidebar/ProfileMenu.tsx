@@ -65,7 +65,6 @@ export function ProfileMenu() {
         <Avatar name={name} />
         <span className="min-w-0 flex-1 text-left">
           <span className="block truncate text-[13px] font-medium text-ink-strong">{name}</span>
-          <span className="block truncate text-[12px] text-muted">{role}</span>
         </span>
         <ChevronUp
           aria-hidden="true"
@@ -162,7 +161,7 @@ export function ProfileMenu() {
               />
               Send feedback
             </button>
-            <p className="mt-1 text-[12.5px] leading-snug text-muted">
+            <p className="mt-1 text-[13px] leading-snug text-muted">
               Wall Street Prep sees your name, role and practice (pages, time and results) to follow
               your progress, never your notes or answers.
             </p>

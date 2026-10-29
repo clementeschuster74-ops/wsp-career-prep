@@ -166,7 +166,13 @@ function Start({ role }: { role: Role }) {
               strokeWidth={2}
             />
             <dt className="text-[13.5px] leading-5 font-medium text-ink-strong">{title}</dt>
-            <dd className="text-[13px] leading-5 text-card-body max-[700px]:col-start-2">
+            <dd
+              className={cn(
+                'text-[13px] leading-5 text-card-body max-[700px]:col-start-2',
+                // Only the topic counts are shown; a row's title says the rest.
+                typeof detail === 'string' && 'sr-only',
+              )}
+            >
               {detail}
             </dd>
           </div>
@@ -178,7 +184,7 @@ function Start({ role }: { role: Role }) {
           <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
         </button>
         {last && (
-          <p className="min-w-0 flex-[1_1_260px] text-[12.5px] leading-5 text-card-body">
+          <p className="min-w-0 flex-[1_1_260px] text-[13px] leading-5 text-card-body">
             This replaces your test from {formatDay(last.startedAt)}. Its answers stay in your
             practice.
           </p>
@@ -268,9 +274,6 @@ function Runner({ test }: { test: Placement }) {
           Scoring your last {pending.length === 1 ? 'answer' : `${pending.length} answers`}…
         </p>
       )}
-      <p className="mt-3 text-[12px] text-card-body">
-        Answers save as you go. Results and your plan come at the end.
-      </p>
     </>
   )
 }
@@ -310,7 +313,7 @@ function Ask({
       className="enter-fade mt-6 rounded-xl border border-card-border bg-surface px-6 py-5 max-[700px]:px-4"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[12px] text-card-body">
+        <p className="text-[13px] text-card-body">
           {CHAPTER_SHORT[item.topic]} ·{' '}
           {TIER_LABEL[tierOf(role, x) === 'always' ? 'always' : 'usually'].label}
         </p>
@@ -330,7 +333,7 @@ function Ask({
       >
         {x.q}
       </h2>
-      <label className="mt-5 block text-[12px] text-card-body">
+      <label className="mt-5 block text-[13px] text-card-body">
         Your answer
         <span className="relative mt-1.5 block">
           <textarea
@@ -362,7 +365,7 @@ function Ask({
                 else speech.start(text)
               }}
               className={cn(
-                'absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full border border-card-border-hover px-3 text-[12.5px] font-medium transition-colors',
+                'absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full border border-card-border-hover px-3 text-[13px] font-medium transition-colors',
                 speech.listening ? 'bg-brand-soft text-brand' : 'bg-surface text-ink hover:bg-row',
               )}
             >
@@ -384,7 +387,7 @@ function Ask({
         </span>
       </label>
       {speech.error && (
-        <p role="alert" className="mt-2 text-[12.5px] text-ink">
+        <p role="alert" className="mt-2 text-[13px] text-ink">
           {speech.error}
         </p>
       )}
@@ -447,15 +450,13 @@ function Results({ test }: { test: Placement }) {
   const sum = (k: TestResult) => topics.reduce((n, t) => n + t[k], 0)
   const [right, partly, wrong] = [sum('right'), sum('partly'), sum('wrong')]
   const answered = right + partly + wrong
-  const stopped = topics.filter((t) => t.stopped).map((t) => CHAPTER_SHORT[t.topic])
   const plan = planApplies(progress.plan, role, goals.interviewDate) ? progress.plan! : null
   return (
     <>
       <Title>Placement test results</Title>
-      <p className="mt-1.5 text-[12.5px] text-card-body">
-        {formatDay(test.startedAt)} · {role} · {answered} answered
-        {stopped.length ? ` (${stopped.join(', ')} stopped early)` : ''} ·{' '}
-        {test.byRules ? `${test.byRules} scored by key terms, AI wasn’t available` : 'scored by AI'}
+      <p className="mt-1.5 text-[13px] text-card-body">
+        {formatDay(test.startedAt)} · {role}
+        {test.byRules ? ` · ${test.byRules} scored by key terms, AI wasn’t available` : ''}
       </p>
 
       <div className="enter-rise mt-6 rounded-xl border border-card-border bg-surface px-5 py-4">
@@ -495,13 +496,13 @@ function Results({ test }: { test: Placement }) {
           return (
             <li
               key={t.topic}
-              className="grid grid-cols-[minmax(0,1fr)_minmax(120px,200px)_170px] items-center gap-4 px-1 py-3 max-[600px]:grid-cols-[minmax(0,1fr)_auto] max-[600px]:gap-2"
+              className="grid grid-cols-[minmax(0,1fr)_minmax(120px,200px)_190px] items-center gap-4 px-1 py-3 max-[600px]:grid-cols-[minmax(0,1fr)_auto] max-[600px]:gap-2"
             >
               <span className="min-w-0 text-[13.5px] font-medium text-ink-strong">
                 {t.topic}
                 {t.stopped && (
-                  <span className="block text-[12px] font-normal text-card-body">
-                    Stopped early: study it before more questions
+                  <span className="block text-[13px] font-normal text-card-body">
+                    Stopped early
                   </span>
                 )}
               </span>
@@ -511,7 +512,7 @@ function Results({ test }: { test: Placement }) {
                 total={n}
                 className="h-1.5 max-[600px]:order-last max-[600px]:col-span-2"
               />
-              <span className="text-right text-[12.5px] text-card-body tabular-nums">
+              <span className="text-right text-[13px] text-card-body tabular-nums">
                 {t.right} right · {t.partly} partly · {t.wrong} wrong
               </span>
             </li>
@@ -519,7 +520,7 @@ function Results({ test }: { test: Placement }) {
         })}
       </ul>
 
-      <details className="mt-6">
+      <details className="fold mt-6">
         <summary className="flex min-h-9 cursor-pointer items-center text-[15px] font-semibold text-ink-strong">
           Every answer
         </summary>
@@ -535,11 +536,9 @@ function Results({ test }: { test: Placement }) {
                     onClick={() => navigate(`${PAGE_PATH['question-bank']}/${x.number}`)}
                     className="flex min-h-11 w-full items-center gap-3 px-1 text-left text-[13px] transition-colors hover:bg-row"
                   >
-                    <span className="w-14 shrink-0 text-[11.5px] tracking-[0.02em] text-muted">
-                      {x.number}
-                    </span>
+                    <span className="w-14 shrink-0 text-[13px] text-muted">{x.number}</span>
                     <span className="min-w-0 flex-1 py-2 text-ink">{x.q}</span>
-                    <span className="flex shrink-0 items-center gap-1 text-[12px] text-ink">
+                    <span className="flex shrink-0 items-center gap-1 text-[13px] text-ink">
                       <Icon
                         className={cn(
                           'size-3.5',

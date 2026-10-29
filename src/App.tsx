@@ -274,7 +274,6 @@ export default function App() {
         ) : page !== 'coaching' ? (
           <PlaceholderPage
             title={current.label}
-            blurb={current.blurb}
             icon={current.icon}
             message={page === 'books' ? 'No books loaded' : undefined}
           />
