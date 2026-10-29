@@ -156,6 +156,8 @@ enum Route: Codable, Hashable, Sendable {
     }
     /// The Question Bank's list state; filter changes replace it, they don't push.
     var questionView = QuestionView()
+    /// The Applications tracker's program, search and filters (the web's /applications?program=…).
+    var applicationsView = ApplicationsLogic.Query()
     /// Counts the links opened (`openLink`), so a screen a link pops can tell that from Back.
     var links = 0
     /// History search (the web's ⌘K dialog) is showing.

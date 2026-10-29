@@ -5,7 +5,7 @@ import SwiftUI
 /// src/components/report/ScoreTrend.tsx. Whether the student is improving: their average drill
 /// score for each of the last 12 weeks, one Swift Charts bar per week out of 10. Weeks without a
 /// scored drill get no bar rather than reading as 0. Under the chart, one line describes the week
-/// shown ("This week: average 8.2 across 66 answers"); a short Bankers' Green rule sits under that
+/// shown ("This week: average 8.2 across 66 answers"); a short Prep Cyan rule sits under that
 /// week's bar. Until the first scored drill the card holds the web's empty copy instead.
 /// ReportCardView places it on Progress (two thirds of the row beside Mock interviews on iPad and
 /// Mac).

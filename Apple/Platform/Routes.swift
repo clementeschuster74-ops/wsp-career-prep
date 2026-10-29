@@ -275,6 +275,8 @@ enum Routes {
         /// The list the link shows, or the one an opened question steps through; nil leaves the
         /// window's list as it is.
         var questionView: QuestionView?
+        /// The tracker's program, search and filters a link names; nil leaves them as they are.
+        var applicationsView: ApplicationsLogic.Query?
         /// /home?plan: Home opens the study plan's dialog.
         var plan = false
     }
@@ -371,7 +373,10 @@ enum Routes {
             return Target(page: .networking)
 
         case .applications:
-            return Target(page: .applications)
+            // Applications.tsx reads ?program, status, open, loc, cover and q.
+            let keys = ["program", "status", "open", "loc", "cover", "q"]
+            let params = Dictionary(uniqueKeysWithValues: keys.compactMap { key in location.get(key).map { (key, $0) } })
+            return Target(page: .applications, applicationsView: ApplicationsLogic.Query(params: params))
 
         case .books:
             return Target(page: .books)
@@ -401,6 +406,7 @@ extension Router {
         forgetMove(on: target.page, keeping: target.path)
         paths[target.page] = target.path
         if let view = target.questionView { questionView = view }
+        if let view = target.applicationsView { applicationsView = view }
         showsPlan = target.plan
         return target
     }
