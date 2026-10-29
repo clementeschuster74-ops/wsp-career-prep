@@ -60,9 +60,7 @@ struct ResumeJobsSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { dismiss() }
-                    }
+                    SheetClose { dismiss() }
                     if scope != .saved {
                         ToolbarItem(placement: .primaryAction) {
                             Button { load(refresh: true) } label: {

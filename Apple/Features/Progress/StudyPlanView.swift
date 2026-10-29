@@ -413,9 +413,7 @@ private struct StudyPlanSheet: View {
             #endif
             .toolbar {
                 // The web's X and Done, as the system's close button (Esc presses it).
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close, action: onClose)
-                }
+                SheetClose(label: "Close", action: onClose)
             }
             .safeAreaBar(edge: .bottom) { footer }
         }

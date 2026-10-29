@@ -435,10 +435,7 @@ struct ReportProblemSheet: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         if model.sent {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(role: .close) { dismiss() }
-                    .keyboardShortcut(.defaultAction)
-            }
+            SheetClose(label: "Close") { dismiss() }
         } else {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }

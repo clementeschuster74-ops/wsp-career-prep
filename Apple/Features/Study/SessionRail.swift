@@ -193,9 +193,7 @@ struct SessionRailInspector: View {
                     .navigationBarTitleDisplayMode(.inline)
                     #endif
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { close() }
-                        }
+                        SheetClose { close() }
                     }
             }
             .presentationDetents(detents)
