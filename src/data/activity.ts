@@ -51,25 +51,51 @@ export function practiceDays(p: Progress) {
 // Consecutive days with practice: the current run (ending today, or yesterday while today has
 // none yet, so a streak isn't shown as broken in the morning) and the longest ever. Days are
 // counted on the calendar, so a daylight-saving change can't skip or repeat one.
-export function streaks(days: ReadonlySet<string>, now = Date.now()) {
+// Streak freezes repair a break on their own: every FREEZE_EVERY days in a row earns one (up to
+// FREEZE_MAX held), and a missed day spends one, so the run carries on over it (that day adds
+// nothing to it). All of it is worked out from the practice days, so nothing more is saved and
+// every place that shows a streak agrees. `freeze` false counts plain runs (the daily puzzle).
+export const FREEZE_EVERY = 7
+export const FREEZE_MAX = 2
+export function streakState(days: ReadonlySet<string>, now = Date.now(), freeze = true) {
   const today = new Date(now)
-  const back = (n: number) =>
-    dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - n).getTime())
-  let current = 0
-  for (let n = days.has(back(0)) ? 0 : 1; days.has(back(n)); n++) current++
+  const todayKey = dayKey(today.getTime())
   // Days after today don't count (saved data can't be ahead of now)
-  const sorted = [...days].filter((k) => k <= back(0)).sort()
+  const first = [...days].filter((k) => k <= todayKey).sort()[0]
+  const frozen = new Set<string>()
+  let current = 0
   let longest = 0
-  let run = 0
-  let prev = ''
-  for (const key of sorted) {
-    const [y, m, d] = key.split('-').map(Number)
-    const before = dayKey(new Date(y, m - 1, d - 1).getTime())
-    run = prev === before ? run + 1 : 1
-    longest = Math.max(longest, run)
-    prev = key
+  let freezes = 0
+  let earning = 0
+  if (first) {
+    const [y, m, d] = first.split('-').map(Number)
+    for (let i = 0; ; i++) {
+      const key = dayKey(new Date(y, m - 1, d + i).getTime())
+      if (key > todayKey) break
+      if (days.has(key)) {
+        longest = Math.max(longest, ++current)
+        if (freeze && ++earning === FREEZE_EVERY) {
+          earning = 0
+          freezes = Math.min(FREEZE_MAX, freezes + 1)
+        }
+      } else if (key === todayKey) {
+        // Today isn't over: the run stands until it is
+      } else if (current > 0 && freezes > 0) {
+        freezes--
+        frozen.add(key)
+      } else {
+        current = 0
+        earning = 0
+      }
+    }
   }
-  return { current, longest: Math.max(longest, current) }
+  // How many more days in a row earn the next freeze; 0 while holding the most
+  const toNext = freeze && freezes < FREEZE_MAX ? FREEZE_EVERY - earning : 0
+  return { current, longest, freezes, frozen, toNext }
+}
+export function streaks(days: ReadonlySet<string>, now = Date.now(), freeze = true) {
+  const { current, longest } = streakState(days, now, freeze)
+  return { current, longest }
 }
 
 const rangeStart = (days: number | null, now: number) =>

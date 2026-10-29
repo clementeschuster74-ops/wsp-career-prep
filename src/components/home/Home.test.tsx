@@ -19,7 +19,7 @@ const calendarDay = (n: number) => {
   return d
 }
 
-test('Your next step is one mock interview on what’s left of the stage, its parts a checklist, the AI’s reason unread', async () => {
+test('Your next step is one mock interview on what’s left of the stage, each part opening on its own, the AI’s reason unread', async () => {
   setRole(IB)
   window.history.replaceState(null, '', '/home')
   const story = storyQuestions(IB)
@@ -39,9 +39,9 @@ test('Your next step is one mock interview on what’s left of the stage, its pa
     timeout: 3000,
   })
   expect(card).not.toHaveTextContent(reason)
-  // Each question is listed with where it stands, not as a link of its own
-  expect(nextStep().getByText(nameOf(story[1]))).toBeInTheDocument()
-  expect(nextStep().queryByRole('button', { name: nameOf(story[1]) })).not.toBeInTheDocument()
+  // Each question is listed with where it stands, and opens on its own
+  await user.click(nextStep().getByRole('button', { name: nameOf(story[1]) }))
+  expect(window.location.pathname).not.toBe('/home')
   await user.click(card)
   expect(window.location.pathname).toBe('/mock-interviews/new')
   const params = new URLSearchParams(window.location.search)
@@ -89,7 +89,6 @@ test('Path: five stages as a map, the next step marked Start, each step opening 
   window.history.replaceState(null, '', '/path')
   render(<Home />)
   expect(screen.getByRole('heading', { level: 1, name: 'Path' })).toBeInTheDocument()
-  expect(screen.getByText('Just getting started')).toBeInTheDocument()
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
     'Your Story, you’re here',
     'Core Technicals',
@@ -127,11 +126,11 @@ test('the practice streak is in the top bar, grey at 0, and opens the last seven
   expect(days).toHaveLength(7)
   expect(days[6]).toHaveAccessibleName(/: not yet$/)
   expect(streak.getByRole('button', { name: /Answer a question to start one/ })).toBeInTheDocument()
-  // Nothing started or starred yet: Quick actions offers a topic, and the resume (AI Coach is
-  // in the sidebar)
+  // Nothing started or starred yet: Quick actions offers a topic, and the resume: with no job,
+  // bank or interview to tailor it for, raising its score (AI Coach is in the sidebar)
   const quick = within(screen.getByRole('region', { name: 'Quick actions' }))
   expect(quick.getByRole('button', { name: /^Drill a topic/ })).toBeInTheDocument()
-  expect(quick.getByRole('button', { name: /^Work on your resume/ })).toBeInTheDocument()
+  expect(quick.getByRole('button', { name: /^Improve your resume score/ })).toBeInTheDocument()
   expect(quick.queryByRole('button', { name: /^Ask AI Coach/ })).not.toBeInTheDocument()
   expect(quick.queryByRole('button', { name: /^Jump back in/ })).not.toBeInTheDocument()
 })
@@ -295,9 +294,8 @@ test('Upcoming follows the tracker: interview stages first, then openings, then 
     'Evercore',
     'JefferiesOpen',
   ])
-  const lazard = list.getByRole('button', { name: /^Lazard/ })
-  expect(lazard.querySelector('.lucide-landmark')).not.toBeNull()
-  expect(lazard.querySelector('.lucide-calendar-clock')).toBeNull()
+  // The banks' rows are words only: the interview above keeps the one icon
+  expect(list.getByRole('button', { name: /^Lazard/ }).querySelector('svg')).toBeNull()
   // Nothing to say about the program while a bank is there once
   expect(list.queryByText(/Summer Analyst/)).toBeNull()
 })
@@ -478,13 +476,11 @@ test('Achievements names the badge you are nearest to, without how it is earned'
   expect(copy.textContent).toMatch(/^\S.*\S$/)
 })
 
-test('Path says where it stands in words, with a segment for each stage, and keeps the role beside the title', () => {
+test('Path goes from its title (the role beside it) straight to the map', () => {
   setRole(IB)
   window.history.replaceState(null, '', '/path')
   render(<Home />)
-  const standing = screen.getByText('Just getting started')
-  expect(standing.parentElement).toHaveTextContent(/^Just getting started0 of 5 stages done$/)
-  expect(standing.parentElement!.querySelectorAll('[aria-hidden] > span')).toHaveLength(5)
+  expect(screen.queryByText('Just getting started')).not.toBeInTheDocument()
   const title = screen.getByRole('heading', { level: 1, name: 'Path' })
   expect(title.parentElement).toContainElement(screen.getByRole('combobox', { name: 'Role' }))
 })

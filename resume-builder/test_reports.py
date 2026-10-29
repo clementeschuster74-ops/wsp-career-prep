@@ -127,7 +127,17 @@ class SqliteStoreTests(unittest.TestCase):
         call(server, '/api/reports', report())
         summary = get(server, '/api/owner/summary?days=7', self.owner)[1]
         self.assertEqual(summary['totals'], {'students': 2, 'newStudents': 2, 'returning': 0, 'activeSeconds': 165,
-                                             'questions': 1, 'drills': 2, 'aiMessages': 1, 'mocks': 1, 'averageScore': 7.0})
+                                             'questions': 1, 'drills': 2, 'aiMessages': 1, 'mocks': 1, 'averageScore': 7.0,
+                                             'practicing': 2})
+        # Growth: this week's two students are new and practicing; the week before had none.
+        self.assertEqual({k: summary['weekly'][-1][k] for k in ('students', 'practicing', 'new', 'returning', 'drills', 'ai')},
+                         {'students': 2, 'practicing': 2, 'new': 2, 'returning': 0, 'drills': 2, 'ai': 1})
+        self.assertEqual((len(summary['weekly']), summary['previous']['students']), (12, 0))
+        self.assertEqual(summary['retention'][-1], {'week': summary['weekly'][-1]['week'], 'students': 2, 'active': [2]})
+        self.assertEqual({k: summary['audience'][k] for k in ('today', 'week', 'month', 'everyone', 'seenWeek', 'dormant')},
+                         {'today': 2, 'week': 2, 'month': 2, 'everyone': 2, 'seenWeek': 2, 'dormant': 0})
+        self.assertEqual(sum(h['students'] for h in summary['hours']), 2)
+        self.assertEqual(summary['ai'], [{'surface': 'ask', 'turns': 1}])
         self.assertEqual(sorted((r['role'], r['students']) for r in summary['roles']), [('Investment Banking', 1), ('Private Equity', 1)])
         self.assertEqual(sum(h['seconds'] for h in summary['hours']), 165)
         self.assertEqual([s['students'] for s in summary['journey']], [2, 1, 2, 1, 1])
@@ -148,6 +158,19 @@ class SqliteStoreTests(unittest.TestCase):
         timeline = get(server, f'/api/owner/visitor?id={first}', self.owner)[1]
         self.assertEqual(sorted(e['name'] for e in timeline['events']), ['ai', 'drill', 'mark', 'reveal', 'view', 'view'])
         self.assertEqual([r['target'] for r in timeline['reports']], ['ACC-3'])
+
+    def test_growth_counts_returning_students_by_week_and_keeps_each_cohort(self):
+        server = self.serve()
+        with days_ago(8):
+            call(server, '/api/events', batch(drill('ACC-3', 6)))
+        call(server, '/api/events', batch(drill('ACC-3', 9)))
+        summary = get(server, '/api/owner/summary?days=7', self.owner)[1]
+        self.assertEqual((summary['weekly'][-1]['returning'], summary['weekly'][-1]['new']), (1, 0))
+        cohort = summary['retention'][-1]
+        self.assertEqual((cohort['students'], cohort['active'][0], cohort['active'][-1]), (1, 1, 1))
+        self.assertEqual((summary['previous']['students'], summary['previous']['drills']), (1, 1))
+        self.assertEqual({k: summary['audience'][k] for k in ('today', 'week', 'month', 'practicingWeek')},
+                         {'today': 1, 'week': 1, 'month': 1, 'practicingWeek': 1})
 
     def test_one_students_profile_says_where_they_are_strong_and_what_they_miss(self):
         server = self.serve()

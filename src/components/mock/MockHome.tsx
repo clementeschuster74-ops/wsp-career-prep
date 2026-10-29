@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, Search, Trophy } from 'lucide-react'
+import { Clock, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
 import { ScoreDot } from '@/components/questions/MetaIcons'
@@ -73,9 +73,9 @@ function resultOf(item: Suggestion, role: Role, progress: Progress) {
   return { last, pass: kind ? mockProgress(role, progress, kind) : null }
 }
 
-// A card is its title and its length with a clock, then icons for how it last went (a band dot,
-// once tried) and whether its pass is earned (a trophy, green when passed); the words are for
-// screen readers.
+// A card is its title and its length with a clock, then how it last went (a band dot, once tried)
+// and, for the kinds that count toward Ready, where its pass stands in words: Passed in green, or
+// the best try so far; nothing until tried. The whole card is the way in, so it needs no arrow.
 function SuggestionRow({
   item,
   result,
@@ -102,20 +102,13 @@ function SuggestionRow({
               <span className="sr-only">, last: {bandLabel(last)}</span>
             </span>
           )}
-          {pass && (
-            <span className="flex">
-              <Trophy
-                size={14}
-                strokeWidth={2}
-                aria-hidden="true"
-                className={pass.passed ? 'text-progress' : 'text-icon-muted'}
-              />
-              <span className="sr-only">{pass.passed ? ', passed' : `, pass: ${pass.detail}`}</span>
+          {pass && pass.detail !== 'Not yet' && (
+            <span className={pass.passed ? 'font-medium text-progress' : undefined}>
+              {pass.detail}
             </span>
           )}
         </span>
       </span>
-      <ArrowRight size={17} aria-hidden="true" />
     </button>
   )
 }

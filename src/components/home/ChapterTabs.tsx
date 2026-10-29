@@ -78,7 +78,7 @@ export function ChapterTabs({
           ))}
         </select>
       </label>
-      <SegmentTabs label="Topic" selected={value}>
+      <SegmentTabs label="Topic" selected={value} wrap>
         {all && tab('all', value === null, all.onSelect, all.label, all.label, all.count)}
         {order.map((c) => tab(c, value === c, () => onChange(c), CHAPTER_SHORT[c], c, count?.(c)))}
       </SegmentTabs>

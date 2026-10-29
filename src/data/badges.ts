@@ -252,7 +252,8 @@ export function badgesFor(role: Role, progress?: Progress): Badge[] {
       kind: 'game',
       check: ({ progress, now }) =>
         count(
-          streaks(new Set(Object.keys(progress.games).map((k) => k.slice(-10))), now).longest,
+          streaks(new Set(Object.keys(progress.games).map((k) => k.slice(-10))), now, false)
+            .longest,
           7,
         ),
     },

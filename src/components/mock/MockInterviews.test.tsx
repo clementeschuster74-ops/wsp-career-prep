@@ -94,7 +94,7 @@ test('Coffee chat and Resume story are cards for every role, with their own timi
   }
 })
 
-test('each card shows its last result as a band dot, and the three kinds that count a trophy for where their pass stands', () => {
+test('each card shows its last result as a band dot, and the three kinds that count where their pass stands in words', () => {
   const ib = 'Investment Banking'
   const finish = (from: string, setup: Partial<MockSetup>, score: number, n: number) => {
     const m = startMock({ ...DEFAULT_SETUP, ...setup, from }, ib, { drills: {}, starred: {} })
@@ -112,15 +112,15 @@ test('each card shows its last result as a band dot, and the three kinds that co
   const text = (name: RegExp) => screen.getByRole('button', { name }).textContent
   const dot = (name: RegExp) =>
     screen.getByRole('button', { name }).querySelector('svg[viewBox="0 0 16 16"]')
-  const trophy = (name: RegExp) =>
-    screen.getByRole('button', { name }).querySelector('.lucide-trophy')
-  // Not tried: no dot and no words for it; a kind that counts has its trophy, muted until passed
+  // Not tried: no dot and no words for it, and no arrow or trophy on any card
   expect(text(/^Coffee chat/)).not.toContain('Not tried')
   expect(dot(/^Coffee chat/)).toBeNull()
-  expect(trophy(/^Coffee chat/)).toBeNull()
-  expect(text(/^Behavioral & fit/)).toContain('pass: Not yet')
-  expect(text(/^Behavioral & fit/)).not.toContain('Pass: Not yet')
-  expect(trophy(/^Behavioral & fit/)).not.toHaveClass('text-progress')
+  expect(text(/^Behavioral & fit/)).not.toContain('Not yet')
+  expect(
+    document.querySelector(
+      '.interview-suggestion .lucide-trophy, .interview-suggestion .lucide-arrow-right',
+    ),
+  ).toBeNull()
   cleanup()
 
   finish('coffee-chat', { mix: 'behavioral', format: 'coffee-chat', count: 4 }, 10, 4)
@@ -130,13 +130,14 @@ test('each card shows its last result as a band dot, and the three kinds that co
   // A format shows its band only; a behavioral mock passes when 75% are Almost There or better
   expect(text(/^Coffee chat/)).toContain('last: Nailed It')
   expect(dot(/^Coffee chat/)).not.toBeNull()
-  expect(trophy(/^Coffee chat/)).toBeNull()
+  expect(text(/^Coffee chat/)).not.toContain('Passed')
   expect(text(/^Behavioral & fit/)).toContain('last: Almost There')
-  expect(text(/^Behavioral & fit/)).toContain('passed')
-  expect(trophy(/^Behavioral & fit/)).toHaveClass('text-progress')
+  expect(screen.getByRole('button', { name: /^Behavioral & fit/ })).toContainElement(
+    screen.getByText('Passed'),
+  )
+  expect(screen.getByText('Passed')).toHaveClass('text-progress')
   // A Coffee chat never counted as the behavioral mock
   expect(text(/^First round/)).toContain('last: Shaky')
-  expect(text(/^Technical screen/)).toContain('pass: Not yet')
   expect(dot(/^Technical screen/)).toBeNull()
 })
 

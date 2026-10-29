@@ -4,8 +4,10 @@ import {
   BookOpen,
   ChartNoAxesColumnIncreasing,
   Check,
+  CircleCheck,
   FileText,
   MoveRight,
+  Snowflake,
   Star,
   Target,
   UsersRound,
@@ -32,7 +34,7 @@ import { ProgressMenu } from '@/components/report/ProgressMenu'
 import { ByTopic, HowItWorks } from '@/components/report/ReportCard'
 import { ScoreTrend } from '@/components/report/ScoreTrend'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { dayKey, practiceDays, streaks } from '@/data/activity'
+import { dayKey, practiceDays, streakState } from '@/data/activity'
 import { MOCKS, mockKindOf, mockKindOfSetup, mockResult } from '@/data/behavioral'
 import { CHAPTER_SHORT, CURRICULA, chaptersFor, type Role } from '@/data/curriculum'
 import {
@@ -47,6 +49,8 @@ import {
 import { conceptDrillSet, focusAreas, type WeakConcept } from '@/data/focus'
 import { sourceQuestions } from '@/data/mock'
 import { learnerModel } from '@/data/learner'
+import { useApplications } from '@/data/applications'
+import { resumeSteps } from '@/data/resumeSteps'
 import { TOP_BAR_END } from '@/data/nav'
 import { ALL, useRecommendedStep, type Step } from '@/data/nextStep'
 import {
@@ -260,12 +264,11 @@ function PageFade() {
   )
 }
 
-// Path: where the whole path stands in words, then the five stages as a winding map. It opens
-// where you are: on a stage the address names (from Home's strip), else on the step to do next.
+// Path: the five stages as a winding map. It opens where you are: on a stage the address names
+// (from Home's strip), else on the step to do next.
 function YourPath() {
   const { progress, role, path, here, items } = usePath(PATH_PATH)
   const title = useTitleFocus()
-  const done = path.filter((s) => s.done).length
   const next = useNextStep(here, here ? items[here.id] : [], progress, role)
   useEffect(() => {
     const hash = window.location.hash.slice(1)
@@ -290,22 +293,7 @@ function YourPath() {
           <RolePicker />
         </div>
       </div>
-      {/* Where the path stands in words, then a segment for each stage done */}
-      <p className="mt-1 flex items-center gap-3 text-[15px]">
-        <span className="font-semibold text-ink-strong">{standing(path)}</span>
-        <span aria-hidden="true" className="flex gap-1">
-          {path.map((s) => (
-            <span
-              key={s.id}
-              className={cn('h-1.5 w-5 rounded-full', s.done ? 'bg-progress' : 'bg-ink/10')}
-            />
-          ))}
-        </span>
-        <span className="sr-only">
-          {done} of {path.length} stages done
-        </span>
-      </p>
-      <div className="mt-8">
+      <div className="mt-6">
         <PathMap
           path={path}
           here={here}
@@ -366,8 +354,8 @@ function useNextStep(stage: Stage | null, items: Item[], progress: Progress, rol
 // on, feedback at the end. A stage of single questions (Your Story, Behavioral Stories) takes them
 // all at once; a stage of topics takes the AI's pick among them (useNextStep), up to ten of its
 // questions not yet right; Mock Interviews opens the one to pass. Ringed in Prep Cyan, the first
-// thing seen. Under it the stage's checklist, where each part stands (not links: the card is the
-// way in). Path is in the sidebar.
+// thing seen. Under it the stage's checklist, spread evenly down the card, where each part stands,
+// each part opening on its own.
 const MOCK_MAX = 10
 function NextStep({
   stage,
@@ -403,12 +391,13 @@ function NextStep({
         onClick={() => navigate(to)}
         // Where the stage stands is in the name; the strip's trail draws it
         aria-label={`Start mock interview: ${title}${stage ? `, ${stage.status}` : ''}`}
-        className="group flex w-full flex-col items-start gap-1 rounded-xl border-[1.5px] border-brand bg-brand-soft/60 px-4 py-4 text-left transition-colors hover:bg-brand-soft"
+        // One line: the name at the left, the call to action in cyan at the right, centred on it
+        className="group flex w-full items-center gap-4 rounded-xl border-[1.5px] border-brand bg-brand-soft/60 px-4 py-4 text-left transition-colors hover:bg-brand-soft"
       >
-        <span className="text-[20px] leading-snug font-semibold tracking-tight text-balance text-ink-strong">
+        <span className="min-w-0 flex-1 text-[20px] leading-snug font-semibold tracking-tight text-balance text-ink-strong">
           {title}
         </span>
-        <span className="mt-3 flex items-center gap-1.5 text-[14px] font-semibold text-brand">
+        <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold whitespace-nowrap text-brand">
           Start mock
           <MoveRight
             aria-hidden="true"
@@ -419,7 +408,7 @@ function NextStep({
       </button>
       {/* Under 576px the card stands alone */}
       {stage && items.length > 0 && (
-        <ul aria-label={stage.name} className="mt-3 flex flex-1 flex-col @max-xl:hidden">
+        <ul aria-label={stage.name} className="-mx-2 mt-3 flex flex-1 flex-col @max-xl:hidden">
           {items.slice(0, 5).map((x) => (
             <li key={x.id} className={DIVIDED_ROW}>
               <StageRow stage={stage.id} item={x} />
@@ -432,24 +421,29 @@ function NextStep({
 }
 
 // A part of the stage under Your next step: a check once done (an empty circle until then), its
-// name and where it stands.
+// name and where it stands. Opens it, like the rows of Quick actions.
 function StageRow({ stage, item }: { stage: StageId; item: Item }) {
   return (
-    <div className="flex min-h-11 w-full items-center gap-3 py-1.5">
+    <button
+      type="button"
+      onClick={() => navigate(item.to)}
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row"
+    >
       {item.done ? (
         <span
+          role="img"
           aria-label="Done"
-          className="flex size-4.5 shrink-0 items-center justify-center rounded-full bg-progress text-on-ink"
+          className="flex size-5 shrink-0 items-center justify-center rounded-full bg-progress text-on-ink"
         >
-          <Check aria-hidden="true" className="size-3" strokeWidth={3.5} />
+          <Check aria-hidden="true" className="size-3.5" strokeWidth={3.5} />
         </span>
       ) : (
         <span
           aria-hidden="true"
-          className="size-4.5 shrink-0 rounded-full border-[1.5px] border-control-border"
+          className="size-5 shrink-0 rounded-full border-[1.5px] border-control-border"
         />
       )}
-      <span className="min-w-0 flex-1 text-[13.5px] break-words text-ink-strong">
+      <span className="min-w-0 flex-1 text-[15px] break-words text-ink-strong">
         {itemName(stage, item)}
       </span>
       {/* A question shows its band as the icon (none until drilled); a set, how far it's got */}
@@ -461,9 +455,9 @@ function StageRow({ stage, item }: { stage: StageId; item: Item }) {
           </span>
         )
       ) : (
-        <span className="shrink-0 text-[13.5px] text-card-body tabular-nums">{item.detail}</span>
+        <span className="shrink-0 text-[14px] text-card-body tabular-nums">{item.detail}</span>
       )}
-    </div>
+    </button>
   )
 }
 
@@ -552,11 +546,7 @@ function StatStrip({
       <StatCell
         to={questionsUrl({ ...ALL, scores: ['nailed'] })}
         name={`${nailed} nailed`}
-        icon={
-          <span className="flex [&_svg]:size-4.5">
-            <ScoreDot band="nailed" />
-          </span>
-        }
+        icon={<CircleCheck aria-hidden="true" className={icon} strokeWidth={1.75} />}
         value={nailed}
         unit="nailed"
       />
@@ -680,13 +670,14 @@ function StageTrail({ path, here }: { path: Stage[]; here: Stage | null }) {
 
 // Practice streak, in the app's top bar as Duolingo shows it: Scott's flame and the run so far,
 // coral once today is practiced, grey until then (and at 0). It opens the details: the run, your
-// best, the last seven days as dated tiles (filled when you practiced, today outlined until you do)
+// best, the last seven days as dated tiles (filled when you practiced, a snowflake where a streak
+// freeze covered a miss, today outlined until you do), the freezes held and when the next is earned,
 // and, unless today's done, a nudge to the next thing on your path. The details are a dialog in the
 // top layer (the phone's bar clips what hangs below it), placed under the button and inside the
 // window; a click outside, Escape, scrolling or resizing closes it, back on the button.
 function PracticeStreak({ progress, next }: { progress: Progress; next?: Item }) {
   const days = useMemo(() => practiceDays(progress), [progress])
-  const streak = streaks(days)
+  const streak = streakState(days)
   // The last seven days, today last, as of when Home opened
   const [week] = useState(() =>
     Array.from({ length: 7 }, (_, i) => {
@@ -729,7 +720,7 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Practice streak, ${streak.current} ${run}, ${doneToday ? 'practiced today' : 'not practiced today'}`}
+        aria-label={`Practice streak, ${streak.current} ${run}, ${doneToday ? 'practiced today' : 'not practiced today'}${streak.freezes ? `, ${freezeCount(streak.freezes)}` : ''}`}
         onClick={() => setOpen(true)}
         className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 transition-colors hover:bg-row"
       >
@@ -764,7 +755,7 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
                 Practice streak
               </h2>
               {streak.longest > 0 && (
-                <span className="text-[12px] text-card-body tabular-nums">
+                <span className="text-[13px] text-card-body tabular-nums">
                   Best: {streak.longest}
                 </span>
               )}
@@ -780,17 +771,18 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
               {week.map((d) => {
                 const key = dayKey(d.getTime())
                 const active = days.has(key)
+                const frozen = streak.frozen.has(key)
                 const isToday = key === today
                 return (
                   <li
                     key={key}
                     className="flex flex-col items-center gap-1.5"
-                    aria-label={`${d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}: ${active ? 'practiced' : isToday ? 'not yet' : 'missed'}`}
+                    aria-label={`${d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}: ${active ? 'practiced' : frozen ? 'missed, a streak freeze kept your streak' : isToday ? 'not yet' : 'missed'}`}
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'text-[10px]',
+                        'text-[12px]',
                         isToday ? 'font-semibold text-ink-strong' : 'text-muted',
                       )}
                     >
@@ -799,20 +791,40 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'flex aspect-square w-full max-w-9 items-center justify-center rounded-lg text-[11px] font-medium tabular-nums',
+                        'flex aspect-square w-full max-w-9 items-center justify-center rounded-lg text-[12px] font-medium tabular-nums',
                         active
                           ? 'bg-progress text-on-ink'
-                          : isToday
-                            ? 'border-2 border-ink-strong text-ink-strong'
-                            : 'border border-card-border bg-page text-muted',
+                          : frozen
+                            ? 'bg-brand-soft text-brand'
+                            : isToday
+                              ? 'border-2 border-ink-strong text-ink-strong'
+                              : 'border border-card-border bg-page text-muted',
                       )}
                     >
-                      {d.getDate()}
+                      {frozen ? <Snowflake className="size-4" strokeWidth={2} /> : d.getDate()}
                     </span>
                   </li>
                 )
               })}
             </ol>
+            {/* The freezes held, and how many more days in a row earn the next */}
+            <p className="mt-4 flex items-center gap-2.5 border-t border-card-border pt-3 text-[14px] text-ink-strong">
+              <Snowflake
+                aria-hidden="true"
+                className={cn('size-5 shrink-0', streak.freezes ? 'text-brand' : 'text-icon-faint')}
+                strokeWidth={1.75}
+              />
+              <span title="A freeze keeps your streak when you miss a day">
+                <span className="font-semibold tabular-nums">{streak.freezes}</span>{' '}
+                {streak.freezes === 1 ? 'streak freeze' : 'streak freezes'}
+                <span className="sr-only">: each one keeps your streak when you miss a day</span>
+              </span>
+              {streak.toNext > 0 && (
+                <span className="ml-auto text-[13px] text-card-body tabular-nums">
+                  +1 in {streak.toNext} {streak.toNext === 1 ? 'day' : 'days'}
+                </span>
+              )}
+            </p>
             {!doneToday && next && (
               <button
                 type="button"
@@ -838,6 +850,8 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
     </>
   )
 }
+
+const freezeCount = (n: number) => `${n} ${n === 1 ? 'streak freeze' : 'streak freezes'}`
 
 // Scott's flame: coral inside once today is practiced, else grey.
 function Flame({ lit, size }: { lit: boolean; size: number }) {
@@ -906,6 +920,16 @@ function QuickActions({
   const recent = lastUnfinished(role, progress)
   const starred = drillSetQuestions(role, { kind: 'starred' }, progress.starred)
   const ongoing = mocksByDate(progress).find((m) => !m.done)
+  // The resume row: the AI picks where the resume goes next (a job being applied to, a bank
+  // followed, the interview's bank or the score), from the student model, like Your next step
+  const goals = useGoals()
+  const apps = useApplications()
+  const learner = useMemo(() => learnerModel(role, progress, goals), [role, progress, goals])
+  const resume = useRecommendedStep(
+    resumeSteps(apps, goals, PAGE_PATH['resume-builder']),
+    learner,
+    'resume',
+  )
   // Each row's second line says only what changes (what you'd resume, how many starred)
   const rows: { icon: LucideIcon; title: string; detail?: string; to: string }[] = [
     recent
@@ -932,7 +956,7 @@ function QuickActions({
         }
       : { icon: UsersRound, title: 'Start a mock', to: `${PAGE_PATH['mock-interviews']}/new` },
     // AI Coach is in the sidebar already; the resume is the other half of being ready
-    { icon: FileText, title: 'Work on your resume', to: PAGE_PATH['resume-builder'] },
+    { icon: FileText, title: resume.title, detail: resume.detail, to: resume.action.to },
   ]
   return (
     <Panel id="quick-title" title="Quick actions" className={className}>

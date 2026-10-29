@@ -12,7 +12,7 @@ with when each question comes due for review), and set_account() changes a stude
 their app takes the change with the reply to its next batch.
 """
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import fmean
 from threading import Lock
@@ -59,6 +59,64 @@ ID = re.compile(r'[A-Za-z0-9-]{8,64}')
 PAGE = re.compile(r'[a-z-]{1,40}')
 MAX_EVENTS = 50
 STAMP = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z')
+
+
+# What counts as practicing (not only reading a page): a reveal, a drill, a study concept or session,
+# a mock interview or an AI turn.
+PRACTICE = "('reveal', 'drill', 'concept', 'session', 'mock', 'ai')"
+WEEKS = 12  # Weeks of growth and retention, this one last; cohorts are the last 8 of them.
+
+
+def monday(day):
+    d = date.fromisoformat(day[:10])
+    return d - timedelta(days=d.weekday())
+
+
+def growth(rows, firsts, last_seen, today):
+    """Week by week (Monday, UTC) for WEEKS weeks: students active, practicing, new and back from an
+    earlier week, with their drills, AI turns and active seconds; each first week's cohort and how many
+    of it were active each week after; and who is active today, this week and this month, against
+    everyone, by when they were last seen. `rows` are (visitor, day, practiced, drills, ai, seconds)."""
+    weeks = [monday(today.isoformat()) - timedelta(weeks=i) for i in range(WEEKS - 1, -1, -1)]
+    index = {w: i for i, w in enumerate(weeks)}
+    active, practicing = [set() for _ in weeks], [set() for _ in weeks]
+    sums = [[0, 0, 0] for _ in weeks]
+    seen = defaultdict(set)
+    days, practiced_days = defaultdict(set), defaultdict(set)
+    for visitor, day, practiced, drills, ai, seconds in rows:
+        i = index.get(monday(day))
+        if i is None:
+            continue
+        active[i].add(visitor)
+        seen[visitor].add(i)
+        days[day].add(visitor)
+        if practiced:
+            practicing[i].add(visitor)
+            practiced_days[day].add(visitor)
+        for k, value in enumerate((drills, ai, seconds)):
+            sums[i][k] += n(value)
+    first_week = {v: index.get(monday(first)) for v, first in firsts.items()}
+    weekly = [{'week': w.isoformat(), 'students': len(active[i]), 'practicing': len(practicing[i]),
+               'new': sum(1 for f in first_week.values() if f == i),
+               'returning': sum(1 for v in active[i] if first_week.get(v) is None or first_week[v] < i),
+               'drills': sums[i][0], 'ai': sums[i][1], 'seconds': sums[i][2]} for i, w in enumerate(weeks)]
+    cohorts = defaultdict(list)
+    for v, i in first_week.items():
+        if i is not None and i >= WEEKS - 8:
+            cohorts[i].append(v)
+    retention = [{'week': weeks[i].isoformat(), 'students': len(vs),
+                  'active': [sum(1 for v in vs if i + k in seen[v]) for k in range(WEEKS - i)]}
+                 for i, vs in sorted(cohorts.items())]
+    back = lambda span, by: len(set().union(*(by.get((today - timedelta(days=k)).isoformat(), set()) for k in range(span))))
+    month_daily = [len(days.get((today - timedelta(days=k)).isoformat(), ())) for k in range(30)]
+    ages = [(today - date.fromisoformat(last[:10])).days for last in last_seen]
+    return weekly, retention, {
+        'today': back(1, days), 'week': back(7, days), 'month': back(30, days),
+        'practicingWeek': back(7, practiced_days), 'practicingMonth': back(30, practiced_days),
+        'averageDaily': round(sum(month_daily) / 30, 1),
+        # Everyone ever seen, by how long since: this week, earlier this month, longer ago.
+        'everyone': len(ages), 'seenWeek': sum(a < 7 for a in ages), 'seenMonth': sum(7 <= a < 30 for a in ages),
+        'dormant': sum(a >= 30 for a in ages)}
 
 
 class Unavailable(Exception):
@@ -339,8 +397,25 @@ class Store:
             "AVG(CASE WHEN name = 'drill' THEN value END), "
             "COUNT(DISTINCT CASE WHEN name = 'view' AND target IS NOT NULL THEN visitor END), "
             "COUNT(DISTINCT CASE WHEN name = 'reveal' THEN visitor END), COUNT(DISTINCT CASE WHEN name = 'drill' THEN visitor END), "
-            "COUNT(DISTINCT CASE WHEN name = 'ai' THEN visitor END), COUNT(DISTINCT CASE WHEN name = 'mock' THEN visitor END) "
+            "COUNT(DISTINCT CASE WHEN name = 'ai' THEN visitor END), COUNT(DISTINCT CASE WHEN name = 'mock' THEN visitor END), "
+            f"COUNT(DISTINCT CASE WHEN name IN {PRACTICE} THEN visitor END) "
             'FROM events WHERE day >= :since {scope}')[0]
+        # The same range just before, for growth.
+        before = (today - timedelta(days=2 * days - 1)).isoformat()
+        previous = run(
+            "SELECT COUNT(DISTINCT visitor), SUM(CASE WHEN name = 'view' THEN value ELSE 0 END), "
+            "SUM(CASE WHEN name = 'drill' THEN 1 ELSE 0 END), SUM(CASE WHEN name = 'ai' THEN 1 ELSE 0 END), "
+            f"SUM(CASE WHEN name = 'mock' AND detail = 'finish' THEN 1 ELSE 0 END), COUNT(DISTINCT CASE WHEN name IN {PRACTICE} THEN visitor END) "
+            'FROM events WHERE day >= :before AND day < :since {scope}', before=before)[0]
+        previous_new = run('SELECT COUNT(*) FROM visitors WHERE first_at >= :before AND first_at < :since {scope}', before=before)[0][0]
+        by_role = ' WHERE role = :role' if role else ''
+        people = self.run('SELECT visitor, first_at, last_at FROM visitors' + by_role, **({'role': role} if role else {}))
+        weekly, retention, audience = growth(run(
+            f"SELECT visitor, day, MAX(CASE WHEN name IN {PRACTICE} THEN 1 ELSE 0 END), SUM(CASE WHEN name = 'drill' THEN 1 ELSE 0 END), "
+            "SUM(CASE WHEN name = 'ai' THEN 1 ELSE 0 END), SUM(CASE WHEN name = 'view' THEN value ELSE 0 END) "
+            'FROM events WHERE day >= :start {scope} GROUP BY visitor, day',
+            start=(monday(today.isoformat()) - timedelta(weeks=WEEKS - 1)).isoformat()),
+            {v: first for v, first, _ in people}, [last for _, _, last in people], today)
         returning = run('SELECT COUNT(*) FROM (SELECT visitor FROM events WHERE day >= :since {scope} GROUP BY visitor '
                         'HAVING COUNT(DISTINCT day) > 1) t')[0][0]
         new = run('SELECT COUNT(*) FROM visitors WHERE first_at >= :since {scope}')[0][0]
@@ -372,15 +447,23 @@ class Store:
             'totals': {'students': n(totals[0]), 'newStudents': n(new), 'returning': n(returning),
                        'activeSeconds': n(totals[1]), 'questions': n(totals[2]), 'drills': n(totals[3]),
                        'aiMessages': n(totals[4]), 'mocks': n(totals[5]),
-                       'averageScore': round(float(totals[6]), 1) if totals[6] is not None else None},
+                       'averageScore': round(float(totals[6]), 1) if totals[6] is not None else None,
+                       'practicing': n(totals[12])},
+            'previous': {'since': before, 'students': n(previous[0]), 'newStudents': n(previous_new), 'activeSeconds': n(previous[1]),
+                         'drills': n(previous[2]), 'aiMessages': n(previous[3]), 'mocks': n(previous[4]), 'practicing': n(previous[5])},
+            'weekly': weekly, 'retention': retention, 'audience': audience,
+            # AI turns by where they were asked.
+            'ai': [{'surface': surface, 'turns': n(turns)} for surface, turns in run(
+                "SELECT detail, COUNT(*) FROM events WHERE name = 'ai' AND day >= :since {scope} GROUP BY detail ORDER BY 2 DESC")],
             # Of the students active in the range, how many reached each step at least once.
             'journey': [{'step': step, 'students': n(count)} for step, count in zip(
                 ('Opened a question', 'Revealed an answer', 'Drilled a question', 'Asked the AI', 'Mock interview'), totals[7:])],
             'daily': [{'day': day, 'students': daily.get(day, (0, 0))[0], 'seconds': daily.get(day, (0, 0))[1]}
                       for day in ((today - timedelta(days=i)).isoformat() for i in range(days - 1, -1, -1))],
-            # Active seconds by weekday (Monday 0) and hour, UTC: when students practice.
-            'hours': [{'weekday': n(w), 'hour': n(h), 'seconds': n(s)} for w, h, s in run(
-                "SELECT weekday, hour, SUM(value) FROM events WHERE name = 'view' AND day >= :since {scope} GROUP BY weekday, hour")],
+            # By weekday (Monday 0) and hour, UTC: how many students were active then, and their active seconds.
+            'hours': [{'weekday': n(w), 'hour': n(h), 'students': n(st), 'seconds': n(s)} for w, h, st, s in run(
+                "SELECT weekday, hour, COUNT(DISTINCT visitor), SUM(CASE WHEN name = 'view' THEN value ELSE 0 END) FROM events "
+                'WHERE day >= :since {scope} GROUP BY weekday, hour')],
             'pages': [{'page': page, 'seconds': n(seconds), 'views': n(views), 'students': n(students)} for page, seconds, views, students in run(
                 "SELECT page, SUM(value), COUNT(*), COUNT(DISTINCT visitor) FROM events WHERE name = 'view' AND day >= :since {scope} "
                 'GROUP BY page ORDER BY 2 DESC')],

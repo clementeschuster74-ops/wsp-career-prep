@@ -507,17 +507,18 @@ select {
   filter: brightness(0.95);
 }
 /* Suggested interviews are cards like the study sessions' (LessonCard), in both themes. */
+/* Every interview in view at once: three columns where they fit (two, then one, narrower). */
 .interview-suggestions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
 }
 .interview-suggestion {
   display: flex;
   align-items: flex-start;
   gap: 16px;
   min-width: 0;
-  padding: 16px;
+  padding: 12px 16px;
   border: 1px solid var(--color-card-border);
   border-radius: 12px;
   background: var(--color-card);
@@ -526,11 +527,6 @@ select {
 .interview-suggestion:hover {
   border-color: var(--color-card-border-hover);
   background: var(--color-row);
-}
-.interview-suggestion > svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-  color: var(--color-icon-muted);
 }
 .interview-suggestion-copy {
   display: flex;
@@ -549,7 +545,7 @@ select {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 14px;
-  margin-top: 8px;
+  margin-top: 4px;
   font-size: 13px;
   line-height: 1.5;
   color: var(--color-muted);
@@ -700,7 +696,7 @@ select {
   justify-self: end;
 }
 /* The header's role, the switch and the composer's type picker are one family: 44px Surface pills
-   with the Control Border, 13px medium labels (16px on phones, as selects need) and a 16px chevron. */
+   with the Control Border, 14px medium labels (16px on phones, as selects need) and a 16px chevron. */
 .coach-start-head .role-picker select {
   padding-left: 16px;
   border-radius: 9999px;
@@ -788,17 +784,17 @@ select {
 .coach-voice-transcript [data-speaker='student'] {
   align-self: flex-end;
 }
-/* The switch: two equal tabs on a Surface track ringed by the Control Border (inset, so the tabs keep
-   44px), and a Prep Cyan Soft pill (its sliding indicator, drawn 4px inside the tab) ringed in
-   Prep Cyan, with the selected label cyan too, like a selected topic chip: the soft fill
-   alone is too faint to tell which tab is on. */
+/* The switch: a slider like the segmented tabs (.segment-slider). Two equal tabs on the Row track
+   ringed by the Control Border like the role beside it (inset, so the tabs keep 44px), and the
+   selected one raised by a Surface pill that slides under it, drawn 4px inside the tab (its shadow
+   a drop-shadow, so it follows the pill, not the transparent border). */
 .coach-switch {
   position: relative;
   display: inline-grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
   border-radius: 9999px;
-  background: var(--color-surface);
+  background: var(--color-row);
   box-shadow: inset 0 0 0 1px var(--color-control-border);
 }
 .coach-switch button {
@@ -807,7 +803,7 @@ select {
   height: 44px;
   padding-inline: 18px;
   border-radius: 9999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-card-body);
   transition: color var(--motion-feedback);
@@ -817,17 +813,14 @@ select {
 }
 .coach-switch button[aria-selected='true'],
 .coach-switch button[aria-pressed='true'] {
-  color: var(--color-brand);
+  color: var(--color-ink-strong);
 }
 .coach-switch::before {
   border: 4px solid transparent;
   border-radius: 9999px;
-  background: var(--color-brand-soft) padding-box;
-  box-shadow: inset 0 0 0 1px var(--color-brand);
-}
-/* The Paper LBO's difficulty: the same round switch, at 14px. */
-.lbo-levels button {
-  font-size: 14px;
+  background: var(--color-surface) padding-box;
+  box-shadow: inset 0 0 0 1px var(--color-card-border);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.08));
 }
 /* The segmented tabs' raised pill (segmented.ts), sliding under the selected tab. */
 .segment-slider::before {
@@ -836,6 +829,11 @@ select {
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.08),
     0 0 0 1px var(--color-card-border);
+}
+/* Squared tabs that wrap (SegmentTabs wrap): the tabs and their raised square, 8px corners. */
+.segment-square > *,
+.segment-square::before {
+  border-radius: 8px;
 }
 /* The actions above the composer: one row per action, no card borders. */
 .coach-actions {
@@ -877,6 +875,36 @@ select {
 .coach-action:hover {
   background: var(--color-row);
 }
+/* A list's See all: at its right end, text then arrow; the arrow sways right while hovered. */
+.coach-see-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 6px 12px;
+  flex: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-brand);
+  transition: background-color var(--motion-feedback);
+}
+.coach-see-all:hover {
+  background: var(--color-row);
+}
+@keyframes wsp-sway {
+  50% {
+    translate: 4px 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-see-all:is(:hover, :focus-visible) svg {
+    animation: wsp-sway 0.9s ease-in-out infinite;
+  }
+}
 .coach-action-icon {
   flex: none;
   color: var(--color-icon-muted);
@@ -887,12 +915,6 @@ select {
   gap: 5px;
   font-size: 13px;
   color: var(--color-card-body);
-}
-/* Work in progress shows how far along it is as a meter under the title. */
-.coach-action-meter {
-  width: 140px;
-  max-width: 100%;
-  margin-top: 6px;
 }
 /* Sessions' type picker: a 36px pill among the composer's 44px round icon buttons, so it restates
    its own shape, with a 44px hit area; its compact menu opens upward from the bottom-pinned
@@ -912,7 +934,7 @@ select {
   border: 1px solid var(--color-control-border);
   border-radius: 9999px;
   background: var(--color-surface);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   color: var(--color-ink-strong);
@@ -1060,11 +1082,6 @@ select {
   }
 }
 /* The breadcrumb's type: its icon alone, in Prep Cyan (the name is for screen readers). */
-.wsp-crumb-mode {
-  display: inline-flex;
-  align-items: center;
-  color: var(--color-brand);
-}
 /* Study's page: rows in one bordered list, and 2-column cards. */
 .study-list {
   border: 1px solid var(--color-card-border);
@@ -1682,6 +1699,10 @@ select {
     }
   }
   .app-shell :is([role='menu'], .wsp-popover, .chat-flyout)[data-closing] {
+    animation: wsp-exit var(--motion-feedback) ease-out forwards;
+  }
+  /* A card's contents about to change (Upcoming's list and form, see swap there) fade out first. */
+  .app-shell .fade-swap[data-closing] {
     animation: wsp-exit var(--motion-feedback) ease-out forwards;
   }
   /* The composer's menus (+, Sessions' type) open upward from it, so they rise into place. */

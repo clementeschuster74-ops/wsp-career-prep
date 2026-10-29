@@ -320,13 +320,11 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
 export function ActionList({
   title,
   hideTitle = false,
-  action,
   children,
 }: {
   title: string
   // Named for screen readers only, when the rows speak for themselves.
   hideTitle?: boolean
-  action?: ReactNode
   children: ReactNode
 }) {
   const id = useId()
@@ -336,48 +334,39 @@ export function ActionList({
         <h2 id={id} className={hideTitle ? 'sr-only' : undefined}>
           {title}
         </h2>
-        {!hideTitle && action}
       </div>
-      {/* With no visible heading, the action is the list's last row */}
-      <ul>
-        {children}
-        {hideTitle && action && <li>{action}</li>}
-      </ul>
+      <ul>{children}</ul>
     </section>
   )
 }
 
-// One action: a small muted icon and the title, which wraps rather than cuts. Work in progress adds
-// a meter (how far along, 0 to 1), a mock suggestion its length with a clock. `hidden` is said to
-// screen readers only (where it stands, and when).
+// One action: a small muted icon and the title, which wraps rather than cuts. A mock suggestion adds
+// its length with a clock. `hidden` is said to screen readers only (where it stands, and when).
+// `end` sits at the row's right end (a list's See all, on its last row, so the list keeps the same
+// height as one without it).
 export function ActionRow({
   icon: Icon,
   title,
-  meter,
   time,
   hidden,
+  end,
   onClick,
 }: {
   icon: LucideIcon
   title: string
-  meter?: number
   time?: string
   hidden?: string
+  end?: ReactNode
   onClick: () => void
 }) {
   return (
-    <li>
+    <li className={end ? 'flex items-center gap-2' : undefined}>
       <button type="button" className="coach-action" onClick={onClick}>
         <span className="coach-action-icon">
           <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block">{title}</span>
-          {meter !== undefined && (
-            <span className="study-meter coach-action-meter" aria-hidden="true">
-              <span style={{ width: `${100 * meter}%` }} />
-            </span>
-          )}
           {time && (
             <span className="coach-action-meta">
               <Clock className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -387,6 +376,7 @@ export function ActionRow({
           {hidden && <span className="sr-only">, {hidden}</span>}
         </span>
       </button>
+      {end}
     </li>
   )
 }

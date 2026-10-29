@@ -2,12 +2,18 @@ import { useSyncExternalStore } from 'react'
 import { dayKey } from './activity'
 import { FIELD_LIMITS, PROGRAMS, dateOrNull, type ProgramId } from './applications'
 import { firmKey, listedFirm } from './firms'
+import { usLocation } from './usLocations'
 
-// The banks' own job feeds, as the embedded Resume Builder collects them (POST /api/jobs, served
-// by runtime/resume/job_catalog.py), sorted into the Applications tracker's programs. Read only:
+// The banks' own job boards, as the gateway's tracker feed collects them (GET /api/tracker,
+// resume-builder/tracker_feeds.py: several boards per bank where it has them, postings kept after
+// they close with the day they went, and each one's application deadline when the board gives it),
+// sorted into the Applications tracker's programs. An older gateway without it: the Resume
+// Builder's feed (POST /api/jobs, runtime/resume/job_catalog.py), which has neither. Read only:
 // nothing about the student is sent, and nothing here is written into their applications. The
 // last good result is kept in this browser so the tracker shows it at once and when the feed
-// can't be reached (the single-file build, a dev server without the workspace, an outage).
+// can't be reached (the single-file build, a dev server without the workspace, an outage). The
+// tracker is for the US: a posting only abroad is left out, and one in several places shows its US
+// ones (usLocation).
 const KEY = 'job-feeds'
 const STALE_MS = 30 * 60_000
 const MAX_POSTINGS = 2000
@@ -20,6 +26,9 @@ export type FeedPosting = {
   url: string
   location: string
   opened: string | null
+  // The application deadline, or the day the posting came down; and whether it has
+  closes: string | null
+  closed: boolean
 }
 export type FeedState = {
   status: 'loading' | 'ready' | 'unavailable'
@@ -131,21 +140,25 @@ function readPosting(x: unknown): FeedPosting | null {
   const program = PROGRAMS.find((g) => g.id === p.program)?.id
   const role = str(p.role, 200)
   const url = httpsUrl(p.url)
-  if (!id || !firm || !program || !role || !url) return null
+  const location = usLocation(str(p.location, 300), role)
+  if (!id || !firm || !program || !role || !url || location === null) return null
   return {
     id,
     firm,
     program,
     role,
     url,
-    location: str(p.location, 300),
+    location,
     opened: dateOrNull(p.opened),
+    closes: dateOrNull(p.closes),
+    closed: p.closed === true,
   }
 }
 
 type Source = { firm: string; company: string; at: number; ok: boolean }
 const REQUEST_TIMEOUT_MS = 30_000
 const RETRY_BASE_MS = 10_000
+const WARMING_MS = 20_000
 const RETRY_MAX_MS = 5 * 60_000
 const CLOCK_SKEW_MS = 5 * 60_000
 
@@ -180,9 +193,13 @@ export function readFeeds(data: unknown, now = Date.now()): Feeds {
       : []
   })
 
-  // A company is fully refreshed only if EVERY live board succeeded, has a
-  // valid timestamp, and all board timestamps refer to the same calendar day.
-  const coverage = new Map<string, { firm: string; at: number; day: string; complete: boolean }>()
+  // A company is read when EVERY live board succeeded with a valid timestamp: then no posting in a
+  // program means none is open there. Its relative dates ("Posted 3 Days Ago", the Resume Builder's
+  // feed) count only when all those timestamps fall on one calendar day as well.
+  const coverage = new Map<
+    string,
+    { firm: string; at: number; day: string; read: boolean; sameDay: boolean }
+  >()
   for (const source of sources) {
     const previous = coverage.get(source.company)
     const day = source.at ? dayKey(source.at) : ''
@@ -191,16 +208,17 @@ export function readFeeds(data: unknown, now = Date.now()): Feeds {
       firm: source.firm,
       at: previous ? Math.min(previous.at || source.at, source.at || previous.at) : source.at,
       day: previous?.day ?? day,
-      complete: valid && (!previous || (previous.complete && previous.day === day)),
+      read: valid && (!previous || previous.read),
+      sameDay: !previous || (previous.sameDay && previous.day === day),
     })
   }
 
   const firms = new Set<string>()
   const refreshedAt = new Map<string, number>()
   for (const [company, info] of coverage) {
-    if (!info.complete || !info.at) continue
+    if (!info.read || !info.at) continue
     firms.add(info.firm)
-    refreshedAt.set(company, info.at)
+    if (info.sameDay) refreshedAt.set(company, info.at)
   }
 
   const today = dayKey(now)
@@ -213,12 +231,23 @@ export function readFeeds(data: unknown, now = Date.now()): Feeds {
     const program = role ? programOf(role) : null
     const url = httpsUrl(job.url)
     const id = typeof job.id === 'string' && /^[a-f0-9]{24}$/.test(job.id) ? job.id : ''
-    if (!firm || !program || !url || !id || seen.has(id)) continue
+    const location = usLocation(str(job.location, 300), role)
+    if (!firm || !program || !url || !id || location === null || seen.has(id)) continue
 
     const candidate = openedOn(str(job.posted, 80), url, refreshedAt.get(company) ?? 0)
     const opened = validOpeningDate(candidate, today)
     seen.add(id)
-    postings.push({ id, firm, program, role, url, location: str(job.location, 300), opened })
+    postings.push({
+      id,
+      firm,
+      program,
+      role,
+      url,
+      location,
+      opened,
+      closes: dateOrNull(str(job.closes, 10)),
+      closed: job.closed === true,
+    })
     if (postings.length >= MAX_POSTINGS) break
   }
 
@@ -234,6 +263,7 @@ export function postingsFor(
     .filter((p) => p.firm === firm && p.program === program)
     .sort(
       (a, b) =>
+        Number(a.closed) - Number(b.closed) ||
         (b.opened ?? '').localeCompare(a.opened ?? '') ||
         a.role.localeCompare(b.role, undefined, { sensitivity: 'base' }),
     )
@@ -292,16 +322,24 @@ async function load() {
   lastAttempt = Date.now()
   set({ isRefreshing: true })
   try {
-    const res = await fetch('/api/jobs', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ refresh: false }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    })
+    let res = await fetch('/api/tracker', { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+    if (res.status === 404)
+      res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ refresh: false }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
     if (!res.ok) throw new Error(`The job feed answered ${res.status}.`)
     const data = record(await res.json())
     if (!Array.isArray(data.jobs) || !Array.isArray(data.sources))
       throw new Error('The job feed sent no jobs list.')
+    // Just after a deploy the gateway hasn't read any board yet (every updatedAt 0) and fills in
+    // within a minute: keep what's shown and ask again shortly, rather than show nothing.
+    if (data.sources.length && rows(data.sources).every((x) => !x.updatedAt)) {
+      retryTimer = setTimeout(() => void load(), WARMING_MS)
+      return set({ isRefreshing: false })
+    }
     const feeds = readFeeds(data)
     const lastFetchedAt = Date.now()
     retryDelay = 0

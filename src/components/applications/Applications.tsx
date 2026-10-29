@@ -71,24 +71,24 @@ const viewUrl = ({ program, q, status, open, loc, cover }: View) => {
 
 // A row: a listed firm not tracked in this program yet, or one application; with the firm's
 // postings on its careers site in this program (on its first row only, so none shows twice).
-type Row = { key: string; firm: string; app?: Application; postings: FeedPosting[] }
+// live: the firm's boards are read, so no posting means none is open
+type Row = { key: string; firm: string; app?: Application; postings: FeedPosting[]; live?: boolean }
 
-// What a row shows: the student's own program name, link, opening date and locations, each one
-// they left empty taken from the firm's newest posting (its link only with its name, so a name
-// the student wrote never links to another program).
+// What a row shows: the student's own program name, link, dates and locations, each one they left
+// empty taken from the firm's newest posting (its link only with its name, so a name the student
+// wrote never links to another program; a posting that has come down, no link). Its closing date is
+// the deadline the board gives, or the day the posting came down.
 function shownOf({ app, postings: [p] }: Row) {
   return {
     role: app?.role || p?.role || '',
-    link: app?.link || (!app?.role && p && cleanLink(p.url)) || '',
+    link: app?.link || (!app?.role && p && !p.closed && cleanLink(p.url)) || '',
     opens: app?.opens || p?.opened || null,
-    closes: app?.closes ?? null,
+    closes: app?.closes ?? p?.closes ?? null,
     locations: app?.locations || p?.location || '',
   }
 }
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const list = (param: string | null) => (param ? param.split(',').filter(Boolean) : [])
-const byFirm = (a: Row, b: Row) =>
-  collator.compare(a.firm, b.firm) || collator.compare(a.app?.role ?? '', b.app?.role ?? '')
 
 // Column headings, as Trackr's, the dates in a word so the whole table fits a full-screen window.
 const COLUMNS = [
@@ -224,13 +224,9 @@ function ApplicationRow({
         )}
       >
         {/* Pinned left; raised over the rows and the pinned header while its menu is open. */}
+        {/* The star, then the status, every line starting at the left like a book's */}
         <td className="sticky left-0 z-[5] border-t border-r border-card-border bg-inherit p-0 has-[[aria-expanded=true]]:z-40">
-          <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
-        </td>
-        {/* The row's header is the firm alone, not the star's words too. */}
-        <th scope="row" aria-label={firm} className={cn(cell, 'font-normal')}>
-          {/* The star right before the name, the two centered together */}
-          <div className="flex items-center justify-center gap-1">
+          <div className="flex items-center pl-1.5">
             {/* Starred, the bank's dates show on Home. */}
             <button
               type="button"
@@ -241,8 +237,13 @@ function ApplicationRow({
             >
               <StarIcon className="star-fill size-[18px]" />
             </button>
-            <span>{firm}</span>
+            <div className="min-w-0 flex-1">
+              <StatusMenu value={stage} label={`My status, ${name}`} onChange={setStage} />
+            </div>
           </div>
+        </td>
+        <th scope="row" className={cn(cell, 'text-left font-normal')}>
+          {firm}
         </th>
         <ProgramCell>
           {postings.length > 1 && (
@@ -264,10 +265,15 @@ function ApplicationRow({
               />
             </button>
           )}
-          <ProgramName
-            href={shown.link || undefined}
-            name={shown.role || (shown.link ? 'Posting' : '')}
-          />
+          {shown.role || shown.link || !row.live ? (
+            <ProgramName
+              href={shown.link || undefined}
+              name={shown.role || (shown.link ? 'Posting' : '')}
+            />
+          ) : (
+            // The firm's boards are read and nothing is posted in this program: closed or not yet open
+            <span className="text-muted">Not open</span>
+          )}
           {postings.length > 1 && (
             <span
               aria-hidden="true"
@@ -320,10 +326,12 @@ function ApplicationRow({
                 <span className="sr-only">{firm}</span>
               </td>
               <ProgramCell>
-                <ProgramName href={link || undefined} name={p.role} />
+                <ProgramName href={(!p.closed && link) || undefined} name={p.role} />
               </ProgramCell>
-              <OpensCell opens={p.opened} closes={null} />
-              {blank()}
+              <OpensCell opens={p.opened} closes={p.closes} />
+              <td className={cn(cell, 'tabular-nums', p.closed && 'text-muted')}>
+                {p.closes && dayLabel(p.closes)}
+              </td>
               {blank(text)}
               <PlacesCell locations={p.location} />
               {blank()}
@@ -365,13 +373,17 @@ export function Applications() {
   }
 
   const inProgram = apps.filter((a) => a.program === view.program)
-  // Every listed firm: each application at it in this program, or the firm alone.
+  // Every listed firm, in its tier's ranked order: each application at it in this program (by
+  // role), or the firm alone.
   const groups: { id: FirmGroupId; label: string; rows: Row[] }[] = FIRM_GROUPS.map((g) => ({
     id: g.id,
     label: g.label,
     rows: g.firms.flatMap((firm): Row[] => {
-      const at = inProgram.filter((a) => listedFirm(a.firm)?.name === firm)
+      const at = inProgram
+        .filter((a) => listedFirm(a.firm)?.name === firm)
+        .sort((a, b) => collator.compare(a.role, b.role))
       const postings = postingsFor(feed.postings, firm, view.program)
+      const live = feed.status === 'ready' && feed.firms.has(firm)
       // Keyed by the firm and place, so the row (and focus on its status) stays put when its
       // first status is set.
       return at.length
@@ -380,8 +392,9 @@ export function Applications() {
             firm: app.firm,
             app,
             postings: i ? [] : postings,
+            live,
           }))
-        : [{ key: `${firm}-0`, firm, postings }]
+        : [{ key: `${firm}-0`, firm, postings, live }]
     }),
   }))
 
@@ -407,7 +420,7 @@ export function Applications() {
     )
   }
   const shown = groups
-    .map((g) => ({ ...g, rows: g.rows.filter(matches).sort(byFirm) }))
+    .map((g) => ({ ...g, rows: g.rows.filter(matches) }))
     .filter((g) => g.rows.length)
   const folded = ({ id }: (typeof shown)[number]) => !!fold[id]
 
@@ -517,7 +530,8 @@ export function Applications() {
                       scope="col"
                       className={cn(
                         'h-8 bg-grid-head px-2.5 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
-                        i === 0 && 'sticky left-0 z-20 w-[200px] min-w-[200px]',
+                        i === 0 && 'sticky left-0 z-20 w-[224px] min-w-[224px]',
+                        i <= 1 && 'text-left',
                         i === 0 && 'rounded-tl-lg',
                         i === columns.length - 1 && 'rounded-tr-lg',
                       )}

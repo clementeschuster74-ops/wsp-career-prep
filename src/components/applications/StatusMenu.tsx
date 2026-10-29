@@ -105,7 +105,7 @@ export function StatusMenu({
           setOpen(true)
         }}
         className={cn(
-          'relative flex min-h-7 w-full items-center justify-center pr-7 pl-3 text-[14px] whitespace-nowrap focus-visible:outline-offset-[-3px]! pointer-coarse:min-h-11',
+          'relative flex min-h-7 w-full items-center justify-start pr-7 pl-2 text-[14px] whitespace-nowrap focus-visible:outline-offset-[-3px]! pointer-coarse:min-h-11',
           TONE[value],
           open && 'outline-2 outline-offset-[-2px] outline-brand',
         )}

@@ -129,6 +129,41 @@ test('postings are matched to listed firms, dated and checked', () => {
   ])
 })
 
+test('the tracker feed adds deadlines and postings that came down; only US places stay', () => {
+  const feeds = readFeeds(
+    {
+      sources: [source('Evercore'), source('Lazard')],
+      jobs: [
+        job(1, 'Evercore', '2028 Summer Analyst', { closes: '2026-11-15' }),
+        job(2, 'Lazard', '2027 Summer Analyst', { closes: '2026-09-30', closed: true }),
+        job(3, 'Lazard', '2027 Spring Insight Programme', { location: 'London, United Kingdom' }),
+        job(4, 'Evercore', '2028 Summer Analyst', { location: 'New York; London', closes: 'soon' }),
+      ],
+    },
+    now,
+  )
+  expect(feeds.postings.map((p) => [p.firm, p.program, p.closes, p.closed, p.location])).toEqual([
+    ['Evercore', 'sa-2028', '2026-11-15', false, 'New York'],
+    ['Lazard', 'sa-2027', '2026-09-30', true, 'New York'],
+    ['Evercore', 'sa-2028', null, false, 'New York'],
+  ])
+  // A posting that came down sorts after the open ones
+  expect(postingsFor(feeds.postings, 'Lazard', 'sa-2027')[0].closed).toBe(true)
+})
+
+test('a bank whose boards were all read on different days is still read, but its relative dates are not counted', () => {
+  const dayBefore = refreshed / 1000 - 86_400
+  const feeds = readFeeds(
+    {
+      sources: [source('Citi'), source('Citi', { id: 'citi-campus', updatedAt: dayBefore })],
+      jobs: [job(1, 'Citi', '2027 Summer Analyst', { posted: 'Posted Today' })],
+    },
+    now,
+  )
+  expect([...feeds.firms]).toEqual(['Citi'])
+  expect(feeds.postings[0].opened).toBeNull()
+})
+
 test('postingsFor: one firm and program, newest first, undated last, then A to Z', () => {
   const posting = (role: string, opened: string | null, program = 'sa-2027' as const) => ({
     id: id(role.length),
@@ -138,6 +173,8 @@ test('postingsFor: one firm and program, newest first, undated last, then A to Z
     url: 'https://jobs.citi.com/1',
     location: '',
     opened,
+    closes: null,
+    closed: false,
   })
   const postings = [
     posting('b', null),
@@ -187,11 +224,42 @@ describe('the store', () => {
     expect(result.current).toMatchObject({ isRefreshing: false, refreshError: null })
     expect(result.current.lastFetchedAt).toBeGreaterThan(0)
     expect(result.current.postings.map((p) => p.firm)).toEqual(['Citi'])
+    // The tracker feed is a plain GET: no body, nothing about the student
     expect(fetch).toHaveBeenCalledTimes(1)
-    expect(fetch.mock.calls[0][1].body).toBe('{"refresh":false}')
+    expect(fetch.mock.calls[0][0]).toBe('/api/tracker')
+    expect(fetch.mock.calls[0][1].body).toBeUndefined()
     expect(JSON.parse(localStorage.getItem('job-feeds')!).data.postings).toEqual(
       result.current.postings,
     )
+  })
+
+  test('an older gateway without the tracker feed falls back to the Resume Builder feed', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 404 }))
+      .mockResolvedValue(ok())
+    vi.stubGlobal('fetch', fetch)
+    const { useJobFeeds } = await load()
+    const { result } = renderHook(() => useJobFeeds())
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(fetch.mock.calls[1][0]).toBe('/api/jobs')
+    expect(fetch.mock.calls[1][1].body).toBe('{"refresh":false}')
+  })
+
+  test('a gateway that has read no board yet keeps what is shown and asks again shortly', async () => {
+    const warming = { sources: [source('Citi', { updatedAt: 0 })], jobs: [] }
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(warming)))
+      .mockResolvedValue(ok())
+    vi.stubGlobal('fetch', fetch)
+    const { useJobFeeds } = await load()
+    const { result } = renderHook(() => useJobFeeds())
+    await waitFor(() => expect(result.current.isRefreshing).toBe(false))
+    expect(result.current.status).toBe('loading')
+    await act(() => vi.advanceTimersByTimeAsync(20_000))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.postings.map((p) => p.firm)).toEqual(['Citi'])
   })
 
   test('a failed request is reported, keeps a valid cache and is retried', async () => {

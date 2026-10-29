@@ -20,7 +20,7 @@ const main = () => within(screen.getByRole('main'))
 // The library, a topic at a time (Study Sessions opens on For you).
 const library = (path = '/sessions?topic=accounting') => window.history.replaceState(null, '', path)
 
-test('the study library: an overview, then Accounting with its Red Book sections', async () => {
+test('the study library: the topics first, an overview, then Accounting with its Red Book sections', async () => {
   const user = userEvent.setup()
   // One session finished and one in progress, so every part of the overview has something in it
   for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
@@ -36,11 +36,16 @@ test('the study library: an overview, then Accounting with its Red Book sections
   await screen.findByRole('region', { name: 'Finished' }, { timeout: 10_000 })
   // Status isn't a tab; it's a filter
   expect(screen.queryByRole('tab', { name: 'In progress' })).not.toBeInTheDocument()
+  // The topics come first, above the overview and the topic's sections
+  const tabs = screen.getByRole('tablist', { name: 'Topic' })
+  expect(
+    tabs.compareDocumentPosition(screen.getByRole('heading', { name: 'For you' })) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
     'In progress',
     'For you',
     'Finished',
-    'All sessions',
     'Financial Statements & Accrual Concepts',
     'Financial Statement Analysis',
     'Advanced Accounting',
@@ -86,7 +91,6 @@ test('search filters cards within the chapter', async () => {
   await user.type(search, 'deferred revenue')
   expect(main().getByText('Working Capital Line Items')).toBeInTheDocument()
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-    'All sessions',
     'Financial Statements & Accrual Concepts',
   ])
 

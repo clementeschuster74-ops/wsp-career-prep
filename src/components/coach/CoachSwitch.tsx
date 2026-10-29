@@ -7,8 +7,8 @@ const TABS: { id: CoachTab; label: string }[] = [
   { id: 'sessions', label: 'Study' },
 ]
 
-// The AI Coach's small Chat | Study switch: two equal tabs on a bordered Surface track, with the
-// shared sliding indicator as the brand-soft pill under the selected one.
+// The AI Coach's small Chat | Study switch: a slider of two equal tabs, the selected one raised by
+// the shared sliding indicator (.coach-switch in index.css).
 export function CoachSwitch({
   value,
   onChange,

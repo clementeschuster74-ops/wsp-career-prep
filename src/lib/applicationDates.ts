@@ -60,7 +60,8 @@ export function removeApplication(rowId: string) {
 }
 
 // One bank on Home: the interview stage the tracker has it at, if any; its next date still ahead
-// (today counts); else whether it is open now, by its own dates or a live posting's opening day.
+// (today counts; with none of its own, the live posting's application deadline); else whether it is
+// open now, by its own dates or a live posting's.
 export type Bank = {
   id: string
   firm: string
@@ -83,12 +84,17 @@ export function banksOf(entries: Entry[], postings: readonly FeedPosting[]): Ban
   return entries
     .flatMap((e): Bank[] => {
       const interviewing = INTERVIEWING.has(e.stage) ? e.stage : null
-      const next = rowsOf([e]).find((r) => daysUntil(r.date) >= 0) ?? null
-      if (!interviewing && !next && !e.starred) return []
       const listed = listedFirm(e.firm)
-      const posting = listed && postingsFor(postings, listed.name, e.program)[0]
+      const posting = (listed && postingsFor(postings, listed.name, e.program)[0]) || null
+      const deadline = posting && !posting.closed ? posting.closes : null
+      const next =
+        rowsOf([e]).find((r) => daysUntil(r.date) >= 0) ??
+        (!e.closes && deadline && daysUntil(deadline) >= 0
+          ? { id: `${e.id}:closes`, firm: e.firm, kind: 'closes' as const, date: deadline }
+          : null)
+      if (!interviewing && !next && !e.starred) return []
       const opens = e.opens || posting?.opened || null
-      const open = !next && openStatus({ opens, closes: e.closes }) === 'open'
+      const open = !next && openStatus({ opens, closes: e.closes ?? deadline }) === 'open'
       return [{ id: e.id, firm: e.firm, program: e.program, interviewing, next, open }]
     })
     .sort(
