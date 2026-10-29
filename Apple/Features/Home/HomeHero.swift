@@ -125,7 +125,11 @@ struct HomeHero: View {
     /// The step: the stage track, its name, where the stage stands, and the call to action.
     private func face(_ hero: HomeRules.Hero) -> some View {
         Button {
-            router.openAddress(hero.to, in: catalog)
+            if hero.numbers.isEmpty {
+                router.openAddress(hero.to, in: catalog)
+            } else {
+                CoachMode.openMockList(hero.title, hero.numbers, in: catalog, router: router)
+            }
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 StageTrail(path: data.path, here: data.here)

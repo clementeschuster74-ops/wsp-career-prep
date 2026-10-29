@@ -72,22 +72,6 @@ enum Routes {
     static let PLAN_PATH = "\(WebPage.reportCard.path)?plan"
     static let PATH_PATH = WebPage.path.path
 
-    /// A mock interview of a fixed list of questions (by number, e.g. "BEH-1"), called `name`
-    /// (routes.ts `mockListUrl`): Home's next step starts one this way.
-    static func mockListUrl(name: String, numbers: [String]) -> String {
-        "\(WebPage.mockInterviews.path)/new?name=\(formEncode(name))&q=\(formEncode(numbers.joined(separator: ",")))"
-    }
-
-    /// `URLSearchParams`' encoding: letters, digits and `*-._` as they are, a space as `+`, the rest
-    /// as UTF-8 escapes.
-    static func formEncode(_ text: String) -> String {
-        let keep = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789*-._".utf8)
-        return text.utf8.map { b in
-            b == 32 ? "+" : keep.contains(b) ? String(UnicodeScalar(b)) : String(format: "%%%02X", b)
-        }.joined()
-    }
-    static let ACHIEVEMENTS_PATH = "\(WebPage.reportCard.path)/achievements"
-
     /// Home's old addresses (it was Progress, and before that the Report Card and Focus Areas),
     /// moved to /home with whatever came after them: /progress/test is /home/test (`movedHome`).
     static func movedHome(_ path: String) -> String? {
