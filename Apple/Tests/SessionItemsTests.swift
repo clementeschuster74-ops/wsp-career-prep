@@ -16,6 +16,7 @@ struct SessionItemsTests {
             let share: Double?
             let meta: String?
             let action: String?
+            let shaky: Int?
             let at: Double
             let to: String
         }
@@ -68,6 +69,7 @@ struct SessionItemsTests {
                 #expect(item.title == web.title, "\(label) \(web.id)")
                 #expect(item.meta == web.meta, "\(label) \(web.id)")
                 #expect(item.action == web.action, "\(label) \(web.id)")
+                #expect(item.shaky == web.shaky, "\(label) \(web.id)")
                 #expect(item.at == web.at, "\(label) \(web.id)")
                 #expect(path(item.to) == web.to, "\(label) \(web.id)")
             }

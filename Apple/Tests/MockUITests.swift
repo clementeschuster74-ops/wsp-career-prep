@@ -81,24 +81,28 @@ struct MockUITests {
 
     // MARK: Mock home cards
 
-    @Test func aCardSaysNotTriedThenItsLastBandAndWhereTheKindsPassStands() async throws {
+    @Test func aCardShowsNothingUntilTriedThenItsLastBandAndWhereTheKindsPassStands() async throws {
         let catalog = try await ContentStore.shared.content()
         let filler = try BehavioralTests.filler(in: catalog)
         let card = try #require(MockSuggestions.suggestionsFor(Self.ib, { _ in 8 }, [:], in: catalog).first { $0.setup.mix == .technical && $0.setup.topics.count != 1 })
-        func status(_ state: Progress.State) -> String { MockHomeView.status(card, role: Self.ib, state: state, in: catalog) }
+        func result(_ state: Progress.State) -> MockHomeView.CardResult { MockHomeView.result(card, role: Self.ib, state: state, in: catalog) }
 
-        #expect(status(Progress.State()) == "Not tried · Pass: Not yet")
+        // Untried: no ring, and "Not yet" isn't shown.
+        #expect(result(Progress.State()) == .init(last: nil, passed: false, pass: nil))
 
         var tried = BehavioralTests.mock("technical", [8, 8, 8], filler: filler)
         tried.setup.from = card.id
         var state = Progress.State()
         state.mocks[tried.id] = tried
-        #expect(status(state) == "Last: Almost There · Pass: Too short (3)")
+        let last = try #require(result(state).last)
+        #expect(QuestionMeta.bandLabel(last) == "Almost There")
+        #expect(result(state).pass == "Too short (3)" && !result(state).passed)
 
         var passed = BehavioralTests.mock("technical", [8, 8, 8, 8], filler: filler)
         passed.setup.from = card.id
         state.mocks[passed.id] = passed
-        #expect(status(state) == "Last: Almost There · Passed")
+        #expect(result(state).pass == "Passed" && result(state).passed)
+        #expect(result(state).last.map(QuestionMeta.bandLabel) == "Almost There")
     }
 
     @Test func aFormatCardHasNoPassLineAndCoffeeChatAndResumeStoryComeFirst() async throws {
@@ -109,7 +113,7 @@ struct MockUITests {
             #expect(MockCatalog.catalogFor(role).prefix(2).map(\.title) == ["Coffee chat", "Resume story"], "\(role)")
             #expect(formats.count == 2, "\(role)")
             for f in formats {
-                #expect(MockHomeView.status(f, role: role, state: Progress.State(), in: catalog) == "Not tried")
+                #expect(MockHomeView.result(f, role: role, state: Progress.State(), in: catalog) == .init(last: nil, passed: false, pass: nil))
             }
         }
     }
