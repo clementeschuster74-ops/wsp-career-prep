@@ -8710,7 +8710,7 @@
         ]
       },
       "failed": {
-        "summary": "5 weeks to Wed, Nov 18 at 10 a week: 8 study sessions for your weak spots and 40 questions, the ones you missed first plus 3 mock interviews. 13 essential questions don’t fit; 20 a week would fit them.",
+        "summary": "5 weeks to Wed, Nov 18 at 10 a week: 8 study sessions for your weak spots and 40 questions, the ones you missed first plus 3 mock interviews. 13 essential questions don’t fit; 15 a week would fit them.",
         "weeks": [
           {
             "focus": "Accounting, Behavioral",
@@ -8764,7 +8764,7 @@
         "by": "rules"
       },
       "ai": {
-        "summary": "Your plan, weakest topics first. 13 essential questions don’t fit; 20 a week would fit them.",
+        "summary": "Your plan, weakest topics first. 13 essential questions don’t fit; 15 a week would fit them.",
         "weeks": [
           {
             "focus": "Accounting, Behavioral",
@@ -8818,7 +8818,7 @@
         "by": "ai"
       },
       "refused": {
-        "summary": "5 weeks to Wed, Nov 18 at 10 a week: 8 study sessions for your weak spots and 40 questions, the ones you missed first plus 3 mock interviews. 13 essential questions don’t fit; 20 a week would fit them.",
+        "summary": "5 weeks to Wed, Nov 18 at 10 a week: 8 study sessions for your weak spots and 40 questions, the ones you missed first plus 3 mock interviews. 13 essential questions don’t fit; 15 a week would fit them.",
         "weeks": [
           {
             "focus": "Accounting, Behavioral",
@@ -42114,7 +42114,7 @@
         ]
       },
       "failed": {
-        "summary": "1 week to Thu, Oct 15 at 10 a week: 8 questions plus 2 mock interviews. 3 essential questions don’t fit; 20 a week would fit them.",
+        "summary": "1 week to Thu, Oct 15 at 10 a week: 8 questions plus 2 mock interviews. 3 essential questions don’t fit; 15 a week would fit them.",
         "weeks": [
           {
             "focus": "Accounting, then a mock interview",
@@ -45670,7 +45670,7 @@
         ]
       },
       "failed": {
-        "summary": "4 weeks to Wed, Nov 11 at 20 a week: 2 study sessions for your weak spots and 72 questions, the ones you missed first plus 2 mock interviews. 45 essential questions don’t fit; 50 a week would fit them.",
+        "summary": "4 weeks to Wed, Nov 11 at 20 a week: 2 study sessions for your weak spots and 72 questions, the ones you missed first plus 2 mock interviews. 45 essential questions don’t fit; 40 a week would fit them.",
         "weeks": [
           {
             "focus": "Behavioral, Accounting",
