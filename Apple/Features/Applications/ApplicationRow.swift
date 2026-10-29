@@ -136,7 +136,7 @@ private struct StatusMenu: View {
             case .notApplied: Circle().strokeBorder(Color.status, lineWidth: 1.5)
             case .offer: Circle().fill(Color.progress)
             case .rejected: Circle().fill(Color.iconFaint)
-            case .applied, .onlineTest, .interview, .superday: Circle().fill(Color.brand)
+            default: Circle().fill(Color.brand)
             }
         }
         .frame(width: 8, height: 8)
