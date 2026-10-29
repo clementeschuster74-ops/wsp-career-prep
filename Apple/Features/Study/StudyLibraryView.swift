@@ -28,7 +28,8 @@ struct StudyLibraryView: View {
     let gutter: CGFloat
     let onOpenLesson: (String) -> Void
 
-    @State private var topic: String
+    /// The topic, or nil for All (every topic with sessions, each under its name).
+    @State private var topic: String?
     @State private var status: SessionStatus.LessonStatus?
     @State private var query: String
 
@@ -58,17 +59,22 @@ struct StudyLibraryView: View {
                 ChapterTabs(
                     value: topic,
                     onChange: { topic = $0 },
+                    all: .init(
+                        label: "All",
+                        count: content.chapters.reduce(0) { $0 + ShellRules.sessionCount($1.name, in: content) },
+                        onSelect: { topic = nil }),
                     count: { ShellRules.sessionCount($0, in: content) }
                 )
                 .padding(.top, 20)
                 statusFilter
                     .padding(.top, 16)
                 SwiftUI.Group {
-                    if searching {
-                        SessionSearchResults(current: topic, query: query, status: status, onOpen: onOpenLesson)
-                    } else {
+                    // A search, or All: every topic with any, each under its name.
+                    if let topic, !searching {
                         CurriculumSections(
                             curriculum: Curriculum.sections(topic, in: content), status: status, onOpen: onOpenLesson)
+                    } else {
+                        SessionSearchResults(current: topic, query: query, status: status, onOpen: onOpenLesson)
                     }
                 }
                 .padding(.top, 12)

@@ -195,10 +195,6 @@ struct PaperLboView: View {
                 // the timer share a row, wrapping only where it is too narrow.
                 Flow(spacing: 8) {
                     HStack(spacing: 6) {
-                        Text(verbatim: "Difficulty")
-                            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                            .foregroundStyle(.muted)
-                            .accessibilityHidden(true)
                         // Sized to the widest level, so picking one never moves New case or the timer.
                         ZStack(alignment: .leading) {
                             ForEach(PaperLbo.LBO_LEVELS) { l in
@@ -358,17 +354,10 @@ struct PaperLboView: View {
             .modifier(replaceQuestion { $0 != .newCase })
     }
 
+    /// The web's three-level switch (Foundation, Standard, Advanced) as a segmented picker, named
+    /// "Difficulty" for VoiceOver with the level's blurb as its hint (no visible label or blurb).
     private var difficulty: some View {
-        let title = Text(verbatim: "Difficulty")
-            .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
-            .foregroundStyle(.inkStrong)
-            .accessibilityHidden(true)
-        let about = Text(verbatim: blurb)
-            .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
-            .foregroundStyle(.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityHidden(true)
-        let levels = levelControl(Group {
+        levelControl(Group {
             // At accessibility sizes three segments would truncate, so the same picker is a menu.
             if large {
                 levelPicker.pickerStyle(.menu)
@@ -377,30 +366,7 @@ struct PaperLboView: View {
                     .fixedSize(horizontal: !compact, vertical: false)
             }
         })
-        return Group {
-            if compact {
-                VStack(alignment: .leading, spacing: 10) {
-                    title
-                    levels
-                    about
-                }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) {
-                        title
-                        levels
-                        about.fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 16) {
-                            title
-                            levels
-                        }
-                        about
-                    }
-                }
-            }
-        }
+        .accessibilityLabel(Text(verbatim: "Difficulty"))
     }
 
     // MARK: Replace confirmation
@@ -435,12 +401,6 @@ struct PaperLboView: View {
                     hint: hint, field: .irr, focus: $focus, submit: check
                 )
             }
-            Text(verbatim: hint)
-                .textStyle(.caption)
-                .foregroundStyle(.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-                .accessibilityHidden(true)
 
             if oneScreen {
                 actions.padding(.top, 16)

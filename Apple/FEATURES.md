@@ -50,7 +50,7 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | SH-39 | Study session deep links (?from, ?c, &m, ?focus; unknown lesson → library) | src/App.tsx:95-107,234-245 | Router → Coach tab › session | Same | 4 | built |
 | SH-40 | Mock deep links (home, new, ?start, id, legacy ?source) | src/App.tsx:76-77,278-291 | Router → Coach tab › mock | Same | 4 | built |
 | SH-41 | Scroll to top on page change | src/lib/lastPlace.ts:40-45 | New screens open at top; tab re-tap scrolls to top | Same | 0 | built |
-| SH-42 | AI Coach breadcrumb (Back to Chat/Study; AI Coach / Study / Mock chip / page; truncation tooltip) | src/components/shared/Breadcrumb.tsx:1-88 | Navigation bar back button + title; Mock chip in principal toolbar | Same: the system navigation bar on every width (Back with long-press history and the edge swipe, the page title and subtitle, the Mac's window title); the Mock chip is a bar item after Back (the Mac's centre item) | 4 | built |
+| SH-42 | AI Coach breadcrumb (Back to Chat/Study; AI Coach / Study / page, wrapping; the Mock chip is gone from the web) | src/components/shared/Breadcrumb.tsx:1-88 | Navigation bar back button + title | Same: the system navigation bar on every width (Back with long-press history and the edge swipe, the page title and subtitle, the Mac's window title); no Mock chip | 4 | built |
 | SH-43 | Breadcrumb on phones (crumbs hidden; Mock word sr-only ≤430px; 44px back) | src/components/shared/Breadcrumb.tsx:28-74 | System nav bar (44pt back) | Same system bar | 4 | built |
 | SH-44 | Ask chat breadcrumb (AI Coach / Chat) | src/App.tsx:226-231 | Navigation bar titled "Chat" with New chat as its one trailing button (the shell's New conversation isn't repeated) | Same | 4 | built |
 | SH-45 | Current-page highlight slides between nav items, and into the rail's square as the sidebar collapses | src/components/sidebar/Sidebar.tsx:527-530,633-636 | Tab bar selection (system) | The system sidebar selection (no slide); none under Reduce Motion | 0 | built |
@@ -197,22 +197,22 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-07 | All questions by topic (default Accounting or open question's topic; tier order, then own questions) | src/components/questions/QuestionBank.tsx:157-169; src/data/relevance.ts:35-39 | All questions tab + the phone topic select | All questions tab + topic chips | 1 | built |
 | Q-08 | List search (number, wordings, answer; clear; "Search your list"/"Search all questions") | src/components/shared/ListSearch.tsx:1-38; src/data/questions.ts:27-36 | `.searchable` on list | The web's search box (340 pt) in the page toolbar; ⌘F as an extra | 1 | planned |
 | Q-09 | Your list search spans all topics, restores topic on clear | src/components/questions/QuestionBank.tsx:133-146 | Same behavior | Same | 1 | built |
-| Q-10 | All questions search grouped: current topic first, "No matches in <topic>.", "Also in other topics" | src/components/questions/QuestionBank.tsx:187-203,833-857 | Sectioned results | Same | 1 | built |
+| Q-10 | All questions search grouped: current topic first, then the other topics under their headings with a count (no "No matches in…" / "Also in other topics" lines) | src/components/questions/QuestionBank.tsx:187-203,833-857 | Sectioned results | Same | 1 | built |
 | Q-11 | Mastered and Weak toggles (either tag; tooltips) | src/components/questions/QuestionBank.tsx:752-772 | Filters sheet toggles + chips; toolbar quick toggles | Mastered and Weak buttons beside the search box, tooltips on hover | 1 | built |
 | Q-12 | Starred toggle ("Your saved questions") | src/components/questions/QuestionBank.tsx:773-786 | Same | Same | 1 | built |
-| Q-13 | Filters menu: count badge, Frequency, Difficulty, Score, Sort; one option per facet, re-pick turns off | src/components/questions/FilterControls.tsx:91-391 | Filters button (badge) → filters sheet | Filters button (count) in the page toolbar → menu with side submenus, the web's dropdown look | 1 | built |
+| Q-13 | Filters menu: the icon with a cyan dot while any is on ("Filters, N on" to VoiceOver), Frequency, Difficulty, Score, Sort; one option per facet, re-pick turns off | src/components/questions/FilterControls.tsx:91-391 | Filters icon (dot) → filters sheet; chosen options bold Prep Cyan on Brand Soft, no check | Filters icon (dot) in the page toolbar → the same list in a popover | 1 | built |
 | Q-14 | Frequency filter (Always, Usually; Sometimes only at Comprehensive) with tier icons | src/components/questions/QuestionBank.tsx:299-308; src/components/questions/MetaIcons.tsx:95-114 | Filters sheet section | Submenu | 1 | built |
 | Q-15 | Difficulty filter (Easy/Medium/Hard, 3-bar icon) | src/components/questions/QuestionBank.tsx:311-321 | Filters sheet section | Submenu | 1 | built |
 | Q-16 | Score filter (Not drilled, <5, 5–7, 8–10) | src/components/questions/QuestionBank.tsx:322-332 | Filters sheet section | Submenu | 1 | built |
 | Q-17 | Score bands incl. "Not scored" for legacy drills | src/data/questionMeta.ts:72-80; src/data/progress.ts:1033-1052 | Logic port | Same | 1 | planned |
 | Q-18 | Eight sort orders; ties by topic order, bank before own, number; unscored last | src/data/questionOrder.ts:10-43 | Sort section in filters sheet | Sort submenu | 1 | planned |
 | Q-19 | Active filter and sort chips, each removable (44pt) | src/components/questions/FilterControls.tsx:393-412 | Chip row under search | Same | 1 | built |
-| Q-20 | Clear all (disabled when none; inline when >1 chip; keeps search, resets sort) | src/components/questions/FilterControls.tsx:375-421 | Sheet "Clear all" + inline chip | Menu item + inline | 1 | built |
+| Q-20 | Clear filters (disabled when none; keeps search, resets sort); no inline Clear all; chips are their glyphs (Brand Soft), each removes itself | src/components/questions/FilterControls.tsx:375-421 | The sheet's destructive "Clear filters" row; glyph chips | Same, in the popover | 1 | built |
 | Q-21 | Filters menu keyboard nav (arrows, submenus, Escape restores focus) | src/components/questions/FilterControls.tsx:114-201 | n/a (sheet) | The web's own keys (arrows, submenus, Escape restores focus) on a custom panel, not the system menu | 1 | built |
 | Q-22 | Concept filter "Testing: <concept>" from Progress, removable | src/components/questions/QuestionBank.tsx:180,390-399 | Chip with goal icon | Same | 1 | built |
 | Q-23 | Row content: number, text, tier label, "Yours", difficulty, last score dot, "Your note" | src/components/questions/QuestionRow.tsx:74-119 | List row | Same row, the web's desktop layout (number column, marks at right) | 1 | built |
 | Q-24 | Inline answer reveal in list (one at a time; Escape closes) | src/components/questions/QuestionRow.tsx:51-91,186-207 | Tap row expands Ideal answer + note inline | Same; Escape closes | 1 | built |
-| Q-25 | "N wordings" chip expands "Also asked as" | src/components/questions/QuestionRow.tsx:110-127; src/components/questions/MetaIcons.tsx:254-330 | Disclosure in row | Same | 1 | built |
+| Q-25 | "N wordings" chip expands the other wordings (no "Also asked as" heading) | src/components/questions/QuestionRow.tsx:110-127; src/components/questions/MetaIcons.tsx:254-330 | Disclosure in row | Same | 1 | built |
 | Q-26 | Row marks Mastered, Star, Weak (exclusive tags; star independent; never score) | src/components/questions/QuestionRow.tsx:130-171; src/data/progress.ts:728-746 | The web's visible crown, star, triangle and Open chevron on the row's number line; plus leading/trailing swipe actions and context menu | The same visible buttons at the row's right with tooltips; context menu as an extra | 1 | built |
 | Q-27 | Open question (chevron "Open question ACC-12"), records scroll | src/components/questions/QuestionRow.tsx:172-182 | NavigationLink push | Opens the question page in the workspace, as the web at Laptop L (not beside the list) | 1 | built |
 | Q-28 | Scroll position and page restored on return | src/components/questions/QuestionBank.tsx:149-155 | NavigationStack keeps list | List and scroll kept on return | 1 | built |
@@ -220,7 +220,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-30 | Empty: "No starred questions yet. Star a question to save it here." | src/components/questions/QuestionBank.tsx:520-575 | The web's empty text: centered title and line | Same | 1 | built |
 | Q-31 | Empty: "No questions marked Mastered or Weak yet…" | src/components/questions/QuestionBank.tsx:520-575 | The web's empty text: centered title and line | Same | 1 | built |
 | Q-32 | Empty filtered/search: message + "Search all questions" / "Clear filters" | src/components/questions/QuestionBank.tsx:520-575 | The web's empty text with "Search all questions" / "Clear filters" buttons | Same | 1 | built |
-| Q-33 | My questions: "N questions, private to you" + Add question; steps only within Mine | src/components/questions/QuestionBank.tsx:671-711 | Mine scope list + Add (toolbar +) | Same | 1 | built |
+| Q-33 | My questions: Add question over the list (no count line); empty: an icon and "No questions of your own yet"; steps only within Mine | src/components/questions/QuestionBank.tsx:671-711,741-760 | Mine scope list + Add question | Same | 1 | built |
 | Q-34 | My questions empty: "No questions of your own yet" + Add question | src/components/questions/QuestionBank.tsx:671-711 | The web's empty text with an Add question button | Same | 1 | built |
 | Q-35 | Own questions with a topic also listed in that topic ("Yours", after bank) | src/components/questions/QuestionBank.tsx:74-81,157-169 | Same | Same | 1 | built |
 | Q-36 | Add/edit own question (Question ≤500, Answer ≤8000, ≤5 key points, Difficulty, Topic) | src/components/questions/MyQuestionDialog.tsx:24-234 | Sheet Form | Sheet | 1 | built |
@@ -251,7 +251,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-61 | Key points + "Watch out:" trap with amber icon | src/components/questions/KeyPoints.tsx:1-35 | Bulleted list after reveal | Same | 1 | planned |
 | Q-62 | "Your note" under answer once revealed | src/components/questions/QuestionDetail.tsx:326-333 | Note block | Same | 1 | built |
 | Q-63 | "Full answer" chip expands Ideal answer, per question | src/components/questions/QuestionDetail.tsx:334-366 | The web's "Full answer" chip expands the Ideal answer | Same | 1 | built |
-| Q-64 | "N wordings" chip on card | src/components/questions/QuestionDetail.tsx:342-374 | The web's "N wordings" chip expands "Also asked as" | Same | 1 | built |
+| Q-64 | "N wordings" chip on card | src/components/questions/QuestionDetail.tsx:342-374 | The web's "N wordings" chip expands the other wordings | Same | 1 | built |
 | Q-65 | Card marks (crown, star, triangle, 44px, exclusive) | src/components/questions/QuestionDetail.tsx:403-443 | The card's icon row: Mastered, Star, Weak (54 pt, the web's marks, toggle trait), with haptic; a pull up past the card's end and VoiceOver's Star action also star | Same buttons on the card's action row; key commands as an extra | 1 | built |
 | Q-66 | Ask Coach button opens drill (hides answer; focuses message box if open) | src/components/questions/QuestionDetail.tsx:171-182,444-457 | The Coach mark in the card's icon bar ("Practice with Coach") → full-screen drill | Opens inspector drill | 2 | built |
 | Q-67 | More (…) menu: note, Add to set, Report a problem (bank) / Edit, Delete (own) | src/components/questions/QuestionDetail.tsx:739-794 | "…" in the card's icon bar: Leave a note, Add to set…, divider, Report a problem; own questions: Edit question, Delete question | The web's … button on the card's action row opening its menu; context menu as an extra | 1 | built |
@@ -289,6 +289,11 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-99 | Meta icons: tier (red flame always, blue loop usually, dashed circle sometimes), difficulty as three rising bars in level colors, score dot (hollow when not drilled, then red, amber, green), pen for "Yours" | src/components/questions/MetaIcons.tsx:64-114,186-253 | Shared/Design icon set (SF Symbols where they fit) | Same | 1 | built |
 | Q-100 | Mark icons: crown and star fill in when on, the triangle stays an outline; a pressed mark grows a little; tooltips "Mark as …" / "Unmark …", "Star" / "Unstar" | src/components/questions/MetaIcons.tsx:116-185; src/components/questions/QuestionRow.tsx:130-171 | Filled symbol variants; scale on press (none under Reduce Motion); accessibility labels | Same; `.help()` | 1 | built |
 | Q-101 | Ideal answer shown one paragraph per line of the data, with space between | src/components/questions/AnswerText.tsx:1-15 | Answer text view splits paragraphs | Same | 1 | planned |
+| Q-102 | All topics in the bank: an All choice first in the topic tabs (with its count) lists every topic under its heading; the question page steps through them all | src/components/questions/QuestionBank.tsx:770-785; src/components/home/ChapterTabs.tsx | First topic choice "All" | Same | 1 | built |
+| Q-103 | Row and card meta as icons: tier, difficulty and score ring (hollow, a third, two thirds, filled with a check) with their words as tooltips and VoiceOver labels; the note as an icon; mark toggles Mastered, Starred, Weak at every width | src/components/questions/QuestionRow.tsx; src/components/questions/MetaIcons.tsx | Icons with labels | Same, with tooltips | 1 | built |
+| Q-104 | Question page: the crumb drops the section and wraps; difficulty as its icon; last result as its ring and band; Back and Next round chevrons; Shortcuts, Filters and Contents as icons; the Browsing line as glyphs and a count | src/components/questions/QuestionDetail.tsx | Same | Same | 1 | built |
+| Q-105 | Sets: a set's meta is the list icon and count (Coach mark when AI-made); "Mock interview" runs the set as a mock from a list; the empty state is its icon | src/components/questions/StudySets.tsx | Same | Same | 1 | built |
+| Q-106 | Copy removed: own question's footnote, Paper LBO's Difficulty title and IRR hint, Brain Teasers' intro, blurbs and the Order Up instruction | src/components/questions/MyQuestionDialog.tsx; src/components/questions/PaperLbo.tsx; src/components/teasers/ | Same | Same | 1 | built |
 
 ## Drill
 
@@ -325,6 +330,9 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | D-29 | "Open in AI Coach" hands question and answer-shown state to Coach | src/components/questions/DrillPanel.tsx:556-596 | Switches to Coach tab thread | Same | 4 | built |
 | D-30 | Try again asks in another of the question's wordings when it has them | src/components/questions/DrillPanel.tsx:638-643 | Wording rotation on retry (D-04 logic) | Same | 2 | built |
 | D-31 | A drill that opens talking puts focus on the orb once; voice started from the composer keeps focus on End voice | src/components/questions/DrillPanel.tsx:113-116,601 | AccessibilityFocusState to the orb | Same; keyboard focus too | 2 | built |
+| D-32 | Hints: "Get a hint" over the composer (or asking for one) gives the next key point's hint, then "No more hints"; a hinted attempt scores at most 9/10 and is stored `hinted: true` | src/components/questions/DrillPanel.tsx; src/data/drill.ts | Hint pill over the composer | Same | 2 | built |
+| D-33 | Asked once before the first drill: "How do you want to answer?" Speak out loud / Type in chat (the default), remembered | src/components/questions/DrillModeAsk.tsx | System alert | Same | 2 | built |
+| D-34 | Result card: Needed help / Used a hint cap lines, three icon options (study, next, retry), the rules behind a bulb; Open in AI Coach as its icon | src/components/questions/DrillPanel.tsx | Same | Same | 2 | built |
 
 ## AI Coach
 
@@ -355,8 +363,8 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-21 | Voice not set up: "Voice isn't set up on this server." typing continues | src/components/coach/CoachStart.tsx:238-239 | Status line | Same | 4 | planned |
 | C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | The web's session type pill on the composer (18 pt icon, name, chevron; the icon alone at accessibility sizes) opening a menu of Study and Mock interview, shown only on Study and Mock; no Chat, unlike the web (clemente, 2026-10-15) | Same | 4 | built |
 | C-23 | Picker pill stable width; "Mock" short label | src/components/coach/ModePicker.tsx:86-109 | Fixed-width label | Same | 4 | built |
-| C-24 | Jump back in (≤3 in progress) / For you / A good place to start; See all | src/components/coach/SessionLists.tsx:29-115 | The list's heading and See all, then its sessions as lines stacked just above the composer, as ChatGPT's starters (clemente, 2026-10-16); staying on the composer with the keyboard up | Same | 4 | built |
-| C-25 | Study suggestions "For you · N concepts" | src/components/coach/SessionLists.tsx:65-79; src/data/forYou.ts:17-51 | Rows | Same | 4 | built |
+| C-24 | Jump back in / For you / A good place to start (named for VoiceOver only): three rows, the first of each kind (in progress, a weak spot's session with Target, a new one with Compass; Mock: suggestions with a clock and their length), See all in Brand at the last row's end; a Study search shows the three best matches, or nothing | src/components/coach/SessionLists.tsx:29-139 | Lines stacked just above the composer, as ChatGPT's starters (clemente, 2026-10-16); staying on the composer with the keyboard up | Same | 4 | built |
+| C-25 | Study suggestions (icon and title; no concept count) | src/components/coach/SessionLists.tsx:65-79; src/data/forYou.ts:17-51 | Rows | Same | 4 | built |
 | C-26 | Mock suggestions ("20 min · Standard") open setup | src/components/coach/SessionLists.tsx:80-91 | Rows | Same | 4 | built |
 | C-27 | Study live search while typing ("Matching sessions", ≤4; no match copy; waits while dictating) | src/components/coach/SessionLists.tsx:43-63 | List replaces suggestions | Same | 4 | built |
 | C-28 | Jump back in loading skeleton "Loading sessions" | src/components/coach/CoachStart.tsx:190-198 | `.redacted` placeholder | Same | 4 | planned |
@@ -386,7 +394,8 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-52 | "Run a mock drill" switches to Study with Mock interview picked and focuses the composer (sends nothing) | src/components/coach/CoachStart.tsx:140-146,186 | Same | Same | 4 | built |
 | C-53 | Choosing Chat in the session type picker switches to the Chat tab and focuses the composer | src/components/coach/CoachStart.tsx:306-317; src/components/coach/ModePicker.tsx:8-9,129-133 | Not ported: clemente (2026-10-15) removed Chat from the picker, which is only for Study and Mock; the Chat/Study switch reaches the Chat | Same | 4 | removed (owner) |
 | C-54 | With a question attached (Chat or Study), the composer placeholder becomes "Ask about this question" | src/components/coach/CoachStart.tsx:228 | Composer placeholder | Same | 4 | built |
-| C-55 | Jump back in row meta: progress (study) or next step (mock) · relative day; See all opens the study library, or All interviews for Mock with nothing in progress | src/components/coach/SessionLists.tsx:93-111 | Row subtitle; See all link | Same | 4 | built |
+| C-55 | Jump back in row: progress (study) or next step (mock), relative day, said to VoiceOver only; See all opens the study library, or All interviews for Mock with nothing in progress | src/components/coach/SessionLists.tsx:93-111 | Row accessibility value; See all at the last row's end | Same | 4 | built |
+| C-56 | Start screen: the greeting is the heading alone (no line under it); the + menu shows names only (details to VoiceOver); the Chat / Study switch has no brand tint | src/lib/coachMode.ts; src/components/coach/CoachStart.tsx; src/components/shared/AIComposer.tsx | Same | Same | 4 | built |
 
 ## Study session
 
@@ -394,7 +403,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 |---|---|---|---|---|---|---|
 | S-01 | Library page "Study sessions" (breadcrumb, role picker; overview only without search/filter) | src/App.tsx:299-328 | Coach › Study › All sessions | The bar title "Study sessions"; overview only without search or filter; the role is set in Profile and settings (clemente, 2026-10-15) | 4 | built |
 | S-02 | Library overview loading skeleton | src/App.tsx:311-326 | Placeholder | Same | 4 | planned |
-| S-03 | Pick up where you left off (badge, next step, meter; 3 then Show all) | src/components/coach/SessionLists.tsx:123-200 | Section | Same | 4 | built |
+| S-03 | In progress (kind icon, title, next step, meter, day; 3 then Show all; hidden when empty), For you (lesson icon and title), Finished (kind icon, title, shaky count, score and day, arrow; the whole row opens it) | src/components/coach/SessionLists.tsx:123-200 | Section | Same | 4 | built |
 | S-04 | Pick up empty: "Sessions you start show up here." | src/components/coach/SessionLists.tsx:123-200 | Empty row | Same | 4 | built |
 | S-05 | For you (≤4 cards) / empty "Nothing to suggest right now." | src/components/coach/SessionLists.tsx:130-148,201-207 | Section | Same | 4 | built |
 | S-06 | Finished (study and mocks; Open / Review N shaky / See feedback) | src/components/coach/SessionLists.tsx:208-228 | Section | Same | 4 | built |
@@ -404,7 +413,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | S-10 | Topic tabs with counts (?topic=, default Accounting) | src/App.tsx:93-94,334-341 | The web's phone "Topic" select with counts | Topic chips | 4 | built |
 | S-11 | Status filter (In progress, Not started, Done; chip; legacy ?show=) | src/App.tsx:109-116,342-371 | Filter menu + chip | Same | 4 | built |
 | S-12 | Section cards ("X of Y complete"; duotone icons; status shapes; 1–2 columns) | src/components/home/CurriculumSections.tsx:92-220 | Sectioned list | Grid of 2 columns | 4 | built |
-| S-13 | Search results across topics ("No matches in…", "Also in other topics") | src/components/home/CurriculumSections.tsx:22-90 | Sectioned results | Same | 4 | built |
+| S-13 | Search results across topics, and the library's All choice (opens on All) | src/components/home/CurriculumSections.tsx:22-90 | Sectioned results | Same | 4 | built |
 | S-14 | Empty: "No sessions here match that filter." / "No session covers "q" yet." | src/components/home/CurriculumSections.tsx:112-125 | The web's centered empty line | Same | 4 | built |
 | S-15 | Session route params (focus, from, c, new, m); each open fresh | src/App.tsx:95-107,131-138 | Navigation value | Same | 4 | built |
 | S-16 | Breadcrumb "AI Coach / Study / {title}"; Back to Study tab | src/components/session/SessionView.tsx:459-461 | Nav bar | Same: the system bar | 4 | built |
@@ -426,7 +435,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | S-32 | Handoff from start screen sent as opening turn, consumed once | src/components/session/SessionView.tsx:119-129,321-327 | Same | Same | 4 | built |
 | S-33 | Session voice (GPT-Live; auto-start from handoff once) | src/components/session/SessionView.tsx:69-70,185,191-202 | Voice view (§8 item 5) | Same | 4 | planned |
 | S-34 | Session dictation (editing stops it; errors) | src/components/session/SessionView.tsx:516-531 | Composer mic | Same | 4 | built |
-| S-35 | "In this session" rail (N of M understood · K shaky; marks; current highlighted) | src/components/session/SessionRail.tsx:95-162,205-249 | Concept sheet (S-37) | The inspector's trailing column (320 pt, the web's rail), shown on open | 4 | built |
+| S-35 | "In this session" rail (meter; "N of M understood · K shaky", "Shaky, we'll come back to it" and "Started … · N conversations" said to VoiceOver only; marks; current highlighted) | src/components/session/SessionRail.tsx:95-162,205-249 | Concept sheet (S-37) | The inspector's trailing column (320 pt, the web's rail), shown on open | 4 | built |
 | S-36 | Rail conversations list + New conversation (after student spoke) | src/components/session/SessionRail.tsx:163-199 | In concept sheet | In the rail | 4 | built |
 | S-37 | Concept sheet "Concept X of Y" (bottom sheet on phones) | src/components/session/SessionRail.tsx:35-90 | Toolbar button → the inspector as a sheet with detents | Toolbar button at every width, showing and hiding the inspector column | 4 | built |
 | S-38 | Rail only for tutored lessons | src/components/session/SessionView.tsx:100,444-456 | Same | Same | 4 | built |
@@ -444,7 +453,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| M-01 | All interviews page (suggested first, then catalog) | src/components/mock/MockHome.tsx:11-59 | Coach › Mock › All interviews | The bar title "All interviews" with the Mock chip; the role is set in Profile and settings (clemente, 2026-10-15) | 4 | built |
+| M-01 | All interviews page (suggested first, then catalog) | src/components/mock/MockHome.tsx:11-59 | Coach › Mock › All interviews | The bar title "All interviews"; the role is set in Profile and settings (clemente, 2026-10-15) | 4 | built |
 | M-02 | Loading skeleton "Loading interviews" | src/App.tsx:279-290 | Placeholder | Same | 4 | planned |
 | M-03 | Find an interview search | src/components/mock/MockHome.tsx:18-21,32-55 | The web's in-page "Find an interview" box | The web's "Find an interview" search box | 4 | built |
 | M-04 | No results: "No interviews match "q". Try a topic or interview type." | src/components/mock/MockHome.tsx:32-55 | The web's line under the list | Same | 4 | built |
@@ -475,7 +484,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | M-29 | Setup pause keeps dictation as draft | src/components/mock/MockCoordinator.tsx:215-226 | Same | Same | 4 | built |
 | M-30 | Setup scroll management (card brought into view) | src/components/mock/MockCoordinator.tsx:227-243 | ScrollViewReader | Same | 4 | built |
 | M-31 | Setup race safety (reset; resolved while away) | src/components/mock/MockCoordinator.tsx:191-196,410,467 | Generation guard | Same | 4 | built |
-| M-32 | Breadcrumb AI Coach / Study / Mock / page; Back to Study with Mock | src/components/shared/Breadcrumb.tsx:5-88 | Nav bar | Same: the system bar (Back with long-press history, the Mock chip after Back, the page as title and the round counter as subtitle) | 4 | built |
+| M-32 | Breadcrumb AI Coach / Study / Mock / page; Back to Study with Mock | src/components/shared/Breadcrumb.tsx:5-88 | Nav bar | Same: the system bar (Back with long-press history, the page as title and the round counter as subtitle; no Mock chip) | 4 | built |
 | M-33 | Missing interview: "This mock interview isn't here." | src/components/mock/InterviewRunner.tsx:60-64 | The web's muted line | Same | 4 | built |
 | M-34 | Runner header: Round X of Y, N of total, End (disabled while busy) | src/components/mock/InterviewRunner.tsx:289-312 | Nav bar: the setup line as title, "Round X of Y · N of total" as its second line, End as the bar's action (disabled while busy) | Same; on the Mac the counter is the window subtitle | 4 | built |
 | M-35 | Interviewer opening and question flow (tier weighting, difficulty, behavioral slots) | src/data/mock.ts:150-225,284-342 | Logic port | Same | 4 | built |
@@ -498,6 +507,10 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | M-52 | Each question review (score, takeaway; opens question) | src/components/mock/InterviewRunner.tsx:511-545 | Rows → Questions tab | Same | 4 | built |
 | M-53 | New mock interview button | src/components/mock/InterviewRunner.tsx:546-551 | Results action | Same | 4 | built |
 | M-54 | Mock activity in session lists (in progress / finished; titles) | src/data/sessionItems.ts:60-82 | Same lists | Same | 4 | built |
+| M-55 | Mock from a list: `/mock-interviews/new?name=&q=` (and a set's "Mock interview") opens the setup on its confirmation with exactly those questions, stored as `setup.list` | src/components/mock/MockCoordinator.tsx; src/data/mock.ts | Same | Same | 4 | built |
+| M-56 | Setup copy: "Feedback comes at the end."; no difficulty recommendation line; What to practice with no details; sources show "(n)"; a suggestion opens with one sentence; a fresh setup opens on its question alone | src/components/mock/MockCoordinator.tsx:53-140,200-210 | Same | Same | 4 | built |
+| M-57 | Setup card: option numbers and ↵ only with a keyboard or pointer (always on the Mac); an unchecked box is an outline | src/components/mock/QuestionCard.tsx:130-165 | Same | Same | 4 | built |
+| M-58 | All interviews card: title, a clock and its length (and question count for a format), the band ring once tried, and the pass in words (Passed in Progress green); no detail, no arrow | src/components/mock/MockHome.tsx:60-114 | Same | Same | 4 | built |
 
 ## Search
 

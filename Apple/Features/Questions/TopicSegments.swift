@@ -5,12 +5,18 @@ import SwiftUI
 // the filters and search, the selected one raised on the track. The count is muted at 0, but the
 // topic stays pressable. It stays one line: wider than the page, it scrolls sideways and fades at
 // the edge that has more, so a topic is never cut at a hard line (`useSegmentFade`); the selected
-// one stays in view. iPhone keeps ChapterTabs' "Topic" select, as the web's phones do.
+// one stays in view. iPhone keeps ChapterTabs' "Topic" select, as the web's phones do. `all` adds
+// a first tab for every topic ("All" with the total), selected when `value` is nil.
 struct TopicSegments: View {
-    let value: String
+    let value: String?
     let topics: [String]
     let counts: [String: Int]
+    var all: (count: Int, onSelect: () -> Void)? = nil
     let onChange: (String) -> Void
+
+    /// The All tab's id in the row (never a topic's name).
+    private static let ALL = "__all__"
+    private var selectedID: String { value ?? Self.ALL }
 
     @Environment(\.content) private var content
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -21,7 +27,12 @@ struct TopicSegments: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 2) {
-                    ForEach(topics, id: \.self) { topic in segment(topic) }
+                    if let all {
+                        segment(Self.ALL, label: "All", full: "All topics", n: all.count) { all.onSelect() }
+                    }
+                    ForEach(topics, id: \.self) { topic in
+                        segment(topic, label: Curriculum.short(topic, in: content), full: topic, n: counts[topic] ?? 0) { onChange(topic) }
+                    }
                 }
                 .padding(4)
                 .background(Color.row, in: RoundedRectangle(cornerRadius: 12))
@@ -36,9 +47,9 @@ struct TopicSegments: View {
                 return edges
             } action: { _, edges in more = edges }
             .mask(fade)
-            .onAppear { proxy.scrollTo(value, anchor: nil) }
-            .onChange(of: value) {
-                withAnimation(reduceMotion ? nil : Motion.control) { proxy.scrollTo(value, anchor: nil) }
+            .onAppear { proxy.scrollTo(selectedID, anchor: nil) }
+            .onChange(of: selectedID) {
+                withAnimation(reduceMotion ? nil : Motion.control) { proxy.scrollTo(selectedID, anchor: nil) }
             }
         }
         .accessibilityElement(children: .contain)
@@ -58,15 +69,13 @@ struct TopicSegments: View {
         )
     }
 
-    private func segment(_ topic: String) -> some View {
-        let selected = topic == value
-        let n = counts[topic] ?? 0
-        let short = Curriculum.short(topic, in: content)
-        return Button { if !selected { onChange(topic) } } label: {
+    private func segment(_ id: String, label short: String, full: String, n: Int, select: @escaping () -> Void) -> some View {
+        let selected = id == selectedID
+        return Button { if !selected { select() } } label: {
             HStack(spacing: 6) {
                 Text(verbatim: short)
                 Text(verbatim: "\(n)")
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 13, relativeTo: .caption))
                     .monospacedDigit()
                     .foregroundStyle(selected ? Color.brand : .muted)
             }
@@ -81,8 +90,8 @@ struct TopicSegments: View {
             .contentShape(.rect)
         }
         .buttonStyle(.borderless)
-        .id(topic)
-        .accessibilityLabel("\(topic), \(n)")
+        .id(id)
+        .accessibilityLabel("\(full), \(n)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

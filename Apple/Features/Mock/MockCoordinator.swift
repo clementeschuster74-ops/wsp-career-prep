@@ -42,12 +42,15 @@ import SwiftUI
 /// `MockRetention` under the web's key, so Back or the AI Coach tab and back finds it as it was (M-09).
 struct MockCoordinator: View {
     let start: String?
+    /// A fixed list of questions to ask: the setup opens on its confirmation, like a suggestion.
+    let list: Mock.List?
     let message: String?
     let voice: Bool
     let active: Bool
 
-    init(start: String?, message: String? = nil, voice: Bool = false, active: Bool = true) {
+    init(start: String?, list: Mock.List? = nil, message: String? = nil, voice: Bool = false, active: Bool = true) {
         self.start = start?.isEmpty == false ? start : nil
+        self.list = list
         self.message = message?.isEmpty == false ? message : nil
         self.voice = voice
         self.active = active
@@ -69,10 +72,10 @@ struct MockCoordinator: View {
             }
         }
         .onAppear {
-            let (router, roles, progress, catalog, start) = (self.router, self.roles, self.progress, self.catalog, self.start)
-            let kept = retention.setup(for: MockRetention.SetupKey(start: start, message: message)) {
+            let (router, roles, progress, catalog, start, list) = (self.router, self.roles, self.progress, self.catalog, self.start, self.list)
+            let kept = retention.setup(for: MockRetention.SetupKey(start: start, list: list, message: message)) {
                 MockCoordinatorModel(
-                    start: start, appRole: roles.role, progress: progress, catalog: catalog,
+                    start: start, list: list, appRole: roles.role, progress: progress, catalog: catalog,
                     onStart: { id in router.replace(with: .mock(id: id)) }
                 )
             }
@@ -112,19 +115,17 @@ struct MockCoordinator: View {
         .source: "Where should the questions come from?",
     ]
 
-    /// A line after some questions: a recommendation, or how to answer.
+    /// A line after some questions: how to answer.
     nonisolated static let AFTER: [Step: String] = [
         .topics: "Pick as many as you like.",
-        .difficulty:
-            "I’d recommend Adaptive: it starts at a typical first-round level and gets harder or easier depending on how you answer.",
     ]
 
     /// What to practice: the setup's mix, or technical on topics the student picks.
     nonisolated static let PRACTICE: [CardOption] = [
-        CardOption(id: "full", label: "Full interview", detail: "Behavioral and technical, like the real thing"),
-        CardOption(id: "technical", label: "Technical-heavy", detail: "Accounting, valuation, M&A, LBOs and more"),
-        CardOption(id: "behavioral", label: "Behavioral-heavy", detail: "Your story, motivation and judgment"),
-        CardOption(id: "topics", label: "Focus on specific topics", detail: "Technical questions on topics you pick"),
+        CardOption(id: "full", label: "Full interview"),
+        CardOption(id: "technical", label: "Technical-heavy"),
+        CardOption(id: "behavioral", label: "Behavioral-heavy"),
+        CardOption(id: "topics", label: "Focus on specific topics"),
     ]
 
     nonisolated static let ADJUST: [CardOption] = [
@@ -143,7 +144,7 @@ struct MockCoordinator: View {
         .notTried: "Not tried yet",
     ]
 
-    nonisolated static let FEEDBACK = "I’ll hold all feedback until the end, like a real interviewer."
+    nonisolated static let FEEDBACK = "Feedback comes at the end."
 
     nonisolated static let NOT_FOLLOWED = "I couldn’t follow that. Pick an option, or try saying it another way."
 
@@ -173,27 +174,37 @@ struct MockCoordinator: View {
 
     /// A Coffee chat or Resume story is a fixed script, and a suggested interview's card remembers
     /// its result: change any setting and it's a standard interview of your own (MockCoordinator.tsx
-    /// `edited`).
+    /// `edited`). A fixed list of questions stays through a change of difficulty, but not of what is
+    /// asked or how many: that is a standard interview too.
     nonisolated static func edited(_ s: Mock.Setup, _ was: Mock.Setup) -> Mock.Setup {
-        if s.mix == was.mix && s.topics == was.topics && s.difficulty == was.difficulty && s.length == was.length
-            && s.source == was.source && s.count == was.count && s.whole == was.whole { return s }
+        let sameSize = s.mix == was.mix && s.topics == was.topics && s.length == was.length
+            && s.source == was.source && s.count == was.count && s.whole == was.whole
+        if sameSize && s.difficulty == was.difficulty { return s }
         var own = s
         own.format = nil
         own.from = nil
+        if !sameSize {
+            own.list = nil
+            // "All 6 questions" was the list's
+            if was.list != nil && own.source == .all {
+                own.count = nil
+                own.whole = nil
+            }
+        }
         return own
     }
 
-    /// A suggested interview's opening line: what it is in its own words, and how long and how hard.
+    /// A suggested interview's opening line, in one sentence: what it is, how many questions, how
+    /// long and how hard.
     nonisolated static func pickedLine(_ x: MockSuggestions.Suggestion, _ role: String, _ available: Int?) -> String {
         let n = x.setup.count ?? Mock.shapeOf(x.setup).perRound
         let size = x.setup.whole == true ? "all \(n)" : x.setup.format != nil ? "\(n)" : "about \(n)"
         // A format runs a fixed script at a set pace, so it has no difficulty to name.
-        let pace = x.setup.format.map { ", about \(Mock.FORMATS[$0]!.seconds) seconds an answer" }
-            ?? " at \((Mock.DIFFICULTIES[x.setup.difficulty]?.label ?? "").lowercased()) difficulty"
+        let pace = x.setup.format.map { "about \(Mock.FORMATS[$0]!.seconds) seconds an answer" }
+            ?? "\((Mock.DIFFICULTIES[x.setup.difficulty]?.label ?? "").lowercased()) difficulty"
         return [
-            "Here’s your interview: \(x.title). \(x.detail)",
+            "Here’s your interview: \(x.title), \(size) \(n == 1 ? "question" : "questions") (\(x.time)), \(pace).\(topUp(x.setup, role, available))",
             x.note ?? "",
-            "It’s \(size) \(n == 1 ? "question" : "questions") (\(x.time))\(pace).\(topUp(x.setup, role, available))",
             FEEDBACK,
         ]
         .filter { !$0.isEmpty }
@@ -252,6 +263,7 @@ struct MockCoordinator: View {
 
     init(
         start: String?,
+        list: Mock.List? = nil,
         appRole: String,
         progress: ProgressStore,
         catalog: Catalog,
@@ -272,15 +284,18 @@ struct MockCoordinator: View {
         self.coordinator = coordinator
         self.onStart = onStart
         role = appRole
-        setup = suggestion?.setup ?? Mock.DEFAULT_SETUP
-        filled = suggestion != nil ? [.role, .mix, .topics, .difficulty] : [.role]
-        step = suggestion != nil ? .confirm : .mix
+        let ready = suggestion?.setup ?? list.map(Mock.listSetup)
+        setup = ready ?? Mock.DEFAULT_SETUP
+        filled = ready != nil ? [.role, .mix, .topics, .difficulty] : [.role]
+        step = ready != nil ? .confirm : .mix
         if let suggestion {
             let available = suggestion.setup.source == .all
                 ? nil : Mock.sourceQuestions(suggestion.setup.source, appRole, lists, in: catalog).count
             turns = [.agent(text: Self.pickedLine(suggestion, appRole, available), bold: Self.QUESTION[.confirm], after: nil)]
+        } else if let ready {
+            turns = [.agent(text: Self.confirmation(ready, appRole, nil), bold: Self.QUESTION[.confirm], after: nil)]
         } else {
-            turns = [.agent(text: "Let’s set up your \(appRole) mock interview.", bold: Self.QUESTION[.mix], after: nil)]
+            turns = [.agent(text: nil, bold: Self.QUESTION[.mix], after: nil)]
         }
         savedTurns = (progress.progressWriteGuard(), 0)
     }
@@ -417,8 +432,7 @@ struct MockCoordinator: View {
                 return CardOption(
                     id: src.rawValue,
                     label: Self.SOURCE_LABEL[src] ?? "",
-                    detail: n.map { "\($0) \($0 == 1 ? "question" : "questions")" }
-                        ?? "The questions that matter most for \(role)",
+                    tag: n.map { "(\($0))" },
                     disabled: n == 0 ? Mock.SOURCES[src]?.empty : nil
                 )
             }
@@ -519,7 +533,8 @@ struct MockCoordinator: View {
                 message: message,
                 answering: Self.QUESTION[open],
                 role: wasRole,
-                setup: wasSetup,
+                // The AI's request format has no list: only the rest of the setup goes.
+                setup: { var s = wasSetup; s.list = nil; return s }(),
                 roles: Curriculum.ROLES,
                 topics: catalog.chapters.map(\.name).filter { $0 != Mock.BEHAVIORAL },
                 lists: InterviewAI.Lists(

@@ -53,7 +53,7 @@ struct MockHomeView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                InterviewCatalog(all: all, statuses: statuses(all, role: role), query: query, columnWidth: max(0, width - 2 * gutter))
+                InterviewCatalog(all: all, results: results(all, role: role), query: query, columnWidth: max(0, width - 2 * gutter))
                     .padding(.top, 16)
             }
             .frame(maxWidth: 1120, alignment: .leading)
@@ -69,17 +69,23 @@ struct MockHomeView: View {
         .coachBreadcrumb(.mock, current: "All interviews")
     }
 
-    /// Each card's status line, by card id.
-    private func statuses(_ all: [MockSuggestions.Suggestion], role: String) -> [String: String] {
+    /// How each card last went, by card id.
+    private func results(_ all: [MockSuggestions.Suggestion], role: String) -> [String: CardResult] {
         Dictionary(uniqueKeysWithValues: all.map {
-            ($0.id, Self.status($0, role: role, state: progress.state, in: catalog))
+            ($0.id, Self.result($0, role: role, state: progress.state, in: catalog))
         })
     }
 
-    /// How a card last went (the band of its latest finished interview's average, or Not tried),
-    /// and, for the three kinds that count toward Ready, where that kind's pass stands
-    /// (MockHome.tsx:62-79).
-    static func status(_ item: MockSuggestions.Suggestion, role: String, state: Progress.State, in catalog: Catalog) -> String {
+    /// How a card last went: the band of its latest finished interview's average (none until
+    /// tried), and, for the three kinds that count toward Ready, where that kind's pass stands
+    /// (MockHome.tsx `resultOf`), nothing while it's "Not yet".
+    struct CardResult: Hashable {
+        let last: Double?
+        let passed: Bool
+        let pass: String?
+    }
+
+    static func result(_ item: MockSuggestions.Suggestion, role: String, state: Progress.State, in catalog: Catalog) -> CardResult {
         let last = Progress.mocksByDate(state)
             .filter { $0.done && $0.setup.from == item.id }
             .compactMap { m in Mock.average(m.rounds.flatMap(\.answers).map(\.score)) }
@@ -89,11 +95,9 @@ struct MockHomeView: View {
             mix: s.mix.rawValue, topics: s.topics, difficulty: s.difficulty.rawValue,
             length: s.length.rawValue, format: s.format != nil)
         let pass = kind.map { Behavioral.mockProgress(role, state, $0, in: catalog) }
-        return [
-            last.map { "Last: \(QuestionMeta.bandLabel($0))" } ?? "Not tried",
-            pass.map { $0.passed ? "Passed" : "Pass: \($0.detail)" },
-        ]
-        .compactMap { $0 }.joined(separator: " · ")
+        return CardResult(
+            last: last, passed: pass?.passed ?? false,
+            pass: pass.flatMap { $0.detail == "Not yet" ? nil : $0.detail })
     }
 
     #if os(iOS)
@@ -106,8 +110,8 @@ struct MockHomeView: View {
 /// The cards that match the search.
 private struct InterviewCatalog: View {
     let all: [MockSuggestions.Suggestion]
-    /// Each card's "Last: … · Pass: …" line, by id.
-    let statuses: [String: String]
+    /// How each card last went, by id.
+    let results: [String: MockHomeView.CardResult]
     /// The search field's text, as typed.
     let query: String
     /// The content column's width, for the web's two columns.
@@ -147,19 +151,19 @@ private struct InterviewCatalog: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 24)
                 } else if twoColumns {
-                    Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 12) {
+                    Grid(alignment: .topLeading, horizontalSpacing: 10, verticalSpacing: 10) {
                         ForEach(Array(stride(from: 0, to: shown.count, by: 2)), id: \.self) { i in
                             GridRow {
-                                SuggestionRow(item: shown[i], status: statuses[shown[i].id] ?? "")
+                                SuggestionRow(item: shown[i], result: results[shown[i].id])
                                 if i + 1 < shown.count {
-                                    SuggestionRow(item: shown[i + 1], status: statuses[shown[i + 1].id] ?? "")
+                                    SuggestionRow(item: shown[i + 1], result: results[shown[i + 1].id])
                                 }
                             }
                         }
                     }
                 } else {
-                    VStack(spacing: 12) {
-                        ForEach(shown, id: \.id) { SuggestionRow(item: $0, status: statuses[$0.id] ?? "") }
+                    VStack(spacing: 10) {
+                        ForEach(shown, id: \.id) { SuggestionRow(item: $0, result: results[$0.id]) }
                     }
                 }
             }
@@ -181,60 +185,63 @@ private struct InterviewCatalog: View {
     }
 }
 
-/// One interview (M-05): title, detail and "time · difficulty", opening its setup prefilled.
+/// One interview (M-04): its title, then its length with a clock (and how many questions, for a
+/// format), how it last went as a band ring once tried, and where its pass stands in words (Passed
+/// in Progress green). The whole card opens its setup prefilled, so it needs no arrow.
 private struct SuggestionRow: View {
     let item: MockSuggestions.Suggestion
-    let status: String
+    let result: MockHomeView.CardResult?
 
     @Environment(Router.self) private var router
-    @ScaledMetric(relativeTo: .body) private var arrow: CGFloat = 17
 
-    /// "5 min · 1 question" for a format, else "time · difficulty" (MockHome.tsx:90-95).
-    private var meta: String {
-        if let format = item.setup.format {
-            let n = Mock.FORMATS[format]!.script.count
-            return "\(item.time) · \(n) \(n == 1 ? "question" : "questions")"
-        }
-        return "\(item.time) · \(Mock.DIFFICULTIES[item.setup.difficulty]?.label ?? "")"
+    /// "5 min · 1 question" for a format, else the time (MockHome.tsx:93-95).
+    private var time: String {
+        guard let format = item.setup.format else { return item.time }
+        let n = Mock.FORMATS[format]!.script.count
+        return "\(item.time) · \(n) \(n == 1 ? "question" : "questions")"
+    }
+
+    private var spoken: String {
+        [
+            item.title,
+            time,
+            result?.last.map { "last: \(QuestionMeta.bandLabel($0))" },
+            result?.pass,
+        ]
+        .compactMap { $0 }.joined(separator: ", ")
     }
 
     var body: some View {
         Button {
             CoachMode.openMockSetup(item.id, router: router)
         } label: {
-            HStack(alignment: .top, spacing: 16) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: item.title)
-                        .font(.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .subheadline))
-                        .lineSpacing(15 * (1.4 - 1.21))
-                        .foregroundStyle(.inkStrong)
-                    Text(verbatim: item.detail)
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                        .lineSpacing(13 * (1.55 - 1.21))
-                        .foregroundStyle(.cardBody)
-                        .padding(.top, 6)
-                    Text(verbatim: meta)
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
-                        .lineSpacing(12 * (1.5 - 1.21))
-                        .foregroundStyle(.muted)
-                        .padding(.top, 12)
-                    Text(verbatim: status)
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
-                        .lineSpacing(12 * (1.5 - 1.21))
-                        .foregroundStyle(.muted)
-                        .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: item.title)
+                    .font(.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .subheadline))
+                    .lineSpacing(15 * (1.4 - 1.21))
+                    .foregroundStyle(.inkStrong)
+                // `.interview-suggestion-meta`: 13 pt Muted, wrapping, 14 pt apart.
+                Flow(spacing: 14, rowSpacing: 4) {
+                    HStack(spacing: 6) {
+                        MetaSymbol("lucide.clock", size: 14)
+                        Text(verbatim: time)
+                    }
+                    if let last = result?.last {
+                        ScoreDot(band: QuestionMeta.bandOf(last))
+                    }
+                    if let pass = result?.pass {
+                        Text(verbatim: pass)
+                            .fontWeight(result?.passed == true ? .medium : nil)
+                            .foregroundStyle(result?.passed == true ? Color.progress : Color.muted)
+                    }
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "arrow.right")
-                    .font(.system(size: arrow * 0.85, weight: .medium))
-                    .frame(width: arrow, height: arrow)
-                    .foregroundStyle(.iconMuted)
-                    .padding(.top, 3)
-                    .accessibilityHidden(true)
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
+                .foregroundStyle(.muted)
             }
-            .padding(16)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             // `.interview-suggestion`: Card fill, Card Border, 12 pt corners.
             .background(Color.card, in: .rect(cornerRadius: 12, style: .continuous))
@@ -246,7 +253,9 @@ private struct SuggestionRow: View {
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
-        .accessibilityLabel(Text(verbatim: "\(item.title). \(item.detail). \(meta). \(status)"))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spoken))
+        .accessibilityAddTraits(.isButton)
     }
 }
 

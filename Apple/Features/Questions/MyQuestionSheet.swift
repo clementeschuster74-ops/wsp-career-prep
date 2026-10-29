@@ -102,7 +102,6 @@ enum MyQuestionForm {
     }
 
     static let pointsHint = "Up to \(Progress.LIMITS.keyPoints), one per bullet. Drills score your answer on them."
-    static let footnote = "Private to you and saved on this device. With a topic, it’s also listed there."
 }
 
 /// The form's state: the fields, their errors, and whether a save is under way.
@@ -332,10 +331,6 @@ struct MyQuestionSheet: View {
                 SwiftUI.Section {
                     difficultyPicker
                     topicPicker
-                } footer: {
-                    Text(MyQuestionForm.footnote)
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
-                        .foregroundStyle(.muted)
                 }
             }
             .formStyle(.grouped)
@@ -473,13 +468,8 @@ struct MyQuestionSheet: View {
         } header: {
             header("Key points", optional: true)
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(MyQuestionForm.pointsHint)
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
-                    .foregroundStyle(.muted)
-                    .accessibilityHidden(true)
-                errorText(.points)
-            }
+            // The hint is VoiceOver's only (each point's hint); the footer shows the error.
+            errorText(.points)
         }
     }
 
@@ -568,7 +558,7 @@ struct MyQuestionSheet: View {
     private func errorText(_ key: MyQuestionForm.Key) -> some View {
         if let message = model.errors[key] {
             Text(message)
-                .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                .font(.inter(.regular, size: 13, relativeTo: .caption))
                 .foregroundStyle(.weak)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)

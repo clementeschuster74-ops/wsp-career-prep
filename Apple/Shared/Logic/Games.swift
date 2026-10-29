@@ -16,13 +16,6 @@ enum GameID: String, CaseIterable, Sendable {
         case .orderUp: "Order Up"
         }
     }
-
-    var blurb: String {
-        switch self {
-        case .groupIt: "Sixteen terms, four hidden groups. Find them before you make four mistakes."
-        case .orderUp: "Put the steps of three interview answers in the order you’d say them."
-        }
-    }
 }
 
 /// How a played day went: all of it solved or not, and the mistakes made (Group It's wrong guesses,

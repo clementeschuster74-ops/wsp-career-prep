@@ -26,16 +26,14 @@ struct QuestionBankTests {
             let chapter: String
             let heading: String?
             let count: String?
-            let noMatches: Bool
-            let alsoIn: Bool
         }
         struct EmptyOut: Decodable {
-            let text: String
+            let text: String?
             let buttons: [String]
         }
         struct Note: Decodable {
-            let text: String
-            let button: String
+            let label: String
+            let count: String?
         }
         let name: String
         let url: String
@@ -49,7 +47,6 @@ struct QuestionBankTests {
         let empty: EmptyOut?
         let chips: [String]
         let search: String?
-        let mineLine: String?
         let mineEmpty: Bool
         let outsideNote: Note?
         let tagged: [String]
@@ -68,8 +65,9 @@ struct QuestionBankTests {
         // Both kinds of case are there: lists with questions and empty ones, and the footer.
         #expect(golden.cases.contains { !$0.rows.isEmpty })
         #expect(golden.cases.contains { $0.empty != nil })
-        #expect(golden.cases.contains { $0.outsideNote?.button == "Show Them" })
-        #expect(golden.cases.contains { $0.outsideNote?.button == "Hide Them" })
+        #expect(golden.cases.contains { $0.outsideNote?.label.hasSuffix("Show them") == true })
+        #expect(golden.cases.contains { $0.outsideNote?.label.hasSuffix("Hide them") == true })
+        #expect(golden.cases.contains { $0.empty?.text == nil } && golden.cases.contains { $0.empty?.text != nil })
 
         for c in golden.cases {
             let p = Progress.read(c.progress, topics: Set(catalog.chapters.map(\.name)))
@@ -79,12 +77,13 @@ struct QuestionBankTests {
 
             #expect(scope.tab.label == c.tab, "\(c.name): tab")
 
-            // Topic tabs: every topic in the role's order by short name, with how many questions the
-            // filters and search leave in it.
+            // Topic tabs: All, then every topic in the role's order by short name, with how many
+            // questions the filters and search leave in it.
             var topics: [Case.Topic] = []
             if scope.tab == .all {
-                topics = lists.topics.map {
-                    Case.Topic(label: Curriculum.short($0, in: catalog), count: lists.counts[$0], selected: $0 == scope.chapter)
+                let total = lists.topics.reduce(0) { $0 + (lists.counts[$1] ?? 0) }
+                topics = [Case.Topic(label: "All", count: total, selected: scope.all)] + lists.topics.map {
+                    Case.Topic(label: Curriculum.short($0, in: catalog), count: lists.counts[$0], selected: !scope.all && $0 == scope.chapter)
                 }
             }
             #expect(topics.map(\.label) == c.topics.map(\.label), "\(c.name): topics")
@@ -102,8 +101,6 @@ struct QuestionBankTests {
                 let counts = lists.groups.map { g -> String? in g.heading ? QuestionBank.countLabel(g.questions.count) : nil }
                 #expect(headings == c.sections.map(\.heading), "\(c.name): headings")
                 #expect(counts == c.sections.map(\.count), "\(c.name): counts")
-                #expect(lists.groups.map(\.noMatches) == c.sections.map(\.noMatches), "\(c.name): no matches")
-                #expect(lists.groups.map(\.alsoIn) == c.sections.map(\.alsoIn), "\(c.name): also in")
             } else {
                 #expect(c.sections.isEmpty, "\(c.name): sections")
             }
@@ -123,15 +120,15 @@ struct QuestionBankTests {
             #expect(chips == c.chips, "\(c.name): chips")
             let search: String? = scope.tab == .all ? "Search all questions" : nil
             #expect(search == c.search, "\(c.name): search label")
-            let mineLine: String? = scope.tab == .mine && !lists.own.isEmpty ? QuestionBank.mineLine(lists.own.count) : nil
-            #expect(mineLine == c.mineLine, "\(c.name): mine line")
             #expect((scope.tab == .mine && lists.own.isEmpty) == c.mineEmpty, "\(c.name): mine empty")
 
             // What the role leaves out: the footer and the tag on the shown ones.
             let note = listView ? QuestionBank.outsideNote(view, hidden: lists.hidden, role: c.role) : nil
-            #expect(note?.text == c.outsideNote?.text, "\(c.name): outside note")
-            // The web's Title Case, in the app's sentence case.
-            #expect(note?.button == c.outsideNote?.button.capitalizedFirstOnly, "\(c.name): outside button")
+            #expect(note.map { "\($0.text) \($0.button)" } == c.outsideNote?.label, "\(c.name): outside note")
+            if note != nil {
+                let n = QuestionBank.outsideCount(lists, view, c.role, in: catalog)
+                #expect((n > 0 ? "\(n)" : nil) == c.outsideNote?.count, "\(c.name): outside count")
+            }
             let tagged = lists.questions.prefix(c.rows.count)
                 .filter { QuestionBank.notAskedTag($0, view, c.role, in: catalog) != nil }.map(\.number)
             #expect(tagged == c.tagged, "\(c.name): not asked tag")
@@ -155,8 +152,10 @@ struct QuestionBankTests {
                 case "open":
                     let first = try #require(lists.questions.first, "\(c.name): open")
                     got = Routes.questionsUrl(QuestionBank.openView(first, view, scope, p, in: catalog), number: first.number)
+                case "allTopics":
+                    got = Routes.questionsUrl(QuestionBank.updated(view, scope) { $0.topic = "all" })
                 case "topic":
-                    got = Routes.questionsUrl(QuestionBank.updated(view, scope) { $0.topic = lists.topics[1] })
+                    got = Routes.questionsUrl(QuestionBank.updated(view, scope) { $0.topic = lists.topics[0] })
                 case "type", "clear":
                     let typed = QuestionBank.search(view, scope, "cash")
                     got = Routes.questionsUrl(key == "type" ? typed : QuestionBank.search(typed, QuestionBank.scope(typed), ""))

@@ -235,7 +235,8 @@ enum ShellRules {
 
     /// The Study library's search, topic and Status filter: what the web keeps in its address.
     struct LibraryPlace: Equatable {
-        let topic: String
+        /// The topic, or nil for All.
+        let topic: String?
         let status: SessionStatus.LessonStatus?
         let q: String
     }
@@ -268,9 +269,9 @@ enum ShellRules {
     }
 
     /// The library's topic (App.tsx:93-94): the link's, or Accounting for none or "all".
-    static func libraryTopic(_ topic: String?) -> String {
-        guard let topic, topic != "all" else { return "Accounting" }
-        return topic
+    /// The study library's topic, or nil for every topic (All, where it opens, like Questions).
+    static func libraryTopic(_ topic: String?) -> String? {
+        topic == "all" ? nil : topic
     }
 
     /// How many sessions a topic has: its tab's count (App.tsx:339).
