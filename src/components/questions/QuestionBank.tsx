@@ -106,9 +106,10 @@ export function QuestionBank({
   const lbo = path === PAGE_PATH['paper-lbo']
   // Brain Teasers is list=teasers; a question opened from it belongs to All questions.
   const teasers = !!view.teasers && !open
-  // All questions shows one topic at a time (an old link's topic=all falls back to the default).
-  const urlTopic = view.topic === 'all' ? null : view.topic
-  const chapter: Chapter = urlTopic ?? (open && topicOf(open)) ?? 'Accounting'
+  // All questions shows one topic, or every topic under the All tab (null, topic=all in the URL).
+  const chapter: Chapter | null =
+    view.topic === 'all' ? null : (view.topic ?? (open && topicOf(open)) ?? 'Accounting')
+  const urlTopic: Chapter | 'all' = chapter ?? 'all'
   const query = view.q
   const tiers = view.tiers
   const difficulties = view.difficulties
@@ -129,7 +130,7 @@ export function QuestionBank({
   const viewTabs = useIndicator<HTMLDivElement>(tab)
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
-    navigate(questionsUrl({ ...view, topic: chapter, page: 1, ...patch }), { replace: true })
+    navigate(questionsUrl({ ...view, topic: urlTopic, page: 1, ...patch }), { replace: true })
   const setQuery = (q: string) => update({ q })
   const setChapter = (topic: Chapter) => update({ topic })
   const [quickId, setQuickId] = useState<string | null>(null)
@@ -177,11 +178,13 @@ export function QuestionBank({
   const byRole = chaptersFor(role)
   const order = (xs: Question[]) => orderQuestions(xs, sort, role, progress.drills, topicOf)
 
-  const chapters = [chapter]
+  const chapters = chapter ? [chapter] : byRole
   // A search looks in every topic (people often search because they don't know where something
   // lives): the current topic first, then the rest in their usual order. Otherwise, just this one.
-  // Other topics follow in order of how much they matter for the role.
-  const listChapters = q ? [chapter, ...byRole.filter((c) => c !== chapter)] : chapters
+  // Other topics follow in order of how much they matter for the role. All is already every topic.
+  const listChapters = q && chapter ? [chapter, ...byRole.filter((c) => c !== chapter)] : chapters
+  // Under All, and for other topics' search results, each group is headed by its topic.
+  const headed = (c: Chapter) => c !== chapter && (chapter === null || !!q)
   // One list per topic, sorted across the whole topic rather than by section. Each view builds
   // only its own list (an open question builds its own below), so a keystroke filters just that.
   const groups = open
@@ -223,7 +226,7 @@ export function QuestionBank({
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   const page = Math.min(view.page, pageCount)
   const goTo = (next: number) => {
-    navigate(questionsUrl({ ...view, topic: chapter, page: next }), { replace: true })
+    navigate(questionsUrl({ ...view, topic: urlTopic, page: next }), { replace: true })
     topRef.current?.scrollIntoView({ block: 'start' })
   }
   const first = (page - 1) * pageSize
@@ -267,10 +270,13 @@ export function QuestionBank({
   const openQuestion = (x: Question) => {
     listScroll.current = window.scrollY
     // Keep the expanded answer so Back restores the same list height and scroll position.
-    // Opened from another topic's search results, it browses that topic (same search and filters).
+    // Opened from another topic's search results, it browses that topic (same search and filters);
+    // from All, it browses All.
     navigate(
       questionsUrl(
-        mineView ? { ...EMPTY_VIEW, mine: true } : { ...view, topic: topicOf(x) ?? null },
+        mineView
+          ? { ...EMPTY_VIEW, mine: true }
+          : { ...view, topic: chapter ? (topicOf(x) ?? null) : 'all' },
         x.number,
       ),
       { state: { fromList: true } },
@@ -384,7 +390,7 @@ export function QuestionBank({
 
   // The filters behind the open question's list, for its "Browsing" line, each removable there.
   const browsingFor = (set: (patch: Partial<QuestionView>) => void): Browsing => ({
-    scope: chapter,
+    scope: chapter ?? ALL,
     filters: [
       ...(view.concept && CONCEPTS[view.concept]
         ? [
@@ -449,7 +455,7 @@ export function QuestionBank({
       drillSetUrl(
         { kind: 'starred' },
         starredSet[0].number,
-        questionsUrl({ ...view, topic: chapter }),
+        questionsUrl({ ...view, topic: urlTopic }),
       ),
     )
 
@@ -527,7 +533,7 @@ export function QuestionBank({
         ? { set: view.set }
         : fromMine
           ? { mine: true, set: null }
-          : { topic: chapter, set: null }
+          : { topic: urlTopic, set: null }
       navigate(questionsUrl({ ...view, ...where, ...patch }, x.number), {
         replace: true,
         state: keepState ? historyState() : null,
@@ -546,7 +552,7 @@ export function QuestionBank({
               : fromMine
                 ? { scope: MINE, filters: [] }
                 : browsingFor((patch) => go(open, patch, false)),
-          topic: fromMine ? MINE : set && fromSet ? set.name : chapter,
+          topic: fromMine ? MINE : set && fromSet ? set.name : (chapter ?? ALL),
           listFor,
           // Switching topic or showing all changes the list, so Back goes to that list, not the old one.
           onSwitch: (t, x) => go(x, { topic: t, mine: false, set: null }, false),
@@ -559,7 +565,7 @@ export function QuestionBank({
                     ? mineUrl
                     : questionsUrl({
                         ...view,
-                        ...(fromSet ? {} : { topic: chapter }),
+                        ...(fromSet ? {} : { topic: urlTopic }),
                         set: fromSet ? view.set : null,
                       }),
                 ),
@@ -638,7 +644,7 @@ export function QuestionBank({
                 ...view,
                 teasers: null,
                 mine: false,
-                topic: chapter,
+                topic: urlTopic,
                 page: 1,
                 set: null,
               }),
@@ -764,12 +770,17 @@ export function QuestionBank({
       {top}
       <div className="question-topics mt-5 max-[700px]:mt-4">
         {
-          // Every topic, with how many of its questions the filters and search leave
+          // All, then every topic, with how many of its questions the filters and search leave
           <ChapterTabs
             value={chapter}
             onChange={setChapter}
             order={byRole}
-            count={(c) => topicQuestions(c).filter((x) => matches(x) && visible(x)).length}
+            count={(c) => listFor(c).length}
+            all={{
+              label: 'All',
+              count: byRole.reduce((n, c) => n + listFor(c).length, 0),
+              onSelect: () => update({ topic: 'all' }),
+            }}
           />
         }
       </div>
@@ -829,10 +840,9 @@ export function QuestionBank({
                 <section
                   key={g.chapter}
                   aria-label={g.chapter}
-                  className={cn('mt-5', q && g.chapter !== chapter && 'mt-8')}
+                  className={cn('mt-5', headed(g.chapter) && 'mt-8')}
                 >
-                  {/* Searching: the other topics' results are each headed by their topic */}
-                  {q && g.chapter !== chapter && (
+                  {headed(g.chapter) && (
                     <div className="mb-2.5 flex items-baseline justify-between gap-4">
                       <h2 className="text-[15px] font-semibold text-ink-strong">{g.chapter}</h2>
                       <span className="text-[11.5px] text-card-body tabular-nums">
@@ -1022,6 +1032,7 @@ function Pager({
 }
 
 const MINE = 'My questions'
+const ALL = 'All topics'
 
 // What a sealed drill's set is called, for its header and summary.
 function sealedName(set: DrillSet) {

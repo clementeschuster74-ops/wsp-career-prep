@@ -3,16 +3,21 @@ import {
   blankApplication,
   currentApplications,
   FIELD_LIMITS,
+  openStatus,
   PROGRAMS,
   saveApplication as saveEntry,
   useApplications as useEntries,
   type Application as Entry,
+  type ProgramId,
 } from '@/data/applications'
+import { listedFirm } from '@/data/firms'
+import { postingsFor, useJobFeeds, type FeedPosting } from '@/data/jobFeeds'
 import { daysUntil } from './goals'
 
-// Home's Upcoming shows the opening and closing dates the student keeps in the Applications
-// tracker: one row per date, id `<entry id>:<opens|closes>`. Adding a date on Home adds the firm to
-// the tracker; deleting one clears that date and leaves the rest of the entry.
+// Home's Upcoming shows the banks the student follows in the Applications tracker (starred), and
+// any other with a date still ahead. A date is one of the entry's opening and closing days, id
+// `<entry id>:<opens|closes>`. Adding a date on Home adds the firm to the tracker; deleting one
+// clears that date and leaves the rest of the entry.
 export type Application = { id: string; firm: string; kind: 'opens' | 'closes'; date: string }
 export const MAX_FIRM = FIELD_LIMITS.firm
 
@@ -53,14 +58,43 @@ export function removeApplication(rowId: string) {
   if (found) saveEntry({ ...found.entry, [found.kind]: null })
 }
 
-export function useApplications() {
-  const entries = useEntries()
-  return useMemo(() => rowsOf(entries), [entries])
+// One bank on Home: its next date still ahead (today counts), else whether it is open now, by its
+// own dates or a live posting's opening day.
+export type Bank = {
+  id: string
+  firm: string
+  program: ProgramId
+  next: Application | null
+  open: boolean
 }
 
-// The dates still ahead (today counts), soonest first.
-export const ahead = (xs: Application[]) =>
-  xs.filter((x) => daysUntil(x.date) >= 0).sort((a, b) => a.date.localeCompare(b.date))
+const collator = new Intl.Collator('en', { sensitivity: 'base' })
+
+// The starred banks and the others with a date ahead: soonest date first, then those with none
+// (starred) by name.
+export function banksOf(entries: Entry[], postings: readonly FeedPosting[]): Bank[] {
+  return entries
+    .flatMap((e): Bank[] => {
+      const next = rowsOf([e]).find((r) => daysUntil(r.date) >= 0) ?? null
+      if (!next && !e.starred) return []
+      const listed = listedFirm(e.firm)
+      const posting = listed && postingsFor(postings, listed.name, e.program)[0]
+      const opens = e.opens || posting?.opened || null
+      const open = !next && openStatus({ opens, closes: e.closes }) === 'open'
+      return [{ id: e.id, firm: e.firm, program: e.program, next, open }]
+    })
+    .sort(
+      (a, b) =>
+        (a.next?.date ?? '9999').localeCompare(b.next?.date ?? '9999') ||
+        collator.compare(a.firm, b.firm),
+    )
+}
+
+export function useBanks() {
+  const entries = useEntries()
+  const { postings } = useJobFeeds()
+  return useMemo(() => banksOf(entries, postings), [entries, postings])
+}
 
 // Dates saved on Home before the tracker existed ('application-dates') move into it once.
 try {

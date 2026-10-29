@@ -630,13 +630,20 @@ select {
 .app-workspace details:not(.wsp-composer-more, .setup-disclosure)[open] > summary::before {
   content: '−';
 }
-.app-workspace select:not([aria-label='Role']) {
+.app-workspace select {
   appearance: none;
-  padding-right: 2rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b8d80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+/* One chevron per select: the role picker draws its own; every other select gets this one, the
+   role picker's size and color (Icon Muted), in each theme. */
+.app-workspace select:not([aria-label='Role']) {
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368737c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 0.5rem center;
-  background-size: 14px;
+  background-position: right 0.625rem center;
+  background-size: 16px;
+}
+.dark .app-workspace select:not([aria-label='Role']) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bcc4cb' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .mock-mode {
@@ -1845,11 +1852,34 @@ select {
     }
   }
 }
-/* Native selects retain keyboard/type-ahead behavior, including in browsers without custom pickers. */
+/* Weekly goal's form: the ring between the select and the buttons previews the goal being picked,
+   only where the card has room for the whole ring. */
+.goal-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  container-type: size;
+}
+@container (max-height: 104px) {
+  .goal-preview > * {
+    display: none;
+  }
+}
+
+/* Native selects retain keyboard/type-ahead behavior, including in browsers without custom pickers.
+   Where the browser lets us draw the list: the value centered in the field, the list the field's
+   width and type, the chosen option in cyan with a check at its end, the one under the pointer or
+   keys on the row tint. */
 @supports (appearance: base-select) {
   .app-workspace select,
   .app-workspace select::picker(select) {
     appearance: base-select;
+  }
+  .app-workspace select {
+    align-items: center;
+  }
+  .app-workspace select.block {
+    display: flex;
   }
   .app-workspace select::picker-icon {
     display: none;
@@ -1859,26 +1889,38 @@ select {
     max-height: min(320px, 50dvh);
     overflow: auto;
     margin-block: 6px;
-    padding: 6px;
+    padding: 4px;
     border: 1px solid var(--color-card-border-hover);
     border-radius: 12px;
     background: var(--color-surface);
     color: var(--color-ink);
-    font: 13px/1.4 var(--font-sans);
-    box-shadow: 0 8px 24px #0000001f;
+    font: 14px/1.4 var(--font-sans);
+    box-shadow: 0 12px 32px #0000002e;
   }
   .app-workspace select option {
-    min-height: 36px;
+    gap: 12px;
+    min-height: 40px;
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
-  .app-workspace select option:checked {
-    background: var(--color-brand-soft);
+  .app-workspace select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
     color: var(--color-brand);
     font-weight: 600;
   }
-  .app-workspace select option:hover {
+  .app-workspace select option:checked {
+    color: var(--color-brand);
+    font-weight: 500;
+  }
+  .app-workspace select option:is(:hover, :focus-visible) {
+    outline: none;
     background: var(--color-row);
+  }
+  @media (pointer: coarse) {
+    .app-workspace select option {
+      min-height: 44px;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .app-workspace select::picker(select) {

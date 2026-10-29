@@ -1,27 +1,33 @@
-import { CalendarClock, Landmark, Plus } from 'lucide-react'
+import { Landmark, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Field, GoalsForm, Input, Panel, Select } from '@/components/report/Dashboard'
 import { useGoalsEditor } from '@/lib/goalsEditor'
 import { PlanLine } from '@/components/report/StudyPlan'
+import { StarIcon } from '@/components/questions/MetaIcons'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
+import { PROGRAMS } from '@/data/applications'
+import { firmKey } from '@/data/firms'
 import type { Progress } from '@/data/progress'
 import {
-  ahead,
   MAX_FIRM,
   removeApplication,
   saveApplication,
-  useApplications,
+  useBanks,
   type Application,
 } from '@/lib/applicationDates'
 import { daysUntil, useGoals } from '@/lib/goals'
 import { useHeightShift } from '@/lib/motion'
+import { navigate } from '@/lib/router'
+import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
 // Upcoming, on Home: the interview first (the bank, the day and the countdown, with the study plan
-// under it), then the application dates still ahead, soonest first. Each date opens to edit or
-// delete; the interview card opens the goals form, as the weekly goal's pencil does. Without an
-// interview (or an application date) the row is just the cyan words to add one.
+// under it), then the banks the student stars in the Applications tracker and any other with a
+// date still ahead: the bank and when it opens or closes, soonest first, the starred with no date
+// after. Each opens to edit or delete its date; the interview card opens the goals form, as the
+// weekly goal's pencil does. Without an interview the row is just the cyan words to add one, and
+// with no banks it sends the student to the tracker to star some.
 
 const day = (date: string, weekday = false) => {
   const [y, m, d] = date.split('-').map(Number)
@@ -32,16 +38,17 @@ const day = (date: string, weekday = false) => {
   })
 }
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
-const link = 'flex items-center gap-1 text-[13.5px] font-medium text-brand hover:underline'
 // A row of the list: an icon and its words, the whole row the button
 const ROW =
   'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
 const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
+// A row in the scrolling list: its focus ring inside, where the list's edge would cut it off
+const LIST_ROW = `${ROW} focus-visible:-outline-offset-2!`
 
 export function Upcoming({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
   const { editing, open, close, save, opener, body } = useGoalsEditor(progress)
-  const apps = ahead(useApplications())
+  const banks = useBanks()
   // The application being added ('new') or edited, else none
   const [form, setForm] = useState<Application | 'new' | null>(null)
   const adder = useRef<HTMLButtonElement>(null)
@@ -54,14 +61,25 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
   return (
     <Panel
       id="upcoming-title"
-      title="Upcoming"
-      className={className}
+      title="Upcoming dates"
+      // Three columns: the card takes what the weekly goal leaves, so many banks scroll in their
+      // list and an open form scrolls in the card, instead of pushing the first screen past the
+      // window. The scroller reaches 4px past the fields, so their focus rings aren't cut.
+      className={cn(
+        '@2xl:min-h-0 @2xl:[&>:last-child]:-m-1 @2xl:[&>:last-child]:mt-1 @2xl:[&>:last-child]:min-h-0 @2xl:[&>:last-child]:overflow-y-auto @2xl:[&>:last-child]:p-1',
+        className,
+      )}
       action={
-        apps.length > 0 &&
         !form && (
-          <button ref={adder} type="button" onClick={() => setForm('new')} className={link}>
-            <Plus aria-hidden="true" className="size-3.5" strokeWidth={2} />
-            Add a date
+          // A plus at the card's top right, like Weekly goal's pencil
+          <button
+            ref={adder}
+            type="button"
+            onClick={() => setForm('new')}
+            aria-label="Add a date"
+            className="touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+          >
+            <Plus aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
           </button>
         )
       }
@@ -132,34 +150,54 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
           </div>
         )}
       </div>
-      <div ref={formBody} className="mt-2">
+      <div ref={formBody} className="mt-2 flex min-h-0 flex-col">
         {form ? (
           <ApplicationForm app={form === 'new' ? undefined : form} onDone={closeForm} />
         ) : (
-          <ul aria-label="Application dates" className="-mx-2">
-            {apps.map((a) => (
-              <li key={a.id}>
-                <button type="button" onClick={() => setForm(a)} className={ROW}>
-                  <CalendarClock aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
-                  {/* The firm, then when and how long until, the row's width for each */}
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-medium break-words text-ink-strong">
-                      {a.firm}
+          <ul aria-label="Application dates" className="-mx-2 min-h-0 overflow-y-auto">
+            {banks.map((b) => {
+              // The program only tells two entries of one bank apart
+              const twice = banks.filter((x) => firmKey(x.firm) === firmKey(b.firm)).length > 1
+              return (
+                <li key={b.id}>
+                  <button
+                    type="button"
+                    // With no date ahead the form adds one
+                    onClick={() =>
+                      setForm(
+                        b.next ?? { id: `${b.id}:closes`, firm: b.firm, kind: 'closes', date: '' },
+                      )
+                    }
+                    className={LIST_ROW}
+                  >
+                    <Landmark aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
+                    {/* The bank, then when and how long until, the row's width for each */}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14px] font-medium break-words text-ink-strong">
+                        {b.firm}
+                        {twice && ` · ${PROGRAMS.find((p) => p.id === b.program)?.label}`}
+                      </span>
+                      {(b.next || b.open) && (
+                        <span className="block text-[13.5px] text-card-body tabular-nums">
+                          {b.next
+                            ? `${b.next.kind === 'opens' ? 'Opens' : 'Closes'} ${day(b.next.date)} · ${countdown(daysUntil(b.next.date))}`
+                            : 'Open'}
+                        </span>
+                      )}
                     </span>
-                    <span className="block text-[13.5px] text-card-body tabular-nums">
-                      {`${a.kind === 'opens' ? 'Opens' : 'Closes'} ${day(a.date)} · ${countdown(daysUntil(a.date))}`}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-            {apps.length === 0 && (
+                  </button>
+                </li>
+              )
+            })}
+            {banks.length === 0 && (
               <li>
-                <button ref={adder} type="button" onClick={() => setForm('new')} className={ROW}>
-                  <CalendarClock aria-hidden="true" className={ROW_ICON} strokeWidth={1.75} />
-                  <span className="text-[14px] font-medium text-brand">
-                    Add an application date
-                  </span>
+                <button
+                  type="button"
+                  onClick={() => navigate(PAGE_PATH.applications)}
+                  className={LIST_ROW}
+                >
+                  <StarIcon aria-hidden="true" className={ROW_ICON} />
+                  <span className="text-[14px] font-medium text-brand">Star banks to follow</span>
                 </button>
               </li>
             )}
@@ -228,8 +266,9 @@ function ApplicationForm({ app, onDone }: { app?: Application; onDone: () => voi
           />
         </Field>
       </div>
-      <div className="mt-4 flex items-center gap-2">
-        {app && (
+      {/* Kept in sight while the fields scroll under it, on a short window */}
+      <div className="sticky -bottom-1 mt-1 flex items-center gap-2 bg-surface pt-3 pb-1">
+        {app?.date && (
           <button
             type="button"
             onClick={() => {

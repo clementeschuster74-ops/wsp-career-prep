@@ -10,7 +10,7 @@ import {
 } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
-import type { Chapter } from '@/data/curriculum'
+import { chaptersFor, type Chapter } from '@/data/curriculum'
 import { TOPIC_QUESTIONS } from '@/data/questionIndex'
 import { askTierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
@@ -385,9 +385,6 @@ test('question bank filters by difficulty and score', async () => {
   ).toHaveTextContent('Hard')
   await user.click(main().getByRole('button', { name: 'Remove Difficulty: hardest first' }))
   expect(numbers()[0]).toBe('ACC-1')
-
-  // One topic at a time; there's no All topics tab
-  expect(screen.queryByRole('tab', { name: 'All topics' })).not.toBeInTheDocument()
 }, 15_000)
 
 test('students star questions and filter to their starred ones', async () => {
@@ -1113,8 +1110,9 @@ test('All questions puts the topics in order of how much they matter for the rol
   render(<App />)
   const tabs = () => within(screen.getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')
   await screen.findByRole('tablist', { name: 'Topic' })
-  // Each topic says how many questions it has
-  expect(tabs()[0]).toHaveTextContent(/^Accounting\d+$/)
+  // All comes first; each topic says how many questions it has
+  expect(tabs()[0]).toHaveTextContent(/^All\d+$/)
+  expect(tabs()[1]).toHaveTextContent(/^Accounting\d+$/)
   // Every topic can be browsed; your list (not a topic filter) is what narrows to what matters
   expect(tabs().find((t) => /^LBOs\d+$/.test(t.textContent!))).toHaveAttribute(
     'aria-selected',
@@ -1124,8 +1122,62 @@ test('All questions puts the topics in order of how much they matter for the rol
 
   await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
   // Topics go by their short names, the full one on hover
-  expect(tabs()[0]).toHaveTextContent(/^Corp Fin\d+$/)
-  expect(tabs()[0]).toHaveAttribute('title', 'Corporate Finance / Markets')
+  expect(tabs()[1]).toHaveTextContent(/^Corp Fin\d+$/)
+  expect(tabs()[1]).toHaveAttribute('title', 'Corporate Finance / Markets')
+})
+
+test('the topic row starts with All, which lists every topic under its own heading', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?topic=valuation')
+  render(<App />)
+  const tabs = () => within(screen.getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')
+  await screen.findByRole('tablist', { name: 'Topic' })
+  const counts = tabs().map((t) => Number(t.textContent!.match(/\d+$/)))
+  // All counts what every topic has, and the selected topic is still Valuation
+  expect(tabs()[0]).toHaveTextContent(/^All\d+$/)
+  expect(counts[0]).toBe(counts.slice(1).reduce((a, b) => a + b))
+  expect(tabs()[0]).toHaveAttribute('aria-selected', 'false')
+
+  await user.click(tabs()[0])
+  expect(window.location.search).toBe('?topic=all')
+  expect(tabs()[0]).toHaveAttribute('aria-selected', 'true')
+  expect(shownCount()).toBe(counts[0])
+  // The first page is all Accounting; the next carries on into the following topics, in the role's order
+  await user.click(main().getByRole('button', { name: 'Next page' }))
+  const headings = main()
+    .getAllByRole('heading', { level: 2 })
+    .map((h) => h.textContent)
+  expect(headings.length).toBeGreaterThan(1)
+  expect(headings).toEqual(chaptersFor('Investment Banking').slice(0, headings.length))
+
+  // A search while on All looks in every topic, each headed, with no topic first
+  await user.type(main().getByRole('searchbox', { name: 'Search all questions' }), 'wacc')
+  expect(window.location.search).toBe('?topic=all&q=wacc')
+  const found = main()
+    .getAllByRole('heading', { level: 2 })
+    .map((h) => h.textContent as Chapter)
+  const roleOrder = chaptersFor('Investment Banking')
+  expect(found.length).toBeGreaterThan(1)
+  expect(found.map((c) => roleOrder.indexOf(c))).toEqual(
+    found.map((c) => roleOrder.indexOf(c)).sort((a, b) => a - b),
+  )
+})
+
+test('a question opened from All steps through every topic, and Back returns to All', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?topic=all')
+  render(<App />)
+  await screen.findByRole('button', { name: /^Open question ACC-1$/ })
+  const all = shownCount()
+  await user.click(main().getAllByRole('button', { name: /^Open question ACC-1$/ })[0])
+  expect(window.location.search).toBe('?topic=all')
+  expect(screen.getByText(`1 of ${all}`)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
+  await waitFor(() => expect(window.location.pathname).toBe('/questions'))
+  expect(window.location.search).toBe('?topic=all')
+  expect(
+    within(screen.getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')[0],
+  ).toHaveAttribute('aria-selected', 'true')
 })
 
 test('All questions filters by how often a question is asked for the role', async () => {
@@ -1321,10 +1373,10 @@ test("the Question Bank opens on All questions; the role's list is what is asked
     'true',
   )
   expect(screen.queryByRole('tab', { name: 'Drills' })).not.toBeInTheDocument()
-  // The first topic, by number
+  // The first topic, by number, after All
   const topics = within(main().getByRole('tablist', { name: 'Topic' }))
-  expect(topics.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true')
-  expect(topics.getAllByRole('tab')[0]).toHaveTextContent(/^Accounting\d+$/)
+  expect(topics.getAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true')
+  expect(topics.getAllByRole('tab')[1]).toHaveTextContent(/^Accounting\d+$/)
   // Frequency narrows it to the role's list, and the role decides the list
   await pick(user, 'Frequency', 'Always asked')
   expect(window.location.search).toBe('?topic=accounting&tier=always')
@@ -1350,7 +1402,7 @@ test('an old Drills link opens All questions', async () => {
     'true',
   )
   expect(
-    within(main().getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')[0],
+    within(main().getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')[1],
   ).toHaveTextContent(/^Accounting\d+$/)
 })
 
@@ -1359,7 +1411,9 @@ test('topic tabs are one Tab stop, moved through with the arrow keys', async () 
   window.history.replaceState(null, '', '/questions?topic=accounting')
   render(<App />)
   const tabs = within(await main().findByRole('tablist', { name: 'Topic' })).getAllByRole('tab')
-  expect(tabs.filter((t) => t.tabIndex === 0)).toEqual([tabs[0]])
+  // Accounting, after All, is selected, so it is the one Tab stop
+  expect(tabs[0]).toHaveTextContent(/^All\d+$/)
+  expect(tabs.filter((t) => t.tabIndex === 0)).toEqual([tabs[1]])
   tabs[0].focus()
   await user.keyboard('{ArrowRight}')
   expect(tabs[1]).toHaveFocus()

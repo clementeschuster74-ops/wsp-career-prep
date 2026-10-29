@@ -4,7 +4,7 @@
 
 import { checkLearner } from './learnerSchema.js'
 
-export const WEEKLY_GOALS = [10, 20, 30, 50] as const
+export const WEEKLY_GOALS = [5, 10, 15, 20, 25, 30, 40, 50] as const
 const MAX_WEEKS = 12
 
 export type TestResult = 'right' | 'partly' | 'wrong'

@@ -127,3 +127,41 @@ test('an entry at a firm the tracker doesn’t list stays saved, though not show
   const saved = JSON.parse(localStorage.getItem('applications')!).items as { firm: string }[]
   expect(saved.map((a) => a.firm).sort()).toEqual(['Lazard', 'Small Advisory Co'])
 })
+
+test('a star beside a firm follows it: pressed when on, kept with its entry, reachable by keyboard', async () => {
+  const user = userEvent.setup()
+  feed.postings = []
+  localStorage.removeItem('applications')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'applications' }))
+  window.history.replaceState(null, '', '/applications')
+  render(<Applications />)
+  const saved = () => JSON.parse(localStorage.getItem('applications')!).items
+  const off = screen.getByRole('button', { name: 'Star Evercore' })
+  expect(off).toHaveAttribute('aria-pressed', 'false')
+  // The star is not part of the row's name
+  expect(screen.getByRole('rowheader', { name: 'Evercore' })).toContainElement(off)
+  off.focus()
+  await user.keyboard('{Enter}')
+  const on = screen.getByRole('button', { name: 'Star Evercore', pressed: true })
+  expect(on).toHaveAttribute('aria-pressed', 'true')
+  expect(saved()).toMatchObject([{ firm: 'Evercore', program: 'sa-2027', starred: true }])
+  // Another firm's star is its own
+  expect(screen.getByRole('button', { name: 'Star Lazard' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+  // A starred entry stays when its status goes back to Not applied
+  await user.click(screen.getByRole('button', { name: 'My status, Evercore: Not Applied' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Interested' }))
+  await user.click(screen.getByRole('button', { name: 'My status, Evercore: Interested' }))
+  await user.keyboard('{End}{Enter}')
+  expect(saved()).toMatchObject([{ firm: 'Evercore', stage: 'not-applied', starred: true }])
+  // Unstarring takes the star off and keeps the entry
+  await user.click(screen.getByRole('button', { name: 'Star Evercore', pressed: true }))
+  expect(screen.getByRole('button', { name: 'Star Evercore' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+  expect(saved()).toHaveLength(1)
+  expect('starred' in saved()[0]).toBe(false)
+})
