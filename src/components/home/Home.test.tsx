@@ -19,7 +19,7 @@ const calendarDay = (n: number) => {
   return d
 }
 
-test('Your next step is one mock interview on what’s left of the stage, each part opening on its own, the AI’s reason unread', async () => {
+test('Your next step is one mock interview on what’s left of the stage, study and mocks mixed under it, the AI’s reason unread', async () => {
   setRole(IB)
   window.history.replaceState(null, '', '/home')
   const story = storyQuestions(IB)
@@ -39,9 +39,15 @@ test('Your next step is one mock interview on what’s left of the stage, each p
     timeout: 3000,
   })
   expect(card).not.toHaveTextContent(reason)
-  // Each question is listed with where it stands, and opens on its own
-  await user.click(nextStep().getByRole('button', { name: nameOf(story[1]) }))
-  expect(window.location.pathname).not.toBe('/home')
+  // Under it, other things to do (no single questions): study sessions and mock interviews, mixed,
+  // the icon saying which; a mock opens at its own setup
+  const others = within(nextStep().getByRole('list', { name: 'Or instead' }))
+  expect(others.queryByRole('button', { name: nameOf(story[1]) })).not.toBeInTheDocument()
+  expect(others.getAllByRole('button', { name: /Study session/ }).length).toBeGreaterThan(0)
+  await user.click(others.getAllByRole('button', { name: /Mock interview · \d+ min$/ })[0])
+  expect(window.location.pathname).toBe('/mock-interviews/new')
+  expect(window.location.search).toMatch(/^\?start=/)
+  window.history.replaceState(null, '', '/home')
   await user.click(card)
   expect(window.location.pathname).toBe('/mock-interviews/new')
   const params = new URLSearchParams(window.location.search)
@@ -219,7 +225,7 @@ test('Upcoming lists the application dates still ahead, openings before closings
       .getAllByRole('button')
       .map((b) => b.textContent)
   // A date already passed isn't listed
-  expect(rows()).toEqual([expect.stringMatching(/^LazardOpens .+ · 27 days$/)])
+  expect(rows()).toEqual([expect.stringMatching(/^LazardOpens \w{3} \d{1,2}27 days$/)])
 
   await user.click(upcoming.getByRole('button', { name: 'Add a date' }))
   const form = within(upcoming.getByRole('form', { name: 'Add a date' }))
@@ -231,7 +237,7 @@ test('Upcoming lists the application dates still ahead, openings before closings
   // Openings come before closings, however soon
   expect(rows()).toEqual([
     expect.stringMatching(/^LazardOpens /),
-    expect.stringMatching(/^Goldman SachsCloses .+ · 11 days$/),
+    expect.stringMatching(/^Goldman SachsCloses \w{3} \d{1,2}11 days$/),
   ])
   // The dates live in the Applications tracker, one source for both pages
   const saved = JSON.parse(localStorage.getItem('applications')!) as {
@@ -289,8 +295,8 @@ test('Upcoming follows the tracker: interview stages first, then openings, then 
   )
   expect(list.getAllByRole('button').map((b) => b.textContent)).toEqual([
     'Centerview PartnersFace-to-face Interview',
-    expect.stringMatching(/^LazardOpens .+ · 27 days$/),
-    expect.stringMatching(/^Moelis & CompanyCloses .+ · 5 days$/),
+    expect.stringMatching(/^LazardOpens \w{3} \d{1,2}27 days$/),
+    expect.stringMatching(/^Moelis & CompanyCloses \w{3} \d{1,2}5 days$/),
     'Evercore',
     'JefferiesOpen',
   ])
@@ -334,7 +340,9 @@ test('a starred bank with no date opens its form to add one, which lands on that
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
   )
   await user.click(form.getByRole('button', { name: 'Save' }))
-  expect(screen.getByRole('button', { name: /^EvercoreCloses .+ · 12 days$/ })).toBeInTheDocument()
+  expect(
+    screen.getByRole('button', { name: /^Evercore ?Closes \w{3} \d{1,2} ?12 days$/ }),
+  ).toBeInTheDocument()
   const { items } = JSON.parse(localStorage.getItem('applications')!)
   expect(items).toMatchObject([{ firm: 'Evercore', program: 'sa-2028', starred: true }])
 })
@@ -374,7 +382,7 @@ test('the strip draws the stages as a track: the one you are on larger, the rest
   expect(icons[0]).toHaveClass('text-brand')
   expect(icons[1]).toHaveClass('text-icon-muted')
   // Under 576px the card stands alone
-  expect(nextStep().getByRole('list', { name: 'Your Story' })).toHaveClass('@max-xl:hidden')
+  expect(nextStep().getByRole('list', { name: 'Or instead' })).toHaveClass('@max-xl:hidden')
 })
 
 test('Weekly goal: the pencil puts − and + beside the ring, each step saved at once; once reached the ring is green with a check, no "By Saturday" or "Reached"', async () => {

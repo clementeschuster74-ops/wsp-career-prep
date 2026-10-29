@@ -20,7 +20,7 @@ const main = () => within(screen.getByRole('main'))
 // The library, a topic at a time (Study Sessions opens on For you).
 const library = (path = '/sessions?topic=accounting') => window.history.replaceState(null, '', path)
 
-test('the study library: the topics first, an overview, then Accounting with its Red Book sections', async () => {
+test('the study library: the topics first (All, where it opens, then each), an overview, then a topic’s Red Book sections', async () => {
   const user = userEvent.setup()
   // One session finished and one in progress, so every part of the overview has something in it
   for (const c of syllabusFor('acc-fs-1')) recordSessionConcept('acc-fs-1', c.id, 'understood')
@@ -42,6 +42,12 @@ test('the study library: the topics first, an overview, then Accounting with its
     tabs.compareDocumentPosition(screen.getByRole('heading', { name: 'For you' })) &
       Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy()
+  // It opens on All, every topic under its name; a topic's tab shows just that topic
+  const all = within(tabs).getAllByRole('tab')[0]
+  expect(all).toHaveTextContent(/^All\d+$/)
+  expect(all).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('heading', { level: 2, name: 'Accounting' })).toBeInTheDocument()
+  await user.click(within(tabs).getByRole('tab', { name: /^Accounting/ }))
   expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
     'In progress',
     'For you',
