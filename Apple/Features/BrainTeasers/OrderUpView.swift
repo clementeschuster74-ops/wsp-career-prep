@@ -60,7 +60,7 @@ struct OrderUpView: View {
         let r = run.current
         let off = run.misplaced
         return VStack(alignment: .leading, spacing: 0) {
-            Text("Question \(run.round + 1) of \(run.rounds.count). Tap the steps in the order you’d say them.")
+            Text("Question \(run.round + 1) of \(run.rounds.count)")
                 .textStyle(.label).foregroundStyle(.cardBody).padding(.top, 16)
             Text("“\(r.question.q)”").textStyle(.title).foregroundStyle(.inkStrong).padding(.top, 12)
 

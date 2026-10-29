@@ -47,7 +47,6 @@ struct GameFinished: View {
         VStack(alignment: .leading, spacing: 4) {
             Divider().padding(.bottom, 16)
             Text(line).textStyle(.title).foregroundStyle(.inkStrong)
-            Text("A new one every day.").textStyle(.label).foregroundStyle(.cardBody)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { actions }
                 VStack(alignment: .leading, spacing: 8) { actions }
