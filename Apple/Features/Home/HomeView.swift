@@ -216,7 +216,7 @@ private struct HomePage: View {
                     HStack(alignment: .top, spacing: 24) {
                         VStack(alignment: .leading, spacing: 0) {
                             slot(.hero) { hero }
-                            slot(.quick) { QuickActionsSection(rows: tiles.quick) }
+                            slot(.quick) { QuickActionsSection(data: data, quick: tiles.quick) }
                             slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
                         }
                         .frame(minWidth: 0, maxWidth: .infinity)
@@ -230,7 +230,7 @@ private struct HomePage: View {
                 } else {
                     slot(.hero) { hero }
                     slot(.glance) { glance }
-                    slot(.quick) { QuickActionsSection(rows: tiles.quick) }
+                    slot(.quick) { QuickActionsSection(data: data, quick: tiles.quick) }
                     slot(.upcoming) { UpcomingSection(progress: data.progress) }
                     slot(.achievements) { AchievementsSection(badges: tiles.badges) }
                     slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
@@ -303,18 +303,20 @@ private struct HomePage: View {
     private var maxLift: CGFloat { max(lift(0)?.by ?? 0, lift(1)?.by ?? 0) }
 
     /// A section in its column: measured where it sits in the page, then drawn `lift` lower (less
-    /// what has been scrolled) when it starts after the first screen. Drawn lower only, so its
-    /// place in the page, and what `frames` measures, never moves.
+    /// what has been scrolled) when it starts after the first screen. The measured frame includes
+    /// that offset, so it is taken back out: `frames` keeps the section's place in the page, which
+    /// never moves (measuring the drawn place fed the lift back into itself and never settled).
     private func slot(_ which: Slot, @ViewBuilder content: () -> some View) -> some View {
         let shift = lift(column(which)).flatMap { which.rawValue >= $0.from.rawValue ? $0.by : nil } ?? 0
+        let drawn = max(0, shift - scrolled)
         return content()
             .onGeometryChange(for: Span.self) {
                 let f = $0.frame(in: .named(Self.page))
-                return Span(minY: f.minY, maxY: f.maxY)
+                return Span(minY: f.minY - drawn, maxY: f.maxY - drawn)
             } action: {
                 frames[which] = $0
             }
             .padding(.bottom, which == .hero && !wide ? 16 : 28)
-            .offset(y: max(0, shift - scrolled))
+            .offset(y: drawn)
     }
 }

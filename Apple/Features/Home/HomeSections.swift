@@ -70,14 +70,51 @@ extension View {
 // MARK: - Quick actions
 
 /// Quick actions (Home.tsx `QuickActions`): back into what's unfinished, a mock interview, and the
-/// resume, each a row with what it opens.
+/// resume, each a row with what it opens. The resume row is the AI's pick of where the resume goes
+/// next (a job being applied to, a bank followed, the interview's bank or the score), from the
+/// student model, like Your next step.
 struct QuickActionsSection: View {
-    let rows: [HomeRules.Quick]
+    let data: HomeData
+    let quick: [HomeRules.Quick]
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
+    @Environment(GoalsStore.self) private var goals
+    @Environment(ApplicationsStore.self) private var tracker
+
+    private struct Asked: Equatable {
+        let body: String
+        let pickId: String?
+    }
+    @State private var asked: Asked?
+    @State private var requests = RequestMemo()
+
+    init(data: HomeData, quick: [HomeRules.Quick]) {
+        self.data = data
+        self.quick = quick
+    }
 
     var body: some View {
+        let steps = HomeRules.resumeSteps(tracker.applications, goals: goals.goals)
+        // The memo keys on progress, role and goals; the tracker's entries go in by the steps.
+        let request = requests.body(role: data.role + steps.map(\.id).joined(), progress: data.progress, goals: goals.goals, catalog: catalog) {
+            NextStep.requestBody(steps, Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog))
+        }
+        let pickId = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request, list: HomeRules.RESUME_LIST)?.pick?.id
+        let resume = steps.first { $0.id == pickId } ?? steps[0]
+        let rows = quick + [HomeRules.Quick(icon: "lucide.file-text", title: resume.title, detail: resume.detail, to: resume.action.to)]
+        content(rows)
+            .task(id: request) {
+                guard NextStep.cachedPick(request, list: HomeRules.RESUME_LIST) == nil else { return }
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                let reply = await NextStep.askNextStep(request, list: HomeRules.RESUME_LIST)
+                guard !Task.isCancelled else { return }
+                asked = Asked(body: request, pickId: reply?.id)
+            }
+    }
+
+    private func content(_ rows: [HomeRules.Quick]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HomeSectionHeader("Quick actions")
             VStack(spacing: 0) {

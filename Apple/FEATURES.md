@@ -105,25 +105,25 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | P-14 | Grid keyboard nav + accessible names per day | src/components/report/Practice.tsx:248-261,296-356; src/data/activity.ts:131-142 | VoiceOver day labels; adjustable by week | Arrow keys, Home/End | 3 | built |
 | P-15 | Topics view: share by topic with meters, never truncated | src/components/report/Practice.tsx:171-221 | Stacked rows | Inline details | 3 | built |
 | P-16 | Topics view empty: "No practice in the last 7/30 days." / "No practice yet." | src/components/report/Practice.tsx:179-184 | Empty copy per range | Same | 3 | built |
-| P-17 | Recommended next step card (title, detail, primary action) | src/components/report/ReportCard.tsx:84-88,166-192 | On Home, after the greeting and the role card | Spans 2 of 3 columns | 3 | built |
+| P-17 | Recommended next step card (title, detail, primary action) | src/components/report/ReportCard.tsx:84-88,166-192 | On Home, after the greeting and the role card | Spans 2 of 3 columns | 3 | superseded by P-93 (web 2026-10-29) |
 | P-18 | AI next step pick with reason "· Picked by AI" (/api/plan/next) | src/data/nextStep.ts:416-464 | Same card; reason line | Same | 3 | built |
 | P-19 | AI next step fallback (no server/key, 30s timeout, invalid reply) keeps rule step | src/data/nextStep.ts:416-441 | Rule step stays, no label | Same | 3 | built |
 | P-20 | AI next step cache (day; null 10 min; corrupt/future rejected) | src/data/nextStep.ts:377-412 | Cached in `@AppStorage` (the web's next-step cache key) | Same | 3 | built |
 | P-21 | Rule order: unfinished mock/study (newest first), placement test | src/data/nextStep.ts:55-115 | Logic port + parity test | Same | 3 | built |
 | P-22 | Rule order: plan item, placement suggestion when date set | src/data/nextStep.ts:116-144 | Logic port | Same | 3 | built |
 | P-23 | Rule order: topics, mock, weak spots, marked Weak, up to 3 sets | src/data/nextStep.ts:146-205 | Logic port | Same | 3 | built |
-| P-24 | This week: N of goal, meter, "N to go by Saturday." / "Weekly goal reached." | src/components/report/Dashboard.tsx:60-109 | This week card | Same | 3 | built |
+| P-24 | This week: N of goal, meter, "N to go by Saturday." / "Weekly goal reached." | src/components/report/Dashboard.tsx:60-109 | This week card | Same | 3 | superseded by P-97 (web 2026-10-29) |
 | P-25 | Interview line: N days / tomorrow / today / passed, optional bank | src/components/report/Dashboard.tsx:110-124; src/lib/goals.ts:51-73 | Calendar row in This week | Same | 3 | built |
-| P-26 | "Add your interview: role, bank and date" when no date | src/components/report/Dashboard.tsx:113-123 | Button opens goals sheet | Same | 3 | built |
-| P-27 | Edit goals form (role, bank ≤60, date, weekly goal 10/20/30/50) | src/components/report/Dashboard.tsx:137-244 | The web's goals form as a system `Form` in a sheet (medium and large detents), Cancel and Save in its bar, one success haptic on Save; menu pickers, a labeled Bank field ("Optional"), the compact date picker with a clear button | The same `Form` in a popover from Edit goals (iPad: Cancel and Save in its bar, ⌘Return saves; Mac: a columns form with Cancel and Save under it) | 3 | built |
+| P-26 | "Add your interview: role, bank and date" when no date | src/components/report/Dashboard.tsx:113-123 | Button opens goals sheet | Same | 3 | superseded by P-98 (web 2026-10-29) |
+| P-27 | Edit goals form (role, bank ≤60, date, weekly goal 10/20/30/50) | src/components/report/Dashboard.tsx:137-244 | The web's goals form as a system `Form` in a sheet (medium and large detents), Cancel and Save in its bar, one success haptic on Save; menu pickers, a labeled Bank field ("Optional"), the compact date picker with a clear button | The same `Form` in a popover from Edit goals (iPad: Cancel and Save in its bar, ⌘Return saves; Mac: a columns form with Cancel and Save under it) | 3 | superseded by P-97, P-98 (web 2026-10-29) |
 | P-28 | Save goals: trim, set role, replan on change, focus back | src/components/report/Dashboard.tsx:72-77; src/data/plan.ts:206-224 | Save in sheet | Same | 3 | built |
 | P-29 | Cancel/Escape discards edits | src/components/report/Dashboard.tsx:68-71,155-159 | Cancel in sheet | Cancel / Escape | 3 | built |
 | P-30 | Goals persistence and validation (bad date → none; goal → 20) | src/lib/goals.ts:11-49 | `@AppStorage` with validation | Same | 3 | planned |
-| P-31 | Plan line: no test → "Plan it: take the placement test" (hidden without future date) | src/components/report/StudyPlan.tsx:30-77 | Link row in This week | Same | 3 | built |
+| P-31 | Plan line: no test → "Plan it: take the placement test" (hidden without future date) | src/components/report/StudyPlan.tsx:30-77 | Link row in This week | Same | 3 | superseded by P-99 (web 2026-10-29) |
 | P-32 | Plan line: "Finish the placement test (N of M)" | src/components/report/StudyPlan.tsx:57-64 | Link row | Same | 3 | built |
 | P-33 | Plan line: "Plan the days to your interview" (finished test, no plan) | src/components/report/StudyPlan.tsx:65-70 | Button row | Same | 3 | built |
 | P-34 | Plan line: "Building your plan…" live status | src/components/report/StudyPlan.tsx:40,79-83 | The web's plan line reading "Building your plan…", announced by VoiceOver | Same | 3 | built |
-| P-35 | Plan line: "Week N of M · focus" + View plan | src/components/report/StudyPlan.tsx:41-56 | Row opens plan sheet | Same | 3 | built |
+| P-35 | Plan line: "Week N of M · focus" + View plan | src/components/report/StudyPlan.tsx:41-56 | Row opens plan sheet | Same | 3 | superseded by P-99 (web 2026-10-29) |
 | P-36 | Study plan dialog: "Your plan to {date}", by AI or by rules, summary + coverage warning | src/components/report/StudyPlan.tsx:84-226 | Sheet (large detent) | Sheet | 3 | built |
 | P-37 | Plan week rows (current bold "· this week"; X of Y done; future counts) | src/components/report/StudyPlan.tsx:143-176 | List sections | Same | 3 | built |
 | P-38 | Current week items: session or question rows, done check + strikethrough | src/components/report/StudyPlan.tsx:176-184,228-267; src/data/plan.ts:247-266 | Rows open drill or session | Same | 3 | built |
@@ -132,17 +132,17 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | P-41 | AI plan (/api/plan, 80s) accepted only if it passes every check | src/data/plan.ts:74-204; docs/CURRENT_STATE.md:126-149 | Plan builder via gateway | Same | 3 | built |
 | P-42 | Rules plan fallback + "goal too small" coverage warning | src/data/plan.ts:74-123; src/components/report/StudyPlan.tsx:128 | Logic port + parity test | Same | 3 | built |
 | P-43 | Plan race safety (newer build wins; reset discards) | src/data/plan.ts:140-204,226-236 | Task cancellation + generation token | Same | 3 | built |
-| P-44 | Your level panel (Intern, Analyst, Associate, Managing Director) | src/components/report/ReportCard.tsx:92-133 | Level card | Same | 3 | built |
-| P-45 | Level ladder (4 rungs, current filled ≥4%, aria-current step) | src/components/report/ReportCard.tsx:436-475 | Ladder view, rungs animate in sequence | Same | 3 | built |
+| P-44 | Your level panel (Intern, Analyst, Associate, Managing Director) | src/components/report/ReportCard.tsx:92-133 | Level card | Same | 3 | superseded by P-95 (web 2026-10-29) |
+| P-45 | Level ladder (4 rungs, current filled ≥4%, aria-current step) | src/components/report/ReportCard.tsx:436-475 | Ladder view, rungs animate in sequence | Same | 3 | superseded by P-95 (web 2026-10-29) |
 | P-46 | Readiness computation (coverage, strength, MD rule, depth) | src/data/readiness.ts:29-133,173-184 | Logic port + parity test | Same | 3 | built |
 | P-47 | Goal text: what's left, or "You've reached it…" | src/components/report/ReportCard.tsx:503-517; src/data/readiness.ts:96-106 | Line under ladder | Same | 3 | built |
-| P-48 | Coverage and Strength gauges ("—" with no practice) | src/components/report/ReportCard.tsx:118-131,477-501 | Two Gauges | Same | 3 | built |
+| P-48 | Coverage and Strength gauges ("—" with no practice) | src/components/report/ReportCard.tsx:118-131,477-501 | Two Gauges | Same | 3 | superseded by P-95 (web 2026-10-29) |
 | P-49 | "How your level is worked out" info popover | src/components/report/ReportCard.tsx:354-434 | Info button → sheet | Popover | 3 | built |
 | P-50 | Score trend: 12-week column chart, empty weeks blank, staggered bars | src/components/report/ScoreTrend.tsx:7-130 | The web's 12-column chart (drawn columns, empty weeks blank, staggered bars) | Same | 3 | built |
 | P-51 | Score trend empty copy until first scored drill | src/components/report/ScoreTrend.tsx:122-127 | Empty card copy | Same | 3 | built |
 | P-52 | Week readout ("Week of … average X across N answers") + keyboard | src/components/report/ScoreTrend.tsx:17-35,61-120 | Tap a column to select its week; VoiceOver reads each column with the web's aria-label | Pointer hover + arrow keys | 3 | built |
-| P-53 | Mock interviews summary ("N completed", latest with average or "—") | src/components/report/Dashboard.tsx:246-315 | Mocks card; latest opens report | Same | 3 | built |
-| P-54 | Mock start or resume button; intro copy with none finished | src/components/report/Dashboard.tsx:287-303 | Button opens mock (phase 4) | Same | 3 | built |
+| P-53 | Mock interviews summary ("N completed", latest with average or "—") | src/components/report/Dashboard.tsx:246-315 | Mocks card; latest opens report | Same | 3 | superseded by P-101 (web 2026-10-29) |
+| P-54 | Mock start or resume button; intro copy with none finished | src/components/report/Dashboard.tsx:287-303 | Button opens mock (phase 4) | Same | 3 | superseded by P-96 (web 2026-10-29) |
 | P-55 | Weak spots panel (concepts + Study it; empty until focus data loads) | src/components/report/ReportCard.tsx:194-223; src/lib/weakLessons.ts:1-25 | Weak spots card | Same | 3 | built |
 | P-56 | Weak spots empty copy | src/components/report/ReportCard.tsx:199-203 | Empty card copy | Same | 3 | built |
 | P-57 | Weak spot rule (2+ questions, helped, shaky; cleared by 2 hits; "learned") | src/data/focus.ts:64-96 | Logic port + parity test | Same | 3 | built |
@@ -153,7 +153,7 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | P-62 | Next step pill (Practice, Redo under 5, Redo 5–7, Raise to 8.5+, Done) opens filtered Questions | src/components/report/ReportCard.tsx:331-348; src/data/nextStep.ts:209-286 | Row trailing button | Column button | 3 | built |
 | P-63 | Phone stacked layout of By topic (≤701, 381, 335px) | src/index.css:2390-2448 | Stacked row layout; AX sizes stack further | n/a (table) | 3 | planned |
 | P-64 | Per-topic grade (untested, low, mid lists; ungraded if only sometimes-asked) | src/data/readiness.ts:136-184 | Logic port | Same | 3 | built |
-| P-65 | Dashboard groups: today / where you stand / what to work on | src/components/report/ReportCard.tsx:61-162 | Single scrolling column: greeting, role card, next step, Recent, then This week, Practice, Your level, Score trend, Mock interviews, Weak spots, By topic | 2+1 grids | 3 | built |
+| P-65 | Dashboard groups: today / where you stand / what to work on | src/components/report/ReportCard.tsx:61-162 | Single scrolling column: greeting, role card, next step, Recent, then This week, Practice, Your level, Score trend, Mock interviews, Weak spots, By topic | 2+1 grids | 3 | superseded by P-93 (web 2026-10-29) |
 | P-66 | Placement start page (count by topic, about an hour, out loud or typed, scored at end, stop any time) | src/components/report/PlacementTest.tsx:93-189 | The web's start page, pushed on the Progress stack | Page in the workspace (‹ Progress back) | 3 | built |
 | P-67 | Start again / retake (?new) with replace note | src/components/report/PlacementTest.tsx:71-72,104-109,175-186 | Same page, Start again | Same | 3 | built |
 | P-68 | Question selection (~50, proportional, deterministic) | src/data/placement.ts:10-89 | Logic port + parity test | Same | 3 | built |
@@ -175,12 +175,26 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | P-84 | Placement test is per role | src/components/report/PlacementTest.tsx:58 | Same | Same | 3 | built |
 | P-85 | Heatmap shade steps: 0, 1–2, 3–5, 6–9, 10+ a day; an empty day is a faint ink tint kept apart from the first green | src/components/report/Practice.tsx:31-40 | Same steps in the heatmap colors, light and dark | Same | 3 | built |
 | P-86 | Practice card eases to the new height when the view or range changes | src/components/report/Practice.tsx:60-61 | Animated height change; none under Reduce Motion | Same | 3 | built |
-| P-87 | This week card eases to the Edit goals form's height and back, so the page below doesn't jump | src/components/report/Dashboard.tsx:65-66 | n/a (goals in a sheet, P-27) | n/a (goals in a popover, P-27: the card keeps its size) | 3 | built |
+| P-87 | This week card eases to the Edit goals form's height and back, so the page below doesn't jump | src/components/report/Dashboard.tsx:65-66 | n/a (goals in a sheet, P-27) | n/a (goals in a popover, P-27: the card keeps its size) | 3 | superseded by P-97 (web 2026-10-29) |
 | P-88 | Latest mock's date: Today, Yesterday, N days ago, else "Oct 6" | src/components/report/Dashboard.tsx:274-276,309-315 | Relative date formatter | Same | 3 | built |
 | P-89 | Placement picks: always-asked counted double in topic shares, at least 2 per topic, about two thirds always-asked; prefers undrilled questions, an easy-medium-hard spread and untested concepts; topics take turns, easier first | docs/CURRENT_STATE.md:114-117; src/data/placement.ts:10-89 | Logic port + parity test | Same | 3 | built |
 | P-90 | Each placement answer is saved as an ordinary drill (level, practice, Weak spots and Questions see it); starting again keeps the old answers as practice | src/components/report/PlacementTest.tsx:46-49,104; docs/CURRENT_STATE.md:121-124 | Same store writes | Same | 3 | built |
 | P-91 | A plan applies only to its role and interview date, and only until that date | docs/CURRENT_STATE.md:108-110; src/data/plan.ts:269-276 | Validity check when the plan is read | Same | 3 | built |
 | P-92 | Rules plan order: weak-concept sessions, the test's wrong and partly right questions, untested always-asked (weakest topic first), always-asked under 8, then usually-asked; with more than one week the last ends with a mock; labelled "planned by rules (the AI planner wasn't available)" | docs/CURRENT_STATE.md:138-143; src/data/plan.ts:74-123 | Logic port + parity test | Same | 3 | planned |
+| P-93 | Home as hero and sections: Your next step, At a glance, Quick actions, Upcoming dates, Achievements, Your progress | src/components/home/Home.tsx Overview | One column; the hero first | Main column beside a 340 pt rail | 3 | built |
+| P-94 | Your next step: one mock on what is left of the stage (≤10 questions; whole stage for Your Story / Behavioral Stories), "Start mock →", the stage track, "Or instead" study sessions and mock suggestions (AI picks the lead) | src/components/home/Home.tsx NextStep, useOtherSteps (WIP at 5241) | Hero card, 3 other steps | 5 other steps | 3 | built |
+| P-95 | Level at a glance: "{Level} · N to {Next}" / raise your average / the top level; sheet with ladder, goal line and how it is worked out | src/components/home/Home.tsx StatStrip; src/data/readiness.ts questionsToNext | Level tile, sheet | Same, in the rail | 3 | built |
+| P-96 | Four counts with short units (drilled, nailed, session(s), mock(s) passed), faint at 0, each opening its list | src/components/home/Home.tsx StatCell | Hairline grid, 4 across or 2×2 | 2×2 in the rail | 3 | built |
+| P-97 | Weekly goal: ring, pencil → − / + stepping 5–50 saved at once, Sun–Sat dots; green with a check once reached | src/components/report/Dashboard.tsx WeeklyGoal; src/data/planSchema.ts WEEKLY_GOALS | Tile beside the level | In the rail | 3 | built |
+| P-98 | Upcoming dates: interview card (bank, day, countdown) with the plan row; tracker banks at an interview stage, opening, closing, starred; Star banks to follow; one date form (Firm, What, When) | src/components/home/Upcoming.tsx; src/lib/applicationDates.ts | Section card, form in a sheet | In the rail | 3 | built |
+| P-99 | Plan row as one button: Take the placement test / Finish… / Plan the days… / Week N of M · focus → / Plan out of date, Rebuild | src/components/report/StudyPlan.tsx PlanLine | Under the interview | Same | 3 | built |
+| P-100 | Quick actions: Jump back in / Drill starred / Drill a topic; Resume your mock / Start a mock; the AI-picked resume row (resumeSteps) | src/components/home/Home.tsx QuickActions; src/data/resumeSteps.ts | Section card | Main column | 3 | built |
+| P-101 | Mock interviews history: Passed / Not passed or the average band, date; Show all | src/components/home/Home.tsx MockHistory | Your progress card | Same | 3 | built |
+| P-102 | Achievements on Home: earned of total, latest three emblems (or first three to earn), nearest badge with its bar | src/components/home/Achievements.tsx AchievementsCard | Section card | In the rail | 3 | built |
+| P-103 | Streak freezes: one per 7 days in a row (two at most), spent on a missed day; snowflake tiles and the freeze row in Practice streak | src/data/activity.ts streakState; Home.tsx PracticeStreak | Streak sheet | Streak popover | 3 | built |
+| P-104 | Path as its own place (/path): the stages as a map with banners, 3D steps, Start bubble, trophies and Scott's pictures | src/components/home/PathMap.tsx; src/data/path.ts | Explore row and Home's Path link | Sidebar row after Home | 3 | built |
+| P-105 | Score trend scale as band icons; the empty grid under "After your first drill" | src/components/report/ScoreTrend.tsx | In Your progress | Same | 3 | built |
+| P-106 | By topic: Level with concepts, Avg band, To goal meter, next step; untested shows name and step only | src/components/report/ReportCard.tsx ByTopic | Two lines a topic | Same | 3 | built |
 
 ## Questions
 

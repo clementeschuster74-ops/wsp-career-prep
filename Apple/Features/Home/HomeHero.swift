@@ -138,7 +138,8 @@ struct HomeHero: View {
                     .tracking(-0.4)
                     .foregroundStyle(.inkStrong)
                     .padding(.top, 16)
-                Text(verbatim: data.here.map { "\($0.name) · \($0.status)" } ?? ReadyPath.standing(data.path))
+                // The stage, unless the title already is it (Your Story, Stories), then where it stands.
+                Text(verbatim: data.here.map { $0.name == hero.title ? $0.status : "\($0.name) · \($0.status)" } ?? ReadyPath.standing(data.path))
                     .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .monospacedDigit()
                     .foregroundStyle(.cardBody)
