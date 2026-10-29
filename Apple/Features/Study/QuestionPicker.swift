@@ -8,7 +8,7 @@ import SwiftUI
 // iPhone layout (the web at 375 px, its max-[700px] rules), what moved and why:
 // - The dialog, which the web draws full screen at this width, is a system sheet with its own
 //   navigation bar: the title inline, Close (the web's ×; Escape on a keyboard) at the leading edge,
-//   and the system search field pinned under the title. Under them, in the web's order, the note,
+//   and the system search field pinned under the title. Under them, in the web's order,
 //   Topic and Difficulty side by side and the live count, docked above the rows, which are a plain
 //   system list. The note moves under the search, since the search is part of the bar.
 // - The Coach's panel rises above the composer on the web, capped by the room above it; with the
@@ -42,8 +42,6 @@ import SwiftUI
 enum QuestionChooser {
     /// The rows shown at most (`SHOWN`).
     static let SHOWN = 50
-    /// The chooser's default note.
-    static let NOTE = "Your tutor sees it with your next message. Its answer stays hidden until you show it."
 
     struct Result: Equatable, Sendable {
         /// Every question that matches, in bank order.
@@ -111,7 +109,6 @@ enum QuestionChooser {
 struct QuestionPicker: View {
     let lessonId: String?
     let title: String
-    let note: String
     let onClose: (Question?) -> Void
 
     @State private var presented = false
@@ -120,12 +117,10 @@ struct QuestionPicker: View {
     init(
         lessonId: String? = nil,
         title: String = "Attach a question",
-        note: String = QuestionChooser.NOTE,
         onClose: @escaping (Question?) -> Void
     ) {
         self.lessonId = lessonId
         self.title = title
-        self.note = note
         self.onClose = onClose
     }
 
@@ -138,7 +133,6 @@ struct QuestionPicker: View {
                 Chooser(
                     lessonId: lessonId,
                     title: title,
-                    note: note,
                     onPick: { picked = $0 },
                     close: { presented = false }
                 )
@@ -159,7 +153,6 @@ struct QuestionPicker: View {
 struct QuestionPopover: View {
     let lessonId: String?
     let title: String
-    let note: String
     let onClose: (Question?) -> Void
 
     @Environment(\.isRegularWidth) private var isRegularWidth
@@ -171,12 +164,10 @@ struct QuestionPopover: View {
     init(
         lessonId: String? = nil,
         title: String = "Attach question",
-        note: String = QuestionChooser.NOTE,
         onClose: @escaping (Question?) -> Void
     ) {
         self.lessonId = lessonId
         self.title = title
-        self.note = note
         self.onClose = onClose
     }
 
@@ -191,7 +182,6 @@ struct QuestionPopover: View {
                 Chooser(
                     lessonId: lessonId,
                     title: title,
-                    note: note,
                     onPick: { picked = $0 },
                     close: { presented = false }
                 )
@@ -215,7 +205,6 @@ struct QuestionPopover: View {
 private struct Chooser: View {
     let lessonId: String?
     let title: String
-    let note: String
     let onPick: (Question) -> Void
     let close: () -> Void
 
@@ -328,16 +317,12 @@ private struct Chooser: View {
         }
     }
 
-    /// The note, the Mac's search field, Topic and Difficulty (stacked at accessibility sizes) and
+    /// The Mac's search field, Topic and Difficulty (stacked at accessibility sizes) and
     /// the count line.
     private func controls<Search: View>(
         _ status: String, @ViewBuilder search: () -> Search = { EmptyView() }
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(note)
-                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
             search()
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 8) { selects }
@@ -345,7 +330,7 @@ private struct Chooser: View {
                 HStack(spacing: 8) { selects }
             }
             Text(status)
-                .font(.inter(.regular, size: 12, relativeTo: .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.cardBody)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -498,7 +483,7 @@ struct AttachedQuestion: View {
         HStack(spacing: 2) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(question.number) · \(topic)")
-                    .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.muted)
                 Text(question.q)
                     .font(.inter(.regular, size: 14, relativeTo: .subheadline))

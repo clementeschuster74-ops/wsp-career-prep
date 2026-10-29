@@ -409,7 +409,7 @@ struct CoachStartView: View {
             attachment: attachment,
             sendEmpty: mode == .ask && attached != nil,
             popover: picking
-                ? AnyView(QuestionPopover(note: "It goes with your next message. Its answer stays hidden.") { picked in
+                ? AnyView(QuestionPopover() { picked in
                     picking = false
                     guard let picked else { return }
                     attached = CoachMode.Attached(question: picked, open: false, shown: false)

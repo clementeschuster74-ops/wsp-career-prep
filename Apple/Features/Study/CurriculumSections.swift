@@ -135,8 +135,8 @@ struct CurriculumSections: View {
 /// lives): the current topic's matches first, then other topics that have any. The Status filter
 /// applies to results too.
 struct SessionSearchResults: View {
-    /// The topic open in the library.
-    let current: String
+    /// The topic open in the library, or nil on All.
+    let current: String?
     let query: String
     var status: SessionStatus.LessonStatus? = nil
     var onOpen: ((String) -> Void)? = nil
@@ -155,20 +155,20 @@ struct SessionSearchResults: View {
             CurriculumSections(curriculum: [], query: query)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                if found.here {
+                if found.here, let current {
                     CurriculumSections(
                         curriculum: Curriculum.sections(current, in: catalog),
                         query: query,
                         status: status,
                         onOpen: onOpen
                     )
-                } else {
+                } else if let current {
                     Text("No matches in \(current).")
                         .font(interFont(13, .regular, relativeTo: .footnote))
                         .foregroundStyle(.cardBody)
                         .padding(.top, 28)
                 }
-                if !found.others.isEmpty {
+                if current != nil && !found.others.isEmpty {
                     Text("Also in other topics")
                         .font(interFont(12, .medium, relativeTo: .caption))
                         .foregroundStyle(.muted)
@@ -201,7 +201,7 @@ struct SessionSearchResults: View {
 
     /// Whether the current topic has results (`here`) and which other topics do, in topic order.
     nonisolated static func found(
-        current: String,
+        current: String?,
         query: String,
         status: SessionStatus.LessonStatus?,
         in catalog: Catalog,
@@ -213,7 +213,7 @@ struct SessionSearchResults: View {
             }
         }
         let others = catalog.chapters.map(\.name).filter { $0 != current && has($0) }
-        return (has(current), others)
+        return (current.map(has) ?? false, others)
     }
 }
 

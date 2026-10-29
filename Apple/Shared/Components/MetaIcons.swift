@@ -153,27 +153,21 @@ enum StudyMark: Sendable, CaseIterable {
     }
 }
 
-/// The student's tags as drawn everywhere (the toolbar, the filters, their chips and each row):
-/// `color` for the label, `mark` the brighter icon color, `tint` the on-state background (at
-/// `tintOpacity`), `filled` whether the icon fills in when on, and `hint` what the toolbar's filter
-/// shows. The web's `TAG_UI[tag]` is `TagUI.of(tag)`.
+/// The student's tags as drawn everywhere (the toolbar, the filters and each row): `mark` the
+/// icon's color when on, `filled` whether the icon fills in when on, and `hint` what the toolbar's
+/// filter shows. The web's `TAG_UI[tag]` is `TagUI.of(tag)`.
 struct TagUI: Sendable {
     let icon: StudyMark
-    let color: Token
     let mark: Token
-    let tint: Token
-    let tintOpacity: Double
     let filled: Bool
     let hint: String
 
     static func of(_ tag: QuestionMeta.Tag) -> TagUI {
         switch tag {
         case .mastered:
-            TagUI(icon: .crown, color: .progress, mark: .markMastered, tint: .progressSoft, tintOpacity: 1, filled: true,
-                  hint: "Questions you marked mastered")
+            TagUI(icon: .crown, mark: .markMastered, filled: true, hint: "Questions you marked mastered")
         case .weak:
-            TagUI(icon: .weak, color: .weak, mark: .markWeak, tint: .weak, tintOpacity: 0.1, filled: false,
-                  hint: "Questions you marked weak")
+            TagUI(icon: .weak, mark: .markWeak, filled: false, hint: "Questions you marked weak")
         }
     }
 }
@@ -332,20 +326,51 @@ struct TierIcon: View {
     }
 }
 
-/// A colored dot for a score band (hollow for not drilled), matching the difficulty colors.
+/// A score band as a progress ring, like the difficulty bars beside it (MetaIcons.tsx `ScoreDot`):
+/// dashed while not drilled, a third and two thirds filled for Shaky and Almost There, a solid
+/// check for Nailed It. In the difficulty colors, on the web's 16-unit grid.
 struct ScoreDot: View {
     let band: QuestionMeta.ScoreBand
-    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 8
+    @ScaledMetric private var size: CGFloat
 
-    init(band: QuestionMeta.ScoreBand) { self.band = band }
+    init(band: QuestionMeta.ScoreBand, size: CGFloat = 16) {
+        self.band = band
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .footnote)
+    }
+
+    /// How much of the inner pie a band fills.
+    nonisolated static func fill(_ band: QuestionMeta.ScoreBand) -> Double {
+        switch band {
+        case .none: 0
+        case .shaky: 1 / 3
+        case .almost: 2 / 3
+        case .nailed: 1
+        }
+    }
 
     var body: some View {
-        let dot = MetaIcons.dot(band)
-        Group {
-            if dot.hollow {
-                Circle().strokeBorder(Color(dot.color), lineWidth: 1)
+        let color = Color(MetaIcons.dot(band).color)
+        let unit = size / 16
+        ZStack {
+            if band == .nailed {
+                Circle().fill(color).padding(0.75 * unit)
+                Path { p in
+                    p.move(to: CGPoint(x: 5 * unit, y: 8.25 * unit))
+                    p.addLine(to: CGPoint(x: 7 * unit, y: 10.25 * unit))
+                    p.addLine(to: CGPoint(x: 11 * unit, y: 6 * unit))
+                }
+                .stroke(Color.surface, style: StrokeStyle(lineWidth: 1.75 * unit, lineCap: .round, lineJoin: .round))
             } else {
-                Circle().fill(Color(dot.color))
+                Circle()
+                    .stroke(color, style: StrokeStyle(lineWidth: 1.5 * unit, dash: band == .none ? [2.2 * unit, 2.2 * unit] : []))
+                    .padding(1.5 * unit)
+                if band != .none {
+                    Circle()
+                        .trim(from: 0, to: Self.fill(band))
+                        .stroke(color, lineWidth: 4 * unit)
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: 4 * unit, height: 4 * unit)
+                }
             }
         }
         .frame(width: size, height: size)
@@ -382,12 +407,19 @@ struct QuestionMetaLine: View {
     /// The web's `text-[13px] text-muted`: 13 pt Inter regular, growing with Dynamic Type.
     static let font = Font.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote)
 
+    /// Each item as its icon alone (16 pt), its words the tooltip; the line's VoiceOver label
+    /// reads them all (MetaIcons.tsx `MetaIcon`). "N wordings" keeps its words: it's a count.
     private func content(_ items: [MetaIcons.Item]) -> some View {
         ForEach(items, id: \.self) { item in
-            HStack(spacing: 6) {
-                MetaItemIcon(item: item)
-                Text(verbatim: MetaIcons.text(item))
-                    .fixedSize(horizontal: false, vertical: true)
+            if case .wordings = item {
+                HStack(spacing: 6) {
+                    MetaItemIcon(item: item)
+                    Text(verbatim: MetaIcons.text(item)).fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                MetaItemIcon(item: item, size: 16)
+                    .frame(minHeight: 28)
+                    .help(MetaIcons.text(item))
             }
         }
     }
@@ -396,14 +428,15 @@ struct QuestionMetaLine: View {
 /// A meta item's icon: the tier's, the difficulty's bars, or a muted symbol.
 struct MetaItemIcon: View {
     let item: MetaIcons.Item
+    var size: CGFloat = 14
 
     var body: some View {
         switch item {
-        case .tier(let tier): TierIcon(tier: tier)
-        case .notAsked: MetaSymbol("lucide.circle-off").foregroundStyle(.iconMuted)
-        case .yours: MetaSymbol("pencil.line").foregroundStyle(.iconMuted)
-        case .difficulty(let level): DifficultyIcon(level: level)
-        case .wordings: MetaSymbol("lucide.messages-square").foregroundStyle(.iconMuted)
+        case .tier(let tier): TierIcon(tier: tier, size: size)
+        case .notAsked: MetaSymbol("lucide.circle-off", size: size).foregroundStyle(.iconMuted)
+        case .yours: MetaSymbol("pencil.line", size: size).foregroundStyle(.iconMuted)
+        case .difficulty(let level): DifficultyIcon(level: level, size: size)
+        case .wordings: MetaSymbol("lucide.messages-square", size: size).foregroundStyle(.iconMuted)
         }
     }
 }
@@ -474,14 +507,10 @@ struct Wordings: View {
 
     /// The web's `text-[14px] leading-snug`.
     static let variantFont = Font.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline)
-    private static let pageHeadingFont = Font.custom(TextStyle.Weight.semibold.postScriptName, size: 13, relativeTo: .footnote)
 
     var body: some View {
         if open {
             VStack(alignment: .leading, spacing: 8) {
-                heading
-                    .foregroundStyle(.muted)
-                    .accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(variants.enumerated()), id: \.offset) { _, variant in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -500,7 +529,7 @@ struct Wordings: View {
                     }
                 }
             }
-            .padding(.top, style == .page ? 20 : 12)
+            .padding(.top, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .textSelection(.enabled)
             .accessibilityElement(children: .contain)
@@ -509,12 +538,6 @@ struct Wordings: View {
         }
     }
 
-    @ViewBuilder private var heading: some View {
-        switch style {
-        case .row: Text(verbatim: "Also asked as").font(.custom(TextStyle.Weight.medium.postScriptName, size: 12, relativeTo: .caption))
-        case .page: Text(verbatim: "Also asked as").font(Self.pageHeadingFont)
-        }
-    }
 }
 
 #Preview {
