@@ -510,7 +510,7 @@ extension ConversationSpeech {
                 fromDrill: last.map {
                     SessionAI.FromDrill(
                         number: base.number, q: x.q,
-                        score: Double(Drill.outOf10($0.points.map(\.result), $0.helped ?? false, $0.delivery?.result)),
+                        score: Double(Drill.outOf10($0.points.map(\.result), $0.helped ?? false, $0.delivery?.result, $0.hinted ?? false)),
                         takeaway: $0.takeaway ?? "")
                 },
                 inline: true,
@@ -1324,7 +1324,7 @@ struct DrillResultCard: View {
     /// The score out of 10 that decides the band (never shown): helped caps it at 4, a delivery
     /// fail at 9.
     nonisolated static func ten(_ score: Drill.DrillScore, delivery: Drill.Delivery? = nil) -> Int {
-        Drill.outOf10(score.points.map(\.result), score.helped ?? false, delivery)
+        Drill.outOf10(score.points.map(\.result), score.helped ?? false, delivery, score.hinted ?? false)
     }
 
     nonisolated static func band(_ score: Drill.DrillScore, delivery: Drill.Delivery? = nil) -> QuestionMeta.ScoreBand {
