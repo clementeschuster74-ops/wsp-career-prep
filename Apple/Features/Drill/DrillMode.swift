@@ -27,6 +27,15 @@ enum DrillMode: String, Codable, CaseIterable, Sendable {
         return voiceAvailable ? .voice : .chat
     }
 
+    /// Whether the student has said how they want to answer. Before the first drill the question
+    /// page asks once ("How do you want to answer?"); any saved mode counts, whether picked there or
+    /// by switching in a drill. Where the device can't talk there's nothing to ask.
+    nonisolated static func hasChosen(
+        _ defaults: UserDefaults = StoreFiles.defaults, voiceAvailable: Bool = DrillMode.voiceAvailable
+    ) -> Bool {
+        !voiceAvailable || defaults.string(forKey: MODE_KEY) != nil
+    }
+
     nonisolated static func saveDrillMode(_ mode: DrillMode, _ defaults: UserDefaults = StoreFiles.defaults) {
         defaults.set(mode.rawValue, forKey: MODE_KEY)
     }

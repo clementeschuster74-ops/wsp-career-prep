@@ -120,6 +120,8 @@ struct QuestionDetailView: View {
     /// Each question starts with its answer hidden; these hold the id of the one on screen they're
     /// open for, so stepping closes them.
     @State private var shownFor: String?
+    /// Asking once, before the first drill, how the student wants to answer.
+    @State private var askingMode = false
     /// Which parts of the revealed answer are open; it carries from question to question and is
     /// kept on this device (`AnswerOpen`).
     @State private var answerOpen = AnswerOpen.load()
@@ -251,6 +253,14 @@ struct QuestionDetailView: View {
             stepped()
         }
         .onChange(of: DrillSlot.Key(question: x.id, open: drillMode != nil), initial: true) { syncDrill(x) }
+        // Answering with the answer on screen beside the drill counts as helped.
+        .onChange(of: [shownFor == x.id, drillModel != nil], initial: true) { drillModel?.answerShown = shownFor == x.id }
+        // Asked once, before the first drill (DrillModeAsk.tsx), as a system alert. Type in chat is
+        // the default (Return, Escape), as closing the web's dialog is.
+        .alert("How do you want to answer?", isPresented: $askingMode) {
+            Button("Speak out loud") { startDrill(.voice) }
+            Button("Type in chat", role: .cancel) { startDrill(.chat) }
+        }
         .toolbar {
             if let sealed = walk.sealed {
                 // A sealed drill has no list to filter or browse: Back to where it was opened, and,
@@ -760,8 +770,19 @@ struct QuestionDetailView: View {
             coachFocus += 1
             return
         }
+        guard DrillMode.hasChosen() else {
+            askingMode = true
+            return
+        }
         shownFor = nil
-        drillMode = .chat
+        drillMode = DrillMode.loadDrillMode()
+    }
+
+    /// The answer to "How do you want to answer?": remembered, and the drill starts that way.
+    private func startDrill(_ mode: DrillMode) {
+        DrillMode.saveDrillMode(mode)
+        shownFor = nil
+        drillMode = mode
     }
 
     /// Makes, keeps or ends the drill's model as the question and the open state change
@@ -876,7 +897,10 @@ struct QuestionWalk {
     /// with Back to where it was opened and a Finish after the last question.
     let sealed: Sealed?
     let chapter: String
-    /// The Browsing line's scope: "Set: …", "My questions", the topic, or a sealed drill's name.
+    /// Opened from All topics: the walk is every topic's list, in the role's order.
+    let all: Bool
+    /// The Browsing line's scope: "Set: …", "My questions", the topic, "All topics", or a sealed
+    /// drill's name.
     let scope: String
 
     /// What a sealed drill shows and returns to (QuestionDetail.tsx `Sealed`).
@@ -946,8 +970,10 @@ struct QuestionWalk {
         // What's never asked for the role is hidden unless shown (outside=1), here as on the list.
         let keep = { (x: Question) in x.id == open.id || (matches(x) && QuestionBank.visible(x, view, role, in: catalog)) }
         let fromMine = sealed == nil && !fromSet && mineView
+        let all = sealed == nil && !fromSet && !fromMine && view.topic == "all"
         let list = sealedList ?? (fromSet ? inSet
             : fromMine ? own
+            : all ? order(Curriculum.chaptersFor(role, in: catalog).flatMap { Self.topicQuestions($0, role, own, state, catalog) }.filter(keep))
             : order(Self.topicQuestions(chapter, role, own, state, catalog).filter(keep)))
 
         self.catalog = catalog
@@ -963,6 +989,7 @@ struct QuestionWalk {
         self.fromMine = fromMine
         self.sealed = sealed
         self.chapter = chapter
+        self.all = all
         if let sealed {
             scope = sealed.name
         } else if let set, fromSet {
@@ -970,7 +997,7 @@ struct QuestionWalk {
         } else if fromMine {
             scope = Self.MINE
         } else {
-            scope = chapter
+            scope = all ? QuestionBank.ALL : chapter
         }
         let plain = sealed == nil && !fromSet && !fromMine
         filters = plain ? Self.filters(view, q, catalog) : []
@@ -1021,7 +1048,7 @@ struct QuestionWalk {
             v.mine = true
             v.set = nil
         } else {
-            v.topic = chapter
+            v.topic = all ? "all" : chapter
             v.set = nil
         }
         patch(&v)

@@ -31,11 +31,11 @@ import SwiftUI
 // What moved, at compact width (the iPhone cover): the web's panel header gives way to the system
 // navigation bar, since a full-screen cover is a modal task and the HIG gives it a bar with a
 // standard Close. Close (`xmark`, "Close Coach", Esc on a hardware keyboard) leads, the Coach mark
-// and Coach take the title with the number as its subtitle, and "Open in AI Coach ↗" trails, for
+// and Coach take the title with the number as its subtitle, and Open in Coach (↗ alone) trails, for
 // bank questions only. The drill has no Stop (the web's neither), so Esc always means Close. The
 // docked panel keeps the web's header (`DrillHeader`): Coach mark, Coach, the number where it
-// fits, Open in AI Coach, Close; it drops the number, then Open's label (kept for VoiceOver), when
-// they don't fit, as the web hides the number under 360 px. The cover also follows the design
+// fits, Open in AI Coach (its arrow alone, the words its tooltip and VoiceOver name), Close; it
+// drops the number when it doesn't fit, as the web hides the number under 360 px. The cover also follows the design
 // prototype's Drill: 40 pt under the bar, the question as asked as the page's 20 pt heading
 // instead of a chat line, the result on a flat card (20 pt padding, 14 pt gaps), and a hard scroll
 // edge under the bar so text never shows behind the title.
@@ -91,6 +91,10 @@ extension ConversationSpeech {
         var reasked = false
         var helped = false
         var nudged = false
+        /// How many hints they've had on this go (any caps it at Almost There).
+        var hints = 0
+        /// They answered while the question's answer was on screen: helped, like being taught.
+        var peeked = false
         var first: Drill.DrillScore? = nil
     }
 
@@ -197,6 +201,9 @@ extension ConversationSpeech {
     private(set) var focusOrb: Bool
     private(set) var dictating = false
     private(set) var busy = false
+    /// The question's answer is on screen beside the drill (the docked panel on iPad and Mac): an
+    /// answer sent now counts as helped. The host keeps it current.
+    var answerShown = false
     private(set) var studyConvo: StudyConversation?
     private(set) var studyCovered: [String] = []
     /// The Coach didn't answer when the student asked to study: the step shows the Coach's
@@ -362,6 +369,8 @@ extension ConversationSpeech {
         let start = convo?.messageStart ?? 0
         switch stage {
         case .answer(let s):
+            // "hint", typed or said, is asking for one, not an answer.
+            if Drill.wantsHint(text) { return hint() }
             return await answer(text, s, x: x, before: before, start: start, allowed: allowed)
         case .done(let score, let drift):
             return await followUp(text, score: score, drift: drift, x: x, before: before, start: start, allowed: allowed)
@@ -375,6 +384,7 @@ extension ConversationSpeech {
         _ text: String, _ s: Answering, x: Question, before: [Message], start: Int, allowed: @MainActor () -> Bool
     ) async -> Next? {
         let isFinal = s.attempt == .second || s.helped
+        let peeked = s.peeked || answerShown
         let ai = await self.ai.attempt(
             x,
             DrillAI.AttemptTurn(
@@ -434,19 +444,24 @@ extension ConversationSpeech {
         if !isFinal && quality != .strong {
             let coaching = said ?? Drill.RETRY_COACHING
             add(.coach, coaching)
-            move(to: .answer(Answering(attempt: .second, reasked: s.reasked, first: score)))
+            move(to: .answer(Answering(attempt: .second, reasked: s.reasked, hints: s.hints, peeked: peeked, first: score)))
             return Next(say: coaching)
         }
 
         if let first = s.first { score.first = Drill.outOf10(first.points.map(\.result), false, first.delivery?.result) }
-        if s.helped { score = Drill.markHelped(score) }
+        // Taught it, or answered with the answer on screen: helped. A hint: Almost There at best.
+        if s.helped || peeked {
+            score = Drill.markHelped(score)
+        } else if s.hints > 0 {
+            score = Drill.markHinted(score)
+        }
         progress.recordDrill(
             x.id,
             Progress.DrillResult(
                 verdict: score.verdict, points: score.points.map(\.result), helped: score.helped,
-                takeaway: score.takeaway, delivery: score.delivery?.result),
+                hinted: score.hinted, takeaway: score.takeaway, delivery: score.delivery?.result),
             wording: asked)
-        let close = said ?? (s.helped ? "Good, that’s the answer in your own words." : "Here’s how you did.")
+        let close = said ?? (s.helped || peeked ? "Good, that’s the answer in your own words." : "Here’s how you did.")
         add(.result, close, score: score)
         move(to: .done(score: score, drift: 0))
         return Next(say: close, finished: true)
@@ -680,6 +695,30 @@ extension ConversationSpeech {
     }
 
     func finishTurn() { run { [self] in await endTurn() } }
+
+    // MARK: Hints
+
+    /// The next hint, built from the question's own content (`Drill.hintsFor`), then that there are
+    /// none left. Any hint caps this go at Almost There. Only while answering.
+    @discardableResult
+    private func hint() -> Next {
+        guard case .answer(var s) = stage else { return Next(say: "") }
+        let hints = Drill.hintsFor(base)
+        let line = s.hints < hints.count ? hints[s.hints] : Drill.NO_MORE_HINTS
+        add(.coach, line)
+        if s.hints < hints.count {
+            s.hints += 1
+            move(to: .answer(s))
+        }
+        return Next(say: line)
+    }
+
+    /// Get a hint: the interviewer gives it (out loud when talking) and listens again.
+    func hintNow() {
+        guard !busy, stage.isAnswer else { return }
+        let next = hint()
+        if showing == .voice { ask(next.say) }
+    }
 
     /// The composer's Send while talking: the typed words end the turn.
     func sendInVoice() {
@@ -921,8 +960,7 @@ struct DrillPanel: View {
                 if picking {
                     QuestionPicker(
                         lessonId: model.base.lesson,
-                        title: "Practice a different question",
-                        note: "The Coach asks it here next. Its answer stays hidden."
+                        title: "Practice a different question"
                     ) { picked in
                         picking = false
                         if let picked, picked.id != model.base.id {
@@ -989,11 +1027,9 @@ struct DrillPanel: View {
         }
         if let openInCoach {
             ToolbarItem(placement: .primaryAction) {
-                Button(action: openInCoach) {
-                    Text("Open in Coach \(Image(icon: "lucide.arrow-up-right"))")
-                }
-                .tint(.brand)
-                .accessibilityLabel("Open in Coach")
+                Button("Open in Coach", systemImage: "arrow.up.right", action: openInCoach)
+                    .labelStyle(.iconOnly)
+                    .tint(.brand)
             }
         }
     }
@@ -1172,8 +1208,34 @@ struct DrillPanel: View {
 
     // MARK: Composer
 
-    /// Pinned to the bottom of the panel; the same bar in chat and voice.
+    /// Pinned to the bottom of the panel; the same bar in chat and voice. While answering, a hint is
+    /// one tap away above it (typing or saying "hint" works too).
     private var composer: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if model.stage.isAnswer {
+                Button {
+                    model.hintNow()
+                    if model.showing == .chat { field = true }
+                } label: {
+                    Label("Get a hint", icon: "lightbulb")
+                        .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                }
+                .pillButton(.quiet)
+                .disabled(model.busy)
+                .transition(.opacity)
+            }
+            composerField
+        }
+        .animation(reduceMotion ? nil : Motion.reveal, value: model.stage.isAnswer)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            // The web's max(20px, the home indicator's inset): the safe area already holds the inset.
+            .padding(.bottom, max(0, 20 - bottomSafeArea))
+            .frame(maxWidth: 768)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var composerField: some View {
         AIComposer(
             value: model.shown,
             onChange: { model.setDraft($0) },
@@ -1206,12 +1268,6 @@ struct DrillPanel: View {
                 // End voice leaves with the voice view: focus goes on to the message box.
                 Task { @MainActor in field = true }
             })
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            // The web's max(20px, the home indicator's inset): the safe area already holds the inset.
-            .padding(.bottom, max(0, 20 - bottomSafeArea))
-            .frame(maxWidth: 768)
-            .frame(maxWidth: .infinity)
     }
 
     private var switchQuestion: ComposerAction {
@@ -1232,9 +1288,8 @@ private struct DrillHeader: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            row(number: true, label: true)
-            row(number: false, label: true)
-            row(number: false, label: false)
+            row(number: true)
+            row(number: false)
         }
         .padding(.leading, 20)
         .padding(.trailing, 8)
@@ -1242,7 +1297,7 @@ private struct DrillHeader: View {
         .overlay(alignment: .bottom) { Rectangle().fill(.cardBorder).frame(height: 1) }
     }
 
-    private func row(number showsNumber: Bool, label: Bool) -> some View {
+    private func row(number showsNumber: Bool) -> some View {
         HStack(spacing: 10) {
             CoachMark(size: 22).foregroundStyle(.brand)
             Text("Coach")
@@ -1259,21 +1314,15 @@ private struct DrillHeader: View {
             Spacer(minLength: 0)
             if let onOpenInCoach {
                 Button(action: onOpenInCoach) {
-                    HStack(spacing: 4) {
-                        if label {
-                            Text("Open in Coach").fixedSize()
-                        }
-                        // ArrowUpRight, 14 px at a 2 stroke.
-                        MetaSymbol("arrow.up.right", size: 14, weight: .medium)
-                    }
-                    .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
-                    .foregroundStyle(.brand)
-                    .padding(.horizontal, 8)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(.rect)
+                    // ArrowUpRight alone, 18 px at a 2 stroke; its words are the tooltip and name.
+                    MetaSymbol("arrow.up.right", size: 18, weight: .medium)
+                        .foregroundStyle(.brand)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Open in Coach")
+                .help("Open in Coach")
             }
             Button(action: onClose) {
                 // The web's X, 18 px at a 2 stroke.
@@ -1311,7 +1360,8 @@ struct DrillResultCard: View {
 
     struct Option: Hashable, Sendable {
         var label: String
-        var detail: String
+        /// An `Image(icon:)` name: RotateCcw, BookOpen, ArrowRight on the web.
+        var icon: String
     }
 
     // MARK: Pure rules (pinned by DrillPanelTests)
@@ -1337,15 +1387,25 @@ struct DrillResultCard: View {
     }
 
     /// What to do next, in order; Study and Next only where the drill has them.
-    nonisolated static func options(ten: Int, study: Bool, next: Bool) -> [Option] {
-        var options = [Option(label: "Try again", detail: ten == 10 ? "Redo it to lock it in." : "Redo it and aim to nail it.")]
-        if study { options.append(Option(label: "Study the concepts", detail: "Learn this question’s concepts in a guided study session.")) }
-        if next { options.append(Option(label: "Next question", detail: "Move on to the next one.")) }
+    nonisolated static func options(study: Bool, next: Bool) -> [Option] {
+        var options = [Option(label: "Try again", icon: "arrow.counterclockwise")]
+        if study { options.append(Option(label: "Study the concepts", icon: "book")) }
+        if next { options.append(Option(label: "Next question", icon: "arrow.right")) }
         return options
     }
 
+    /// Why the band is capped (help, or a hint), behind the bulb beside it; nil when it isn't.
+    nonisolated static func capped(_ score: Drill.DrillScore) -> (label: String, rule: String)? {
+        if score.helped == true { return ("Needed help", HELPED) }
+        if score.hinted == true { return ("Used a hint", HINTED) }
+        return nil
+    }
+
     nonisolated static let HELPED = "Since you needed help on this one, it counts as Shaky for now. Drill it again later to raise it."
-    nonisolated static let RULES = "Scored without AI (it isn’t set up here), by checking for each key point’s main terms, so wording matters more than it would with a real interviewer."
+    nonisolated static let HINTED = "You used a hint, so the best this one can be is Almost There. Drill it again without one to nail it."
+    nonisolated static let RULES = "Scored without AI, by each key point’s main terms, so wording matters more."
+
+    @State private var showsCap = false
 
     var body: some View {
         let ten = Self.ten(score, delivery: delivery?.result)
@@ -1353,9 +1413,6 @@ struct DrillResultCard: View {
         VStack(alignment: .leading, spacing: regular ? 16 : 14) {
             scoreLine(ten)
             Text(debrief)
-            if score.helped == true {
-                Text(Self.HELPED).foregroundStyle(.cardBody)
-            }
             if let delivery, !delivery.note.isEmpty { deliveryBlock(delivery) }
             if !missed.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -1380,37 +1437,31 @@ struct DrillResultCard: View {
                         .overlay(alignment: .leading) { Rectangle().fill(.cardBorderHover).frame(width: 3) }
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                Text("What do you want to do next?").font(.inter(.semibold, size: 14.5, relativeTo: .body))
-                VStack(spacing: 8) {
-                    ForEach(Self.options(ten: ten, study: onStudy != nil, next: onNext != nil), id: \.label) { option in
-                        Button {
-                            act(option.label)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(option.label)
-                                    .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
-                                    .foregroundStyle(.inkStrong)
-                                Text(option.detail)
-                                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                                    .lineSpacing(Inter.leading(12.5, 1.375))
-                                    .foregroundStyle(.cardBody)
-                            }
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            // `py-2.5`.
-                            .padding(.vertical, 10)
+            // What to do next: equal tiles, each its icon over its name (DrillPanel.tsx:900-915).
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(Self.options(study: onStudy != nil, next: onNext != nil), id: \.label) { option in
+                    Button {
+                        act(option.label)
+                    } label: {
+                        VStack(spacing: 6) {
+                            MetaSymbol(option.icon, size: 16, weight: .medium)
+                            Text(option.label)
+                                .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        // The web's outlined option row: a Card Border Hover rule, no fill (Page
-                        // here), DrillPanel.tsx:805.
-                        .outlineButton(.box, fill: .page)
+                        .foregroundStyle(.inkStrong)
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 10)
+                        .contentShape(.rect)
                     }
+                    .outlineButton(.box, fill: .page)
                 }
             }
             if score.by == .rules {
                 Text(Self.RULES)
-                    .font(.inter(.regular, size: 11, relativeTo: .caption2))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.muted)
             }
         }
@@ -1465,8 +1516,34 @@ struct DrillResultCard: View {
         let first = score.first.map {
             Text(verbatim: "\u{2002}First try: \(QuestionMeta.bandLabel(Double($0)))").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.muted)
         } ?? Text(verbatim: "")
-        return Text("\(main)\(first)")
-            .accessibilityAddTraits(.isHeader)
+        return Flow(spacing: 8, rowSpacing: 2) {
+            Text("\(main)\(first)")
+                .accessibilityAddTraits(.isHeader)
+            // Help or a hint caps the band: a bulb beside it, the rule behind a tap (a tooltip on
+            // the web).
+            if let cap = Self.capped(score) {
+                Button { showsCap = true } label: {
+                    MetaSymbol("lightbulb", size: 16, weight: .medium)
+                        .foregroundStyle(.iconMuted)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+                .padding(.vertical, -12)
+                .accessibilityLabel(cap.label)
+                .accessibilityHint(cap.rule)
+                .help(cap.rule)
+                .popover(isPresented: $showsCap) {
+                    Text(cap.rule)
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .foregroundStyle(.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 280)
+                        .padding(14)
+                        .presentationCompactAdaptation(.popover)
+                }
+            }
+        }
     }
 
     private func act(_ label: String) {

@@ -114,17 +114,20 @@ enum QuestionBank {
     struct Scope: Hashable, Sendable {
         var tab: ViewTab
         var chapter: String
+        /// The All tab of the topics: every topic, each headed by its name (topic=all).
+        var all = false
     }
 
-    /// One topic's results on All questions. Searching, each is headed by its topic and count; the
-    /// first one from another topic gets "Also in other topics", and "No matches in {topic}." first
-    /// when the current topic had none.
+    /// The All tab's name in the topics, and the walk's scope from it.
+    static let ALL = "All topics"
+
+
+    /// One topic's results on All questions. Under All, and for other topics' search results, each
+    /// is headed by its topic and count.
     struct TopicGroup: Hashable, Sendable {
         var chapter: String
         var questions: [Question]
         var heading = false
-        var alsoIn = false
-        var noMatches = false
     }
 
     /// What a list view shows: its questions in order (All questions' groups run one after the
@@ -147,17 +150,18 @@ enum QuestionBank {
         let label: String
     }
 
-    /// The empty message; its one button is Clear filters.
+    /// The empty message, when nothing is starred or tagged yet; otherwise the empty state is an
+    /// icon and its one button, Clear filters.
     struct Empty: Hashable, Sendable {
-        var text: String
+        var text: String?
     }
 
     // MARK: Reading the view
 
     static func scope(_ view: QuestionView) -> Scope {
-        // All questions shows one topic at a time (an old link's topic=all falls back to the default).
-        let urlTopic = view.topic == "all" ? nil : view.topic
-        return Scope(tab: tab(of: view), chapter: urlTopic ?? DEFAULT_TOPIC)
+        // All questions shows one topic, or every topic under the All tab (topic=all).
+        let all = view.topic == "all"
+        return Scope(tab: tab(of: view), chapter: (all ? nil : view.topic) ?? DEFAULT_TOPIC, all: all)
     }
 
     /// The search as the list matches it: trimmed, then normalized.
@@ -220,7 +224,7 @@ enum QuestionBank {
             // A search looks in every topic: the current one first, then the rest in the role's order.
             let byRole = Curriculum.chaptersFor(role, in: catalog)
             let chapter = scope.chapter
-            let chapters = q.isEmpty ? [chapter] : [chapter] + byRole.filter { $0 != chapter }
+            let chapters = scope.all ? byRole : q.isEmpty ? [chapter] : [chapter] + byRole.filter { $0 != chapter }
             // Each topic sorted and matched once per call; it was up to three times a topic, per
             // keystroke. `hidden` counts the matches the role leaves out.
             var matched: [String: (shown: [Question], hidden: Int)] = [:]
@@ -235,11 +239,8 @@ enum QuestionBank {
             var groups = chapters
                 .map { TopicGroup(chapter: $0, questions: order(match($0).shown)) }
                 .filter { !$0.questions.isEmpty }
-            for i in groups.indices where !q.isEmpty {
-                groups[i].heading = true
-                let first = groups[i].chapter != chapter && (i == 0 || groups[i - 1].chapter == chapter)
-                groups[i].alsoIn = first
-                groups[i].noMatches = first && i == 0
+            for i in groups.indices {
+                groups[i].heading = scope.all || (!q.isEmpty && groups[i].chapter != chapter)
             }
             out.groups = groups
             out.questions = groups.flatMap(\.questions)
@@ -316,21 +317,11 @@ enum QuestionBank {
     /// The empty message (QuestionBank.tsx:520-575): how to fill an empty starred or tagged view,
     /// otherwise what emptied it (the topic, the search and each filter on).
     static func empty(_ view: QuestionView, _ scope: Scope, _ p: Progress.State, in catalog: Catalog) -> Empty {
-        let q = query(view.q)
-        let labels = filterChips(view, in: catalog).map(\.label)
-        let hint: String? = if view.starred && p.starred.isEmpty {
-            "No starred questions yet. Star a question to save it here."
-        } else if !view.tags.isEmpty && !p.tags.values.contains(where: { view.tags.contains($0) }) {
-            "No questions marked \(QuestionMeta.TAGS.filter { view.tags.contains($0.id) }.map(\.label).joined(separator: " or ")) yet. Mark one from its row in the list."
-        } else {
-            nil
+        if view.starred && p.starred.isEmpty { return Empty(text: "No starred questions yet.") }
+        if !view.tags.isEmpty && !p.tags.values.contains(where: { view.tags.contains($0) }) {
+            return Empty(text: "No questions marked \(QuestionMeta.TAGS.filter { view.tags.contains($0.id) }.map(\.label).joined(separator: " or ")) yet.")
         }
-        let place = q.isEmpty ? " in \(scope.chapter)" : ""
-        let matched = [
-            q.isEmpty ? nil : "“\(Utils.trim(view.q))”",
-            labels.isEmpty ? nil : "these filters: \(labels.joined(separator: ", "))",
-        ].compactMap { $0 }.joined(separator: " with ")
-        return Empty(text: hint ?? "No questions\(place) match \(matched.isEmpty ? "these filters" : matched).")
+        return Empty(text: nil)
     }
 
     // MARK: Changing the view
@@ -339,7 +330,7 @@ enum QuestionBank {
     /// applies `patch`.
     static func updated(_ view: QuestionView, _ scope: Scope, _ patch: (inout QuestionView) -> Void) -> QuestionView {
         var next = view
-        next.topic = scope.chapter
+        next.topic = scope.all ? "all" : scope.chapter
         patch(&next)
         return next
     }
@@ -438,7 +429,7 @@ enum QuestionBank {
             var next = view
             next.teasers = nil
             next.mine = false
-            next.topic = scope.chapter
+            next.topic = scope.all ? "all" : scope.chapter
             next.set = nil
             next.paperLbo = nil
             next.drillSet = nil
@@ -461,7 +452,8 @@ enum QuestionBank {
     static func openView(_ x: Question, _ view: QuestionView, _ scope: Scope, _ p: Progress.State, in catalog: Catalog) -> QuestionView {
         if scope.tab == .mine { return QuestionView(mine: true) }
         var next = view
-        next.topic = topicOf(x, p, in: catalog)
+        // From All, it browses All.
+        next.topic = scope.all ? "all" : topicOf(x, p, in: catalog)
         return next
     }
 
@@ -470,10 +462,6 @@ enum QuestionBank {
         "\(n.formatted()) \(n == 1 ? "question" : "questions")"
     }
 
-    /// My questions' line over the list.
-    static func mineLine(_ n: Int) -> String {
-        "\(n) \(n == 1 ? "question" : "questions"), private to you"
-    }
 
     // MARK: A sealed drill
 
@@ -743,13 +731,13 @@ struct QuestionBankView: View {
         case .mine:
             if lists.own.isEmpty {
                 ContentUnavailableView {
-                    Text(verbatim: "No questions of your own yet")
-                        .font(.inter(.semibold, size: 15, relativeTo: .headline))
-                        .foregroundStyle(.inkStrong)
-                } description: {
-                    Text(verbatim: "Add ones from your interviews or notes. They work like the bank’s: reveal the answer, drill it with the Coach, mark it and leave notes.")
-                        .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
-                        .foregroundStyle(.cardBody)
+                    Label {
+                        Text(verbatim: "No questions of your own yet")
+                            .font(.inter(.semibold, size: 20, relativeTo: .title3))
+                            .foregroundStyle(.inkStrong)
+                    } icon: {
+                        Image(systemName: "doc.badge.plus").foregroundStyle(.muted)
+                    }
                 } actions: {
                     addButton
                 }
@@ -764,7 +752,7 @@ struct QuestionBankView: View {
                 emptyState(lists.scope)
             } else {
                 ForEach(lists.groups, id: \.chapter) { group in
-                    groupHeading(group, lists.scope.chapter)
+                    groupHeading(group)
                     rows(group.questions, lists.scope)
                 }
             }
@@ -779,7 +767,7 @@ struct QuestionBankView: View {
             : []
         if let first = set.first {
             let from = Routes.questionsUrl(QuestionBank.updated(view, lists.scope) { _ in })
-            Button("Drill starred") {
+            Button("Drill Starred") {
                 router.openLink(DeepLinks.Location(DrillOrder.drillSetUrl(.starred, first.number, from: from)), in: content)
             }
             .pillButton(.secondary)
@@ -793,20 +781,25 @@ struct QuestionBankView: View {
     /// (QuestionBank.tsx:895-925).
     @ViewBuilder private func outsideFooter(_ lists: QuestionBank.Lists) -> some View {
         if let note = QuestionBank.outsideNote(view, hidden: lists.hidden, role: role) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: note.text)
-                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
-                Button { update { $0.outside = view.outside == true ? nil : true } } label: {
-                    Text(verbatim: note.button)
-                        .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
-                        .foregroundStyle(.inkStrong)
-                        .underline()
-                        .frame(minHeight: 44, alignment: .leading)
-                        .contentShape(.rect)
+            // The eye and how many; the whole sentence is its name and tooltip.
+            let showing = view.outside == true
+            let shown = showing
+                ? lists.questions.count { QuestionBank.notAskedTag($0, view, role, in: content) != nil }
+                : lists.hidden
+            Button { update { $0.outside = showing ? nil : true } } label: {
+                HStack(spacing: 6) {
+                    MetaSymbol(showing ? "eye" : "eye.slash", size: 16, weight: .medium)
+                    if shown > 0 { Text(verbatim: shown.formatted()).monospacedDigit() }
                 }
-                .buttonStyle(.borderless)
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .foregroundStyle(.muted)
+                .padding(.horizontal, 8)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
             }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text(verbatim: "\(note.text) \(note.button)"))
+            .help(Text(verbatim: "\(note.text) \(note.button)"))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 24)
             .modifier(BankColumn(gutter: gutter))
@@ -831,24 +824,10 @@ struct QuestionBankView: View {
         }
     }
 
-    /// Each All questions section's `mt-5`; searching, its topic's heading and count, with the other
-    /// topics' results set apart.
-    @ViewBuilder private func groupHeading(_ group: QuestionBank.TopicGroup, _ chapter: String) -> some View {
+    /// Each All questions section's `mt-5` (`mt-8` when headed): under All, and for other topics'
+    /// search results, its topic's heading and count.
+    @ViewBuilder private func groupHeading(_ group: QuestionBank.TopicGroup) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            // The section's `mt-5` and its first line's own top margin collapse on the web, so the
-            // larger one is the gap: 20 over "No matches", 32 over a first "Also in other topics".
-            if group.noMatches {
-                Text("No matches in \(chapter).")
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
-            }
-            if group.alsoIn {
-                Text("Also in other topics")
-                    .font(.inter(.medium, size: 12, relativeTo: .caption))
-                    .foregroundStyle(.muted)
-                    .padding(.top, group.noMatches ? 32 : 0)
-                    .padding(.bottom, 4)
-            }
             if group.heading {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 16) { groupTitle(group) }
@@ -858,7 +837,7 @@ struct QuestionBankView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, group.alsoIn && !group.noMatches ? 32 : 20)
+        .padding(.top, group.heading ? 32 : 20)
         .id("group-\(group.chapter)")
         .modifier(BankColumn(gutter: gutter))
     }
@@ -871,10 +850,12 @@ struct QuestionBankView: View {
             .foregroundStyle(.inkStrong)
             .accessibilityAddTraits(.isHeader)
         Spacer(minLength: 0)
-        Text(verbatim: QuestionBank.countLabel(group.questions.count))
-            .font(.inter(.regular, size: 11.5, relativeTo: .caption))
+        // The count alone, its unit for VoiceOver.
+        Text(verbatim: group.questions.count.formatted())
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .monospacedDigit()
             .foregroundStyle(.cardBody)
+            .accessibilityLabel(QuestionBank.countLabel(group.questions.count))
     }
 
     // MARK: Topics and toolbar
@@ -882,13 +863,19 @@ struct QuestionBankView: View {
     /// Every topic, with how many questions the filters and search leave in it: one segmented row
     /// by short name on iPad and Mac, the "Topic" select on iPhone, as the web's phones show it.
     @ViewBuilder private func topics(_ lists: QuestionBank.Lists) -> some View {
+        // All first, with every topic's count; selected when the list is on every topic.
+        let total = lists.topics.reduce(0) { $0 + (lists.counts[$1] ?? 0) }
+        let value = lists.scope.all ? nil : lists.scope.chapter
         if isRegularWidth && !typeSize.isAccessibilitySize {
-            TopicSegments(value: lists.scope.chapter, topics: lists.topics, counts: lists.counts, onChange: setChapter)
+            TopicSegments(
+                value: value, topics: lists.topics, counts: lists.counts,
+                all: (total, { update { $0.topic = "all" } }), onChange: setChapter)
         } else {
             ChapterTabs(
-                value: lists.scope.chapter,
+                value: value,
                 onChange: { setChapter($0) },
                 order: lists.topics,
+                all: .init(label: "All", count: total, onSelect: { update { $0.topic = "all" } }),
                 count: { lists.counts[$0] ?? 0 }
             )
         }
@@ -942,51 +929,38 @@ struct QuestionBankView: View {
     /// keeps its name and hint.
     private var toolbarItems: some View {
         ToolbarFlow(spacing: isRegularWidth ? 8 : 6) {
-            stateToggles
+            HStack(spacing: 4) { tagIcons }
             filterMenu()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ScaledMetric(relativeTo: .footnote) private var toggleIcon: CGFloat = 14
-
-    @ViewBuilder private var stateToggles: some View {
-        ForEach(QuestionMeta.TAGS, id: \.id) { option in
-            let ui = TagUI.of(option.id)
-            let on = view.tags.contains(option.id)
-            stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color), tint: Color(ui.tint).opacity(ui.tintOpacity)) {
-                update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
-            } icon: {
-                ui.icon.image(filled: false)
-            }
-        }
-        stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star, tint: Color.star.opacity(0.1)) {
-            update { $0.starred.toggle() }
-        } icon: {
-            Image(icon: StudyMark.star.symbol)
-        }
-    }
-
-    /// iPhone: Mastered, Weak and Starred as the rows' marks alone, 44 pt toggles: Icon Muted when
+    /// Mastered, Starred and Weak as the rows' marks alone at every width, 44 pt toggles: Icon Muted when
     /// off; on, the mark's colour (the crown and star filled, as on the rows), a size bigger, with no
     /// circle behind it (owner, 2026-10-23: "make them bigger when selected, not those spheres"). The
     /// 44 pt box stays put, so nothing around it moves. Each keeps its name and hint.
     @ViewBuilder private var tagIcons: some View {
-        ForEach(QuestionMeta.TAGS, id: \.id) { option in
-            let ui = TagUI.of(option.id)
-            let on = view.tags.contains(option.id)
-            tagIcon(option.label, hint: ui.hint, on: on, color: Color(ui.mark)) {
-                update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
-            } icon: {
-                ui.icon.image(filled: on && ui.filled)
-            }
-        }
+        // Mastered, Starred, Weak: the order the web's group has them.
+        tagIcon(.mastered)
         tagIcon("Starred", hint: "Your saved questions", on: view.starred, color: .markStar) {
             update { $0.starred.toggle() }
         } icon: {
             StarMark(on: view.starred, offStyle: AnyShapeStyle(Color.iconMuted))
         }
+        tagIcon(.weak)
     }
+
+    private func tagIcon(_ id: QuestionMeta.Tag) -> some View {
+        let ui = TagUI.of(id)
+        let on = view.tags.contains(id)
+        let label = QuestionMeta.TAGS.first { $0.id == id }?.label ?? ""
+        return tagIcon(label, hint: ui.hint, on: on, color: Color(ui.mark)) {
+            update { $0.tags = QuestionBank.toggleTag(id, in: $0.tags) }
+        } icon: {
+            ui.icon.image(filled: on && ui.filled)
+        }
+    }
+
 
     /// The marks' 28 pt glyph (the rows' size) in a 44 pt box, which is also the target (the toggle
     /// draws no padding of its own here), growing with the text as the rows' marks do.
@@ -1018,35 +992,6 @@ struct QuestionBankView: View {
         // filter it is ("Weak"), not the rows' "Mark as weak".
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityIdentifier("questions.filter.\(label.lowercased())")
-        .accessibilityHint(Text(verbatim: hint))
-    }
-
-    /// A study state as a toggle in the shared outline's box (the web's `stateGroup`,
-    /// QuestionBank.tsx:577-583), with the rows' outline marks: Ink on Surface inside a Control
-    /// Border rule; on, the state's soft tint with no rule under the state's colour (the design
-    /// prototype's `.chip.m-on`). Only its colours change. Its tooltip says what it shows. Its Label is `.chip`: in a List row the automatic
-    /// style is the row's (an accent icon in the row's icon column), which shrank these buttons to
-    /// their icons with the title hidden.
-    private func stateToggle<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, tint: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
-        let image = icon()
-        return Toggle(isOn: Binding(get: { on }, set: { _ in
-            picks += 1
-            toggle()
-        })) {
-            // The web's 14 px icon at a 1.75 stroke, not the label's size and weight.
-            Label { Text(verbatim: label) } icon: { image.font(.system(size: toggleIcon, weight: .regular)) }
-                .labelStyle(.chip)
-                .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
-                .contentTransition(.symbolEffect(.replace))
-                // Inside the label: the outline sets Ink on it.
-                .foregroundStyle(on ? color : Color.ink)
-        }
-        .toggleStyle(ChipToggleStyle())
-        .outlineButton(.box, fill: on ? tint : nil, border: on ? .clear : .controlBorder)
-        // Whole words: a state too wide for the room left starts the next line (ToolbarFlow).
-        .lineLimit(1)
-        .fixedSize()
-        .help(hint)
         .accessibilityHint(Text(verbatim: hint))
     }
 
@@ -1114,8 +1059,9 @@ struct QuestionBankView: View {
     /// focuses it from anywhere in the box; nothing sits over the field or the clear button.
     private func searchField(_ label: String) -> some View {
         HStack(spacing: 6) {
+            // The placeholder is "Search"; the field keeps its full name (ListSearch.tsx).
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
-                      prompt: Text(label).foregroundStyle(Color.searchPlaceholder))
+                      prompt: Text("Search").foregroundStyle(Color.searchPlaceholder))
                 .textFieldStyle(.plain)
                 .focused($searching)
                 .font(.inter(.regular, size: 16, relativeTo: .body))
@@ -1166,30 +1112,14 @@ struct QuestionBankView: View {
 
     // MARK: My questions
 
-    /// "N questions, private to you" with Add question; nothing over the empty state.
+    /// Add question alone at the right, the one way to add more; nothing over the empty state.
     @ViewBuilder private func mineTop(_ count: Int) -> some View {
         if count > 0 {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) {
-                    mineCount(count)
-                    Spacer(minLength: 0)
-                    addButton
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    mineCount(count)
-                    addButton
-                }
-            }
-            .padding(.top, 20)
-            .padding(.bottom, 20)
+            addButton
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, 20)
+                .padding(.bottom, 20)
         }
-    }
-
-    private func mineCount(_ count: Int) -> some View {
-        Text(verbatim: QuestionBank.mineLine(count))
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-            .foregroundStyle(.cardBody)
-            .rolling(count, reduceMotion: reduceMotion)
     }
 
     /// The web's primary pill with its plus, its Label `.chip` as in `stateToggle` (it sits in a
@@ -1204,32 +1134,27 @@ struct QuestionBankView: View {
 
     // MARK: Empty
 
-    /// The web's sentence for what emptied the list (no title or icon, as on the web), with its
-    /// Clear filters.
+    /// Nothing starred or tagged yet says so; otherwise the filters emptied it: an icon (named "No
+    /// matching questions" for VoiceOver) and the way out, Clear filters.
     private func emptyState(_ scope: QuestionBank.Scope) -> some View {
         let empty = QuestionBank.empty(view, scope, progress.state, in: content)
         return ContentUnavailableView {
-            EmptyView()
-        } description: {
-            Text(verbatim: empty.text)
-                .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
-                .foregroundStyle(.cardBody)
+            if let text = empty.text {
+                Text(verbatim: text)
+                    .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+                    .foregroundStyle(.cardBody)
+            } else {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 32, weight: .light))
+                    .foregroundStyle(.iconMuted)
+                    .accessibilityLabel("No matching questions")
+            }
         } actions: {
-            emptyAction("Clear filters") { router.questionView = QuestionBank.clearFilters(view, scope, in: content) }
+            Button("Clear filters") { router.questionView = QuestionBank.clearFilters(view, scope, in: content) }
+                .pillButton(.secondary)
         }
         .frame(maxWidth: 448)
         .modifier(BankColumn(gutter: gutter))
-    }
-
-    private func emptyAction(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
-                .foregroundStyle(.inkStrong)
-                .underline()
-                .frame(minHeight: 44)
-        }
-        .buttonStyle(.borderless)
     }
 
     // MARK: Changes
@@ -1281,7 +1206,8 @@ private struct ToolbarSearch: ViewModifier {
 
     func body(content: Content) -> some View {
         if enabled {
-            content.searchable(text: text, placement: .toolbar, prompt: Text(verbatim: prompt))
+            content.searchable(text: text, placement: .toolbar, prompt: Text("Search"))
+                .accessibilityLabel(Text(verbatim: prompt))
         } else {
             content
         }

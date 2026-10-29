@@ -297,6 +297,34 @@ enum Drill {
         return hinted
     }
 
+    /// Hints, in order, built only from the question's own content (no AI): how many steps the
+    /// answer has and the first of them (from its framework), then the next. A question without a
+    /// framework uses its first two key points. After those, there are no more.
+    static func hintsFor(_ question: Question) -> [String] {
+        func bare(_ t: String) -> String {
+            var s = Utils.trim(t)
+            while s.hasSuffix(".") { s.removeLast() }
+            return s
+        }
+        let steps = (question.framework ?? []).map(bare)
+        if steps.count >= 2 {
+            return ["Build it in \(steps.count) steps. Start with: \(steps[0]).", "Next step: \(steps[1])."]
+        }
+        let points = (question.keyPoints ?? []).filter { !isWatchOut($0) }.map(bare)
+        return (points.first.map { ["Make sure you cover this: \($0)."] } ?? [])
+            + (points.count > 1 ? ["And this: \(points[1])."] : [])
+    }
+
+    static let NO_MORE_HINTS = "That’s all the hints for this one. Show the answer if you’re stuck."
+
+    /// Asking for a hint in words, typed or said ("hint", "can I get a hint?").
+    static func wantsHint(_ text: String) -> Bool {
+        text.range(
+            of: #"^\s*(a )?(hint|(can|could|may) i (get|have) a hint|give me a hint|any hints?)( please)?\W*$"#,
+            options: [.regularExpression, .caseInsensitive]
+        ) != nil
+    }
+
     /// Which wording to ask this time: any of the main question and its variants, at random. It never
     /// repeats the wording asked last (`avoid`, or the most recent in `asked`), so a retry or the next
     /// drill always sounds different. `asked` is oldest first, most recent last.

@@ -3,15 +3,16 @@ import SwiftUI
 // src/components/questions/FilterControls.tsx: the Question Bank's and Study Sessions' filters,
 // built from system controls (FEATURES Q-13, Q-19, Q-20, Q-21).
 //
-// `FilterMenu`: the Filters button (the shared outline's box with the web's icon, "Filters" and the
-// count of what's on), then the chips of what's on (filled Tab capsules with an ×) and, with more
-// than one on, the inline Clear all. The button opens one presentation, a popover anchored to it whose
+// `FilterMenu`: the Filters button (the shared outline's box with the web's sliders icon alone, a
+// Prep Cyan dot while anything is on), then what's on as glyphs on Brand Soft squares, each taking
+// its filter off. The button opens one presentation, a popover anchored to it whose
 // content adapts to a sheet in compact width: a sheet with medium and large detents and a grabber on
 // iPhone and in a compact iPad window, a popover on iPad and the Mac. Both show `FilterList`, a
 // grouped list titled "Filters": each facet (Frequency, Difficulty, Score, or Status), Sort by,
-// then Clear all (destructive, disabled with nothing on). Options are
-// Button rows with the web's icon and a check; tapping one adds it to its facet, tapping one that's
-// on takes it out (the caller's `onToggle`, QuestionBank's `toggleIn`), which a Picker can't do.
+// then Clear filters (destructive, disabled with nothing on). Options are Button rows with the
+// web's icon, the chosen ones bold Prep Cyan on Brand Soft with no check; tapping one adds it to
+// its facet, tapping one that's on takes it out (the caller's `onToggle`, QuestionBank's
+// `toggleIn`), which a Picker can't do.
 // Every facet is multi-select: options within a facet add up, facets narrow together. Picking keeps
 // it open. `FilterButtons` is the same facets, then Starred, as button-style toggles for the
 // question page's Filters sheet.
@@ -89,13 +90,10 @@ enum FilterControls {
         }
     }
 
-    /// The button's accessible name: "Filters", or "Filters (2 on)".
+    /// The button's accessible name: "Filters", or "Filters, 2 on".
     static func buttonLabel(on: Int) -> String {
-        on > 0 ? "Filters (\(on) on)" : "Filters"
+        on > 0 ? "Filters, \(on) on" : "Filters"
     }
-
-    /// The inline Clear all shows after the chips when more than one is on.
-    static func showsClearLink(chips: Int) -> Bool { chips > 1 }
 
     static func removeLabel(_ label: String) -> String { "Remove \(label)" }
 }
@@ -158,58 +156,36 @@ struct FilterMenu: View {
         .animation(reduceMotion ? nil : Motion.reveal, value: chips.map(\.key))
     }
 
-    /// What's on, then "Clear all" when several are.
+    /// What's on, each as its glyph (or its words, with no glyph); the menu's Clear filters takes
+    /// them all off.
     @ViewBuilder private var chipItems: some View {
         ForEach(chips) { chip in
             FilterChipButton(chip: chip).transition(.opacity)
         }
-        if FilterControls.showsClearLink(chips: chips.count) {
-            Button(action: onClear) {
-                Text(verbatim: "Clear all")
-                    // The target, 44 pt on touch screens, is the label's frame.
-                    #if os(iOS)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-                    #endif
-            }
-            .buttonStyle(.borderless)
-            .font(.inter(.regular, size: 12, relativeTo: .footnote))
-            .tint(Color.muted)
-            .transition(.opacity)
-        }
     }
 
-    /// The web's outlined Filters button (FilterControls.tsx:303-311): 13 pt regular Ink inside a
-    /// Control Border rule, no fill; Ink Strong with On Ink text while its list is open, the count's
-    /// colours swapped. Only its colours change.
+    /// The web's icon Filters button (FilterControls.tsx:316-347): SlidersHorizontal alone in a
+    /// Control Border box, no fill; Ink Strong with On Ink while its list is open. A Prep Cyan dot
+    /// says something is on; the words are its tooltip and name.
     private var filtersButton: some View {
         let on = chips.count
         return Button { open.toggle() } label: {
-            Label {
-                HStack(spacing: 6) {
-                    Text(verbatim: "Filters")
+            MetaSymbol("lucide.sliders-horizontal", size: 16, weight: .medium)
+                .foregroundStyle(open ? Color.onInk : .ink)
+                .overlay(alignment: .topTrailing) {
                     if on > 0 {
-                        Text(verbatim: "\(on)")
-                            .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                            .foregroundStyle(open ? Color.inkStrong : .onInk)
-                            .padding(.horizontal, 4)
-                            .frame(minWidth: 16, minHeight: 16)
-                            .background(open ? Color.onInk : .inkStrong, in: .capsule)
+                        Circle()
+                            .fill(Color.brand)
+                            .frame(width: 10, height: 10)
+                            .overlay(Circle().strokeBorder(open ? Color.inkStrong : .page, lineWidth: 2))
+                            .offset(x: 7, y: -7)
                             .transition(.opacity)
                     }
                 }
-            } icon: {
-                // SlidersHorizontal, 14 px at a 2 stroke.
-                MetaSymbol("lucide.sliders-horizontal", size: 14, weight: .medium)
-            }
-            .labelStyle(.chip)
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-            .foregroundStyle(open ? Color.onInk : .ink)
         }
         // Page at rest, the web's no fill.
         .outlineButton(.box, fill: open ? .inkStrong : .page, border: open ? .inkStrong : .controlBorder)
+        .help("Filters")
         // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
         // next line (ToolbarFlow), as the web's Filters button wraps.
         .fixedSize(horizontal: true, vertical: false)
@@ -228,48 +204,54 @@ struct FilterMenu: View {
     }
 }
 
-/// A chip of what's on (here and in the question page's Browsing line), the web's Tab capsule.
-/// Removable: the system's prominent capsule button in Tab, the whole chip its target ("Remove
-/// Hard"); otherwise read only.
+/// A filter that's on (here and in the question page's Browsing line), the web's `FilterItem`: its
+/// glyph alone on a 30 pt Brand Soft square, its words the tooltip and name; a filter with no glyph
+/// (a search) keeps its words. Removable: the whole item takes it off ("Remove Hard"), 44 pt on
+/// touch screens; otherwise it only reports.
 struct FilterChipButton: View {
     let chip: FilterControls.FilterChip
 
     var body: some View {
         if let remove = chip.remove {
             Button(action: remove) {
-                HStack(spacing: 6) {
-                    face
-                    // X, 12 px at a 2.25 stroke.
-                    MetaSymbol("xmark", size: 12, weight: .semibold)
-                        .foregroundStyle(Color.iconMuted)
-                }
+                face(removable: true)
+                    #if os(iOS)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+                    #endif
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            // 44 pt on touch screens, as the web's chips there; the Mac keeps them small.
-            #if os(iOS)
-            .controlSize(.large)
-            #else
-            .controlSize(.small)
-            #endif
-            .tint(Color.tab)
-            .foregroundStyle(Color.ink)
+            .buttonStyle(.borderless)
+            .help(FilterControls.removeLabel(chip.label))
             .accessibilityLabel(Text(verbatim: FilterControls.removeLabel(chip.label)))
         } else {
-            face
-                .padding(.horizontal, 10)
-                .frame(minHeight: 24)
-                .background(Color.tab, in: .capsule)
+            face(removable: false)
+                .help(chip.label)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: chip.label))
         }
     }
 
-    private var face: some View {
-        HStack(spacing: 6) {
-            if let icon = chip.icon { icon.accessibilityHidden(true) }
-            Text(verbatim: chip.label)
+    @ViewBuilder private func face(removable: Bool) -> some View {
+        Group {
+            if let icon = chip.icon {
+                icon
+                    .accessibilityHidden(true)
+                    .frame(width: 30, height: 30)
+            } else {
+                HStack(spacing: 6) {
+                    Text(verbatim: chip.label)
+                    if removable {
+                        // X, 12 px at a 2.25 stroke.
+                        MetaSymbol("xmark", size: 12, weight: .semibold).foregroundStyle(Color.iconMuted)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .frame(minHeight: 30)
+            }
         }
-        .font(.inter(.regular, size: 12, relativeTo: .footnote))
-        .foregroundStyle(Color.ink)
+        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+        .foregroundStyle(Color.inkStrong)
+        .background(Color.brandSoft, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 
@@ -307,7 +289,7 @@ private struct FilterList: View {
                 }
                 SwiftUI.Section {
                     Button(role: .destructive, action: onClear) {
-                        Text(verbatim: "Clear all")
+                        Text(verbatim: "Clear filters")
                             // The web's Level Hard, Icon Faint while nothing is on, not the system red.
                             .foregroundStyle(anyOn ? Color.levelHard : .iconFaint)
                     }
@@ -344,12 +326,13 @@ private struct FilterList: View {
             if let icon { icon.foregroundStyle(Color.iconMuted).accessibilityHidden(true) }
             Text(verbatim: title)
         }
-        .font(.inter(.medium, size: 11.5, relativeTo: .footnote))
+        .font(.inter(.medium, size: 13, relativeTo: .footnote))
         .foregroundStyle(Color.muted)
         .textCase(nil)
     }
 
-    /// An option: its icon and label, a check when it's on.
+    /// An option: its icon and label; when it's on, bold Prep Cyan on the row's Brand Soft fill,
+    /// with no check (the app's chosen-option style).
     private func row(_ title: String, icon: AnyView?, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
@@ -359,14 +342,12 @@ private struct FilterList: View {
                     Text(verbatim: title)
                 }
                 Spacer(minLength: 0)
-                Image(icon: "lucide.check")
-                    .fontWeight(.semibold)
-                    .opacity(on ? 1 : 0)
-                    .accessibilityHidden(true)
             }
-            .foregroundStyle(Color.inkStrong)
+            .fontWeight(on ? .semibold : .regular)
+            .foregroundStyle(on ? Color.brand : .inkStrong)
             .contentShape(Rectangle())
         }
+        .listRowBackground(on ? Color.brandSoft : nil)
         #if os(macOS)
         // A Form draws a push button otherwise; the row is the target, borderless keeping the
         // focus ring.
@@ -420,7 +401,7 @@ struct FilterButtons: View {
             .controlSize(.large)
             #endif
             // One weight on and off: the fill shows the change, and the label never widens.
-            .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+            .font(.inter(.medium, size: 13, relativeTo: .footnote))
             .tint(on ? color : Color.ink)
     }
 }
