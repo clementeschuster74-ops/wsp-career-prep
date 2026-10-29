@@ -76,7 +76,7 @@ struct HomeRulesTests {
 
     @Test func pathCopy() {
         func stage(_ id: ReadyPath.StageId, done: Bool) -> ReadyPath.Stage {
-            ReadyPath.Stage(id: id, name: "Core Technicals", about: "", done: done, fill: 0, status: "3 of 58 drilled")
+            ReadyPath.Stage(id: id, name: "Core Technicals", about: "", done: done, fill: 0, status: "3 of 58 drilled", have: 3, total: 58, shaky: 0)
         }
         #expect(HomeRules.stageLabel(stage(.core, done: false), here: true) == "Core Technicals: 3 of 58 drilled, you’re here")
         #expect(HomeRules.stageLabel(stage(.core, done: false), here: false) == "Core Technicals: 3 of 58 drilled")
@@ -154,7 +154,8 @@ struct HomeRulesTests {
         #expect(Routes.movedHome("/report-card") == "/home")
         #expect(Routes.movedHome("/focus-areas") == "/home")
         #expect(Routes.movedHome("/progress/test") == "/home/test")
-        #expect(Routes.movedHome("/report-card/path") == "/home/path")
+        #expect(Routes.movedHome("/report-card/path") == "/path")
+        #expect(Routes.movedHome("/home/path") == "/path")
         // Only whole path segments move; Home's own and other pages' addresses are left.
         #expect(Routes.movedHome("/progressive") == nil)
         #expect(Routes.movedHome("/home/test") == nil)
@@ -172,11 +173,12 @@ struct HomeRulesTests {
         #expect(target("/progress?plan") == Routes.Target(page: .progress, plan: true))
         #expect(target("/home/test") == Routes.Target(page: .progress, path: [.placementTest()]))
         #expect(target("/progress/test?new") == Routes.Target(page: .progress, path: [.placementTest(new: true)]))
-        #expect(target("/home/path") == Routes.Target(page: .progress, path: [.yourPath()]))
+        #expect(target("/home/path") == Routes.Target(page: .path))
+        #expect(target("/path") == Routes.Target(page: .path))
         #expect(target("/home/achievements") == Routes.Target(page: .progress, path: [.achievements]))
         #expect(target("/") == Routes.Target(page: .progress))
         #expect(Routes.pageOf("/progress/test") == .reportCard)
-        #expect(Routes.TEST_PATH == "/home/test" && Routes.PATH_PATH == "/home/path" && Routes.ACHIEVEMENTS_PATH == "/home/achievements")
+        #expect(Routes.TEST_PATH == "/home/test" && Routes.PATH_PATH == "/path" && Routes.ACHIEVEMENTS_PATH == "/home/achievements")
     }
 
     @Test func theLandingPageIsHomeOrAnOldAddressOfIt() {
