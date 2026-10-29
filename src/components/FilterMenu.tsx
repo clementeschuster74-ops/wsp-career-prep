@@ -1,4 +1,4 @@
-import { Check, SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -66,7 +66,7 @@ export function FilterMenu<T extends string>({
         aria-controls={`${id}-list`}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'flex h-6 items-center gap-1 rounded-md px-2 text-[12px] transition-colors hover:bg-row',
+          'flex h-6 items-center gap-1 rounded-md px-2 text-[13px] transition-colors hover:bg-row',
           active ? 'font-medium text-ink-strong' : 'text-muted',
         )}
       >
@@ -92,12 +92,9 @@ export function FilterMenu<T extends string>({
                   setOpen(false)
                   buttonRef.current?.focus()
                 }}
-                className="flex h-8 w-full items-center justify-between gap-3 px-3 text-left text-[12.5px] whitespace-nowrap text-ink hover:bg-row"
+                className="flex h-8 w-full items-center px-3 text-left text-[13px] whitespace-nowrap text-ink hover:bg-row aria-checked:bg-brand-soft aria-checked:font-semibold aria-checked:text-brand"
               >
                 {o.label}
-                {o.value === value && (
-                  <Check className="size-3.5 text-ink-strong" strokeWidth={2} />
-                )}
               </button>
             </li>
           ))}

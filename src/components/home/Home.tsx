@@ -71,6 +71,7 @@ import { bandLabel, bandOf } from '@/data/questionMeta'
 import { LEVELS, questionsToNext, readiness, type Readiness } from '@/data/readiness'
 import { sessionStatus } from '@/data/sessionStatus'
 import { useGoals } from '@/lib/goals'
+import { exit } from '@/lib/motion'
 import { useRole } from '@/lib/role'
 import { navigate, useLocation } from '@/lib/router'
 import { mockListUrl, PAGE_PATH, PATH_PATH, questionsUrl, subpath } from '@/lib/routes'
@@ -701,6 +702,8 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
   const button = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // Escape and a click outside fade it out first (scrolling or resizing close it at once).
+  const dismiss = () => exit(dialog.current, () => dialog.current?.close())
   useLayoutEffect(() => {
     const d = dialog.current
     const b = button.current?.getBoundingClientRect()
@@ -745,7 +748,11 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
           ref={dialog}
           aria-labelledby={titleId}
           className="wsp-popover fixed inset-auto m-0 max-h-[calc(100dvh-16px)] w-[320px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-xl border border-card-border bg-surface p-0 text-ink shadow-lg backdrop:bg-transparent"
-          onClick={(e) => e.target === dialog.current && dialog.current.close()}
+          onClick={(e) => e.target === dialog.current && dismiss()}
+          onCancel={(e) => {
+            e.preventDefault()
+            dismiss()
+          }}
           onClose={() => {
             setOpen(false)
             button.current?.focus({ preventScroll: true })

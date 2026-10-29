@@ -75,7 +75,7 @@ export function GroupIt({ day, onBack }: { day: string; onBack: () => void }) {
             >
               <p className="text-[13px] font-semibold text-ink-strong">{g.label}</p>
               <p className="mt-0.5 text-[13px] text-ink">{g.words.join(', ')}</p>
-              {over && <p className="mt-1 text-[12.5px] text-card-body">{g.why}</p>}
+              {over && <p className="mt-1 text-[13px] text-card-body">{g.why}</p>}
             </li>
           ))}
         </ul>
@@ -128,7 +128,12 @@ export function GroupIt({ day, onBack }: { day: string; onBack: () => void }) {
             </span>
           </div>
           <p role="status" className="mt-2 min-h-5 text-[13px] font-medium text-ink-strong">
-            {note}
+            {/* Keyed, so each new note fades in */}
+            {note && (
+              <span key={note} className="enter-fade block">
+                {note}
+              </span>
+            )}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button

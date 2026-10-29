@@ -34,7 +34,7 @@ import { cn, rovingTabs } from '@/lib/utils'
 
 // The application tracker, laid out like Trackr's and with nothing Trackr lacks: one tab per
 // recruiting program, a table of every listed bank grouped Bulge Bracket, Elite Boutique, Middle
-// Market and More banks. Each row is a firm with the student's status, set right there, and the
+// Market and Regionals. Each row is a firm with the student's status, set right there, and the
 // program: its name and posting, when it opens and closes, the latest stage, locations, last
 // year's opening, materials and notes. Those come from the firm's own careers site (see jobFeeds)
 // and from what the student saved before the tracker matched Trackr (what they wrote wins; entries
@@ -229,7 +229,8 @@ function ApplicationRow({
         </td>
         {/* The row's header is the firm alone, not the star's words too. */}
         <th scope="row" aria-label={firm} className={cn(cell, 'font-normal')}>
-          <div className="flex items-center gap-1">
+          {/* The star right before the name, the two centered together */}
+          <div className="flex items-center justify-center gap-1">
             {/* Starred, the bank's dates show on Home. */}
             <button
               type="button"
@@ -240,7 +241,7 @@ function ApplicationRow({
             >
               <StarIcon className="star-fill size-[18px]" />
             </button>
-            <span className="flex-1">{firm}</span>
+            <span>{firm}</span>
           </div>
         </th>
         <ProgramCell>
@@ -270,7 +271,7 @@ function ApplicationRow({
           {postings.length > 1 && (
             <span
               aria-hidden="true"
-              className="ml-1.5 inline-block min-w-5 rounded-full border border-control-border px-1.5 text-[12px] leading-4 text-muted tabular-nums"
+              className="ml-1.5 inline-block min-w-5 rounded-full border border-control-border px-1.5 text-[13px] leading-4 text-muted tabular-nums"
             >
               {postings.length}
             </span>

@@ -136,7 +136,7 @@ export function QuestionCard({
               <span
                 aria-hidden="true"
                 className={cn(
-                  'flex size-7 shrink-0 items-center justify-center rounded-md text-[12.5px] tabular-nums',
+                  'flex size-7 shrink-0 items-center justify-center rounded-md text-[13px] tabular-nums',
                   // A checkbox keeps its box (its state); a number is bare, and only for a keyboard.
                   multi
                     ? on
@@ -153,7 +153,7 @@ export function QuestionCard({
                   {o.tag && <span className="ml-1.5 text-muted">{o.tag}</span>}
                 </span>
                 {(o.disabled || o.detail) && (
-                  <span className="block text-[12.5px] leading-snug text-card-body">
+                  <span className="block text-[13px] leading-snug text-card-body">
                     {o.disabled ?? o.detail}
                   </span>
                 )}

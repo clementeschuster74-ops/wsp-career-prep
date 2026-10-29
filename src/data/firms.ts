@@ -1,9 +1,13 @@
-// The banks the application tracker lists: the bulge brackets, the elite boutiques and the main
-// middle-market banks, then better-known regional, international and specialist banks under More
-// banks. Names only, A to Z in each group; the first three groups follow Wall Street Prep's own
-// lists (wallstreetprep.com/knowledge: bulge bracket, investment banking, middle-market banks),
-// without firms since merged away (Credit Suisse, Greenhill); More banks adds other banks with US
-// investment banking teams.
+// The banks the application tracker lists, in four tiers, names only, A to Z in each. Bulge
+// Bracket, Elite Boutique and Middle Market follow Trackr's US finance tracker (the-trackr.com,
+// Summer Analyst 2028), which files every other investment bank under Middle Market; Wall Street
+// Prep's own lists (wallstreetprep.com/knowledge) and Mergers & Inquisitions' tiers settled the
+// edge cases. The owner's calls win over all of them: Raine Group and LionTree are elite
+// boutiques, Rothschild & Co and FT Partners are not, and Regionals (the investment banks of
+// regional commercial banks and smaller regional firms) is a tier Trackr lacks. KeyBanc Capital
+// Markets stays Middle Market, where Wall Street Prep lists it, and foreign universal banks sit
+// there too, as on Trackr. Left out: firms since merged away (Credit Suisse, Greenhill, Cowen). A
+// listed name is never renamed: saved applications refer to it.
 export const FIRM_GROUPS = [
   {
     id: 'bulge-bracket',
@@ -23,58 +27,43 @@ export const FIRM_GROUPS = [
     id: 'elite-boutique',
     label: 'Elite Boutique',
     firms: [
+      'Ardea Partners',
       'Centerview Partners',
       'Evercore',
       'Lazard',
+      'LionTree',
+      'M. Klein and Company',
       'Moelis & Company',
       'Perella Weinberg Partners',
       'PJT Partners',
       'Qatalyst Partners',
-      'Rothschild & Co',
+      'Raine Group',
     ],
   },
   {
     id: 'middle-market',
     label: 'Middle Market',
     firms: [
-      'Baird',
-      'Harris Williams',
-      'Houlihan Lokey',
-      'Jefferies',
-      'KeyBanc Capital Markets',
-      'Lincoln International',
-      'Piper Sandler',
-      'Raymond James',
-      'Stifel',
-      'William Blair',
-    ],
-  },
-  {
-    id: 'more',
-    label: 'More banks',
-    firms: [
       'Allen & Company',
-      'Ardea Partners',
-      'B. Riley Securities',
+      'Baird',
       'BMO Capital Markets',
       'BNP Paribas',
-      'Brown Gibbons Lang & Company',
       'Canaccord Genuity',
       'Cantor Fitzgerald',
       'CIBC Capital Markets',
-      'Citizens',
       'Crédit Agricole CIB',
-      'D.A. Davidson',
       'Ducera Partners',
-      'Fifth Third Securities',
+      'Eastdil Secured',
       'FT Partners',
       'Guggenheim Securities',
+      'Harris Williams',
+      'Houlihan Lokey',
       'HSBC',
-      'Huntington Capital Markets',
       'ING',
+      'Jefferies',
+      'KeyBanc Capital Markets',
       'Leerink Partners',
-      'LionTree',
-      'M. Klein and Company',
+      'Lincoln International',
       'Macquarie',
       'Mizuho',
       'MUFG',
@@ -82,21 +71,42 @@ export const FIRM_GROUPS = [
       'Needham & Company',
       'Nomura',
       'Oppenheimer & Co.',
-      'PNC Capital Markets',
-      'Raine Group',
+      'Piper Sandler',
+      'Raymond James',
       'RBC Capital Markets',
-      'Regions Securities',
+      'Rothschild & Co',
       'Santander',
       'Scotiabank',
       'SMBC',
       'Société Générale',
       'Solomon Partners',
       'Stephens',
+      'Stifel',
       'Stout',
       'TD Securities',
-      'Truist Securities',
       'Union Square Advisors',
       'Wells Fargo',
+      'William Blair',
+    ],
+  },
+  {
+    id: 'regional',
+    label: 'Regionals',
+    firms: [
+      'B. Riley Securities',
+      'Brown Gibbons Lang & Company',
+      'Capital One',
+      'Citizens',
+      'D.A. Davidson',
+      'Fifth Third Securities',
+      'Huntington Capital Markets',
+      'Mesirow',
+      'PNC Capital Markets',
+      'Regions Securities',
+      'Texas Capital',
+      'Truist Securities',
+      'Wedbush Securities',
+      'Ziegler',
     ],
   },
 ] as const

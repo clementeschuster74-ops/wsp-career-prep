@@ -162,7 +162,7 @@ function Chooser({
         </Select>
       </div>
       <p
-        className="border-b border-card-border px-6 pb-2 text-[12px] text-card-body max-[700px]:px-4"
+        className="border-b border-card-border px-6 pb-2 text-[13px] text-card-body max-[700px]:px-4"
         role="status"
       >
         {narrowed

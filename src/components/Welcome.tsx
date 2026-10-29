@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
@@ -373,7 +373,6 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
             />
             {/* The radio carries the name; this is what the eye reads */}
             <span aria-hidden="true">{r}</span>
-            {r === role && <Check className="size-4 shrink-0" strokeWidth={2.25} />}
           </label>
         ))}
       </div>

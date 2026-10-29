@@ -32,55 +32,46 @@ export type Page =
 const AI_PAGES: Page[] = ['coach', 'ask', 'coaching', 'mock-interviews']
 export const isAIPage = (page: Page) => AI_PAGES.includes(page)
 
-export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }[] = [
+export const PAGES: { id: Page; label: string; icon: LucideIcon }[] = [
   {
     id: 'report-card',
     label: 'Home',
     icon: House,
-    blurb: 'Your path to ready: what to do next, your level and your practice streak.',
   },
   {
     id: 'path',
     label: 'Path',
     icon: Route,
-    blurb: 'Your five stages to ready, step by step, from your story to mock interviews.',
   },
   {
     id: 'question-bank',
     label: 'Questions',
     icon: LibraryBig,
-    blurb: 'Browse and study technical interview questions and answers by topic.',
   },
   {
     id: 'coaching',
     label: 'AI Coach',
     icon: MessageCircleQuestion,
-    blurb:
-      "Work through a topic with a coach who asks questions, pushes on weak spots, and explains when you're stuck.",
   },
   {
     id: 'resume-builder',
     label: 'Resume Builder',
     icon: FileText,
-    blurb: 'Create, refine, and export your recruiting resume.',
   },
   {
     id: 'networking',
     label: 'Networking',
     icon: UsersRound,
-    blurb: 'Manage contacts, firms, and follow-ups.',
   },
   {
     id: 'applications',
     label: 'Applications',
     icon: BriefcaseBusiness,
-    blurb: 'Track every application: each bank’s status, dates, posting and notes.',
   },
   {
     id: 'books',
     label: 'Books',
     icon: BookMarked,
-    blurb: 'Your book library is empty.',
   },
 ]
 

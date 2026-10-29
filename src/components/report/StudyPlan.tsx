@@ -187,7 +187,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
                       {w.focus}
                       {i === now && ' · this week'}
                     </span>
-                    <span className="text-[12px] text-card-body tabular-nums">
+                    <span className="text-[13px] text-card-body tabular-nums">
                       {i <= now
                         ? `${done} of ${w.items.length} done`
                         : [

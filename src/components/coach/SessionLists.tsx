@@ -168,12 +168,12 @@ export function SessionsOverview({ onOpenLesson }: { onOpenLesson: (id: string) 
                       </span>
                       {item.title}
                     </span>
-                    <span className="mt-0.5 block text-[12.5px] break-words text-card-body">
+                    <span className="mt-0.5 block text-[13px] break-words text-card-body">
                       {item.next}
                     </span>
                   </span>
                   <span className="study-row-meter">
-                    <span className="text-[12px] text-card-body">{item.progress}</span>
+                    <span className="sr-only">{item.progress}</span>
                     <span className="study-meter" aria-hidden="true">
                       <span style={{ width: `${100 * item.share}%` }} />
                     </span>

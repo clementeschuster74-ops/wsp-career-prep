@@ -46,7 +46,7 @@ export function ChapterTabs({
     >
       {label}
       {n !== undefined && (
-        <span className={cn('text-[12px] tabular-nums', selected ? 'text-brand' : 'text-muted')}>
+        <span className={cn('text-[13px] tabular-nums', selected ? 'text-brand' : 'text-muted')}>
           {n}
         </span>
       )}

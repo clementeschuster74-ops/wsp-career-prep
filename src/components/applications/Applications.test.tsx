@@ -28,10 +28,7 @@ test('a status set in one program is saved there, filtered by, and gone when set
   window.history.replaceState(null, '', '/applications')
   render(<Applications />)
   // Every tier starts open, like Trackr's
-  expect(screen.getByRole('button', { name: /More banks/ })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  )
+  expect(screen.getByRole('button', { name: /Regionals/ })).toHaveAttribute('aria-expanded', 'true')
   await user.click(screen.getByRole('tab', { name: 'Summer Analyst 2028' }))
   expect(window.location.search).toBe('?program=sa-2028')
   await user.click(screen.getByRole('button', { name: 'My status, Goldman Sachs: Not Applied' }))

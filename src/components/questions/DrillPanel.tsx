@@ -905,7 +905,7 @@ function ResultCard({
             onClick={onClick}
             className={cn(
               secondaryButton,
-              'min-h-16 min-w-0 flex-1 flex-col gap-1.5 rounded-xl px-2 py-2.5 text-center text-[12.5px] leading-tight whitespace-normal',
+              'min-h-16 min-w-0 flex-1 flex-col gap-1.5 rounded-xl px-2 py-2.5 text-center text-[13px] leading-tight whitespace-normal',
             )}
           >
             <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
@@ -914,7 +914,7 @@ function ResultCard({
         ))}
       </div>
       {score.by === 'rules' && (
-        <p className="text-[11px] text-muted">
+        <p className="text-[13px] text-muted">
           Scored without AI, by each key point’s main terms, so wording matters more.
         </p>
       )}

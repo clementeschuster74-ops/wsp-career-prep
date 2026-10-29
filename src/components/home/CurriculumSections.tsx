@@ -73,7 +73,7 @@ export function SessionSearchResults({
         <p className="mt-7 text-[13px] text-card-body">No matches in {current}.</p>
       )}
       {others.length > 0 && (
-        <p className="mt-10 text-[12px] font-medium text-muted">Also in other topics</p>
+        <p className="mt-10 text-[13px] font-medium text-muted">Also in other topics</p>
       )}
       {others.map((c) => (
         <section key={c} aria-label={c} className="mt-4">

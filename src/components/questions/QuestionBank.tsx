@@ -694,7 +694,7 @@ export function QuestionBank({
     return (
       <div className="question-bank mx-auto w-full max-w-[1120px] pt-[47px] pb-4">
         {top}
-        <div className="mt-5">
+        <div className="enter-fade mt-5">
           <PaperLbo />
         </div>
       </div>
@@ -749,7 +749,7 @@ export function QuestionBank({
             action={addButton('px-5 text-[14px]')}
           />
         ) : (
-          <>
+          <div className="enter-fade">
             <div className="mt-5 flex justify-end">{addButton('px-4 text-[13.5px]')}</div>
             <YourList
               label={MINE}
@@ -759,7 +759,7 @@ export function QuestionBank({
               onQuickToggle={setQuickId}
               onOpen={openQuestion}
             />
-          </>
+          </div>
         )}
         {adding && <MyQuestionDialog onClose={() => setAdding(false)} />}
       </div>
@@ -768,151 +768,158 @@ export function QuestionBank({
   return (
     <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
       {top}
-      <div className="question-topics mt-5 max-[700px]:mt-4">
-        {
-          // All, then every topic, with how many of its questions the filters and search leave
-          <ChapterTabs
-            value={chapter}
-            onChange={setChapter}
-            order={byRole}
-            count={(c) => listFor(c).length}
-            all={{
-              label: 'All',
-              count: byRole.reduce((n, c) => n + listFor(c).length, 0),
-              onSelect: () => update({ topic: 'all' }),
-            }}
-          />
-        }
-      </div>
+      {/* What this view holds fades in when it replaces another tab's; filtering and paging within it
+          don't replay it. */}
+      <div className="enter-fade">
+        <div className="question-topics mt-5 max-[700px]:mt-4">
+          {
+            // All, then every topic, with how many of its questions the filters and search leave
+            <ChapterTabs
+              value={chapter}
+              onChange={setChapter}
+              order={byRole}
+              count={(c) => listFor(c).length}
+              all={{
+                label: 'All',
+                count: byRole.reduce((n, c) => n + listFor(c).length, 0),
+                onSelect: () => update({ topic: 'all' }),
+              }}
+            />
+          }
+        </div>
 
-      {/* Search, the study states, then one Filters menu; what's on shows after it as removable
+        {/* Search, the study states, then one Filters menu; what's on shows after it as removable
           glyphs, so nothing before them moves when a filter is turned on. The menu's items flow as
           the toolbar's own items, so Filters keeps its place on the study states' line. Search
           gives up width (to 200px) before anything wraps. Drill Starred waits at the right end of
           the row, so the list below never jumps. On phones the menu opens from the toolbar's left
           edge, wherever Filters lands, so it stays on screen. */}
-      <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>[data-filter-menu]]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
-        <ListSearch value={query} onChange={setQuery} label="Search all questions" />
-        {studyStates(update)}
-        <FilterMenu
-          facets={facets}
-          sort={{
-            options: SORTS,
-            value: sort,
-            onChange: (id) => update({ sort: id as SortId }),
-          }}
-          chips={[
-            // The search box shows its own query, and the pressed study-state buttons their own.
-            ...browsingFor(update).filters.filter(
-              (f) => f.key !== 'q' && f.key !== 'starred' && !f.key.startsWith('tag-'),
-            ),
-            ...(sort !== 'number'
-              ? [
-                  {
-                    key: 'sort',
-                    label: SORTS.find((o) => o.id === sort)!.label,
-                    icon: <ArrowDownUp className="size-3.5" strokeWidth={2} />,
-                    remove: () => update({ sort: 'number' }),
-                  },
-                ]
-              : []),
-          ]}
-          onToggle={(key, id) => toggleIn(update, key, id)}
-          onClear={() => update({ ...cleared, q: query, sort: 'number' })}
-        />
-        {starredSet.length > 0 && (
-          <button
-            type="button"
-            onClick={drillStarred}
-            className={cn(secondaryButton, 'ml-auto min-h-[38px]')}
-          >
-            Drill Starred
-          </button>
-        )}
-      </div>
-
-      <div ref={topRef} className="scroll-mt-4" />
-      {
-        <>
-          {groups.length === 0
-            ? empty
-            : pageGroups.map((g) => (
-                <section
-                  key={g.chapter}
-                  aria-label={g.chapter}
-                  className={cn('mt-5', headed(g.chapter) && 'mt-8')}
-                >
-                  {headed(g.chapter) && (
-                    <div className="mb-2.5 flex items-baseline justify-between gap-4">
-                      <h2 className="text-[15px] font-semibold text-ink-strong">{g.chapter}</h2>
-                      <span className="text-[11.5px] text-card-body tabular-nums">
-                        {g.total}
-                        <span className="sr-only"> {g.total === 1 ? 'question' : 'questions'}</span>
-                      </span>
-                    </div>
-                  )}
-                  <ul className="question-list">
-                    {g.questions.map((x) => (
-                      <QuestionRow
-                        key={x.id}
-                        question={x}
-                        tier={tierOf(role, x)}
-                        notAsked={
-                          showOutside && !isOwn(x) && tierOf(role, x) === 'other'
-                            ? notAsked
-                            : undefined
-                        }
-                        starred={!!progress.starred[x.id]}
-                        tag={progress.tags[x.id]}
-                        drill={progress.drills[x.id]}
-                        note={progress.notes[x.id]}
-                        quickOpen={quickId === x.id}
-                        onQuickToggle={(on) => setQuickId(on ? x.id : null)}
-                        onOpen={() => openQuestion(x)}
-                      />
-                    ))}
-                  </ul>
-                </section>
-              ))}
-        </>
-      }
-
-      {/* Questions never asked for the role: hidden, one click from showing, tagged when shown. The
-          eye and how many; the whole sentence is its tooltip and name. */}
-      {(hidden > 0 || showOutside) && (
-        <div className="mt-6">
-          <Tooltip label={outsideLabel} side="top-start" wrap>
+        <div className="question-toolbar mt-4 flex flex-wrap items-center gap-2 pb-4 max-[700px]:relative max-[700px]:mt-3 max-[700px]:gap-1.5 max-[700px]:pb-3 max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>[data-filter-menu]]:contents min-[701px]:[&>label]:max-w-[340px] min-[701px]:[&>label]:flex-[1_1_200px]">
+          <ListSearch value={query} onChange={setQuery} label="Search all questions" />
+          {studyStates(update)}
+          <FilterMenu
+            facets={facets}
+            sort={{
+              options: SORTS,
+              value: sort,
+              onChange: (id) => update({ sort: id as SortId }),
+            }}
+            chips={[
+              // The search box shows its own query, and the pressed study-state buttons their own.
+              ...browsingFor(update).filters.filter(
+                (f) => f.key !== 'q' && f.key !== 'starred' && !f.key.startsWith('tag-'),
+              ),
+              ...(sort !== 'number'
+                ? [
+                    {
+                      key: 'sort',
+                      label: SORTS.find((o) => o.id === sort)!.label,
+                      icon: <ArrowDownUp className="size-3.5" strokeWidth={2} />,
+                      remove: () => update({ sort: 'number' }),
+                    },
+                  ]
+                : []),
+            ]}
+            onToggle={(key, id) => toggleIn(update, key, id)}
+            onClear={() => update({ ...cleared, q: query, sort: 'number' })}
+          />
+          {starredSet.length > 0 && (
             <button
               type="button"
-              aria-label={outsideLabel}
-              onClick={() => update({ outside: !showOutside })}
-              className="touch-target flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-muted tabular-nums transition-colors hover:text-ink-strong"
+              onClick={drillStarred}
+              className={cn(secondaryButton, 'ml-auto min-h-[38px]')}
             >
-              {showOutside ? (
-                <Eye aria-hidden="true" className="size-4" strokeWidth={2} />
-              ) : (
-                <EyeOff aria-hidden="true" className="size-4" strokeWidth={2} />
-              )}
-              {outside > 0 && outside}
+              Drill Starred
             </button>
-          </Tooltip>
+          )}
         </div>
-      )}
 
-      {total > 0 && (
-        <Pager
-          page={page}
-          pageCount={pageCount}
-          pageSize={pageSize}
-          total={total}
-          onPage={goTo}
-          onPageSize={(size) => {
-            setPageSize(size)
-            savePageSize(size)
-            update({})
-          }}
-        />
-      )}
+        <div ref={topRef} className="scroll-mt-4" />
+        {
+          <>
+            {groups.length === 0
+              ? empty
+              : pageGroups.map((g) => (
+                  <section
+                    key={g.chapter}
+                    aria-label={g.chapter}
+                    className={cn('mt-5', headed(g.chapter) && 'mt-8')}
+                  >
+                    {headed(g.chapter) && (
+                      <div className="mb-2.5 flex items-baseline justify-between gap-4">
+                        <h2 className="text-[15px] font-semibold text-ink-strong">{g.chapter}</h2>
+                        <span className="text-[13px] text-card-body tabular-nums">
+                          {g.total}
+                          <span className="sr-only">
+                            {' '}
+                            {g.total === 1 ? 'question' : 'questions'}
+                          </span>
+                        </span>
+                      </div>
+                    )}
+                    <ul className="question-list">
+                      {g.questions.map((x) => (
+                        <QuestionRow
+                          key={x.id}
+                          question={x}
+                          tier={tierOf(role, x)}
+                          notAsked={
+                            showOutside && !isOwn(x) && tierOf(role, x) === 'other'
+                              ? notAsked
+                              : undefined
+                          }
+                          starred={!!progress.starred[x.id]}
+                          tag={progress.tags[x.id]}
+                          drill={progress.drills[x.id]}
+                          note={progress.notes[x.id]}
+                          quickOpen={quickId === x.id}
+                          onQuickToggle={(on) => setQuickId(on ? x.id : null)}
+                          onOpen={() => openQuestion(x)}
+                        />
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+          </>
+        }
+
+        {/* Questions never asked for the role: hidden, one click from showing, tagged when shown. The
+          eye and how many; the whole sentence is its tooltip and name. */}
+        {(hidden > 0 || showOutside) && (
+          <div className="mt-6">
+            <Tooltip label={outsideLabel} side="top-start" wrap>
+              <button
+                type="button"
+                aria-label={outsideLabel}
+                onClick={() => update({ outside: !showOutside })}
+                className="touch-target flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[13px] text-muted tabular-nums transition-colors hover:text-ink-strong"
+              >
+                {showOutside ? (
+                  <Eye aria-hidden="true" className="size-4" strokeWidth={2} />
+                ) : (
+                  <EyeOff aria-hidden="true" className="size-4" strokeWidth={2} />
+                )}
+                {outside > 0 && outside}
+              </button>
+            </Tooltip>
+          </div>
+        )}
+
+        {total > 0 && (
+          <Pager
+            page={page}
+            pageCount={pageCount}
+            pageSize={pageSize}
+            total={total}
+            onPage={goTo}
+            onPageSize={(size) => {
+              setPageSize(size)
+              savePageSize(size)
+              update({})
+            }}
+          />
+        )}
+      </div>
     </div>
   )
 }
@@ -967,7 +974,7 @@ function Pager({
   return (
     <nav
       aria-label="Pages"
-      className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-card-body"
+      className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[13px] text-card-body"
     >
       <select
         aria-label="Questions per page"

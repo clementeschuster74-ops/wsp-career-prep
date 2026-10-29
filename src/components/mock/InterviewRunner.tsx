@@ -341,7 +341,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       <Breadcrumb mode="mock" current={setupLine(setup)}>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {m.current && !busy && active && <AnswerClock since={askedAt} limit={limit} />}
-          <span className="mr-2 text-[12.5px] text-muted tabular-nums">
+          <span className="mr-2 text-[13px] text-muted tabular-nums">
             {rounds > 1 && `Round ${round + 1} of ${rounds} · `}
             {Math.min(done + (m.current && !m.current.followUp ? 1 : 0), total)} of {total}
           </span>
@@ -479,7 +479,7 @@ function AnswerClock({ since, limit }: { since: number; limit: number }) {
       aria-label="Time on this answer"
       title={`Aim for about ${limit % 60 ? `${limit} seconds` : `${limit / 60} minutes`}`}
       className={cn(
-        'mr-3 text-[12.5px] font-medium tabular-nums',
+        'mr-3 text-[13px] font-medium tabular-nums',
         elapsed > limit
           ? 'text-level-hard'
           : elapsed > limit * 0.75
@@ -626,12 +626,12 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] text-ink">{a.asked}</span>
                     {(a.takeaway || a.delivery === 'fail') && (
-                      <span className="mt-0.5 block text-[12.5px] text-card-body">
+                      <span className="mt-0.5 block text-[13px] text-card-body">
                         {a.takeaway || 'Poorly built: lead with the answer and keep it tight.'}
                       </span>
                     )}
                   </span>
-                  <span className="flex shrink-0 items-center gap-1 text-[12px] text-muted">
+                  <span className="flex shrink-0 items-center gap-1 text-[13px] text-muted">
                     {a.number}
                     <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   </span>

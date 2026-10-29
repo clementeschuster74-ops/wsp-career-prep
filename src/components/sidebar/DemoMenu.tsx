@@ -1,6 +1,7 @@
 import { FlaskConical } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { resetProgress, useProgress } from '@/data/progress'
+import { exit } from '@/lib/motion'
 import { useRole } from '@/lib/role'
 import { cn } from '@/lib/utils'
 
@@ -14,12 +15,15 @@ export function DemoMenu() {
   const progress = useProgress()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  // The menu fades out before it unmounts.
+  const close = () => exit(menuRef.current, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+      if (!rootRef.current?.contains(e.target as Node)) close()
     }
-    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && close()
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
@@ -36,7 +40,7 @@ export function DemoMenu() {
     !hasProgress || window.confirm(`${what} This replaces the progress saved in this browser.`)
 
   const item =
-    'block w-full rounded-md px-2.5 py-1.5 text-left text-[12.5px] text-ink hover:bg-row hover:text-ink-strong'
+    'block w-full rounded-md px-2.5 py-1.5 text-left text-[13px] text-ink hover:bg-row hover:text-ink-strong'
   return (
     <div ref={rootRef} className="relative shrink-0">
       <button
@@ -44,7 +48,7 @@ export function DemoMenu() {
         aria-label="Demo progress"
         title="Demo progress"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? close() : setOpen(true))}
         className={cn(
           'flex size-11 items-center justify-center text-ink opacity-50 hover:opacity-100',
           open && 'opacity-100',
@@ -54,13 +58,11 @@ export function DemoMenu() {
       </button>
       {open && (
         <div
+          ref={menuRef}
           role="menu"
           aria-label="Demo progress"
           className="sidebar-demo-menu absolute bottom-full left-1/2 z-40 mb-2 w-[230px] -translate-x-1/2 rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
         >
-          <p className="px-2.5 pt-1 pb-1.5 text-[11.5px] leading-snug text-muted">
-            For reviewers: see the app partway through preparing for {role}.
-          </p>
           <button
             type="button"
             role="menuitem"
@@ -69,7 +71,7 @@ export function DemoMenu() {
               if (!confirmed('Load demo progress?')) return
               const { loadDemoProgress } = await import('@/data/demo')
               loadDemoProgress(role)
-              setOpen(false)
+              close()
             }}
           >
             Load demo progress
@@ -82,7 +84,7 @@ export function DemoMenu() {
             onClick={() => {
               if (!confirmed('Reset to a fresh start?')) return
               resetProgress()
-              setOpen(false)
+              close()
             }}
           >
             Reset to a fresh start

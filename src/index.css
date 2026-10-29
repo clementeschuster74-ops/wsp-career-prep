@@ -550,7 +550,7 @@ select {
   align-items: center;
   gap: 4px 14px;
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-muted);
 }
@@ -633,8 +633,9 @@ select {
 .app-workspace select {
   appearance: none;
 }
-/* One chevron per select: the role picker draws its own; every other select gets this one, the
-   role picker's size and color (Icon Muted), in each theme. */
+/* One chevron per select: the role picker draws its own, and the weekly goal's lies transparent over
+   the ring's "of 20"; every other select gets this one, the role picker's size and color (Icon
+   Muted), in each theme. */
 .app-workspace select:not([aria-label='Role']) {
   padding-right: 2.25rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368737c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -758,7 +759,7 @@ select {
 }
 .coach-start-note {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
   text-wrap: balance;
   color: var(--color-card-body);
@@ -884,7 +885,7 @@ select {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-card-body);
 }
 /* Work in progress shows how far along it is as a meter under the title. */
@@ -949,7 +950,7 @@ select {
   background: var(--color-surface);
   box-shadow: 0 8px 24px #0000001f;
 }
-/* A row: a plain muted icon, the name, and a Prep Cyan check on the current type. */
+/* A row: a plain muted icon and the name; the current type bold Prep Cyan on the Brand Soft tint. */
 .wsp-composer-controls .coach-picker .coach-picker-item {
   display: flex;
   gap: 10px;
@@ -961,10 +962,13 @@ select {
   text-align: left;
   color: var(--color-ink-strong);
 }
-.wsp-composer-controls
-  .coach-picker
-  .coach-picker-item:is(:hover, :focus-visible, [aria-checked='true']) {
+.wsp-composer-controls .coach-picker .coach-picker-item:is(:hover, :focus-visible) {
   background: var(--color-row);
+}
+.wsp-composer-controls .coach-picker .coach-picker-item[aria-checked='true'] {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-weight: 600;
 }
 /* Inside a conversation the mode is a quiet label where the picker would be. */
 .coach-mode-label {
@@ -1109,7 +1113,7 @@ select {
   background: var(--color-meter);
 }
 .study-row-when {
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: right;
   color: var(--color-card-body);
 }
@@ -1153,7 +1157,7 @@ select {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-card-body);
 }
 @media (max-width: 600px) {
@@ -1318,7 +1322,7 @@ select {
   gap: 12px;
   padding-inline: 8px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-ink);
 }
 .study-rail-convo:hover {
@@ -1577,6 +1581,9 @@ select {
     height var(--motion-morph) var(--motion-ease-out),
     opacity var(--motion-feedback);
 }
+.goal-arc {
+  transition: stroke-dasharray var(--motion-morph) var(--motion-ease-out);
+}
 @keyframes wsp-grow-x {
   from {
     width: 0;
@@ -1674,7 +1681,7 @@ select {
       --exit-y: 100%;
     }
   }
-  .app-shell :is([role='menu'], .wsp-popover)[data-closing] {
+  .app-shell :is([role='menu'], .wsp-popover, .chat-flyout)[data-closing] {
     animation: wsp-exit var(--motion-feedback) ease-out forwards;
   }
   /* The composer's menus (+, Sessions' type) open upward from it, so they rise into place. */
@@ -1833,11 +1840,13 @@ select {
       }
     }
   }
+  /* A details element opens and closes in place: the interview setup, and any details marked .fold
+     (Paper LBO's assumptions, the placement test's answers). */
   @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
-    .setup-disclosure {
+    :is(.setup-disclosure, .fold) {
       interpolate-size: allow-keywords;
     }
-    .setup-disclosure::details-content {
+    :is(.setup-disclosure, .fold)::details-content {
       block-size: 0;
       overflow: clip;
       opacity: 0;
@@ -1846,30 +1855,17 @@ select {
         opacity 140ms ease-out,
         content-visibility var(--motion-disclosure) allow-discrete;
     }
-    .setup-disclosure[open]::details-content {
+    :is(.setup-disclosure, .fold)[open]::details-content {
       block-size: auto;
       opacity: 1;
     }
   }
 }
-/* Weekly goal's form: the ring between the select and the buttons previews the goal being picked,
-   only where the card has room for the whole ring. */
-.goal-preview {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  container-type: size;
-}
-@container (max-height: 104px) {
-  .goal-preview > * {
-    display: none;
-  }
-}
-
 /* Native selects retain keyboard/type-ahead behavior, including in browsers without custom pickers.
    Where the browser lets us draw the list: the value centered in the field, the list the field's
-   width and type, the chosen option in cyan with a check at its end, the one under the pointer or
-   keys on the row tint. */
+   width and type, always opening downward (never flipped over the field; it scrolls inside when
+   the window is short), the chosen option bold cyan on the Brand Soft tint (no check), the one
+   under the pointer or keys on the row tint. */
 @supports (appearance: base-select) {
   .app-workspace select,
   .app-workspace select::picker(select) {
@@ -1885,8 +1881,10 @@ select {
     display: none;
   }
   .app-workspace select::picker(select) {
+    position-area: block-end span-inline-end;
+    position-try: none;
     min-width: anchor-size(width);
-    max-height: min(320px, 50dvh);
+    max-height: min(400px, 100% - 12px);
     overflow: auto;
     margin-block: 6px;
     padding: 4px;
@@ -1904,18 +1902,16 @@ select {
     border-radius: 8px;
   }
   .app-workspace select option::checkmark {
-    order: 1;
-    margin-inline-start: auto;
-    color: var(--color-brand);
-    font-weight: 600;
-  }
-  .app-workspace select option:checked {
-    color: var(--color-brand);
-    font-weight: 500;
+    display: none;
   }
   .app-workspace select option:is(:hover, :focus-visible) {
     outline: none;
     background: var(--color-row);
+  }
+  .app-workspace select option:checked {
+    background: var(--color-brand-soft);
+    color: var(--color-brand);
+    font-weight: 600;
   }
   @media (pointer: coarse) {
     .app-workspace select option {
@@ -2061,7 +2057,7 @@ select {
   display: none;
 }
 /* Pinned and History beside the sidebar (ChatPanel): a modal dialog over a clear backdrop, placed
-   by the sidebar beside its trigger; it pops in (.enter-pop) and closes at once. */
+   by the sidebar beside its trigger; it pops in (.enter-pop) and fades out (data-closing). */
 .chat-flyout {
   position: fixed;
   inset: auto;
