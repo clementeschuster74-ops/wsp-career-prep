@@ -36,6 +36,7 @@ enum Routes {
         case coaching
         case mockInterviews = "mock-interviews"
         case reportCard = "report-card"
+        case path
         case resumeBuilder = "resume-builder"
         case coach
         case ask
@@ -52,6 +53,7 @@ enum Routes {
             case .coaching: "/sessions"
             case .mockInterviews: "/mock-interviews"
             case .reportCard: "/home"
+            case .path: "/path"
             case .resumeBuilder: "/resume-builder"
             case .coach: "/coach"
             case .ask: CoachBridge.ASK_PATH
@@ -64,18 +66,36 @@ enum Routes {
         }
     }
 
-    /// Inside Home: the placement test, the study plan's dialog, Your path and the achievements.
+    /// Inside Home: the placement test, the study plan's dialog and the achievements; Path, the
+    /// journey (it was Home's /home/path).
     static let TEST_PATH = "\(WebPage.reportCard.path)/test"
     static let PLAN_PATH = "\(WebPage.reportCard.path)?plan"
-    static let PATH_PATH = "\(WebPage.reportCard.path)/path"
+    static let PATH_PATH = WebPage.path.path
+
+    /// A mock interview of a fixed list of questions (by number, e.g. "BEH-1"), called `name`
+    /// (routes.ts `mockListUrl`): Home's next step starts one this way.
+    static func mockListUrl(name: String, numbers: [String]) -> String {
+        "\(WebPage.mockInterviews.path)/new?name=\(formEncode(name))&q=\(formEncode(numbers.joined(separator: ",")))"
+    }
+
+    /// `URLSearchParams`' encoding: letters, digits and `*-._` as they are, a space as `+`, the rest
+    /// as UTF-8 escapes.
+    static func formEncode(_ text: String) -> String {
+        let keep = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789*-._".utf8)
+        return text.utf8.map { b in
+            b == 32 ? "+" : keep.contains(b) ? String(UnicodeScalar(b)) : String(format: "%%%02X", b)
+        }.joined()
+    }
     static let ACHIEVEMENTS_PATH = "\(WebPage.reportCard.path)/achievements"
 
     /// Home's old addresses (it was Progress, and before that the Report Card and Focus Areas),
     /// moved to /home with whatever came after them: /progress/test is /home/test (`movedHome`).
     static func movedHome(_ path: String) -> String? {
         for old in ["/progress", "/report-card", "/focus-areas"] where path == old || path.hasPrefix(old + "/") {
-            return WebPage.reportCard.path + path.dropFirst(old.count)
+            return movedHome(WebPage.reportCard.path + path.dropFirst(old.count)) ?? WebPage.reportCard.path + path.dropFirst(old.count)
         }
+        // Home's old Your path is Path now.
+        if path == "/home/path" { return WebPage.path.path }
         return nil
     }
 
@@ -293,8 +313,6 @@ enum Routes {
             case "test":
                 // PlacementTest.tsx reads `params.has('new')`: its start page, even over a test taken.
                 return Target(page: .progress, path: [.placementTest(new: location.has("new"))])
-            case "path":
-                return Target(page: .progress, path: [.yourPath()])
             case "achievements":
                 return Target(page: .progress, path: [.achievements])
             default:
@@ -375,6 +393,9 @@ enum Routes {
 
         case .books:
             return Target(page: .books)
+
+        case .path:
+            return Target(page: .path)
         }
     }
 

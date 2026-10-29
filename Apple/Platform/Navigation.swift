@@ -6,6 +6,8 @@ import SwiftUI
 /// start screen, Chat, Study sessions and mock interviews; Questions holds Paper LBO as a tab.
 enum Page: String, Codable, Hashable, CaseIterable, Sendable {
     case progress = "report-card"
+    /// Path (the web's /path): the five stages as a winding map, a place of its own after Home.
+    case path
     case questions = "question-bank"
     case coach = "coaching"
     case resume = "resume-builder"
@@ -86,8 +88,8 @@ enum Route: Codable, Hashable, Sendable {
     /// The placement test (/home/test); `new` is the web's `?new`: its start page, even over a
     /// test already taken (Retake the test, Start again). Build it as `.placementTest()`.
     case placementTest(new: Bool = false)
-    /// Your path (/home/path): the five stages with their checklists; `stage` is the web's
-    /// `#fragment` (a `ReadyPath.StageId` raw value), the stage to open and scroll to.
+    /// Path (/path) opened from Home: the five stages as a map; `stage` is the web's `#fragment` (a
+    /// `ReadyPath.StageId` raw value), the stage to scroll to.
     case yourPath(stage: String? = nil)
     /// Every achievement (/home/achievements).
     case achievements
