@@ -247,21 +247,35 @@ struct NetworkingView: View {
         case .tasks: ("Give a conversation its next step", "Schedule a follow-up with a contact. You’ll see what’s due here when you return.")
         }
         let needsContact = screen.section == .tasks && !store.data.contacts.contains { !$0.archived }
-        return EmptyState(copy.title, message: copy.message) {
+        // As Questions' empty lists (the web's crm-empty, 2026-10-28): a plain 40 pt icon, the title
+        // and the one way to fill it, Import contacts first beside Add contact; the line under the
+        // title is for VoiceOver only.
+        return EmptyState(copy.title) {
             Image(icon: screen.section == .tasks ? "lucide.calendar-days" : "lucide.users-round")
-                .font(.system(size: 32))
+                .font(.system(size: 40, weight: .light))
                 .foregroundStyle(.muted)
+        } detail: {
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityLabel(copy.message)
         } actions: {
-            Button(needsContact ? "Add a contact first" : screen.section.addTitle) {
-                if needsContact { screen.show(.contacts) }
-                screen.add(in: store)
-            }
-            .pillButton(.primary)
-            if screen.section == .contacts {
-                Button("Import contacts") { screen.managingData = true }
-                    .pillButton(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { emptyActions(needsContact) }
+                VStack(spacing: 8) { emptyActions(needsContact) }
             }
         }
+    }
+
+    @ViewBuilder private func emptyActions(_ needsContact: Bool) -> some View {
+        if screen.section == .contacts {
+            Button("Import contacts") { screen.managingData = true }
+                .pillButton(.secondary)
+        }
+        Button(needsContact ? "Add a contact first" : screen.section.addTitle) {
+            if needsContact { screen.show(.contacts) }
+            screen.add(in: store)
+        }
+        .pillButton(.primary)
     }
 
     /// `empty('No matches here', …)` and the web's empty filtered states.

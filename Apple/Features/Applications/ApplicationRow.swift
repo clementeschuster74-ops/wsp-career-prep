@@ -1,145 +1,148 @@
 import SwiftUI
 
-// src/components/applications/Applications.tsx `ApplicationRow` and `StageSelect`: one row of the
-// tracker. The firm (or one application at it) with its role, dates and notes opens the details;
-// beside it the posting's link and the status, set right there. The status select is the system's
-// menu with the web's pill label (a dot, its words and the select's chevron). On a phone, or at large
-// text sizes, a row that doesn't fit on one line puts the status under the firm, as the web wraps it.
+// src/components/applications/Applications.tsx `ApplicationRow`, on iPhone: one firm (or one
+// application at it) as a row between hairlines, as DESIGN.md turns dense web tables into rows. The
+// first line is the table's first three columns: the star, the firm and its status, set right there.
+// Under it, what the other columns hold, each said in a word since there's no heading above: the
+// program's short name (linked to its posting), the opening and closing days in the table's fills,
+// the latest stage, the places, last year's opening, a cover letter, and the notes' first line. A
+// firm with several postings lists the rest under a disclosure. At accessibility sizes the status
+// moves under the firm, so every word stays whole.
 
 struct ApplicationRow: View {
     let row: ApplicationsLogic.Row
-    let open: () -> Void
-    let setStage: @MainActor @Sendable (ApplicationStage) -> Void
+    let program: ApplicationProgram
 
-    /// The firm and role: what the controls are named for.
-    private var name: String {
-        guard let role = row.app?.role, !role.isEmpty else { return row.firm }
-        return "\(row.firm), \(role)"
-    }
+    @Environment(ApplicationsStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var expanded = false
 
     var body: some View {
-        let details = ApplicationsLogic.details(row.app)
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 8) {
-                info(details)
-                controls
+        let shown = ApplicationsLogic.shown(row)
+        VStack(alignment: .leading, spacing: 4) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 0))
+            layout {
+                HStack(spacing: 0) {
+                    ApplicationStar(firm: row.firm, starred: row.app?.starred == true) {
+                        store.toggleStar(row.firm, in: program, app: row.app)
+                    }
+                    .padding(.leading, -12)
+                    Text(verbatim: row.firm)
+                        .font(.inter(.semibold, size: 16, relativeTo: .body))
+                        .foregroundStyle(.inkStrong)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                ApplicationStatusMenu(stage: row.stage, name: row.name) {
+                    store.setStage($0, firm: row.firm, in: program, app: row.app)
+                }
+                .padding(.leading, typeSize.isAccessibilitySize ? 32 : 0)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                info(details)
-                controls
+            details(shown)
+                .padding(.leading, 32)
+            if expanded {
+                ForEach(row.postings.dropFirst(), id: \.id) { posting(row: row, $0) }
+                    .padding(.leading, 32)
+                    .transition(Motion.transition(reduceMotion: reduceMotion))
             }
         }
+        .padding(.vertical, 6)
+        .listRowBackground(expanded ? Color.brandSoft : Color.surface)
     }
 
-    // MARK: The details
+    // MARK: The rest of the row
 
-    /// Opens the application (or the listed firm) in the sheet.
-    private func info(_ details: [String]) -> some View {
-        Button(action: open) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.firm)
-                    .font(.inter(.semibold, size: 16, relativeTo: .body))
+    @ViewBuilder private func details(_ shown: ApplicationsLogic.Shown) -> some View {
+        let app = row.app
+        let notOpen = shown.role.isEmpty && shown.link.isEmpty && row.live
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if row.postings.count > 1 {
+                Button {
+                    withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { expanded.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 9))
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
+                        Text("\(row.postings.count)").monospacedDigit()
+                    }
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.inkStrong)
-                if !details.isEmpty {
-                    Text(details.joined(separator: " · "))
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(.muted)
-                }
-                if let notes = row.app?.notes, !notes.isEmpty {
-                    Text(notes)
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(.cardBody)
-                        .padding(.top, 2)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: Self.target, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.borderless)
-        .accessibilityLabel((["Details for \(row.firm)"] + details + [row.app?.notes ?? ""]).filter { !$0.isEmpty }.joined(separator: ", "))
-    }
-
-    // MARK: The posting and the status
-
-    private var controls: some View {
-        HStack(spacing: 4) {
-            if let link = row.app?.link, let url = URL(string: link) {
-                Link(destination: url) {
-                    Image(icon: "lucide.external-link")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundStyle(.iconMuted)
-                        .frame(width: Self.target, height: Self.target)
-                        .contentShape(.rect)
+                    .frame(minWidth: 44, minHeight: 28, alignment: .leading)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Open the posting for \(name)")
-                .help("Open the posting")
+                .accessibilityLabel("All \(row.postings.count) postings at \(row.firm)")
+                .accessibilityValue(expanded ? "Expanded" : "Collapsed")
             }
-            StatusMenu(stage: row.stage, name: name, set: setStage)
+            if !shown.role.isEmpty || !shown.link.isEmpty || notOpen {
+                ApplicationProgramName(
+                    name: shown.role.isEmpty ? "Posting" : shown.role, link: shown.link, notOpen: notOpen
+                )
+            }
+        }
+        let bits = facts(shown, app: app)
+        if !bits.isEmpty {
+            Flow(spacing: 8, rowSpacing: 4) { ForEach(bits.indices, id: \.self) { bits[$0] } }
+        }
+        if let note = app?.notes.split(separator: "\n", omittingEmptySubsequences: false).first, !note.isEmpty {
+            Text(verbatim: String(note))
+                .font(ApplicationMetrics.text)
+                .foregroundStyle(.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// The web's 44 pt touch rule; the Mac's 36 pt pill.
-    fileprivate static var target: CGFloat {
-        #if os(macOS)
-        36
-        #else
-        44
-        #endif
-    }
-}
-
-/// `StageSelect`: the status, set in place. A ring before applying, Prep Cyan while it's in play,
-/// green for an offer, grey once rejected; the words say it too.
-private struct StatusMenu: View {
-    let stage: ApplicationStage
-    let name: String
-    let set: @MainActor @Sendable (ApplicationStage) -> Void
-
-    var body: some View {
-        Menu {
-            Picker("Status", selection: Binding(get: { stage }, set: set)) {
-                ForEach(ApplicationStage.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            HStack(spacing: 8) {
-                dot
-                Text(stage.label)
-                    .font(.inter(.medium, size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(stage == .notApplied ? Color.muted : .inkStrong)
-                Image(icon: "lucide.chevron-down")
-                    .imageScale(.small)
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 36)
-            .background(Color.surface, in: .capsule)
-            .overlay { Capsule().strokeBorder(Color.controlBorder) }
-            .frame(minHeight: ApplicationRow.target)
-            .contentShape(.rect)
+    /// The dates in their fills, then the latest stage, the places, last year and a cover letter.
+    private func facts(_ shown: ApplicationsLogic.Shown, app: JobApplication?) -> [AnyView] {
+        var out: [AnyView] = []
+        if let opens = shown.opens { out.append(AnyView(date("Opens", opens, .opens(opens, closes: shown.closes)))) }
+        if let closes = shown.closes { out.append(AnyView(date("Closes", closes, .closes(closes, opens: shown.opens)))) }
+        let places = ApplicationsStore.placesOf(shown.locations)
+        for text in [app?.latest ?? "", places.count > 1 ? "\(places.count) locations" : places.first ?? "",
+                     app?.lastYear.map { "Last year \(ApplicationsStore.dayLabel($0))" } ?? "",
+                     app?.coverLetter == .required ? "Cover letter" : ""] where !text.isEmpty {
+            out.append(AnyView(
+                Text(verbatim: text).font(ApplicationMetrics.text).foregroundStyle(.cardBody)
+                    .accessibilityLabel(text.hasSuffix("locations") ? places.joined(separator: ", ") : text == "Cover letter" ? "Cover letter required" : text)
+            ))
         }
-        .menuStyle(.button)
-        .buttonStyle(.borderless)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel("Status, \(name)")
-        .accessibilityValue(stage.label)
+        return out
     }
 
-    @ViewBuilder private var dot: some View {
-        Group {
-            switch stage {
-            case .notApplied: Circle().strokeBorder(Color.status, lineWidth: 1.5)
-            case .offer: Circle().fill(Color.progress)
-            case .rejected: Circle().fill(Color.iconFaint)
-            case .applied, .onlineTest, .interview, .superday: Circle().fill(Color.brand)
+    private func date(_ label: String, _ day: String, _ style: ApplicationDateStyle) -> some View {
+        Text(verbatim: "\(label) \(ApplicationsStore.dayLabel(day))")
+            .font(.inter(style.bold ? .semibold : .regular, size: 14, relativeTo: .subheadline))
+            .monospacedDigit()
+            .foregroundStyle(style.fill == nil ? (style.ink == .muted ? Color.muted : .cardBody) : style.ink)
+            .padding(.horizontal, style.fill == nil ? 0 : 6)
+            .padding(.vertical, style.fill == nil ? 0 : 1)
+            .background(style.fill ?? .clear, in: .rect(cornerRadius: 6))
+            .accessibilityValue(style.note)
+    }
+
+    /// One of the firm's other postings: its name, its dates and places.
+    private func posting(row: ApplicationsLogic.Row, _ p: FeedPosting) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ApplicationProgramName(name: p.role, link: p.closed ? "" : ApplicationsStore.cleanLink(p.url) ?? "")
+            Flow(spacing: 8, rowSpacing: 4) {
+                if let opens = p.opened { date("Opens", opens, .opens(opens, closes: p.closes)) }
+                if let closes = p.closes {
+                    date("Closes", closes, p.closed ? ApplicationDateStyle(fill: nil, ink: .muted, bold: false, note: "") : .closes(closes, opens: p.opened))
+                }
+                if !p.location.isEmpty {
+                    let places = ApplicationsStore.placesOf(p.location)
+                    Text(verbatim: places.count > 1 ? "\(places.count) locations" : p.location)
+                        .font(ApplicationMetrics.text).foregroundStyle(.cardBody)
+                        .accessibilityLabel(places.joined(separator: ", "))
+                }
             }
         }
-        .frame(width: 8, height: 8)
-        .accessibilityHidden(true)
+        .padding(.top, 4)
+        .accessibilityElement(children: .contain)
     }
 }

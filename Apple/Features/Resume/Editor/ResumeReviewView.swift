@@ -330,14 +330,14 @@ struct ResumeReviewView: View {
             }
             .pillButton(.primary)
             .disabled(reason != nil)
-            .accessibilityHint(reason ?? "")
-            // The longer fixed line held in place, so the card keeps its height while it works.
-            ZStack(alignment: .topLeading) {
-                Text(Self.assessWorking).hidden()
-                Text(reason ?? (retry ? coach.gradeFailed : nil) ?? "Reviews your writing and finished page without editing the resume.")
+            .accessibilityHint(reason ?? "Reviews your writing and finished page without editing the resume.")
+            // The line under the button speaks only when there's news (working, a retry, why it's
+            // off); at rest the button says it all and the line is VoiceOver's hint (2026-10-28).
+            if let news = reason ?? (retry ? coach.gradeFailed : nil) {
+                Text(news)
                     .foregroundStyle(retry && reason == nil ? Color.weak : Color.cardBody)
+                    .font(Self.secondary)
             }
-            .font(Self.secondary)
             fixButton(resume)
         }
     }
@@ -747,8 +747,10 @@ struct ResumeReviewView: View {
                 Text(verbatim: value).foregroundStyle(.cardBody)
             }
             if let earned, let maximum, maximum > 0 {
+                // A thin bar under the name and points: cyan, green once every point is earned
+                // (ats-score.mjs, 2026-10-28).
                 ProgressView(value: min(max(earned, 0), maximum), total: maximum)
-                    .progressViewStyle(MeterStyle(height: 4))
+                    .progressViewStyle(MeterStyle(height: 6, fill: earned >= maximum ? .progress : .brand))
                     .accessibilityHidden(true)
             }
             if !summary.isEmpty {

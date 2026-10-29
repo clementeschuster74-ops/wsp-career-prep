@@ -1,198 +1,228 @@
 import SwiftUI
 
-// src/components/applications/Applications.tsx: the application tracker, native. The banks a student
-// applies to, grouped Bulge Bracket, Elite Boutique, Middle Market, then More banks (folded until
-// opened) and the firms they added themselves (Your firms). Each row is a firm (or one application at
-// it) with its status set right there; the row opens the rest (role, dates, posting, notes) in a
-// sheet, which is also where an application is added or removed. Above the list: Show, the web's
-// strip of how many are at each stage, which also picks what's shown. Search and Sort are the system
-// search field and a bar menu.
+// src/components/applications/Applications.tsx: the application tracker, laid out like Trackr's
+// and with nothing Trackr lacks. One tab per recruiting program; every listed bank, grouped Bulge
+// Bracket, Elite Boutique, Middle Market and Regionals, each row a firm with the student's status
+// (set right there, with the star before it) and the program: its name and posting, when it opens
+// and closes, the latest stage, locations, last year's opening, materials and notes. Those come
+// from the firm's own careers site (JobFeeds) and from what the student saved before; entries at
+// firms not listed stay saved, not shown. The program, search and filters live in the window's
+// router, as the web keeps them in its address (/applications?program=sa-2028&status=applied).
 //
-// What changed and why, on every width:
-// - The web's Show strip (tabs with a count each; a select on phones) is a Show select with the
-//   counts in its options ("Interview (2)"), as Questions' Topic select replaced the web's chips
-//   (ChapterTabs): the system's menu, the same on iPhone, iPad and Mac.
-// - The web's Add application button and Sort select are bar items (a plus, and a menu of the four
-//   orders); search is the system's search field. What's shown, searched and sorted stays with this
-//   screen while it is open; the web keeps it in its address.
-// - The web's heading and its line under it: the heading is the bar's title; the line, saved on
-//   this device instead of in this browser, is the list's first row.
-// - The firm field's suggestions (the web's datalist) list under the field as you type.
-// - The web's details dialog is a form sheet with Cancel and Add or Save in its bar. It asks before
-//   discarding what was typed, which the web's dialog doesn't: a swipe down must not lose a note.
-// Native touches: the system list, menus, pickers, date pickers, search field and sheet; the posting
-// opens in the system browser.
+// What changed and why:
+// - iPad and Mac show the web's table (ApplicationsTable); iPhone shows each firm as a row between
+//   hairlines (ApplicationRow), as DESIGN.md turns dense web tables into rows.
+// - The program tabs are the web's pills on iPad and Mac; on iPhone the system menu picker with the
+//   full names (as Questions' view tabs), since five pills don't fit a phone's width.
+// - The web's filter bar (a bold name above each control) is the bar's Filters menu: My status and
+//   Location as checkmark lists that stay open while choices are made, Open status and Cover
+//   letter as pickers; the search is the system search field. The icon fills while a filter is on.
+// - The web's centered heading "Applications Tracker" is the bar's title.
+// Native touches: the system search field, menus and pickers; the posting opens in the browser.
 
 struct ApplicationsView: View {
     @Environment(ApplicationsStore.self) private var store
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    @State private var show = ApplicationsLogic.Show.all
-    @State private var sort = ApplicationsLogic.Sort.firm
-    @State private var query = ""
-    /// Groups the student opened or folded; until then More banks is folded in All firms.
+    @Environment(Router.self) private var router
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var feeds = JobFeedStore.shared
+    /// Groups the student folded; all open at first, like Trackr's.
     @State private var folds: [Firms.GroupID: Bool] = [:]
-    @State private var editing: Editing?
-
-    /// What the sheet is open on: an application, a listed firm not tracked yet, or a new one.
-    private struct Editing: Identifiable {
-        var app: JobApplication?
-        var firm = ""
-
-        var id: String { app?.id ?? "firm:\(firm)" }
-    }
 
     var body: some View {
-        let groups = ApplicationsLogic.groups(store.applications)
-        let shown = ApplicationsLogic.visible(groups, show: show, query: query, sort: sort)
+        @Bindable var router = router
+        let view = router.applicationsView
+        let groups = ApplicationsLogic.groups(
+            store.applications, program: view.program, postings: feeds.feeds.postings,
+            read: feeds.status == .ready ? feeds.feeds.firms : []
+        )
+        let shown = ApplicationsLogic.visible(groups, view: view)
         VStack(spacing: 0) {
-            showSelect(groups)
+            programs($router.applicationsView.program)
             if shown.isEmpty {
-                emptyState
+                EmptyState(ApplicationsLogic.empty(view)) {
+                    Image(icon: "lucide.search").font(.system(size: 40, weight: .light)).foregroundStyle(.muted)
+                }
+            } else if regular {
+                ApplicationsTable(groups: shown, program: view.program, folds: $folds)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
             } else {
-                list(shown)
+                list(shown, program: view.program)
             }
         }
-        // One column up to the web's 1120 pt on iPad and Mac.
-        .frame(maxWidth: 1120)
-        .frame(maxWidth: .infinity)
         .background(.page)
-        .navigationTitle("Applications")
+        .navigationTitle("Applications Tracker")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .searchable(text: $query, prompt: "Search firms and roles")
+        .searchable(text: $router.applicationsView.query, prompt: "Firm or program")
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                sortMenu
-                Button { editing = Editing() } label: { Label("Add application", icon: "lucide.plus") }
+            ToolbarItem(placement: .primaryAction) {
+                ApplicationFilters(view: $router.applicationsView, places: ApplicationsLogic.places(groups, picked: view.places))
             }
         }
-        .sheet(item: $editing) { ApplicationForm(app: $0.app, firm: $0.firm) }
+        .task { feeds.start() }
+        .onChange(of: scenePhase) { _, phase in feeds.setActive(phase == .active) }
     }
 
-    // MARK: Show and Sort
+    // MARK: Programs
 
-    /// The web's `<select>` for phones: "Show", options read "Interview (2)".
-    private func showSelect(_ groups: [ApplicationsLogic.Group]) -> some View {
-        let option = { (show: ApplicationsLogic.Show) in
-            "\(show.label) (\(ApplicationsLogic.count(show, groups, store.applications)))"
-        }
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            Text("Show")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
-                .accessibilityHidden(true)
-            Picker("Show", selection: $show) {
-                ForEach(ApplicationsLogic.Show.options) { Text(verbatim: option($0)).tag($0) }
+    @ViewBuilder private func programs(_ program: Binding<ApplicationProgram>) -> some View {
+        if regular {
+            Flow(spacing: 8) {
+                ForEach(ApplicationProgram.allCases) { p in
+                    ProgramPill(program: p, on: program.wrappedValue == p) { program.wrappedValue = p }
+                }
             }
-            .systemSelect("Show", value: option(show))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
-    }
-
-    private var sortMenu: some View {
-        Menu {
-            Picker("Sort", selection: $sort) {
-                ForEach(ApplicationsLogic.Sort.allCases) { Text($0.label).tag($0) }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Program")
+        } else {
+            Picker("Program", selection: program) {
+                ForEach(ApplicationProgram.allCases) { Text($0.label).tag($0) }
             }
-            .pickerStyle(.inline)
-        } label: {
-            Label("Sort", icon: "lucide.arrow-down-up")
+            .systemSelect("Program", value: program.wrappedValue.label)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
         }
-        .accessibilityValue(sort.label)
     }
 
-    // MARK: The list
+    // MARK: iPhone
 
-    private func list(_ shown: [ApplicationsLogic.Group]) -> some View {
+    private func list(_ groups: [ApplicationsLogic.Group], program: ApplicationProgram) -> some View {
         List {
-            Text("Set each firm’s status as you apply, and add any firm that isn’t listed. Open a row for its role, dates, posting and notes. Saved on this device.")
-                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                .foregroundStyle(.cardBody)
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-            ForEach(shown) { group in
-                let folded = isFolded(group.id)
-                header(group, folded: folded)
-                if !folded {
-                    ForEach(group.rows) { row in
-                        ApplicationRow(
-                            row: row,
-                            open: { editing = Editing(app: row.app, firm: row.firm) },
-                            setStage: { store.setStage($0, of: row) }
-                        )
-                        .listRowBackground(Color.surface)
+            ForEach(groups) { group in
+                let open = !(folds[group.id] ?? false)
+                Section {
+                    if open {
+                        ForEach(group.rows) { ApplicationRow(row: $0, program: program) }
                     }
+                } header: {
+                    ApplicationBand(label: group.label, open: open) { folds[group.id] = open }
                 }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
     }
+}
 
-    private func isFolded(_ id: Firms.GroupID) -> Bool {
-        folds[id] ?? ApplicationsLogic.startsFolded(id, show: show, query: query)
-    }
+/// A tier's band on iPhone: black, its fold mark and name; a press folds or opens it.
+struct ApplicationBand: View {
+    let label: String
+    let open: Bool
+    let toggle: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// A group's name and how many rows it shows; opens and folds it.
-    private func header(_ group: ApplicationsLogic.Group, folded: Bool) -> some View {
+    var body: some View {
         Button {
-            withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { folds[group.id] = !folded }
+            withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion), toggle)
         } label: {
-            HStack(spacing: 6) {
-                Image(icon: "lucide.chevron-down")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.iconMuted)
-                    .rotationEffect(.degrees(folded ? -90 : 0))
-                    .accessibilityHidden(true)
-                Text(group.label)
-                    .textStyle(.title)
-                    .foregroundStyle(.inkStrong)
-                Text("\(group.rows.count)")
-                    .textStyle(.label)
-                    .monospacedDigit()
-                    .foregroundStyle(.muted)
+            HStack(spacing: 8) {
+                ApplicationFoldIcon(open: open)
+                Text(label).font(ApplicationMetrics.text)
                 Spacer(minLength: 0)
             }
-            .multilineTextAlignment(.leading)
-            .frame(minHeight: 44)
+            .foregroundStyle(.onGrid)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: ApplicationMetrics.target)
+            .background(Color.gridBand)
             .contentShape(.rect)
         }
         .buttonStyle(.borderless)
+        .listRowInsets(EdgeInsets())
+        .accessibilityLabel(label)
+        .accessibilityValue(open ? "Expanded" : "Collapsed")
         .accessibilityAddTraits(.isHeader)
-        .accessibilityValue(folded ? "Collapsed" : "Expanded")
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 0, trailing: 16))
-    }
-
-    // MARK: Nothing to show
-
-    private var emptyState: some View {
-        let copy = ApplicationsLogic.empty(show: show, query: query)
-        return EmptyState(copy.title, message: copy.message) {
-            Image(icon: Utils.trim(query).isEmpty ? "lucide.briefcase-business" : "lucide.search")
-                .font(.system(size: 32))
-                .foregroundStyle(.muted)
-        } actions: {
-            Button("Show all firms") {
-                show = .all
-                query = ""
-            }
-            .pillButton(.secondary)
-        }
     }
 }
 
-#Preview {
-    NavigationStack {
-        ApplicationsView()
+/// A program tab on iPad and Mac: the web's pill, teal, the open one navy (light); quiet teal, the
+/// open one bright (dark).
+private struct ProgramPill: View {
+    let program: ApplicationProgram
+    let on: Bool
+    let choose: () -> Void
+
+    var body: some View {
+        Button(action: choose) {
+            Text(program.label)
+                .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                .foregroundStyle(on ? Color.onPillOn : .onPill)
+                .padding(.horizontal, 20)
+                .frame(minHeight: 32)
+                .background(on ? Color.pillOn : .pill, in: .capsule)
+                .frame(minHeight: ApplicationMetrics.target)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+        .accessibilityAddTraits(on ? [.isSelected] : [])
     }
-    .environment(ApplicationsStore(defaults: nil))
+}
+
+/// The web's filter bar as the bar's Filters menu: My status (any number), Open status, Location
+/// (any number, from the places shown) and Cover letter, each "No filter" until chosen.
+private struct ApplicationFilters: View {
+    @Binding var view: ApplicationsLogic.Query
+    let places: [String]
+
+    var body: some View {
+        let count = view.status.count + view.places.count + (view.open == nil ? 0 : 1) + (view.cover == nil ? 0 : 1)
+        Menu {
+            Menu("My status") {
+                ForEach(ApplicationStage.allCases) { stage in
+                    Toggle(stage.label, isOn: Binding(
+                        get: { view.status.contains(stage) },
+                        set: { if $0 { view.status.insert(stage) } else { view.status.remove(stage) } }
+                    ))
+                    .menuActionDismissBehavior(.disabled)
+                }
+            }
+            Picker("Open status", selection: $view.open) {
+                Text("No filter").tag(ApplicationsLogic.OpenFilter?.none)
+                ForEach(ApplicationsLogic.OpenFilter.allCases) { Text($0.label).tag(Optional($0)) }
+            }
+            .pickerStyle(.menu)
+            Menu("Location") {
+                if places.isEmpty {
+                    Text("No locations yet")
+                } else {
+                    ForEach(places, id: \.self) { place in
+                        let on = view.places.contains { $0.lowercased() == place.lowercased() }
+                        Toggle(place, isOn: Binding(
+                            get: { on },
+                            set: { pick in
+                                view.places.removeAll { $0.lowercased() == place.lowercased() }
+                                if pick { view.places.append(place) }
+                            }
+                        ))
+                        .menuActionDismissBehavior(.disabled)
+                    }
+                }
+            }
+            Picker("Cover letter", selection: $view.cover) {
+                Text("No filter").tag(CoverLetter?.none)
+                ForEach(CoverLetter.allCases) { Text($0.label).tag(Optional($0)) }
+            }
+            .pickerStyle(.menu)
+            if count > 0 {
+                Divider()
+                Button("Clear filters") {
+                    view.status = []
+                    view.open = nil
+                    view.places = []
+                    view.cover = nil
+                }
+            }
+        } label: {
+            Label("Filters", systemImage: count > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+        }
+        .accessibilityValue(count > 0 ? "\(count) on" : "")
+    }
 }
