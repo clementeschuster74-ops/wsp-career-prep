@@ -16,6 +16,8 @@ enum Progress {
         var verdict: Drill.Verdict
         var points: [Drill.PointResult]
         var helped: Bool?
+        /// They took a hint, so it's Almost There at best.
+        var hinted: Bool?
         var wording: String?
         /// What it missed, in a sentence, when the AI scored it.
         var takeaway: String?
@@ -40,6 +42,7 @@ enum Progress {
         var verdict: Drill.Verdict
         var points: [Drill.PointResult]?
         var helped: Bool?
+        var hinted: Bool?
         var takeaway: String?
         var delivery: Drill.Delivery?
     }
@@ -237,11 +240,19 @@ enum Progress {
             /// A Coffee chat or Resume story (mock.ts FORMATS) and the suggested interview it began as.
             var format: Format?
             var from: String?
+            /// A fixed list of questions (by number) to ask, and what to call it: the pool is exactly these.
+            var list: MockList?
 
             enum Format: String, Codable, Hashable, Sendable {
                 case coffeeChat = "coffee-chat"
                 case resumeStory = "resume-story"
             }
+        }
+
+        /// mock.ts `MockList`: a mock built from a fixed list of questions (by number), and its name.
+        struct MockList: Codable, Hashable, Sendable {
+            var name: String
+            var numbers: [String]
         }
 
         /// The question being asked now, and whether its follow-up is out.
@@ -455,7 +466,7 @@ enum Progress {
     /// attempts, or when the last attempt has no points (an earlier attempt never stands in).
     static func lastScore(_ record: DrillRecord? = nil) -> Int? {
         guard let last = record?.attempts?.last, !last.points.isEmpty else { return nil }
-        return Drill.outOf10(last.points, last.helped ?? false, last.delivery)
+        return Drill.outOf10(last.points, last.helped ?? false, last.delivery, last.hinted ?? false)
     }
 
     /// Which score band a question falls in, for the Question Bank's Score filter.
@@ -521,6 +532,7 @@ enum Progress {
     /// A mock interview's short name, for lists.
     static func mockTitle(_ m: MockInterview) -> String {
         if let format = m.setup.format { return FORMAT_NAME[format]! }
+        if let list = m.setup.list { return list.name }
         let mix = MIX_NAME[m.setup.mix] ?? m.setup.mix
         if m.setup.length == "superday" { return "Superday · \(mix)" }
         let what = m.setup.topics.isEmpty ? mix : m.setup.topics.joined(separator: ", ")
@@ -887,13 +899,14 @@ enum Progress {
               let verdict = readVerdict(x["verdict"]),
               let points = x["points"]?.list({ $0.stringValue.flatMap(Drill.PointResult.init(rawValue:)) }),
               let helped = optional(x["helped"], { $0.boolValue }),
+              let hinted = optional(x["hinted"], { $0.boolValue }),
               let wording = optional(x["wording"], { $0.stringValue }),
               let takeaway = optional(x["takeaway"], { $0.stringValue }),
               let delivery = optional(x["delivery"], readDelivery),
               let from = optional(x["from"], { $0.stringValue })
         else { return nil }
         return Attempt(
-            at: at, verdict: verdict, points: points, helped: helped, wording: wording, takeaway: takeaway,
+            at: at, verdict: verdict, points: points, helped: helped, hinted: hinted, wording: wording, takeaway: takeaway,
             delivery: delivery, from: from
         )
     }
@@ -994,6 +1007,10 @@ enum Progress {
               let topics = setup?["topics"]?.strings,
               let format = optional(setup?["format"], { $0.stringValue.flatMap(MockInterview.Setup.Format.init(rawValue:)) }),
               let from = optional(setup?["from"], { $0.stringValue }),
+              let list = optional(setup?["list"], { l -> MockInterview.MockList? in
+                  guard let name = l["name"]?.stringValue, let numbers = l["numbers"]?.strings else { return nil }
+                  return MockInterview.MockList(name: name, numbers: numbers)
+              }),
               let setupTurns = optional(x["setupTurns"], { $0.list(readSetupTurn) }),
               let current = optional(x["current"], { c -> MockInterview.Current? in
                   guard let number = c["number"]?.stringValue, let asked = c["asked"]?.stringValue, let followUp = c["followUp"]?.boolValue,
@@ -1019,7 +1036,7 @@ enum Progress {
                 mix: mix, topics: topics, source: source, difficulty: difficulty, length: length,
                 // The web doesn't check these: a value of another type is left out, the mock kept.
                 count: setup?["count"]?.numberValue, whole: setup?["whole"]?.boolValue,
-                format: format, from: from
+                format: format, from: from, list: list
             ),
             setupTurns: setupTurns, startedAt: startedAt, updatedAt: updatedAt, done: done, current: current,
             target: target, rounds: rounds, summary: summary

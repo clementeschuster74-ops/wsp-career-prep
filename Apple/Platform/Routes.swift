@@ -356,7 +356,15 @@ enum Routes {
 
         case .mockInterviews:
             let open = subpath(path, .mockInterviews)
-            if open == NEW { return Target(page: .coach, path: [.mockSetup(start: location.get("start"))]) }
+            if open == NEW {
+                // ?name=…&q=BEH-1,BEH-2: a mock of exactly those questions (the web's mockListUrl).
+                let list = Mock.listOf(
+                    name: location.get("name"),
+                    numbers: (location.get("q") ?? "").split(separator: ",", omittingEmptySubsequences: false).map(String.init),
+                    in: catalog
+                )
+                return Target(page: .coach, path: [.mockSetup(start: location.get("start"), list: list)])
+            }
             if let open { return Target(page: .coach, path: [.mock(id: open)]) }
             // Old links (?source=needs-work) open setup on that list.
             if let source = location.get("source"), MOCK_SOURCES.contains(source) {

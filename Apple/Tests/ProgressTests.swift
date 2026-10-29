@@ -338,6 +338,40 @@ struct ProgressTests {
         #expect(restored.state.badges.keys.sorted() == ["first-drill"])
     }
 
+    @Test func aSavedMockReadsWithOrWithoutAFixedListAndAMalformedListDropsTheMock() throws {
+        func mock(_ id: String, _ extra: String = "") -> String {
+            #"""
+            "\#(id)":{"id":"\#(id)","role":"Investment Banking","startedAt":1,"updatedAt":1,"done":true,"target":"medium",
+              "setup":{"mix":"full","topics":[],"source":"all","difficulty":"mixed","length":"interview"\#(extra)},
+              "rounds":[{"turns":[],"answers":[]}]}
+            """#
+        }
+        let text = """
+            {"kind":"\(P.BACKUP)","version":1,"progress":{"mocks":{\(mock("old")),
+              \(mock("listed", #","list":{"name":"Valuation drills","numbers":["VAL-3"]}"#)),
+              \(mock("bad", #","list":{"name":"Valuation drills","numbers":[3]}"#))},
+              "drills":{"acc-statements-001":{"verdict":"almost","at":9,"attempts":[
+                {"at":9,"verdict":"almost","points":["hit","hit"],"hinted":true}]}}}}
+            """
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup(text, in: catalog)
+        #expect(p.state.mocks.keys.sorted() == ["listed", "old"])
+        let old = try #require(p.mockById("old"))
+        #expect(old.setup.list == nil)
+        #expect(P.mockTitle(old) == "Full interview · Standard length")
+        let listed = try #require(p.mockById("listed"))
+        #expect(listed.setup.list == .init(name: "Valuation drills", numbers: ["VAL-3"]))
+        #expect(P.mockTitle(listed) == "Valuation drills")
+        // A hint caps the attempt at Almost There, and the flag survives a backup of it.
+        #expect(P.lastScore(p.state.drills["acc-statements-001"]) == 9)
+        let again = ProgressStore(fileURL: nil)
+        try again.restoreBackup(p.backupText(), in: catalog)
+        #expect(again.state == p.state)
+        #expect(again.state.drills["acc-statements-001"]?.attempts?.last?.hinted == true)
+        p.recordDrill("acc-statements-002", .init(verdict: .almost, points: [.hit], hinted: true))
+        #expect(p.state.drills["acc-statements-002"]?.attempts?.last?.hinted == true)
+    }
+
     @Test func aMockFormatOrDeliveryTheWebWouldRejectDropsTheMock() throws {
         let good = try #require(P.parse(Data(#"""
             {"mocks":{"m":{"id":"m","role":"r","startedAt":1,"updatedAt":2,"done":true,"target":"medium",

@@ -43,13 +43,13 @@ struct MockInterviewsView: View {
 
     /// Which page a route shows (MockInterviews.tsx:35-54); nil for routes that aren't a mock's.
     enum Screen: Hashable, Sendable {
-        case setup(start: String?)
+        case setup(start: String?, list: Mock.List? = nil)
         case interview(id: String)
     }
 
     nonisolated static func screen(for route: Route) -> Screen? {
         switch route {
-        case .mockSetup(let start): .setup(start: start)
+        case .mockSetup(let start, let list): .setup(start: start, list: list)
         case .mock(let id): .interview(id: id)
         default: nil
         }
@@ -67,10 +67,11 @@ struct MockInterviewsView: View {
         let active = onScreen && Self.isCurrent(route, page: router.page, paths: router.paths)
         Group {
             switch Self.screen(for: route) {
-            case .setup(let start):
-                MockCoordinator(start: start, message: handed?.message, voice: handed?.voice ?? false, active: active)
-                    // The web's key `${start}:${message}`: a new suggestion or message starts over.
-                    .id([start, handed?.message])
+            case .setup(let start, let list):
+                MockCoordinator(start: start, list: list, message: handed?.message, voice: handed?.voice ?? false, active: active)
+                    // The web's key `${start}:${q}:${name}:${message}`: a new suggestion, list or
+                    // message starts over.
+                    .id([start, list?.name, list?.numbers.joined(separator: ","), handed?.message])
             case .interview(let id):
                 InterviewRunnerView(id: id, active: active, onNew: { CoachMode.openMockSetup(router: router) })
             case nil:

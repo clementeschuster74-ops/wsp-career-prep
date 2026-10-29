@@ -562,7 +562,7 @@ struct SessionView: View {
             fromDrill = SessionAI.FromDrill(
                 number: fromQuestion.number,
                 q: fromQuestion.q,
-                score: Double(Drill.outOf10(last.points, last.helped ?? false, last.delivery)),
+                score: Double(Drill.outOf10(last.points, last.helped ?? false, last.delivery, last.hinted ?? false)),
                 takeaway: last.takeaway ?? ""
             )
         }
