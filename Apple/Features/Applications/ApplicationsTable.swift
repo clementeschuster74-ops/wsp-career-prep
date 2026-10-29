@@ -198,7 +198,7 @@ struct ApplicationsTable: View {
                         .font(.system(size: 9))
                         .foregroundStyle(.inkStrong)
                         .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .frame(width: 28, height: ApplicationMetrics.target)
+                        .frame(width: ApplicationMetrics.target, height: ApplicationMetrics.target)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)

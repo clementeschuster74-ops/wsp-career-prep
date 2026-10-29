@@ -30,7 +30,9 @@ struct ResumeRewriteSheet: View {
     @State private var prompts: [String: String] = [:]
     @State private var index = 0
     @State private var working: Task<Void, Never>?
-    @State private var checking = false
+    @State private var checking: Task<Void, Never>?
+    /// The student pressed Cancel on the request in flight.
+    @State private var stopped = false
     @State private var status: String?
     @State private var ask = ""
     /// The resume generation the options were written for.
@@ -55,7 +57,7 @@ struct ResumeRewriteSheet: View {
     private var option: JSONValue? { options.indices.contains(index) ? options[index] : nil }
     private var optionID: String { option?.text("id") ?? "" }
     private var text: String { edits[optionID] ?? option?.text("text") ?? "" }
-    private var busy: Bool { working != nil || checking }
+    private var busy: Bool { working != nil || checking != nil }
     private var stale: Bool { generation != library.generation && !options.isEmpty }
     private var targetLines: Int { node?["targetLines"]?.integerValue.map { min(max($0, 1), 6) } ?? 2 }
 
@@ -69,7 +71,7 @@ struct ResumeRewriteSheet: View {
                         .padding(.leading, 12)
                         .overlay(alignment: .leading) { Rectangle().fill(Color.cardBorder).frame(width: 3) }
                 }
-                if working != nil || status != nil {
+                if working != nil || status != nil || (options.isEmpty && stopped) {
                     Section { statusRow }
                 }
                 if option != nil {
@@ -89,7 +91,7 @@ struct ResumeRewriteSheet: View {
             }
         }
         .task { if options.isEmpty, working == nil { generate(instruction: Self.goals["improve"]!) } }
-        .onDisappear { working?.cancel() }
+        .onDisappear { working?.cancel(); checking?.cancel() }
     }
 
     // MARK: Parts
@@ -107,14 +109,24 @@ struct ResumeRewriteSheet: View {
                 Button("Cancel") {
                     working?.cancel()
                     working = nil
+                    stopped = true
                 }
                 .buttonStyle(.borderless)
             }
             .font(.inter(.regular, size: 15, relativeTo: .subheadline))
-        } else if let status {
-            Text(status)
-                .font(.inter(.regular, size: 15, relativeTo: .subheadline))
-                .foregroundStyle(.weak)
+        } else {
+            if let status {
+                Text(status)
+                    .font(.inter(.regular, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(.weak)
+            }
+            // Nothing to show after a Cancel or a failure: ask again from here.
+            if options.isEmpty {
+                Button("Try again") { generate(instruction: Self.goals["improve"]!) }
+                    .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(.brand)
+                    .buttonStyle(.borderless)
+            }
         }
     }
 
@@ -141,7 +153,7 @@ struct ResumeRewriteSheet: View {
     }
 
     @ViewBuilder private var actions: some View {
-        Button(checking ? "Checking…" : "Replace bullet") { replace() }
+        Button(checking != nil ? "Checking…" : "Replace bullet") { replace() }
             .pillButton(.brand)
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(busy || stale || Utils.trim(text).isEmpty)
@@ -245,6 +257,7 @@ struct ResumeRewriteSheet: View {
     private func generate(instruction: String, source: String = "", feedback: String = "") {
         guard let resume = library.current, node != nil else { return }
         status = nil
+        stopped = false
         let started = library.generation
         let keep = generation == started ? options : []
         let body: JSONValue = .object([
@@ -297,11 +310,12 @@ struct ResumeRewriteSheet: View {
             "targetLines": .number(Double(targetLines)), "option": sent, "applyMode": .string("replace"),
         ])
         let started = library.generation
-        checking = true
         status = nil
-        Task {
-            defer { checking = false }
+        checking = Task {
+            defer { checking = nil }
             let reply = await ResumeGateway.live.post("/api/validate-proposal", body, timeout: .seconds(45))
+            // Closed while checking: the student backed out, so nothing is applied.
+            guard !Task.isCancelled else { return }
             guard library.generation == started else {
                 status = "The resume, proposal, evidence, or fit target changed during validation. No changes were applied."
                 return
@@ -341,6 +355,7 @@ struct ResumeRewriteSheet: View {
     private func close() {
         working?.cancel()
         working = nil
+        checking?.cancel()
         dismiss()
     }
 }

@@ -359,8 +359,10 @@ enum JobFeeds {
         retry?.cancel()
         retry = Task { [weak self] in
             try? await Task.sleep(for: delay)
-            guard !Task.isCancelled else { return }
-            await self?.load()
+            guard !Task.isCancelled, let self else { return }
+            // load() cancels a pending retry; this one is no longer pending, so it mustn't cancel itself.
+            self.retry = nil
+            await self.load()
         }
     }
 
