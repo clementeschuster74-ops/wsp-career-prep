@@ -106,9 +106,11 @@ private struct LevelSheet: View {
 /// concepts, the count in its middle, and the days practiced under it. The pencil turns into a
 /// check and puts − and + either side of the ring: each steps the goal (5 to 50) and saves it at
 /// once, the ring easing to it, so nothing on the tile moves. Reached, the ring turns Progress Green
-/// with a check.
+/// with a check. Compact (iPhone, beside the level, so the first screen holds the hero and the
+/// glance): a 56 pt ring beside the count, the days under it, and − and + in the days' place.
 struct WeeklyGoalTile: View {
     let progress: Progress.State
+    var compact = false
 
     @Environment(GoalsStore.self) private var goalsStore
     @Environment(RoleStore.self) private var roles
@@ -117,55 +119,101 @@ struct WeeklyGoalTile: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editing = false
 
-    init(progress: Progress.State) {
+    init(progress: Progress.State, compact: Bool = false) {
         self.progress = progress
+        self.compact = compact
     }
 
     var body: some View {
         let goal = goalsStore.goals.weeklyGoal
         let done = Activity.practiceThisWeek(progress)
         let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: goal) ?? 0
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text("Weekly goal")
-                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.inkStrong)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                Button {
-                    withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) { editing.toggle() }
-                } label: {
-                    Image(icon: editing ? "lucide.check" : "lucide.pencil")
-                        .font(.system(size: 17, weight: editing ? .semibold : .regular))
-                        .foregroundStyle(editing ? Color.brand : Color.iconMuted)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
+        Group {
+            if compact {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        GoalRing(done: done, goal: goal, small: true)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("\(Text(String(done)).font(.inter(.bold, size: 22, relativeTo: .title2)).foregroundStyle(.inkStrong)) \(Text("of \(goal)").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.cardBody))")
+                                .monospacedDigit()
+                                .contentTransition(.numericText())
+                                .accessibilityHidden(true)
+                            title(size: 13)
+                        }
+                    }
+                    // The days, or − and + in their place while editing; the pencil at the end.
+                    HStack(spacing: 0) {
+                        ZStack {
+                            WeekDots(week: Activity.weekByDay(progress))
+                                .opacity(editing ? 0 : 1)
+                                .accessibilityHidden(editing)
+                            if editing {
+                                HStack(spacing: 0) {
+                                    stepper(-1, disabled: at <= 0)
+                                    stepper(1, disabled: at >= GoalsStore.WEEKLY_GOALS.count - 1)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                        pencil.padding(.trailing, -10)
+                    }
+                    .frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
-                .padding(.trailing, -12)
-                .accessibilityLabel("Change weekly goal")
-                .accessibilityAddTraits(editing ? .isSelected : [])
-            }
-            .frame(minHeight: 32)
-            HStack(spacing: 12) {
-                if editing { stepper(-1, disabled: at <= 0) }
-                GoalRing(done: done, goal: goal)
-                if editing { stepper(1, disabled: at >= GoalsStore.WEEKLY_GOALS.count - 1) }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
-            WeekDots(week: Activity.weekByDay(progress))
+                .padding(.horizontal, 14)
                 .padding(.top, 12)
+                .padding(.bottom, 8)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 8) {
+                        title(size: 15)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        pencil.padding(.trailing, -12)
+                    }
+                    .frame(minHeight: 32)
+                    HStack(spacing: 12) {
+                        if editing { stepper(-1, disabled: at <= 0) }
+                        GoalRing(done: done, goal: goal)
+                        if editing { stepper(1, disabled: at >= GoalsStore.WEEKLY_GOALS.count - 1) }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
+                    WeekDots(week: Activity.weekByDay(progress))
+                        .padding(.top, 12)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 14)
+            }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .homeCardSurface()
         .sensoryFeedback(.selection, trigger: goal)
         .sensoryFeedback(.success, trigger: done >= goal) { was, now in !was && now }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Weekly goal")
+    }
+
+    private func title(size: CGFloat) -> some View {
+        Text("Weekly goal")
+            .font(.inter(size > 13 ? .semibold : .regular, size: size, relativeTo: size > 13 ? .subheadline : .footnote))
+            .foregroundStyle(size > 13 ? Color.inkStrong : Color.cardBody)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The pencil, a check while editing.
+    private var pencil: some View {
+        Button {
+            withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) { editing.toggle() }
+        } label: {
+            Image(icon: editing ? "lucide.check" : "lucide.pencil")
+                .font(.system(size: 17, weight: editing ? .semibold : .regular))
+                .foregroundStyle(editing ? Color.brand : Color.iconMuted)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Change weekly goal")
+        .accessibilityAddTraits(editing ? .isSelected : [])
     }
 
     /// A round − or +: steps the goal and saves it at once.
@@ -202,8 +250,12 @@ struct WeeklyGoalTile: View {
 private struct GoalRing: View {
     let done: Int
     let goal: Int
+    /// 56 pt with nothing in its middle but the check: the count sits beside it.
+    var small = false
 
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 96
+    @ScaledMetric(relativeTo: .body) private var large: CGFloat = 96
+    @ScaledMetric(relativeTo: .body) private var compact: CGFloat = 56
+    private var size: CGFloat { small ? compact : large }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -224,16 +276,18 @@ private struct GoalRing: View {
                         .frame(width: 20, height: 20)
                         .background(Color.progress, in: .circle)
                 }
-                Text(String(done))
-                    .font(.inter(.bold, size: 26, relativeTo: .title2))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .foregroundStyle(.inkStrong)
-                Text("of \(goal)")
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .foregroundStyle(.cardBody)
+                if !small {
+                    Text(String(done))
+                        .font(.inter(.bold, size: 26, relativeTo: .title2))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .foregroundStyle(.inkStrong)
+                    Text("of \(goal)")
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .foregroundStyle(.cardBody)
+                }
             }
         }
         .padding(size * 0.04)

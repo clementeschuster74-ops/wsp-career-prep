@@ -11,9 +11,10 @@ import SwiftUI
 //   At a glance      the bento: the level beside the weekly goal, then the four counts.
 //   Quick actions, Upcoming dates, Achievements, Your progress (Weak spots, Mock interviews, the
 //                    Score trend, By topic): titled sections of full-width cards.
-// iPhone: one column in that order, 16 pt margins. iPad and Mac: a main column (the hero, Quick
-// actions, Your progress) beside a 340 pt rail (At a glance, Upcoming dates, Achievements), at most
-// 1120 wide. At accessibility text sizes everything is one column. The practice streak is the top
+// iPhone: one column in that order, 16 pt margins; the first screen holds the hero and the glance
+// (a compact weekly goal, fewer hero rows on a short screen, spare height spread into them). iPad
+// and Mac: a main column (the hero, Quick actions, Achievements) beside a 340 pt rail (At a
+// glance, Upcoming dates), Your progress under both, at most 1120 wide. At accessibility text sizes everything is one column. The practice streak is the top
 // bar's flame. The greeting, with the interview countdown under it when there is one, is the bar's
 // title on iPad and Mac; on iPhone it heads the page and wraps.
 //
@@ -166,9 +167,20 @@ private struct HomePage: View {
     @State private var frames: [Slot: Span] = [:]
     /// How far the page has scrolled, up to the largest lift (past it nothing here changes).
     @State private var scrolled: CGFloat = 0
+    /// How far the page can scroll at all. The lift is drawn (an offset), so it adds no height: a
+    /// lift larger than this would leave the page's end out of reach.
+    @State private var range: CGFloat = 0
+    /// iPhone: the hero's rows, three unless fewer let the glance fit the first screen too; and
+    /// whether the glance doesn't fit even with none (large text), when it keeps three and the
+    /// glance moves on.
+    @State private var rows = Self.ROWS
+    @State private var gaveUp = false
 
-    /// The sections in reading order. Wide, the hero, Quick actions and Your progress make the
-    /// main column; At a glance, Upcoming dates and Achievements the rail.
+    private static let ROWS = 3
+
+    /// The sections in reading order. Wide, the hero, Quick actions and Achievements make the main
+    /// column, At a glance and Upcoming dates the rail (the web's middle and right columns), and
+    /// Your progress runs under both.
     private enum Slot: Int, CaseIterable {
         case hero, glance, quick, upcoming, achievements, progress
     }
@@ -191,8 +203,8 @@ private struct HomePage: View {
     private func column(_ slot: Slot) -> Int {
         guard wide else { return 0 }
         switch slot {
-        case .hero, .quick, .progress: return 0
-        case .glance, .upcoming, .achievements: return 1
+        case .hero, .quick, .achievements, .progress: return 0
+        case .glance, .upcoming: return 1
         }
     }
 
@@ -217,7 +229,7 @@ private struct HomePage: View {
                         VStack(alignment: .leading, spacing: 0) {
                             slot(.hero) { hero }
                             slot(.quick) { QuickActionsSection(data: data, quick: tiles.quick) }
-                            slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
+                            slot(.achievements) { AchievementsSection(badges: tiles.badges) }
                         }
                         // Each column at its own height: offered the row's, the tiles grew to fill it.
                         .fixedSize(horizontal: false, vertical: true)
@@ -225,11 +237,11 @@ private struct HomePage: View {
                         VStack(alignment: .leading, spacing: 0) {
                             slot(.glance) { glance }
                             slot(.upcoming) { UpcomingSection(progress: data.progress) }
-                            slot(.achievements) { AchievementsSection(badges: tiles.badges) }
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(width: 340)
                     }
+                    slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
                 } else {
                     slot(.hero) { hero }
                     slot(.glance) { glance }
@@ -252,6 +264,11 @@ private struct HomePage: View {
             let next = min(y, maxLift)
             if next != scrolled { scrolled = next }
         }
+        .onScrollGeometryChange(for: CGFloat.self) {
+            max(0, $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom - $0.containerSize.height)
+        } action: { _, next in
+            range = next
+        }
         .hidesTabBarOnScroll()
         // Laid out inside the safe area: the first screen's height, then what the page runs on under.
         // Measured at the top only: the tab bar hiding as the page scrolls changes what lies under.
@@ -260,19 +277,38 @@ private struct HomePage: View {
         } action: { next in
             if scrolled == 0 || next.width != fold.width { fold = next }
         }
+        // A new screen or text size: try three rows again.
+        .onChange(of: fold) { rows = Self.ROWS; gaveUp = false }
+        .onChange(of: typeSize) { rows = Self.ROWS; gaveUp = false }
+        // iPhone: one row fewer while the glance runs past the first screen, down to none (the
+        // smallest iPhones); if even that's too tall (large text), three rows and the glance moves on.
+        .onChange(of: frames) {
+            guard !wide, !gaveUp, fold.visible > 0, let g = frames[.glance], g.maxY > fold.visible else { return }
+            if shownRows > 0 { rows = shownRows - 1 } else { rows = Self.ROWS; gaveUp = true }
+        }
     }
 
     private static let page = "home.page"
 
     private var hero: some View {
-        HomeHero(data: data, others: tiles.others, limit: wide ? 5 : 3)
+        HomeHero(data: data, others: tiles.others, limit: wide ? 5 : rows, extra: spread)
     }
 
-    /// At a glance: on iPhone the level beside the weekly goal over the counts in a row; in the
-    /// rail the level, the counts two by two, then the weekly goal.
+    private var shownRows: Int { min(rows, tiles.others.count) }
+
+    /// iPhone: what's left under the glance on the first screen goes to the hero's rows, at most
+    /// 12 pt each (the web's rows spread out), so the screen ends at the glance with no gap.
+    private var spread: CGFloat {
+        guard !wide, !gaveUp, shownRows > 0, fold.visible > 0,
+              let g = frames[.glance], g.maxY <= fold.visible else { return 0 }
+        return min(fold.visible - g.maxY, CGFloat(shownRows) * 12)
+    }
+
+    /// At a glance: on iPhone the level beside the compact weekly goal over the counts in a row; in
+    /// the rail the level, the counts two by two, then the weekly goal.
     @ViewBuilder private var glance: some View {
         let level = LevelTile(report: data.report)
-        let goal = WeeklyGoalTile(progress: data.progress)
+        let goal = WeeklyGoalTile(progress: data.progress, compact: !wide && !typeSize.isAccessibilitySize)
         VStack(spacing: 12) {
             if wide {
                 level
@@ -293,29 +329,39 @@ private struct HomePage: View {
     /// Where each column's first cut section starts, and how much lower it (and what follows it in
     /// the column) is drawn: down past the screen's bottom edge, so the first screen ends at the
     /// last section that fits. None when the column's first section doesn't fit either (large
-    /// text sizes) or nothing is cut.
+    /// text sizes), nothing is cut, or the page is too short to scroll the lift away.
     private func lift(_ col: Int) -> (from: Slot, by: CGFloat)? {
         guard fold.visible > 0 else { return nil }
         let slots = Slot.allCases.filter { column($0) == col && frames[$0] != nil }
-        guard let cut = slots.first(where: { frames[$0]!.maxY > fold.visible }), cut != slots.first,
-              let start = frames[cut]?.minY, start < fold.visible + fold.under
+        guard let cut = slots.first(where: { placed($0)!.maxY > fold.visible }), cut != slots.first,
+              let start = placed(cut)?.minY, start < fold.visible + fold.under
         else { return nil }
-        return (cut, fold.visible + fold.under - start)
+        let by = fold.visible + fold.under - start
+        // Only as far as the page scrolls, or what follows could never be scrolled fully into view.
+        return by <= range ? (cut, by) : nil
     }
 
     private var maxLift: CGFloat { max(lift(0)?.by ?? 0, lift(1)?.by ?? 0) }
 
+    /// Where a section sits with the spread rows above it (`frames` is kept without them).
+    private func placed(_ which: Slot) -> Span? {
+        frames[which].map { Span(minY: $0.minY + (which == .hero ? 0 : spread), maxY: $0.maxY + spread) }
+    }
+
     /// A section in its column: measured where it sits in the page, then drawn `lift` lower (less
     /// what has been scrolled) when it starts after the first screen. The measured frame includes
     /// that offset, so it is taken back out: `frames` keeps the section's place in the page, which
-    /// never moves (measuring the drawn place fed the lift back into itself and never settled).
+    /// never moves (measuring the drawn place fed the lift back into itself and never settled). The
+    /// spread rows come out too, so the spread, worked out from `frames`, can't feed itself either.
     private func slot(_ which: Slot, @ViewBuilder content: () -> some View) -> some View {
         let shift = lift(column(which)).flatMap { which.rawValue >= $0.from.rawValue ? $0.by : nil } ?? 0
         let drawn = max(0, shift - scrolled)
+        let above = which == .hero ? 0 : spread
+        let within = spread
         return content()
             .onGeometryChange(for: Span.self) {
                 let f = $0.frame(in: .named(Self.page))
-                return Span(minY: f.minY - drawn, maxY: f.maxY - drawn)
+                return Span(minY: f.minY - drawn - above, maxY: f.maxY - drawn - within)
             } action: {
                 frames[which] = $0
             }
