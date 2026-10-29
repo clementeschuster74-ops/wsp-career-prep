@@ -283,9 +283,11 @@ the one exception, and keeps a clear hierarchy (owner, 2026-10-29, "Hero + secti
 hero, Your next step, one card ringed in Prep Cyan on Brand Soft that is the button; then a small
 At a glance bento (the level beside the weekly goal, the four counts in one hairline grid); then
 titled sections of full-width cards (Quick actions, Upcoming dates, Achievements, Your progress),
-a Title-size heading with at most one action at its end. On iPad and Mac a main column (the hero,
-Quick actions, Your progress) runs beside a 340 pt rail (At a glance, Upcoming dates,
-Achievements). Hierarchy comes from type size and spacing (28 pt between sections, 12 pt inside
+a Title-size heading with at most one action at its end. On iPhone the first screen holds the hero
+and the glance together: the weekly goal is compact there (a 56 pt ring beside its count), the hero
+shows fewer rows when the screen is short, and height to spare spreads into its rows. On iPad and
+Mac a main column (the hero, Quick actions, Achievements) runs beside a 340 pt rail (At a glance,
+Upcoming dates), the web's middle and right columns, and Your progress runs under both. Hierarchy comes from type size and spacing (28 pt between sections, 12 pt inside
 the bento), never from shadows or eyebrows.
 
 **The Whole Words Rule.** Text is never clipped by default (owner, 2026-10-23). On Home above all,
