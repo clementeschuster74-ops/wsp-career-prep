@@ -125,6 +125,10 @@ enum NextStep {
     /// AI wasn't available), asked again once it changes.
     static let CACHE = "next-step-ai"
 
+    /// Each list the AI picks from keeps its own cache: Up next's under `CACHE`, a second list
+    /// (Home's resume row, its other steps) under `CACHE` and the list's name.
+    static func cacheKey(_ list: String?) -> String { list.map { "\(CACHE):\($0)" } ?? CACHE }
+
     /// Where the cache lives: the app's own defaults, or a named suite (tests). A name, not a
     /// `UserDefaults`, crosses into the async call.
     private static func defaults(_ suite: String?) -> UserDefaults {
@@ -155,8 +159,8 @@ enum NextStep {
     /// neither in the future nor too long ago, and either no pick or one naming an offered step with
     /// a reason of 1 to 300 characters. Anything else is no hit, so the gateway is asked again and
     /// its reply checked (P-20).
-    static func cachedPick(_ body: String, now: Double = Progress.now(), suite: String? = nil) -> Cached? {
-        guard let text = defaults(suite).string(forKey: CACHE),
+    static func cachedPick(_ body: String, list: String? = nil, now: Double = Progress.now(), suite: String? = nil) -> Cached? {
+        guard let text = defaults(suite).string(forKey: cacheKey(list)),
               let c = Progress.parse(Data(text.utf8)),
               let key = c["key"]?.stringValue, key == hash(body),
               let at = c["at"]?.numberValue, at >= 0, at <= now,
@@ -222,8 +226,8 @@ enum NextStep {
     /// with a reason (P-18). No gateway, no key, offline, too slow (30 s) or an invalid reply: no
     /// pick, and the rule-based step stays (P-19); that is cached for ten minutes too. A call whose
     /// task is cancelled (the screen went away) caches nothing.
-    static func askNextStep(_ body: String, client: APIClient = .shared, suite: String? = nil) async -> Pick? {
-        if let hit = cachedPick(body, suite: suite) { return hit.pick }
+    static func askNextStep(_ body: String, list: String? = nil, client: APIClient = .shared, suite: String? = nil) async -> Pick? {
+        if let hit = cachedPick(body, list: list, suite: suite) { return hit.pick }
         var pick: Pick?
         if let request = Progress.parse(Data(body.utf8)) {
             let reply: Reply? = await client.post("/api/plan/next", JSONBody(raw: request), timeout: .seconds(30))
@@ -237,7 +241,7 @@ enum NextStep {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         if let data = try? encoder.encode(CacheEntry(key: hash(body), at: Progress.now(), pick: pick)) {
-            defaults(suite).set(String(decoding: data, as: UTF8.self), forKey: CACHE)
+            defaults(suite).set(String(decoding: data, as: UTF8.self), forKey: cacheKey(list))
         }
         return pick
     }
