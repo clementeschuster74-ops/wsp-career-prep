@@ -33,6 +33,8 @@ struct ResumeEditorView: View {
 
     @State private var library = ResumeLibrary.shared
     @State private var toast: ResumeToastMessage?
+    /// The bullet Rewrite with AI is open on.
+    @State private var rewriting: String?
     @State private var renaming = false
     @State private var title = ""
     @State private var naming = false
@@ -103,6 +105,14 @@ struct ResumeEditorView: View {
         }
         .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
         .environment(\.resumeOpened) { opened = $0 }
+        .environment(\.resumeRewrite) { rewriting = $0 }
+        .sheet(item: Binding(get: { rewriting.map(RewriteTarget.init) }, set: { rewriting = $0?.id })) { target in
+            ResumeRewriteSheet(nodeID: target.id) { message in
+                // The web's toast after Replace bullet: Undo is the editor's, so ⌘Z agrees.
+                toast = ResumeToastMessage(text: message, action: .init(label: "Undo") { undo(redo: false) })
+            }
+            .presentationDetents([.large])
+        }
         .onChange(of: tab) { library.endTextEdit() }
         .onAppear {
             coach.open = { openView($0, $1) }
