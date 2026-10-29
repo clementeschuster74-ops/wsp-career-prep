@@ -130,6 +130,8 @@ enum HomeRules {
     /// pass. `picked` is the step the AI (or the rules) chose; with every stage done, a mock interview.
     struct Hero: Hashable, Sendable {
         let title: String
+        /// The mock's questions by number, called `title` (`CoachMode.openMockList`); none: `to`.
+        var numbers: [String] = []
         let to: String
         /// The card's VoiceOver name: "Start mock interview: Core Valuation, 39 of 58 drilled".
         let label: String
@@ -145,9 +147,8 @@ enum HomeRules {
         let whole = stage.id == .story || stage.id == .stories
         let numbers = whole ? left.flatMap(\.numbers) : Array((item?.numbers ?? []).prefix(MOCK_MAX))
         let name = item == nil ? "" : whole ? stage.name : itemName(stage.id, item!, in: catalog)
-        let to = !numbers.isEmpty ? Routes.mockListUrl(name: name, numbers: numbers) : item?.to ?? ReadyPath.PATH
         let title = !numbers.isEmpty ? name : item?.title ?? name
-        return Hero(title: title, to: to, label: "Start mock interview: \(title), \(stage.status)")
+        return Hero(title: title, numbers: numbers, to: item?.to ?? ReadyPath.PATH, label: "Start mock interview: \(title), \(stage.status)")
     }
 
     /// An item's name where it stands alone (stages.ts `itemName`): a category's Core or Depth set

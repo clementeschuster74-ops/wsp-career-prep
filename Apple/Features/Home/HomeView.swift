@@ -170,7 +170,7 @@ private struct HomePage: View {
     /// The sections in reading order. Wide, the hero, Quick actions and Your progress make the
     /// main column; At a glance, Upcoming dates and Achievements the rail.
     private enum Slot: Int, CaseIterable {
-        case hero, glance, quick, achievements, progress
+        case hero, glance, quick, upcoming, achievements, progress
     }
 
     private struct Span: Equatable {
@@ -192,7 +192,7 @@ private struct HomePage: View {
         guard wide else { return 0 }
         switch slot {
         case .hero, .quick, .progress: return 0
-        case .glance, .achievements: return 1
+        case .glance, .upcoming, .achievements: return 1
         }
     }
 
@@ -222,6 +222,7 @@ private struct HomePage: View {
                         .frame(minWidth: 0, maxWidth: .infinity)
                         VStack(alignment: .leading, spacing: 0) {
                             slot(.glance) { glance }
+                            slot(.upcoming) { UpcomingSection(progress: data.progress) }
                             slot(.achievements) { AchievementsSection(badges: tiles.badges) }
                         }
                         .frame(width: 340)
@@ -230,6 +231,7 @@ private struct HomePage: View {
                     slot(.hero) { hero }
                     slot(.glance) { glance }
                     slot(.quick) { QuickActionsSection(rows: tiles.quick) }
+                    slot(.upcoming) { UpcomingSection(progress: data.progress) }
                     slot(.achievements) { AchievementsSection(badges: tiles.badges) }
                     slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
                 }

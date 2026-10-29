@@ -91,8 +91,10 @@ function capture(label: string, role: string, interviewDate: string | null, week
   vi.setSystemTime(now)
   window.history.replaceState(null, '', '/progress')
   const { container } = render(<PlanLine />)
-  const row = container.querySelector('div')
-  // Each part of the line: the status text, the line's link, or the week and View plan.
+  // The row (a button, or a plain row while the plan builds): each visible part of it, the
+  // status or the week, and the cyan words of what pressing it does.
+  const row = container.querySelector('div')?.firstElementChild?.cloneNode(true) as Element | undefined
+  row?.querySelectorAll('.sr-only').forEach((e) => e.remove())
   const line = row ? [...row.children].filter((e) => e.tagName !== 'svg').map((e) => e.textContent!) : null
   cleanup()
 
