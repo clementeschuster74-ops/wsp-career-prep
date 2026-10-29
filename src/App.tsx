@@ -17,7 +17,7 @@ import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { BadgeWatcher } from '@/components/home/BadgeWatcher'
-import { CURRICULA, type Chapter } from '@/data/curriculum'
+import { CHAPTERS, CURRICULA, type Chapter } from '@/data/curriculum'
 import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
@@ -69,6 +69,9 @@ if (typeof window !== 'undefined')
 // data/curriculum.ts) and the How coaching works popover (HowCoachingWorks) are switched off the
 // same way.
 
+// How many study sessions a topic has
+const sessionCount = (c: Chapter) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)
+
 export default function App() {
   // The URL decides the page, the Study Sessions topic tab, and any open session (see lib/routes).
   const { path, params } = useLocation()
@@ -103,7 +106,8 @@ export default function App() {
     return () => window.removeEventListener('wsp-coach-request', load)
   }, [])
   const topic = topicFromSlug(params.get('topic'))
-  const chapter: Chapter = topic && topic !== 'all' ? topic : 'Accounting'
+  // The study library's topic, or every topic (All, where it opens, like Questions)
+  const chapter: Chapter | null = topic && topic !== 'all' ? topic : null
   const lessonId = page === 'coaching' ? subpath(path, 'coaching') : null
   const session: SessionRef | null =
     lessonId && findLesson(lessonId) ? { kind: 'lesson', lessonId } : null
@@ -122,8 +126,8 @@ export default function App() {
   // topic at a time, with a Status filter. An older link's show=in-progress (etc.) is that status.
   const statusFilter: LessonStatus | null =
     SESSION_STATUSES.find((f) => f.id === (params.get('status') ?? params.get('show')))?.id ?? null
-  const libraryUrl = (topic: Chapter, status: LessonStatus | null, q = '') =>
-    `${PAGE_PATH.coaching}?topic=${topicSlug(topic)}${q ? `&q=${encodeURIComponent(q)}` : ''}${status ? `&status=${status}` : ''}`
+  const libraryUrl = (topic: Chapter | null, status: LessonStatus | null, q = '') =>
+    `${PAGE_PATH.coaching}?topic=${topicSlug(topic ?? 'all')}${q ? `&q=${encodeURIComponent(q)}` : ''}${status ? `&status=${status}` : ''}`
   const setStatus = (status: LessonStatus | null) =>
     navigate(libraryUrl(chapter, status, query), { replace: true })
   // The library's search looks through every topic, the current one first.
@@ -325,7 +329,13 @@ export default function App() {
                 value={chapter}
                 onChange={(c) => navigate(libraryUrl(c, statusFilter, query), { replace: true })}
                 // How many sessions each topic has, like the Question Bank's counts
-                count={(c) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)}
+                count={sessionCount}
+                all={{
+                  label: 'All',
+                  count: CHAPTERS.reduce((n, c) => n + sessionCount(c), 0),
+                  onSelect: () =>
+                    navigate(libraryUrl(null, statusFilter, query), { replace: true }),
+                }}
               />
             </div>
             {/* What's in progress, For you and finished; a search or filter goes straight to the
@@ -338,7 +348,8 @@ export default function App() {
               </div>
             )}
             <div className="mt-3">
-              {query.trim() ? (
+              {/* A search, or All: every topic with any, each under its name */}
+              {query.trim() || !chapter ? (
                 <SessionSearchResults
                   current={chapter}
                   query={query}

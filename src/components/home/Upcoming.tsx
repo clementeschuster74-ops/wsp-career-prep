@@ -259,8 +259,9 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                       }
                       className={LIST_ROW}
                     >
-                      {/* The bank, then its interview stage or when and how long until; the
-                          interview above keeps the one icon */}
+                      {/* The bank, then its interview stage or its date; how long until sits at
+                          the right, in step down the list, strong within a week. The interview
+                          above keeps the one icon */}
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-medium break-words text-ink-strong">
                           {b.firm}
@@ -269,18 +270,30 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                         {(b.interviewing || b.next || b.open) && (
                           <span
                             className={cn(
-                              'block text-[13.5px] tabular-nums',
+                              'block text-[13px]',
                               b.interviewing ? 'font-medium text-brand' : 'text-card-body',
                             )}
                           >
                             {b.interviewing
                               ? STAGES.find((x) => x.id === b.interviewing)?.label
                               : b.next
-                                ? `${b.next.kind === 'opens' ? 'Opens' : 'Closes'} ${day(b.next.date)} · ${countdown(daysUntil(b.next.date))}`
+                                ? `${b.next.kind === 'opens' ? 'Opens' : 'Closes'} ${day(b.next.date)}`
                                 : 'Open'}
                           </span>
                         )}
                       </span>
+                      {!b.interviewing && b.next && (
+                        <span
+                          className={cn(
+                            'shrink-0 text-[13px] whitespace-nowrap tabular-nums',
+                            daysUntil(b.next.date) <= 7
+                              ? 'font-semibold text-ink-strong'
+                              : 'text-card-body',
+                          )}
+                        >
+                          {countdown(daysUntil(b.next.date))}
+                        </span>
+                      )}
                     </button>
                   </li>
                 )
