@@ -47,6 +47,18 @@ struct ResumeImportSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.loose) {
+                    #if os(iOS)
+                    // Sheet header v2 (Figma 70): the title at Title 1 and the close circle on one row.
+                    HStack(alignment: .center, spacing: Space.snug) {
+                        Text(importOnly ? "Paste or upload a resume" : "New resume")
+                            .textStyle(.title1)
+                            .foregroundStyle(.inkStrong)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        CloseCircle { dismiss() }
+                    }
+                    .padding(.trailing, -Space.tight)
+                    #endif
                     zone
                     VStack(alignment: .leading, spacing: Space.tight) {
                         Text("Resume name (optional)")
@@ -75,21 +87,12 @@ struct ResumeImportSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(.page)
-            .navigationTitle(importOnly ? "Paste or upload a resume" : "New resume")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
+            #else
+            .navigationTitle(importOnly ? "Paste or upload a resume" : "New resume")
+            .toolbar { SheetClose { dismiss() } }
             #endif
-            .toolbar {
-                // Sheet header v2: the title at Title 1, left, with the close circle at the other end.
-                ToolbarItem(placement: .topBarLeading) {
-                    Text(importOnly ? "Paste or upload a resume" : "New resume")
-                        .textStyle(.title1)
-                        .foregroundStyle(.inkStrong)
-                        .accessibilityHidden(true)
-                }
-                .sharedBackgroundVisibility(.hidden)
-                SheetClose { dismiss() }
-            }
             .safeAreaBar(edge: .bottom) {
                 Button(action: create) {
                     // Every label held in place, so the bar keeps its height when it changes.

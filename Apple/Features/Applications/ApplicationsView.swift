@@ -106,8 +106,12 @@ struct ApplicationsView: View {
                 }
             }
         }
+        #if os(iOS)
         .listStyle(.insetGrouped)
         .listSectionSpacing(Space.snug)
+        #else
+        .listStyle(.plain)
+        #endif
         .scrollContentBackground(.hidden)
     }
 }

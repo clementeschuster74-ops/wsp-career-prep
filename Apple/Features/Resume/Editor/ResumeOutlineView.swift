@@ -18,7 +18,9 @@ struct ResumeOutlineView: View {
     @State private var sectionTitle = ""
     @State private var deleting: String?
     @State private var adding = false
+    #if os(iOS)
     @State private var editMode: EditMode = .inactive
+    #endif
     /// The section just added, opened as the web focuses it.
     @State private var added: String?
     /// The web's SKIP_SECTION_DELETE_KEY.
@@ -76,8 +78,8 @@ struct ResumeOutlineView: View {
                 #endif
             }
         }
-        .environment(\.editMode, $editMode)
         #if os(iOS)
+        .environment(\.editMode, $editMode)
         .listSectionSpacing(Space.loose)
         #endif
         .scrollContentBackground(.hidden)
