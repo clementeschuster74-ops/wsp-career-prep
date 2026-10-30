@@ -3,7 +3,7 @@ import SwiftUI
 // Upcoming dates (src/components/home/Upcoming.tsx), in the order that matters: the interview the
 // study plan works toward (the bank, the day, the countdown and the plan under it), then the banks
 // the Applications tracker has at an interview stage, opening and closing, the starred with no
-// date after. Each is a row in one grouped card: a date tile (the month over the day) for a firm
+// date after. Each is a row in one tile: a date tile (the month over the day) for a firm
 // date, the calendar glyph in the tile for a bank at an interview stage, the stage in Prep Cyan.
 // Every date is added and edited in one small form (what, when, and the firm): an interview sets
 // the study plan's, the others go in the tracker. Without an interview its row is the Prep Cyan
@@ -36,13 +36,12 @@ struct UpcomingSection: View {
         // opening, closing and starred.
         let all = UpcomingRules.banks(tracker.applications)
         let listed = all.filter { !($0.interviewing != nil && !goals.bank.isEmpty && UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(goals.bank)) }
-        VStack(alignment: .leading, spacing: Space.snug) {
-            HomeSectionHeader("Upcoming dates") {
-                SectionLink(title: "Add") {
-                    form = UpcomingRules.Draft(kind: .closes, firm: "", date: "")
-                }
-                .accessibilityLabel("Add a date")
+        HomeTile("Upcoming dates", rows: true) {
+            SectionLink(title: "Add") {
+                form = UpcomingRules.Draft(kind: .closes, firm: "", date: "")
             }
+            .accessibilityLabel("Add a date")
+        } content: {
             // The hairlines start at the names, which sit under their tiles at accessibility sizes.
             HomeRowGroup(inset: typeSize.isAccessibilitySize ? Space.base : 74) {
                 interview(goals: goals, days: days)
@@ -71,14 +70,13 @@ struct UpcomingSection: View {
                                 .textStyle(.title)
                                 .foregroundStyle(.brand)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .padding(.horizontal, Space.base)
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .homeGroupCard()
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Application dates")
         }
@@ -135,7 +133,7 @@ struct UpcomingSection: View {
                         .textStyle(.title)
                         .foregroundStyle(.brand)
                 }
-                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                 .padding(.horizontal, Space.base)
                 .contentShape(.rect)
             }
@@ -221,7 +219,7 @@ private struct DateRow: View {
             }
             .padding(.horizontal, Space.base)
             .padding(.vertical, Space.snug)
-            .frame(minHeight: 60)
+            .frame(minHeight: 52)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

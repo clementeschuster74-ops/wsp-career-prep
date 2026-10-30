@@ -1,44 +1,65 @@
 import SwiftUI
 
-// Home's titled sections (src/components/home/Home.tsx), in the redesign's one pattern (Figma
-// "Redesign · Home"): a Title 1 heading, 40 pt of space above it and 12 below, over a grouped card
-// of rows or one card of its own. Up next is what the hero used to offer instead; Pick up where you
-// left off is Quick actions; Your progress holds the counts, the score trend, Weak spots and Mock
-// interviews; By topic and Upcoming dates are files of their own.
+// Home's tiles (src/components/home/Home.tsx), the bento's one pattern (owner, 2026-10-29): a card
+// that names itself inside, Title 2 at its top with at most one action at the end, over its rows
+// or its own content. Up next is what the hero used to offer instead; Pick up where you left off
+// is Quick actions; Your progress is the counts, the score trend, Weak spots and Mock interviews,
+// each a tile; By topic and Upcoming dates are files of their own.
 //
 // Native touches: whole-row buttons with one accessibility name, the system's header trait.
 
-/// A section's heading: Title 1 at the left, at most one action at the right.
-struct HomeSectionHeader<Trailing: View>: View {
+/// A bento tile: Card fill, a hairline, 20 pt continuous corners, 16 pt inside, its title in Title
+/// 2 at the top with at most one action at the end (under it at accessibility sizes). With `rows`,
+/// the content is `HomeRow`s, which carry their own 16 pt sides and run to the tile's edges with
+/// hairlines between them.
+struct HomeTile<Trailing: View, Content: View>: View {
     let title: String
+    let rows: Bool
     let trailing: Trailing
+    let content: Content
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(_ title: String, @ViewBuilder trailing: () -> Trailing) {
+    init(_ title: String, rows: Bool = false, @ViewBuilder trailing: () -> Trailing, @ViewBuilder content: () -> Content) {
         self.title = title
+        self.rows = rows
         self.trailing = trailing()
+        self.content = content()
     }
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
+        let header = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.snug))
-        layout {
-            Text(title)
-                .textStyle(.title1)
-                .foregroundStyle(.inkStrong)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            trailing
+            : AnyLayout(HStackLayout(spacing: Space.snug))
+        VStack(alignment: .leading, spacing: rows ? Space.hair : Space.snug) {
+            header {
+                Text(title)
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                // The action keeps its 44 pt to touch over the space around the 24 pt line.
+                trailing.padding(.vertical, -10)
+            }
+            .frame(minHeight: 24)
+            .padding(.horizontal, Space.base)
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.horizontal, rows ? 0 : Space.base)
         }
-        .frame(minHeight: 32)
+        // A row's own 12 pt and these 4 make the 16 under the last row.
+        .padding(.top, Space.base)
+        .padding(.bottom, rows ? Space.hair : Space.base)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .homeGroupCard()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 }
 
-extension HomeSectionHeader where Trailing == EmptyView {
-    init(_ title: String) {
-        self.init(title, trailing: { EmptyView() })
+extension HomeTile where Trailing == EmptyView {
+    init(_ title: String, rows: Bool = false, @ViewBuilder content: () -> Content) {
+        self.init(title, rows: rows, trailing: { EmptyView() }, content: content)
     }
 }
 
@@ -58,7 +79,7 @@ struct SectionLink: View {
 }
 
 extension View {
-    /// A grouped card (Figma "Card group"): Card fill, a hairline, 20 pt continuous corners.
+    /// A tile's card (Figma "Card group"): Card fill, a hairline, 20 pt continuous corners.
     func homeGroupCard() -> some View {
         background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
@@ -67,9 +88,9 @@ extension View {
 
 // MARK: - Up next and Pick up where you left off
 
-/// One row of Up next or Pick up where you left off.
+/// One row of Up next or Pick up where you left off: words only, the kind in the line under the
+/// title says what it opens (owner, 2026-10-29: fewer icons).
 private struct UpRow {
-    let icon: String
     let title: String
     let detail: String?
     let to: String
@@ -77,7 +98,6 @@ private struct UpRow {
     let label: String
 
     init(_ q: HomeRules.Quick) {
-        icon = q.icon
         title = q.title
         detail = q.detail
         to = q.to
@@ -85,7 +105,6 @@ private struct UpRow {
     }
 
     init(_ o: HomeRules.Other) {
-        icon = o.kind == .study ? "lucide.book-open" : "lucide.users-round"
         title = o.step.title
         detail = o.meta
         to = o.step.action.to
@@ -93,7 +112,7 @@ private struct UpRow {
     }
 }
 
-/// The rows of one grouped card.
+/// The rows of one tile.
 private struct UpRows: View {
     let rows: [UpRow]
 
@@ -103,7 +122,7 @@ private struct UpRows: View {
     var body: some View {
         HomeRowGroup {
             ForEach(rows, id: \.to) { row in
-                HomeRow(title: row.title, icon: row.icon, action: { router.openAddress(row.to, in: catalog) }) {
+                HomeRow(title: row.title, action: { router.openAddress(row.to, in: catalog) }) {
                     if let detail = row.detail { Text(verbatim: detail) }
                 }
                 .accessibilityElement(children: .ignore)
@@ -111,7 +130,6 @@ private struct UpRows: View {
                 .accessibilityAddTraits(.isButton)
             }
         }
-        .homeGroupCard()
     }
 }
 
@@ -146,9 +164,7 @@ struct UpNextSection: View {
             NextStep.requestBody(others.map(\.step), learner)
         }
         let pick = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request, list: HomeRules.OTHERS_LIST)?.pick?.id
-        // Heading to its card: 10 pt, a little closer than the rest, so the first screen holds it.
-        VStack(alignment: .leading, spacing: 10) {
-            HomeSectionHeader("Up next")
+        HomeTile("Up next", rows: true) {
             UpRows(rows: HomeRules.leading(others, pickId: pick).prefix(limit).map(UpRow.init))
         }
         .task(id: request) {
@@ -203,8 +219,7 @@ struct PickUpSection: View {
         var seen = offered
         let rows = (quick + [resumeRow]).filter { seen.insert($0.to).inserted }.map(UpRow.init)
         let continuing = quick.contains { $0.title == HomeRules.JUMP_BACK || $0.title == HomeRules.RESUME_MOCK }
-        VStack(alignment: .leading, spacing: Space.snug) {
-            HomeSectionHeader(continuing ? "Pick up where you left off" : "Quick actions")
+        HomeTile(continuing ? "Pick up where you left off" : "Quick actions", rows: true) {
             UpRows(rows: rows)
         }
         .task(id: request) {
@@ -223,7 +238,7 @@ struct PickUpSection: View {
 /// Achievements (Achievements.tsx `AchievementsCard`): how many are earned, the latest three as
 /// emblems (before any, the first three to earn, greyed), and under a hairline the one you're
 /// nearest with how far along it is (or the next first to earn, by name). View all opens every
-/// achievement. The last section of the page.
+/// achievement. The last tile of the page.
 struct AchievementsSection: View {
     let badges: [Badges.Status]
 
@@ -237,10 +252,9 @@ struct AchievementsSection: View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
             : AnyLayout(HStackLayout(spacing: Space.tight))
-        VStack(alignment: .leading, spacing: Space.snug) {
-            HomeSectionHeader("Achievements") {
-                SectionLink(title: "View all") { router.open(.achievements) }
-            }
+        HomeTile("Achievements") {
+            SectionLink(title: "View all") { router.open(.achievements) }
+        } content: {
             VStack(alignment: .leading, spacing: 0) {
                 layout {
                     VStack(alignment: .leading, spacing: 0) {
@@ -291,9 +305,6 @@ struct AchievementsSection: View {
                     .accessibilityHint(first.detail)
                 }
             }
-            .padding(Space.gutter)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .homeGroupCard()
         }
     }
 
@@ -323,41 +334,24 @@ struct AchievementsSection: View {
 
 // MARK: - Your progress
 
-/// Your progress (Home.tsx): the four counts in one card, the score trend in its card, then Weak
-/// spots and Mock interviews, each a Title 2 subheading over its rows. By topic follows as a
-/// section of its own.
+/// Your progress (Home.tsx): the four counts, the score trend, Weak spots and Mock interviews, each
+/// a tile, 12 pt apart (16 on iPad and Mac). By topic follows as a tile of its own.
 struct YourProgressSection: View {
     let data: HomeData
     let counts: HomeRules.Counts
     let weak: [Focus.WeakConcept]
     let mocks: [Progress.MockInterview]
+    let spacing: CGFloat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.snug) {
-            HomeSectionHeader("Your progress")
+        VStack(alignment: .leading, spacing: spacing) {
             CountsGrid(counts: counts)
             ScoreTrendView(progress: data.progress)
                 .environment(\.bentoTiles, true)
             WeakSpots(weak: weak)
             MockHistory(mocks: mocks, role: data.role)
         }
-    }
-}
-
-/// A subheading over its card (Weak spots, Mock interviews): Title 2, with the 12 pt that parts it
-/// from the card above and 8 over its own card.
-struct HomeSubsection<Content: View>: View {
-    let title: String
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.tight) {
-            Text(title)
-                .textStyle(.title)
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, Space.snug)
-            content
-        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Your progress")
     }
 }
