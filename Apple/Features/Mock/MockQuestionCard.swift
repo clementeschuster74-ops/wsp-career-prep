@@ -8,17 +8,19 @@ import SwiftUI
 // coordinator replies (`busy`) it stays in place, dimmed and out of reach. The coordinator gives each
 // question its own identity (`.id`), so a new question starts fresh.
 //
-// iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): nothing moves. The card
-// is the web's phone card: the question, then one full-width row per option (number badge, label
-// and tag, the detail or the reason it's disabled under it), "Something else" with Skip or Done at
-// the end, in the web's type (title 14.5 pt, options and "Something else" 14, details and numbers
-// 13) on every device. Where it sits is the coordinator's call (MockCoordinator.swift): in the
-// page in place of the composer on iPhone, docked above the composer on iPad and Mac. The keyboard
+// Look, the 2026-10-29 redesign (Figma 61 and its adjust sheet): no box. The question is a Title 1
+// heading over one grouped list of rows on a Card group (20 pt corners, a hairline, inset
+// hairlines), each row Title 2 (its tag in Muted) with its detail or the reason it's disabled as
+// one Callout line; "Something else" and Skip are text buttons under it (Prep Cyan), Done a Prep
+// Cyan pill once something is ticked. The confirmation ("Ready to begin?") is three actions
+// instead: Start interview (Ink pill), Adjust setup (Row pill) and "Something else". The keyboard
 // highlight and the Return hint show only with a hardware keyboard or a pointer, and the option
-// numbers only then too (always on the Mac), as the web hides them for a coarse pointer
-// (M-03): on touch nothing can type a number, move the highlight or press Return. A checkbox keeps
-// its box, an outline in Control Border while off. Every row and button is at least 44 pt
-// tall; at accessibility sizes Skip/Done go under "Something else" instead of beside it.
+// numbers only then too (always on the Mac), as the web hides them for a coarse pointer (M-03): on
+// touch nothing can type a number, move the highlight or press Return. A checkbox keeps its box,
+// an outline in Control Border while off. Every row and button is at least 44 pt tall; at
+// accessibility sizes the footer's buttons stack. Where it sits is the coordinator's call
+// (MockCoordinator.swift): in the page in place of the composer on iPhone, docked above the
+// composer on iPad and Mac.
 
 /// One choice on the card.
 struct CardOption: Identifiable, Hashable, Sendable {
@@ -78,6 +80,8 @@ struct MockQuestionCard: View {
     /// Whether the composer has keyboard focus (the host's FocusState). While it does, typing goes
     /// there and the card's keys stay off, as on the web.
     let composerFocused: Bool
+    /// The confirmation: its options are the actions of the screen (pills), not rows.
+    let actions: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -96,7 +100,8 @@ struct MockQuestionCard: View {
         onPick: @escaping (CardOption) -> Void,
         onOther: @escaping () -> Void,
         onSkip: (() -> Void)? = nil,
-        composerFocused: Bool = false
+        composerFocused: Bool = false,
+        actions: Bool = false
     ) {
         self.title = title
         self.active = active
@@ -107,6 +112,7 @@ struct MockQuestionCard: View {
         self.onOther = onOther
         self.onSkip = onSkip
         self.composerFocused = composerFocused
+        self.actions = actions
         _focus = State(initialValue: CardKeys.first(options))
     }
 
@@ -119,19 +125,10 @@ struct MockQuestionCard: View {
     private var highlights: Bool { keyboardFocused || pointerInside }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            ForEach(Array(options.enumerated()), id: \.element.id) { i, option in
-                if i > 0 { hairline }
-                row(option, at: i)
-            }
-            if !options.isEmpty { hairline }
-            footer
+        Group {
+            if actions { actionList } else { rowList }
         }
-        .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.surface, in: .rect(cornerRadius: 12))
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorderHover) }
         .opacity(shown ? (busy ? 0.5 : 1) : 0)
         .offset(y: shown || reduceMotion ? 0 : 8)
         .motion(Motion.feedback, value: busy)
@@ -157,20 +154,47 @@ struct MockQuestionCard: View {
         }
     }
 
-    private var header: some View {
-        Text(title)
-            .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
-            .lineSpacing(14.5 * (1.375 - 1.21))
-            .foregroundStyle(.inkStrong)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.horizontal, 8)
-            .padding(.top, 6)
-            .padding(.bottom, 8)
+    /// The question, then its options as one grouped list, then the way out of the list.
+    private var rowList: some View {
+        VStack(alignment: .leading, spacing: Space.snug) {
+            Text(title)
+                .textStyle(.title1)
+                .foregroundStyle(.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(options.enumerated()), id: \.element.id) { i, option in
+                    if i > 0 { hairline }
+                    row(option, at: i)
+                }
+            }
+            .background(.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1) }
+            .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
+            footer
+        }
+    }
+
+    /// The confirmation: "Ready to begin?" over the actions, Start interview first.
+    private var actionList: some View {
+        VStack(spacing: Space.snug) {
+            Text(title)
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(options.enumerated()), id: \.element.id) { i, option in
+                Button { choose(i) } label: { Text(option.label).frame(maxWidth: .infinity) }
+                    .pillButton(i == 0 ? .primary : .secondary, size: .large)
+            }
+            Button("Something else", action: onOther)
+                .pillButton(.tertiary, size: .large)
+        }
     }
 
     private var hairline: some View {
-        Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true)
+        Rectangle().fill(.cardBorder).frame(height: 1).padding(.leading, Space.base).accessibilityHidden(true)
     }
 
     private func row(_ option: CardOption, at i: Int) -> some View {
@@ -181,17 +205,16 @@ struct MockQuestionCard: View {
             focus = i
             choose(i)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.snug) {
                 badge(number: i + 1, on: on, focused: focused)
                 VStack(alignment: .leading, spacing: 2) {
                     optionText(option)
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .textStyle(.title)
                         .foregroundStyle(.inkStrong)
                     if let line = option.disabled ?? option.detail {
                         Text(line)
-                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                            .lineSpacing(13 * (1.375 - 1.21))
-                            .foregroundStyle(.cardBody)
+                            .textStyle(.callout)
+                            .foregroundStyle(.muted)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -202,13 +225,12 @@ struct MockQuestionCard: View {
                         .accessibilityHidden(true)
                 }
             }
-            .padding(8)
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.base)
             .frame(minHeight: 44)
             // The current row is the web's Row fill; keyboard focus is the system's ring on the card.
-            .background {
-                if lit { RoundedRectangle(cornerRadius: 8).fill(.row) }
-            }
-            .contentShape(.rect(cornerRadius: 8))
+            .background { if lit { Color.row } }
+            .contentShape(.rect)
         }
         .buttonStyle(.borderless)
         .disabled(option.disabled != nil)
@@ -242,7 +264,7 @@ struct MockQuestionCard: View {
             .accessibilityHidden(true)
         } else if keyboard {
             Text("\(number)")
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .textStyle(.callout)
                 .monospacedDigit()
                 .foregroundStyle(focused ? Color.inkStrong : Color.muted)
                 .frame(width: badgeSize, height: badgeSize)
@@ -260,27 +282,14 @@ struct MockQuestionCard: View {
         #endif
     }
 
+    /// "Something else", which moves to the composer, with Skip (take the default) or Done.
     private var footer: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 12))
+            ? AnyLayout(VStackLayout(alignment: .center, spacing: Space.tight))
+            : AnyLayout(HStackLayout(spacing: Space.base))
         return layout {
-            Button(action: onOther) {
-                HStack(spacing: 12) {
-                    Image(icon: "lucide.pencil")
-                        .font(.system(.footnote, weight: .regular))
-                        .foregroundStyle(.muted)
-                        .frame(width: badgeSize, height: badgeSize)
-                        .background(.row, in: .rect(cornerRadius: 6))
-                        .accessibilityHidden(true)
-                    Text("Something else")
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(.muted)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.borderless)
+            Button("Something else", action: onOther)
+                .pillButton(.tertiary)
             #if os(iOS)
             // The system's pointer highlight (iPad) in place of the web's hover colour.
             .hoverEffect(.highlight)
@@ -292,11 +301,10 @@ struct MockQuestionCard: View {
                     .disabled(multi.selected.isEmpty)
             } else if let onSkip {
                 Button("Skip", action: onSkip)
-                    .pillButton(.secondary)
+                    .pillButton(.tertiary)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
     }
 
     private func choose(_ i: Int) {

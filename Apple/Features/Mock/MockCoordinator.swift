@@ -211,6 +211,41 @@ struct MockCoordinator: View {
         .joined(separator: " ")
     }
 
+    /// The confirmation as the screen draws it (Figma 61): the interview's name, how big it is, and
+    /// the lines that came with it. The conversation keeps its one sentence (`confirmation`,
+    /// `pickedLine`); this is the same facts laid out, not a second copy of them.
+    struct Summary: Equatable, Sendable {
+        let title: String
+        let meta: String
+        let lines: [String]
+    }
+
+    /// The summary for a setup. `title` is a suggested interview's own name; `line` what the
+    /// coordinator said first ("Adaptive it is."); `sentence` whether to add the whole setup in one
+    /// line (not for a suggestion, whose name and size already say it); `note` what a suggestion adds.
+    nonisolated static func summary(
+        _ s: Mock.Setup, _ role: String, available: Int?, title: String?, line: String, sentence: Bool, note: String?
+    ) -> Summary {
+        let name = title ?? s.format.map { Mock.FORMATS[$0]!.label } ?? s.list?.name ?? Mock.MIXES[s.mix]!.label
+        let size: String
+        if let count = s.count, count != 0 {
+            size = "\(count) \(count == 1 ? "question" : "questions") · about \(MockSuggestions.timeOf(s))"
+        } else {
+            size = Mock.lengthLabel(s).detail.replacingOccurrences(of: ", ", with: " · ")
+        }
+        let pace = s.format.map { "\(Mock.FORMATS[$0]!.seconds) s an answer" }
+            ?? "\(Mock.DIFFICULTIES[s.difficulty]!.label.lowercased()) difficulty"
+        let whole = Mock.setupSentence(s, role)
+        let lines = [
+            line,
+            sentence ? "\(whole.prefix(1).uppercased())\(whole.dropFirst())." : "",
+            topUp(s, role, available).trimmingCharacters(in: .whitespaces),
+            note ?? "",
+            FEEDBACK,
+        ]
+        return Summary(title: name, meta: "\(size) · \(pace)", lines: lines.filter { !$0.isEmpty })
+    }
+
     /// What a coordinator turn says aloud and to the coordinator: its line, question and note.
     nonisolated static func spoken(_ turn: Progress.SetupTurn) -> String? {
         guard case .agent(let text, let bold, let after) = turn else { return nil }
@@ -252,6 +287,12 @@ struct MockCoordinator: View {
     var active = true
     /// The composer's words, kept with the setup while away (ModeRetention.test.tsx).
     var draft = ""
+    /// The open confirmation, drawn as a card in place of its turn while it is the last one: once
+    /// the student says something else its turn goes back to plain text, so a card never shows a
+    /// setup that has since changed.
+    private(set) var confirmCard: (turn: Progress.SetupTurn, summary: Summary)?
+    /// The suggested interview this setup was opened with: its name titles the confirmation.
+    private let fromSuggestion: (id: String, title: String)?
 
     private let catalog: Catalog
     private let progress: ProgressStore
@@ -283,6 +324,7 @@ struct MockCoordinator: View {
         self.catalog = catalog
         self.coordinator = coordinator
         self.onStart = onStart
+        fromSuggestion = suggestion.map { ($0.id, $0.title) }
         role = appRole
         let ready = suggestion?.setup ?? list.map(Mock.listSetup)
         setup = ready ?? Mock.DEFAULT_SETUP
@@ -291,9 +333,18 @@ struct MockCoordinator: View {
         if let suggestion {
             let available = suggestion.setup.source == .all
                 ? nil : Mock.sourceQuestions(suggestion.setup.source, appRole, lists, in: catalog).count
-            turns = [.agent(text: Self.pickedLine(suggestion, appRole, available), bold: Self.QUESTION[.confirm], after: nil)]
+            let turn = Progress.SetupTurn.agent(
+                text: Self.pickedLine(suggestion, appRole, available), bold: Self.QUESTION[.confirm], after: nil)
+            turns = [turn]
+            confirmCard = (turn, Self.summary(
+                suggestion.setup, appRole, available: available, title: suggestion.title, line: "", sentence: false,
+                note: suggestion.note))
         } else if let ready {
-            turns = [.agent(text: Self.confirmation(ready, appRole, nil), bold: Self.QUESTION[.confirm], after: nil)]
+            let turn = Progress.SetupTurn.agent(
+                text: Self.confirmation(ready, appRole, nil), bold: Self.QUESTION[.confirm], after: nil)
+            turns = [turn]
+            confirmCard = (turn, Self.summary(
+                ready, appRole, available: nil, title: nil, line: "", sentence: true, note: nil))
         } else {
             turns = [.agent(text: nil, bold: Self.QUESTION[.mix], after: nil)]
         }
@@ -331,8 +382,12 @@ struct MockCoordinator: View {
         step = next
         if next == .topics { picked = s.topics }
         if next == .confirm {
-            let text = "\(line.isEmpty ? "" : "\(line) ")\(Self.confirmation(s, r, available(s, countRole)))"
-            return .agent(text: text, bold: Self.QUESTION[.confirm], after: nil)
+            let open = available(s, countRole)
+            let text = "\(line.isEmpty ? "" : "\(line) ")\(Self.confirmation(s, r, open))"
+            let turn = Progress.SetupTurn.agent(text: text, bold: Self.QUESTION[.confirm], after: nil)
+            let title = fromSuggestion.flatMap { $0.id == s.from ? $0.title : nil }
+            confirmCard = (turn, Self.summary(s, r, available: open, title: title, line: line, sentence: true, note: nil))
+            return turn
         }
         return .agent(text: line.isEmpty ? nil : line, bold: Self.QUESTION[next], after: Self.AFTER[next])
     }
@@ -636,8 +691,8 @@ private struct MockSetupScreen: View {
     private var shown: String { dictating ? audio.speech.transcript : model.draft }
     /// The composer is in use: typing, dictating or voice (the web's `data-own-words`).
     private var inOwnWords: Bool { ownWords || audio.voiceActive || dictating }
-    /// The workspace's gutter (`clamp(28px, 3.5vw, 64px)`, 12 px on phones).
-    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
+    /// The page gutter: 20 pt on phones, `clamp(28px, 3.5vw, 64px)` wider.
+    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : Space.gutter }
     /// The card docks in the bottom bar while it fits in 60% of the screen: above the composer on
     /// iPad and Mac (Laptop L), in the composer's place on iPhone.
     private var docked: Bool {
@@ -710,15 +765,18 @@ private struct MockSetupScreen: View {
     // MARK: Thread (M-19, M-23)
 
     private var transcript: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            SetupThread(turns: model.turns)
+        // The open confirmation is a card (Figma 61), in place of its line.
+        let open = model.confirmCard.flatMap { $0.turn == model.turns.last ? $0.summary : nil }
+        return VStack(alignment: .leading, spacing: Space.loose) {
+            SetupThread(turns: open == nil ? model.turns : Array(model.turns.dropLast()))
+            if let open { SetupSummaryCard(summary: open) }
             if model.busy {
                 Typing(label: "Setting it up", text: "Setting up your \(model.role) interview")
                     .transition(Motion.transition(reduceMotion: reduceMotion))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 24)
+        .padding(.vertical, Space.loose)
         .motion(Motion.reveal, value: model.busy)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Set up a mock interview")
@@ -758,7 +816,8 @@ private struct MockSetupScreen: View {
                 Task { field = true }
             },
             onSkip: model.canSkip ? { model.skip() } : nil,
-            composerFocused: field
+            composerFocused: field,
+            actions: model.step == .confirm
         )
         .id(model.cardKey)
         .padding(.bottom, 8)
@@ -781,8 +840,8 @@ private struct MockSetupScreen: View {
             if !swaps || typing { composer }
         }
         .frame(maxWidth: 820)
-        .padding(.top, 12)
-        .padding(.bottom, 16)
+        .padding(.top, typing ? Space.tight : Space.snug)
+        .padding(.bottom, typing ? Space.tight : Space.base)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, gutter)
     }
@@ -793,7 +852,7 @@ private struct MockSetupScreen: View {
             onChange: { audio.onChange($0) },
             onSend: send,
             label: "Message the coordinator",
-            placeholder: "Describe the mock you want",
+            placeholder: "Describe a mock",
             field: $field,
             busy: model.busy,
             disabled: !active,
@@ -809,7 +868,7 @@ private struct MockSetupScreen: View {
             voiceMicOff: audio.voiceMicOff,
             onMuteVoice: { audio.onMuteVoice() },
             onEndVoice: { audio.onEndVoice() },
-            mode: AnyView(ModeLabel(mode: .mock))
+            style: .surface
         )
     }
 
@@ -890,9 +949,7 @@ struct SetupThread: View {
     }
 
     @Environment(\.isRegularWidth) private var regular
-    @ScaledMetric(relativeTo: .body) private var coachLeading: CGFloat = 7.5
-    @ScaledMetric(relativeTo: .body) private var studentLeading: CGFloat = 6.2
-    /// A coordinator line's measure: 72ch of 16 pt Inter.
+    /// A coordinator line's measure: 72ch of Body.
     @ScaledMetric(relativeTo: .body) private var measure: CGFloat = 712
     @State private var column: CGFloat = 0
 
@@ -903,7 +960,7 @@ struct SetupThread: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: Space.loose) {
             ForEach(Array(Self.blocks(turns).enumerated()), id: \.offset) { _, block in
                 view(block)
             }
@@ -915,38 +972,37 @@ struct SetupThread: View {
     @ViewBuilder private func view(_ block: Block) -> some View {
         switch block {
         case .student(let text):
+            // The chat's bubble (Row fill, 22 pt corners, Body).
             Text(verbatim: text)
-                .font(Self.message)
-                .lineSpacing(studentLeading)
+                .textStyle(.body)
                 .foregroundStyle(.ink)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 11)
-                .background(.row, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, Space.base)
+                .padding(.vertical, Space.snug)
+                .background(.row, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .frame(maxWidth: bubbleMax, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         case .answered(let question, let answer):
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.hair) {
                 Text(verbatim: question)
-                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
+                    .textStyle(.callout)
                     .foregroundStyle(.muted)
                 Text(verbatim: answer)
-                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body))
+                    .textStyle(.bodyMedium)
                     .foregroundStyle(.inkStrong)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.snug)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorderHover) }
+            .overlay { RoundedRectangle(cornerRadius: Corner.tile, style: .continuous).strokeBorder(.cardBorder) }
             .accessibilityElement(children: .combine)
         case .coach(let lines):
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.tight) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Text(verbatim: line)
-                        .font(Self.message)
-                        .lineSpacing(coachLeading)
+                        .textStyle(.body)
                         .foregroundStyle(.ink)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
@@ -956,9 +1012,36 @@ struct SetupThread: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+}
 
-    /// `.wsp-conversation-message`: 16 pt regular.
-    private static let message = Font.custom(TextStyle.Weight.regular.postScriptName, size: 16, relativeTo: .body)
+/// The open confirmation (Figma 61): the interview's name at Large Title, how big it is in one
+/// Callout line, then what came with it in Body, on a Card.
+private struct SetupSummaryCard: View {
+    let summary: MockCoordinatorModel.Summary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.snug) {
+            Text(verbatim: summary.title)
+                .textStyle(.largeTitle)
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: summary.meta)
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+            ForEach(Array(summary.lines.enumerated()), id: \.offset) { _, line in
+                Text(verbatim: line)
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                    .textSelection(.enabled)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(Space.gutter)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1) }
+        .accessibilityElement(children: .contain)
+    }
 }
 
 #Preview {
