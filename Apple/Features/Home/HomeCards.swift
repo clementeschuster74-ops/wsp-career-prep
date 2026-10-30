@@ -49,7 +49,7 @@ struct DuotoneIcon: View {
 /// A row of a grouped card (Figma "Row v2"): a plain 22 pt line icon (never boxed), the title in
 /// Title 2 over one Callout line, what sits at the end (a result, an action's name), then the
 /// chevron. At least 60 pt tall, 16 pt in from the card's edges; the row is the button. At
-/// accessibility sizes the end goes under the text.
+/// accessibility sizes a result or action's name goes under the text.
 struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
     /// A Lucide or Phosphor glyph name ("lucide.target").
@@ -69,7 +69,8 @@ struct HomeRow<Meta: View, Trailing: View>: View {
     }
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
+        // The end goes under the text only when it has words; the chevron alone stays at the edge.
+        let layout = typeSize.isAccessibilitySize && Trailing.self != EmptyView.self
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
             : AnyLayout(HStackLayout(spacing: Space.tight))
         Button(action: action) {
