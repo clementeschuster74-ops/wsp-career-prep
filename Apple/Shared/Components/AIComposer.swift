@@ -273,6 +273,7 @@ struct AIComposer: View {
     private enum Slot: Hashable { case mic, voice, stop }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var notice = ""
     /// The draft before dictation started, which Cancel brings back.
     @State private var before = ""
@@ -436,35 +437,52 @@ struct AIComposer: View {
     }
 
     /// Composer v2: one row, 52 pt at rest (a 44 pt target and 4 pt above and below it). The row
-    /// grows with the field, its controls staying on the last line.
+    /// grows with the field, its controls staying on the last line. At accessibility sizes the
+    /// field, which would be squeezed beside the controls, takes the first row and the controls the
+    /// second.
     private var capsule: some View {
         let shape = RoundedRectangle(cornerRadius: Corner.composer, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             if let attachment {
                 attachment.padding(.horizontal, 12).padding(.top, 8)
             }
-            HStack(alignment: .bottom, spacing: 0) {
-                if recording {
-                    cancelButton
-                    if transcribing {
-                        transcribingStatus
-                    } else {
-                        WaveformView(heard: value, level: level)
-                            .transition(.opacity)
-                    }
-                    stopButton
-                    recorderSendButton
-                } else {
-                    if hasMenu { actionsMenu }
-                    textField.padding(.leading, hasMenu ? 4 : 16)
-                    trailing
-                }
-            }
-            .padding(4)
+            capsuleRow
+                .padding(4)
         }
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .background { pillBackground(shape) }
         .motion(Motion.reveal, value: recording)
+    }
+
+    @ViewBuilder private var capsuleRow: some View {
+        if recording {
+            HStack(alignment: .bottom, spacing: 0) {
+                cancelButton
+                if transcribing {
+                    transcribingStatus
+                } else {
+                    WaveformView(heard: value, level: level)
+                        .transition(.opacity)
+                }
+                stopButton
+                recorderSendButton
+            }
+        } else if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                textField.padding(.horizontal, 12)
+                HStack(spacing: 0) {
+                    if hasMenu { actionsMenu }
+                    Spacer(minLength: 0)
+                    trailing
+                }
+            }
+        } else {
+            HStack(alignment: .bottom, spacing: 0) {
+                if hasMenu { actionsMenu }
+                textField.padding(.leading, hasMenu ? 4 : 16)
+                trailing
+            }
+        }
     }
 
     private var hasMenu: Bool { !actions.isEmpty || (style == .surface && menu != nil) }
@@ -498,27 +516,49 @@ struct AIComposer: View {
 
     private var fieldSize: CGFloat { style == .surface ? 17 : 16 }
     private var maxLines: Int { Self.maxLines(viewport: viewport, line: line) }
+    private var shownPlaceholder: String { Self.placeholder(placeholder, voiceActive: voiceActive, dictating: dictating) }
+
+    /// `.filled`: 16 px on a 24 px line at every size, as the web's field. Composer v2: Body 17 on
+    /// the same 24 pt line, five lines at most.
+    private var fieldFont: Font {
+        .custom(TextStyle.Weight.regular.postScriptName, size: fieldSize, relativeTo: .body)
+    }
+    private var fieldLead: CGFloat { line - fieldSize * Self.INTER_LINE * line / 24 }
 
     /// Grows with its input up to the web's cap; Return sends, Shift-Return starts a new line (X-23).
+    /// Composer v2 draws its own placeholder: the system's keeps to one line and cuts at large text
+    /// sizes, where this one wraps and the capsule grows (VoiceOver hears the field's `label`).
     private var textField: some View {
+        ZStack(alignment: .topLeading) {
+            if style == .surface, value.isEmpty {
+                Text(shownPlaceholder)
+                    .font(fieldFont)
+                    .lineSpacing(fieldLead)
+                    .foregroundStyle(Color.placeholder)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            // An empty prompt: without one the field draws its label as the placeholder.
+            field(prompt: style == .surface ? Text("") : Text(shownPlaceholder).foregroundStyle(Color.placeholder))
+        }
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+
+    private func field(prompt: Text) -> some View {
         TextField(
             label,
             text: Binding(get: { value }, set: { onChange($0) }),
             selection: $selection,
-            prompt: Text(Self.placeholder(placeholder, voiceActive: voiceActive, dictating: dictating))
-                // Spelled out: SwiftUI has its own `.placeholder` style.
-                .foregroundStyle(Color.placeholder),
+            prompt: prompt,
             axis: .vertical
         )
         .textFieldStyle(.plain)
-        // `.filled`: 16 px on a 24 px line at every size, as the web's field. Composer v2: Body 17
-        // on the same 24 pt line, five lines at most.
-        .font(.custom(TextStyle.Weight.regular.postScriptName, size: fieldSize, relativeTo: .body))
-        .lineSpacing(line - fieldSize * Self.INTER_LINE * line / 24)
+        .font(fieldFont)
+        .lineSpacing(fieldLead)
         .foregroundStyle(.ink)
         .lineLimit(1...(style == .surface ? min(5, maxLines) : maxLines))
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .focused(focus)
         .disabled(disabled)
         .accessibilityHint(status)
