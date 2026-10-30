@@ -219,7 +219,7 @@ struct ResumeReviewView: View {
             }
             if let value {
                 let tone = Self.color(ResumeReview.tone(value))
-                HStack(alignment: .firstTextBaseline, spacing: Space.snug) {
+                HStack(alignment: .center, spacing: Space.snug) {
                     Circle().fill(tone).frame(width: 12, height: 12).accessibilityHidden(true)
                     Text(verbatim: ResumeReview.band(value))
                         .textStyle(.largeTitle)

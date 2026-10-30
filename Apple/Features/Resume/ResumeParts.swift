@@ -33,16 +33,24 @@ struct ResumeUnderlineTabs<Value: Hashable>: View {
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            .onChange(of: selection) { _, value in
-                guard let index = tabs.firstIndex(where: { $0.value == value }) else { return }
-                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(index, anchor: .center) }
-            }
+            .onAppear { reveal(proxy, animated: false) }
+            .onChange(of: selection) { reveal(proxy, animated: true) }
         }
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color.cardBorder).frame(height: 1)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
+    }
+
+    /// Scrolls the selected tab into view (it can start off screen at large text sizes).
+    private func reveal(_ proxy: ScrollViewProxy, animated: Bool) {
+        guard let index = tabs.firstIndex(where: { $0.value == selection }) else { return }
+        if animated {
+            withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(index, anchor: .center) }
+        } else {
+            proxy.scrollTo(index, anchor: .center)
+        }
     }
 
     private func tab(_ value: Value, _ title: String) -> some View {

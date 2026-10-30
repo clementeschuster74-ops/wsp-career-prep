@@ -29,7 +29,9 @@ struct ExploreView: View {
             }
         }
         .formStyle(.grouped)
+        #if os(iOS)
         .listSectionSpacing(Space.loose)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.page)
         .navigationTitle("Explore")
