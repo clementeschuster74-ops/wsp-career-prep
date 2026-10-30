@@ -184,7 +184,7 @@ struct ResumeEditorView: View {
     /// on coming back; only the open one is seen or read aloud.
     @ViewBuilder private var shell: some View {
         let content = VStack(spacing: 0) {
-            ResumeUnderlineTabs(
+            UnderlineTabs(
                 tabs: Tab.allCases.map { ($0, $0.title) },
                 selection: $tab,
                 label: "Editor sections",

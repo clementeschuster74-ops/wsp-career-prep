@@ -621,7 +621,14 @@ struct QuestionBankView: View {
             // page's own width decides: 56 pt a segment holds "Teasers", with the page margins.
             if !isRegularWidth {
                 // iPhone: the redesign's underline tabs, which scroll at large text.
-                BankTabs(selected: selected) { picked.wrappedValue = $0 }
+                UnderlineTabs(
+                    tabs: QuestionBank.ViewTab.allCases.map { (value: $0, title: $0.short ?? $0.label) },
+                    selection: picked,
+                    label: "Questions",
+                    spoken: Dictionary(uniqueKeysWithValues: QuestionBank.ViewTab.allCases.map { ($0, $0.label) }),
+                    inset: 0,
+                    bleed: 48
+                )
             } else {
                 ViewThatFits(in: .horizontal) {
                     // The web's tabs keep their own widths at the column's leading edge.

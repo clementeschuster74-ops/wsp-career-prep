@@ -155,7 +155,7 @@ struct ResumeLibraryView: View {
                 }
 
                 // The one tab set (Figma 70): brand underline tabs with their counts.
-                ResumeUnderlineTabs(
+                UnderlineTabs(
                     tabs: Kind.allCases.map { ($0, "\($0.title) \(count($0))") },
                     selection: $kind, label: "Resume type", inset: 0)
 

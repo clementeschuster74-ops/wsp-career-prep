@@ -93,7 +93,7 @@ struct ResumeReviewView: View {
             case .resume:
                 aiCard(resume, aiOn: aiOn, generation: generation, grade: grade)
                 Section {
-                    ResumeUnderlineTabs(
+                    UnderlineTabs(
                         tabs: [(Detail.analysis, "Analysis"), (.guidance, "Guidance"), (.consistency, "Consistency")],
                         selection: $detail, label: "Review details", inset: 0)
                 }
