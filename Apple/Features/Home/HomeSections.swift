@@ -2,9 +2,9 @@ import SwiftUI
 
 // Home's titled sections (src/components/home/Home.tsx), in the redesign's one pattern (Figma
 // "Redesign · Home"): a Title 1 heading, 40 pt of space above it and 12 below, over a grouped card
-// of rows or one card of its own. Up next merges what the hero used to offer instead with Quick
-// actions; Your progress holds the counts, the score trend, Weak spots and Mock interviews; By
-// topic and Upcoming dates are files of their own.
+// of rows or one card of its own. Up next is what the hero used to offer instead; Pick up where you
+// left off is Quick actions; Your progress holds the counts, the score trend, Weak spots and Mock
+// interviews; By topic and Upcoming dates are files of their own.
 //
 // Native touches: whole-row buttons with one accessibility name, the system's header trait.
 
@@ -65,21 +65,114 @@ extension View {
     }
 }
 
-// MARK: - Up next
+// MARK: - Up next and Pick up where you left off
 
-/// Up next (Home.tsx `QuickActions` and the hero's "Or instead", merged): one list, continuations
-/// first (Jump back in, Resume your mock), then the plan's study sessions and mock interviews with
-/// the AI's pick leading, then the resume. The resume row is the AI's pick of where the resume goes
-/// next (a job being applied to, a bank followed, the interview's bank or the score), as is the plan
-/// rows' lead, both from the student model. An item that two sources offer shows once.
+/// One row of Up next or Pick up where you left off.
+private struct UpRow {
+    let icon: String
+    let title: String
+    let detail: String?
+    let to: String
+    /// VoiceOver's name for the row.
+    let label: String
+
+    init(_ q: HomeRules.Quick) {
+        icon = q.icon
+        title = q.title
+        detail = q.detail
+        to = q.to
+        label = q.detail.map { "\(q.title), \($0)" } ?? q.title
+    }
+
+    init(_ o: HomeRules.Other) {
+        icon = o.kind == .study ? "lucide.book-open" : "lucide.users-round"
+        title = o.step.title
+        detail = o.meta
+        to = o.step.action.to
+        label = "\(o.step.detail): \(o.step.title)"
+    }
+}
+
+/// The rows of one grouped card.
+private struct UpRows: View {
+    let rows: [UpRow]
+
+    @Environment(Router.self) private var router
+    @Environment(\.content) private var catalog
+
+    var body: some View {
+        HomeRowGroup {
+            ForEach(rows, id: \.to) { row in
+                HomeRow(title: row.title, icon: row.icon, action: { router.openAddress(row.to, in: catalog) }) {
+                    if let detail = row.detail { Text(verbatim: detail) }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(row.label)
+                .accessibilityAddTraits(.isButton)
+            }
+        }
+        .homeGroupCard()
+    }
+}
+
+/// Up next (the hero's "Or instead", Home.tsx `useOtherSteps`): the plan's other steps, study
+/// sessions not started and the mock interviews AI Coach suggests, the AI's pick leading. It ends
+/// the first screen on iPhone. Nothing to offer: no section.
 struct UpNextSection: View {
     let data: HomeData
-    let quick: [HomeRules.Quick]
     let others: [HomeRules.Other]
     /// How many of `others` to show: three on iPhone, five on iPad and Mac.
     let limit: Int
 
-    @Environment(Router.self) private var router
+    @Environment(GoalsStore.self) private var goals
+    @Environment(\.content) private var catalog
+
+    private struct Asked: Equatable {
+        let body: String
+        let pickId: String?
+    }
+    @State private var asked: Asked?
+    @State private var requests = RequestMemo()
+
+    init(data: HomeData, others: [HomeRules.Other], limit: Int) {
+        self.data = data
+        self.others = others
+        self.limit = limit
+    }
+
+    var body: some View {
+        let learner = Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog)
+        let request = requests.body(role: data.role, progress: data.progress, goals: goals.goals, catalog: catalog) {
+            NextStep.requestBody(others.map(\.step), learner)
+        }
+        let pick = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request, list: HomeRules.OTHERS_LIST)?.pick?.id
+        // Heading to its card: 10 pt, a little closer than the rest, so the first screen holds it.
+        VStack(alignment: .leading, spacing: 10) {
+            HomeSectionHeader("Up next")
+            UpRows(rows: HomeRules.leading(others, pickId: pick).prefix(limit).map(UpRow.init))
+        }
+        .task(id: request) {
+            guard !others.isEmpty, NextStep.cachedPick(request, list: HomeRules.OTHERS_LIST) == nil else { return }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            let reply = await NextStep.askNextStep(request, list: HomeRules.OTHERS_LIST)
+            guard !Task.isCancelled else { return }
+            asked = Asked(body: request, pickId: reply?.id)
+        }
+    }
+}
+
+/// Pick up where you left off (Home.tsx `QuickActions`): back into what's unfinished (Jump back in,
+/// Resume your mock), then the resume. The resume row is the AI's pick of where the resume goes next
+/// (a job being applied to, a bank followed, the interview's bank or the score), from the student
+/// model, like Up next. Before anything is started, the first two rows are Quick actions' others
+/// (Drill a topic, Start a mock), and the heading says so. A step Up next offers isn't offered twice.
+struct PickUpSection: View {
+    let data: HomeData
+    let quick: [HomeRules.Quick]
+    /// What Up next offers, so none of it shows here too.
+    let others: [HomeRules.Other]
+
     @Environment(\.content) private var catalog
     @Environment(GoalsStore.self) private var goals
     @Environment(ApplicationsStore.self) private var tracker
@@ -88,93 +181,39 @@ struct UpNextSection: View {
         let body: String
         let pickId: String?
     }
-    @State private var askedResume: Asked?
-    @State private var askedOthers: Asked?
-    @State private var resumeRequests = RequestMemo()
-    @State private var otherRequests = RequestMemo()
+    @State private var asked: Asked?
+    @State private var requests = RequestMemo()
 
-    /// One row of the list.
-    private struct Entry {
-        let icon: String
-        let title: String
-        let detail: String?
-        let to: String
-        /// VoiceOver's name for the row.
-        let label: String
-
-        init(_ q: HomeRules.Quick) {
-            icon = q.icon
-            title = q.title
-            detail = q.detail
-            to = q.to
-            label = q.detail.map { "\(q.title), \($0)" } ?? q.title
-        }
-
-        init(_ o: HomeRules.Other) {
-            icon = o.kind == .study ? "lucide.book-open" : "lucide.users-round"
-            title = o.step.title
-            detail = o.meta
-            to = o.step.action.to
-            label = "\(o.step.detail): \(o.step.title)"
-        }
-    }
-
-    init(data: HomeData, quick: [HomeRules.Quick], others: [HomeRules.Other], limit: Int) {
+    init(data: HomeData, quick: [HomeRules.Quick], others: [HomeRules.Other]) {
         self.data = data
         self.quick = quick
         self.others = others
-        self.limit = limit
     }
 
     var body: some View {
-        let learner = Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog)
         let steps = HomeRules.resumeSteps(tracker.applications, goals: goals.goals)
-        // The memos key on progress, role and goals; the tracker's entries go in by the steps.
-        let resumeRequest = resumeRequests.body(role: data.role + steps.map(\.id).joined(), progress: data.progress, goals: goals.goals, catalog: catalog) {
-            NextStep.requestBody(steps, learner)
+        // The memo keys on progress, role and goals; the tracker's entries go in by the steps.
+        let request = requests.body(role: data.role + steps.map(\.id).joined(), progress: data.progress, goals: goals.goals, catalog: catalog) {
+            NextStep.requestBody(steps, Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog))
         }
-        let otherRequest = otherRequests.body(role: data.role, progress: data.progress, goals: goals.goals, catalog: catalog) {
-            NextStep.requestBody(others.map(\.step), learner)
-        }
-        let resumePick = askedResume?.body == resumeRequest
-            ? askedResume?.pickId : NextStep.cachedPick(resumeRequest, list: HomeRules.RESUME_LIST)?.pick?.id
-        let othersPick = askedOthers?.body == otherRequest
-            ? askedOthers?.pickId : NextStep.cachedPick(otherRequest, list: HomeRules.OTHERS_LIST)?.pick?.id
-        let resume = steps.first { $0.id == resumePick } ?? steps[0]
+        let pickId = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request, list: HomeRules.RESUME_LIST)?.pick?.id
+        let resume = steps.first { $0.id == pickId } ?? steps[0]
         let resumeRow = HomeRules.Quick(icon: "lucide.file-text", title: resume.title, detail: resume.detail, to: resume.action.to)
-        let plan = HomeRules.leading(others, pickId: othersPick).prefix(limit)
-        let all = quick.map(Entry.init) + plan.map(Entry.init) + [Entry(resumeRow)]
-        var seen = Set<String>()
-        let entries = all.filter { seen.insert($0.to).inserted }
+        let offered = Set(others.map(\.step.action.to))
+        var seen = offered
+        let rows = (quick + [resumeRow]).filter { seen.insert($0.to).inserted }.map(UpRow.init)
+        let continuing = quick.contains { $0.title == HomeRules.JUMP_BACK || $0.title == HomeRules.RESUME_MOCK }
         VStack(alignment: .leading, spacing: Space.snug) {
-            HomeSectionHeader("Up next")
-            HomeRowGroup {
-                ForEach(entries, id: \.to) { entry in
-                    HomeRow(title: entry.title, icon: entry.icon, action: { router.openAddress(entry.to, in: catalog) }) {
-                        if let detail = entry.detail { Text(verbatim: detail) }
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(entry.label)
-                    .accessibilityAddTraits(.isButton)
-                }
-            }
-            .homeGroupCard()
+            HomeSectionHeader(continuing ? "Pick up where you left off" : "Quick actions")
+            UpRows(rows: rows)
         }
-        .task(id: resumeRequest) {
-            guard NextStep.cachedPick(resumeRequest, list: HomeRules.RESUME_LIST) == nil else { return }
+        .task(id: request) {
+            guard NextStep.cachedPick(request, list: HomeRules.RESUME_LIST) == nil else { return }
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
-            let reply = await NextStep.askNextStep(resumeRequest, list: HomeRules.RESUME_LIST)
+            let reply = await NextStep.askNextStep(request, list: HomeRules.RESUME_LIST)
             guard !Task.isCancelled else { return }
-            askedResume = Asked(body: resumeRequest, pickId: reply?.id)
-        }
-        .task(id: otherRequest) {
-            guard !others.isEmpty, NextStep.cachedPick(otherRequest, list: HomeRules.OTHERS_LIST) == nil else { return }
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled else { return }
-            let reply = await NextStep.askNextStep(otherRequest, list: HomeRules.OTHERS_LIST)
-            guard !Task.isCancelled else { return }
-            askedOthers = Asked(body: otherRequest, pickId: reply?.id)
+            asked = Asked(body: request, pickId: reply?.id)
         }
     }
 }

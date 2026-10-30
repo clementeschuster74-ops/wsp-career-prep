@@ -1,14 +1,14 @@
 import SwiftUI
 
 // Your next step, Home's hero (src/components/home/Home.tsx `NextStep`, with the stage track from
-// `StatStrip`): one card ringed in Prep Cyan on Brand Soft, the first thing seen. Top to bottom:
-// "Your next step" with the way to Path, the stage's picture from Path, the step's name large over
-// where the stage stands, the five stages as a track (the one you're on lit), and one Brand pill,
-// "Start mock": a mock interview on what's left of the stage. What else to do (the web's "Or
-// instead") lives in Up next. The AI's reason isn't shown (the web's choice).
+// `StatStrip`): one compact card ringed in Prep Cyan on Brand Soft, the first thing seen. Top to
+// bottom: "Your next step" with the way to Path; the step's name large over where the stage stands,
+// with the stage's picture from Path beside it; the five stages as a track (the one you're on lit);
+// and one Brand pill, "Start mock": a mock interview on what's left of the stage. What else to do
+// (the web's "Or instead") is Up next. The AI's reason isn't shown (the web's choice).
 //
-// Native touches: one accessibility name per button, Dynamic Type that wraps every line, the AI's
-// pick asked once per change, a second after it settles.
+// Native touches: one accessibility name per button, Dynamic Type that wraps every line (the picture
+// goes under the name), the AI's pick asked once per change, a second after it settles.
 
 extension ReadyPath.StageId {
     /// The stage's Phosphor glyph (stages.ts `STAGE_ICON`); Your Story is a plain person, since a
@@ -53,24 +53,15 @@ struct HomeHero: View {
         let hero = HomeRules.hero(data.here, data.hereItems, picked: picked, in: catalog)
         VStack(alignment: .leading, spacing: 0) {
             header
-            if let art = data.here.flatMap({ PathArt.image(of: $0.id) }) {
-                // The stage's picture, 150 pt tall, centered (decorative: the name says it).
-                Image(art)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 150)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, Space.hair)
-                    .padding(.bottom, Space.base)
-                    .accessibilityHidden(true)
-            }
             stage(hero)
+                .padding(.top, 10)
             StageTrail(path: data.path, here: data.here)
                 .padding(.top, 14)
             start(hero)
-                .padding(.top, Space.gutter)
+                .padding(.top, Space.base)
         }
-        .padding(Space.gutter)
+        // 18 pt inside the 1.5 pt ring.
+        .padding(19.5)
         .background(Color.brandSoft, in: .rect(cornerRadius: Corner.question, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Corner.question, style: .continuous).strokeBorder(Color.brand, lineWidth: 1.5))
         .accessibilityElement(children: .contain)
@@ -90,7 +81,8 @@ struct HomeHero: View {
         Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog)
     }
 
-    /// "Your next step", and the way to the whole path (the web's strip opens Path on the stage).
+    /// "Your next step", and the way to the whole path (the web's strip opens Path on the stage). The
+    /// row is 24 pt tall; Path keeps its 44 pt to touch, over the space around the row.
     private var header: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
@@ -102,27 +94,41 @@ struct HomeHero: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             SectionLink(title: "Path") { router.open(.yourPath(stage: data.here?.id.rawValue)) }
+                .padding(.vertical, -10)
                 .accessibilityLabel("Path, \(HomeRules.stageName(data.path, here: data.here))")
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: 24)
     }
 
     /// The step's name, and under it the stage (unless the name already is it: Your Story, Stories)
-    /// and where it stands.
+    /// and where it stands; the stage's picture, 72 pt tall, at the trailing edge (under them at
+    /// accessibility sizes, and none for a stage drawn with an icon).
     private func stage(_ hero: HomeRules.Hero) -> some View {
-        VStack(alignment: .leading, spacing: Space.hair) {
-            Text(verbatim: hero.title)
-                .textStyle(.largeTitle)
-                .foregroundStyle(.inkStrong)
-            Text(verbatim: data.here.map { $0.name == hero.title ? $0.status : "\($0.name) · \($0.status)" } ?? ReadyPath.standing(data.path))
-                .textStyle(.callout)
-                .monospacedDigit()
-                .foregroundStyle(.muted)
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.snug))
+        return layout {
+            VStack(alignment: .leading, spacing: Space.hair) {
+                Text(verbatim: hero.title)
+                    .textStyle(.largeTitle)
+                    .foregroundStyle(.inkStrong)
+                Text(verbatim: data.here.map { $0.name == hero.title ? $0.status : "\($0.name) · \($0.status)" } ?? ReadyPath.standing(data.path))
+                    .textStyle(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            if let art = data.here.flatMap({ PathArt.image(of: $0.id) }) {
+                Image(art)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 72)
+                    .accessibilityHidden(true)
+            }
         }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 
     /// The one action: a mock interview on what's left of the stage.
