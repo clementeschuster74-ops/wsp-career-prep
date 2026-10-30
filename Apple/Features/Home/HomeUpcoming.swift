@@ -387,41 +387,49 @@ private struct UpcomingForm: View {
     @State private var loaded = false
     @FocusState private var focused: Bool
 
-    var body: some View {
-        NavigationStack {
-            Form {
-                SwiftUI.Section {
-                    TextField("Firm", text: $firm, prompt: Text(kind == .interview ? "Optional" : "e.g. Evercore"))
-                        .autocorrectionDisabled()
-                        #if os(iOS)
-                        .textContentType(.organizationName)
-                        #endif
-                        .focused($focused)
-                        .onChange(of: firm) { _, now in
-                            if now.utf16.count > 80 { firm = Progress.slice(now, 80) }
-                        }
-                    Picker("What", selection: $kind) {
-                        ForEach(UpcomingRules.Draft.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
+    private var form: some View {
+        Form {
+            SwiftUI.Section {
+                TextField("Firm", text: $firm, prompt: Text(kind == .interview ? "Optional" : "e.g. Evercore"))
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textContentType(.organizationName)
+                    #endif
+                    .focused($focused)
+                    .onChange(of: firm) { _, now in
+                        if now.utf16.count > 80 { firm = Progress.slice(now, 80) }
                     }
-                    .pickerStyle(.menu)
-                    LabeledContent("When") {
-                        InterviewDateField(date: $date)
-                    }
+                Picker("What", selection: $kind) {
+                    ForEach(UpcomingRules.Draft.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                if draft.saved {
-                    SwiftUI.Section {
-                        Button("Delete", role: .destructive) {
-                            onDelete(draft)
-                            dismiss()
-                        }
+                .pickerStyle(.menu)
+                LabeledContent("When") {
+                    InterviewDateField(date: $date)
+                }
+            }
+            if draft.saved {
+                SwiftUI.Section {
+                    Button("Delete", role: .destructive) {
+                        onDelete(draft)
+                        dismiss()
                     }
                 }
             }
-            .formStyle(.grouped)
-            .navigationTitle(draft.saved ? "Edit \(draft.firm.isEmpty ? "your interview" : draft.firm)" : "Add a date")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .font(TextStyle.body.font)
+    }
+
+    var body: some View {
+        NavigationStack {
+            // Sheet header v2 for a sheet that saves: Cancel and Save in the bar, the title in Title 1
+            // under them, no close circle.
+            VStack(spacing: 0) {
+                SheetHeader(draft.saved ? "Edit \(draft.firm.isEmpty ? "your interview" : draft.firm)" : "Add a date", top: 0)
+                form
+            }
+            .background(.page)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

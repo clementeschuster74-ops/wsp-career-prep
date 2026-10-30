@@ -77,3 +77,53 @@ struct SheetClose: ToolbarContent {
         #endif
     }
 }
+
+/// The redesign's sheet header (Figma "Sheet header v2"): the title in Title 1, left at the gutter,
+/// with at the trailing edge what the sheet offers (an Edit) and the close circle, the circle's
+/// 44 pt hit area centred on the title's first line. The native grabber sits above. A title that
+/// wraps (large text) grows downward while the close stays at the top. A sheet that saves
+/// something passes no `close` and keeps Cancel and Save in its bar, with this under them.
+struct SheetHeader<Trailing: View>: View {
+    let title: String
+    /// One Callout line under the title (a plan's pace).
+    var subtitle: String?
+    var closeLabel = "Close"
+    var close: (() -> Void)?
+    /// Space above: 18 under the grabber, none under a bar's Cancel and Save.
+    var top: CGFloat = 18
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.tight) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title)
+                    .textStyle(.title1)
+                    .foregroundStyle(.inkStrong)
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(verbatim: subtitle)
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            trailing
+            if let close {
+                CloseCircle(label: closeLabel, action: close)
+                    // The circle's edge sits 13 pt in from the sheet's, as Figma draws it.
+                    .padding(.trailing, -(Space.gutter - 13))
+            }
+        }
+        .padding(.horizontal, Space.gutter)
+        .padding(.top, top)
+    }
+}
+
+extension SheetHeader where Trailing == EmptyView {
+    init(_ title: String, subtitle: String? = nil, closeLabel: String = "Close", top: CGFloat = 18, close: (() -> Void)? = nil) {
+        self.init(title: title, subtitle: subtitle, closeLabel: closeLabel, close: close, top: top, trailing: { EmptyView() })
+    }
+}

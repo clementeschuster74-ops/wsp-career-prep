@@ -176,11 +176,12 @@ struct ShowAllButton: View {
 
 // MARK: - Practice streak
 
-/// "Practice streak" (Home.tsx `PracticeStreak`): the run so far with the flame, the best, the
-/// last seven days as dated tiles (filled when practiced, a snowflake where a streak freeze kept the
-/// run, today outlined until it's done), the freezes held and when the next is earned, and, unless
-/// today is done, a nudge to the next thing on the path. The native daily reminder follows. It opens
-/// from the bar's streak item.
+/// "Practice streak" (Home.tsx `PracticeStreak`, Figma 02): the run so far with the flame in Large
+/// Title and the best, the last seven days as dated cells (filled with a Progress Green dot once
+/// practiced, a snowflake where a streak freeze kept the run, today ringed in Prep Cyan), the
+/// freezes held with when the next is earned and the native daily reminder in one grouped card, and,
+/// unless today is done, one Primary pill to the next thing on the path ("Answer a question to
+/// start one" at zero). It opens from the bar's streak item.
 struct StreakDetail: View {
     let progress: Progress.State
     /// The first unfinished item of the stage the student is on.
@@ -189,122 +190,152 @@ struct StreakDetail: View {
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let days = Activity.practiceDays(progress)
         let streak = Activity.streakState(days)
         let week = HomeRules.week(days, frozen: streak.frozen)
         let doneToday = week.last?.practiced ?? false
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                DuotoneIcon(
-                    "flame", fill: HomeRules.flame(current: streak.current, doneToday: doneToday) == .lit ? .tierAlways : .tab,
-                    outline: doneToday ? .inkStrong : .iconFaint, size: 44
-                )
-                Text("\(Text(String(streak.current)).font(.inter(.bold, size: 32, relativeTo: .largeTitle)).foregroundStyle(.inkStrong).monospacedDigit()) \(Text("\(HomeRules.streakUnit(streak.current)) in a row").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.cardBody))")
-                    .contentTransition(.numericText())
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(streak.current) \(HomeRules.streakUnit(streak.current)) in a row")
-                Spacer(minLength: 0)
-                if let best = HomeRules.best(streak.longest) {
-                    Text(best)
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.cardBody)
-                        .monospacedDigit()
-                }
+        VStack(alignment: .leading, spacing: Space.loose) {
+            hero(streak: streak, doneToday: doneToday)
+            weekStrip(week)
+            VStack(spacing: 0) {
+                freezes(streak)
+                Rectangle().fill(Color.cardBorder).frame(height: 1).padding(.leading, Space.base)
+                ReminderControls()
             }
-            HStack(alignment: .top, spacing: 6) {
-                ForEach(week) { tile in
-                    VStack(spacing: 6) {
-                        Text(tile.weekday)
-                            .font(.inter(tile.isToday ? .semibold : .regular, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(tile.isToday ? Color.inkStrong : Color.muted)
-                        dayTile(tile)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(tile.label)
-                }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("The last seven days")
-            .padding(.top, 16)
-            // The freezes held, and how many more days in a row earn the next.
-            HStack(spacing: 10) {
-                Image(icon: "lucide.snowflake")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(streak.freezes > 0 ? Color.brand : Color.iconFaint)
-                    .accessibilityHidden(true)
-                Text("\(Text(String(streak.freezes)).font(.inter(.semibold, size: 14, relativeTo: .subheadline)).monospacedDigit()) \(streak.freezes == 1 ? "streak freeze" : "streak freezes")")
-                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(.inkStrong)
-                    .accessibilityLabel("\(HomeRules.freezeCount(streak.freezes)): each one keeps your streak when you miss a day")
-                Spacer(minLength: 8)
-                if streak.toNext > 0 {
-                    Text("+1 in \(streak.toNext) \(streak.toNext == 1 ? "day" : "days")")
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .monospacedDigit()
-                        .foregroundStyle(.cardBody)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 12)
-            .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1) }
-            .padding(.top, 16)
+            .homeGroupCard()
             if !doneToday, let next {
                 Button {
                     onOpen()
                     router.openAddress(next.to, in: catalog)
                 } label: {
-                    HStack(spacing: 4) {
-                        Text(HomeRules.nudge(current: streak.current))
-                            .multilineTextAlignment(.leading)
-                        Image(icon: "lucide.arrow-right")
-                            .font(.system(size: 13, weight: .medium))
-                            .accessibilityHidden(true)
-                    }
-                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.brand)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(.rect)
+                    Text(HomeRules.nudge(current: streak.current)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
+                .pillButton(.primary, size: .large)
             }
-            ReminderControls()
-                .padding(.top, 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// A dated tile: filled in Progress Green once practiced, Brand Soft with a snowflake where a
-    /// freeze kept the run, today outlined until it's done, the other days hairlined.
-    private func dayTile(_ tile: HomeRules.Tile) -> some View {
-        Group {
+    /// The flame, the count in Large Title and "days in a row" on one line; Best at the end (under
+    /// them at accessibility sizes).
+    private func hero(streak: Activity.Streak, doneToday: Bool) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.tight))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.snug))
+        return layout {
+            HStack(alignment: .firstTextBaseline, spacing: Space.snug) {
+                DuotoneIcon(
+                    "flame", fill: HomeRules.flame(current: streak.current, doneToday: doneToday) == .lit ? .tierAlways : nil,
+                    outline: doneToday ? .inkStrong : .muted, size: 28
+                )
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+                Text(String(streak.current))
+                    .textStyle(.largeTitle)
+                    .monospacedDigit()
+                    .foregroundStyle(.inkStrong)
+                    .contentTransition(.numericText())
+                Text("\(HomeRules.streakUnit(streak.current)) in a row")
+                    .textStyle(.body)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(streak.current) \(HomeRules.streakUnit(streak.current)) in a row")
+            if let best = HomeRules.best(streak.longest) {
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Text(best)
+                    .textStyle(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.muted)
+            }
+        }
+    }
+
+    /// Seven cells, 40 by 48 at least: the weekday's initial over the day of the month. They wrap
+    /// into rows at accessibility sizes, where the words outgrow a seventh of the width.
+    private func weekStrip(_ week: [HomeRules.Tile]) -> some View {
+        let columns = typeSize.isAccessibilitySize
+            ? [GridItem(.adaptive(minimum: 84), spacing: Space.tight)]
+            : Array(repeating: GridItem(.flexible(minimum: 40), spacing: Space.tight), count: 7)
+        return LazyVGrid(columns: columns, spacing: Space.tight) {
+            ForEach(week) { dayCell($0) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("The last seven days")
+    }
+
+    /// A day: Prep Cyan ring for today, Progress Soft with a Progress Green dot once practiced,
+    /// Brand Soft with a snowflake where a freeze kept the run, a hairline otherwise.
+    private func dayCell(_ tile: HomeRules.Tile) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return VStack(spacing: 2) {
+            Text(tile.weekday)
+                .textStyle(.label)
+                .foregroundStyle(tile.isToday ? Color.inkStrong : Color.muted)
             if tile.state == .frozen {
                 Image(icon: "lucide.snowflake")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.brand)
             } else {
                 Text(String(tile.day))
-                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                    .textStyle(.calloutMedium)
                     .monospacedDigit()
+                    .foregroundStyle(tile.isToday || tile.state == .practiced ? Color.inkStrong : Color.muted)
             }
         }
-        .foregroundStyle(tile.state == .practiced ? Color.onInk : tile.state == .frozen ? Color.brand : tile.state == .today ? Color.inkStrong : Color.muted)
-        .frame(maxWidth: 36, minHeight: 36)
-        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: .infinity, minHeight: 48)
         .background {
             switch tile.state {
-            case .practiced: RoundedRectangle(cornerRadius: 8).fill(Color.progress)
-            case .frozen: RoundedRectangle(cornerRadius: 8).fill(Color.brandSoft)
-            case .today: RoundedRectangle(cornerRadius: 8).strokeBorder(Color.inkStrong, lineWidth: 2)
-            case .missed:
-                RoundedRectangle(cornerRadius: 8).fill(Color.page)
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.cardBorder))
+            case .practiced: shape.fill(Color.progressSoft)
+            case .frozen: shape.fill(Color.brandSoft)
+            case .today, .missed: shape.fill(Color.card)
             }
         }
-        .frame(maxWidth: .infinity)
+        .overlay(alignment: .top) {
+            if tile.state == .practiced {
+                Circle().fill(Color.progress).frame(width: 6, height: 6).padding(.top, 3)
+            }
+        }
+        .overlay {
+            shape.strokeBorder(tile.isToday ? Color.brand : Color.cardBorder, lineWidth: tile.isToday ? 2 : 1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tile.label)
+    }
+
+    /// The freezes held, and how many more days in a row earn the next.
+    private func freezes(_ streak: Activity.Streak) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
+            : AnyLayout(HStackLayout(spacing: Space.tight))
+        return layout {
+            HStack(spacing: 14) {
+                Image(icon: "lucide.snowflake")
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(streak.freezes > 0 ? Color.brand : Color.muted)
+                    .frame(width: 22)
+                    .accessibilityHidden(true)
+                Text("\(streak.freezes) \(streak.freezes == 1 ? "streak freeze" : "streak freezes")")
+                    .textStyle(.title)
+                    .monospacedDigit()
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("\(HomeRules.freezeCount(streak.freezes)): each one keeps your streak when you miss a day")
+            }
+            if streak.toNext > 0 {
+                if !typeSize.isAccessibilitySize { Spacer(minLength: Space.tight) }
+                Text("+1 in \(streak.toNext) \(streak.toNext == 1 ? "day" : "days")")
+                    .textStyle(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.muted)
+            }
+        }
+        .padding(.horizontal, Space.base)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
     }
 }
 
@@ -369,29 +400,29 @@ private struct StreakSheet: ViewModifier {
     @Binding var open: Bool
     let progress: Progress.State
     let next: ReadyPath.Item?
-    /// The sheet's content height, so the sheet is as tall as what it holds.
-    @State private var fitted: CGFloat = 360
+    /// The header's and the content's heights, so the sheet is as tall as what it holds.
+    @State private var header: CGFloat = 62
+    @State private var body_: CGFloat = 420
 
     func body(content: Content) -> some View {
         content.popover(isPresented: $open, arrowEdge: .top) {
-            NavigationStack {
+            // Sheet header v2: the title and the close circle on one row, the grabber above.
+            VStack(spacing: 0) {
+                SheetHeader("Practice streak") { open = false }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { header = $0 }
                 ScrollView {
                     StreakDetail(progress: progress, next: next, onOpen: { open = false })
-                        .padding(16)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
+                        .padding(.horizontal, Space.gutter)
+                        .padding(.vertical, Space.loose)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { body_ = $0 }
                 }
-                .navigationTitle("Practice streak")
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar {
-                    SheetClose { open = false }
-                }
+                .scrollBounceBehavior(.basedOnSize)
             }
+            .background(.page)
             .frame(minWidth: 320, idealWidth: 360, minHeight: 300)
-            // Bar and drag indicator are about 60 pt; a larger text size grows it, and it scrolls
-            // from the large detent rather than clipping.
-            .presentationDetents([.height(fitted + 60), .large])
+            // A larger text size grows the sheet, and it scrolls from the large detent rather than
+            // clipping.
+            .presentationDetents([.height(header + body_), .large])
             .presentationDragIndicator(.visible)
             .presentationCompactAdaptation(.sheet)
         }
@@ -425,9 +456,9 @@ struct Ladder: View {
     private func rungs(stacked: Bool) -> some View {
         ForEach(Array(Readiness.LEVELS.enumerated()), id: \.element) { i, level in
             VStack(alignment: .leading, spacing: 6) {
-                Bar(value: Double(HomeRules.ladderFill(i, index: index, progress: progress)) / 100, height: 8, tint: .progress)
+                Bar(value: Double(HomeRules.ladderFill(i, index: index, progress: progress)) / 100, height: 6, tint: .progress)
                 Text(verbatim: stacked ? level.rawValue : level.rawValue.replacingOccurrences(of: " ", with: "\n"))
-                    .font(.inter(i == index ? .semibold : .regular, size: 13, relativeTo: .footnote))
+                    .textStyle(i == index ? .calloutMedium : .callout)
                     .foregroundStyle(i == index ? Color.inkStrong : Color.muted)
                     .fixedSize(horizontal: true, vertical: true)
             }
@@ -444,11 +475,11 @@ struct LevelExplanation: View {
     let role: String
 
     private func strong(_ s: String) -> Text {
-        Text(s).font(.inter(.medium, size: 14, relativeTo: .subheadline)).foregroundStyle(.inkStrong)
+        Text(s).font(TextStyle.bodyMedium.font).foregroundStyle(.inkStrong)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.snug) {
             Text("Your level rests on the \(strong("always- and often-asked questions")) for \(Text(verbatim: role)), the same list Questions opens on.")
             Text("\(strong("Coverage")) is how many of them you’ve practiced. \(strong("Strength")) is how your latest drills on those went, on average.")
             Text("The levels:")
@@ -460,8 +491,8 @@ struct LevelExplanation: View {
             Text("Managing Director is the goal; the others are milestones on the way. Each topic’s next step gets you closer to it: practice its questions, then raise your average.")
             Text("Each topic gets its level the same way, from its own questions.")
         }
-        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-        .foregroundStyle(.cardBody)
+        .textStyle(.body)
+        .foregroundStyle(.muted)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
