@@ -78,9 +78,9 @@ struct ResumeReviewView: View {
 
     // MARK: Type (the design's iOS sizes)
 
-    static let bodyFont = Font.inter(.regular, size: 17, relativeTo: .body)
-    static let secondary = Font.inter(.regular, size: 15, relativeTo: .subheadline)
-    static let titleFont = Font.inter(.semibold, size: 20, relativeTo: .title3)
+    static let bodyFont = TextStyle.body.font
+    static let secondary = TextStyle.callout.font
+    static let titleFont = TextStyle.title1.font
 
     var body: some View {
         let resume = library.current ?? .null
@@ -93,16 +93,11 @@ struct ResumeReviewView: View {
             case .resume:
                 aiCard(resume, aiOn: aiOn, generation: generation, grade: grade)
                 Section {
-                    Picker("Review details", selection: $detail) {
-                        Text("Analysis").tag(Detail.analysis)
-                        Text("Guidance").tag(Detail.guidance)
-                        Text("Consistency").tag(Detail.consistency)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
+                    ResumeUnderlineTabs(
+                        tabs: [(Detail.analysis, "Analysis"), (.guidance, "Guidance"), (.consistency, "Consistency")],
+                        selection: $detail, label: "Review details", inset: 0)
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .resumeBareRow()
                 switch detail {
                 case .analysis: analysis(resume, aiOn: aiOn, generation: generation, grade: grade)
                 case .guidance: guidance
@@ -117,7 +112,7 @@ struct ResumeReviewView: View {
         // Tighter gaps between the cards, so the first screen reaches the Analysis | Guidance |
         // Consistency switch above the tab bar instead of ending half under it.
         #if os(iOS)
-        .listSectionSpacing(.compact)
+        .listSectionSpacing(Space.loose)
         #endif
         .scrollContentBackground(.hidden)
         .background(.page)
@@ -140,8 +135,10 @@ struct ResumeReviewView: View {
     private func cardTitle(_ text: String) -> some View {
         Text(text)
             .font(Self.titleFont)
+            .tracking(TextStyle.title1.tracking)
             .foregroundStyle(.inkStrong)
             .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: Score card
@@ -149,68 +146,103 @@ struct ResumeReviewView: View {
     @ViewBuilder private func scoreCard(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
         let document = Self.isDocument(resume)
         Section {
-            VStack(alignment: .leading, spacing: 14) {
-                // `#score-view-job` is hidden for a document.
-                if !document {
+            figure(resume, aiOn: aiOn, generation: generation, grade: grade, document: document)
+                .padding(.vertical, Space.base)
+                .resumeRowInsets()
+        }
+        .listRowBackground(Color.card)
+        if kind == .resume, !document {
+            let field = resume["target"]?.text("field").isEmpty == false ? resume["target"]?.text("field") ?? "finance" : "finance"
+            Section {
+                ResumeMenuRow(title: "Checklist", value: source == .checks ? "Format & structure" : "AI content & layout") {
+                    Picker("Checklist", selection: $source) {
+                        Text("Format & structure").tag(Source.checks)
+                        Text("AI content & layout").tag(Source.ai)
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+                .resumeRowInsets()
+                if aiOn {
+                    ResumeMenuRow(title: "Judged as", value: ResumeRules.resumeFields.first { $0.id == field }?.label ?? "Finance") {
+                        Picker("Judged as", selection: Binding(
+                            get: { field },
+                            set: { value in
+                                do { try library.setTarget("field", value) } catch { report(error.localizedDescription) }
+                            }
+                        )) {
+                            ForEach(ResumeRules.resumeFields, id: \.id) { Text($0.label).tag($0.id) }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    }
+                    .resumeRowInsets()
+                }
+            }
+            .listRowBackground(Color.card)
+        }
+    }
+
+    /// The score card (Figma 75): the score's name as a menu, the band at Large Title with its
+    /// colour dot, a 6 pt meter, and the caption under it in Callout.
+    @ViewBuilder private func figure(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?, document: Bool) -> some View {
+        let value = Self.shown(review, resume, kind: kind)
+        let name = kind == .resume ? review.scoreName : "Skill match"
+        VStack(alignment: .leading, spacing: Space.snug) {
+            // `#score-view-job` is hidden for a document.
+            if !document {
+                Menu {
                     Picker("Score", selection: $kind) {
                         Text(review.scoreName).tag(Kind.resume)
                         Text("Skill match").tag(Kind.job)
                     }
-                    .pickerStyle(.segmented)
+                    .pickerStyle(.inline)
                     .labelsHidden()
-                }
-                figure(resume, aiOn: aiOn, generation: generation, grade: grade)
-            }
-            .padding(.vertical, 4)
-            if kind == .resume, !document {
-                Picker("Checklist", selection: $source) {
-                    Text("Format & structure").tag(Source.checks)
-                    Text("AI content & layout").tag(Source.ai)
-                }
-                .pickerStyle(.menu)
-                .frame(minHeight: 44)
-                if aiOn {
-                    Picker("Judged as", selection: Binding(
-                        get: { resume["target"]?.text("field").isEmpty == false ? resume["target"]?.text("field") ?? "finance" : "finance" },
-                        set: { value in
-                            do { try library.setTarget("field", value) } catch { report(error.localizedDescription) }
-                        }
-                    )) {
-                        ForEach(ResumeRules.resumeFields, id: \.id) { Text($0.label).tag($0.id) }
+                } label: {
+                    HStack(spacing: Space.hair + 2) {
+                        Text(verbatim: name)
+                            .textStyle(.callout)
+                            .foregroundStyle(.muted)
+                            .multilineTextAlignment(.leading)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.iconMuted)
+                            .accessibilityHidden(true)
                     }
-                    .pickerStyle(.menu)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
                 }
+                .menuIndicator(.hidden)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Score")
+                .accessibilityValue(name)
             }
-        }
-        .listRowBackground(Color.card)
-    }
-
-    @ViewBuilder private func figure(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
-        let value = Self.shown(review, resume, kind: kind)
-        VStack(alignment: .leading, spacing: 10) {
             if let value {
-                Text(verbatim: ResumeReview.band(value))
-                    .font(.inter(.semibold, size: 40, relativeTo: .largeTitle))
-                    .tracking(-0.8)
-                    .foregroundStyle(.inkStrong)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("\(kind == .resume ? review.scoreName : "Skill match"): \(ResumeReview.band(value))")
+                let tone = Self.color(ResumeReview.tone(value))
+                HStack(alignment: .firstTextBaseline, spacing: Space.snug) {
+                    Circle().fill(tone).frame(width: 12, height: 12).accessibilityHidden(true)
+                    Text(verbatim: ResumeReview.band(value))
+                        .textStyle(.largeTitle)
+                        .foregroundStyle(.inkStrong)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(name): \(ResumeReview.band(value))")
                 ProgressView(value: Double(value), total: 100)
-                    .progressViewStyle(MeterStyle(height: 8, fill: Self.color(ResumeReview.tone(value))))
+                    .progressViewStyle(MeterStyle(height: 6, fill: tone))
                     .accessibilityHidden(true)
             } else if kind == .job, Self.jobText(resume).isEmpty {
                 cardTitle("Add a job description")
             }
             Text(Self.caption(review, resume, kind: kind, aiOn: aiOn, generation: generation, source: source, grade: grade))
-                .font(Self.secondary)
-                .foregroundStyle(.cardBody)
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
         }
     }
 
     static func color(_ tone: ResumeReview.Tone) -> Color {
         switch tone {
-        case .good: .meter
+        case .good: .progress
         case .okay: .shaky
         case .poor: .weak
         }
@@ -302,11 +334,11 @@ struct ResumeReviewView: View {
                 assessControls(resume, generation: generation, grade: grade)
             } else {
                 Text("\(ResumeGateway.aiOff) The checks below still work; fix flagged items in the editor.")
-                    .font(Self.secondary)
-                    .foregroundStyle(.cardBody)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
             }
         }
-        .listRowBackground(Color.card)
+        .resumeBareRow(top: Space.hair, bottom: Space.hair)
     }
 
     @ViewBuilder private func assessControls(_ resume: JSONValue, generation: Int, grade: JSONValue?) -> some View {
@@ -315,7 +347,7 @@ struct ResumeReviewView: View {
         let reason: String? = Self.isDocument(resume) ? "Full-document assessment is not available. Review mapped text with Coach."
             : rendererDown ? "Page rendering is unavailable. Restart the local server."
             : coach.busy ? (pending ? Self.assessWorking : "Finish the current Coach request or recording first.") : nil
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.snug) {
             Button {
                 coach.assess()
             } label: {
@@ -323,20 +355,19 @@ struct ResumeReviewView: View {
                 ZStack {
                     ForEach(Self.assessLabels, id: \.self) { Text($0).hidden() }
                     Text(pending ? "Assessing…" : retry ? "Retry assessment"
-                        : review.currentGrade(grade, generation: generation) != nil ? "Assess again" : "Assess resume with AI")
+                        : review.currentGrade(grade, generation: generation) != nil ? "Assess again" : "Assess with AI")
                 }
-                .font(.inter(.medium, size: 17, relativeTo: .body))
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity)
             }
-            .pillButton(.primary)
+            .pillButton(.primary, size: .large)
             .disabled(reason != nil)
             .accessibilityHint(reason ?? "Reviews your writing and finished page without editing the resume.")
             // The line under the button speaks only when there's news (working, a retry, why it's
             // off); at rest the button says it all and the line is VoiceOver's hint (2026-10-28).
             if let news = reason ?? (retry ? coach.gradeFailed : nil) {
                 Text(news)
-                    .foregroundStyle(retry && reason == nil ? Color.weak : Color.cardBody)
-                    .font(Self.secondary)
+                    .foregroundStyle(retry && reason == nil ? Color.weak : Color.muted)
+                    .textStyle(.callout)
             }
             fixButton(resume)
         }
@@ -352,22 +383,21 @@ struct ResumeReviewView: View {
             onCoach(nil)
             Task { await coach.fixAll() }
         } label: {
-            Label("Fix resume with AI", icon: "web.rb-review-wand")
-                .font(.inter(.medium, size: 17, relativeTo: .body))
-                .frame(maxWidth: .infinity, minHeight: 44)
+            Label("Fix with AI", icon: "web.rb-review-wand")
+                .frame(maxWidth: .infinity)
         }
-        .pillButton(.secondary)
+        .pillButton(.secondary, size: .large)
         .disabled(reason != nil)
         .accessibilityHint(reason ?? "Undo anytime.")
         if let reason {
             Text(reason)
-                .font(Self.secondary)
-                .foregroundStyle(.cardBody)
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
         }
     }
 
     /// `#review-assess`'s labels.
-    static let assessLabels = ["Assess resume with AI", "Assessing…", "Retry assessment", "Assess again"]
+    static let assessLabels = ["Assess with AI", "Assessing…", "Retry assessment", "Assess again"]
 
     static let assessWorking = "Checking every visible section and bullet. You can keep reviewing the page."
 
@@ -546,10 +576,10 @@ struct ResumeReviewView: View {
                 Text("Rated against good \(field) resumes at your stage. This grade is separate from your ATS score.")
                     .font(Self.secondary)
                     .foregroundStyle(.cardBody)
-                part("Quality grade", value: Self.band(quality["quality"], of: 100), summary: "", earned: nil, maximum: nil)
+                part("Quality grade", earned: quality["quality"].flatMap(ResumeReview.number), maximum: 100, summary: "")
                 ForEach(Self.criteria.filter { ratings[$0.id] != nil }, id: \.id) { criterion in
-                    part(criterion.label, value: Self.band(ratings[criterion.id]?["rating"], of: 5),
-                         summary: ratings[criterion.id]?.text("reason") ?? "", earned: nil, maximum: nil)
+                    part(criterion.label, earned: ratings[criterion.id]?["rating"].flatMap(ResumeReview.number), maximum: 5,
+                         summary: ratings[criterion.id]?.text("reason") ?? "")
                 }
             } header: {
                 cardTitle("AI quality review")
@@ -610,10 +640,9 @@ struct ResumeReviewView: View {
             ForEach(banker["components"]?.items ?? [], id: \.nodeID) { component in
                 let mine = findings.filter { $0.text("component") == component.nodeID }
                 part(component.text("label"),
-                     value: Self.band(component["earned"], of: component["max"].flatMap(ResumeReview.number) ?? 0),
-                     summary: mine.isEmpty ? component.text("summary") : "",
                      earned: component["earned"].flatMap(ResumeReview.number),
-                     maximum: component["max"].flatMap(ResumeReview.number))
+                     maximum: component["max"].flatMap(ResumeReview.number),
+                     summary: mine.isEmpty ? component.text("summary") : "")
                 ForEach(mine, id: \.nodeID) { finding in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(finding.text("problem")).font(Self.secondary).foregroundStyle(.cardBody)
@@ -639,10 +668,9 @@ struct ResumeReviewView: View {
         Section {
             ForEach(Array((ats["components"]?.items ?? []).enumerated()), id: \.offset) { _, component in
                 part(component.text("label"),
-                     value: Self.band(component["earned"], of: component["max"].flatMap(ResumeReview.number) ?? 0),
-                     summary: component.text("summary"),
                      earned: component["earned"].flatMap(ResumeReview.number),
-                     maximum: component["max"].flatMap(ResumeReview.number))
+                     maximum: component["max"].flatMap(ResumeReview.number),
+                     summary: component.text("summary"))
             }
             if !ats.text("explanation").isEmpty {
                 DisclosureGroup("How it’s scored") {
@@ -676,11 +704,6 @@ struct ResumeReviewView: View {
             }
             .listRowBackground(Color.card)
         }
-    }
-
-    /// A part's points as its band (`ResumeReview.band`); none without points.
-    static func band(_ value: JSONValue?, of maximum: Double) -> String {
-        ResumeReview.band(value.flatMap(ResumeReview.number) ?? 0, of: maximum) ?? ""
     }
 
     /// `atsMarkup`'s note.
@@ -738,26 +761,34 @@ struct ResumeReviewView: View {
             .font(Self.secondary)
     }
 
-    /// A rated or scored part: label and value, an optional meter of its points, and its summary.
-    private func part(_ label: String, value: String, summary: String, earned: Double?, maximum: Double?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: label).font(.inter(.semibold, size: 17, relativeTo: .body))
-                Spacer(minLength: 8)
-                Text(verbatim: value).foregroundStyle(.cardBody)
+    /// A rated or scored part (Figma 75): its name at Title 2 with its band trailing in the band's
+    /// colour, a 4 pt meter of its points, and its summary in one Callout line. The band is read
+    /// from the points; none shows without a maximum.
+    private func part(_ label: String, earned: Double?, maximum: Double?, summary: String) -> some View {
+        let score = earned.flatMap { earned in maximum.flatMap { $0 > 0 ? Int((min(max(earned, 0), $0) / $0 * 100).rounded()) : nil } }
+        let tone = score.map { Self.color(ResumeReview.tone($0)) } ?? Color.muted
+        return VStack(alignment: .leading, spacing: Space.tight) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.snug) {
+                    Text(verbatim: label).textStyle(.title).foregroundStyle(.inkStrong)
+                    Spacer(minLength: Space.tight)
+                    if let score { Text(verbatim: ResumeReview.band(score)).textStyle(.calloutMedium).fontWeight(.semibold).foregroundStyle(tone) }
+                }
+                VStack(alignment: .leading, spacing: Space.hair) {
+                    Text(verbatim: label).textStyle(.title).foregroundStyle(.inkStrong)
+                    if let score { Text(verbatim: ResumeReview.band(score)).textStyle(.calloutMedium).fontWeight(.semibold).foregroundStyle(tone) }
+                }
             }
-            if let earned, let maximum, maximum > 0 {
-                // A thin bar under the name and points: cyan, green once every point is earned
-                // (ats-score.mjs, 2026-10-28).
-                ProgressView(value: min(max(earned, 0), maximum), total: maximum)
-                    .progressViewStyle(MeterStyle(height: 6, fill: earned >= maximum ? .progress : .brand))
+            if let score {
+                ProgressView(value: Double(score), total: 100)
+                    .progressViewStyle(MeterStyle(height: 4, fill: tone))
                     .accessibilityHidden(true)
             }
             if !summary.isEmpty {
-                Text(verbatim: summary).font(Self.secondary).foregroundStyle(.cardBody)
+                Text(verbatim: summary).textStyle(.callout).foregroundStyle(.muted)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.tight)
         .accessibilityElement(children: .combine)
     }
 
@@ -1123,14 +1154,16 @@ private struct ResumeCheckGroup: View {
                     .font(ResumeReviewView.secondary)
                     .padding(.vertical, 4)
                 } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.hair) {
                         Text(check.text("title"))
-                            .font(.inter(.regular, size: 16, relativeTo: .callout))
-                        Spacer(minLength: 4)
+                            .textStyle(.body)
+                            .foregroundStyle(.ink)
                         Text(Self.statusLabel(check.text("status")))
-                            .font(ResumeReviewView.secondary)
-                            .foregroundStyle(.muted)
+                            .textStyle(.callout)
+                            .foregroundStyle(Self.tone(check.text("status")))
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, Space.hair)
                 }
                 .padding(.leading, 18)
             }
@@ -1141,9 +1174,9 @@ private struct ResumeCheckGroup: View {
                     .strokeBorder(Self.tone(status), lineWidth: status == "not-applicable" ? 1.5 : 5)
                     .frame(width: 10, height: 10)
                     .accessibilityHidden(true)
-                Text(verbatim: label).font(.inter(.semibold, size: 17, relativeTo: .body))
+                Text(verbatim: label).textStyle(.title).foregroundStyle(.inkStrong)
                 Spacer(minLength: 8)
-                Text(verbatim: "\(rows.count)").monospacedDigit().foregroundStyle(.cardBody)
+                Text(verbatim: "\(rows.count)").textStyle(.callout).monospacedDigit().foregroundStyle(.muted)
             }
             .frame(minHeight: 44)
             .accessibilityElement(children: .combine)
@@ -1196,7 +1229,7 @@ private struct ResumeCheckGroup: View {
         switch status {
         case "needs-work": .weak
         case "needs-review": .shaky
-        case "pass": .meter
+        case "pass": .progress
         default: .muted
         }
     }

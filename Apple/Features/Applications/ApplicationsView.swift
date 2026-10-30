@@ -85,8 +85,9 @@ struct ApplicationsView: View {
                 ForEach(ApplicationProgram.allCases) { Text($0.label).tag($0) }
             }
             .systemSelect("Program", value: program.wrappedValue.label)
+            .textStyle(.title)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.gutter)
         }
     }
 
@@ -101,18 +102,21 @@ struct ApplicationsView: View {
                         ForEach(group.rows) { ApplicationRow(row: $0, program: program) }
                     }
                 } header: {
-                    ApplicationBand(label: group.label, open: open) { folds[group.id] = open }
+                    ApplicationBand(label: group.label, count: group.rows.count, open: open) { folds[group.id] = open }
                 }
             }
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(Space.snug)
         .scrollContentBackground(.hidden)
     }
 }
 
-/// A tier's band on iPhone: black, its fold mark and name; a press folds or opens it.
+/// A tier's heading on iPhone (Figma "Redesign · Explore" 83): its name at Title 1 with the firm count
+/// in Callout and a fold chevron, no band; a press folds or opens it.
 struct ApplicationBand: View {
     let label: String
+    let count: Int
     let open: Bool
     let toggle: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -121,20 +125,29 @@ struct ApplicationBand: View {
         Button {
             withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion), toggle)
         } label: {
-            HStack(spacing: 8) {
-                ApplicationFoldIcon(open: open)
-                Text(label).font(ApplicationMetrics.text)
+            HStack(alignment: .firstTextBaseline, spacing: Space.tight) {
+                Text(label)
+                    .textStyle(.title1)
+                    .foregroundStyle(.inkStrong)
+                    .multilineTextAlignment(.leading)
+                Text("\(count)")
+                    .textStyle(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.muted)
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.iconMuted)
+                    .rotationEffect(.degrees(open ? 0 : -90))
+                    .accessibilityHidden(true)
             }
-            .foregroundStyle(.onGrid)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: ApplicationMetrics.target)
-            .background(Color.gridBand)
+            .textCase(nil)
+            .frame(maxWidth: .infinity, minHeight: ApplicationMetrics.target, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.borderless)
-        .listRowInsets(EdgeInsets())
-        .accessibilityLabel(label)
+        .listRowInsets(EdgeInsets(top: Space.tight, leading: Space.hair, bottom: 0, trailing: Space.hair))
+        .accessibilityLabel("\(label), \(count)")
         .accessibilityValue(open ? "Expanded" : "Collapsed")
         .accessibilityAddTraits(.isHeader)
     }
@@ -181,7 +194,7 @@ private struct ApplicationFilters: View {
                         get: { view.status.contains(stage) },
                         set: { if $0 { view.status.insert(stage) } else { view.status.remove(stage) } }
                     ))
-                    .menuActionDismissBehavior(.disabled)
+                    .keepsMenuOpen()
                 }
             }
             Picker("Open status", selection: $view.open) {
@@ -202,7 +215,7 @@ private struct ApplicationFilters: View {
                                 if pick { view.places.append(place) }
                             }
                         ))
-                        .menuActionDismissBehavior(.disabled)
+                        .keepsMenuOpen()
                     }
                 }
             }
@@ -224,5 +237,18 @@ private struct ApplicationFilters: View {
             Label("Filters", systemImage: count > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
         }
         .accessibilityValue(count > 0 ? "\(count) on" : "")
+    }
+}
+
+private extension View {
+    /// A menu choice that leaves the menu open, so several can be set in a row. The system's
+    /// `.menuActionDismissBehavior(.disabled)` exists on iOS only; on the Mac the menu closes after
+    /// each choice, as AppKit's menus do.
+    @ViewBuilder func keepsMenuOpen() -> some View {
+        #if os(iOS)
+        menuActionDismissBehavior(.disabled)
+        #else
+        self
+        #endif
     }
 }
