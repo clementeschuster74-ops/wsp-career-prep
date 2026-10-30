@@ -91,20 +91,18 @@ struct ProfileButton: View {
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .contentShape(.rect)
             } else {
-                // A bar item keeps its width at accessibility text sizes, so there the first name
-                // would be cut: the initials alone stand for it (the label keeps the full name for
-                // VoiceOver and the large content viewer).
+                // A bar item doesn't grow with the text size (the system clamps it, and the long
+                // press shows the large content viewer), so its words and avatar are drawn at fixed
+                // sizes: a scaling font would spill out of the bar's capsule at accessibility sizes.
                 HStack(spacing: 8) {
-                    ProfileAvatar(name: name)
-                    if !typeSize.isAccessibilitySize {
-                        Text(verbatim: HomeRules.firstName(name))
-                            .textStyle(.calloutMedium)
-                            .foregroundStyle(.inkStrong)
-                            .fixedSize()
-                    }
+                    ProfileAvatar(name: name, fixed: true)
+                    Text(verbatim: HomeRules.firstName(name))
+                        .font(.custom(TextStyle.Weight.medium.postScriptName, fixedSize: TextStyle.calloutMedium.size))
+                        .foregroundStyle(.inkStrong)
+                        .fixedSize()
                 }
-                .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 4)
-                .frame(minWidth: 44, minHeight: 44)
+                .padding(.trailing, 4)
+                .frame(minHeight: 44)
                 .contentShape(.rect)
             }
         }
@@ -780,19 +778,23 @@ struct ProfileHeading: View {
 struct ProfileAvatar: View {
     let name: String
     var large = false
+    /// Drawn at its base size whatever the text size: for a navigation bar item, which doesn't grow.
+    var fixed = false
     @ScaledMetric(relativeTo: .caption) private var small: CGFloat = 32
     @ScaledMetric(relativeTo: .body) private var big: CGFloat = 48
 
     // Explicit: the private scaled metrics would make the memberwise init file-private.
-    init(name: String, large: Bool = false) {
+    init(name: String, large: Bool = false, fixed: Bool = false) {
         self.name = name
         self.large = large
+        self.fixed = fixed
     }
 
     var body: some View {
-        let size = large ? big : small
+        let size = fixed ? 32 : large ? big : small
         Text(Student.initials(name))
-            .font(large ? Font.inter(.semibold, size: 15, relativeTo: .callout) : Font.inter(.semibold, size: 13, relativeTo: .caption))
+            .font(fixed ? Font.custom(TextStyle.Weight.semibold.postScriptName, fixedSize: 13)
+                : large ? Font.inter(.semibold, size: 15, relativeTo: .callout) : Font.inter(.semibold, size: 13, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
