@@ -25,6 +25,7 @@ extension View {
             .padding(.bottom, Space.tight)
             self
         }
+        .background(Color.page)
         .navigationTitle(Text(verbatim: title))
         .toolbar(.hidden, for: .navigationBar)
         #else

@@ -74,8 +74,8 @@ struct OrderUpView: View {
             if run.isChecked {
                 let line = off > 0 ? "\(off) of \(r.steps.count) steps out of place." : "All in order."
                 Text(line).textStyle(.body).foregroundStyle(.inkStrong).padding(.top, Space.base)
-                Button(run.isLast ? "See results" : "Next question", action: next)
-                    .pillButton(.primary, size: .large).frame(maxWidth: .infinity).padding(.top, Space.snug)
+                Button(action: next) { Text(run.isLast ? "See results" : "Next question").frame(maxWidth: .infinity) }
+                    .pillButton(.primary, size: .large).padding(.top, Space.snug)
             } else {
                 if !run.left.isEmpty {
                     VStack(spacing: 8) {
@@ -93,13 +93,14 @@ struct OrderUpView: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        Button("Check") {
+        Button {
             run.check()
             checks += 1
             AccessibilityNotification.Announcement(run.misplaced > 0 ? "\(run.misplaced) steps out of place." : "All in order.").post()
-        }
-        .pillButton(.primary, size: .large).frame(maxWidth: .infinity).disabled(!run.left.isEmpty)
-        Button("Undo") { run.undo() }.pillButton(.secondary).frame(maxWidth: .infinity).disabled(run.placed.isEmpty)
+        } label: { Text("Check").frame(maxWidth: .infinity) }
+        .pillButton(.primary, size: .large).disabled(!run.left.isEmpty)
+        Button { run.undo() } label: { Text("Undo").frame(maxWidth: .infinity) }
+            .pillButton(.secondary).disabled(run.placed.isEmpty)
     }
 
     private func next() {

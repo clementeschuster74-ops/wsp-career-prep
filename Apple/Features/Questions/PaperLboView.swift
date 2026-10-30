@@ -206,7 +206,7 @@ struct PaperLboView: View {
                             }
                             levelControl(levelPicker.systemSelect("Difficulty", value: levelLabel))
                         }
-                        .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+                        .font(TextStyle.calloutMedium.font)
                     }
                     if !solved {
                         newCaseButton
@@ -250,7 +250,7 @@ struct PaperLboView: View {
     }
 
     private var newCaseButton: some View {
-        Button { askNextCase(level, from: .newCase) } label: { Text(verbatim: "New case").pillLabel() }
+        Button { askNextCase(level, from: .newCase) } label: { Text(verbatim: "New case").textStyle(.calloutMedium).pillLabel() }
             .pillButton(.secondary)
             .focused($focus, equals: .newCase)
             .accessibilityFocused($spoken, equals: .newCase)
@@ -265,6 +265,7 @@ struct PaperLboView: View {
                 Text(verbatim: timer.status == .running ? "Pause timer"
                     : timer.status == .paused ? "Resume timer" : "Start timer")
             }
+            .textStyle(.calloutMedium)
             .pillLabel()
         }
         .pillButton(.secondary)
@@ -437,25 +438,22 @@ struct PaperLboView: View {
         }
     }
 
-    /// Check answer and Show solution.
+    /// Check answer and Show solution: on a phone one over the other at the full width, Check answer
+    /// the screen's main action (Figma 16).
     private var actions: some View {
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        let stacked = large || compact
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: Space.snug)) : AnyLayout(HStackLayout(spacing: 10))
         return layout {
             Button { check() } label: {
                 Text(verbatim: "Check answer").pillLabel(.medium, sides: 0)
-                    .frame(maxWidth: compact ? CGFloat.infinity : nil)
+                    .frame(maxWidth: stacked ? CGFloat.infinity : nil)
             }
-            .pillButton(.brand)
+            .pillButton(.primary, size: stacked ? .large : .compact)
             Button { finish(.revealed) } label: {
                 Text(verbatim: "Show solution").pillLabel()
-                    .frame(maxWidth: compact ? CGFloat.infinity : nil)
-                    #if os(iOS)
-                    // Check answer's height: the filled pill's large size, 47 pt on a phone (the
-                    // outline's own floor is 44).
-                    .frame(minHeight: 47)
-                    #endif
+                    .frame(maxWidth: stacked ? CGFloat.infinity : nil)
             }
-            .pillButton(.secondary)
+            .pillButton(.secondary, size: stacked ? .large : .compact)
         }
     }
 
@@ -690,8 +688,8 @@ private struct LboBrief: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, isRegularWidth ? 24 : 16)
             .padding(.vertical, isRegularWidth ? 20 : 16)
-            .background(.surface, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
+            .background(.surface, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder))
     }
 
     private var brief: Text {
@@ -765,14 +763,11 @@ private struct LboEstimateField: View {
                     .foregroundStyle(.muted)
                     .frame(width: 52)
                     .frame(minHeight: 32)
-                    .overlay(alignment: .leading) {
-                        Rectangle().fill(.cardBorder).frame(width: 1)
-                    }
                     .accessibilityHidden(true)
             }
-            .background(.surface, in: RoundedRectangle(cornerRadius: 10))
+            .background(.surface, in: RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
             // The web's field border (Weak while invalid); focus is the system's.
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(error != nil ? Color.weak : Color.controlBorder))
+            .overlay(RoundedRectangle(cornerRadius: Corner.tile, style: .continuous).strokeBorder(error != nil ? Color.weak : Color.controlBorder))
             if let error {
                 Text(verbatim: error)
                     .textStyle(.caption)
@@ -1204,9 +1199,9 @@ private struct LboDisclosure<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LboHairline()
+            if isRegularWidth || typeSize.isAccessibilitySize { LboHairline() }
             // iPhone below the accessibility sizes keeps the page on one screen: the row opens its
-            // content as a sheet (clemente: "make it a pop up").
+            // content as a sheet (clemente: "make it a pop up"), drawn as a grouped row (Figma 16).
             if !isRegularWidth && !typeSize.isAccessibilitySize {
                 Button { isExpanded = true } label: {
                     HStack {
@@ -1216,6 +1211,9 @@ private struct LboDisclosure<Content: View>: View {
                             .foregroundStyle(.muted)
                             .accessibilityHidden(true)
                     }
+                    .padding(.horizontal, Space.base)
+                    .background(.card, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
@@ -1226,13 +1224,7 @@ private struct LboDisclosure<Content: View>: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(20)
                         }
-                        .navigationTitle(Text(verbatim: title))
-                        #if os(iOS)
-                        .navigationBarTitleDisplayMode(.inline)
-                        #endif
-                        .toolbar {
-                            SheetClose { isExpanded = false }
-                        }
+                        .sheetHeader(title) { isExpanded = false }
                     }
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
@@ -1246,16 +1238,16 @@ private struct LboDisclosure<Content: View>: View {
                     label
                 }
             }
-            if closingRule { LboHairline() }
+            if closingRule && (isRegularWidth || typeSize.isAccessibilitySize) { LboHairline() }
         }
     }
 
     /// `text-[14px] font-semibold` (PaperLbo.tsx:582).
     private var label: some View {
         Text(verbatim: title)
-            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+            .textStyle(.title)
             .foregroundStyle(.inkStrong)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
     }
 }
 

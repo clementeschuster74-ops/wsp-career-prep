@@ -133,7 +133,9 @@ struct StudySetsView<Header: View>: View {
 
     private var aiButton: some View {
         Button { dialog = .ai } label: {
-            Label { Text("Make a set with AI") } icon: { CoachMark(size: 16) }
+            // The chip style: in a List row the automatic one draws the icon alone.
+            Label { Text("Make a set with AI") } icon: { CoachMark(size: 18) }
+                .labelStyle(.chip)
                 .pillLabel(.medium, size: 13.5, sides: 0)
         }
         .pillButton(.primary)
@@ -257,6 +259,7 @@ private struct SetMeta: View {
 }
 
 private struct SetsEmpty<Actions: View>: View {
+    @Environment(\.isRegularWidth) private var isRegularWidth
     let icon: String?
     let title: String
     var text: String?
@@ -282,7 +285,9 @@ private struct SetsEmpty<Actions: View>: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: 440)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 40)
+        // About where the middle of the screen sits on a phone (Figma 12).
+        .padding(.top, isRegularWidth ? 40 : 120)
+        .padding(.bottom, 40)
     }
 }
 

@@ -183,8 +183,16 @@ private struct DayCardStyle: ViewModifier {
         if stacked {
             content.outlineButton(.box, fill: open ? nil : .clear, border: today ? .brand : .cardBorder)
         } else {
-            content.buttonStyle(.plain)
+            content.buttonStyle(DayRowStyle())
         }
+    }
+}
+
+/// A day's row: nothing drawn but a dim while pressed; a locked day stays at its muted colors rather
+/// than fading further.
+private struct DayRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
