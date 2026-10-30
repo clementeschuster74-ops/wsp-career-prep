@@ -335,4 +335,29 @@ struct MockCoordinatorTests {
         #expect(M.nextStep([.role, .mix, .difficulty], true) == .topics)
         #expect(M.nextStep([.role, .mix, .topics, .difficulty], true) == .confirm)
     }
+
+    // MARK: The confirmation card (Figma 61)
+
+    @Test func theConfirmationCardNamesAndSizesAFormatInterview() {
+        var setup = Mock.DEFAULT_SETUP
+        setup.format = .coffeeChat
+        setup.count = 4
+        setup.difficulty = .standard
+        let s = MockCoordinatorModel.summary(
+            setup, "Investment Banking", available: nil, title: "Coffee chat", line: "", sentence: false, note: nil)
+        #expect(s.title == "Coffee chat")
+        #expect(s.meta == "4 questions · about 10 min · 90 s an answer")
+        #expect(s.lines == ["Feedback comes at the end."])
+    }
+
+    @Test func aCustomConfirmationKeepsTheWholeSetupAndWhatTheCoordinatorSaid() {
+        let s = MockCoordinatorModel.summary(
+            Mock.DEFAULT_SETUP, "Investment Banking", available: nil, title: nil, line: "Adaptive it is.", sentence: true,
+            note: nil)
+        #expect(s.title == "Full interview")
+        #expect(s.meta.hasSuffix("adaptive difficulty"))
+        #expect(s.lines.first == "Adaptive it is.")
+        #expect(s.lines.last == "Feedback comes at the end.")
+        #expect(s.lines.contains { $0.hasPrefix("A full Investment Banking interview") })
+    }
 }
