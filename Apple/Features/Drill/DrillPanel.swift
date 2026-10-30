@@ -1008,12 +1008,11 @@ struct DrillPanel: View {
     /// The cover's bar: the standard Close (Esc on a hardware keyboard), the Coach mark with Coach
     /// over the number, and Open in AI Coach for bank questions.
     @ToolbarContentBuilder private var coverToolbar: some ToolbarContent {
+        // The app's quiet close circle, not the system's glass X (the drill keeps Close, not End).
         ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close, action: onClose)
-                // The picker's sheet has its own Esc (its Cancel) while it's up.
-                .keyboardShortcut(picking ? nil : .cancelAction)
-                .accessibilityLabel("Close Coach")
+            CloseCircle(label: "Close Coach", action: onClose)
         }
+        .sharedBackgroundVisibility(.hidden)
         // `.title`, not `.principal`: it replaces only the title, so the number stays as the
         // navigation subtitle under it.
         ToolbarItem(placement: .title) {
@@ -1130,7 +1129,7 @@ struct DrillPanel: View {
         // conversation as it stands, since the whole list appears at once then.
         .motion(Motion.reveal, value: model.messages.count)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, Space.gutter)
         // iPhone: room under the bar before the question (the prototype's Drill).
         .padding(.top, regular ? 24 : 40)
         .padding(.bottom, 16)
@@ -1150,9 +1149,8 @@ struct DrillPanel: View {
         case .coach where !regular && m.id == model.messages.first?.id:
             // iPhone: the question as asked is the page's heading, not one more chat line.
             Text(m.text)
-                .font(.inter(.semibold, size: 20, relativeTo: .title3))
-                .tracking(-0.4)
-                .lineSpacing(Inter.leading(20, 1.4))
+                .textStyle(.title1)
+                .lineSpacing(4)
                 .foregroundStyle(.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
@@ -1168,7 +1166,7 @@ struct DrillPanel: View {
                 .modifier(ConversationText(student: true))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
-                .background(.row, in: .rect(cornerRadius: 16))
+                .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
                 .frame(maxWidth: bubbleWidth, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(x: 8)))
@@ -1218,7 +1216,7 @@ struct DrillPanel: View {
                     if model.showing == .chat { field = true }
                 } label: {
                     Label("Get a hint", icon: "lightbulb")
-                        .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                        .textStyle(.callout)
                 }
                 .pillButton(.quiet)
                 .disabled(model.busy)
@@ -1227,7 +1225,7 @@ struct DrillPanel: View {
             composerField
         }
         .animation(reduceMotion ? nil : Motion.reveal, value: model.stage.isAnswer)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.gutter)
             .padding(.top, 8)
             // The web's max(20px, the home indicator's inset): the safe area already holds the inset.
             .padding(.bottom, max(0, 20 - bottomSafeArea))
@@ -1267,7 +1265,9 @@ struct DrillPanel: View {
                 model.leaveVoice()
                 // End voice leaves with the voice view: focus goes on to the message box.
                 Task { @MainActor in field = true }
-            })
+            },
+            // Composer v2, as the Coach's chat (Figma 14).
+            style: .surface)
     }
 
     private var switchQuestion: ComposerAction {
@@ -1416,7 +1416,7 @@ struct DrillResultCard: View {
             if let delivery, !delivery.note.isEmpty { deliveryBlock(delivery) }
             if !missed.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("What you missed").font(.inter(.semibold, size: 14.5, relativeTo: .body))
+                    Text("What you missed").textStyle(.title)
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(Array(missed.enumerated()), id: \.offset) { _, line in
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1465,18 +1465,18 @@ struct DrillResultCard: View {
                     .foregroundStyle(.muted)
             }
         }
-        .font(.inter(.regular, size: 14.5, relativeTo: .body))
-        .lineSpacing(Inter.leading(14.5, 1.6))
+        .textStyle(.body)
+        .lineSpacing(3)
         .foregroundStyle(.inkStrong)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         // iPhone: the result on its own flat card (the prototype's Drill), set off from the chat.
-        .padding(regular ? 0 : 20)
+        .padding(regular ? 0 : Space.gutter)
         .background {
-            if !regular { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.surface) }
+            if !regular { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).fill(.surface) }
         }
         .overlay {
-            if !regular { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder) }
+            if !regular { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Drill result")
@@ -1487,19 +1487,19 @@ struct DrillResultCard: View {
     private func deliveryBlock(_ delivery: (result: Drill.Delivery, note: String)) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(Self.deliveryTitle(delivery.result))
-                .font(.inter(.semibold, size: 14.5, relativeTo: .body))
+                .textStyle(.title)
                 .accessibilityAddTraits(.isHeader)
             if !delivery.note.isEmpty { Text(delivery.note).fixedSize(horizontal: false, vertical: true) }
             if delivery.result == .fail && !framework.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(framework.enumerated()), id: \.offset) { i, step in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("\(i + 1).").foregroundStyle(.muted).font(.inter(.medium, size: 13.5, relativeTo: .footnote))
+                            Text("\(i + 1).").foregroundStyle(.muted).textStyle(.calloutMedium)
                             Text(step).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
-                .font(.inter(.regular, size: 13.5, relativeTo: .footnote))
+                .textStyle(.callout)
                 .foregroundStyle(.ink)
                 .padding(.leading, 16)
                 .padding(.top, 4)
@@ -1511,10 +1511,14 @@ struct DrillResultCard: View {
     }
 
     private func scoreLine(_ ten: Int) -> some View {
-        let main = Text(verbatim: QuestionMeta.bandLabel(Double(ten))).font(.inter(.semibold, size: 15, relativeTo: .headline))
+        // The verdict at Title 1 in its band's color (Figma 14).
+        let band = Self.band(score, delivery: delivery?.result)
+        let main = Text(verbatim: QuestionMeta.bandLabel(Double(ten)))
+            .font(TextStyle.title1.font)
+            .foregroundStyle(Color(MetaIcons.dot(band).color))
         // The web's `ml-2` before First try: an en space.
         let first = score.first.map {
-            Text(verbatim: "\u{2002}First try: \(QuestionMeta.bandLabel(Double($0)))").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.muted)
+            Text(verbatim: "\u{2002}First try: \(QuestionMeta.bandLabel(Double($0)))").font(TextStyle.callout.font).foregroundStyle(.muted)
         } ?? Text(verbatim: "")
         return Flow(spacing: 8, rowSpacing: 2) {
             Text("\(main)\(first)")
@@ -1564,8 +1568,8 @@ private struct ConversationText: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(.inter(.regular, size: 16, relativeTo: .body))
-            .lineSpacing(Inter.leading(16, student ? 1.6 : 1.68))
+            .textStyle(.body)
+            .lineSpacing(student ? 3 : 4)
             .foregroundStyle(.ink)
             .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)

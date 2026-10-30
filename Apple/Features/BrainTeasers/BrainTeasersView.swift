@@ -72,7 +72,7 @@ struct BrainTeasersView: View {
             }
             .frame(maxWidth: playing == nil ? 960 : 640, alignment: .leading)
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Space.gutter)
             .padding(.vertical, 16)
         }
         .motion(Motion.reveal, value: playing)
@@ -105,16 +105,16 @@ private struct WeekView: View {
         let at = weeks.firstIndex(of: monday) ?? 0
         let days = games.weekOf(monday)
         VStack(alignment: .leading, spacing: 0) {
-            Text("Brain Teasers").textStyle(.title).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
+            Text("Brain Teasers").textStyle(.largeTitle).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
 
-            weekBar(at: at, weeks: weeks, days: days).padding(.top, 16)
+            weekBar(at: at, weeks: weeks, days: days).padding(.top, Space.tight)
 
             ForEach(GameID.allCases, id: \.self) { game in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(game.name).textStyle(.title).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
-                    dayCards(game, days).padding(.top, 12)
+                    Text(game.name).textStyle(.title1).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
+                    dayCards(game, days).padding(.top, Space.snug)
                 }
-                .padding(.top, 28)
+                .padding(.top, Space.section)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -153,15 +153,37 @@ private struct WeekView: View {
                 ForEach(days, id: \.self) { card(game, $0, stacked: true) }
             }
         } else {
-            VStack(spacing: 8) {
-                ForEach(days, id: \.self) { card(game, $0, stacked: false) }
+            // One grouped card a game, a row a day between hairlines (Figma 17).
+            VStack(spacing: 0) {
+                ForEach(Array(days.enumerated()), id: \.element) { i, day in
+                    if i > 0 { Rectangle().fill(.cardBorder).frame(height: 1).padding(.leading, Space.base) }
+                    card(game, day, stacked: false)
+                }
             }
+            .background(.card, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder))
         }
     }
 
     private func card(_ game: GameID, _ key: String, stacked: Bool) -> some View {
         DayCard(game: game, key: key, games: games, now: now, result: results[Games.resultKey(game, key)], stacked: stacked) {
             onPlay(game, key)
+        }
+    }
+}
+
+/// The grid's day cards stay outlined boxes; the phone's list rows are plain, in their group's card.
+private struct DayCardStyle: ViewModifier {
+    let stacked: Bool
+    let open: Bool
+    let today: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if stacked {
+            content.outlineButton(.box, fill: open ? nil : .clear, border: today ? .brand : .cardBorder)
+        } else {
+            content.buttonStyle(.plain)
         }
     }
 }
@@ -183,8 +205,8 @@ private struct DayCard: View {
         let tag = result.map { Games.resultTag(game, $0) }
         Button(action: action) {
             let name = HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(isToday ? "Today" : day).textStyle(.caption).foregroundStyle(isToday ? Color.brand : .muted)
-                Text(date).textStyle(.label).foregroundStyle(open ? Color.inkStrong : .muted)
+                Text(isToday ? "Today" : day).textStyle(stacked ? .caption : .callout).foregroundStyle(isToday ? Color.brand : .muted)
+                Text(date).textStyle(stacked ? .label : .title).foregroundStyle(open ? Color.inkStrong : .muted)
             }
             let status = Group {
                 if let tag {
@@ -206,18 +228,21 @@ private struct DayCard: View {
                     .foregroundStyle(Color.muted)
                 }
             }
-            .textStyle(.label)
+            .textStyle(stacked ? .label : .calloutMedium)
             Group {
                 if stacked {
                     VStack(alignment: .leading, spacing: 10) { name; status }
                 } else {
-                    HStack(spacing: 8) { name; Spacer(minLength: 8); status }
+                    HStack(spacing: Space.tight) { name; Spacer(minLength: 8); status }
                 }
             }
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: stacked ? 72 : 36, alignment: .leading)
+            .padding(.horizontal, stacked ? 0 : Space.base)
+            .frame(maxWidth: .infinity, minHeight: stacked ? 72 : 52, alignment: .leading)
+            .background(!stacked && isToday ? Color.brandSoft : .clear)
+            .contentShape(.rect)
         }
-        .outlineButton(.box, fill: open ? nil : .clear, border: isToday ? .brand : .cardBorder)
+        .modifier(DayCardStyle(stacked: stacked, open: open, today: isToday))
         .disabled(!open)
         .accessibilityLabel("\(game.name), \(day) \(date)\(isToday ? ", today" : ""), \(result.map { Games.resultLine(game, $0) } ?? (open ? "not played yet" : "not open yet"))")
     }

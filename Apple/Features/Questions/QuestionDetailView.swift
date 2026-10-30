@@ -363,19 +363,12 @@ struct QuestionDetailView: View {
     @ViewBuilder private func deck(_ walk: QuestionWalk) -> some View {
         VStack(spacing: 0) {
             if walk.index != nil { pages(walk) } else { main(walk) }
-            // Until the first swipe: how to see the others. Gone for good after it.
-            if !hasSwiped, walk.list.count > 1 {
-                HStack(spacing: 6) {
-                    Image(icon: "lucide.chevron-left")
-                    Text(verbatim: "Swipe for more questions")
-                    Image(icon: "lucide.chevron-right")
-                }
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
-                .frame(minHeight: 28)
-                // VoiceOver steps with the question's Back and Next actions instead.
-                .accessibilityHidden(true)
-            }
+            // The actions sit under the card, not on it (Figma 13); they stay put as cards swipe.
+            IconBar(
+                question: walk.open, drilling: drillMode != nil, focus: $focus,
+                onCoach: { openDrill() }, onDialog: { dialog = $0 }, onDelete: { askDelete(walk) }
+            )
+            .frame(maxWidth: .infinity)
         }
         .padding(.bottom, 8)
         .background(Color.page)
@@ -399,6 +392,18 @@ struct QuestionDetailView: View {
         let toward = dx > 0 ? walk.neighbor(-1) : walk.neighbor(1)
         let lift = min(1, abs(dx) / max(1, deckWidth / 3))
         return ZStack {
+            // The next card's edge, peeking 8 pt past the open card's (Figma 13): drawn only, since
+            // the real card is built while a card moves.
+            if walk.neighbor(1) != nil {
+                RoundedRectangle(cornerRadius: Corner.question, style: .continuous)
+                    .fill(.surface)
+                    .overlay(RoundedRectangle(cornerRadius: Corner.question, style: .continuous).strokeBorder(.cardBorder))
+                    .padding(.horizontal, Space.gutter)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+                    .offset(x: max(0, deckWidth - 2 * Space.gutter) + 8)
+                    .accessibilityHidden(true)
+            }
             // Built only while a card moves (a drag, a fling, the first-run nudge), so at rest
             // nothing under the open card is in the tree for VoiceOver or a search to find.
             if dx != 0 || flying, let toward, let under = makeWalk(toward.number) {
@@ -491,6 +496,12 @@ struct QuestionDetailView: View {
 
     /// iPhone: the bar title's menu, Previous and Next question, for stepping without a swipe.
     @ViewBuilder private func titleMenu(_ walk: QuestionWalk) -> some View {
+        // The card no longer carries its topic; its list is one tap away here.
+        if walk.sealed == nil {
+            Button { leave(to: walk.topicView, back: false) } label: {
+                Label(walk.chapterOf(walk.open), icon: "lucide.list")
+            }
+        }
         if let prev = walk.neighbor(-1) {
             Button { go(walk, to: prev) } label: { Label("Previous question", icon: "lucide.arrow-left") }
         }
@@ -545,13 +556,7 @@ struct QuestionDetailView: View {
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .navigationTitle(Text(verbatim: "Filters"))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                SheetClose(label: "Close") { filtersOpen = false }
-            }
+            .sheetHeader("Filters") { filtersOpen = false }
         }
         // The popover's size on iPad and the Mac (the web panel's up to 640 pt); the sheet
         // ignores it.
@@ -1202,7 +1207,7 @@ private struct QuestionColumn<Card: View>: View {
     private func framed(_ height: CGFloat) -> some View {
         card
             .frame(height: height)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.gutter)
             .padding(.top, 8)
             .padding(.bottom, 4)
     }
@@ -1322,11 +1327,12 @@ private struct IconBar: View {
         // One row, centred; where even that is too wide (the narrowest phones) it wraps without
         // the hairline. The glyphs keep their size, so text size never changes which.
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) { items(divided: true) }
-            Flow(spacing: 0) { items(divided: false) }
+            HStack(spacing: Space.tight) { items(divided: true) }
+            Flow(spacing: Space.tight) { items(divided: false) }
         }
-        .font(.system(size: 32, weight: .regular))
+        .font(.system(size: 22, weight: .regular))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.top, Space.tight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "Actions for \(question.number)"))
     }
@@ -1341,7 +1347,7 @@ private struct IconBar: View {
                 .foregroundStyle(MarkStyle.of(starred, .markStar))
         }
         .accessibilityInputLabels([Text(verbatim: "Star"), Text(verbatim: "Starred")])
-        .frame(width: 54, height: 54)
+        .frame(width: 44, height: 44)
         tag(.weak)
         if divided {
             Rectangle()
@@ -1352,12 +1358,12 @@ private struct IconBar: View {
         }
         MarkButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, action: onCoach) {
             // Always Prep Cyan: the card's way to the Coach (owner, 2026-10-24).
-            CoachMark(size: 35).foregroundStyle(.brand)
+            CoachMark(size: 26).foregroundStyle(.brand)
         }
-        .frame(width: 54, height: 54)
+        .frame(width: 44, height: 44)
         .focused(focus, equals: .coach)
         .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
-        MoreActionsMenu(question: question, side: 54, onDialog: onDialog, onDelete: onDelete)
+        MoreActionsMenu(question: question, side: 44, glyph: 22, onDialog: onDialog, onDelete: onDelete)
     }
 
     private func tag(_ id: QuestionMeta.Tag) -> some View {
@@ -1369,7 +1375,7 @@ private struct IconBar: View {
             ui.icon.image(filled: on && ui.filled)
                 .foregroundStyle(MarkStyle.of(on, Color(ui.mark)))
         }
-        .frame(width: 54, height: 54)
+        .frame(width: 44, height: 44)
     }
 
     private func animate(_ change: () -> Void) {
@@ -1384,6 +1390,8 @@ private struct MoreActionsMenu: View {
     /// The button's square: 44 pt on the card's action row (a 27 pt glyph), 54 pt in the iPhone's
     /// icon row (32 pt). Prep Cyan, as Ask Coach.
     let side: CGFloat
+    /// The glyph's size where it isn't the card's.
+    var glyph: CGFloat? = nil
     let onDialog: (QuestionDetailView.Dialog) -> Void
     let onDelete: () -> Void
 
@@ -1410,7 +1418,7 @@ private struct MoreActionsMenu: View {
             Label("More actions", icon: "lucide.ellipsis")
                 .labelStyle(.iconOnly)
                 // The web's 34 px dots, sized as MetaSymbol maps a web box.
-                .font(.system(size: side > 44 ? 32 : 27, weight: .regular))
+                .font(.system(size: glyph ?? (side > 44 ? 32 : 27), weight: .regular))
                 // Prep Cyan, as Ask Coach beside it (owner, 2026-10-24).
                 .foregroundStyle(.brand)
                 .frame(width: side, height: side)
@@ -1429,18 +1437,19 @@ private struct MoreActionsMenu: View {
 /// dark), and its Card Border, at a 16 pt radius.
 private struct CardSurface: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isRegularWidth) private var regular
 
     func body(content: Content) -> some View {
         let shadow = colorScheme == .dark ? Color.onInk.opacity(0.22) : Color.inkStrong.opacity(0.04)
         content
             .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: regular ? 16 : Corner.question, style: .continuous)
                     .fill(.surface)
                     .shadow(color: shadow, radius: 1, y: 1)
                     .shadow(color: shadow, radius: 14, y: 10)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
+                RoundedRectangle(cornerRadius: regular ? 16 : Corner.question, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
             }
     }
 }
@@ -1513,13 +1522,7 @@ private struct QuestionCard: View {
                 StepsRow(walk: walk, revealed: revealed, onStep: onStep, onFinish: onFinish)
                     .padding(.top, 16)
             } else {
-                revealRow
-                IconBar(
-                    question: x, drilling: drilling, focus: focus,
-                    onCoach: onCoach, onDialog: onDialog, onDelete: onDelete
-                )
-                .frame(maxWidth: .infinity)
-                .padding(.top, 4)
+                revealRow.padding(.top, 4)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
@@ -1583,20 +1586,20 @@ private struct QuestionCard: View {
     }
 
 
-    /// iPhone: the number, the topic (opening the topic's list), the difficulty, the last result and
-    /// the note on one line, as the prototype's deck card, whose position is the bar's title.
+    /// iPhone (Figma 13): the number, the last result's band chip and the note on one line; the topic
+    /// and the position are the bar's title and subtitle.
     private var line: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 // Large text: two rows, so nothing is cut off.
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 6) { number; dot; topic }
-                    HStack(spacing: 6) { difficulty; lastResult; Spacer(minLength: 0); noteChip }
+                    number
+                    HStack(spacing: 6) { lastResult; Spacer(minLength: 0); noteChip }
                 }
             } else {
-                HStack(spacing: 6) {
-                    number; dot; topic; dot
-                    difficulty; lastResult
+                HStack(spacing: 8) {
+                    number
+                    lastResult
                     Spacer(minLength: 0)
                     noteChip
                 }
@@ -1732,8 +1735,8 @@ private struct QuestionCard: View {
 
     private var stage: some View {
         let w = stageWidth
-        // iPhone: the prototype's 28 pt, one size either way so Reveal never re-wraps it.
-        let size = regular ? titleSize : 28
+        // iPhone: Large Title 32, one size either way so Reveal never re-wraps it.
+        let size = regular ? titleSize : 32
         return Text(verbatim: x.q)
             .font(.inter(.semibold, size: size, relativeTo: .title))
             .tracking(-0.025 * size)
@@ -1821,7 +1824,7 @@ private struct QuestionCard: View {
                         .rotationEffect(.degrees(waysOpen ? 180 : 0))
                         .transaction { if reduceMotion { $0.animation = nil } }
                 }
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .textStyle(regular ? .label : .callout)
                 .padding(.horizontal, 8)
                 .frame(minHeight: 44)
                 .contentShape(.rect)
@@ -1855,8 +1858,8 @@ private struct QuestionCard: View {
             if let tip {
                 // No heading: a 2 pt Prep Cyan rule at its left says it's the coach's line.
                 Text(verbatim: tip)
-                    .font(.inter(.regular, size: 14.5, relativeTo: .body))
-                    .lineSpacing(5)
+                    .textStyle(.body)
+                    .lineSpacing(3)
                     .foregroundStyle(.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
@@ -1873,8 +1876,8 @@ private struct QuestionCard: View {
                     open: open.isOpen(.full, hasKeyPoints: hasKeyPoints), onToggle: { toggle(.full, proxy) }
                 ) {
                     AnswerText(text: x.a)
-                        .font(.inter(.regular, size: 16, relativeTo: .body))
-                        .lineSpacing(16 * 0.65 - 4)
+                        .textStyle(.body)
+                        .lineSpacing(3)
                         .foregroundStyle(.ink)
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(Text(verbatim: coaching ? "How to answer" : "Ideal answer"))
@@ -1965,24 +1968,15 @@ private struct QuestionCard: View {
         .accessibilityValue(Text(verbatim: revealed ? "Expanded" : "Collapsed"))
     }
 
-    /// iPhone: "Reveal answer" / "Hide answer" at the card's foot, a real button for VoiceOver and
-    /// the keyboard (a tap on the card does the same). Its label changes in place; nothing moves.
+    /// iPhone: "Reveal answer" (a Prep Cyan pill) / "Hide answer" (Prep Cyan text) at the card's foot,
+    /// a real button for VoiceOver and the keyboard (a tap on the card does the same).
     private var revealRow: some View {
         Button { flip(to: !revealed) } label: {
-            Label {
-                ZStack {
-                    Text(verbatim: "Reveal answer").hidden()
-                    Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
-                }
-            } icon: {
-                MetaSymbol(revealed ? "eye.slash" : "eye", size: 16, weight: .medium)
-            }
-            .font(.inter(.regular, size: 13.5, relativeTo: .footnote))
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(.rect)
+            // The label changes in place, the pill staying centered at the card's foot.
+            Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
         }
-        .buttonStyle(.borderless)
-        .tint(Color.muted)
+        .pillButton(revealed ? .tertiary : .brand)
+        .frame(maxWidth: .infinity, minHeight: 44)
         .focused(focus, equals: .reveal)
         .accessibilityValue(Text(verbatim: revealed ? "Expanded" : "Collapsed"))
         .accessibilityInputLabels([Text(verbatim: "Reveal answer"), Text(verbatim: "Hide answer"), Text(verbatim: "Tap to see the answer")])
@@ -2073,11 +2067,11 @@ private struct AnswerDisclosure<Content: View>: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: label)
-                            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+                            .textStyle(.title)
                             .foregroundStyle(.inkStrong)
                         if let detail {
                             Text(verbatim: detail)
-                                .font(.inter(.regular, size: 13, relativeTo: .caption))
+                                .textStyle(.callout)
                                 .monospacedDigit()
                                 .foregroundStyle(.muted)
                         }
@@ -2132,7 +2126,7 @@ private struct FrameworkSteps: View {
                 .accessibilityLabel(Text(verbatim: "Step \(i + 1), \(step)"))
             }
         }
-        .font(.inter(.regular, size: 14.5, relativeTo: .body))
+        .textStyle(.body)
         .textSelection(.enabled)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "Answer framework"))
@@ -2540,15 +2534,7 @@ private struct ContentsPanel: View {
     var body: some View {
         NavigationStack {
             panel
-                .navigationTitle(Text(verbatim: "Contents"))
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(verbatim: "Find a question or number"))
-                .searchFocused($findFocused)
-                #endif
-                .toolbar {
-                    SheetClose(label: "Close contents", action: onClose)
-                }
+                .sheetHeader("Contents", closeLabel: "Close contents", onClose: onClose)
         }
         .task { if focusFind { findFocused = true } }
     }
@@ -2568,21 +2554,23 @@ private struct ContentsPanel: View {
         let empty = starredOnly && q.isEmpty ? "No starred questions in this list yet." : "No question matches that."
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
-                topicPicker
-                BrowsingLine(
-                    scope: otherTopic ? topic : walk.scope,
-                    filters: walk.filters,
-                    count: count
-                )
-                HStack(spacing: 8) {
-                    #if os(macOS)
-                    TextField(text: $query, prompt: Text(verbatim: "Find a question or number")) {
-                        Text(verbatim: "Find a question")
+                findField
+                // The topic, how many questions, and Starred on one line; stacked at large text.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.tight) {
+                        topicPicker.fixedSize()
+                        Spacer(minLength: 0)
+                        browsing(count)
+                        starredToggle
                     }
-                    .textFieldStyle(.roundedBorder)
-                    .focused($findFocused)
-                    #endif
-                    starredToggle
+                    VStack(alignment: .leading, spacing: Space.tight) {
+                        topicPicker
+                        HStack(spacing: Space.tight) {
+                            browsing(count)
+                            Spacer(minLength: 0)
+                            starredToggle
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 20)
@@ -2627,6 +2615,36 @@ private struct ContentsPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func browsing(_ count: Int) -> some View {
+        BrowsingLine(scope: otherTopic ? topic : walk.scope, filters: walk.filters, count: count)
+    }
+
+    /// The find field, a rounded search field at the top of the sheet (Figma 13 Contents); the
+    /// system's own search bar is not used, as the sheet's header is a row of its own.
+    private var findField: some View {
+        HStack(spacing: Space.tight) {
+            Image(icon: "lucide.search")
+                .foregroundStyle(.searchIcon)
+                .accessibilityHidden(true)
+            TextField(text: $query, prompt: Text(verbatim: "Find a question or number").foregroundStyle(Color.searchPlaceholder)) {
+                Text(verbatim: "Find a question")
+            }
+            .textStyle(.body)
+            .foregroundStyle(.ink)
+            .textFieldStyle(.plain)
+            .focused($findFocused)
+            .autocorrectionDisabled()
+            #if os(iOS)
+            .textInputAutocapitalization(.never)
+            #endif
+            .submitLabel(.search)
+        }
+        .padding(.horizontal, Space.base)
+        .frame(minHeight: 44)
+        .background(.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(.controlBorder))
+    }
+
     /// The rows in runs under one header each: a topic's, or one unheaded run.
     private func runs(_ items: [ContentsItem], headed: Bool) -> [ContentsRun] {
         guard headed else { return [ContentsRun(title: nil, items: items)] }
@@ -2646,13 +2664,13 @@ private struct ContentsPanel: View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(verbatim: x.number)
-                    .font(.inter(.medium, size: 13, relativeTo: .caption))
+                    .textStyle(.label)
                     .monospacedDigit()
                     .foregroundStyle(.muted)
-                    .lineLimit(1)
+                    .fixedSize()
                     .frame(width: numberColumn, alignment: .leading)
                 Text(verbatim: x.q)
-                    .font(.inter(current ? .medium : .regular, size: 13, relativeTo: .subheadline))
+                    .font(current ? TextStyle.bodyMedium.font : TextStyle.body.font)
                     .foregroundStyle(current ? Color.inkStrong : .ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2674,7 +2692,7 @@ private struct ContentsPanel: View {
         .buttonStyle(.borderless)
         #endif
         // The web marks the current row with the Tab fill.
-        .listRowBackground(current ? Color.tab : nil)
+        .listRowBackground(current ? Color.brandSoft : nil)
         .accessibilityAddTraits(current ? .isSelected : [])
     }
 
