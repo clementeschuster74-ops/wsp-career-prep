@@ -17,10 +17,16 @@ import SwiftUI
 //   now. You can keep typing.").
 //
 // After ChatGPT's iOS app (owner, 2026-10-23: "as similar as possible to ChatGPT in terms of UX and
-// icons, keep our color scheme"; Design canvas, "AI Coach, after ChatGPT"): this is the empty chat.
-// Sending turns it into the conversation in place (`CoachMode.inPlace`: the Chat replaces it with no
-// push), the starters are ChatGPT's suggestion rows (a pastel duotone icon, one line each), and the
-// composer is the same one the conversation has (words on top; +, mic and Talk under them).
+// icons, keep our color scheme"): this is the empty chat. Sending turns it into the conversation in
+// place (`CoachMode.inPlace`: the Chat replaces it with no push), and the composer is the same one
+// the conversation has.
+// Redesign (Figma "Redesign · Coach", 40/41/42/43, 2026-10-29): the greeting at Large Title and the
+// starters under it are one group, centred in the room between the bar and the composer; the
+// starters are one-line chips in a centred wrapping row (`StarterChip`), never cut, and they fade
+// out while the student types (`typing`). The composer is Composer v2 (AIComposer `.surface`),
+// 8 pt above the tab bar or the keyboard, and the "Coach can make mistakes" line left it: it sits
+// under the conversation's first reply (ChatView). The Study or Mock interview choice moved from
+// the composer's pill into the top of its + menu.
 // Header (clemente, 2026-10-16, after ChatGPT's iOS app: the Coach took too much room): on every
 // width the system bar holds the Chat | Study switch as its centre item (on iPhone after the leading
 // sidebar button that opens the Chats drawer, CoachDrawer.swift), with no visible title
@@ -28,18 +34,15 @@ import SwiftUI
 // conversation as its trailing item; on iPhone the profile's initials live in the Chats sheet, as
 // ChatGPT keeps the profile in its sidebar (now the drawer's foot), so the switch can be wide (clemente, 2026-10-18); the role ("Preparing
 // for") is set in Profile and settings, not on this page (clemente, 2026-10-15). At accessibility
-// sizes the switch drops back into the page as its first row. The greeting, the starters directly
-// above the composer (within thumb reach), and the composer with the disclaimer under it keep the
-// web's order; the composer sits in the bottom safe-area inset above the tab bar and the keyboard,
-// as every composer does, and the screen scrolls under it when the greeting and rows don't fit
-// (the web's short-screen rule). Nothing is hidden or reordered.
-// iPad and Mac: the 760 pt column stays, with the starters just above the composer as on the web.
-// Layout: the page is at least the screen's height; the greeting centres in what the actions leave,
-// so the starters sit directly above the composer (the web's `margin-top: auto`).
+// sizes the switch drops back into the page as its first row. The composer sits in the bottom
+// safe-area inset above the tab bar and the keyboard, as every composer does, and the screen scrolls
+// under it when the greeting and chips don't fit (the web's short-screen rule). Nothing is hidden
+// or reordered.
+// iPad and Mac: the 760 pt column stays.
 // Native touches: New conversation as its own glass bar item; the web's Chat | Study switch
 // (CoachSwitch.tsx, C-02) is the system's segmented control in the bar, tinted Prep Cyan,
-// with a selection haptic; the composer in the system's safe-area bar, with the scroll
-// edge effect in place of a painted fade.
+// with a selection haptic; the composer in the system's safe-area bar, with the scroll edge effect
+// in place of a painted fade.
 
 /// The AI Coach start screen: the AI Coach destination's root.
 struct CoachStartView: View {
@@ -74,8 +77,6 @@ struct CoachStartView: View {
     @State private var width: CGFloat = 0
     /// Where the bar put its centre item's centre, in the window (see `centredSwitch`).
     @State private var itemMid: CGFloat = 0
-    /// The actions' height, so the greeting centres in the room above them.
-    @State private var actionsHeight: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
     @State private var focusUsed = false
@@ -92,6 +93,7 @@ struct CoachStartView: View {
     @Environment(LearnerStore.self) private var learner
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.shellNewConversation) private var newConversation
     @Environment(ChatModel.self) private var chat
     #if os(iOS)
@@ -110,8 +112,12 @@ struct CoachStartView: View {
         (speech.listening ? speech.transcript : draft).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
-    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
+    /// The page gutter: 20 pt on phones (`Space.gutter`), the web's clamp(28px, 3.5vw, 64px) wider.
+    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : Space.gutter }
+
+    /// The student is typing: the field has focus or words, or the mic is open. The starters give
+    /// way (a Study search still lists the sessions that match).
+    private var typing: Bool { field || speech.listening || !draft.isEmpty }
 
     private var voiceReady: Bool {
         switch mode {
@@ -129,34 +135,26 @@ struct CoachStartView: View {
     private var temporary: Bool { tab == .chat && chat.temporary }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    if !switchInBar && !temporary {
-                        modeSwitch
-                            .controlSize(.large)
-                            .frame(maxWidth: regular ? 320 : .infinity)
-                            .padding(.top, regular ? 12 : 4)
-                            .padding(.bottom, 12)
-                    }
-                    intro
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel(mode.name)
+        ScrollView {
+            VStack(spacing: 0) {
+                if !switchInBar && !temporary {
+                    modeSwitch
+                        .controlSize(.large)
+                        .frame(maxWidth: regular ? 320 : .infinity)
+                        .padding(.top, regular ? 12 : 4)
+                        .padding(.bottom, 12)
                 }
-                // Fills the screen when it all fits, so the starters sit just above the composer.
-                .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
-                .padding(.horizontal, gutter)
-                .frame(maxWidth: .infinity, alignment: .top)
+                intro
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(mode.name)
             }
-            .onScrollGeometryChange(for: CGFloat.self) { $0.visibleHeight } action: { old, height in
-                viewport = max(0, height)
-                // The keyboard or a growing draft shrinks the room through the bar's inset, which no
-                // scroll anchor follows: the starters come back into view from their first row, so they
-                // sit on the composer when they fit (the scroll stops at the end) and the greeting
-                // scrolls off the top; at large text sizes the first starter stays at the top, never
-                // under the bar. Only on shrinking, so an interactive keyboard swipe isn't fought.
-                if height < old { proxy.scrollTo(actionsID, anchor: .top) }
-            }
+            // Fills the screen when it all fits, so the greeting and chips centre above the composer.
+            .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
+            .padding(.horizontal, gutter)
+            .frame(maxWidth: .infinity, alignment: .top)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.visibleHeight } action: { _, height in
+            viewport = max(0, height)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Opens at the top: at large text sizes the page is taller than the screen and scrolls.
@@ -274,12 +272,11 @@ struct CoachStartView: View {
         if temporary {
             VStack(spacing: 12) {
                 Text("Temporary chat")
-                    .font(.inter(.semibold, size: 26, relativeTo: .title))
-                    .tracking(-0.4)
+                    .textStyle(.largeTitle)
                     .foregroundStyle(.inkStrong)
                     .accessibilityAddTraits(.isHeader)
                 Text("This chat won’t appear in your history.")
-                    .font(.inter(.regular, size: 15, relativeTo: .subheadline))
+                    .textStyle(.callout)
                     .foregroundStyle(.muted)
             }
             .multilineTextAlignment(.center)
@@ -291,18 +288,17 @@ struct CoachStartView: View {
         }
     }
 
+    /// The greeting and the chips under it (24 pt apart) as one group, centred in the room between
+    /// the bar and the composer (Figma: equal space above and below).
     private var greetingAndActions: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(spacing: Space.loose) {
             CoachGreeting(mode: mode, askHeading: askHeading)
-                // Centred in what the actions leave; at large sizes it just stacks and scrolls.
-                .frame(maxWidth: .infinity, minHeight: max(0, viewport - Self.introTop - actionsHeight))
             actions
-                .padding(.bottom, 8)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
         }
-        .frame(maxWidth: 760, alignment: .top)
-        .padding(.top, Self.introTop)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: 760)
+        // Equal room above and below; at least `introTop` from the bar, and from the composer.
+        .frame(maxWidth: .infinity, minHeight: max(0, viewport - 2 * Self.introTop), alignment: .center)
+        .padding(.vertical, Self.introTop)
     }
 
     private var askHeading: String {
@@ -313,18 +309,24 @@ struct CoachStartView: View {
     /// The greeting's least distance below the header (`padding-top: 32px`).
     nonisolated static let introTop: CGFloat = 32
 
+    /// The chips: Chat's starters, or Study's sessions and Mock's suggestions. They fade out (150 ms,
+    /// a crossfade with Reduce Motion) while the student types; Study's matching sessions stay, as
+    /// the search results they are.
     @ViewBuilder private var actions: some View {
         Group {
             if tab == .chat {
-                CoachStarters { starter in
-                    if starter == ChatModel.STARTERS[2] {
-                        mockDrill()
-                    } else {
-                        let text = starter == ChatModel.STARTERS[0] ? Self.prepPlan(roles.role) : starter
-                        CoachMode.inPlace { bridge.openCoach(.ask(text: text)) }
+                if !typing {
+                    CoachStarters { starter in
+                        if starter == ChatModel.STARTERS[2] {
+                            mockDrill()
+                        } else {
+                            let text = starter == ChatModel.STARTERS[0] ? Self.prepPlan(roles.role) : starter
+                            CoachMode.inPlace { bridge.openCoach(.ask(text: text)) }
+                        }
                     }
+                    .transition(.opacity)
                 }
-            } else {
+            } else if !typing || (type == .study && !text.isEmpty) {
                 // While dictating, the list waits for the words to settle.
                 JumpBackIn(
                     type: type,
@@ -332,9 +334,11 @@ struct CoachStartView: View {
                     onOpenLesson: onOpenLesson
                 )
                 .id(type)
+                .transition(.opacity)
             }
         }
         .id(actionsID)
+        .animation(Motion.resolved(.easeOut(duration: 0.15), reduceMotion: reduceMotion), value: typing)
     }
 
     private var actionsID: String { "\(tab.rawValue)-\(visit)" }
@@ -342,19 +346,12 @@ struct CoachStartView: View {
     // MARK: Dock (C-07 to C-10, C-17, C-18, C-54)
 
     private var dock: some View {
-        VStack(spacing: 0) {
-            composer
-            Text("Coach can make mistakes. Double-check important answers.")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .caption))
-                .foregroundStyle(.cardBody)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-        }
-        .frame(maxWidth: 760)
-        .padding(.horizontal, gutter)
-        .padding(.bottom, regular ? 20 : 12)
-        .frame(maxWidth: .infinity)
+        composer
+            .frame(maxWidth: 760)
+            .padding(.horizontal, gutter)
+            .padding(.top, 8)
+            .padding(.bottom, regular ? 20 : 8)
+            .frame(maxWidth: .infinity)
     }
 
     private var composer: some View {
@@ -402,9 +399,8 @@ struct CoachStartView: View {
                 browse: { router.open(.mockHome) }
             ),
             error: notice.isEmpty ? speech.error : notice,
-            mode: tab == .sessions
-                ? AnyView(SessionPicker(value: type) { pick($0) })
-                : nil,
+            // Composer v2 has no room for the old pill: Study or Mock interview is the + menu's first rows.
+            menu: tab == .sessions ? AnyView(SessionTypeChoice(value: type) { pick($0) }) : nil,
             attachment: attachment,
             sendEmpty: mode == .ask && attached != nil,
             popover: picking
@@ -415,8 +411,7 @@ struct CoachStartView: View {
                     focusField()
                 })
                 : nil,
-            // ChatGPT's composer (design 98cd0e4): Surface with a hairline, the words on their own
-            // row, as the conversation's, so sending changes nothing under the thumb.
+            // Composer v2, the conversation's too, so sending changes nothing under the thumb.
             style: .surface
         )
     }
@@ -577,77 +572,30 @@ struct CoachStartView: View {
 
 // MARK: - Starters (shared with ChatView)
 
-/// The Chat's conversation starters as ChatGPT's suggestions: stacked lines just above the
-/// composer, each a pastel duotone icon (the website's icon fills, which say what something is)
-/// and its words on one line. A tap acts at once; nothing goes into the field.
+/// The Chat's conversation starters as chips (Figma "Starter chip"): a centred wrapping row above the
+/// composer. A tap acts at once; nothing goes into the field.
 struct CoachStarters: View {
     let pick: (String) -> Void
 
-    /// Phosphor's MapTrifold, Target and UsersThree, on light blue, salmon and violet.
-    private static let icons: [(name: String, fill: Int)] = [("map-trifold", 0), ("target", 3), ("users-three", 2)]
-
     var body: some View {
         ActionList(title: "Conversation starters") {
-            ForEach(Array(ChatModel.STARTERS.enumerated()), id: \.offset) { i, starter in
-                StarterRow(icon: Self.icons[i].name, fill: Curriculum.iconFill(row: Self.icons[i].fill), title: starter) {
-                    pick(starter)
-                }
+            ForEach(ChatModel.STARTERS, id: \.self) { starter in
+                StarterChip(title: starter) { pick(starter) }
             }
         }
-    }
-}
-
-/// One suggestion: a 28 pt duotone icon, then the words in 17 pt Ink, whole and wrapped (the
-/// Whole Words Rule), at least 54 pt tall, with the system's press.
-struct StarterRow: View {
-    let icon: String
-    let fill: Color
-    let title: String
-    let action: () -> Void
-
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 28
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Image(icon: "phosphor.\(icon).fill").foregroundStyle(fill)
-                    Image(icon: "phosphor.\(icon)").foregroundStyle(.inkStrong)
-                }
-                .font(.system(size: size))
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
-                Text(title)
-                    .font(.inter(.regular, size: 17, relativeTo: .body))
-                    .foregroundStyle(.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-        .buttonStyle(.borderless)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
     }
 }
 
 // MARK: - Action list (shared with SessionListsView)
 
 extension EnvironmentValues {
-    /// The start screen's first view: its action rows rise in, 30 ms apart.
+    /// The start screen's first view: its chips rise in.
     @Entry var coachActionsRise: Bool = false
 }
 
-/// A short list of actions above the composer, as ChatGPT's starters (clemente, 2026-10-16: "lines
-/// stack on top of each other with the most useful at the top, make the lines a little thicker"):
-/// one line per action, stacked, no fills or borders, named by `title` for VoiceOver only (the lines
-/// speak for themselves). It fades in when it appears; on the start screen's first view its lines
-/// also rise in turn.
+/// A short row of chips under the greeting: centred, wrapping, 8 pt apart, named by `title` for
+/// VoiceOver only (the chips speak for themselves). It fades in when it appears; on the start
+/// screen's first view it also rises.
 struct ActionList<Rows: View>: View {
     let title: String
     let rows: Rows
@@ -662,82 +610,45 @@ struct ActionList<Rows: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Group(subviews: rows) { subviews in
-                ForEach(Array(subviews.enumerated()), id: \.element.id) { index, row in
-                    row
-                        .opacity(rise && !entered ? 0 : 1)
-                        .offset(y: rise && !entered && !reduceMotion ? 8 : 0)
-                        .animation(
-                            Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)
-                                .delay(Double(index) * 0.03),
-                            value: entered
-                        )
-                }
-            }
-        }
-        .padding(.bottom, 10)
-        .opacity(entered ? 1 : 0)
-        .motion(Motion.reveal, value: entered)
-        .onAppear { entered = true }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
+        Flow(spacing: Space.tight, centered: true) { rows }
+            .frame(maxWidth: .infinity)
+            .opacity(entered ? 1 : 0)
+            .offset(y: rise && !entered && !reduceMotion ? 8 : 0)
+            .motion(Motion.reveal, value: entered)
+            .onAppear { entered = true }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
     }
 }
 
-/// One action as a line (ChatGPT's starter rows, a little thicker): a 20 pt muted icon and the
-/// title in 16 pt, wrapping rather than truncating; a mock suggestion adds its length with a clock.
-/// `hidden` (where it stands, and when) is said to VoiceOver only. At least 56 pt tall, with the
-/// system's press.
-struct ActionRow: View {
-    /// An `Image(icon:)` name: an SF Symbol, or the web's own Lucide glyph.
-    let icon: String
+/// One starter (Figma "Starter chip"): the words in Callout Medium on a Row capsule, at least 44 pt
+/// tall, with an optional muted meta (a mock's length). A title longer than the row wraps inside the
+/// chip, whole (the Whole Words Rule). `hidden` (where it stands, and when) is said to VoiceOver only.
+struct StarterChip: View {
     let title: String
-    let time: String?
-    let hidden: String?
+    var meta: String? = nil
+    var hidden: String? = nil
     let action: () -> Void
-
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 20
-
-    init(icon: String, title: String, time: String? = nil, hidden: String? = nil, action: @escaping () -> Void) {
-        self.icon = icon
-        self.title = title
-        self.time = time
-        self.hidden = hidden
-        self.action = action
-    }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                // Lucide at stroke 2 is SF medium.
-                Image(icon: icon)
-                    .font(.system(size: iconSize, weight: .medium))
-                    .foregroundStyle(.iconMuted)
-                    .frame(width: iconSize)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 16, relativeTo: .body))
-                        .foregroundStyle(.inkStrong)
-                    if let time {
-                        // `.coach-action-meta`: a 14 pt clock and the length, 13 pt Card Body.
-                        HStack(spacing: 5) {
-                            MetaSymbol("lucide.clock", size: 14)
-                            Text(time)
-                        }
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.cardBody)
-                    }
+            HStack(spacing: Space.tight) {
+                Text(title)
+                    .textStyle(.calloutMedium)
+                    .foregroundStyle(.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let meta {
+                    Text(meta)
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 8)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.snug)
+            .frame(minHeight: 44)
+            .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
+            .contentShape(.rect(cornerRadius: 22, style: .continuous))
         }
         // The system's press, focus effect and (iPad) pointer highlight.
         .buttonStyle(.borderless)

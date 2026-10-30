@@ -622,8 +622,8 @@ struct ChatView: View {
 
     private var showing: Bool { visible && router.page == .coach }
 
-    /// The web's reading column: 820 pt at most, 12 pt gutters on phones.
-    private var gutter: CGFloat { regular ? 20 : 12 }
+    /// The reading column: 820 pt at most, the page gutter (20 pt) at every width.
+    private var gutter: CGFloat { Space.gutter }
 
     var body: some View {
         Group {
@@ -823,6 +823,8 @@ struct ChatView: View {
                 let origin = model.branchOrigin
                 let turns = ChatModel.turns(model.messages, inherited: origin?.inheritedMessageCount)
                 let originAfter = ChatModel.originTurn(turns, origin)
+                // "Coach can make mistakes" shows once, under the conversation's first reply.
+                let firstReply = turns.first { $0.role == .assistant }?.id
                 ForEach(turns) { turn in
                     let last = turn.role == .assistant && turn.id == turns.last?.id
                     // A reply being regenerated gives way to the new one streaming in below, except a
@@ -833,6 +835,7 @@ struct ChatView: View {
                         MessageRow(
                             message: message, copied: $copied, bubbleMax: bubbleMax,
                             reading: voice.speaking && reading == message.id, onRead: { read(message) },
+                            disclaimer: turn.id == firstReply,
                             version: index, versionCount: turn.versions.count,
                             onVersion: { shownVersion[turn.id] = $0 },
                             onRegenerate: last && model.end == nil
@@ -980,13 +983,13 @@ struct ChatView: View {
 
     // MARK: Composer
 
-    /// The empty chat's composer, starters and line, in the same place: ChatGPT's suggestions above
-    /// it in a new chat, the line under it.
+    /// The empty chat's composer and starters, in the same place: the starter chips above it in a
+    /// new chat.
     private var dock: some View {
         VStack(spacing: 0) {
             if empty, general, model.notice == nil, !live.voiceActive {
                 starters
-                    .padding(.bottom, 8)
+                    .padding(.bottom, Space.snug)
             }
             AIComposer(
                 value: model.draft,
@@ -998,7 +1001,7 @@ struct ChatView: View {
                 // While a reply comes in, Stop takes Send's place (the Coach's `.coach-stop`).
                 onStop: { model.stop() },
                 label: "Message Coach",
-                placeholder: general ? "Ask Coach" : "Ask anything about this question.",
+                placeholder: general ? "Ask Coach" : "Ask about this question",
                 field: $focused,
                 busy: model.replying,
                 dictating: speech.listening,
@@ -1018,21 +1021,15 @@ struct ChatView: View {
                 attachment: model.files.isEmpty
                     ? nil
                     : AnyView(ComposerFileChips(files: Bindable(model).files, notice: Bindable(model).fileNotice, field: $focused)),
-                // The empty chat's composer (CoachStartView), so the first message changes nothing
-                // under the thumb.
+                // Composer v2, the empty chat's (CoachStartView), so the first message changes
+                // nothing under the thumb.
                 style: .surface)
-            Text("Coach can make mistakes. Double-check important answers.")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .caption))
-                .foregroundStyle(.cardBody)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
         }
         .motion(Motion.reveal, value: empty)
         .frame(maxWidth: 820)
         .padding(.horizontal, gutter)
         .padding(.top, 8)
-        .padding(.bottom, 12)
+        .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
         .composerFileImporter(
             isPresented: $importing, files: Bindable(model).files, text: model.draft,
@@ -1133,6 +1130,8 @@ struct MessageRow: View {
     /// This response is being read aloud.
     let reading: Bool
     let onRead: () -> Void
+    /// "Coach can make mistakes" shows under this reply: the conversation's first.
+    var disclaimer = false
     /// The version showing, of `versionCount`, and the turn's switch between them.
     var version = 0
     var versionCount = 1
@@ -1149,20 +1148,21 @@ struct MessageRow: View {
         switch message.role {
         case .user:
             let parts = CoachAPI.split(message.content)
-            VStack(alignment: .trailing, spacing: 6) {
+            VStack(alignment: .trailing, spacing: 0) {
                 if !parts.files.isEmpty {
                     Label(parts.files.map(\.name).joined(separator: ", "), systemImage: "paperclip")
                         .textStyle(.caption)
                         .foregroundStyle(.muted)
                         .accessibilityLabel("Attached files: \(parts.files.map(\.name).joined(separator: ", "))")
                 }
-                // ChatGPT's pill (clemente, 2026-10-16): rounder, a little roomier.
+                // ChatGPT's pill (clemente, 2026-10-16): rounder, a little roomier. Body 17 on a Row fill.
                 Text(parts.message)
-                    .font(.inter(.regular, size: 16, relativeTo: .body))
+                    .textStyle(.body)
+                    .lineSpacing(Self.bodyLead)
                     .foregroundStyle(.ink)
                     .textSelection(.enabled)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
+                    .padding(.horizontal, Space.base)
+                    .padding(.vertical, Space.snug)
                     .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
                 // Under it, as under ChatGPT's: Copy and Share (no Edit: a sent message stays).
                 HStack(spacing: 0) {
@@ -1174,13 +1174,16 @@ struct MessageRow: View {
                     .accessibilityLabel("Share message")
                     .help("Share message")
                 }
-                .padding(.trailing, -12)
+                // Glyphs 8 pt under the bubble and in line with its text; the targets stay 44 pt.
+                .padding(.top, -4)
+                .padding(.bottom, -12)
+                .padding(.trailing, 4)
             }
             .frame(maxWidth: bubbleMax, alignment: .trailing)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityElement(children: .contain)
         case .assistant:
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 CoachRichText(text: message.content)
                     .textSelection(.enabled)
                 // Wraps at large type sizes, the versions as one piece.
@@ -1228,10 +1231,19 @@ struct MessageRow: View {
                     }
                 }
                 .padding(.leading, -12)
+                if disclaimer {
+                    Text("Coach can make mistakes. Check important answers.")
+                        .textStyle(.label)
+                        .foregroundStyle(.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+
+    /// Body 17 sits on a 25 pt line in the redesign (Inter's own line is 1.21 em).
+    static let bodyLead: CGFloat = 4.5
 
     /// Copy, with the web's check and "… copied" label for 2 seconds after the last copy.
     private func copyButton(_ text: String, label: String) -> some View {
@@ -1280,10 +1292,11 @@ struct MessageRow: View {
         .accessibilityLabel("Response versions")
     }
 
-    /// One action's icon, Icon Muted in a 44 pt square (the bundle's 32 px buttons, at Apple's
-    /// target size).
+    /// One action's icon, 20 pt Icon Muted in a 44 pt square (the bundle's 32 px buttons, at Apple's
+    /// target size): the glyphs sit 24 pt apart.
     private func actionIcon(_ symbol: String) -> some View {
         Image(icon: symbol)
+            .font(.system(size: 20))
             .foregroundStyle(.iconMuted)
             .frame(width: 44, height: 44)
             .contentShape(.rect)
@@ -1379,7 +1392,7 @@ private struct BranchOriginLine: View {
 
 /// The Coach's rich responses: headings, bulleted and numbered lists, code blocks, display math
 /// and paragraphs with inline Markdown (bold, italic, code, links) and math (`CoachMath`), at Body
-/// size in Ink.
+/// 17 in Ink on a 25 pt line.
 struct CoachRichText: View {
     let text: String
 
@@ -1403,10 +1416,13 @@ struct CoachRichText: View {
                 case .heading(let line):
                     inline(line).textStyle(.title).accessibilityAddTraits(.isHeader)
                 case .item(let marker, let line):
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    // The marker's column is 10 pt wide, 6 in, then 10 to the words (Figma).
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(marker).monospacedDigit().foregroundStyle(.muted)
+                            .frame(minWidth: 10, alignment: .leading)
                         inline(line)
                     }
+                    .padding(.leading, 6)
                 case .code(let code):
                     Text(code)
                         .font(.system(.callout, design: .monospaced))
@@ -1436,9 +1452,9 @@ struct CoachRichText: View {
                 }
             }
         }
-        .font(.inter(.regular, size: 16, relativeTo: .body))
+        .textStyle(.body)
         .foregroundStyle(.ink)
-        .lineSpacing(4)
+        .lineSpacing(MessageRow.bodyLead)
         .tint(.brand)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

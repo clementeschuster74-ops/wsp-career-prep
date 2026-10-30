@@ -1,7 +1,7 @@
 import SwiftUI
 
-// iPhone (the web at 375 px): nothing moved. `CoachGreeting`, the only view here, takes the web's
-// phone sizes (24/32 heading) at compact width and its laptop ones (28/36) at regular width.
+// `CoachGreeting`, the only view here, is the redesign's Large Title (Figma "Redesign · Coach",
+// 2026-10-29), centred above the starter chips.
 
 /// The AI Coach's modes and places (src/lib/coachMode.ts). The Coach has two places, like a chat
 /// app's Chat / Work split: Chat (the general Coach, Ask) and Sessions (structured practice), where
@@ -67,8 +67,8 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
     var placeholder: String {
         switch self {
         case .ask: "Ask Coach"
-        case .study: "Name a topic, like terminal value"
-        case .mock: "Describe the mock you want"
+        case .study: "Name a topic"
+        case .mock: "Describe a mock"
         }
     }
 
@@ -193,52 +193,26 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// The start screen's greeting: the mode's heading (`.coach-start-greeting`
-/// in src/index.css). A mode change swaps it with a short fade in, as the web's keyed `enter-fade`.
+/// The start screen's greeting: the mode's heading at Large Title, centred, wrapping to as many
+/// lines as it needs. A mode change swaps it with a short fade, as the web's keyed `enter-fade`.
 struct CoachGreeting: View {
     let mode: CoachMode
     /// Chat's heading for this visit (`askHeadings`); nil keeps the web's.
     let askHeading: String?
 
-    @Environment(\.isRegularWidth) private var isRegularWidth
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
-        ZStack(alignment: .top) {
-            // Hidden copies of every start-screen greeting hold the tallest one's height, and the
-            // shown one hangs from the top, so its top edge never moves when Chat | Study or the
-            // session type changes. Not at accessibility sizes: there Mock's longer greeting would
-            // leave a screen of blank under Chat's and push the starters under the composer.
-            if !typeSize.isAccessibilitySize {
-                ForEach([CoachMode.ask, .study, .mock], id: \.self) { reserved in
-                    copy(reserved).hidden().accessibilityHidden(true)
-                }
-            }
-            copy(mode)
+        ZStack {
+            Text(mode == .ask ? askHeading ?? mode.heading : mode.heading)
+                .textStyle(.largeTitle)
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .id(mode)
                 .transition(.asymmetric(insertion: .opacity, removal: .identity))
         }
         .frame(maxWidth: .infinity)
         .motion(Motion.reveal, value: mode)
-    }
-
-    private func copy(_ mode: CoachMode) -> some View {
-        // 28/36 on desktop, 24/30 at phone width; Inter's own line is 1.21em. Medium, lighter than a
-        // page title, centred, as ChatGPT's greeting (clemente, 2026-10-16; design 98cd0e4).
-        let size: CGFloat = isRegularWidth ? 28 : 24
-        let line: CGFloat = isRegularWidth ? 36 : 30
-        return VStack(spacing: 8) {
-            Text(mode == .ask ? askHeading ?? mode.heading : mode.heading)
-                .font(.custom(TextStyle.Weight.medium.postScriptName, size: size, relativeTo: .title2))
-                .tracking(-0.02 * size)
-                .lineSpacing(max(0, line - size * 1.21))
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-        }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 14)
-        .padding(.bottom, 20)
     }
 }
 

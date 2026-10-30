@@ -13,14 +13,16 @@ import AppKit
 // and Send. With voice on it stays the same pill, as on a call: the field still takes typing
 // (Return sends it), and Mute and End take the place of dictate, voice and send.
 //
-// Every width keeps the web's narrow layout (its container at 480 pt or less: the field on its own
-// row, + on the left and mode, mic and send on the right under it), as ChatGPT's composer, also on
-// iPad and the Mac where the web puts them in one row (clemente, 2026-10-16). Its 16 px field on 24 px lines
-// growing to min(192 px, 25% of the visible height), its 13 px status line and 20 px icons in
-// 44 pt circles. What adapts is interaction only: the + menu is the
-// system menu, and the on-screen keyboard's Return starts a new line (Send sends; a hardware
-// keyboard's Return sends, as on the web). With a keyboard, ⌘↩ also sends, and Esc stops a reply
-// where Stop has taken Send's place (`onStop`).
+// Two looks (`Style`). `.filled`, the drills', study sessions' and mock interviews' pill, keeps the
+// web's narrow layout at every width (its container at 480 pt or less: the field on its own row,
+// + on the left and mode, mic and send on the right under it; its 16 px field on 24 px lines
+// growing to min(192 px, 25% of the visible height), its 13 px status line and 20 px icons in 44 pt
+// circles). `.surface`, the AI Coach's, is the redesign's Composer v2 (Figma "Redesign · System",
+// 2026-10-29): one 52 pt capsule, a 36 pt + circle, the Body 17 field growing to 5 lines, the mic
+// glyph and a 36 pt action circle, each in a 44 pt target. What adapts is interaction only: the +
+// menu is the system menu, and the on-screen keyboard's Return starts a new line (Send sends; a
+// hardware keyboard's Return sends, as on the web). With a keyboard, ⌘↩ also sends, and Esc stops a
+// reply where Stop has taken Send's place (`onStop`).
 
 /// One row of the + menu: an icon, the title, and a short line under it.
 struct ComposerAction {
@@ -137,9 +139,12 @@ struct AIComposer: View {
     enum Style: Sendable {
         /// Page with 6% Ink and no box; the caret marks focus. Every conversation.
         case filled
-        /// The AI Coach's empty chat and Chat, as ChatGPT's (design 98cd0e4): Surface inside a 1 pt Card
-        /// Border hairline with a soft shadow, darkening to Control Border while the field has focus; with
-        /// nothing to send, Talk in solid Ink takes Send's place (a Row circle for Send without voice).
+        /// Composer v2, the AI Coach's empty chat and Chat: one 52 pt capsule, Card inside a 1 pt Card
+        /// Border hairline with the composer shadow, darkening to Control Border while the field has
+        /// focus. Left to right: the + circle, the field, the mic, and one 36 pt action circle: Talk in
+        /// solid Ink with nothing to send, Send in Prep Cyan with words, Stop in Ink while a reply
+        /// comes in (a Row circle for Send without voice). Its `mode` is not drawn, and its + menu
+        /// can hold the host's `menu`.
         case surface
     }
 
@@ -169,6 +174,7 @@ struct AIComposer: View {
     let onEndVoice: (() -> Void)?
     let voiceOrb: AnyView?
     let mode: AnyView?
+    let menu: AnyView?
     let attachment: AnyView?
     let sendEmpty: Bool
     let popover: AnyView?
@@ -189,13 +195,15 @@ struct AIComposer: View {
     ///     heard, a mic error). The toggle then shows muted, and pressing it opens the mic.
     ///   - voiceOrb: the live session's orb, centred above the composer while voice is on, as
     ///     ChatGPT's voice mode has it, with the conversation above it; its state is spoken by the host.
-    ///   - mode: sits in the free space before the controls: the AI Coach's mode chip, or the
-    ///     fixed mode inside a conversation (X-39).
+    ///   - mode: sits in the free space before the controls (`.filled` only): the fixed mode inside
+    ///     a conversation (X-39).
+    ///   - menu: rows at the top of the + menu, before `actions` (`.surface`: the AI Coach's session
+    ///     type, since Composer v2 has no room for its pill).
     ///   - attachment: a row above the field (a question attached in study, the file chips).
     ///   - sendEmpty: the attachment can be sent without words.
     ///   - popover: a panel that rises from the composer (the AI Coach's question picker).
     ///   - style: the pill's look (`Style`).
-    /// Without `onVoice` there is no voice button; without `actions`, no + menu.
+    /// Without `onVoice` there is no voice button; without `actions` and `menu`, no + menu.
     init(
         value: String,
         onChange: @escaping (String) -> Void,
@@ -221,6 +229,7 @@ struct AIComposer: View {
         onEndVoice: (() -> Void)? = nil,
         voiceOrb: AnyView? = nil,
         mode: AnyView? = nil,
+        menu: AnyView? = nil,
         attachment: AnyView? = nil,
         sendEmpty: Bool = false,
         popover: AnyView? = nil,
@@ -250,6 +259,7 @@ struct AIComposer: View {
         self.onEndVoice = onEndVoice
         self.voiceOrb = voiceOrb
         self.mode = mode
+        self.menu = menu
         self.attachment = attachment
         self.sendEmpty = sendEmpty
         self.popover = popover
@@ -379,9 +389,17 @@ struct AIComposer: View {
 
     // MARK: The pill
 
-    /// The pill (`style`). Its rows: an attachment, then the field over a row of + and the mode and
-    /// controls (the web's narrow layout, X-40, at every width). The recorder is one row.
-    private var pill: some View {
+    /// The pill (`style`).
+    @ViewBuilder private var pill: some View {
+        switch style {
+        case .filled: filledPill
+        case .surface: capsule
+        }
+    }
+
+    /// Its rows: an attachment, then the field over a row of + and the mode and controls (the web's
+    /// narrow layout, X-40, at every width). The recorder is one row.
+    private var filledPill: some View {
         // 22 pt, a little squarer than a pill, as ChatGPT's composer (owner, 2026-10-23).
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return VStack(alignment: .leading, spacing: 4) {
@@ -404,7 +422,7 @@ struct AIComposer: View {
                 // Its own row, starting at the pill's padding as on the web.
                 textField
                 HStack(spacing: 8) {
-                    if !actions.isEmpty { actionsMenu }
+                    if hasMenu { actionsMenu }
                     Spacer(minLength: 0)
                     trailing
                 }
@@ -417,15 +435,49 @@ struct AIComposer: View {
         .motion(Motion.reveal, value: recording)
     }
 
+    /// Composer v2: one row, 52 pt at rest (a 44 pt target and 4 pt above and below it). The row
+    /// grows with the field, its controls staying on the last line.
+    private var capsule: some View {
+        let shape = RoundedRectangle(cornerRadius: Corner.composer, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            if let attachment {
+                attachment.padding(.horizontal, 12).padding(.top, 8)
+            }
+            HStack(alignment: .bottom, spacing: 0) {
+                if recording {
+                    cancelButton
+                    if transcribing {
+                        transcribingStatus
+                    } else {
+                        WaveformView(heard: value, level: level)
+                            .transition(.opacity)
+                    }
+                    stopButton
+                    recorderSendButton
+                } else {
+                    if hasMenu { actionsMenu }
+                    textField.padding(.leading, hasMenu ? 4 : 16)
+                    trailing
+                }
+            }
+            .padding(4)
+        }
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .background { pillBackground(shape) }
+        .motion(Motion.reveal, value: recording)
+    }
+
+    private var hasMenu: Bool { !actions.isEmpty || (style == .surface && menu != nil) }
+
     @ViewBuilder private func pillBackground(_ shape: RoundedRectangle) -> some View {
         switch style {
         case .filled:
             shape.fill(.page).overlay { shape.fill(Color.ink.opacity(0.06)) }
         case .surface:
-            // Focus darkens the hairline to Control Border, neutral as ChatGPT's (owner, 2026-10-23:
-            // no cyan ring); the caret marks the field. Same width, so focus moves nothing.
+            // Focus darkens the hairline to Control Border, neutral (owner, 2026-10-23: no cyan
+            // ring); the caret marks the field. Same width, so focus moves nothing.
             let focused = focus.wrappedValue
-            shape.fill(.surface)
+            shape.fill(.card)
                 .shadow(color: Color.ink.opacity(0.06), radius: 10, y: 6)
                 .overlay {
                     shape.strokeBorder(focused ? Color.controlBorder : Color.cardBorder, lineWidth: 1)
@@ -444,6 +496,9 @@ struct AIComposer: View {
         return max(1, Int(((cap - 20) / max(line, 1)).rounded(.down)))
     }
 
+    private var fieldSize: CGFloat { style == .surface ? 17 : 16 }
+    private var maxLines: Int { Self.maxLines(viewport: viewport, line: line) }
+
     /// Grows with its input up to the web's cap; Return sends, Shift-Return starts a new line (X-23).
     private var textField: some View {
         TextField(
@@ -456,11 +511,12 @@ struct AIComposer: View {
             axis: .vertical
         )
         .textFieldStyle(.plain)
-        // 16 px on a 24 px line at every size, as the web's field.
-        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 16, relativeTo: .body))
-        .lineSpacing(line - 16 * Self.INTER_LINE * line / 24)
+        // `.filled`: 16 px on a 24 px line at every size, as the web's field. Composer v2: Body 17
+        // on the same 24 pt line, five lines at most.
+        .font(.custom(TextStyle.Weight.regular.postScriptName, size: fieldSize, relativeTo: .body))
+        .lineSpacing(line - fieldSize * Self.INTER_LINE * line / 24)
         .foregroundStyle(.ink)
-        .lineLimit(1...Self.maxLines(viewport: viewport, line: line))
+        .lineLimit(1...(style == .surface ? min(5, maxLines) : maxLines))
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .focused(focus)
@@ -498,86 +554,114 @@ struct AIComposer: View {
         selection = TextSelection(insertionPoint: caret)
     }
 
-    /// The mode slot (hidden while recording) and the controls for the current state.
+    /// The mode slot (`.filled`, hidden while recording) and the controls for the current state.
     @ViewBuilder private var trailing: some View {
-        HStack(spacing: 8) {
-            if let mode { mode }
+        HStack(spacing: style == .surface ? 0 : 8) {
+            if style == .filled, let mode { mode }
             switch controls {
             case .voice: voiceControls
-            case .idle, .recorder: idleControls
+            case .idle, .recorder: if style == .surface { surfaceControls } else { idleControls }
             }
         }
     }
 
     // MARK: Controls
 
-    /// Dictate, voice and Send (X-26, X-30, X-24). In the AI Coach's surface style, ChatGPT's end
-    /// slot: Talk as the solid Ink circle while there is nothing to send, Send (or Stop) once there is.
+    /// Dictate, voice and Send (X-26, X-30, X-24).
     @ViewBuilder private var idleControls: some View {
         let stopping = busy && onStop != nil
-        let talkLast = Self.talksInSendSlot(style: style, voice: onVoice != nil, stopping: stopping, ready: ready)
+        dictateButton { Image(icon: "lucide.mic") }
+            .roundControl()
+
+        // Unavailable, it stays in place, dimmed, and says why on hover, focus and press (D-11).
+        if onVoice != nil {
+            voiceButton
+                .roundControl(foreground: voiceReady ? .ink : .muted)
+        }
+
+        // While a reply comes in, Stop takes Send's place; ⌘↩ sends, Esc stops.
+        sendButton(stopping: stopping)
+            // Send, the one solid Prep Cyan control; with nothing to send, its hairline only.
+            .roundControl(fill: .brand, border: stopping || ready ? .brand : .cardBorderHover, foreground: .onInk)
+            .disabled(!stopping && !ready)
+    }
+
+    /// Composer v2's controls: the mic glyph, then one action circle, ChatGPT's end slot: Talk in
+    /// solid Ink while there is nothing to send and no reply to stop (dimmed to Row when voice is
+    /// unavailable, still saying why), Send in Prep Cyan once there are words, Stop in Ink while a
+    /// reply comes in. Without voice, Send waits as a Row circle.
+    @ViewBuilder private var surfaceControls: some View {
+        let stopping = busy && onStop != nil
+        let talking = Self.talksInSendSlot(style: style, voice: onVoice != nil, stopping: stopping, ready: ready)
+        dictateButton {
+            Image(icon: "lucide.mic")
+                .font(.system(size: 22))
+                .foregroundStyle(.muted)
+                .frame(width: 44, height: 44)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.borderless)
+        .opacity(disabled || busy ? 0.4 : 1)
+
+        if talking {
+            voiceButton
+                .roundControl(
+                    fill: voiceReady ? .inkStrong : .row, foreground: voiceReady ? .onInk : .muted, compact: true)
+        } else {
+            sendButton(stopping: stopping)
+                .roundControl(
+                    fill: stopping ? .inkStrong : ready ? .brand : .row,
+                    foreground: stopping || ready ? .onInk : .muted, compact: true)
+                .disabled(!stopping && !ready)
+        }
+    }
+
+    private func dictateButton<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {
         Button {
             notice = Self.dictationNotice(speechSupported: SpeechRecognizer.speechSupported)
             before = value
             if SpeechRecognizer.speechSupported { onDictate() }
         } label: {
-            Image(icon: "lucide.mic")
+            label()
         }
-        .roundControl()
         .disabled(disabled || busy)
         .focused($controlFocus, equals: .mic)
         .accessibilityFocused($spoken, equals: .mic)
         .accessibilityLabel("Start dictation")
         .help("Start dictation")
         .composerHover()
+    }
 
-        // Unavailable, it stays in place, dimmed, and says why on hover, focus and press (D-11).
-        if let onVoice, style != .surface || talkLast {
-            Button {
-                notice = Self.voiceNotice(voiceReady: voiceReady)
-                guard voiceReady else { return }
-                refocus = .voice
-                onVoice()
-            } label: {
-                Image(icon: "lucide.audio-lines")
-            }
-            // Unavailable, a Muted icon that still says why; in Send's slot, solid Ink Strong, as
-            // ChatGPT's black (dark: white) voice button and the app's primary button.
-            .roundControl(
-                fill: talkLast && voiceReady ? .inkStrong : nil,
-                border: talkLast && voiceReady ? .inkStrong : .clear,
-                foreground: talkLast && voiceReady ? .onInk : voiceReady ? .ink : .muted)
-            .disabled(disabled || busy)
-            .focused($controlFocus, equals: .voice)
-            .accessibilityFocused($spoken, equals: .voice)
-            .accessibilityLabel("Start voice conversation")
-            .accessibilityHint(voiceReady ? "" : Self.VOICE_UNAVAILABLE)
-            .help(voiceReady ? "Start voice conversation" : Self.VOICE_UNAVAILABLE)
-            .composerHover()
+    private var voiceButton: some View {
+        Button {
+            notice = Self.voiceNotice(voiceReady: voiceReady)
+            guard voiceReady else { return }
+            refocus = .voice
+            onVoice?()
+        } label: {
+            Image(icon: "lucide.audio-lines")
         }
+        .disabled(disabled || busy)
+        .focused($controlFocus, equals: .voice)
+        .accessibilityFocused($spoken, equals: .voice)
+        .accessibilityLabel("Start voice conversation")
+        .accessibilityHint(voiceReady ? "" : Self.VOICE_UNAVAILABLE)
+        .help(voiceReady ? "Start voice conversation" : Self.VOICE_UNAVAILABLE)
+        .composerHover()
+    }
 
-        // While a reply comes in, Stop takes Send's place; ⌘↩ sends, Esc stops.
-        if !talkLast {
+    private func sendButton(stopping: Bool) -> some View {
         Button {
             if stopping { onStop?() } else { send() }
         } label: {
             Image(icon: stopping ? "lucide.square.fill" : "lucide.arrow-up")
+                .font(.system(size: stopping && style == .surface ? 14 : 20))
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
         .motion(Motion.control, value: stopping)
-        // Send, the one solid Prep Cyan control; with nothing to send, its hairline only, or
-        // in the surface style a Row circle with no hairline.
-        .roundControl(
-            fill: .brand,
-            border: stopping || ready ? .brand : style == .surface ? .clear : .cardBorderHover,
-            foreground: .onInk
-        )
-        .background(style == .surface && !stopping && !ready ? Color.row : .clear, in: .circle)
-        .disabled(!stopping && !ready)
         .keyboardShortcut(stopping ? KeyboardShortcut(.escape, modifiers: []) : KeyboardShortcut(.return, modifiers: .command))
         .accessibilityLabel(stopping ? "Stop" : "Send")
         .composerHover()
-        }
     }
 
     /// ChatGPT's end slot (the surface style with a voice button): Talk while there is nothing to
@@ -595,7 +679,8 @@ struct AIComposer: View {
         }
         // Live, a quiet ink-tinted circle; off, solid Weak red with the Paper icon.
         .roundControl(
-            fill: voiceMicOff ? .weak : Color.ink.opacity(0.10), foreground: voiceMicOff ? .page : .ink
+            fill: voiceMicOff ? .weak : style == .surface ? .row : Color.ink.opacity(0.10),
+            foreground: voiceMicOff ? .page : .ink, compact: style == .surface
         )
         .disabled(disabled)
         .focused($controlFocus, equals: .mic)
@@ -613,7 +698,7 @@ struct AIComposer: View {
             } label: {
                 Image(icon: "lucide.arrow-up")
             }
-            .roundControl(fill: .brand, border: .brand, foreground: .onInk)
+            .roundControl(fill: .brand, border: .brand, foreground: .onInk, compact: style == .surface)
             .keyboardShortcut(KeyboardShortcut(.return, modifiers: .command))
             .accessibilityLabel("Send")
             .help("Send")
@@ -627,7 +712,7 @@ struct AIComposer: View {
             Image(icon: "lucide.x")
         }
         // Solid Brand, as ChatGPT's blue End.
-        .roundControl(fill: .brand, border: .brand, foreground: .onInk)
+        .roundControl(fill: .brand, border: .brand, foreground: .onInk, compact: style == .surface)
         .disabled(disabled)
         .focused($controlFocus, equals: .voice)
         .accessibilityFocused($spoken, equals: .voice)
@@ -645,7 +730,7 @@ struct AIComposer: View {
         } label: {
             Image(icon: "lucide.x")
         }
-        .roundControl(border: .controlBorder)
+        .roundControl(border: .controlBorder, compact: style == .surface)
         .accessibilityLabel("Cancel dictation")
         .help("Cancel dictation")
         .composerHover()
@@ -659,7 +744,7 @@ struct AIComposer: View {
         } label: {
             Image(icon: "lucide.square.fill").font(.system(size: 14))
         }
-        .roundControl(border: .controlBorder)
+        .roundControl(border: .controlBorder, compact: style == .surface)
         .disabled(transcribing)
         .focused($controlFocus, equals: .stop)
         .accessibilityFocused($spoken, equals: .stop)
@@ -692,7 +777,7 @@ struct AIComposer: View {
         } label: {
             Image(icon: "lucide.arrow-up")
         }
-        .roundControl(fill: .brand, border: .brand, foreground: .onInk)
+        .roundControl(fill: .brand, border: .brand, foreground: .onInk, compact: style == .surface)
         .disabled(disabled || busy || transcribing)
         .accessibilityLabel("Send")
         .composerHover()
@@ -700,8 +785,10 @@ struct AIComposer: View {
 
     /// The + menu (X-35): the system menu, rising from the composer, with arrow keys, Escape and
     /// focus back to + built in. While the composer is busy its rows stay, dimmed, and do nothing.
+    /// Composer v2 draws + as a 36 pt Row circle, with the host's `menu` rows first.
     private var actionsMenu: some View {
         Menu {
+            if style == .surface, let menu { menu }
             ForEach(actions, id: \.label) { item in
                 Button {
                     item.action()
@@ -715,6 +802,8 @@ struct AIComposer: View {
             Image(icon: "lucide.plus")
                 .font(.system(size: 20))
                 .foregroundStyle(.ink)
+                .frame(width: 36, height: 36)
+                .background(style == .surface ? Color.row : .clear, in: .circle)
                 .frame(width: 44, height: 44)
                 .contentShape(.circle)
         }
@@ -733,8 +822,35 @@ struct AIComposer: View {
 private extension View {
     /// The composer's 44 pt round controls (AIComposer.css) on the shared outline, so press, hover
     /// and focus are the system button's: the web's 20 px icon, no fill or border unless given.
-    func roundControl(fill: Color? = nil, border: Color = .clear, foreground: Color = .ink) -> some View {
-        font(.system(size: 20)).outlineButton(.circle, fill: fill, border: border, foreground: foreground)
+    /// `compact` is Composer v2's: a 36 pt filled circle (Row unless given) in the same 44 pt
+    /// target, with no border.
+    @ViewBuilder func roundControl(
+        fill: Color? = nil, border: Color = .clear, foreground: Color = .ink, compact: Bool = false
+    ) -> some View {
+        if compact {
+            font(.system(size: 20)).buttonStyle(CompactCircleStyle(fill: fill ?? .row, foreground: foreground))
+        } else {
+            font(.system(size: 20)).outlineButton(.circle, fill: fill, border: border, foreground: foreground)
+        }
+    }
+}
+
+/// Composer v2's circle: 36 pt filled, in a 44 pt target; pressed dims, disabled fades.
+private struct CompactCircleStyle: ButtonStyle {
+    let fill: Color
+    let foreground: Color
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(foreground)
+            .frame(width: 36, height: 36)
+            .background(fill, in: .circle)
+            .frame(width: 44, height: 44)
+            .contentShape(.circle)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
