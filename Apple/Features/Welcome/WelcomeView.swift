@@ -491,7 +491,8 @@ private struct WelcomeReturn: View {
     ) -> some View {
         if showing == .greet {
             Button { open(opens) } label: {
-                TermRow(label: label, value: value, state: state, chevron: true)
+                // The whole row is the target, not only its words.
+                TermRow(label: label, value: value, state: state, chevron: true).contentShape(.rect)
             }
             .buttonStyle(.plain)
             .focused($focus, equals: focusID)
@@ -594,7 +595,7 @@ private struct TermSheet<Content: View>: View {
                     // A shape 8 pt in from the card casts the -8 spread: the shadow stays under
                     // the card and shows below it.
                     shape.fill(.black).padding(Space.tight)
-                        .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.08), radius: 24, y: 8)
+                        .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.08), radius: 16, y: 8)
                     shape.fill(.surface)
                         .shadow(color: .black.opacity(scheme == .dark ? 0.2 : 0.06), radius: 2, y: 1)
                 }
@@ -830,14 +831,14 @@ private struct DateCalendar: View {
             set: { date = Welcome.pick($0, previous: date, calendar: calendar) })
         return MultiDatePicker("When is your interview?", selection: days, in: today...)
             .labelsHidden()
+            // Its natural height: given the page's room it would stretch its weeks to fill it.
+            .fixedSize(horizontal: false, vertical: true)
             // The design's calendar card (Surface, Card Border, 20 pt corners): the system
             // calendar's own inset reads as part of the card instead of a shifted column.
             .padding(Space.tight)
             .background(.surface, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
             .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder) }
             .frame(maxWidth: 400)
-            // The system's selection reads in Prep Cyan, as the design draws it.
-            .tint(.brand)
             .focused(focus, equals: .date)
             .accessibilityHint(explainer)
         #else
@@ -976,6 +977,10 @@ private struct WelcomeStage<Top: View, Heading: View, Sheet: View, Actions: View
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+        // Page behind the scrolling content, so the bars' edge effect fades into Page, not white,
+        // and soft, so the card's shadow isn't cut by a hairline above the action.
+        .background(.page)
+        .scrollEdgeEffectStyle(.soft, for: .all)
         .safeAreaBar(edge: .top, spacing: 0) {
             ZStack { top }
                 .frame(maxWidth: Self.column + 2 * Space.gutter)
@@ -991,7 +996,6 @@ private struct WelcomeStage<Top: View, Heading: View, Sheet: View, Actions: View
                 .frame(maxWidth: .infinity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomBar = $0 }
         }
-        .background(.page)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }
         .task {
             if reduceMotion {
