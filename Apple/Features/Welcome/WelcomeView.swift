@@ -6,38 +6,36 @@ import SwiftUI
 // what it shows. A new student (no name or skip saved, and no progress, goals or role from earlier
 // use, W-02) gets the landing, then a short setup, one question at a time: their name, the role
 // they're preparing for and the interview date, then "You're set" (W-04 to W-14). Anyone who has
-// used the app before gets a welcome back, by name if they gave one, with the role in Prep
-// Cyan; the role and the name can be changed there, and someone who never picked a role is asked
-// for it first (W-16 to W-20). Its own full screen on Page: the logo (and setup's count) at the
-// top, the content anchored a little below in a 760 pt column, so nothing jumps between steps
-// (W-03, W-05); each step slides 12 pt in from the side it comes from while fading, a crossfade
-// under Reduce Motion (W-06).
+// used the app before gets a welcome back, by name if they gave one; the name and the role can be
+// changed there, and someone who never picked a role is asked for it first (W-16 to W-20).
 //
-// iPhone presentation, against the web at 375 px: the web is already one column at that width and
-// nothing moves, hides or reorders. What adapts is the shell and the input around the same layout:
+// The "term sheet" (the 2026-10-29 redesign, Figma "Redesign · Welcome"): one Surface card holds
+// the three terms, Prepared for, Role and Interview, and every screen is that card in a different
+// state. A term waits empty and dimmed, is answered with a Prep Cyan label and a 2 pt rule, and
+// locks to an ink value over a hairline. The landing and the finish anchor the heading and the
+// card low above the main action; the questions lift the card to the top under a navigation row
+// (Back, and Skip or Not sure yet), with the keyboard or the six roles or the calendar opening
+// inside it. The finish draws a Prep Cyan swash under the card. A welcome back is the signed card
+// under "Welcome back", its name and role rows opening their editors in place.
+//
+// iPhone presentation, against the web at 375 px:
 // - The welcome covers the tab bar, as the web's covers its top bar and menu: nothing else is
 //   reachable until the student goes in.
-// - The buttons pin to the bottom edge on every step, above the home indicator and the keyboard
-//   (the web's sticky action bar, W-07, made constant as the design prototype draws it): Continue
-//   stays in one place between steps and in reach with the name's keyboard up.
-// - The role choices are the web's six bordered cards (its radios), the chosen one Brand Soft
-//   with a Brand border and a checkmark; choosing one sets the role at once and taps a selection
-//   haptic. The Mac's is the system radio group.
+// - The main action pins to the bottom edge on every step, above the home indicator and the
+//   keyboard (the web's sticky action bar, W-07), in the system's bottom bar (its scroll edge
+//   effect, no band of its own), so Continue stays put between steps.
+// - The role is a row of the card choosing among the web's six roles; choosing one sets the role at
+//   once and taps a selection haptic. The Mac's choices are the same rows.
 // - The date is the system's calendar shown inline (from today on), not the web's date input:
 //   nothing is saved until the student picks a day, so Continue waits as on the web.
-// - The name is the system TextField with standard modifiers in the web's 48 pt Control Border
-//   box: `.roundedBorder` would come out under the 44 pt touch rule (P-35, won't change).
-// - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
+// - The name is the system TextField, its caret Prep Cyan, limited to 24 characters.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
-// iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
-// window's width) and the labelled Back. On iPad the role cards are two columns from 640 pt, as
-// the web's.
-//
-// Native touches: the system calendar; the system keyboard's Continue on the name; a selection
-// haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
-// edge effect, no band of its own) above the keyboard on every step, so Continue stays put
-// between steps (the design prototype, a change from the web, logged in web-fixes).
+// Motion (the spec beside the frames): the card rises 24 pt and fades in a beat after the heading,
+// slides to the top as setup starts, each locked term thins its rule left to right, the roles and
+// the calendar open inside the card, and the swash draws over 480 ms; a selection haptic on each
+// lock and a success haptic on signing. Under Reduce Motion every move is a 150 ms crossfade and
+// the swash appears whole.
 
 /// What the shell shows over the app until the student goes in: setup for a new student, or the
 /// welcome back.
@@ -53,8 +51,6 @@ struct WelcomeView: View {
     @State private var firstRun: Bool?
     /// role.ts `roleChosen()` when the welcome back opens.
     @State private var asksRole = false
-    /// The landing's Get started leads into setup; setup's first Back returns to it.
-    @State private var started = false
 
     init(onEnter: @escaping () -> Void) {
         self.onEnter = onEnter
@@ -64,12 +60,10 @@ struct WelcomeView: View {
         ZStack {
             Color.page.ignoresSafeArea()
             if let firstRun {
-                if !firstRun {
-                    WelcomeReturn(asksRole: asksRole, onEnter: onEnter)
-                } else if started {
-                    WelcomeSetup(onEnter: onEnter, onLeave: { started = false })
+                if firstRun {
+                    WelcomeSetup(onEnter: onEnter)
                 } else {
-                    WelcomeLanding(onStart: { started = true })
+                    WelcomeReturn(asksRole: asksRole, onEnter: onEnter)
                 }
             }
         }
@@ -110,6 +104,32 @@ enum Welcome {
     /// A name longer than this (in characters as people see them) steps the greeting down.
     static let LONG_NAME = 12
 
+    /// A term on the card: waiting (dimmed), being answered (Prep Cyan label, 2 pt rule) or
+    /// locked (ink over a hairline).
+    enum Term: Sendable {
+        case empty, active, done
+    }
+
+    /// The three terms' states, top to bottom.
+    struct Terms: Equatable, Sendable {
+        var name: Term
+        var role: Term
+        var date: Term
+    }
+
+    /// The card in each setup step (nil is the landing): the answered terms lock, the asked one
+    /// lights up, the rest wait. A skipped name never locks.
+    static func terms(at step: Step?, named: Bool) -> Terms {
+        let name: Term = named ? .done : .empty
+        switch step {
+        case nil: return Terms(name: .empty, role: .empty, date: .empty)
+        case .name: return Terms(name: .active, role: .empty, date: .empty)
+        case .role: return Terms(name: name, role: .active, date: .empty)
+        case .date: return Terms(name: name, role: .done, date: .active)
+        case .done: return Terms(name: name, role: .done, date: .done)
+        }
+    }
+
     /// New means nothing saved yet: no name or skip, and no progress, goals or role from earlier
     /// use. `saved` holds the web's storage keys that have a value.
     static func isNew(name: String, declined: Bool, saved: Set<String>) -> Bool {
@@ -144,19 +164,25 @@ enum Welcome {
         String(text.prefix(LearnerStore.NAME_MAX))
     }
 
-    /// Change name, or Add your name when there's none.
+    /// Change name, or Add your name when there's none: what VoiceOver calls the name's row.
     static func nameButton(_ name: String) -> String {
         name.isEmpty ? "Add your name" : "Change name"
     }
 
-    /// The finish's line: the role, and the interview when there is one ("Fri, Nov 20", with the
-    /// year when it isn't this year's).
-    static func doneLine(role: String, interviewDate: String?, now: Date = Date()) -> String {
-        // A saved date that isn't one is left out (the web prints "Invalid Date").
-        guard let interviewDate, let date = day(interviewDate) else { return "Preparing for \(role)." }
+    /// The interview as the card shows it ("Fri, Nov 20", with the year when it isn't this
+    /// year's); nil for no date, or a saved one that isn't one (the web prints "Invalid Date").
+    static func interviewText(_ interviewDate: String?, now: Date = Date()) -> String? {
+        guard let interviewDate, let date = day(interviewDate) else { return nil }
         let calendar = localCalendar()
         let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
-        return "Preparing for \(role). Interview on \(formatted(date, sameYear ? "EEE, MMM d" : "EEE, MMM d, y"))."
+        return formatted(date, sameYear ? "EEE, MMM d" : "EEE, MMM d, y")
+    }
+
+    /// The finish in words, which VoiceOver reads for the signed card: the role, and the interview
+    /// when there is one.
+    static func doneLine(role: String, interviewDate: String?, now: Date = Date()) -> String {
+        guard let when = interviewText(interviewDate, now: now) else { return "Preparing for \(role)." }
+        return "Preparing for \(role). Interview on \(when)."
     }
 
     /// A `YYYY-MM-DD` date as local midnight; nil when it isn't shaped like one.
@@ -180,11 +206,6 @@ enum Welcome {
     static func pick(_ days: Set<DateComponents>, previous: String, calendar: Calendar = .current) -> String {
         let texts = Set(days.compactMap { calendar.date(from: $0).map(dayText) })
         return texts.subtracting([previous]).max() ?? (texts.isEmpty ? "" : previous)
-    }
-
-    /// CSS `clamp(low, preferred, high)`.
-    static func clamp(_ low: CGFloat, _ preferred: CGFloat, _ high: CGFloat) -> CGFloat {
-        min(max(low, preferred), high)
     }
 
     /// The date step done: the interview date saved as Progress saves it (a new date rebuilds the
@@ -221,36 +242,13 @@ enum Welcome {
     }
 }
 
-// MARK: - The landing
-
-/// A placeholder until the full landing page lands: its Get started leads into setup (W-04).
-/// Escape does nothing here, so setup is never skipped by accident.
-private struct WelcomeLanding: View {
-    let onStart: () -> Void
-    @FocusState private var focus: WelcomeFocus?
-
-    var body: some View {
-        WelcomeScreen {
-            DisplayText(text: "Welcome to Wall Street Prep Interview Prep.")
-        } actions: {
-            StepActions {
-                Button(action: onStart) { PillText(title: "Get started", kind: .big, arrow: true) }
-                    .pillButton(.primary)
-                    .keyboardShortcut(.defaultAction)
-                    .focused($focus, equals: .main)
-            }
-        }
-        .task { focus = .main }
-    }
-}
-
 // MARK: - Setup
 
-/// Name, role and interview date, one at a time, then the finish. Back keeps each answer (W-13);
-/// the role is saved as it's chosen, the date and name when the date step is done (W-12).
+/// The landing, then name, role and interview date one at a time, then the finish. Back keeps each
+/// answer (W-13); the role is saved as it's chosen, the date and name when the date step is done
+/// (W-12). Escape does nothing on the landing, so setup is never skipped by accident.
 private struct WelcomeSetup: View {
     let onEnter: () -> Void
-    let onLeave: () -> Void
 
     @Environment(\.content) private var catalog
     @Environment(LearnerStore.self) private var learner
@@ -261,89 +259,141 @@ private struct WelcomeSetup: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// The landing's Get started leads into setup; setup's first Back returns to it.
+    @State private var started = false
     @State private var at = 0
-    /// The side the step came from: 1 forward, -1 back.
-    @State private var from = 1
     /// The name given (or "" when skipped), kept through Back.
     @State private var name = ""
     @State private var draft = ""
     @State private var date = ""
+    /// The swash, drawn once the finish has settled.
+    @State private var signed = false
     @FocusState private var focus: WelcomeFocus?
 
-    private var step: Welcome.Step { Welcome.Step.allCases[at] }
+    /// nil on the landing.
+    private var current: Welcome.Step? { started ? Welcome.Step.allCases[at] : nil }
+    /// The landing and the finish sit low with their heading; the questions lift the card.
+    private var anchored: Bool { current == nil || current == .done }
 
     var body: some View {
-        WelcomeScreen {
-            StepCount(at: at)
-        } content: {
-            content.stepIn(at, from: from, reduceMotion: reduceMotion)
+        let terms = Welcome.terms(at: current, named: !name.isEmpty)
+        WelcomeStage(anchored: anchored) {
+            topBar
+        } heading: {
+            if current == .done {
+                GreetingText(lead: "You’re set", name: name)
+            } else {
+                DisplayText(text: "Welcome to Wall Street Prep Interview Prep.")
+            }
+        } sheet: {
+            TermSheet {
+                NameLine(state: terms.name, shown: name, draft: $draft, focus: $focus, submit: saveName)
+                TermRow(
+                    label: "Role", value: terms.role == .empty ? .placeholder("Your role") : .text(roles.role),
+                    state: terms.role
+                )
+                if current == .role { RoleChoices(focus: $focus) }
+                TermRow(
+                    label: "Interview", value: interviewValue, state: terms.date, rule: current == .done
+                )
+                if current == .date { DateCalendar(date: $date, focus: $focus) }
+                if current == .done { Signature(drawn: signed) }
+            }
+            // The landing's card is a preview of the setup, not yet something to read or touch; the
+            // signed card reads as the finish in words, one element.
+            .accessibilityHidden(current == nil)
+            .accessibilityElement(children: current == .done ? .ignore : .contain)
+            .accessibilityLabel(current == .done ? signedSummary : "")
         } actions: {
-            actions.stepIn(at, from: from, reduceMotion: reduceMotion)
+            actions
         }
-        .task(id: at) {
-            switch step {
+        .task(id: current) {
+            switch current {
+            case nil: focus = .main
             case .name: focus = .name
             case .role: focus = .role(roles.role)
             case .date: focus = .date
             case .done: focus = .main
             }
         }
-    }
-
-    @ViewBuilder private var content: some View {
-        switch step {
-        case .name: NameField(draft: $draft, focus: $focus, submit: saveName)
-        case .role: RoleQuestion(focus: $focus)
-        case .date: DateField(date: $date, focus: $focus)
-        case .done:
-            VStack(alignment: .leading, spacing: 0) {
-                GreetingText(lead: "You’re set", name: name)
-                Subline(text: Welcome.doneLine(role: roles.role, interviewDate: goals.goals.interviewDate))
-                    .padding(.top, 24)
+        .task(id: current) {
+            guard current == .done else {
+                signed = false
+                return
             }
+            // A beat after the finish arrives, the swash signs the card.
+            try? await Task.sleep(for: .milliseconds(250))
+            signed = true
+        }
+        // A selection haptic on each lock, a success haptic on signing; Back is silent.
+        .sensoryFeedback(trigger: at) { old, new in
+            guard started, new > old else { return nil }
+            return new == Welcome.Step.done.rawValue ? .success : .selection
         }
     }
 
-    private var actions: some View {
-        StepActions {
-            switch step {
-            case .name:
-                Button(action: saveName) { PillText(title: "Continue", kind: .big) }
-                    .pillButton(.primary)
-                    .disabled(LearnerStore.cleanName(draft).isEmpty)
-                Button {
-                    name = ""
-                    go(1)
-                } label: {
-                    PillText(title: "Skip", kind: .small)
+    /// "Prepared for John. Preparing for Private Equity. Interview on Sat, Oct 31."
+    private var signedSummary: String {
+        let line = Welcome.doneLine(role: roles.role, interviewDate: goals.goals.interviewDate)
+        return name.isEmpty ? line : "Prepared for \(name). \(line)"
+    }
+
+    private var interviewValue: TermRow.Value {
+        switch current {
+        case .date: date.isEmpty ? .placeholder("Your date") : .text(Welcome.interviewText(date) ?? "")
+        case .done: .text(Welcome.interviewText(goals.goals.interviewDate) ?? "Not set")
+        default: .placeholder("Your date")
+        }
+    }
+
+    @ViewBuilder private var topBar: some View {
+        if anchored {
+            LogoBar().transition(.opacity)
+        } else {
+            WelcomeNav(back: { go(-1) }) {
+                switch current {
+                case .name:
+                    Button { skip() } label: { Text(verbatim: "Skip") }.pillButton(.tertiary)
+                case .date:
+                    Button { saveDate(nil) } label: { Text(verbatim: "Not sure yet") }.pillButton(.tertiary)
+                default:
+                    EmptyView()
                 }
-                .pillButton(.quiet)
-            case .role:
-                Button {
-                    // Continuing keeps the role shown, even the default.
-                    roles.setRole(roles.role)
-                    go(1)
-                } label: {
-                    PillText(title: "Continue", kind: .big)
-                }
-                .pillButton(.primary)
+            }
+            .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        switch current {
+        case nil:
+            MainPill(title: "Get started", action: start).focused($focus, equals: .main)
+        case .name:
+            MainPill(title: "Continue", enabled: !LearnerStore.cleanName(draft).isEmpty, action: saveName)
+        case .role:
+            MainPill(title: "Continue") {
+                // Continuing keeps the role shown, even the default.
+                roles.setRole(roles.role)
+                go(1)
+            }
+            .keyboardShortcut(.defaultAction)
+        case .date:
+            MainPill(title: "Continue", enabled: !date.isEmpty) { saveDate(date) }
                 .keyboardShortcut(.defaultAction)
-            case .date:
-                Button { saveDate(date) } label: { PillText(title: "Continue", kind: .big) }
-                    .pillButton(.primary)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(date.isEmpty)
-                Button { saveDate(nil) } label: { PillText(title: "Not sure yet", kind: .small) }
-                    .pillButton(.quiet)
-            case .done:
-                Button(action: onEnter) { PillText(title: "Go to Home", kind: .big, arrow: true) }
-                    .pillButton(.primary)
-                    .keyboardShortcut(.defaultAction)
-                    .focused($focus, equals: .main)
-            }
-            BackButton { go(-1) }
-                .layoutValue(key: PushedToEnd.self, value: true)
+        case .done:
+            MainPill(title: "Go to Home", action: onEnter)
+                .keyboardShortcut(.defaultAction)
+                .focused($focus, equals: .main)
         }
+    }
+
+    private func start() {
+        move { started = true }
+    }
+
+    private func skip() {
+        name = ""
+        go(1)
     }
 
     private func saveName() {
@@ -364,19 +414,23 @@ private struct WelcomeSetup: View {
     /// answer as saved or given so far.
     private func go(_ by: Int) {
         let next = at + by
-        guard next >= 0 else { return onLeave() }
+        guard next >= 0 else { return move { started = false } }
         if next == Welcome.Step.name.rawValue { draft = name }
         if next == Welcome.Step.date.rawValue { date = goals.goals.interviewDate ?? "" }
-        from = by
-        withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { at = next }
+        move { at = next }
+    }
+
+    /// The card moves over the navigation spring, or crossfades under Reduce Motion.
+    private func move(_ change: () -> Void) {
+        withAnimation(SheetMotion.resolved(Motion.navigation, reduceMotion), change)
     }
 }
 
 // MARK: - Welcome back
 
-/// Every later landing: a welcome back, by name if there is one, with the role it's set up for.
-/// Enter goes in, and Escape too; the role and name can be changed here. Someone who never picked a
-/// role is asked for it first, with no way past it (W-18).
+/// Every later landing: a welcome back, by name if there is one, over the signed card. Enter goes
+/// in, and Escape too; the name's row and the role's row open their editors in place. Someone who
+/// never picked a role is asked for it first, with no way past it (W-18).
 private struct WelcomeReturn: View {
     enum Showing: Hashable {
         case greet, role, name
@@ -386,10 +440,11 @@ private struct WelcomeReturn: View {
 
     @Environment(LearnerStore.self) private var learner
     @Environment(RoleStore.self) private var roles
+    @Environment(GoalsStore.self) private var goals
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showing: Showing
-    /// The change that was opened, so focus goes back to its button; none on arrival.
+    /// The change that was opened, so focus goes back to its row; none on arrival.
     @State private var from: Showing?
     @State private var draft = ""
     @FocusState private var focus: WelcomeFocus?
@@ -400,15 +455,36 @@ private struct WelcomeReturn: View {
     }
 
     var body: some View {
-        WelcomeScreen(onActions: showing == .greet) {
-            content.stepIn(showing, from: showing == .greet ? -1 : 1, reduceMotion: reduceMotion)
+        let name = learner.learner.name
+        WelcomeStage(anchored: showing == .greet) {
+            topBar
+        } heading: {
+            GreetingText(lead: "Welcome back", name: name)
+        } sheet: {
+            TermSheet {
+                if showing == .name {
+                    NameLine(state: .active, shown: name, draft: $draft, focus: $focus, submit: saveName)
+                } else {
+                    row(
+                        label: "Prepared for", value: name.isEmpty ? .prompt("Add your name") : .text(name),
+                        opens: .name, accessibility: Welcome.nameButton(name), focusID: .changeName)
+                }
+                row(
+                    label: "Role", value: .text(roles.role), state: showing == .role ? .active : .done,
+                    opens: .role, accessibility: "Change role", focusID: .changeRole)
+                if showing == .role { RoleChoices(focus: $focus) }
+                TermRow(
+                    label: "Interview",
+                    value: .text(Welcome.interviewText(goals.goals.interviewDate) ?? "Not set"),
+                    state: .done, rule: false)
+            }
         } actions: {
-            actions.stepIn(showing, from: showing == .greet ? -1 : 1, reduceMotion: reduceMotion)
+            actions
         }
         .escapeKey(escape)
         .task(id: showing) {
             switch showing {
-            // On arrival Let's go takes focus; back from a change, the button that opened it.
+            // On arrival Let's go takes focus; back from a change, the row that opened it.
             case .greet: focus = from == .role ? .changeRole : from == .name ? .changeName : .main
             case .role: focus = .role(roles.role)
             case .name: focus = .name
@@ -416,57 +492,61 @@ private struct WelcomeReturn: View {
         }
     }
 
-    @ViewBuilder private var content: some View {
-        switch showing {
-        case .role: RoleQuestion(focus: $focus)
-        case .name: NameField(draft: $draft, focus: $focus, submit: saveName)
-        case .greet:
-            VStack(alignment: .leading, spacing: 0) {
-                GreetingText(lead: "Welcome back", name: learner.learner.name)
-                // The role in green, as it shows when chosen.
-                Subline(preparingFor: roles.role)
-                    .padding(.top, 24)
+    /// The name or the role: a button with a chevron on the welcome back, a plain row while an
+    /// editor is open.
+    @ViewBuilder private func row(
+        label: String, value: TermRow.Value, state: Welcome.Term = .done, opens: Showing,
+        accessibility: String, focusID: WelcomeFocus
+    ) -> some View {
+        if showing == .greet {
+            Button { open(opens) } label: {
+                // The whole row is the target, not only its words.
+                TermRow(label: label, value: value, state: state, chevron: true).contentShape(.rect)
             }
+            .buttonStyle(.plain)
+            .focused($focus, equals: focusID)
+            .accessibilityLabel(accessibility)
+            .accessibilityValue(valueText(value))
+        } else {
+            TermRow(label: label, value: value, state: state)
         }
     }
 
-    private var actions: some View {
-        StepActions {
-            switch showing {
-            case .role:
-                Button {
-                    roles.setRole(roles.role)
-                    back()
-                } label: {
-                    PillText(title: "Continue", kind: .big)
-                }
-                .pillButton(.primary)
-                .keyboardShortcut(.defaultAction)
-            case .name:
-                Button(action: saveName) { PillText(title: "Continue", kind: .big) }
-                    .pillButton(.primary)
-                    .disabled(LearnerStore.cleanName(draft).isEmpty)
+    private func valueText(_ value: TermRow.Value) -> String {
+        switch value {
+        case .text(let text), .placeholder(let text), .prompt(let text): text
+        }
+    }
+
+    @ViewBuilder private var topBar: some View {
+        if showing == .name {
+            WelcomeNav(back: nil) {
                 // Escape is Cancel here too.
-                Button(action: back) { PillText(title: "Cancel", kind: .small) }
-                    .pillButton(.quiet)
+                Button(action: back) { Text(verbatim: "Cancel") }
+                    .pillButton(.tertiary)
                     .keyboardShortcut(.cancelAction)
-            case .greet:
-                Button(action: onEnter) { PillText(title: "Let’s go", kind: .big, arrow: true) }
-                    .pillButton(.primary)
-                    .keyboardShortcut(.defaultAction)
-                    .focused($focus, equals: .main)
-                // Outlined, so they read as buttons; together when a narrow screen wraps them.
-                ChangeButtons {
-                    Button { open(.role) } label: { PillText(title: "Change role", kind: .change) }
-                        .pillButton(.secondary)
-                        .focused($focus, equals: .changeRole)
-                    Button { open(.name) } label: {
-                        PillText(title: Welcome.nameButton(learner.learner.name), kind: .change)
-                    }
-                    .pillButton(.secondary)
-                    .focused($focus, equals: .changeName)
-                }
             }
+            .transition(.opacity)
+        } else {
+            // The role has nothing to cancel (the first question can't even be left).
+            LogoBar().transition(.opacity)
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        switch showing {
+        case .greet:
+            MainPill(title: "Let’s go", action: onEnter)
+                .keyboardShortcut(.defaultAction)
+                .focused($focus, equals: .main)
+        case .role:
+            MainPill(title: "Continue") {
+                roles.setRole(roles.role)
+                back()
+            }
+            .keyboardShortcut(.defaultAction)
+        case .name:
+            MainPill(title: "Continue", enabled: !LearnerStore.cleanName(draft).isEmpty, action: saveName)
         }
     }
 
@@ -483,11 +563,11 @@ private struct WelcomeReturn: View {
     private func open(_ next: Showing) {
         if next == .name { draft = learner.learner.name }
         from = next
-        withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { showing = next }
+        move { showing = next }
     }
 
     private func back() {
-        withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { showing = .greet }
+        move { showing = .greet }
     }
 
     private func saveName() {
@@ -496,13 +576,66 @@ private struct WelcomeReturn: View {
         learner.setLearner(LearnerStore.Learner(name: clean, declined: false))
         onEnter()
     }
+
+    private func move(_ change: () -> Void) {
+        withAnimation(SheetMotion.resolved(Motion.navigation, reduceMotion), change)
+    }
 }
 
-// MARK: - The steps
+// MARK: - The term sheet
 
-/// The name, asked by setup and by Change name on the welcome back: the full name as typed, up to
-/// 24 characters as people count them; saved trimmed with repeated spaces collapsed (W-08, W-09).
-private struct NameField: View {
+/// The card: Surface, 24 pt corners and the question card's soft shadow (Figma Elevation/Question
+/// card: 0 1 2 at 6% and 0 8 24 -8 at 8%), holding the terms.
+private struct TermSheet<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .padding(.top, Space.hair)
+            .padding(.bottom, Space.loose)
+            .padding(.horizontal, Space.loose)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                let shape = RoundedRectangle(cornerRadius: Corner.question, style: .continuous)
+                ZStack {
+                    // A shape 8 pt in from the card casts the -8 spread: the shadow stays under
+                    // the card and shows below it.
+                    shape.fill(.black).padding(Space.tight)
+                        .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.08), radius: 16, y: 8)
+                    shape.fill(.surface)
+                        .shadow(color: .black.opacity(scheme == .dark ? 0.2 : 0.06), radius: 2, y: 1)
+                }
+            }
+    }
+}
+
+/// A term's rule: a hairline, which the active term draws over with a 2 pt Prep Cyan line from the
+/// left; locking thins it back to the hairline, left to right (220 ms). Under Reduce Motion the
+/// line only fades.
+private struct TermRule: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Rectangle().fill(Color.cardBorder).frame(height: 1)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Color.brand).frame(height: 2)
+                    .scaleEffect(x: active || reduceMotion ? 1 : 0, anchor: active ? .leading : .trailing)
+                    .opacity(active || !reduceMotion ? 1 : 0)
+            }
+            .animation(SheetMotion.resolved(Motion.disclosure, reduceMotion), value: active)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Prepared for: the name at Large Title over its rule. Answered, an ink name; asked, the system
+/// text field with a Prep Cyan caret, limited to 24 characters (W-08, W-09); waiting or skipped,
+/// "Your name", dimmed.
+private struct NameLine: View {
+    let state: Welcome.Term
+    /// The name as given, shown while the field isn't open.
+    let shown: String
     @Binding var draft: String
     var focus: FocusState<WelcomeFocus?>.Binding
     let submit: () -> Void
@@ -510,12 +643,23 @@ private struct NameField: View {
     private let hint = "Saved on this device only. You can change it here on the welcome screen next time."
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            QuestionHeading(text: "What should we call you?")
-            TextField("", text: $draft)
-                .textFieldStyle(.plain)
-                .font(.inter(.regular, size: 18, relativeTo: .title3))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: "Prepared for")
+                .textStyle(.callout)
+                .foregroundStyle(state == .active ? Color.brand : .muted)
+            value
+                .padding(.bottom, 14)
+            TermRule(active: state == .active)
+        }
+        .padding(.top, Space.gutter)
+    }
+
+    @ViewBuilder private var value: some View {
+        if state == .active {
+            TextField("", text: $draft, prompt: Text(verbatim: "Your name").foregroundStyle(Color.placeholder))
+                .textStyle(.largeTitle)
                 .foregroundStyle(.inkStrong)
+                .tint(.brand)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textContentType(.givenName)
@@ -523,132 +667,157 @@ private struct NameField: View {
                 .submitLabel(.continue)
                 .onSubmit(submit)
                 .focused(focus, equals: .name)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                // The column's width, as the hint under it, so the two line up (onboarding shots).
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: 8).fill(.surface))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder, lineWidth: 1))
+                .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
+                // The padded line is the target, not only the text.
+                .contentShape(.rect)
+                .onTapGesture { focus.wrappedValue = .name }
                 .accessibilityLabel("What should we call you?")
                 .accessibilityHint(hint)
-                .padding(.top, 32)
                 .onChange(of: draft) { _, next in
                     let cut = Welcome.limitName(next)
                     if cut != next { draft = cut }
                 }
-            Text(verbatim: hint)
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
+        } else {
+            Text(verbatim: shown.isEmpty ? "Your name" : shown)
+                .textStyle(.largeTitle)
+                .foregroundStyle(shown.isEmpty ? Color.placeholder : .inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+                .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
+        }
+    }
+}
+
+/// A term: its label at Callout, its value at Title 2 on the right, over its rule. At accessibility
+/// sizes the label stacks over the value. With a chevron the term opens an editor (the welcome back).
+private struct TermRow: View {
+    enum Value {
+        /// An answer: ink.
+        case text(String)
+        /// What an unanswered term will hold ("Your role"): dimmed.
+        case placeholder(String)
+        /// A call to answer ("Add your name"): Prep Cyan.
+        case prompt(String)
+    }
+
+    let label: String
+    let value: Value
+    let state: Welcome.Term
+    var chevron = false
+    var rule = true
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Space.hair) {
+                        labelText
+                        HStack(spacing: Space.snug) {
+                            valueText.frame(maxWidth: .infinity, alignment: .leading)
+                            chevronMark
+                        }
+                    }
+                } else {
+                    HStack(spacing: Space.snug) {
+                        labelText.layoutPriority(1)
+                        valueText.frame(maxWidth: .infinity, alignment: .trailing)
+                        chevronMark
+                    }
+                }
+            }
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity, minHeight: 59, alignment: .leading)
+            if rule { TermRule(active: state == .active) }
+        }
+        // One element for VoiceOver: "Role, Investment Banking".
+        .accessibilityElement(children: .combine)
+    }
+
+    private var labelText: some View {
+        Text(verbatim: label)
+            .textStyle(.callout)
+            .foregroundStyle(state == .active ? Color.brand : .muted)
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var valueText: some View {
+        let (text, color): (String, Color) = switch value {
+        case .text(let text): (text, .inkStrong)
+        case .placeholder(let text): (text, .placeholder)
+        case .prompt(let text): (text, .brand)
+        }
+        return Text(verbatim: text)
+            .textStyle(.title)
+            .foregroundStyle(color)
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+    }
+
+    @ViewBuilder private var chevronMark: some View {
+        if chevron {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.muted)
                 .accessibilityHidden(true)
         }
     }
 }
 
-/// The role, the same setting as the "Preparing for" picker: choosing one sets it (W-10).
-private struct RoleQuestion: View {
+/// The six roles, one tap each, under the Role term: the chosen one bold Prep Cyan on Brand Soft,
+/// no check (the owner's rule for rows the app draws itself). Choosing one sets the role at once
+/// (W-10, the same setting as the "Preparing for" picker) and taps a selection haptic.
+private struct RoleChoices: View {
     var focus: FocusState<WelcomeFocus?>.Binding
 
     @Environment(RoleStore.self) private var roles
-    @Environment(\.welcomeSize) private var size
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            QuestionHeading(text: "What are you preparing for?")
-            Subline(text: "It shapes your question list and your level. You can change it any time.")
-                .padding(.top, 16)
-            RoleList(focus: focus)
-                .frame(maxWidth: 560, alignment: .leading)
-                .padding(.top, size.width >= 640 ? 32 : 24)
-                .sensoryFeedback(.selection, trigger: roles.role)
-        }
-    }
-}
-
-/// The six roles, one tap each. On iOS, the web's six bordered cards (Welcome.tsx:347-352): one
-/// column 6 pt apart on a phone (`gap-1.5`), two columns 8 pt apart from 640 pt wide
-/// (`sm:grid-cols-2 sm:gap-2`), one again at accessibility text sizes. The columns follow the
-/// welcome's width, never a tap. Plain buttons in a lazy grid, so the welcome's scroll view holds
-/// them at their own height (a `List` here would need measuring). On the Mac, the system's radio
-/// group.
-private struct RoleList: View {
-    var focus: FocusState<WelcomeFocus?>.Binding
-
-    @Environment(RoleStore.self) private var roles
-    @Environment(\.welcomeSize) private var size
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        #if os(iOS)
-        let wide = size.width >= 640
-        let gap: CGFloat = wide ? 8 : 6
-        let columns = wide && !typeSize.isAccessibilitySize ? 2 : 1
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns), spacing: gap) {
+        VStack(spacing: Space.hair) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
                 row(role)
             }
         }
+        .padding(.vertical, Space.snug)
+        .transition(.opacity)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("What are you preparing for?")
-        #else
-        Picker(
-            "What are you preparing for?",
-            selection: Binding(get: { roles.role }, set: { roles.setRole($0) })
-        ) {
-            ForEach(Curriculum.ROLES, id: \.self) { role in
-                Text(verbatim: role)
-                    .font(.inter(.regular, size: 15, relativeTo: .body))
-                    .foregroundStyle(.ink)
-                    .tag(role)
-            }
-        }
-        .labelsHidden()
-        .pickerStyle(.radioGroup)
-        .focused(focus, equals: .role(roles.role))
-        #endif
+        .sensoryFeedback(.selection, trigger: roles.role)
+        .animation(SheetMotion.resolved(Motion.control, reduceMotion), value: roles.role)
     }
 
-    #if os(iOS)
-    /// One role: its own card, filled Brand Soft with a Prep Cyan border and name when chosen
-    /// (`border-brand bg-brand-soft text-brand`, Welcome.tsx), no check (the web's choice, and
-    /// lead decision 3 for rows the app draws itself).
     private func row(_ role: String) -> some View {
         let chosen = role == roles.role
         return Button {
             roles.setRole(role)
         } label: {
-            HStack(spacing: 12) {
-                Text(verbatim: role)
-                    .font(.inter(chosen ? .medium : .regular, size: 15, relativeTo: .body))
-                    .foregroundStyle(chosen ? Color.brand : Color.ink)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            // Both cards in a row take the taller one's height.
-            .frame(minHeight: 44, maxHeight: .infinity)
-            .background(chosen ? Color.brandSoft : Color.surface, in: .rect(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Color.brand : Color.cardBorder))
-            .contentShape(.rect(cornerRadius: 8))
+            Text(verbatim: role)
+                .textStyle(chosen ? .title : .bodyMedium)
+                .foregroundStyle(chosen ? Color.brand : .inkStrong)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 14)
+                .padding(.vertical, Space.snug)
+                .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+                .background(chosen ? Color.brandSoft : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
+        #if os(iOS)
         .hoverEffect(.highlight)
+        #endif
         .focused(focus, equals: .role(role))
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
-    #endif
 }
 
 /// The interview date, the same one Home counts down to, from today on; optional (W-11). The
-/// system's calendar, shown inline, writes only the student's own pick, so Continue waits for it as
-/// the web's empty input does. On iOS it is the multiple-date calendar keeping one day, the one
-/// system calendar with nothing chosen until a tap (tapping the chosen day clears it). The Mac has
-/// no such calendar: its calendar always shows a day (today until the student picks one) and
-/// records only a change, so while nothing is chosen a "Today" link under it picks today in one
-/// click; the month arrows only browse.
-private struct DateField: View {
+/// system's calendar, shown inline under the Interview term, writes only the student's own pick, so
+/// Continue waits for it as the web's empty input does. On iOS it is the multiple-date calendar
+/// keeping one day, the one system calendar with nothing chosen until a tap (tapping the chosen day
+/// clears it). The Mac has no such calendar: its calendar always shows a day (today until the
+/// student picks one) and records only a change, so while nothing is chosen a "Today" link under it
+/// picks today in one click; the month arrows only browse.
+private struct DateCalendar: View {
     @Binding var date: String
     var focus: FocusState<WelcomeFocus?>.Binding
     @Environment(\.calendar) private var calendar
@@ -656,13 +825,9 @@ private struct DateField: View {
     private let explainer = "Home counts down to it, and the placement test plans your weeks around it."
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            QuestionHeading(text: "When is your interview?")
-            Subline(text: explainer)
-                .padding(.top, 16)
-            picker
-                .padding(.top, 32)
-        }
+        picker
+            .padding(.top, Space.tight)
+            .transition(.opacity)
     }
 
     private var picker: some View {
@@ -673,11 +838,13 @@ private struct DateField: View {
             set: { date = Welcome.pick($0, previous: date, calendar: calendar) })
         return MultiDatePicker("When is your interview?", selection: days, in: today...)
             .labelsHidden()
-            // The prototype's calendar card (Surface, Card Border, 20 pt corners): the system
+            // Its natural height: given the page's room it would stretch its weeks to fill it.
+            .fixedSize(horizontal: false, vertical: true)
+            // The design's calendar card (Surface, Card Border, 20 pt corners): the system
             // calendar's own inset reads as part of the card instead of a shifted column.
-            .padding(8)
-            .background(.surface, in: RoundedRectangle(cornerRadius: 20))
-            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(.cardBorder) }
+            .padding(Space.tight)
+            .background(.surface, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder) }
             .frame(maxWidth: 400)
             .focused(focus, equals: .date)
             .accessibilityHint(explainer)
@@ -704,6 +871,42 @@ private struct DateField: View {
     }
 }
 
+/// The signing: a Prep Cyan swash drawn left to right over 480 ms (ease-out) above a hairline, under
+/// the last term. Under Reduce Motion it appears whole.
+private struct Signature: View {
+    let drawn: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Rectangle().fill(Color.cardBorder).frame(height: 1).offset(y: 52)
+            Stroke()
+                .trim(from: 0, to: drawn || reduceMotion ? 1 : 0)
+                .stroke(Color.brand, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                .opacity(drawn || !reduceMotion ? 1 : 0)
+        }
+        .frame(height: 80)
+        .animation(reduceMotion ? SheetMotion.crossfade : SheetMotion.swash, value: drawn)
+        .accessibilityHidden(true)
+    }
+
+    /// The Figma swash (Signature 52:44), 302 by 80, stretched to the card's width.
+    private struct Stroke: Shape {
+        func path(in rect: CGRect) -> Path {
+            func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+                CGPoint(x: rect.minX + x / 302.094 * rect.width, y: rect.minY + y / 80 * rect.height)
+            }
+            var path = Path()
+            path.move(to: point(0.094, 46.118))
+            path.addCurve(to: point(82.094, 20.118), control1: point(32.094, 48.118), control2: point(50.094, 22.118))
+            path.addCurve(to: point(134.094, 42.118), control1: point(110.094, 18.118), control2: point(106.094, 42.118))
+            path.addCurve(to: point(238.094, 24.118), control1: point(168.094, 42.118), control2: point(194.094, 26.118))
+            path.addCurve(to: point(298.094, 26.118), control1: point(260.094, 23.118), control2: point(280.094, 24.118))
+            return path
+        }
+    }
+}
+
 // MARK: - The frame
 
 /// What can hold focus on the welcome.
@@ -711,245 +914,189 @@ private enum WelcomeFocus: Hashable {
     case main, name, date, role(String), changeRole, changeName
 }
 
-extension EnvironmentValues {
-    /// The welcome's own size, for the web's clamp()s and its 640 px (`sm`) and 400 px rules.
-    @Entry var welcomeSize: CGSize = .zero
+/// The card's motion, from the Figma spec ("Welcome: the term sheet"): the rise and the moves use
+/// the app's springs, the swash is its own 480 ms ease-out, and under Reduce Motion every move is
+/// a 150 ms crossfade.
+private enum SheetMotion {
+    static let crossfade = Animation.easeInOut(duration: 0.15)
+    static let swash = Animation.easeOut(duration: 0.48)
+
+    static func resolved(_ animation: Animation, _ reduceMotion: Bool) -> Animation {
+        reduceMotion ? crossfade : animation
+    }
 }
 
-/// The welcome's own full screen: the logo (and setup's count) at the top, the content anchored a
-/// little below so it stays put as the steps change, and the buttons pinned to the bottom on every
-/// step (the design prototype), so the main action stays in one place, in reach, between steps.
-/// One calm fade in, none under Reduce Motion.
-private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
-    private let aside: Aside
-    private let content: Content
+/// The welcome's full screen on Page: a top bar (the logo, or the navigation row), the heading and
+/// the card, and the main action pinned to the bottom on every step so it stays in one place, in
+/// reach, above the keyboard. `anchored` sits the heading and card low above the action (the
+/// landing, the finish, the welcome back); otherwise the card sits at the top under the bar.
+/// It's one scroll view, so a tall card (the six roles, the calendar, large text) scrolls clear of
+/// the bars instead of shrinking. The heading fades in, then the card rises 24 pt a beat later,
+/// once.
+private struct WelcomeStage<Top: View, Heading: View, Sheet: View, Actions: View>: View {
+    let anchored: Bool
+    private let top: Top
+    private let heading: Heading
+    private let sheet: Sheet
     private let actions: Actions
-    /// A short step sits on its buttons, the logo alone at the top, instead of hanging under the
-    /// logo over an empty middle (owner, 2026-10-23, on the welcome back: "reduce the space").
-    private let onActions: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var size = CGSize.zero
-    @State private var bottomInset: CGFloat = 0
-    /// The buttons' bar, which the page's room ends at.
-    @State private var barHeight: CGFloat = 0
-    @State private var shown = false
+    /// The scroll view's room, and the bars that take some of it.
+    @State private var room: CGFloat = 0
+    @State private var topBar: CGFloat = 0
+    @State private var bottomBar: CGFloat = 0
+    @State private var headingIn = false
+    @State private var sheetIn = false
 
     init(
-        onActions: Bool = false,
-        @ViewBuilder aside: () -> Aside, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions
+        anchored: Bool,
+        @ViewBuilder top: () -> Top, @ViewBuilder heading: () -> Heading,
+        @ViewBuilder sheet: () -> Sheet, @ViewBuilder actions: () -> Actions
     ) {
-        self.onActions = onActions
-        self.aside = aside()
-        self.content = content()
+        self.anchored = anchored
+        self.top = top()
+        self.heading = heading()
+        self.sheet = sheet()
         self.actions = actions()
     }
 
     var body: some View {
-        let wide = size.width >= 640
-        let gutter: CGFloat = wide ? 32 : 16
-        // The web's pt-7, mt-[clamp(32px,12vh,152px)], pb-8.
-        // The height with the bottom inset added back: the keyboard is part of that inset, so the
-        // name step's heading keeps the other steps' drop with the keyboard up (onboarding shots:
-        // it sat 80 px higher), while a shorter window still lowers it.
-        // At accessibility sizes the step starts 32 under the logo, so more of it shows above the
-        // pinned buttons; the rest scrolls clear of them (the bar insets the scroll content).
-        let drop = typeSize.isAccessibilitySize ? 32 : Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
-        // At accessibility sizes a step is tall anyway, so it starts under the logo and scrolls.
-        let low = onActions && !typeSize.isAccessibilitySize
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 16) {
-                    Logo(height: wide ? 28 : 24)
-                    Spacer(minLength: 0)
-                    aside
+                if anchored {
+                    heading
+                        .opacity(headingIn ? 1 : 0)
+                        .transition(.opacity)
+                    Color.clear.frame(height: 32)
                 }
-                .frame(minHeight: 44)
-                if low { Spacer(minLength: drop) }
-                content
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, low ? 0 : drop)
-                // A tall window (iPad, Mac) centres the step instead: set on its buttons it sat at
-                // the foot of an empty screen.
-                if low && wide { Spacer(minLength: 0) }
+                sheet
+                    .opacity(sheetIn ? 1 : 0)
+                    .offset(y: sheetIn || reduceMotion ? 0 : 24)
             }
-            .padding(.top, 28)
-            .padding(.bottom, 32)
-            .frame(maxWidth: 760, alignment: .leading)
-            .padding(.horizontal, gutter)
+            .padding(.bottom, anchored ? Space.section : Space.base)
+            .padding(.horizontal, Space.gutter)
+            .frame(maxWidth: Self.column + 2 * Space.gutter)
             .frame(maxWidth: .infinity)
-            // As tall as the room above the buttons, so the spacer can set the step on them.
-            .frame(minHeight: low ? max(0, size.height - barHeight) : 0, alignment: .top)
+            .frame(minHeight: max(0, room - topBar - bottomBar), alignment: anchored ? .bottom : .top)
+            // Under Reduce Motion the card doesn't travel: each layout is its own view and they
+            // crossfade.
+            .id(reduceMotion ? anchored : true)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        // The system's bottom bar: the step scrolls under it with the scroll edge effect.
+        // Page behind the scrolling content, so the bars' edge effect fades into Page, not white,
+        // and soft, so the card's shadow isn't cut by a hairline above the action.
+        .background(.page)
+        .scrollEdgeEffectStyle(.soft, for: .all)
+        .safeAreaBar(edge: .top, spacing: 0) {
+            ZStack { top }
+                .frame(maxWidth: Self.column + 2 * Space.gutter)
+                .frame(maxWidth: .infinity)
+                .opacity(headingIn ? 1 : 0)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topBar = $0 }
+        }
         .safeAreaBar(edge: .bottom, spacing: 0) {
             actions
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 16)
-                // pb-[max(1rem, safe-area)]: the home indicator's room counts toward it.
-                .padding(.bottom, max(16 - bottomInset, 0))
-                .frame(maxWidth: 760, alignment: .leading)
-                .padding(.horizontal, gutter)
+                .padding(.horizontal, Space.gutter)
+                .padding(.bottom, Space.base)
+                .frame(maxWidth: Self.column + 2 * Space.gutter)
                 .frame(maxWidth: .infinity)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomBar = $0 }
         }
-        .opacity(shown ? 1 : 0)
-        .background(.page)
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
-        .environment(\.welcomeSize, size)
-        .onAppear {
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }
+        .task {
             if reduceMotion {
-                shown = true
-            } else {
-                withAnimation(Motion.disclosure) { shown = true }
+                withAnimation(SheetMotion.crossfade) { headingIn = true; sheetIn = true }
+                return
             }
+            withAnimation(.easeOut(duration: 0.25)) { headingIn = true }
+            try? await Task.sleep(for: .milliseconds(140))
+            withAnimation(Motion.morph) { sheetIn = true }
         }
     }
+
+    /// The column's width: the phone's, or a centred one on an iPad or a Mac.
+    private static var column: CGFloat { 560 }
 }
 
-extension WelcomeScreen where Aside == EmptyView {
-    init(onActions: Bool = false, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
-        self.init(onActions: onActions, aside: { EmptyView() }, content: content, actions: actions)
+/// The logo at the top left, with the heading and the card low on the page.
+private struct LogoBar: View {
+    var body: some View {
+        Logo(height: 21.5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.gutter)
+            .padding(.vertical, Space.base)
     }
 }
 
-/// A quiet count in the top bar, so nothing moves when it goes: three short bars, green up to the
-/// current step, and "N of 3"; invisible on the finish (W-05).
-private struct StepCount: View {
-    let at: Int
-    @Environment(\.welcomeSize) private var size
+/// The navigation row above a question: Back (a Surface circle) leading, a tertiary action
+/// trailing (Skip, Not sure yet, Cancel), then 12 pt of air above the card.
+private struct WelcomeNav<Trailing: View>: View {
+    let back: (() -> Void)?
+    @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        let counted = at < Welcome.ASKED
-        HStack(spacing: 12) {
-            HStack(spacing: 6) {
-                ForEach(0..<Welcome.ASKED, id: \.self) { i in
-                    Capsule()
-                        .fill(i <= at ? Color.meter : Color.ink.opacity(0.1))
-                        .frame(width: size.width >= 640 ? 24 : 16, height: 6)
+        HStack(spacing: 0) {
+            if let back {
+                Button(action: back) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.inkStrong)
+                        .frame(width: 44, height: 44)
+                        .background(.surface, in: Circle())
+                        .overlay { Circle().strokeBorder(.cardBorder) }
+                        .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
+                        .contentShape(Circle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back")
             }
-            .motion(Motion.feedback, value: at)
-            .accessibilityHidden(true)
-            Text(verbatim: "\(min(at + 1, Welcome.ASKED)) of \(Welcome.ASKED)")
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+            Spacer(minLength: 0)
+            trailing
         }
-        .opacity(counted ? 1 : 0)
-        .accessibilityHidden(!counted)
+        .padding(.leading, Space.base)
+        .padding(.trailing, Space.snug)
+        .padding(.bottom, Space.snug)
+        .frame(minHeight: 44 + Space.snug)
     }
 }
 
-/// The buttons under a step: the main action first, always in the same place, then the quiet
-/// option, then Back at the row's end; they wrap on a narrow screen (W-07).
-private struct StepActions<Content: View>: View {
-    @ViewBuilder let content: Content
-    @Environment(\.welcomeSize) private var size
-
-    var body: some View {
-        // The web's 48 pt pills: the system's large buttons.
-        WrapRow(spacing: size.width >= 640 ? 12 : 8) { content }
-            .controlSize(.large)
-    }
-}
-
-/// Change role and Change name: kept together, wrapping only when even the pair doesn't fit.
-private struct ChangeButtons<Content: View>: View {
-    @ViewBuilder let content: Content
-    @Environment(\.welcomeSize) private var size
-
-    var body: some View {
-        WrapRow(spacing: size.width >= 640 ? 12 : 8) { content }
-    }
-}
-
-/// Back: an arrow and "Back", the arrow alone up to 400 pt wide (it still reads "Back").
-private struct BackButton: View {
-    let action: () -> Void
-    @Environment(\.welcomeSize) private var size
-    /// The arrow grows with the text it sits beside.
-    @ScaledMetric(relativeTo: .body) private var arrowSize: CGFloat = 14
-
-    var body: some View {
-        let narrow = size.width <= 400
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(icon: "lucide.arrow-left")
-                    .font(.system(size: arrowSize, weight: .medium))
-                    .accessibilityHidden(true)
-                if !narrow { Text(verbatim: "Back") }
-            }
-            .font(.inter(.regular, size: 15, relativeTo: .body))
-        }
-        .pillButton(.quiet)
-        .accessibilityLabel("Back")
-    }
-}
-
-/// A pill's label at the welcome's 15 pt (medium for the main action), with its arrow.
-private struct PillText: View {
-    enum Kind {
-        /// The main action: medium.
-        case big
-        /// The quiet ones beside it (Skip, Not sure yet, Cancel).
-        case small
-        /// Change role and Change name, outlined.
-        case change
-    }
-
+/// The screen's main action: Ink Strong, the large 52 pt pill across the column.
+private struct MainPill: View {
     let title: String
-    let kind: Kind
-    var arrow = false
-    /// The arrow grows with the text it sits beside.
-    @ScaledMetric(relativeTo: .body) private var arrowSize: CGFloat = 14
+    var enabled = true
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(verbatim: title)
-            if arrow {
-                Image(icon: "lucide.arrow-right")
-                    .font(.system(size: arrowSize, weight: .medium))
-                    .accessibilityHidden(true)
-            }
+        Button(action: action) {
+            Text(verbatim: title).frame(maxWidth: .infinity)
         }
-        .font(.inter(kind == .big ? .medium : .regular, size: 15, relativeTo: .body))
+        .pillButton(.primary, size: .large)
+        .disabled(!enabled)
     }
 }
 
 // MARK: - Type
 
-/// Display, for the welcome itself: clamp(52px, 9vw, 96px), a long name's clamp(40px, 7vw, 80px).
+/// Display, for the welcome itself; a long name steps down to Large Title.
 private struct DisplayText: View {
     let text: String
     var long = false
-    @Environment(\.welcomeSize) private var size
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let web = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
         Text(verbatim: text)
-            .font(.inter(.semibold, size: web, relativeTo: .largeTitle))
-            // `leading-[1.02]`: Inter's own leading is about 1.21. At accessibility sizes the
-            // tight leading cut the glyphs' tops and tails (the audit's "Text clipped"): Inter's own.
-            .lineHeight(.multiple(factor: typeSize.isAccessibilitySize ? 1.21 : 1.02))
-            .tracking(-0.04 * web)
+            .textStyle(long ? .largeTitle : .display)
+            // Figma's 44 pt line for 40 pt type; at accessibility sizes Inter's own leading, which
+            // the tighter one cut the glyphs' tops and tails (the audit's "Text clipped").
+            .lineHeight(.multiple(factor: typeSize.isAccessibilitySize ? 1.21 : 1.1))
             .foregroundStyle(.inkStrong)
-            // A long single-word name can still be wider than the column: shrink rather than clip.
-            // Never at accessibility sizes, where the shrink would undo the reader's size (the
-            // audit's "partially unsupported"); there the heading wraps at full size.
-            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.5)
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
-            // Already display size: it grows with the reader's size up to xxxLarge (about 61 pt on
-            // a phone) and holds there, never smaller a step up, so its longest word ("Interview")
-            // stays whole at every accessibility size (P-70).
+            // Already display size: it grows with the reader's size up to xxxLarge (about 47 pt)
+            // and holds there, never smaller a step up, so its longest word ("Interview") stays
+            // whole at every accessibility size (P-70).
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
@@ -968,132 +1115,9 @@ private struct GreetingText: View {
     }
 }
 
-/// A setup question: clamp(34px, 5vw, 56px), semibold.
-private struct QuestionHeading: View {
-    let text: String
-    @Environment(\.welcomeSize) private var size
-
-    var body: some View {
-        let points = Welcome.clamp(34, size.width * 0.05, 56)
-        Text(verbatim: text)
-            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
-            // `leading-[1.08]`.
-            .lineHeight(.multiple(factor: 1.08))
-            .tracking(-0.035 * points)
-            .foregroundStyle(.inkStrong)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// The line under a heading: clamp(18px, 2vw, 22px) in Card Body, at most 34 characters wide.
-private struct Subline: View {
-    private let text: String
-    private let role: String?
-
-    @Environment(\.welcomeSize) private var size
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    init(text: String) {
-        self.text = text
-        role = nil
-    }
-
-    /// "Preparing for <role>.", the role in Prep Cyan.
-    init(preparingFor role: String) {
-        text = "Preparing for \(role)."
-        self.role = role
-    }
-
-    var body: some View {
-        let points = Welcome.clamp(18, size.width * 0.02, 22)
-        line(points)
-            .font(.inter(.regular, size: points, relativeTo: .title3))
-            .foregroundStyle(.cardBody)
-            .lineSpacing(points * (1.375 - 1.21))
-            .fixedSize(horizontal: false, vertical: true)
-            // 34ch; at accessibility sizes the line takes the column instead.
-            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : points * 20.4, alignment: .leading)
-    }
-
-    private func line(_ points: CGFloat) -> Text {
-        guard let role else { return Text(verbatim: text) }
-        let chosen = Text(verbatim: role).font(.inter(.medium, size: points, relativeTo: .title3)).foregroundStyle(.brand)
-        return Text("Preparing for \(chosen).")
-    }
-}
-
-// MARK: - Layout and helpers
-
-/// Marks the subview a `WrapRow` pushes to the end of its line (the web's `ml-auto`).
-private struct PushedToEnd: LayoutValueKey {
-    static let defaultValue = false
-}
-
-/// The web's `flex flex-wrap items-center gap-*`: subviews in a row, onto the next line when the
-/// row is full, each line centred vertically.
-private struct WrapRow: Layout {
-    var spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = lines(proposal.width ?? .infinity, subviews)
-        let used = rows.map { row in
-            row.reduce(0) { $0 + $1.size.width } + spacing * CGFloat(max(row.count - 1, 0))
-        }.max() ?? 0
-        let height = rows.reduce(0) { $0 + ($1.map { $0.size.height }.max() ?? 0) }
-            + spacing * CGFloat(max(rows.count - 1, 0))
-        return CGSize(width: proposal.width ?? used, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for line in lines(bounds.width, subviews) {
-            let height = line.map { $0.size.height }.max() ?? 0
-            var x = bounds.minX
-            for (n, item) in line.enumerated() {
-                if n == line.count - 1, subviews[item.index][PushedToEnd.self] {
-                    x = max(x, bounds.maxX - item.size.width)
-                }
-                subviews[item.index].place(
-                    at: CGPoint(x: x, y: y + (height - item.size.height) / 2),
-                    proposal: ProposedViewSize(item.size)
-                )
-                x += item.size.width + spacing
-            }
-            y += height + spacing
-        }
-    }
-
-    private func lines(_ width: CGFloat, _ subviews: Subviews) -> [[(index: Int, size: CGSize)]] {
-        var lines: [[(index: Int, size: CGSize)]] = [[]]
-        var x: CGFloat = 0
-        for index in subviews.indices {
-            var size = subviews[index].sizeThatFits(.unspecified)
-            if size.width > width {
-                size = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil))
-                size.width = min(size.width, width)
-            }
-            if !lines[lines.count - 1].isEmpty, x + spacing + size.width > width {
-                lines.append([])
-                x = 0
-            }
-            x += (lines[lines.count - 1].isEmpty ? 0 : spacing) + size.width
-            lines[lines.count - 1].append((index: index, size: size))
-        }
-        return lines.filter { !$0.isEmpty }
-    }
-}
+// MARK: - Helpers
 
 private extension View {
-    /// Each step slides in from the side it comes from (a calm 12 pt) while fading; the step it
-    /// replaces goes at once. Under Reduce Motion it only fades.
-    func stepIn(_ key: some Hashable, from: Int, reduceMotion: Bool) -> some View {
-        id(key).transition(.asymmetric(
-            insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(x: CGFloat(from) * 12)),
-            removal: .identity
-        ))
-    }
-
     /// Escape on a hardware keyboard runs `action`; nil leaves Escape alone.
     func escapeKey(_ action: (() -> Void)?) -> some View {
         background {
@@ -1124,10 +1148,10 @@ private extension View {
         .environment(Plan.Builder(progress: progress, goals: goals, client: .shared))
 }
 
-#Preview("Welcome back") {
+#Preview("Welcome") {
     previewStores(WelcomeView(onEnter: {}))
 }
 
 #Preview("Setup") {
-    previewStores(WelcomeSetup(onEnter: {}, onLeave: {}))
+    previewStores(WelcomeSetup(onEnter: {}))
 }
