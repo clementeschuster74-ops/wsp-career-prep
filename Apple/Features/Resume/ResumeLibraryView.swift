@@ -154,13 +154,10 @@ struct ResumeLibraryView: View {
                     VStack(spacing: 12) { creation }
                 }
 
-                Picker("Resume type", selection: $kind) {
-                    ForEach(Kind.allCases) { kind in
-                        Text("\(kind.title) \(count(kind))").tag(kind)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+                // The one tab set (Figma 70): brand underline tabs with their counts.
+                ResumeUnderlineTabs(
+                    tabs: Kind.allCases.map { ($0, "\($0.title) \(count($0))") },
+                    selection: $kind, label: "Resume type", inset: 0)
 
                 if shown.isEmpty {
                     empty
@@ -182,7 +179,7 @@ struct ResumeLibraryView: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .frame(maxWidth: 1120, alignment: .leading)
-            .padding(.horizontal, regular ? 40 : 16)
+            .padding(.horizontal, regular ? 40 : Space.gutter)
             .padding(.top, regular ? 24 : 12)
             .padding(.bottom, 64)
             .frame(maxWidth: .infinity)
@@ -228,12 +225,12 @@ struct ResumeLibraryView: View {
     /// New resume and Paste or upload.
     @ViewBuilder private var creation: some View {
         Button { importing = false } label: {
-            Label("New resume", icon: "web.rb-library-add")
+            Text("New resume")
                 .frame(maxWidth: .infinity)
         }
         .pillButton(.primary)
         Button { importing = true } label: {
-            Label("Paste or upload", icon: "web.rb-library-upload")
+            Text("Paste or upload")
                 .frame(maxWidth: .infinity)
         }
         .pillButton(.secondary)
@@ -295,8 +292,7 @@ struct ResumeLibraryView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     thumbnail(resume, isDefault: isDefault)
                     Text(verbatim: title)
-                        .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
-                        .tracking(-0.14)
+                        .textStyle(.title)
                         .foregroundStyle(.inkStrong)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -304,7 +300,7 @@ struct ResumeLibraryView: View {
                     let target = Self.target(resume)
                     if !target.isEmpty {
                         Text(verbatim: target)
-                            .font(.inter(.regular, size: 12, relativeTo: .caption))
+                            .textStyle(.callout)
                             .foregroundStyle(.muted)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, -6)
@@ -323,14 +319,14 @@ struct ResumeLibraryView: View {
             HStack(spacing: 8) {
                 if example {
                     Text("Example")
-                        .font(.inter(.medium, size: 12, relativeTo: .caption))
+                        .textStyle(.label)
                         .foregroundStyle(.cardBody)
                         .padding(.horizontal, 9)
                         .frame(minHeight: 24)
                         .overlay { Capsule().strokeBorder(Color.cardBorderHover, lineWidth: 1) }
                 } else {
                     Text(verbatim: Self.edited(resume.text("updatedAt")))
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
+                        .textStyle(.label)
                         .monospacedDigit()
                         .foregroundStyle(.muted)
                 }
@@ -338,8 +334,8 @@ struct ResumeLibraryView: View {
                 Menu {
                     actions(resume, title: title, example: example, isDefault: isDefault)
                 } label: {
-                    Image(icon: "web.rb-more")
-                        .font(.system(.title3))
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 20))
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -374,7 +370,7 @@ struct ResumeLibraryView: View {
                     } icon: {
                         Image(icon: "web.star.fill")
                     }
-                    .font(.inter(.semibold, size: 12, relativeTo: .caption))
+                    .textStyle(.label)
                     .labelStyle(.titleAndIcon)
                     .foregroundStyle(.brand)
                     .padding(.horizontal, 8)
@@ -389,10 +385,10 @@ struct ResumeLibraryView: View {
     /// The card's More actions, also its context menu.
     @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
         let id = resume.nodeID
-        Button { previewing = id } label: { Label("Preview", icon: "web.rb-eye") }
-        Button { askDuplicate(id) } label: { Label("Duplicate", icon: "web.rb-menu-duplicate") }
+        Button { previewing = id } label: { Label("Preview", systemImage: "eye") }
+        Button { askDuplicate(id) } label: { Label("Duplicate", systemImage: "doc.on.doc") }
         if library.engine?.aiConfigured == true {
-            Button { tailor(id) } label: { Label("Tailor for job", icon: "web.rb-menu-tailor") }
+            Button { tailor(id) } label: { Label("Tailor for job", systemImage: "briefcase") }
         }
         if !example {
             Button(isDefault ? "Default resume" : "Set as default", systemImage: "star") { setDefault(id) }
@@ -402,7 +398,7 @@ struct ResumeLibraryView: View {
         Button(role: .destructive) {
             deleting = id
         } label: {
-            Label("Delete resume", icon: "web.rb-menu-delete")
+            Label("Delete resume", systemImage: "trash")
             if last { Text("Keep at least one resume in your library.") }
         }
         .disabled(last)

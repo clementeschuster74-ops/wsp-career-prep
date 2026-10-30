@@ -44,15 +44,14 @@ struct ApplicationStatusMenu: View {
         } label: {
             HStack(spacing: 6) {
                 Text(stage.label)
-                    .font(.inter(stage == .offer ? .bold : .regular, size: 14, relativeTo: .subheadline))
-                    .italic(stage == .notApplied)
+                    .textStyle(.callout)
                     .foregroundStyle(Self.tone(stage))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if fills { Spacer(minLength: 0) }
                 Image(icon: "lucide.chevron-down")
                     .imageScale(.small)
-                    .foregroundStyle(.inkStrong)
+                    .foregroundStyle(.muted)
                     .accessibilityHidden(true)
             }
             .frame(minHeight: ApplicationMetrics.target)
@@ -66,17 +65,9 @@ struct ApplicationStatusMenu: View {
         .sensoryFeedback(.selection, trigger: stage)
     }
 
-    /// StatusMenu.tsx `TONE`: Prep Cyan while the process runs, plain once merely interested,
-    /// green for an offer, Weak red when rejected or not applied, muted when not interested.
-    static func tone(_ stage: ApplicationStage) -> Color {
-        switch stage {
-        case .interested: .inkStrong
-        case .offer: .progress
-        case .rejected, .notApplied: .weak
-        case .notInterested: .muted
-        case .applied, .onlineTest, .caseStudy, .hirevue, .phone, .video, .interview, .superday: .brand
-        }
-    }
+    /// The status in neutral ink (the redesign, 2026-10-29): the words say where it stands, and red
+    /// is kept for a date that is overdue, which the tracker does not mark.
+    static func tone(_ stage: ApplicationStage) -> Color { .ink }
 }
 
 /// Applications.tsx `ProgramName`: the program's short name, linked to its posting (the system
@@ -86,12 +77,13 @@ struct ApplicationProgramName: View {
     let name: String
     let link: String
     var notOpen = false
+    var font = Self.font
 
     var body: some View {
         if notOpen {
-            Text("Not open").font(Self.font).foregroundStyle(.muted)
+            Text("Not open").font(font).foregroundStyle(.muted)
         } else {
-            let short = Text(verbatim: ProgramName.short(name)).font(Self.font)
+            let short = Text(verbatim: ProgramName.short(name)).font(font)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             if let url = URL(string: link), !link.isEmpty {
@@ -165,4 +157,6 @@ enum ApplicationMetrics {
     }
 
     static let text = Font.inter(.regular, size: 14, relativeTo: .subheadline)
+    /// iPhone rows: the redesign's Callout under the firm's name.
+    static let phone = TextStyle.callout.font
 }

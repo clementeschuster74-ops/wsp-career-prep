@@ -19,6 +19,8 @@ import SwiftUI
 
 struct ResumePreviewView: View {
     let review: ResumeReview
+    /// The editor's open tab is this one; a hidden Preview renders nothing until it is shown again.
+    let active: Bool
     let onReview: () -> Void
 
     @State private var library = ResumeLibrary.shared
@@ -28,8 +30,9 @@ struct ResumePreviewView: View {
     @State private var zoom: Zoom = .width
     @State private var attempt = 0
 
-    init(review: ResumeReview, onReview: @escaping () -> Void) {
+    init(review: ResumeReview, active: Bool = true, onReview: @escaping () -> Void) {
         self.review = review
+        self.active = active
         self.onReview = onReview
     }
 
@@ -84,7 +87,7 @@ struct ResumePreviewView: View {
         }
         .background(.page)
         // A short pause after each change, so typing renders once it settles.
-        .task(id: RenderKey(generation: library.generation, attempt: attempt)) { await render() }
+        .task(id: RenderKey(generation: library.generation, attempt: attempt, active: active)) { if active { await render() } }
     }
 
     private var score: some View {
@@ -110,6 +113,7 @@ struct ResumePreviewView: View {
     private struct RenderKey: Equatable {
         let generation: Int
         let attempt: Int
+        let active: Bool
     }
 
     @ViewBuilder private var content: some View {
