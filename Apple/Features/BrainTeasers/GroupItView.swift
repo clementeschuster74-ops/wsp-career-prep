@@ -134,7 +134,8 @@ struct GroupItView: View {
             round.toggle(word)
         } label: {
             Text(word)
-                .textStyle(.calloutMedium)
+                // Footnote size: four columns need it to keep every word whole (Figma 18).
+                .textStyle(.label)
                 .foregroundStyle(on ? Color.onInk : .inkStrong)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
@@ -176,9 +177,8 @@ struct GroupItView: View {
     private var actions: some View {
         // Submit, the screen's main action, full width; the two quiet ones under it (Figma 18).
         VStack(spacing: Space.snug) {
-            Button("Submit", action: submit)
+            Button(action: submit) { Text("Submit").frame(maxWidth: .infinity) }
                 .pillButton(.primary, size: .large)
-                .frame(maxWidth: .infinity)
                 .disabled(round.picked.count != 4)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Space.snug) { secondary }
@@ -189,12 +189,10 @@ struct GroupItView: View {
     }
 
     @ViewBuilder private var secondary: some View {
-        Button("Shuffle") { round.shuffleTiles(seed: Int(Date().timeIntervalSince1970 * 1000)) }
+        Button { round.shuffleTiles(seed: Int(Date().timeIntervalSince1970 * 1000)) } label: { Text("Shuffle").frame(maxWidth: .infinity) }
             .pillButton(.secondary)
-            .frame(maxWidth: .infinity)
-        Button("Deselect all") { round.deselectAll() }
+        Button { round.deselectAll() } label: { Text("Deselect all").frame(maxWidth: .infinity) }
             .pillButton(.secondary)
-            .frame(maxWidth: .infinity)
             .disabled(round.picked.isEmpty)
     }
 

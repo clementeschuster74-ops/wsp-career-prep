@@ -747,9 +747,11 @@ struct QuestionBankView: View {
                         Image(systemName: "doc.badge.plus").foregroundStyle(.muted)
                     }
                 } actions: {
-                    addButton
+                    addButton.padding(.top, Space.snug)
                 }
                 .frame(maxWidth: 448)
+                // About where the middle of the screen sits (Figma 11).
+                .padding(.top, isRegularWidth ? 0 : Space.stage * 2)
                 .modifier(BankColumn(gutter: gutter))
             } else {
                 rows(lists.own, lists.scope)
@@ -1133,11 +1135,8 @@ struct QuestionBankView: View {
     /// The web's primary pill with its plus, its Label `.chip` as in `stateToggle` (it sits in a
     /// List row).
     private var addButton: some View {
-        Button { adding = true } label: {
-            Label("Add question", icon: "lucide.plus")
-                .labelStyle(.chip)
-        }
-        .pillButton(.primary)
+        Button("Add question") { adding = true }
+            .pillButton(.primary)
     }
 
     // MARK: Empty

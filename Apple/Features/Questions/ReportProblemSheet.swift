@@ -365,7 +365,7 @@ struct ReportProblemSheet: View {
     private var heading: some View {
         if model.isQuestion {
             Text(model.title)
-                .font(.inter(.semibold, size: 17, relativeTo: .headline))
+                .textStyle(.title1)
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
                 .listRowBackground(Color.clear)
@@ -379,7 +379,7 @@ struct ReportProblemSheet: View {
             Form {
                 heading
                 Text(ReportProblem.sentMessage(model.target))
-                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .textStyle(.body)
                     .foregroundStyle(.ink)
                     .transition(Motion.transition(reduceMotion: reduceMotion))
             }
@@ -390,7 +390,7 @@ struct ReportProblemSheet: View {
                     reasonPicker
                 } header: {
                     Text("What’s wrong?")
-                        .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
+                        .textStyle(.title)
                         .foregroundStyle(.inkStrong)
                         .textCase(nil)
                         // On the Mac the radio group carries it as its name.
@@ -401,7 +401,7 @@ struct ReportProblemSheet: View {
                 SwiftUI.Section {
                     TextField("", text: $model.note, axis: .vertical)
                         .lineLimit(3...)
-                        .font(.inter(.regular, size: regular ? 14 : 16, relativeTo: .body))
+                        .textStyle(.body)
                         .foregroundStyle(.ink)
                         .focused($noteFocused)
                         .labelsHidden()
@@ -409,14 +409,14 @@ struct ReportProblemSheet: View {
                         .accessibilityHint(ReportProblem.noteHint)
                 } header: {
                     noteHeader
-                        .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
+                        .textStyle(.title)
                         .foregroundStyle(.inkStrong)
                         .textCase(nil)
                         .accessibilityHidden(true)
                 } footer: {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(ReportProblem.noteHint)
-                            .font(.inter(.regular, size: 13, relativeTo: .caption))
+                            .textStyle(.callout)
                             .foregroundStyle(.muted)
                             .accessibilityHidden(true)
                         if let failure = model.failure {
@@ -466,7 +466,7 @@ struct ReportProblemSheet: View {
         Picker("What’s wrong?", selection: $model.reason) {
             ForEach(model.reasons, id: \.self) { reason in
                 Text(reason.label)
-                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .textStyle(.body)
                     .foregroundStyle(.ink)
                     .tag(Optional(reason))
             }
