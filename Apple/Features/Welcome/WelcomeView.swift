@@ -299,8 +299,11 @@ private struct WelcomeSetup: View {
                 if current == .date { DateCalendar(date: $date, focus: $focus) }
                 if current == .done { Signature(drawn: signed) }
             }
-            // The landing's card is a preview of the setup, not yet something to read or touch.
+            // The landing's card is a preview of the setup, not yet something to read or touch; the
+            // signed card reads as the finish in words, one element.
             .accessibilityHidden(current == nil)
+            .accessibilityElement(children: current == .done ? .ignore : .contain)
+            .accessibilityLabel(current == .done ? signedSummary : "")
         } actions: {
             actions
         }
@@ -327,6 +330,12 @@ private struct WelcomeSetup: View {
             guard started, new > old else { return nil }
             return new == Welcome.Step.done.rawValue ? .success : .selection
         }
+    }
+
+    /// "Prepared for John. Preparing for Private Equity. Interview on Sat, Oct 31."
+    private var signedSummary: String {
+        let line = Welcome.doneLine(role: roles.role, interviewDate: goals.goals.interviewDate)
+        return name.isEmpty ? line : "Prepared for \(name). \(line)"
     }
 
     private var interviewValue: TermRow.Value {
@@ -510,19 +519,17 @@ private struct WelcomeReturn: View {
     }
 
     @ViewBuilder private var topBar: some View {
-        if showing == .greet || from == nil {
-            // On the welcome back, and on the role question nobody can leave.
-            LogoBar().transition(.opacity)
-        } else {
+        if showing == .name {
             WelcomeNav(back: nil) {
-                if showing == .name {
-                    // Escape is Cancel here too.
-                    Button(action: back) { Text(verbatim: "Cancel") }
-                        .pillButton(.tertiary)
-                        .keyboardShortcut(.cancelAction)
-                }
+                // Escape is Cancel here too.
+                Button(action: back) { Text(verbatim: "Cancel") }
+                    .pillButton(.tertiary)
+                    .keyboardShortcut(.cancelAction)
             }
             .transition(.opacity)
+        } else {
+            // The role has nothing to cancel (the first question can't even be left).
+            LogoBar().transition(.opacity)
         }
     }
 
