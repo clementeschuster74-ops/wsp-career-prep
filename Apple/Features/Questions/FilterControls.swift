@@ -369,7 +369,7 @@ private struct FilterList: View {
             .padding(.horizontal, Space.base)
             .padding(.vertical, Space.snug)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .background(on ? Color.brandSoft : .clear)
+            .background(on ? Color.brandSoft : .clear, in: Rectangle())
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
