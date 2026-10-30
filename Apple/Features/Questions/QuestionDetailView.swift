@@ -17,7 +17,9 @@ import SwiftUI
 // the Coaching tip, then three disclosures that open on their own: Full answer, How to structure
 // it, Your past attempts), scrolling inside the card and fading at its edges; then the action row
 // (Reveal answer at the left; Mastered, Star, Weak, Ask Coach and … at the right: the marks silver
-// until set, Ask Coach and … always Prep Cyan, owner 2026-10-24), then Back / N of M / Next. The card's side edges step too. The note opens in a panel
+// until set, Ask Coach and … always Prep Cyan, owner 2026-10-24; Ask Coach opens the regular AI
+// Coach chat with the question attached, owner 2026-10-29), then Back / N of M / Next. The card's
+// side edges step too. The note opens in a panel
 // docked at the right (a sheet on iPhone).
 //
 // Built from system components. The web's top row is the navigation bar (the system back button
@@ -337,7 +339,7 @@ struct QuestionDetailView: View {
                     answerOpen.save()
                 },
                 onWays: { waysFor = waysFor == walk.open.id ? nil : walk.open.id },
-                onCoach: { openDrill() },
+                onCoach: { askCoach(walk.open) },
                 onTopic: { leave(to: walk.topicView, back: false) },
                 onStep: { go(walk, to: $0) },
                 onFinish: walk.sealed != nil && walk.neighbor(1) == nil ? { finishing = true } : nil,
@@ -366,7 +368,7 @@ struct QuestionDetailView: View {
             // The actions sit under the card, not on it (Figma 13); they stay put as cards swipe.
             IconBar(
                 question: walk.open, drilling: drillMode != nil, focus: $focus,
-                onCoach: { openDrill() }, onDialog: { dialog = $0 }, onDelete: { askDelete(walk) }
+                onCoach: { askCoach(walk.open) }, onDialog: { dialog = $0 }, onDelete: { askDelete(walk) }
             )
             .frame(maxWidth: .infinity)
         }
@@ -762,7 +764,16 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// Opens the Coach; already open, it stays and its message box takes focus (the web's
+    /// Ask Coach: the regular AI Coach chat with this question attached (owner, 2026-10-29), as the
+    /// drill's Open in Coach does. The student's own questions, which the Coach doesn't know, open
+    /// the drill instead.
+    private func askCoach(_ x: Question) {
+        guard !Progress.isOwn(x) else { return openDrill() }
+        drillMode = nil
+        bridge.openCoach(.question(id: x.number, answerShown: shownFor == x.id))
+    }
+
+    /// Opens the drill; already open, it stays and its message box takes focus (the web's
     /// `focusInput`). The answer hides while the Coach asks for one.
     private func openDrill() {
         guard drillMode == nil else {
@@ -1362,7 +1373,7 @@ private struct IconBar: View {
         }
         .frame(width: 44, height: 44)
         .focused(focus, equals: .coach)
-        .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
+        .accessibilityValue(Text(verbatim: drilling ? "Expanded" : ""))
         MoreActionsMenu(question: question, side: 44, glyph: 22, onDialog: onDialog, onDelete: onDelete)
     }
 
@@ -2007,7 +2018,7 @@ private struct QuestionCard: View {
                 CoachMark(size: 34).foregroundStyle(.brand)
             }
             .focused(focus, equals: .coach)
-            .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
+            .accessibilityValue(Text(verbatim: drilling ? "Expanded" : ""))
             MoreActionsMenu(question: x, side: 44, onDialog: onDialog, onDelete: onDelete)
         }
         // The web's 34 px card icons at a 1.75 stroke, as its glyphs at 32 pt, regular, scaling as
