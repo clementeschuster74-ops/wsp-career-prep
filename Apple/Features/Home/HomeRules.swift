@@ -479,6 +479,10 @@ enum HomeRules {
         return items.stableSorted { $0.at > $1.at }.first?.quick
     }
 
+    /// The titles of the two Quick rows that pick up what was started.
+    nonisolated static let JUMP_BACK = "Jump back in"
+    nonisolated static let RESUME_MOCK = "Resume your mock"
+
     /// Quick actions' first two rows (Home.tsx `QuickActions`): back into what's unfinished (or the
     /// starred questions, or a topic to drill, before anything's started), and a mock interview
     /// (the one in progress, if any). The resume row comes from the AI's pick (`resumeSteps`).
@@ -487,7 +491,7 @@ enum HomeRules {
         let first: Quick
         if let recent = lastUnfinished(progress, role: role, in: catalog) {
             first = Quick(
-                icon: recent.icon, title: "Jump back in",
+                icon: recent.icon, title: JUMP_BACK,
                 detail: recent.detail.map { "\(recent.title) · \($0)" } ?? recent.title, to: recent.to
             )
         } else if let top = starred.first {
@@ -502,7 +506,7 @@ enum HomeRules {
         let mock: Quick
         if let ongoing = Progress.mocksByDate(progress).first(where: { !$0.done }) {
             mock = Quick(
-                icon: "lucide.users-round", title: "Resume your mock", detail: Progress.mockTitle(ongoing),
+                icon: "lucide.users-round", title: RESUME_MOCK, detail: Progress.mockTitle(ongoing),
                 to: "\(Routes.WebPage.mockInterviews.path)/\(ongoing.id)"
             )
         } else {
