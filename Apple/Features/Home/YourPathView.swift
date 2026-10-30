@@ -391,6 +391,11 @@ struct PathArt: Hashable {
         }
         return out
     }
+
+    /// The stage's first illustration, for Home's hero; none for a stage drawn with an icon.
+    static func image(of stage: ReadyPath.StageId) -> String? {
+        ART[stage]?.lazy.compactMap(\.image).first
+    }
 }
 
 private struct PathPicture: View {

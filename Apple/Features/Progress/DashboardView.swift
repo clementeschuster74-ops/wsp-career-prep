@@ -11,8 +11,8 @@ import SwiftUI
 extension EnvironmentValues {
     /// True inside the iPhone Home list: each `Panel` is then one of its `Section`s.
     @Entry var panelsInList = false
-    /// True on Home: each `Panel` is then a card (surface, hairline, 20 pt corners, 16 pt sides)
-    /// under a 44 pt heading in the web's ink.
+    /// True on Home: each `Panel` is then a card (Card fill, hairline, 20 pt corners, 20 pt padding)
+    /// with its heading in Title 2 inside.
     @Entry var bentoTiles = false
 }
 
@@ -41,14 +41,14 @@ struct Panel<Action: View, Content: View>: View {
 
     var body: some View {
         if bento {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.snug) {
                 heading
                 VStack(alignment: .leading, spacing: 0) { content }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, rows ? 4 : 16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .homeCardSurface()
+            .padding(Space.gutter)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
         } else if inList {
@@ -85,8 +85,7 @@ struct Panel<Action: View, Content: View>: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Text(title)
-                // Home: the web's card title, 14 pt semibold (owner, 2026-10-23: closer to the web).
-                .font(bento ? .inter(.semibold, size: 14, relativeTo: .subheadline) : TextStyle.title.font)
+                .font(TextStyle.title.font)
                 .foregroundStyle(Color.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,32 +93,15 @@ struct Panel<Action: View, Content: View>: View {
             action
         }
         .textCase(nil)
-        // A large heading keeps 8 pt off the card's edge.
-        .padding(.vertical, bento && typeSize.isAccessibilitySize ? 8 : 0)
-        // A Home card's heading is its 44 pt action's height, so every card starts alike; in the
-        // Home list a header without a control is 28 pt, and a list hit-tests a header only inside
-        // its bounds.
-        .frame(minHeight: bento ? 44 : inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
+        // In the Home list a header without a control is 28 pt, and a list hit-tests a header only
+        // inside its bounds.
+        .frame(minHeight: bento ? 0 : inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
     }
-}
-
-extension EdgeInsets {
-    /// A card's padding in the iPhone Home list: 14 above and below, 16 at the sides.
-    static let homeCard = EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
 }
 
 extension Panel where Action == EmptyView {
     init(title: String, rows: Bool = false, @ViewBuilder content: () -> Content) {
         self.init(title: title, rows: rows, action: { EmptyView() }, content: content)
-    }
-}
-
-extension View {
-    /// A Home card's face: Surface, a Card Border hairline, 24 pt continuous corners.
-    func homeCardSurface() -> some View {
-        // The web's cards: rounded-xl (12 px) on Card Border.
-        background(Color.surface, in: .rect(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.cardBorder))
     }
 }
 

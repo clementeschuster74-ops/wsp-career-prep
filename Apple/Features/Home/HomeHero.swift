@@ -1,14 +1,14 @@
 import SwiftUI
 
 // Your next step, Home's hero (src/components/home/Home.tsx `NextStep`, with the stage track from
-// `StatStrip`): one card ringed in Prep Cyan on Brand Soft, the first thing seen. Its top is one
-// button: the five stages as a track (the one you're on lit), the step's name, where the stage
-// stands, and "Start mock →", a mock interview on what's left of the stage. Under a hairline, what
-// else to do instead (the web's "Or instead"): study sessions and suggested mock interviews, the AI
-// picking which leads. The AI's reason isn't shown (the web's choice).
+// `StatStrip`): one compact card ringed in Prep Cyan on Brand Soft, the first thing seen. Top to
+// bottom: "Your next step" with the way to Path; the step's name large over where the stage stands,
+// with the stage's picture from Path beside it; the five stages as a track (the one you're on lit);
+// and one Brand pill, "Start mock": a mock interview on what's left of the stage. What else to do
+// (the web's "Or instead") is Up next. The AI's reason isn't shown (the web's choice).
 //
-// Native touches: one accessibility name per button, Dynamic Type that wraps every line, the AI's
-// picks asked once per change, a second after it settles.
+// Native touches: one accessibility name per button, Dynamic Type that wraps every line (the picture
+// goes under the name), the AI's pick asked once per change, a second after it settles.
 
 extension ReadyPath.StageId {
     /// The stage's Phosphor glyph (stages.ts `STAGE_ICON`); Your Story is a plain person, since a
@@ -26,27 +26,21 @@ extension ReadyPath.StageId {
 
 struct HomeHero: View {
     let data: HomeData
-    let others: [HomeRules.Other]
-    /// How many of `others` to show: three on iPhone, five on iPad and Mac.
-    let limit: Int
 
     @Environment(GoalsStore.self) private var goals
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Asked: Equatable {
         let body: String
         let pickId: String?
     }
     @State private var asked: Asked?
-    @State private var askedOthers: Asked?
     @State private var requests = RequestMemo()
-    @State private var otherRequests = RequestMemo()
 
-    init(data: HomeData, others: [HomeRules.Other], limit: Int) {
+    init(data: HomeData) {
         self.data = data
-        self.others = others
-        self.limit = limit
     }
 
     var body: some View {
@@ -54,49 +48,22 @@ struct HomeHero: View {
         let request = requests.body(role: data.role, progress: data.progress, goals: goals.goals, catalog: catalog) {
             NextStep.requestBody(steps, learner)
         }
-        let otherRequest = otherRequests.body(role: data.role, progress: data.progress, goals: goals.goals, catalog: catalog) {
-            NextStep.requestBody(others.map(\.step), learner)
-        }
         let pickId = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request)?.pick?.id
-        let othersPick = askedOthers?.body == otherRequest
-            ? askedOthers?.pickId
-            : NextStep.cachedPick(otherRequest, list: HomeRules.OTHERS_LIST)?.pick?.id
         let picked = steps.first { $0.id == pickId } ?? steps.first
         let hero = HomeRules.hero(data.here, data.hereItems, picked: picked, in: catalog)
-        let rows = Array(HomeRules.leading(others, pickId: othersPick).prefix(limit))
         VStack(alignment: .leading, spacing: 0) {
-            // The heading, and the way to the whole path (the web's strip opens Path on the stage).
-            HStack(spacing: 12) {
-                Text("Your next step")
-                    .textStyle(.title)
-                    .foregroundStyle(.inkStrong)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                SectionLink(title: "Path") { router.open(.yourPath(stage: data.here?.id.rawValue)) }
-                    .accessibilityLabel("Path, \(HomeRules.stageName(data.path, here: data.here))")
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 6)
-            face(hero)
-            if !rows.isEmpty {
-                VStack(spacing: 0) {
-                    ForEach(rows, id: \.step.id) { other in
-                        Rectangle().fill(Color.brand.opacity(0.2)).frame(height: 1)
-                        OtherRow(other: other)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 4)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Or instead")
-            }
+            header
+            stage(hero)
+                .padding(.top, 10)
+            StageTrail(path: data.path, here: data.here)
+                .padding(.top, 14)
+            start(hero)
+                .padding(.top, Space.base)
         }
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.surface)
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.brandSoft.opacity(0.6)))
-        }
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.brand, lineWidth: 1.5))
+        // 18 pt inside the 1.5 pt ring.
+        .padding(19.5)
+        .background(Color.brandSoft, in: .rect(cornerRadius: Corner.question, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Corner.question, style: .continuous).strokeBorder(Color.brand, lineWidth: 1.5))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Your next step")
         .task(id: request) {
@@ -107,14 +74,6 @@ struct HomeHero: View {
             guard !Task.isCancelled else { return }
             asked = Asked(body: request, pickId: reply?.id)
         }
-        .task(id: otherRequest) {
-            guard !others.isEmpty, NextStep.cachedPick(otherRequest, list: HomeRules.OTHERS_LIST) == nil else { return }
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled else { return }
-            let reply = await NextStep.askNextStep(otherRequest, list: HomeRules.OTHERS_LIST)
-            guard !Task.isCancelled else { return }
-            askedOthers = Asked(body: otherRequest, pickId: reply?.id)
-        }
     }
 
     /// The student model the AI is sent with each list.
@@ -122,8 +81,58 @@ struct HomeHero: View {
         Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog)
     }
 
-    /// The step: the stage track, its name, where the stage stands, and the call to action.
-    private func face(_ hero: HomeRules.Hero) -> some View {
+    /// "Your next step", and the way to the whole path (the web's strip opens Path on the stage). The
+    /// row is 24 pt tall; Path keeps its 44 pt to touch, over the space around the row.
+    private var header: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
+            : AnyLayout(HStackLayout(spacing: Space.snug))
+        return layout {
+            Text("Your next step")
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            SectionLink(title: "Path") { router.open(.yourPath(stage: data.here?.id.rawValue)) }
+                .padding(.vertical, -10)
+                .accessibilityLabel("Path, \(HomeRules.stageName(data.path, here: data.here))")
+        }
+        .frame(minHeight: 24)
+    }
+
+    /// The step's name, and under it the stage (unless the name already is it: Your Story, Stories)
+    /// and where it stands; the stage's picture, 72 pt tall, at the trailing edge (under them at
+    /// accessibility sizes, and none for a stage drawn with an icon).
+    private func stage(_ hero: HomeRules.Hero) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.snug))
+        return layout {
+            VStack(alignment: .leading, spacing: Space.hair) {
+                Text(verbatim: hero.title)
+                    .textStyle(.largeTitle)
+                    .foregroundStyle(.inkStrong)
+                Text(verbatim: data.here.map { $0.name == hero.title ? $0.status : "\($0.name) · \($0.status)" } ?? ReadyPath.standing(data.path))
+                    .textStyle(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            if let art = data.here.flatMap({ PathArt.image(of: $0.id) }) {
+                Image(art)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 72)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// The one action: a mock interview on what's left of the stage.
+    private func start(_ hero: HomeRules.Hero) -> some View {
         Button {
             if hero.numbers.isEmpty {
                 router.openAddress(hero.to, in: catalog)
@@ -131,79 +140,25 @@ struct HomeHero: View {
                 CoachMode.openMockList(hero.title, hero.numbers, in: catalog, router: router)
             }
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                StageTrail(path: data.path, here: data.here)
-                Text(verbatim: hero.title)
-                    .font(.inter(.semibold, size: 24, relativeTo: .title2))
-                    .tracking(-0.4)
-                    .foregroundStyle(.inkStrong)
-                    .padding(.top, 16)
-                // The stage, unless the title already is it (Your Story, Stories), then where it stands.
-                Text(verbatim: data.here.map { $0.name == hero.title ? $0.status : "\($0.name) · \($0.status)" } ?? ReadyPath.standing(data.path))
-                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                    .monospacedDigit()
-                    .foregroundStyle(.cardBody)
-                    .padding(.top, 4)
-                HStack(spacing: 6) {
-                    Text("Start mock")
-                    Image(icon: "lucide.arrow-right")
-                        .accessibilityHidden(true)
-                }
-                .font(.inter(.semibold, size: 16, relativeTo: .body))
-                .foregroundStyle(.brand)
-                .frame(minHeight: 44)
-                .padding(.top, 8)
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 8)
-            .contentShape(.rect)
+            Text("Start mock").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-        .accessibilityElement(children: .ignore)
+        .pillButton(.brand, size: .large)
         .accessibilityLabel(hero.label)
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// One thing to do instead: a study session (the book) or a mock interview (the people), its name,
-/// what kind it is, and the chevron.
-private struct OtherRow: View {
-    let other: HomeRules.Other
-
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-
-    var body: some View {
-        HomeRow(
-            title: other.step.title,
-            icon: other.kind == .study ? "lucide.book-open" : "lucide.users-round",
-            action: { router.openAddress(other.step.action.to, in: catalog) }
-        ) {
-            Text(verbatim: other.meta)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(other.step.detail): \(other.step.title)")
-        .accessibilityAddTraits(.isButton)
     }
 }
 
 /// The five stages as a track (Home.tsx `StageTrail`): a Progress Green check once done, the one
 /// you're on larger and in Prep Cyan, the rest muted; the line green as far as the stages done, and
 /// after the current one filled as far as it has come. Decorative: the card's name says where the
-/// stage stands.
+/// stage stands, so it keeps its size at every text size.
 struct StageTrail: View {
     let path: [ReadyPath.Stage]
     let here: ReadyPath.Stage?
 
-    @ScaledMetric(relativeTo: .body) private var icon: CGFloat = 20
-    @ScaledMetric(relativeTo: .body) private var current: CGFloat = 26
+    // Fixed, not scaled with the text: five glyphs and their lines have to fit the card's width at
+    // the largest sizes, and the track is decorative.
+    private let icon: CGFloat = 20
+    private let current: CGFloat = 26
 
     var body: some View {
         HStack(spacing: 6) {

@@ -3,10 +3,11 @@ import SwiftUI
 // Upcoming dates (src/components/home/Upcoming.tsx), in the order that matters: the interview the
 // study plan works toward (the bank, the day, the countdown and the plan under it), then the banks
 // the Applications tracker has at an interview stage, opening and closing, the starred with no
-// date after. Every date is added and edited in one small form (what, when, and the firm): an
-// interview sets the study plan's, the others go in the tracker. Without an interview its row is
-// the cyan words to add one, and with no banks the list sends the student to the tracker to star
-// some.
+// date after. Each is a row in one grouped card: a date tile (the month over the day) for a firm
+// date, the calendar glyph in the tile for a bank at an interview stage, the stage in Prep Cyan.
+// Every date is added and edited in one small form (what, when, and the firm): an interview sets
+// the study plan's, the others go in the tracker. Without an interview its row is the Prep Cyan
+// words to add one, and with no banks the list sends the student to the tracker to star some.
 //
 // Native touches: the form is a system Form in a sheet (iPhone) or popover (iPad and Mac), with
 // Cancel and Save in its bar and Delete as a destructive row; one success haptic on Save.
@@ -20,6 +21,7 @@ struct UpcomingSection: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var form: UpcomingRules.Draft?
     @State private var saves = 0
 
@@ -30,59 +32,55 @@ struct UpcomingSection: View {
     var body: some View {
         let goals = goalsStore.goals
         let days = goals.interviewDate.map { GoalsStore.daysUntil($0) }
-        VStack(alignment: .leading, spacing: 8) {
+        // The banks: those the tracker has at an interview stage (unless it's the interview above),
+        // opening, closing and starred.
+        let all = UpcomingRules.banks(tracker.applications)
+        let listed = all.filter { !($0.interviewing != nil && !goals.bank.isEmpty && UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(goals.bank)) }
+        VStack(alignment: .leading, spacing: Space.snug) {
             HomeSectionHeader("Upcoming dates") {
-                Button {
+                SectionLink(title: "Add") {
                     form = UpcomingRules.Draft(kind: .closes, firm: "", date: "")
-                } label: {
-                    Image(icon: "lucide.plus")
-                        .font(.system(size: 18, weight: .regular))
-                        .foregroundStyle(.iconMuted)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
-                .padding(.trailing, -12)
                 .accessibilityLabel("Add a date")
             }
-            VStack(alignment: .leading, spacing: 0) {
-                if let date = goals.interviewDate, let days, days >= 0 {
-                    interviewCard(date: date, bank: goals.bank, days: days)
-                } else {
-                    // No interview yet, or it has passed: one row.
+            // The hairlines start at the names, which sit under their tiles at accessibility sizes.
+            HomeRowGroup(inset: typeSize.isAccessibilitySize ? Space.base : 74) {
+                interview(goals: goals, days: days)
+                ForEach(listed) { b in
+                    // The program only tells two entries of one bank apart.
+                    let twice = all.filter { UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(b.firm) }.count > 1
+                    DateRow(
+                        face: face(of: b), title: b.firm + (twice ? " · \(b.program.label)" : ""),
+                        detail: UpcomingRules.line(b), accent: b.interviewing != nil
+                    ) {
+                        form = UpcomingRules.draft(for: b)
+                    }
+                }
+                // With no banks, the way to star some.
+                if listed.isEmpty {
                     Button {
-                        form = days == nil
-                            ? UpcomingRules.Draft(kind: .interview, firm: "", date: "")
-                            : UpcomingRules.Draft(source: .interview, kind: .interview, firm: goals.bank, date: goals.interviewDate ?? "")
+                        router.page = .applications
                     } label: {
-                        HStack(spacing: 12) {
-                            landmark
-                            if let date = goals.interviewDate, days != nil {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Your interview on \(UpcomingRules.day(date)) has passed")
-                                        .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                                        .foregroundStyle(.inkStrong)
-                                    Text("Update the date")
-                                        .font(.inter(.medium, size: 14, relativeTo: .subheadline))
-                                        .foregroundStyle(.brand)
-                                }
-                            } else {
-                                Text("Add your interview")
-                                    .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                                    .foregroundStyle(.brand)
-                            }
+                        HStack(spacing: 14) {
+                            Image(icon: "web.star")
+                                .font(.system(size: 22, weight: .regular))
+                                .foregroundStyle(.muted)
+                                .frame(width: 22)
+                                .accessibilityHidden(true)
+                            Text("Star banks to follow")
+                                .textStyle(.title)
+                                .foregroundStyle(.brand)
                         }
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                        .padding(.horizontal, Space.base)
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                 }
-                banks(goals: goals)
             }
-            .homeCardSurface()
+            .homeGroupCard()
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Application dates")
         }
         .sheet(item: $form) { draft in
             UpcomingForm(draft: draft, onSave: save, onDelete: delete)
@@ -91,122 +89,58 @@ struct UpcomingSection: View {
         .sensoryFeedback(.success, trigger: saves)
     }
 
-    private var landmark: some View {
-        Image(icon: "lucide.landmark")
-            .font(.system(size: 22, weight: .regular))
-            .foregroundStyle(.iconMuted)
-            .accessibilityHidden(true)
+    /// A bank's tile: its next date, else a calendar glyph (the clock for a bank at an interview stage).
+    private func face(of b: UpcomingRules.Bank) -> DateRow.Face {
+        if b.interviewing != nil { return .glyph("lucide.calendar-clock") }
+        if let next = b.next { return .date(next.date) }
+        return .glyph("lucide.calendar-days")
     }
 
-    /// The interview the plan works toward: the bank (or "Your interview"), the day, how long until
-    /// it, and the plan's row under a hairline. The top opens it in the form.
-    private func interviewCard(date: String, bank: String, days: Int) -> some View {
-        VStack(spacing: 0) {
-            Button {
-                form = UpcomingRules.Draft(source: .interview, kind: .interview, firm: bank, date: date)
-            } label: {
-                HStack(spacing: 12) {
-                    landmark
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: bank.isEmpty ? "Your interview" : bank)
-                            .font(.inter(.semibold, size: 17, relativeTo: .headline))
-                            .tracking(-0.2)
-                            .foregroundStyle(.inkStrong)
-                        Text(UpcomingRules.day(date, weekday: true))
-                            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                            .foregroundStyle(.cardBody)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Group {
-                        if days > 1 {
-                            Text("\(Text(String(days)).font(.inter(.bold, size: 26, relativeTo: .title2)).foregroundStyle(.inkStrong)) days")
-                                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                                .foregroundStyle(.cardBody)
-                        } else {
-                            Text(UpcomingRules.countdown(days))
-                                .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                                .foregroundStyle(.inkStrong)
-                        }
-                    }
-                    .monospacedDigit()
-                    .fixedSize()
+    /// The interview the plan works toward: the bank (or "Your interview"), the day with how long
+    /// until it, and the plan's row under a hairline; or the words to add one, or to update the date
+    /// once it has passed.
+    @ViewBuilder private func interview(goals: GoalsStore.Goals, days: Int?) -> some View {
+        if let date = goals.interviewDate, let days, days >= 0 {
+            let name = goals.bank.isEmpty ? "Your interview" : goals.bank
+            let when = UpcomingRules.day(date, weekday: true)
+            VStack(spacing: 0) {
+                DateRow(face: .date(date), title: name, detail: "\(when) · \(UpcomingRules.countdown(days))") {
+                    form = UpcomingRules.Draft(source: .interview, kind: .interview, firm: goals.bank, date: date)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .accessibilityLabel("\(name), \(when), \(UpcomingRules.countdown(days))")
+                .accessibilityHint("Edit")
+                Rectangle().fill(Color.cardBorder).frame(height: 1).padding(.leading, Space.base)
+                PlanLine(showsPlan: Bindable(router).showsPlan)
+                    .padding(.horizontal, Space.base)
+            }
+        } else if let date = goals.interviewDate, days != nil {
+            // The interview has passed.
+            DateRow(
+                face: .glyph("lucide.calendar-clock"), title: "Your interview on \(UpcomingRules.day(date)) has passed",
+                detail: "Update the date", accent: true
+            ) {
+                form = UpcomingRules.Draft(source: .interview, kind: .interview, firm: goals.bank, date: date)
+            }
+        } else {
+            Button {
+                form = UpcomingRules.Draft(kind: .interview, firm: "", date: "")
+            } label: {
+                HStack(spacing: 14) {
+                    Image(icon: "lucide.calendar-days")
+                        .font(.system(size: 22, weight: .regular))
+                        .foregroundStyle(.muted)
+                        .frame(width: 22)
+                        .accessibilityHidden(true)
+                    Text("Add your interview")
+                        .textStyle(.title)
+                        .foregroundStyle(.brand)
+                }
+                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .padding(.horizontal, Space.base)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(bank.isEmpty ? "Your interview" : bank), \(UpcomingRules.day(date, weekday: true)), \(UpcomingRules.countdown(days))")
-            .accessibilityHint("Edit")
-            .accessibilityAddTraits(.isButton)
-            Divider().overlay(Color.cardBorder)
-            PlanLine(showsPlan: Bindable(router).showsPlan)
-                .padding(.horizontal, 16)
         }
-    }
-
-    /// The banks: those the tracker has at an interview stage (unless it's the interview above),
-    /// opening, closing and starred; with none, the way to star some.
-    private func banks(goals: GoalsStore.Goals) -> some View {
-        let all = UpcomingRules.banks(tracker.applications)
-        let listed = all.filter { !($0.interviewing != nil && !goals.bank.isEmpty && UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(goals.bank)) }
-        return VStack(spacing: 0) {
-            ForEach(listed) { b in
-                Divider().overlay(Color.cardBorder)
-                // The program only tells two entries of one bank apart.
-                let twice = all.filter { UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(b.firm) }.count > 1
-                Button {
-                    form = UpcomingRules.draft(for: b)
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: b.firm + (twice ? " · \(b.program.label)" : ""))
-                            .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(.inkStrong)
-                        if let line = UpcomingRules.line(b) {
-                            Text(verbatim: line)
-                                .font(.inter(b.interviewing != nil ? .medium : .regular, size: 14, relativeTo: .subheadline))
-                                .monospacedDigit()
-                                .foregroundStyle(b.interviewing != nil ? Color.brand : Color.cardBody)
-                        }
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                #if os(iOS)
-                .hoverEffect(.highlight)
-                #endif
-            }
-            if listed.isEmpty {
-                Divider().overlay(Color.cardBorder)
-                Button {
-                    router.page = .applications
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(icon: "web.star")
-                            .font(.system(size: 18, weight: .regular))
-                            .foregroundStyle(.iconMuted)
-                            .accessibilityHidden(true)
-                        Text("Star banks to follow")
-                            .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(.brand)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Application dates")
     }
 
     private var planner: Plan.Builder { injectedPlanner ?? .shared }
@@ -241,6 +175,91 @@ struct UpcomingSection: View {
         case .entry(let id, let kind): tracker.clearDate(kind, entry: id)
         case .none: break
         }
+    }
+}
+
+/// A dated row (Figma "Row v2" with a date tile): the tile, the name in Title 2, one Callout line
+/// under it, in Prep Cyan when it says where the interview stands. The row is the button.
+private struct DateRow: View {
+    enum Face {
+        /// A firm date: the month over the day.
+        case date(String)
+        /// No date to show: a calendar glyph.
+        case glyph(String)
+    }
+
+    let face: Face
+    let title: String
+    let detail: String?
+    var accent = false
+    let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        // At accessibility sizes the tile (which grows with its words) goes over the text.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.tight))
+            : AnyLayout(HStackLayout(spacing: 14))
+        Button(action: action) {
+            layout {
+                tile
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title)
+                        .textStyle(.title)
+                        .foregroundStyle(.inkStrong)
+                    if let detail {
+                        Text(verbatim: detail)
+                            .textStyle(accent ? .calloutMedium : .callout)
+                            .monospacedDigit()
+                            .foregroundStyle(accent ? Color.brand : Color.muted)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.snug)
+            .frame(minHeight: 60)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// 44 by 48 at the usual sizes; it grows with its words at larger ones.
+    private var tile: some View {
+        Group {
+            switch face {
+            case .date(let date):
+                if let tile = UpcomingRules.tile(date) {
+                    VStack(spacing: 0) {
+                        Text(verbatim: tile.month)
+                            .textStyle(.label)
+                            .textCase(.uppercase)
+                            .foregroundStyle(.muted)
+                        Text(verbatim: tile.day)
+                            .textStyle(.title)
+                            .monospacedDigit()
+                            .foregroundStyle(.inkStrong)
+                    }
+                }
+            case .glyph(let name):
+                Image(icon: name)
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(.muted)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(Space.hair)
+        .frame(minWidth: 44, minHeight: 48)
+        .background(Color.row, in: .rect(cornerRadius: Space.snug, style: .continuous))
     }
 }
 
@@ -328,6 +347,17 @@ enum UpcomingRules {
             return Draft(source: .entry(id: b.id, kind: next.kind), kind: next.kind == .opens ? .opens : .closes, firm: b.firm, date: next.date)
         }
         return Draft(source: .entry(id: b.id, kind: .closes), kind: .closes, firm: b.firm, date: "")
+    }
+
+    /// A day's date tile: "Nov" over "15".
+    static func tile(_ date: String) -> (month: String, day: String)? {
+        guard let d = Welcome.day(date) else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "MMM"
+        let month = f.string(from: d)
+        f.dateFormat = "d"
+        return (month, f.string(from: d))
     }
 
     /// "Today", "Tomorrow" or "12 days".
