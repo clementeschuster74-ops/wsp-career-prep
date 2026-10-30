@@ -108,7 +108,7 @@ struct NetworkingView: View {
 
     private var sectionPicker: some View {
         let due = CrmLogic.dueCount(store.data)
-        return ResumeUnderlineTabs(
+        return UnderlineTabs(
             tabs: CrmSection.allCases.map { section in
                 (section, section == .tasks && due > 0 ? "Follow-ups · \(due)" : section.title)
             },

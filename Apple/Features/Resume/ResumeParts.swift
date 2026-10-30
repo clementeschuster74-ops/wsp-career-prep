@@ -1,80 +1,9 @@
 import SwiftUI
 
-// The Resume Builder's shared pieces of the 2026-10-29 redesign (Figma "Redesign · Resume"): the
-// brand underline tabs under the editor's navigation bar and Review's Analysis | Guidance |
-// Consistency, a Title 1 section heading with an optional trailing action, and the menu row
+// The Resume Builder's shared pieces of the 2026-10-29 redesign (Figma "Redesign · Resume"): a
+// Title 1 section heading with an optional trailing action, and the menu row
 // (a title, its value and a down chevron) that opens a system menu. Kept here, in the feature,
 // so the editor's screens read the same.
-
-/// Underline tabs (Figma "Underline tab v2"): 17 medium, the selected one in Ink Strong with a 2 pt
-/// Prep Cyan underline, the rest Muted, on one hairline. The row scrolls sideways when the words
-/// are wider than the screen (large text), so a word is never broken or cut; the selected tab
-/// scrolls into view.
-struct ResumeUnderlineTabs<Value: Hashable>: View {
-    let tabs: [(value: Value, title: String)]
-    @Binding var selection: Value
-    /// Names the set for VoiceOver ("Editor sections").
-    var label: String
-    /// What VoiceOver adds to a tab (the Review tab's score).
-    var values: [Value: String] = [:]
-    /// The side padding of the row: the page gutter, or 0 inside a list whose margin is already it.
-    var inset: CGFloat = Space.gutter
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal) {
-                HStack(spacing: Space.gutter) {
-                    ForEach(tabs.indices, id: \.self) { index in
-                        tab(tabs[index].value, tabs[index].title)
-                            .id(index)
-                    }
-                }
-                .padding(.horizontal, inset)
-            }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            .onAppear { reveal(proxy, animated: false) }
-            .onChange(of: selection) { reveal(proxy, animated: true) }
-        }
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.cardBorder).frame(height: 1)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
-    }
-
-    /// Scrolls the selected tab into view (it can start off screen at large text sizes).
-    private func reveal(_ proxy: ScrollViewProxy, animated: Bool) {
-        guard let index = tabs.firstIndex(where: { $0.value == selection }) else { return }
-        if animated {
-            withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(index, anchor: .center) }
-        } else {
-            proxy.scrollTo(index, anchor: .center)
-        }
-    }
-
-    private func tab(_ value: Value, _ title: String) -> some View {
-        let selected = selection == value
-        return Button {
-            selection = value
-        } label: {
-            Text(verbatim: title)
-                .textStyle(.bodyMedium)
-                .foregroundStyle(selected ? Color.inkStrong : Color.muted)
-                .fixedSize()
-                .frame(minHeight: 44)
-                .overlay(alignment: .bottom) {
-                    Rectangle()
-                        .fill(selected ? Color.brand : Color.clear)
-                        .frame(height: 2)
-                }
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityValue(values[value] ?? "")
-    }
-}
 
 /// A section heading at Title 1 with an optional trailing tertiary action ("Add", "Edit"):
 /// 40 above, 12 below, as the redesign's headings are.
