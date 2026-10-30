@@ -531,7 +531,7 @@ struct QuestionBankView: View {
     /// iPhone below the accessibility sizes: the design prototype's compact header (one scope line,
     /// the three states in a row, the count beside Filters).
     private var dense: Bool { !isRegularWidth && !typeSize.isAccessibilitySize }
-    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
+    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : Space.gutter }
 
     var body: some View {
         Group {
@@ -619,8 +619,9 @@ struct QuestionBankView: View {
             // Phones: a segmented control's ideal width is six equal segments of the widest name, wider
             // than the phone even where the names fit, so `ViewThatFits` would always pick the menu. The
             // page's own width decides: 56 pt a segment holds "Teasers", with the page margins.
-            if !isRegularWidth && fixed && width >= 6 * 56 + 32 {
-                picker(short: true).pickerStyle(.segmented)
+            if !isRegularWidth {
+                // iPhone: the redesign's underline tabs, which scroll at large text.
+                BankTabs(selected: selected) { picked.wrappedValue = $0 }
             } else {
                 ViewThatFits(in: .horizontal) {
                     // The web's tabs keep their own widths at the column's leading edge.
@@ -730,7 +731,7 @@ struct QuestionBankView: View {
 
     private func headerBottom(_ lists: QuestionBank.Lists) -> CGFloat {
         guard lists.scope.tab != .mine else { return 0 }
-        return isRegularWidth ? 16 : 12
+        return isRegularWidth ? 16 : Space.tight
     }
 
     @ViewBuilder private func listContent(_ lists: QuestionBank.Lists) -> some View {
@@ -740,15 +741,17 @@ struct QuestionBankView: View {
                 ContentUnavailableView {
                     Label {
                         Text(verbatim: "No questions of your own yet")
-                            .font(.inter(.semibold, size: 20, relativeTo: .title3))
+                            .textStyle(.title1)
                             .foregroundStyle(.inkStrong)
                     } icon: {
                         Image(systemName: "doc.badge.plus").foregroundStyle(.muted)
                     }
                 } actions: {
-                    addButton
+                    addButton.padding(.top, Space.snug)
                 }
                 .frame(maxWidth: 448)
+                // About where the middle of the screen sits (Figma 11).
+                .padding(.top, isRegularWidth ? 0 : Space.stage * 2)
                 .modifier(BankColumn(gutter: gutter))
             } else {
                 rows(lists.own, lists.scope)
@@ -825,7 +828,8 @@ struct QuestionBankView: View {
             .overlay(alignment: .top) { if x.id == questions.first?.id { rule } }
             .onAppear { visible.ids.insert(x.id) }
             .onDisappear { visible.ids.remove(x.id) }
-            .modifier(BankColumn(gutter: gutter))
+            // iPhone: the row pads its own sides, so its tint and rules run edge to edge.
+            .modifier(BankColumn(gutter: isRegularWidth ? gutter : 0))
         }
     }
 
@@ -842,7 +846,7 @@ struct QuestionBankView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, group.heading ? 32 : 20)
+        .padding(.top, group.heading ? 32 : isRegularWidth ? 20 : 0)
         .id("group-\(group.chapter)")
         .modifier(BankColumn(gutter: gutter))
     }
@@ -907,7 +911,7 @@ struct QuestionBankView: View {
             toolbarItems
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                searchField(searchLabel)
+                if !dense { searchField(searchLabel) }
                 if dense {
                     // The three marks alone at the line's start, the count and Filters at its end
                     // (clemente 22:11Z, the prototype's "Tag icons on their own"). Always a count
@@ -919,7 +923,7 @@ struct QuestionBankView: View {
                         tagIcons
                         Spacer(minLength: 8)
                         if !countBelow && !lists.questions.isEmpty { countLine(lists) }
-                    }))
+                    }), beside: AnyView(searchField(searchLabel)))
                     if countBelow && !lists.questions.isEmpty { countLine(lists) }
                 } else {
                     toolbarItems
@@ -969,7 +973,7 @@ struct QuestionBankView: View {
 
     /// The marks' 28 pt glyph (the rows' size) in a 44 pt box, which is also the target (the toggle
     /// draws no padding of its own here), growing with the text as the rows' marks do.
-    @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 28
+    @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 22
     @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 44
 
     private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
@@ -1000,7 +1004,7 @@ struct QuestionBankView: View {
         .accessibilityHint(Text(verbatim: hint))
     }
 
-    private func filterMenu(lead: AnyView? = nil) -> some View {
+    private func filterMenu(lead: AnyView? = nil, beside: AnyView? = nil) -> some View {
         typealias Option = FilterControls.FacetOption
         let facets = [
             FilterControls.Facet(
@@ -1036,7 +1040,8 @@ struct QuestionBankView: View {
             chips: chips,
             onToggle: { key, id in update { QuestionBank.toggling(key, id, in: &$0) } },
             onClear: { router.questionView = QuestionBank.clearAll(view, scope) },
-            lead: lead
+            lead: lead,
+            beside: beside
         )
     }
 
@@ -1069,7 +1074,7 @@ struct QuestionBankView: View {
                       prompt: Text("Search").foregroundStyle(Color.searchPlaceholder))
                 .textFieldStyle(.plain)
                 .focused($searching)
-                .font(.inter(.regular, size: 16, relativeTo: .body))
+                .textStyle(.body)
                 .foregroundStyle(.ink)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -1110,8 +1115,8 @@ struct QuestionBankView: View {
                 .onTapGesture { searching = true }
                 .accessibilityHidden(true)
         }
-        .background(.surface, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
+        .background(.surface, in: RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Corner.tile, style: .continuous).strokeBorder(.controlBorder))
         .motion(Motion.reveal, value: view.q.isEmpty)
     }
 
@@ -1130,11 +1135,8 @@ struct QuestionBankView: View {
     /// The web's primary pill with its plus, its Label `.chip` as in `stateToggle` (it sits in a
     /// List row).
     private var addButton: some View {
-        Button { adding = true } label: {
-            Label("Add question", icon: "lucide.plus")
-                .labelStyle(.chip)
-        }
-        .pillButton(.primary)
+        Button("Add question") { adding = true }
+            .pillButton(.primary)
     }
 
     // MARK: Empty

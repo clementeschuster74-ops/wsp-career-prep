@@ -26,25 +26,24 @@ struct NotePanel: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 0) {
-                editor
-                Text(verbatim: Self.hint)
-                    .font(.inter(.regular, size: 13, relativeTo: .caption))
+                // The question, under the title (it was the bar's subtitle).
+                Text(verbatim: question.q)
+                    .textStyle(.callout)
                     .foregroundStyle(.muted)
-                    .padding(.top, 8)
+                    .padding(.bottom, Space.snug)
+                editor
+                // The privacy line stays, as a Callout on its own.
+                Text(verbatim: Self.hint)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
+                    .padding(.top, Space.tight)
                     .accessibilityHidden(true)
                 status
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .background(Color.page)
-            .navigationTitle(Text(verbatim: "Note \(question.number)"))
-            .navigationSubtitle(Text(verbatim: question.q))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                SheetClose(label: "Close note") { dismiss() }
-            }
+            .sheetHeader("Note \(question.number)", closeLabel: "Close note") { dismiss() }
         }
         .tint(.brand)
         .presentationDetents([.medium, .large])
@@ -56,18 +55,18 @@ struct NotePanel: View {
 
     private var editor: some View {
         TextEditor(text: Binding(get: { draft.text }, set: { draft.edit($0) }))
-            .environment(\.font, .inter(.regular, size: 16, relativeTo: .body))
+            .environment(\.font, TextStyle.body.font)
             .foregroundStyle(.ink)
             .scrollContentBackground(.hidden)
             .focused($focused)
             .padding(8)
             .frame(minHeight: 128, maxHeight: .infinity)
-            .background(.surface, in: .rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.controlBorder) }
+            .background(.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.controlBorder) }
             .overlay(alignment: .topLeading) {
                 if draft.text.isEmpty {
                     Text(verbatim: Self.placeholder)
-                        .font(.inter(.regular, size: 16, relativeTo: .body))
+                        .textStyle(.body)
                         .foregroundStyle(Color.placeholder)
                         .padding(.horizontal, 13)
                         .padding(.vertical, 16)

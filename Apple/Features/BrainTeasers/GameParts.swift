@@ -30,8 +30,8 @@ struct GameHeading: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).textStyle(.title).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
-            Text(date).textStyle(.label).foregroundStyle(.cardBody)
+            Text(title).textStyle(.largeTitle).foregroundStyle(.inkStrong).accessibilityAddTraits(.isHeader)
+            Text(date).textStyle(.callout).foregroundStyle(.cardBody)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -46,12 +46,12 @@ struct GameFinished: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Divider().padding(.bottom, 16)
-            Text(line).textStyle(.title).foregroundStyle(.inkStrong)
+            Text(line).textStyle(.title1).foregroundStyle(.inkStrong)
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { actions }
-                VStack(alignment: .leading, spacing: 8) { actions }
+                HStack(spacing: Space.tight) { actions }
+                VStack(alignment: .leading, spacing: Space.tight) { actions }
             }
-            .padding(.top, 12)
+            .padding(.top, Space.snug)
         }
         .padding(.top, 20)
         .accessibilityElement(children: .contain)

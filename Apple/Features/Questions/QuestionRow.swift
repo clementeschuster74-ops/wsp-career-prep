@@ -100,6 +100,9 @@ struct QuestionRow: View {
 
     private var x: Question { question }
     private var stacked: Bool { !regularWidth || dynamicTypeSize.isAccessibilitySize }
+    /// The row's own side padding on iPhone (the page gutter, 20 pt), inside its tint and rules so
+    /// they run edge to edge; the iPad's column brings its own gutter.
+    private var sidePadding: CGFloat { regularWidth ? 0 : Space.gutter }
     private var starred: Bool { progress.state.starred[x.id] == true }
     private var tag: QuestionMeta.Tag? { progress.state.tags[x.id] }
     private var note: String? { progress.noteOf(x.id).flatMap { $0.isEmpty ? nil : $0 } }
@@ -154,24 +157,15 @@ struct QuestionRow: View {
     @ViewBuilder private var main: some View {
         Group {
             if stacked {
-                // The web's phone grid: the number's 44 pt line shares its height with the marks.
-                // Open sits at the right, centred on the question (owner, 2026-10-23: "a more
-                // obvious call to action"); the wordings open under all of it.
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .center, spacing: 0) {
-                        ZStack(alignment: .topTrailing) {
-                            VStack(alignment: .leading, spacing: 0) {
-                                rowButton
-                                metaLine.padding(.top, 4)
-                            }
-                            actions
-                        }
-                        openButton
-                    }
-                    details(inset: 0)
+                // Redesign (Figma 10): one ID line, the number with its last result and its
+                // frequency and difficulty glyphs, the three marks at its trailing edge; the
+                // question under it in full. The wordings live on the question's page.
+                ZStack(alignment: .topTrailing) {
+                    rowButton
+                    actions
                 }
-                .padding(.top, 4)
-                .padding(.bottom, 14)
+                .padding(.horizontal, sidePadding)
+                .padding(.bottom, Space.base)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .center, spacing: 4) {
@@ -207,14 +201,16 @@ struct QuestionRow: View {
     private var rowButton: some View {
         Button { toggleAnswer(!quickOpen) } label: {
             if stacked {
-                VStack(alignment: .leading, spacing: 4) {
-                    // The number, then its last score, on the marks' line (the score under it
-                    // when large text leaves no room beside it).
-                    Flow(spacing: 10, rowSpacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
+                    // The number, its last result, frequency and difficulty, the note's glyph; the
+                    // marks' room kept at the right, so a long line wraps under them.
+                    Flow(spacing: Space.tight, rowSpacing: 2) {
                         RowNumber(number: x.number)
                         if let score = lastScore {
                             RowScore(score: score, band: Progress.scoreBandOf(drill))
                         }
+                        QuestionMetaLine(question: x, tier: tier, notAsked: notAsked, hideWays: true)
+                        if note != nil { NoteGlyph() }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .padding(.trailing, actionsWidth + 4)
@@ -225,7 +221,7 @@ struct QuestionRow: View {
                     RowNumber(number: x.number)
                         .frame(width: numberColumn, alignment: .leading)
                         .padding(.top, 2.5)
-                    RowWording(text: x.q)
+                    RowWording(text: x.q, compact: false)
                 }
             }
         }
@@ -288,7 +284,7 @@ struct QuestionRow: View {
                 if option.id == .mastered { starButton }
             }
         }
-        .font(RowType.mark)
+        .font(stacked ? RowType.markPhone : RowType.mark)
         // Icon-only controls stop growing here; VoiceOver and the Large Content Viewer name them.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { actionsWidth = $0 }
@@ -357,15 +353,25 @@ struct QuestionRow: View {
     // MARK: - The answer
 
     private var answer: some View {
-        RowAnswer(answer: x.a, note: note)
-            .frame(maxWidth: readingWidth, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, stacked ? 0 : answerInset)
-            .padding(.trailing, stacked ? 0 : 12)
-            .padding(.top, 12)
-            .padding(.bottom, 24)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text(verbatim: "Answer for \(x.number)"))
+        VStack(alignment: .leading, spacing: 0) {
+            RowAnswer(answer: x.a, note: note, compact: stacked)
+                .frame(maxWidth: readingWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if stacked {
+                // The chevron that opened the page is gone from the row; the open answer offers it.
+                Button("Open question") { openQuestion() }
+                    .pillButton(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, Space.tight)
+            }
+        }
+        .padding(.horizontal, stacked ? sidePadding : 0)
+        .padding(.leading, stacked ? 0 : answerInset)
+        .padding(.trailing, stacked ? 0 : 12)
+        .padding(.top, 12)
+        .padding(.bottom, stacked ? Space.base : 24)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: "Answer for \(x.number)"))
     }
 
     // MARK: - Actions
@@ -412,6 +418,8 @@ private enum RowType {
     static let questionLineSpacing: CGFloat = 5
     /// The marks at 28 pt, scaling with Title 2 (owner, 2026-10-22: bigger than the web's 26 px).
     static let mark = Font.custom(TextStyle.Weight.regular.postScriptName, size: 28, relativeTo: .title2)
+    /// The redesign's 22 pt marks on iPhone (Figma 10), each in a 44 pt target.
+    static let markPhone = Font.custom(TextStyle.Weight.regular.postScriptName, size: 22, relativeTo: .title3)
     /// `text-[15px] leading-relaxed`: the answer and the note.
     static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
     static let answerLineSpacing: CGFloat = 6
@@ -435,11 +443,13 @@ private struct RowNumber: View {
 
 private struct RowWording: View {
     let text: String
+    /// The redesign's Body 17 on iPhone; the desktop row keeps its 15 pt.
+    var compact = true
 
     var body: some View {
         Text(verbatim: text)
-            .font(RowType.question)
-            .lineSpacing(RowType.questionLineSpacing)
+            .font(compact ? TextStyle.body.font : RowType.question)
+            .lineSpacing(compact ? 3 : RowType.questionLineSpacing)
             .foregroundStyle(.inkStrong)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -480,6 +490,19 @@ private struct RowMeta: View {
     }
 }
 
+/// The note's pen glyph on a row's ID line; VoiceOver hears "Your note".
+private struct NoteGlyph: View {
+    var body: some View {
+        // lucide NotebookPen, 16 px at a 1.75 stroke.
+        MetaSymbol("lucide.notebook-pen", size: 16, weight: .regular)
+            .foregroundStyle(.iconMuted)
+            .frame(minHeight: 28)
+            .help("Your note")
+            .accessibilityElement()
+            .accessibilityLabel("Your note")
+    }
+}
+
 /// The last drill's band as its ring alone; the band's name ("Almost There") is its tooltip and
 /// VoiceOver label.
 private struct RowScore: View {
@@ -501,20 +524,22 @@ private struct RowScore: View {
 private struct RowAnswer: View {
     let answer: String
     let note: String?
+    /// iPhone: the redesign's Body 17.
+    var compact = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             AnswerText(text: answer)
-                .font(RowType.answer)
-                .lineSpacing(RowType.answerLineSpacing)
+                .font(compact ? TextStyle.body.font : RowType.answer)
+                .lineSpacing(compact ? 4 : RowType.answerLineSpacing)
                 .foregroundStyle(.ink)
             if let note {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     MetaSymbol("lucide.notebook-pen", size: 16, weight: .regular)
                         .foregroundStyle(.iconMuted)
                     Text(verbatim: note)
-                        .font(RowType.answer)
-                        .lineSpacing(RowType.answerLineSpacing)
+                        .font(compact ? TextStyle.body.font : RowType.answer)
+                        .lineSpacing(compact ? 4 : RowType.answerLineSpacing)
                         .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -535,11 +560,11 @@ private struct RowAnswer: View {
     static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
         return ui.icon.image(filled: on && ui.filled)
-            .foregroundStyle(on ? Color(ui.mark) : .ink)
+            .foregroundStyle(on ? Color(ui.mark) : .muted)
     }
 
     static func star(on: Bool) -> some View {
-        StarMark(on: on).foregroundStyle(.ink)
+        StarMark(on: on).foregroundStyle(.muted)
     }
 
     /// lucide ChevronRight at a 1.75 stroke (regular), 22 pt beside the 28 pt marks.
@@ -610,7 +635,7 @@ private struct QuickOpenPeek: View {
             .padding(.top, 4)
             .padding(.bottom, 14)
             .background(Color.tab)
-            RowAnswer(answer: question.a, note: note)
+            RowAnswer(answer: question.a, note: note, compact: true)
                 .padding(.horizontal, 12)
                 .padding(.top, 12)
                 .padding(.bottom, 24)

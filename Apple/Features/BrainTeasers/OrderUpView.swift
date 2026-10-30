@@ -61,8 +61,8 @@ struct OrderUpView: View {
         let off = run.misplaced
         return VStack(alignment: .leading, spacing: 0) {
             Text("Question \(run.round + 1) of \(run.rounds.count)")
-                .textStyle(.label).foregroundStyle(.cardBody).padding(.top, 16)
-            Text("“\(r.question.q)”").textStyle(.title).foregroundStyle(.inkStrong).padding(.top, 12)
+                .textStyle(.callout).foregroundStyle(.cardBody).padding(.top, Space.base)
+            Text("“\(r.question.q)”").textStyle(.title1).foregroundStyle(.inkStrong).padding(.top, Space.snug)
 
             VStack(spacing: 8) {
                 ForEach(r.steps.indices, id: \.self) { slot($0) }
@@ -73,8 +73,9 @@ struct OrderUpView: View {
 
             if run.isChecked {
                 let line = off > 0 ? "\(off) of \(r.steps.count) steps out of place." : "All in order."
-                Text(line).textStyle(.label).foregroundStyle(.inkStrong).padding(.top, 16)
-                Button(run.isLast ? "See results" : "Next question", action: next).pillButton(.primary).padding(.top, 12)
+                Text(line).textStyle(.body).foregroundStyle(.inkStrong).padding(.top, Space.base)
+                Button(action: next) { Text(run.isLast ? "See results" : "Next question").frame(maxWidth: .infinity) }
+                    .pillButton(.primary, size: .large).padding(.top, Space.snug)
             } else {
                 if !run.left.isEmpty {
                     VStack(spacing: 8) {
@@ -84,23 +85,22 @@ struct OrderUpView: View {
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Steps to place")
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { buttons }
-                    VStack(alignment: .leading, spacing: 8) { buttons }
-                }
-                .padding(.top, 16)
+                // Check, the screen's main action, full width, Undo under it (Figma 19).
+                VStack(spacing: Space.snug) { buttons }
+                    .padding(.top, Space.base)
             }
         }
     }
 
     @ViewBuilder private var buttons: some View {
-        Button("Undo") { run.undo() }.pillButton(.secondary).disabled(run.placed.isEmpty)
-        Button("Check") {
+        Button {
             run.check()
             checks += 1
             AccessibilityNotification.Announcement(run.misplaced > 0 ? "\(run.misplaced) steps out of place." : "All in order.").post()
-        }
-        .pillButton(.primary).disabled(!run.left.isEmpty)
+        } label: { Text("Check").frame(maxWidth: .infinity) }
+        .pillButton(.primary, size: .large).disabled(!run.left.isEmpty)
+        Button { run.undo() } label: { Text("Undo").frame(maxWidth: .infinity) }
+            .pillButton(.secondary).disabled(run.placed.isEmpty)
     }
 
     private func next() {
@@ -112,12 +112,17 @@ struct OrderUpView: View {
             run.place(index)
         } label: {
             Text(run.current.shuffled[index])
-                .textStyle(.label)
+                .textStyle(.body)
+                .foregroundStyle(Color.inkStrong)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 10)
+                .padding(.vertical, Space.snug)
+                .padding(.horizontal, Space.base)
+                .background(.surface, in: RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Corner.tile, style: .continuous).strokeBorder(.cardBorderHover))
+                .contentShape(RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
         }
-        .outlineButton(.box, border: .cardBorderHover, foreground: .inkStrong)
+        .buttonStyle(.plain)
     }
 
     /// A place in the order: empty and dashed, a step placed, and once checked right or wrong.
@@ -126,7 +131,7 @@ struct OrderUpView: View {
         let bad = run.isChecked && run.isWrong(slot)
         let correct = run.current.steps[slot]
         return HStack(alignment: .top, spacing: 12) {
-            Text("\(slot + 1)").textStyle(.caption).monospacedDigit().foregroundStyle(.muted)
+            Text("\(slot + 1)").textStyle(.callout).monospacedDigit().foregroundStyle(.muted)
                 .frame(width: 16, height: 44)
             HStack(alignment: .top, spacing: 8) {
                 if let step {
@@ -137,9 +142,9 @@ struct OrderUpView: View {
                             .frame(height: 20)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(step).textStyle(.label).foregroundStyle(.inkStrong)
+                        Text(step).textStyle(.body).foregroundStyle(.inkStrong)
                         if bad {
-                            Text("Should be: \(correct)").textStyle(.label).foregroundStyle(.cardBody)
+                            Text("Should be: \(correct)").textStyle(.callout).foregroundStyle(.cardBody)
                         }
                     }
                 }
@@ -147,9 +152,9 @@ struct OrderUpView: View {
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(slotFill(step: step, bad: bad), in: RoundedRectangle(cornerRadius: 8))
+            .background(slotFill(step: step, bad: bad), in: RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: Corner.tile, style: .continuous)
                     .strokeBorder(slotBorder(step: step, bad: bad), style: StrokeStyle(lineWidth: 1, dash: step == nil ? [4, 3] : []))
             }
             .accessibilityElement(children: .ignore)
@@ -158,12 +163,12 @@ struct OrderUpView: View {
     }
 
     private func slotBorder(step: String?, bad: Bool) -> Color {
-        guard step != nil else { return .cardBorderHover }
+        guard step != nil else { return .clear }
         return run.isChecked ? (bad ? .levelHard : .levelEasy) : .inkStrong
     }
 
     private func slotFill(step: String?, bad: Bool) -> Color {
-        guard step != nil, run.isChecked else { return step == nil ? .clear : .surface }
+        guard step != nil, run.isChecked else { return step == nil ? .row : .surface }
         return (bad ? Color.levelHard : .levelEasy).opacity(0.1)
     }
 

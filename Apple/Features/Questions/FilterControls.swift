@@ -112,6 +112,8 @@ struct FilterMenu: View {
     let onToggle: (String, String) -> Void
     let onClear: () -> Void
     let lead: AnyView?
+    /// iPhone's search field, beside the Filters button (Figma 10); `lead` and the chips follow.
+    let beside: AnyView?
 
     init(
         facets: [FilterControls.Facet],
@@ -119,7 +121,8 @@ struct FilterMenu: View {
         chips: [FilterControls.FilterChip],
         onToggle: @escaping (String, String) -> Void,
         onClear: @escaping () -> Void,
-        lead: AnyView? = nil
+        lead: AnyView? = nil,
+        beside: AnyView? = nil
     ) {
         self.facets = facets
         self.sort = sort
@@ -127,6 +130,7 @@ struct FilterMenu: View {
         self.onToggle = onToggle
         self.onClear = onClear
         self.lead = lead
+        self.beside = beside
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -134,7 +138,18 @@ struct FilterMenu: View {
 
     var body: some View {
         Group {
-            if let lead {
+            if let beside {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        beside
+                        filtersButton
+                    }
+                    if let lead { lead }
+                    if !chips.isEmpty {
+                        Flow(spacing: 8) { chipItems }
+                    }
+                }
+            } else if let lead {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
                         lead
@@ -170,21 +185,15 @@ struct FilterMenu: View {
     private var filtersButton: some View {
         let on = chips.count
         return Button { open.toggle() } label: {
-            MetaSymbol("lucide.sliders-horizontal", size: 16, weight: .medium)
-                .foregroundStyle(open ? Color.onInk : .ink)
-                .overlay(alignment: .topTrailing) {
-                    if on > 0 {
-                        Circle()
-                            .fill(Color.brand)
-                            .frame(width: 10, height: 10)
-                            .overlay(Circle().strokeBorder(open ? Color.inkStrong : .page, lineWidth: 2))
-                            .offset(x: 7, y: -7)
-                            .transition(.opacity)
-                    }
-                }
+            filtersGlyph(on: on)
         }
+        #if os(iOS)
+        // The redesign's 44 pt tile (radius 14), the same height as the search field beside it.
+        .buttonStyle(.borderless)
+        #else
         // Page at rest, the web's no fill.
         .outlineButton(.box, fill: open ? .inkStrong : .page, border: open ? .inkStrong : .controlBorder)
+        #endif
         .help("Filters")
         // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
         // next line (ToolbarFlow), as the web's Filters button wraps.
@@ -201,6 +210,32 @@ struct FilterMenu: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    /// The Filters glyph with its "something is on" dot, on the iPhone's tile or the Mac's box.
+    private func filtersGlyph(on: Int) -> some View {
+        let glyph = MetaSymbol("lucide.sliders-horizontal", size: 16, weight: .medium)
+            .foregroundStyle(open ? Color.onInk : .ink)
+            .overlay(alignment: .topTrailing) {
+                if on > 0 {
+                    Circle()
+                        .fill(Color.brand)
+                        .frame(width: 10, height: 10)
+                        .overlay(Circle().strokeBorder(open ? Color.inkStrong : .page, lineWidth: 2))
+                        .offset(x: 7, y: -7)
+                        .transition(.opacity)
+                }
+            }
+        #if os(iOS)
+        let tile = RoundedRectangle(cornerRadius: Corner.tile, style: .continuous)
+        return glyph
+            .frame(width: 44, height: 44)
+            .background(open ? Color.inkStrong : .surface, in: tile)
+            .overlay(tile.strokeBorder(open ? Color.inkStrong : .controlBorder))
+            .contentShape(tile)
+        #else
+        return glyph
+        #endif
     }
 }
 
@@ -255,7 +290,9 @@ struct FilterChipButton: View {
     }
 }
 
-/// The Filters list, the same in the iPhone sheet and the iPad and Mac popover.
+/// The Filters list, the same in the iPhone sheet and the iPad and Mac popover: a title row with the
+/// close circle, then one grouped card per facet (Frequency, Difficulty, Score) and Sort by, then
+/// Clear filters. An option that's on is bold Prep Cyan on Brand Soft, with no check.
 private struct FilterList: View {
     let facets: [FilterControls.Facet]
     let sort: FilterControls.SortMenu?
@@ -267,44 +304,37 @@ private struct FilterList: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                ForEach(facets) { f in
-                    SwiftUI.Section {
-                        ForEach(f.options) { o in
-                            row(o.label, icon: o.icon, on: f.selected.contains(o.id)) { onToggle(f.key, o.id) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.section) {
+                    ForEach(facets) { f in
+                        SheetGroup(title: f.label) {
+                            ForEach(f.options) { o in
+                                row(o.label, icon: o.icon, on: f.selected.contains(o.id)) { onToggle(f.key, o.id) }
+                            }
                         }
-                    } header: {
-                        header(f.label, icon: f.icon)
                     }
-                }
-                if let sort {
-                    SwiftUI.Section {
-                        ForEach(sort.options) { o in
-                            row(o.label, icon: o.icon, on: o.id == sort.value) { sort.onChange(o.id) }
+                    if let sort {
+                        SheetGroup(title: "Sort by") {
+                            ForEach(sort.options) { o in
+                                row(o.label, icon: o.icon, on: o.id == sort.value) { sort.onChange(o.id) }
+                            }
                         }
-                    } header: {
-                        // ArrowDownUp, mirrored as the bank's Sort chip draws it.
-                        header("Sort by", icon: AnyView(MetaSymbol("arrow.up.arrow.down", size: 16, weight: .regular).scaleEffect(x: -1, y: 1)))
                     }
-                }
-                SwiftUI.Section {
                     Button(role: .destructive, action: onClear) {
                         Text(verbatim: "Clear filters")
                             // The web's Level Hard, Icon Faint while nothing is on, not the system red.
                             .foregroundStyle(anyOn ? Color.levelHard : .iconFaint)
                     }
+                    .pillButton(.quiet)
                     .disabled(!anyOn)
+                    .frame(maxWidth: .infinity)
                 }
+                .padding(.horizontal, Space.gutter)
+                .padding(.top, Space.snug)
+                .padding(.bottom, Space.loose)
             }
-            .formStyle(.grouped)
-            .textStyle(.body)
-            .navigationTitle(Text(verbatim: "Filters"))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                SheetClose(label: "Close") { dismiss() }
-            }
+            .background(.page)
+            .sheetHeader("Filters") { dismiss() }
         }
         // The popover's size on iPad and the Mac; the sheet ignores it.
         .frame(idealWidth: 340, idealHeight: 560)
@@ -318,38 +348,32 @@ private struct FilterList: View {
         facets.flatMap(\.selected) + [sort?.value ?? ""]
     }
 
-    private func header(_ title: String, icon: AnyView?) -> some View {
-        HStack(spacing: 6) {
-            if let icon { icon.foregroundStyle(Color.iconMuted).accessibilityHidden(true) }
-            Text(verbatim: title)
-        }
-        .font(.inter(.medium, size: 13, relativeTo: .footnote))
-        .foregroundStyle(Color.muted)
-        .textCase(nil)
-    }
-
-    /// An option: its icon and label; when it's on, bold Prep Cyan on the row's Brand Soft fill,
-    /// with no check (the app's chosen-option style).
+    /// An option: its icon and label; when it's on, bold Prep Cyan on Brand Soft, no check (the
+    /// app's chosen-option style).
     private func row(_ title: String, icon: AnyView?, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                if let icon {
-                    Label { Text(verbatim: title) } icon: { icon }
-                } else {
-                    Text(verbatim: title)
+            HStack(spacing: 14) {
+                Group {
+                    if let icon { icon } else { Color.clear }
                 }
+                .frame(width: 22)
+                .accessibilityHidden(true)
+                Text(verbatim: title)
+                    .textStyle(.title)
+                    .fontWeight(on ? .bold : .semibold)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .fontWeight(on ? .semibold : .regular)
             .foregroundStyle(on ? Color.brand : .inkStrong)
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.snug)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .background(on ? Color.brandSoft : .clear, in: Rectangle())
             .contentShape(Rectangle())
         }
-        .listRowBackground(on ? Color.brandSoft : nil)
-        #if os(macOS)
-        // A Form draws a push button otherwise; the row is the target, borderless keeping the
-        // focus ring.
-        .buttonStyle(.borderless)
-        #endif
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: title))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

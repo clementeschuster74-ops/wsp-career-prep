@@ -61,7 +61,7 @@ struct GroupItView: View {
         VStack(alignment: .leading, spacing: 0) {
             BackToWeek(onBack: onBack)
             GameHeading(title: "Group It", date: games.longDate(day)).padding(.top, 8)
-            Text("Make four groups of four.").textStyle(.body).foregroundStyle(.ink).padding(.top, 16)
+            Text("Make four groups of four.").textStyle(.body).foregroundStyle(.ink).padding(.top, Space.base)
 
             if !shown.isEmpty {
                 VStack(spacing: 8) {
@@ -96,16 +96,16 @@ struct GroupItView: View {
     private func groupRow(_ index: Int) -> some View {
         let g = round.puzzle.groups[index]
         return VStack(alignment: .leading, spacing: 2) {
-            Text(g.label).textStyle(.label).foregroundStyle(.inkStrong)
-            Text(g.words.joined(separator: ", ")).textStyle(.label).foregroundStyle(.ink)
+            Text(g.label).textStyle(.title).foregroundStyle(.inkStrong)
+            Text(g.words.joined(separator: ", ")).textStyle(.callout).foregroundStyle(.ink)
             if over {
-                Text(g.why).textStyle(.caption).foregroundStyle(.cardBody).padding(.top, 2)
+                Text(g.why).textStyle(.callout).foregroundStyle(.cardBody).padding(.top, 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Self.tint[index], in: RoundedRectangle(cornerRadius: 8))
+        .background(Self.tint[index], in: RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -134,12 +134,18 @@ struct GroupItView: View {
             round.toggle(word)
         } label: {
             Text(word)
+                // Footnote size: four columns need it to keep every word whole (Figma 18).
                 .textStyle(.label)
+                .foregroundStyle(on ? Color.onInk : .inkStrong)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 40, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
                 .padding(.vertical, 8)
+                .padding(.horizontal, 4)
+                .background(on ? Color.inkStrong : .surface, in: RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Corner.tile, style: .continuous).strokeBorder(on ? Color.inkStrong : .cardBorderHover))
+                .contentShape(RoundedRectangle(cornerRadius: Corner.tile, style: .continuous))
         }
-        .outlineButton(.box, fill: on ? .inkStrong : nil, border: on ? .inkStrong : .cardBorderHover, foreground: on ? .onInk : .inkStrong)
+        .buttonStyle(.plain)
         .accessibilityLabel("Tile: \(word)")
         .accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -149,7 +155,7 @@ struct GroupItView: View {
     private var status: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Text("Mistakes left").textStyle(.label).foregroundStyle(.cardBody)
+                Text("Mistakes left").textStyle(.callout).foregroundStyle(.cardBody)
                 HStack(spacing: 6) {
                     ForEach(0..<Games.maxMistakes, id: \.self) { i in
                         Circle()
@@ -162,24 +168,32 @@ struct GroupItView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Mistakes left: \(Games.maxMistakes - round.mistakes) of \(Games.maxMistakes)")
             Text(round.note)
-                .textStyle(.label).foregroundStyle(.inkStrong)
+                .textStyle(.callout).foregroundStyle(.inkStrong)
                 .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
         }
         .padding(.top, 16)
     }
 
     private var actions: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { buttons }
-            VStack(alignment: .leading, spacing: 8) { buttons }
+        // Submit, the screen's main action, full width; the two quiet ones under it (Figma 18).
+        VStack(spacing: Space.snug) {
+            Button(action: submit) { Text("Submit").frame(maxWidth: .infinity) }
+                .pillButton(.primary, size: .large)
+                .disabled(round.picked.count != 4)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.snug) { secondary }
+                VStack(spacing: Space.snug) { secondary }
+            }
         }
-        .padding(.top, 8)
+        .padding(.top, Space.base)
     }
 
-    @ViewBuilder private var buttons: some View {
-        Button("Shuffle") { round.shuffleTiles(seed: Int(Date().timeIntervalSince1970 * 1000)) }.pillButton(.secondary)
-        Button("Deselect all") { round.deselectAll() }.pillButton(.secondary).disabled(round.picked.isEmpty)
-        Button("Submit", action: submit).pillButton(.primary).disabled(round.picked.count != 4)
+    @ViewBuilder private var secondary: some View {
+        Button { round.shuffleTiles(seed: Int(Date().timeIntervalSince1970 * 1000)) } label: { Text("Shuffle").frame(maxWidth: .infinity) }
+            .pillButton(.secondary)
+        Button { round.deselectAll() } label: { Text("Deselect all").frame(maxWidth: .infinity) }
+            .pillButton(.secondary)
+            .disabled(round.picked.isEmpty)
     }
 
     private func submit() {

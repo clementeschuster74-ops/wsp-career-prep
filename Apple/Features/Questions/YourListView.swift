@@ -52,7 +52,7 @@ struct YourListView<Header: View>: View {
     @State private var width: CGFloat = 0
 
     /// The web's `--workspace-gutter`: 12 px on phones, clamp(28px, 3.5vw, 64px) wider.
-    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
+    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : Space.gutter }
 
     var body: some View {
         List {
@@ -78,7 +78,8 @@ struct YourListView<Header: View>: View {
                 .overlay(alignment: .bottom) { rule }
                 .overlay(alignment: .top) { if x.id == questions.first?.id { rule } }
                 .buttonStyle(.plain)
-                .modifier(ListColumn(gutter: gutter))
+                // iPhone: the row pads its own sides, so its tint and rules run edge to edge.
+                .modifier(ListColumn(gutter: isRegularWidth ? gutter : 0))
             }
         }
         .listStyle(.plain)
