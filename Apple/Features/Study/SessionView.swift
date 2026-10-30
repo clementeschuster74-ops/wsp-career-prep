@@ -685,9 +685,7 @@ private struct SessionScreen: View {
             if let props { SessionRailButton(props) { railChoice = !railShown } }
         }
         // "In this session" (S-35, S-37): a trailing column on iPad and Mac, a sheet on iPhone.
-        .inspector(isPresented: Binding(get: { props != nil && railShown }, set: { railChoice = $0 })) {
-            if let props { SessionRailInspector(props) { railChoice = false } }
-        }
+        .railPresentation(props, shown: Binding(get: { props != nil && railShown }, set: { railChoice = $0 }), regular: regular)
         .composerFileImporter(isPresented: $importing, files: $model.files, text: shown, notice: $model.notice, field: $field)
         // The picker presents its own sheet and hands the question back after it closes (S-29).
         .background {
@@ -975,4 +973,34 @@ private struct MessageView: View {
     .environment(router)
     .environment(ProgressStore(fileURL: nil))
     .environment(DraftStore(defaults: nil))
+}
+
+// MARK: - "In this session" presentation
+
+private extension View {
+    /// The rail's inspector: a trailing column where the width allows. On iPhone the system
+    /// inspector, even closed, snapped the whole AI Coach stack back to its start screen a moment
+    /// after a session opened (so no chip or row could open one), so a compact width presents the
+    /// same `SessionRailInspector` as a plain sheet, whose detents and Close it already carries.
+    func railPresentation(_ props: SessionRail.Props?, shown: Binding<Bool>, regular: Bool) -> some View {
+        modifier(RailPresentation(props: props, shown: shown, regular: regular))
+    }
+}
+
+private struct RailPresentation: ViewModifier {
+    let props: SessionRail.Props?
+    @Binding var shown: Bool
+    let regular: Bool
+
+    func body(content: Content) -> some View {
+        if regular {
+            content.inspector(isPresented: $shown) { rail }
+        } else {
+            content.sheet(isPresented: $shown) { rail }
+        }
+    }
+
+    @ViewBuilder private var rail: some View {
+        if let props { SessionRailInspector(props) { shown = false } }
+    }
 }
