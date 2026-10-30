@@ -63,13 +63,13 @@ struct KeyPointList: View {
     private func text(_ point: (warn: Bool, text: String)) -> Text {
         guard point.warn else { return Text(verbatim: point.text) }
         let prefix = Text("Watch out: ")
-            .font(.custom(TextStyle.Weight.medium.postScriptName, size: 14.5, relativeTo: .body))
+            .font(TextStyle.bodyMedium.font)
             .foregroundStyle(.inkStrong)
         return Text("\(prefix)\(Text(verbatim: point.text))")
     }
 
-    /// The web's `text-[14.5px]`, growing with Dynamic Type.
-    private static let font = Font.custom(TextStyle.Weight.regular.postScriptName, size: 14.5, relativeTo: .body)
+    /// Body 17 (the redesign's answer type), growing with Dynamic Type.
+    private static let font = TextStyle.body.font
 
     /// The web's `WATCH_OUT.test(point)` and `point.replace(WATCH_OUT, '')` for `/^Watch out:\s*/i`:
     /// the prefix is matched by `Drill.isWatchOut` (ASCII case-folding, as without the `u` flag), and

@@ -18,6 +18,7 @@ struct TeasersTab<Header: View>: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(RoleStore.self) private var roleStore
     @Environment(\.content) private var content
+    @Environment(\.isRegularWidth) private var regular
 
     var body: some View {
         if let games = content.games.map({ Games(content: $0) }) {
@@ -25,7 +26,7 @@ struct TeasersTab<Header: View>: View {
                 header
                     .frame(maxWidth: 960, alignment: .leading)
                     .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, regular ? 12 : Space.gutter)
                 BrainTeasersView(
                     games: games, catalog: content, role: roleStore.role, now: Date(),
                     results: Self.results(progress.state),

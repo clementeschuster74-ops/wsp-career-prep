@@ -1305,8 +1305,14 @@ extension View {
     /// PaperLbo.tsx:43; the Sets' `px-4 text-[13.5px]`), set inside the label, where it wins over
     /// the pill's label size; `sides` widens the outline's 14 pt to the web's 20 (`px-5`), or 16
     /// (`px-4`) with 2. The system's filled pill keeps its own sides (`sides: 0`).
-    func pillLabel(_ weight: WSPPrep.TextStyle.Weight = .regular, size: CGFloat = 14, sides: CGFloat = 6) -> some View {
+    /// On iPhone and iPad the redesign's pills (Pill v2) set their own 17 pt label and padding, so
+    /// the label is left alone there.
+    @ViewBuilder func pillLabel(_ weight: WSPPrep.TextStyle.Weight = .regular, size: CGFloat = 14, sides: CGFloat = 6) -> some View {
+        #if os(iOS)
+        self
+        #else
         font(.inter(weight, size: size, relativeTo: .subheadline))
             .padding(.horizontal, sides)
+        #endif
     }
 }
