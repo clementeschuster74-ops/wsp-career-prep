@@ -68,20 +68,12 @@ struct ResumePreviewView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Picker("Zoom", selection: $zoom) {
-                    ForEach(Zoom.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .accessibilityLabel("Resume zoom")
-                Spacer(minLength: 0)
-                if rendering {
-                    ProgressView()
-                        .accessibilityLabel("Updating preview")
-                }
-                score
+            // Side by side, stacked when the words don't fit (large text).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { bar(spread: true) }
+                VStack(alignment: .leading, spacing: 0) { bar(spread: false) }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.gutter)
             .frame(minHeight: 44)
             content
         }
@@ -90,16 +82,27 @@ struct ResumePreviewView: View {
         .task(id: RenderKey(generation: library.generation, attempt: attempt, active: active)) { if active { await render() } }
     }
 
+    @ViewBuilder private func bar(spread: Bool) -> some View {
+        Picker("Zoom", selection: $zoom) {
+            ForEach(Zoom.allCases) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.menu)
+        .accessibilityLabel("Resume zoom")
+        if spread { Spacer(minLength: 0) }
+        if rendering {
+            ProgressView()
+                .accessibilityLabel("Updating preview")
+        }
+        score
+    }
+
     private var score: some View {
         let resume = library.current ?? .null
         let value = ResumeReviewView.shown(review, resume, kind: .resume)
         return Button(action: onReview) {
             Label {
-                // The widest label held in place, so the pill keeps its width when the score comes.
-                ZStack(alignment: .leading) {
-                    Text(verbatim: "\(review.scoreName): Almost There").hidden()
-                    Text(verbatim: value.map { "\(review.scoreName): \(ResumeReview.band($0))" } ?? review.scoreName)
-                }
+                Text(verbatim: value.map { "\(review.scoreName): \(ResumeReview.band($0))" } ?? review.scoreName)
+                    .fixedSize(horizontal: true, vertical: false)
             } icon: {
                 Image(icon: "web.rb-review")
                     .font(.system(size: 20))

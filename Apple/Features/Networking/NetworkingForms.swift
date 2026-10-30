@@ -48,8 +48,17 @@ private struct CrmFormScaffold<Content: View>: View {
 
     var body: some View {
         NavigationStack {
-            Form { content }
-                .navigationTitle(title)
+            Form {
+                // Sheet header v2: the title at Title 1, left, under Cancel and Save (Figma 84).
+                Section {
+                    Text(title)
+                        .textStyle(.title1)
+                        .foregroundStyle(.inkStrong)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .resumeBareRow()
+                content
+            }
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
@@ -70,10 +79,10 @@ private struct CrmFormScaffold<Content: View>: View {
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if !error.isEmpty {
                         Text(error)
-                            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+                            .textStyle(.callout)
                             .foregroundStyle(.weak)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(16)
+                            .padding(Space.base)
                             .background(.bar)
                             .accessibilityAddTraits(.isStaticText)
                     }
