@@ -983,13 +983,13 @@ struct ChatView: View {
 
     // MARK: Composer
 
-    /// The empty chat's composer and starters, in the same place: the starter chips above it in a
-    /// new chat.
+    /// The empty chat's composer and starters, in the same place: ChatGPT's suggestion lines above it
+    /// in a new chat, as the start screen's.
     private var dock: some View {
         VStack(spacing: 0) {
             if empty, general, model.notice == nil, !live.voiceActive {
                 starters
-                    .padding(.bottom, Space.snug)
+                    .padding(.bottom, 8)
             }
             AIComposer(
                 value: model.draft,

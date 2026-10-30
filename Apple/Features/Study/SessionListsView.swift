@@ -5,12 +5,11 @@ import SwiftUI
 // (SessionsOverview). Both read the student's study sessions and mock interviews (SessionItems),
 // the For you picks (ForYou, from WeakLessons) and, for Mock interview, the suggested interviews
 // (MockSuggestions).
-//   JumpBackIn (C-07): three chips, as Chat's starters (Figma "Starter chip", 2026-10-29), each a
-//   different kind of step where there are enough (the newest session to pick up, a session that
-//   teaches a weak spot, one new from your list; for Mock, its suggestions with their length as
-//   muted meta). Where each stands is said to VoiceOver only. "See all sessions" (or "Browse all
-//   interviews") is the last chip. While Study has a search, the three sessions that match best;
-//   with none, nothing is drawn.
+//   JumpBackIn (C-07): three rows, as Chat's starters, each a different kind of step where there
+//   are enough (the newest session to pick up, a session that teaches a weak spot, one new from
+//   your list; for Mock, its suggestions with their length), each with its own icon. Where each
+//   stands is said to VoiceOver only. See all sits at the last row's end, in Brand. While Study has
+//   a search, the three sessions that match best; with none, nothing is drawn.
 //   SessionsOverview (C-08): In progress (kind icon, title, next step, meter, when; three, then
 //   Show all N / Show fewer), For you (the lesson's duotone icon and title), Finished (kind icon,
 //   title, shaky count, score and day, arrow; the whole row opens it). An empty section is not
@@ -211,14 +210,14 @@ private struct JumpBackInList: View, Equatable {
         if let list = SessionLists.jumpBackIn(type, query, progress.state, roles.role, in: catalog) {
             ActionList(title: list.title) {
                 ForEach(list.rows) { row in
-                    StarterChip(title: row.title, meta: row.time, hidden: row.hidden) {
-                        open(row.target)
-                    }
-                }
-                // See all as the last chip: the study library, or the interviews'.
-                if let seeAll = list.seeAll {
-                    StarterChip(title: seeAll == .mockHome ? "Browse all interviews" : "See all sessions") {
-                        router.open(seeAll)
+                    HStack(spacing: 8) {
+                        ActionRow(icon: row.icon.symbol, title: row.title, time: row.time, hidden: row.hidden) {
+                            open(row.target)
+                        }
+                        // See all at the last row's end, so the list keeps Chat's three lines.
+                        if row == list.rows.last, let seeAll = list.seeAll {
+                            SeeAllButton { router.open(seeAll) }
+                        }
                     }
                 }
             }
@@ -231,6 +230,32 @@ private struct JumpBackInList: View, Equatable {
         case .route(let route): router.open(route)
         case .mockSetup(let id): CoachMode.openMockSetup(id, router: router)
         }
+    }
+}
+
+/// `.coach-see-all`: "See all" and an arrow in 15 pt medium Brand, at least 44 pt tall.
+private struct SeeAllButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Text("See all")
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 15, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+            .foregroundStyle(.brand)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .contentShape(.rect(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.borderless)
+        .fixedSize()
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
     }
 }
 

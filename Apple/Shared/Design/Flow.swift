@@ -9,8 +9,6 @@ import SwiftUI
 struct Flow: Layout {
     var spacing: CGFloat
     var rowSpacing: CGFloat?
-    /// Each row centered in the width it is given (the Coach's starter chips), not left aligned.
-    var centered = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         arrange(proposal.width ?? .infinity, subviews).size
@@ -24,7 +22,6 @@ struct Flow: Layout {
 
     private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
         let rowGap = rowSpacing ?? spacing
-        let centered = centered && width.isFinite
         var lines: [[(index: Int, size: CGSize)]] = [[]]
         var lineWidth: CGFloat = 0
         for (index, view) in subviews.enumerated() {
@@ -41,13 +38,12 @@ struct Flow: Layout {
         var y: CGFloat = 0, widest: CGFloat = 0
         for line in lines where !line.isEmpty {
             let height = line.map { $0.size.height }.max() ?? 0
-            let used = line.reduce(0) { $0 + $1.size.width + spacing } - spacing
-            var cursor: CGFloat = centered ? max(0, (width - used) / 2) : 0
+            var cursor: CGFloat = 0
             for item in line {
                 frames[item.index] = CGRect(x: cursor, y: y + (height - item.size.height) / 2, width: item.size.width, height: item.size.height)
                 cursor += item.size.width + spacing
             }
-            widest = max(widest, centered ? width : cursor - spacing)
+            widest = max(widest, cursor - spacing)
             y += height + rowGap
         }
         return (frames, CGSize(width: max(widest, 0), height: max(y - rowGap, 0)))
