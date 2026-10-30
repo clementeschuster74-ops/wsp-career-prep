@@ -60,7 +60,7 @@ struct ResumeSectionView: View {
             Section {
                 if entries.isEmpty {
                     Text("No entries yet.")
-                        .font(.inter(.regular, size: 15, relativeTo: .body))
+                        .textStyle(.callout)
                         .foregroundStyle(.muted)
                         .listRowBackground(Color.card)
                 }
@@ -87,27 +87,20 @@ struct ResumeSectionView: View {
                     }
                 }
                 .onMove { from, to in ResumeNodes.move(entries, from: from, to: to, report: report) }
-            } header: {
-                #if os(iOS)
-                if !entries.isEmpty {
-                    HStack {
-                        Spacer()
-                        EditButton()
-                            .font(.inter(.medium, size: 16, relativeTo: .body))
-                            .textCase(nil)
-                    }
-                }
-                #endif
-            }
-            if let label = Self.addLabel(section) {
-                Section {
-                    Button { add() } label: { Label(label, icon: "lucide.plus") }
-                        .font(.inter(.medium, size: 16, relativeTo: .body))
-                        .foregroundStyle(.ink)
+                if let label = Self.addLabel(section) {
+                    Button { add() } label: { ResumeAddLabel(title: label) }
+                        .buttonStyle(.plain)
                         .listRowBackground(Color.card)
                 }
             }
         }
+        #if os(iOS)
+        .listSectionSpacing(Space.loose)
+        .toolbar {
+            // Edit reorders the items, at the bar's trailing edge as the redesign has it (Figma 77).
+            if !entries.isEmpty { ToolbarItem(placement: .primaryAction) { EditButton() } }
+        }
+        #endif
     }
 
     /// The web's add button for the section's kind.

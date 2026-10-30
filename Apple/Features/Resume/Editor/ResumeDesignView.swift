@@ -117,7 +117,7 @@ struct ResumeDesignView: View {
         } label: {
             HStack {
                 Text(name)
-                    .font(.inter(.semibold, size: 16, relativeTo: .headline))
+                    .textStyle(.title1)
                     .foregroundStyle(.inkStrong)
                 Spacer(minLength: 12)
                 Image(icon: expanded ? "lucide.minus" : "lucide.plus")

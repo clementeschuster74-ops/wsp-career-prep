@@ -18,8 +18,8 @@ import SwiftUI
 struct PlaceholderPage: View {
     let page: Page
     let message: String
-    /// The web's `size-7` icon.
-    @ScaledMetric(relativeTo: .title2) private var iconSize: CGFloat = 28
+    /// The redesign's empty-state glyph (Figma 86): 48 pt.
+    @ScaledMetric(relativeTo: .title2) private var iconSize: CGFloat = 48
     @Environment(\.isRegularWidth) private var regular
 
     // Explicit: the private @ScaledMetric would make the memberwise init file-private.
@@ -29,7 +29,7 @@ struct PlaceholderPage: View {
     }
 
     var body: some View {
-        EmptyState(message, message: regular ? page.blurb : nil, titleStyle: .placeholder) {
+        EmptyState(message, message: regular ? page.blurb : nil, titleStyle: .list) {
             page.icon
                 .font(.system(size: iconSize))
                 .foregroundStyle(.iconMuted)

@@ -8,13 +8,19 @@ import AppKit
 // resume-builder/app/app.js `experienceEditor`, `educationEditor`, `labeledEditor`,
 // `bulletEditor` and `addBulletControls` (app.js:510-560): the Resume tab's third level, one
 // item's fields as a system Form, with the web's labels, placeholders and order. A job lists its
-// bullets, each typed in place, then "Add bullet" and "Add transaction experience"; a transaction
-// group under a job is its own section with its heading, bullets and "Add bullet". A school lists
-// its details, then "Add detail".
+// bullets, each typed in place, with "Add" (Add bullet) in their heading and "Add transaction
+// experience" under them; a transaction group under a job is its own section with its heading,
+// bullets and "Add". A school lists its details, with "Add" (Add detail) in their heading.
 //
-// A bullet's ⋯ menu, also its context menu, holds the web's bullet actions: Copy bullet,
-// Duplicate bullet, Move into transaction experience (a bullet directly in a job), Hide from
-// resume or Show in resume, Delete bullet. Its swipe actions are Hide and Delete. A bullet keeps
+// The redesign's entry editor (Figma 78): each field a row with its label leading (Callout, 110 wide)
+// and its value to the right (Body), bullets under a Title 1 heading with a trailing Add. A bullet is
+// a row of its text and a drag handle: drag the handle to reorder (a long press lifts the row), or
+// use Move up and Move down (VoiceOver's actions, and in the row's menus). The per-bullet "…" is gone, and each action it held is
+// reachable: swipe (Delete, Hide from resume or Show in resume, Rewrite with AI), the row's long-press
+// menu, the "Bullet actions" menu on the keyboard bar while a bullet is being typed in, and
+// VoiceOver's actions. Those hold the web's bullet actions: Rewrite with AI, Copy bullet,
+// Duplicate bullet, Level (a transaction bullet), Move to, Move into transaction experience (a
+// bullet directly in a job), Hide from resume or Show in resume, Delete bullet. A bullet keeps
 // its bold, italic, underline, strike and links as its text changes (`ResumeLibrary.typeBullet`),
 // and the format bar sets them (`ResumeBulletRow`).
 
@@ -72,6 +78,9 @@ struct ResumeEntryView: View {
         }
         .scrollContentBackground(.hidden)
         .background(.page)
+        #if os(iOS)
+        .listSectionSpacing(Space.loose)
+        #endif
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(entry.map(ResumeSectionView.title) ?? "")
         .onAppear { opened(entryID) }
@@ -90,33 +99,52 @@ struct ResumeEntryView: View {
         (entry["bullets"]?.items ?? []).filter { $0.nodeType == "transaction" }
     }
 
-    /// A list's bullets, then its add buttons.
+    /// A list's bullets under their Title 1 heading with Add, then the job's own add button.
     @ViewBuilder private func bullets(_ owner: JSONValue, title: String, experience: Bool) -> some View {
         let list = (owner["bullets"]?.items ?? []).filter { $0.nodeType == "bullet" }
         let all = owner["bullets"]?.items ?? []
-        Section(title) {
-            ForEach(list, id: \.nodeID) { bullet in
-                ResumeBulletRow(bullet: bullet, inJob: experience, inTransaction: owner.nodeType == "transaction")
+        Section {
+            ForEach(Array(list.enumerated()), id: \.element.nodeID) { index, bullet in
+                ResumeBulletRow(
+                    bullet: bullet, inJob: experience, inTransaction: owner.nodeType == "transaction",
+                    position: index, count: list.count
+                ) { delta in shift(list, all, from: index, by: delta) }
             }
-            .onMove { from, to in
-                // Indexes are among the bullets shown; the stored list may also hold groups.
-                guard let source = from.first, list.indices.contains(source) else { return }
-                let target = to > source ? to - 1 : to
-                guard let index = all.firstIndex(where: { $0.nodeID == list[target].nodeID }) else { return }
-                do { try library.move(list[source].nodeID, to: index) } catch { report(error.localizedDescription) }
+            // The handle's drag lands between rows (the system's insertion line).
+            .onInsert(of: [.plainText]) { insertion, providers in
+                guard let provider = providers.first else { return }
+                _ = provider.loadTransferable(type: String.self) { result in
+                    guard case .success(let text) = result, text.hasPrefix(ResumeBulletRow.dragPrefix) else { return }
+                    let id = String(text.dropFirst(ResumeBulletRow.dragPrefix.count))
+                    Task { @MainActor in
+                        guard let source = list.firstIndex(where: { $0.nodeID == id }) else { return }
+                        shift(list, all, from: source, by: (insertion > source ? insertion - 1 : insertion) - source)
+                    }
+                }
             }
-            Button {
-                do { try library.addBullet(to: owner.nodeID) } catch { report(error.localizedDescription) }
-            } label: { Label("Add bullet", icon: "lucide.plus") }
-            .foregroundStyle(.ink)
             if experience {
                 Button("Add transaction experience", systemImage: "list.bullet.indent") {
                     do { try library.addTransactionGroup(to: owner.nodeID) } catch { report(error.localizedDescription) }
                 }
-                .foregroundStyle(.ink)
+                .textStyle(.bodyMedium)
+                .foregroundStyle(.brand)
             }
+        } header: {
+            ResumeHeading(title: title, action: ("Add", {
+                do { try library.addBullet(to: owner.nodeID) } catch { report(error.localizedDescription) }
+            }), actionLabel: "Add bullet")
         }
         .listRowBackground(Color.card)
+    }
+
+    /// Moves the bullet at `source` among the bullets shown by `delta` places. The stored list may
+    /// also hold transaction groups, so the place is found by the bullet it lands on.
+    private func shift(_ list: [JSONValue], _ all: [JSONValue], from source: Int, by delta: Int) {
+        let target = source + delta
+        guard delta != 0, list.indices.contains(source), list.indices.contains(target),
+              let index = all.firstIndex(where: { $0.nodeID == list[target].nodeID })
+        else { return }
+        do { try library.move(list[source].nodeID, to: index) } catch { report(error.localizedDescription) }
     }
 
     /// A transaction group: its heading ("Transaction heading"), then its bullets.
@@ -145,7 +173,7 @@ struct ResumeEntryView: View {
     /// A school's details (label and description), then "Add detail".
     private func details(_ entry: JSONValue) -> some View {
         let details = entry["details"]?.items ?? []
-        return Section("Details") {
+        return Section {
             ForEach(details, id: \.nodeID) { detail in
                 VStack(alignment: .leading, spacing: 8) {
                     ResumeTextRow(nodeID: detail.nodeID, field: "label", label: "Label", placeholder: "Detail label")
@@ -163,10 +191,10 @@ struct ResumeEntryView: View {
                 }
             }
             .onMove { from, to in ResumeNodes.move(details, from: from, to: to, report: report) }
-            Button {
+        } header: {
+            ResumeHeading(title: "Details", action: ("Add", {
                 do { try library.addDetail(to: entry.nodeID) } catch { report(error.localizedDescription) }
-            } label: { Label("Add detail", icon: "lucide.plus") }
-            .foregroundStyle(.ink)
+            }), actionLabel: "Add detail")
         }
         .listRowBackground(Color.card)
     }
@@ -211,6 +239,14 @@ private struct ResumeBulletRow: View {
     let inJob: Bool
     /// In a transaction group, so it has a Level.
     let inTransaction: Bool
+    /// Its place among the bullets shown, and how many there are, for Move up and Move down.
+    let position: Int
+    let count: Int
+    /// Moves it that many places (the editor finds where that lands in the stored list).
+    let shift: @MainActor (Int) -> Void
+
+    /// What the drag handle carries, so only a bullet from this editor is taken for a drop.
+    static let dragPrefix = "wsp-resume-bullet:"
 
     @State private var library = ResumeLibrary.shared
     /// What the field shows as typed; see `ResumeTextRow.text`.
@@ -225,10 +261,14 @@ private struct ResumeBulletRow: View {
     @Environment(\.resumeOpened) private var opened
     @Environment(\.resumeRewrite) private var rewrite
 
-    init(bullet: JSONValue, inJob: Bool, inTransaction: Bool) {
+    init(bullet: JSONValue, inJob: Bool, inTransaction: Bool, position: Int, count: Int,
+         shift: @escaping @MainActor (Int) -> Void) {
         self.bullet = bullet
         self.inJob = inJob
         self.inTransaction = inTransaction
+        self.position = position
+        self.count = count
+        self.shift = shift
         _text = State(initialValue: bullet.text("text"))
     }
 
@@ -246,19 +286,16 @@ private struct ResumeBulletRow: View {
 
     var body: some View {
         let id = bullet.nodeID
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(verbatim: level == 1 ? "◦" : "•")
-                .foregroundStyle(.muted)
-                .accessibilityHidden(true)
+        HStack(alignment: .top, spacing: Space.tight) {
             VStack(alignment: .leading, spacing: 4) {
                 TextField("Bullet", text: $text, selection: $selection, prompt: Text("New bullet"), axis: .vertical)
-                    .font(.inter(.regular, size: 16, relativeTo: .body))
+                    .textStyle(.body)
                     .foregroundStyle(bullet.isHidden ? Color.muted : Color.ink)
                     .focused($focused)
                 if let formatted {
                     // How the page sets it; VoiceOver reads the field.
                     Text(formatted)
-                        .font(.inter(.regular, size: 15, relativeTo: .subheadline))
+                        .textStyle(.callout)
                         .foregroundStyle(.cardBody)
                         .multilineTextAlignment(textAlignment)
                         .frame(maxWidth: .infinity, alignment: frameAlignment)
@@ -273,22 +310,24 @@ private struct ResumeBulletRow: View {
                 }
                 #endif
             }
-            Menu {
-                actions
-            } label: {
-                Label("Actions for \(ResumeNodes.label(bullet))", icon: "web.rb-item-more")
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(.iconMuted)
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .menuIndicator(.hidden)
-            .buttonStyle(.borderless)
+            .padding(.vertical, Space.base)
+            handle
         }
         .padding(.leading, level == 1 ? 20 : 0)
         #if os(iOS)
         .toolbar {
             if focused {
-                ToolbarItemGroup(placement: .keyboard) { formatBar }
+                ToolbarItemGroup(placement: .keyboard) {
+                    formatBar
+                    // The row's other actions, while it is being typed in (the field covers the row,
+                    // so the long press there selects words).
+                    Menu {
+                        actions
+                    } label: {
+                        Label("Bullet actions", systemImage: "ellipsis.circle")
+                    }
+                    .frame(minWidth: 44, minHeight: 44)
+                }
             }
         }
         #endif
@@ -313,6 +352,22 @@ private struct ResumeBulletRow: View {
             if aiOn { rewriteButton.tint(.brand) }
         }
         .contextMenu { actions }
+        .accessibilityActions {
+            if position > 0 { Button("Move up") { shift(-1) } }
+            if position < count - 1 { Button("Move down") { shift(1) } }
+            Button("Copy bullet") { copy() }
+            Button("Duplicate bullet") { run { try library.duplicateBullet(id) } }
+            if inTransaction {
+                Button(level == 1 ? "Make main bullet" : "Make sub-bullet") { run { try library.setBulletLevel(id, level == 1 ? 0 : 1) } }
+            }
+            if !ResumeNodes.moveTargets(library.current ?? .null, id).isEmpty {
+                Button(ResumeMoveSheet.menuLabel(bullet)) {
+                    library.endTextEdit()
+                    move(id)
+                }
+            }
+            if inJob { Button("Move into transaction experience") { run { try library.groupBullet(id) } } }
+        }
         .accessibilityValue(bullet.isHidden ? Text("Hidden from resume") : level == 1 ? Text("Sub-bullet") : Text(verbatim: ""))
         .alert("Edit link", isPresented: $linking) {
             TextField("https://example.com", text: $address)
@@ -329,6 +384,25 @@ private struct ResumeBulletRow: View {
         } message: {
             Text("Link address")
         }
+    }
+
+    /// The drag handle (Figma 78): a long press lifts the row, and it lands between two rows. VoiceOver
+    /// has Move up and Move down on the row instead.
+    private var handle: some View {
+        Image(systemName: "line.3.horizontal")
+            .font(.system(size: 20, weight: .regular))
+            .foregroundStyle(.iconMuted)
+            .frame(width: 44, height: 44)
+            .contentShape(.rect)
+            .draggable(Self.dragPrefix + bullet.nodeID) {
+                Text(verbatim: ResumeNodes.label(bullet, maxLength: 60))
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                    .padding(Space.snug)
+                    .background(.card, in: .rect(cornerRadius: Corner.tile, style: .continuous))
+            }
+            .accessibilityHidden(true)
+            .padding(.top, Space.tight)
     }
 
     /// The bullet as the page sets it, when it has marks or links.
@@ -434,6 +508,9 @@ private struct ResumeBulletRow: View {
     @ViewBuilder private var actions: some View {
         let id = bullet.nodeID
         if aiOn { rewriteButton }
+        // Reordering without a drag (the handle's drag is the touch way).
+        if position > 0 { Button { shift(-1) } label: { Label("Move up", systemImage: "arrow.up") } }
+        if position < count - 1 { Button { shift(1) } label: { Label("Move down", systemImage: "arrow.down") } }
         Button { copy() } label: { Label("Copy bullet", icon: "web.rb-bullet-copy") }
         Button { run { try library.duplicateBullet(id) } } label: { Label("Duplicate bullet", icon: "web.rb-menu-duplicate") }
         if inTransaction {
@@ -503,6 +580,7 @@ struct ResumeTextRow: View {
     @State private var text: String
     @FocusState private var focused: Bool
     @Environment(\.resumeReport) private var report
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Explicit, because the private state above would make the memberwise init file-private.
     init(nodeID: String, field: String, label: String, placeholder: String = "", multiline: Bool = false, kind: Kind = .plain) {
@@ -522,19 +600,26 @@ struct ResumeTextRow: View {
     private var stored: String { Self.value(library.current, nodeID, field) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        // The label leads (Callout, Muted, 110 wide) and the value wraps beside it; at accessibility
+        // sizes the label goes above the value, so neither is squeezed.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.base))
+        layout {
             Text(label)
-                .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                .textStyle(.callout)
                 .foregroundStyle(.muted)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 110, alignment: .leading)
+                .padding(.top, typeSize.isAccessibilitySize ? 0 : 2)
                 .accessibilityHidden(true)
             TextField(label, text: $text, prompt: Text(placeholder), axis: .vertical)
-            .lineLimit(multiline ? 3... : 1...)
-            .font(.inter(.regular, size: 16, relativeTo: .body))
-            .foregroundStyle(.ink)
-            .focused($focused)
-            .modifier(ResumeFieldKind(kind: kind))
+                .lineLimit(multiline ? 3... : 1...)
+                .textStyle(.body)
+                .foregroundStyle(.ink)
+                .focused($focused)
+                .modifier(ResumeFieldKind(kind: kind))
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Space.snug)
         .onChange(of: text) { _, typed in
             guard typed != stored else { return }
             let limit = library.engine?.limits.maxFieldChars ?? ResumeLimits().maxFieldChars

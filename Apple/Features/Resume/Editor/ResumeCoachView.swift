@@ -25,6 +25,9 @@ struct ResumeCoachView: View {
     /// The section, item or bullet last opened or typed in on the Resume tab.
     let nodeID: String?
     let coach: ResumeCoach
+    /// The editor's open tab is this one. Leaving it stops dictation and voice and saves the chat,
+    /// as closing the tab did when each tab was torn down.
+    var active = true
 
     @State private var library = ResumeLibrary.shared
     @State private var speech = SpeechRecognizer()
@@ -42,9 +45,10 @@ struct ResumeCoachView: View {
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(nodeID: String?, coach: ResumeCoach) {
+    init(nodeID: String?, coach: ResumeCoach, active: Bool = true) {
         self.nodeID = nodeID
         self.coach = coach
+        self.active = active
     }
 
     /// The web's starters that work here, with its prompts.
@@ -68,23 +72,23 @@ struct ResumeCoachView: View {
                     HStack(spacing: 8) {
                         ProgressView()
                         Text(progress)
-                            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                            .textStyle(.callout)
                             .foregroundStyle(.muted)
                     }
                     .accessibilityElement(children: .combine)
                 }
                 if let status = coach.status {
                     Text(status.text)
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .textStyle(.callout)
                         .foregroundStyle(status.warns ? Color.weak : Color.muted)
                 }
                 if let error = coach.storageError {
                     Text(error)
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .textStyle(.callout)
                         .foregroundStyle(.weak)
                 }
             }
-            .padding(16)
+            .padding(Space.gutter)
             .frame(maxWidth: 820)
             .frame(maxWidth: .infinity)
         }
@@ -148,11 +152,13 @@ struct ResumeCoachView: View {
                     voiceMicOff: live.voiceMicOff,
                     onMuteVoice: { live.setMuted(!live.muted) },
                     onEndVoice: { live.stop() },
-                    voiceOrb: AnyView(LiveVoiceOrb(voice: live))
+                    voiceOrb: AnyView(LiveVoiceOrb(voice: live)),
+                    // Composer v2, as the AI Coach's.
+                    style: .surface
                 )
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Space.gutter)
+            .padding(.vertical, Space.tight)
             .frame(maxWidth: 820)
             .frame(maxWidth: .infinity)
         }
@@ -167,13 +173,16 @@ struct ResumeCoachView: View {
             if let status { AccessibilityNotification.Announcement(status.text).post() }
         }
         .task { await live.refreshAvailability() }
-        .onDisappear {
-            flush()
-            speech.stop()
-            live.stop(now: true)
-            coach.save()
-        }
+        .onDisappear { leave() }
+        .onChange(of: active) { _, now in if !now { leave() } }
         .sheet(isPresented: $showingHistory) { ResumeCoachHistorySheet(coach: coach) }
+    }
+
+    private func leave() {
+        flush()
+        speech.stop()
+        live.stop(now: true)
+        coach.save()
     }
 
     /// New chat and History: the web's quiet icon buttons, waiting while Coach works.
@@ -218,7 +227,7 @@ struct ResumeCoachView: View {
             } icon: {
                 Image(systemName: coach.permission.symbol)
             }
-            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+            .textStyle(.calloutMedium)
             .foregroundStyle(.muted)
             .frame(minHeight: 44)
             .contentShape(.rect)
@@ -241,44 +250,40 @@ struct ResumeCoachView: View {
 
     // MARK: Pieces
 
+    /// The empty state (Figma 72), as the AI Coach's: the greeting at Large Title and its line in Body,
+    /// centred, with the starters as chips that send at once.
     private func empty(_ aiOn: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
+        VStack(spacing: Space.loose) {
+            VStack(spacing: Space.snug) {
                 Text("Make your experience stand out.")
-                    .font(.inter(.semibold, size: 22, relativeTo: .title2))
+                    .textStyle(.largeTitle)
                     .foregroundStyle(.inkStrong)
+                    .multilineTextAlignment(.center)
                 Text(aiOn ? coach.permission.help : "\(ResumeGateway.aiOff) Editing, review checks and downloads still work.")
-                    .font(.inter(.regular, size: 15, relativeTo: .subheadline))
+                    .textStyle(.body)
                     .foregroundStyle(.muted)
+                    .multilineTextAlignment(.center)
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2),
-                      alignment: .leading, spacing: 10) {
+            ActionList(title: "Conversation starters") {
                 ForEach(Self.starters, id: \.title) { starter in
-                    Button { send(starter.prompt) } label: {
-                        Text(starter.title)
-                            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                    }
-                    .outlineButton(.box, border: .cardBorder)
-                    .disabled(!aiOn || coach.busy)
+                    StarterChip(title: starter.title) { send(starter.prompt) }
+                        .disabled(!aiOn || coach.busy)
                 }
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Conversation starters")
         }
-        .padding(.top, 24)
+        .frame(maxWidth: .infinity)
+        .padding(.top, Space.loose)
     }
 
     @ViewBuilder private func row(_ message: ResumeCoach.Message) -> some View {
         if message.role == "user" {
             Text(message.content)
-                .font(.inter(.regular, size: 16, relativeTo: .body))
+                .textStyle(.body)
                 .foregroundStyle(.ink)
                 .textSelection(.enabled)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 11)
-                .background(.row, in: .rect(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, Space.base)
+                .padding(.vertical, Space.snug)
+                .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel("Your message: \(message.content)")
         } else {
