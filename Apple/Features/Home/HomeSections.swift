@@ -236,7 +236,7 @@ struct AchievementsSection: View {
         // At accessibility sizes the count goes over the emblems, which keep the card's width.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
-            : AnyLayout(HStackLayout(spacing: Space.base))
+            : AnyLayout(HStackLayout(spacing: Space.tight))
         VStack(alignment: .leading, spacing: Space.snug) {
             HomeSectionHeader("Achievements") {
                 SectionLink(title: "View all") { router.open(.achievements) }
@@ -258,13 +258,10 @@ struct AchievementsSection: View {
                     .accessibilityLabel("\(earned) of \(badges.count) earned")
                     if !card.shown.isEmpty {
                         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                        HStack(spacing: Space.base) {
-                            ForEach(card.shown) { b in
-                                BadgeEmblem(id: b.id, kind: b.kind, earned: b.earned, size: 52)
-                                    .accessibilityElement(children: .ignore)
-                                    .accessibilityLabel(b.name)
-                                    .help(b.name)
-                            }
+                        // 16 pt between the emblems where they fit, 8 in the narrow iPad rail.
+                        ViewThatFits(in: .horizontal) {
+                            emblems(card.shown, spacing: Space.base)
+                            emblems(card.shown, spacing: Space.tight)
                         }
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(earned > 0 ? "Latest earned" : "First to earn")
@@ -297,6 +294,18 @@ struct AchievementsSection: View {
             .padding(Space.gutter)
             .frame(maxWidth: .infinity, alignment: .leading)
             .homeGroupCard()
+        }
+    }
+
+    /// The latest emblems in a row.
+    private func emblems(_ shown: [Badges.Status], spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) {
+            ForEach(shown) { b in
+                BadgeEmblem(id: b.id, kind: b.kind, earned: b.earned, size: 52)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(b.name)
+                    .help(b.name)
+            }
         }
     }
 
