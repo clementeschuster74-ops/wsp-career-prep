@@ -585,8 +585,44 @@ struct ProfileRoleChoice: View {
     var focusesRole = false
     var titled = true
     @Environment(RoleStore.self) private var roleStore
+    #if os(iOS)
+    @FocusState private var focused: String?
+    #endif
 
     var body: some View {
+        #if os(iOS)
+        // The chosen role is bold Prep Cyan on Brand Soft with no check, as Welcome draws it; the
+        // selected trait tells VoiceOver. Each row is the whole button.
+        SwiftUI.Section {
+            ForEach(Curriculum.ROLES, id: \.self) { role in
+                let chosen = role == roleStore.role
+                Button {
+                    roleStore.setRole(role)
+                } label: {
+                    Text(verbatim: role)
+                        .textStyle(chosen ? .title : .bodyMedium)
+                        .foregroundStyle(chosen ? Color.brand : Color.inkStrong)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .focused($focused, equals: role)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+                .listRowBackground(chosen ? Color.brandSoft : Color(Token.surface))
+            }
+        } header: {
+            if titled {
+                ProfileHeading("Preparing for")
+                    .textCase(nil)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sensoryFeedback(.selection, trigger: roleStore.role)
+                    .task { if focusesRole { focused = roleStore.role } }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Preparing for")
+        #else
         ProfileChoice(
             title: "Preparing for",
             sub: "Questions, your plan and Progress follow this role.",
@@ -595,15 +631,13 @@ struct ProfileRoleChoice: View {
             titled: titled
         ) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
-                // The chosen one in Ink Strong with the checkmark, as `.profile-option:has(:checked)`
-                // (index.css:2048-2051). The weight stays regular, as Welcome's roles, so a tap
-                // changes no width and nothing bounces.
                 Text(role)
                     .textStyle(.body)
                     .foregroundStyle(role == roleStore.role ? Color.inkStrong : Color.ink)
                     .tag(role)
             }
         }
+        #endif
     }
 }
 
