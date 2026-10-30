@@ -91,15 +91,20 @@ struct ProfileButton: View {
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .contentShape(.rect)
             } else {
+                // A bar item keeps its width at accessibility text sizes, so there the first name
+                // would be cut: the initials alone stand for it (the label keeps the full name for
+                // VoiceOver and the large content viewer).
                 HStack(spacing: 8) {
                     ProfileAvatar(name: name)
-                    Text(verbatim: HomeRules.firstName(name))
-                        .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(.inkStrong)
-                        .lineLimit(1)
+                    if !typeSize.isAccessibilitySize {
+                        Text(verbatim: HomeRules.firstName(name))
+                            .textStyle(.calloutMedium)
+                            .foregroundStyle(.inkStrong)
+                            .fixedSize()
+                    }
                 }
-                .padding(.trailing, 4)
-                .frame(minHeight: 44)
+                .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 4)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
             }
         }
@@ -122,21 +127,24 @@ struct ProfileButton: View {
         }
         .sheet(isPresented: Binding(get: { open && (!inSidebar || asSheet) }, set: { open = $0 })) {
             NavigationStack {
-                Form { ProfileSections(gatewayPaintsPage: true, draft: $draft) }
-                    .formStyle(.grouped)
-                    .scrollContentBackground(.hidden)
-                    .background(.page)
-                    .navigationTitle("Profile and settings")
-                    #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .profileEditBar($draft)
-                    .toolbar {
-                        // While editing, Cancel takes the close button's place.
-                        if draft == nil {
-                            SheetClose(label: "Close profile") { open = false }
-                        }
+                // Sheet header v2: "Profile" and the close circle on one row. While editing, the
+                // bar's Cancel and Save take over and the title sits under them.
+                VStack(spacing: 0) {
+                    if draft == nil {
+                        SheetHeader("Profile", closeLabel: "Close profile") { open = false }
+                    } else {
+                        SheetHeader("Profile", top: 0)
                     }
+                    Form { ProfileSections(gatewayPaintsPage: true, draft: $draft) }
+                        .formStyle(.grouped)
+                        .scrollContentBackground(.hidden)
+                        .listSectionSpacing(Space.loose)
+                }
+                .background(.page)
+                #if os(iOS)
+                .toolbar(draft == nil ? .hidden : .visible, for: .navigationBar)
+                #endif
+                .profileEditBar($draft)
             }
             .presentationDetents([.large])
             // An unsaved edit isn't swiped away.
@@ -242,6 +250,10 @@ struct ProfileSections: View {
 
         SwiftUI.Section {
             ProfileThemeToggle()
+        } header: {
+            #if os(iOS)
+            ProfileHeading("Appearance").textCase(nil)
+            #endif
         }
         .listRowBackground(Color(Token.surface))
 
@@ -256,19 +268,20 @@ struct ProfileSections: View {
                 LabeledContent {
                     if let connection {
                         Text(verbatim: connection)
-                            .textStyle(.body)
+                            .textStyle(.callout)
                             .foregroundStyle(.muted)
                     }
                 } label: {
                     Label {
                         Text("Gateway")
-                            .textStyle(.body)
-                            .foregroundStyle(.ink)
+                            .textStyle(.title)
+                            .foregroundStyle(.inkStrong)
                     } icon: {
                         Image(systemName: "network")
-                            .foregroundStyle(.iconMuted)
+                            .foregroundStyle(.muted)
                     }
                 }
+                .frame(minHeight: 44)
             }
             // Checked again on coming back from Gateway, where it may have changed.
             .task {
@@ -284,7 +297,9 @@ struct ProfileSections: View {
 
         ProfileFeedback()
 
+        #if os(macOS)
         ProfileAbout()
+        #endif
     }
 }
 
@@ -380,19 +395,17 @@ private struct ProfileEditor: View {
             if draft != nil {
                 fields
             } else {
+                // The identity row (Figma 95): avatar, name in Title 2 over the school and the
+                // date joined in Callout, and Edit at the end; the whole row starts editing.
                 Button(action: begin) {
-                    HStack(spacing: 8) {
-                        ProfileIdentity(name: name)
-                        Image(icon: "lucide.chevron-right")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.iconMuted)
-                    }
-                    .contentShape(.rect)
+                    ProfileIdentityRow(name: name)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(name)
+                .accessibilityValue(ProfileIdentityRow.lines(goalsStore.goals).joined(separator: ". "))
                 .accessibilityHint("Edit name and interview date")
-                ProfileDetails()
             }
         } footer: {
             if draft != nil { footerText }
@@ -433,7 +446,7 @@ private struct ProfileEditor: View {
         LabeledContent {
             TextField("Name", text: Binding(get: { draft?.name ?? "" }, set: { draft?.name = Welcome.limitName($0) }),
                       prompt: Text(verbatim: "What should we call you?"))
-                .font(.inter(.regular, size: 15, relativeTo: .body))
+                .textStyle(.body)
                 .foregroundStyle(.inkStrong)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -454,13 +467,13 @@ private struct ProfileEditor: View {
 
     private func fieldLabel(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(.inter(.regular, size: 15, relativeTo: .body))
+            .textStyle(.body)
             .foregroundStyle(.ink)
     }
 
     private var footerText: some View {
         Text(verbatim: Self.footer)
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .textStyle(.callout)
             .foregroundStyle(.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -468,7 +481,52 @@ private struct ProfileEditor: View {
 
 // MARK: - Pieces
 
-/// The large avatar and the name; stacked at accessibility sizes.
+#if os(iOS)
+/// The profile's identity row (Figma 95): the 48 pt avatar, the name in Title 2 over the school
+/// and joined date (and the interview line once a date is set) in Callout, and "Edit" at the end;
+/// stacked at accessibility sizes so no word is cut.
+private struct ProfileIdentityRow: View {
+    let name: String
+
+    @Environment(GoalsStore.self) private var goalsStore
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// "Wall Street Prep University · Joined Oct 2026", then the interview line when there is one.
+    static func lines(_ goals: GoalsStore.Goals) -> [String] {
+        ["\(Student.STUDENT_SCHOOL) · Joined \(Student.STUDENT_JOINED)"]
+            + (goals.interviewDate.map { [GoalsStore.interviewLine($0, goals.bank)] } ?? [])
+    }
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.tight))
+            : AnyLayout(HStackLayout(spacing: Space.snug))
+        layout {
+            ProfileAvatar(name: name, large: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: name)
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                ForEach(Self.lines(goalsStore.goals), id: \.self) { line in
+                    Text(verbatim: line)
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text("Edit")
+                .textStyle(.bodyMedium)
+                .foregroundStyle(.brand)
+                .frame(minHeight: 44)
+        }
+        .frame(minHeight: 60)
+    }
+}
+#endif
+
+/// The large avatar and the name; stacked at accessibility sizes (the Mac card's).
 private struct ProfileIdentity: View {
     let name: String
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -543,7 +601,7 @@ struct ProfileRoleChoice: View {
                 // (index.css:2048-2051). The weight stays regular, as Welcome's roles, so a tap
                 // changes no width and nothing bounces.
                 Text(role)
-                    .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
+                    .textStyle(.body)
                     .foregroundStyle(role == roleStore.role ? Color.inkStrong : Color.ink)
                     .tag(role)
             }
@@ -575,9 +633,8 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
             picker.pickerStyle(.inline)
         } header: {
             if titled { heading }
-        } footer: {
-            if let sub { subLine(sub) }
         }
+        // The role's sub line is the Mac card's; on iPhone the heading says it (Figma 95).
         .listRowBackground(Color(Token.surface))
         #else
         VStack(alignment: .leading, spacing: 8) {
@@ -602,7 +659,7 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
 
     private func subLine(_ text: String) -> some View {
         Text(text)
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .textStyle(.callout)
             .foregroundStyle(.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -617,9 +674,11 @@ private struct ProfileThemeToggle: View {
     var body: some View {
         let dark = appearance.theme.map { $0 == .dark } ?? (colorScheme == .dark)
         Toggle(isOn: Binding(get: { dark }, set: { appearance.setTheme($0 ? .dark : .light) })) {
-            ProfileHeading("Dark theme")
-                .accessibilityRemoveTraits(.isHeader)
+            Text("Dark theme")
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
         }
+        .tint(.brand)
         // The Mac's default is a checkbox; the web's control is a switch, as iOS draws it.
         .toggleStyle(.switch)
         .frame(minHeight: 44)
@@ -642,13 +701,19 @@ private struct ProfileFeedback: View {
             } label: {
                 SwiftUI.Label {
                     Text("Send feedback")
-                        .textStyle(.body)
-                        .foregroundStyle(.ink)
+                        .textStyle(.title)
+                        .foregroundStyle(.inkStrong)
                 } icon: {
                     Image(icon: "lucide.message-square-plus")
-                        .foregroundStyle(.iconMuted)
+                        .foregroundStyle(.muted)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .overlay(alignment: .trailing) {
+                    Image(icon: "lucide.chevron-right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.muted)
+                        .accessibilityHidden(true)
+                }
                 .contentShape(.rect)
             }
             .buttonStyle(.borderless)
@@ -698,7 +763,13 @@ struct ProfileHeading: View {
 
     var body: some View {
         Text(text)
+            #if os(iOS)
+            .textStyle(.title1)
+            // The grouped list insets its headers 16 pt past its cards: back to the card's edge.
+            .padding(.leading, -Space.base)
+            #else
             .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+            #endif
             .foregroundStyle(.inkStrong)
             .accessibilityAddTraits(.isHeader)
     }
@@ -710,7 +781,7 @@ struct ProfileAvatar: View {
     let name: String
     var large = false
     @ScaledMetric(relativeTo: .caption) private var small: CGFloat = 32
-    @ScaledMetric(relativeTo: .body) private var big: CGFloat = 40
+    @ScaledMetric(relativeTo: .body) private var big: CGFloat = 48
 
     // Explicit: the private scaled metrics would make the memberwise init file-private.
     init(name: String, large: Bool = false) {
@@ -721,7 +792,7 @@ struct ProfileAvatar: View {
     var body: some View {
         let size = large ? big : small
         Text(Student.initials(name))
-            .font(large ? Font.inter(.semibold, size: 14, relativeTo: .subheadline) : Font.inter(.semibold, size: 12, relativeTo: .caption))
+            .font(large ? Font.inter(.semibold, size: 15, relativeTo: .callout) : Font.inter(.semibold, size: 13, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
             .lineLimit(1)
             .minimumScaleFactor(0.5)

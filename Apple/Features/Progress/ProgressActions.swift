@@ -38,14 +38,14 @@ struct ProgressActions: View {
         SwiftUI.Section {
             rows
         } header: {
-            ProfileHeading("Your progress").textCase(nil)
+            ProfileHeading("Data").textCase(nil)
         } footer: {
             footerText
         }
         .listRowBackground(Color(Token.surface))
         #else
         VStack(alignment: .leading, spacing: 10) {
-            ProfileHeading("Your progress")
+            ProfileHeading("Data")
             rows.buttonStyle(.borderless)
             footerText
         }
@@ -98,11 +98,11 @@ struct ProgressActions: View {
     private func row(_ title: String, icon: String, destructive: Bool = false) -> some View {
         Label {
             Text(title)
-                .textStyle(.body)
-                .foregroundStyle(destructive ? Color.weak : Color.ink)
+                .textStyle(.title)
+                .foregroundStyle(destructive ? Color.weak : Color.inkStrong)
         } icon: {
             Image(icon: icon)
-                .foregroundStyle(destructive ? Color.weak : Color.iconMuted)
+                .foregroundStyle(destructive ? Color.weak : Color.muted)
         }
         .frame(minHeight: 44, alignment: .leading)
         .contentShape(.rect)
@@ -110,7 +110,7 @@ struct ProgressActions: View {
 
     private var footerText: some View {
         Text(verbatim: Self.footer)
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .textStyle(.callout)
             .foregroundStyle(.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
