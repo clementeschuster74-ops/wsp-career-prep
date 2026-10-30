@@ -225,9 +225,27 @@ struct WelcomeViewTests {
         #expect(Welcome.doneLine(role: "Restructuring", interviewDate: nil, now: now) == "Preparing for Restructuring.")
     }
 
-    @Test func clampIsCSS() {
-        #expect(Welcome.clamp(52, 375 * 0.09, 96) == 52)
-        #expect(Welcome.clamp(52, 1440 * 0.09, 96) == 96)
-        #expect(abs(Welcome.clamp(34, 768 * 0.05, 56) - 38.4) < 1e-9)
+    // MARK: The term sheet (2026-10-29 redesign)
+
+    /// The card's three terms in each step: the answered ones lock, the asked one lights up, the
+    /// rest wait; a skipped name never locks.
+    @Test func termsLockAsTheyAreAnswered() {
+        typealias T = Welcome.Terms
+        #expect(Welcome.terms(at: nil, named: true) == T(name: .empty, role: .empty, date: .empty))
+        #expect(Welcome.terms(at: .name, named: false) == T(name: .active, role: .empty, date: .empty))
+        #expect(Welcome.terms(at: .role, named: true) == T(name: .done, role: .active, date: .empty))
+        #expect(Welcome.terms(at: .date, named: true) == T(name: .done, role: .done, date: .active))
+        #expect(Welcome.terms(at: .done, named: true) == T(name: .done, role: .done, date: .done))
+        #expect(Welcome.terms(at: .done, named: false) == T(name: .empty, role: .done, date: .done))
+    }
+
+    /// The Interview term's value: "Sat, Oct 31", with the year when it isn't this year's; nothing
+    /// for no date or one that isn't a date.
+    @Test func interviewValueOnTheCard() {
+        let thisYear = Calendar(identifier: .gregorian).component(.year, from: now)
+        #expect(Welcome.interviewText("\(thisYear)-10-31", now: now) == "Sat, Oct 31")
+        #expect(Welcome.interviewText("2099-11-20", now: now) == "Fri, Nov 20, 2099")
+        #expect(Welcome.interviewText(nil, now: now) == nil)
+        #expect(Welcome.interviewText("2099-13-01", now: now) == nil)
     }
 }
