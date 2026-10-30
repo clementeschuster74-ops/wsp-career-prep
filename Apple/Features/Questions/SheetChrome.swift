@@ -1,28 +1,14 @@
 import SwiftUI
 
-// The question sheets' header (Figma "Sheet header v2"): the title at the leading edge in Title 1,
-// the quiet close circle at the trailing edge, both in the sheet's own navigation bar so the
-// grabber, the safe areas and the keyboard stay the system's. Sheets that save something keep their
-// Cancel and Save and don't use this.
+// The question sheets' header: the shared `SheetHeader` (Figma "Sheet header v2") above the sheet's
+// content. Sheets that save something keep their Cancel and Save and don't use this.
 extension View {
     func sheetHeader(_ title: String, closeLabel: String = "Close", onClose: @escaping () -> Void) -> some View {
         #if os(iOS)
         // A row of its own in the content, so a long title wraps instead of being cut to fit the
         // navigation bar; the bar itself is hidden. The grabber stays the sheet's.
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: Space.tight) {
-                Text(verbatim: title)
-                    .textStyle(.title1)
-                    .foregroundStyle(.inkStrong)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-                CloseCircle(label: closeLabel, action: onClose)
-            }
-            .padding(.leading, Space.gutter)
-            .padding(.trailing, 6)
-            .padding(.top, Space.tight)
-            .padding(.bottom, Space.tight)
+            SheetHeader(title, closeLabel: closeLabel, close: onClose)
             self
         }
         .background(Color.page)

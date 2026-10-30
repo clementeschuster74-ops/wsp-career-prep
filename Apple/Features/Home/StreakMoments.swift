@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 // The streak moments (native only; the web has the flame and the sheet but no moments). An app-level
 // watcher like BadgeWatcher: the first time each day that practice newly shows up while the app is
@@ -78,11 +81,23 @@ private struct StreakWatcher: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var seen: Set<String>?
     @State private var sheet: StreakMoment?
+    /// A sheet moment waiting for whatever is presented over the app to close.
+    @State private var pending: StreakMoment?
     @State private var toast: StreakMoment?
     @State private var toastHeight: CGFloat = 0
 
     private let settings = ReminderSettings.shared
     private static let celebratedKey = "streak:celebrated-day"
+
+    /// Whether a cover or sheet is up over the window (the check WSPPrepApp's commands use).
+    @MainActor private static var presenting: Bool {
+        #if os(macOS)
+        NSApp.keyWindow?.sheetParent != nil || NSApp.keyWindow?.attachedSheet != nil
+        #else
+        UIApplication.shared.connectedScenes.lazy.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?
+            .rootViewController?.presentedViewController != nil
+        #endif
+    }
 
     private struct Key: Equatable {
         let state: Progress.State
@@ -133,9 +148,20 @@ private struct StreakWatcher: ViewModifier {
                 case .toast: toast = moment
                 case .firstDay:
                     settings.offerShown = true
-                    sheet = moment
-                case .milestone: sheet = moment
+                    pending = moment
+                case .milestone: pending = moment
                 }
+            }
+            // A sheet from the shell while a cover or sheet is up would close it (the first answer
+            // in the iPhone drill closed the drill), so the moment waits until nothing is presented.
+            .task(id: pending) {
+                guard let moment = pending else { return }
+                while Self.presenting {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard !Task.isCancelled else { return }
+                }
+                pending = nil
+                sheet = moment
             }
             // The toast announces itself and goes after three seconds.
             .task(id: toast?.id) {
