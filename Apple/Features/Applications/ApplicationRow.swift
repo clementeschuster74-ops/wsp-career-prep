@@ -30,8 +30,9 @@ struct ApplicationRow: View {
                         store.toggleStar(row.firm, in: program, app: row.app)
                     }
                     .padding(.leading, -12)
+                    .padding(.trailing, -Space.hair)
                     Text(verbatim: row.firm)
-                        .font(.inter(.semibold, size: 16, relativeTo: .body))
+                        .textStyle(.title)
                         .foregroundStyle(.inkStrong)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -43,15 +44,15 @@ struct ApplicationRow: View {
                 .padding(.leading, typeSize.isAccessibilitySize ? 32 : 0)
             }
             details(shown)
-                .padding(.leading, 32)
+                .padding(.leading, 32 + Space.hair)
             if expanded {
                 ForEach(row.postings.dropFirst(), id: \.id) { posting(row: row, $0) }
-                    .padding(.leading, 32)
+                    .padding(.leading, 32 + Space.hair)
                     .transition(Motion.transition(reduceMotion: reduceMotion))
             }
         }
-        .padding(.vertical, 6)
-        .listRowBackground(expanded ? Color.brandSoft : Color.surface)
+        .padding(.vertical, Space.tight)
+        .listRowBackground(expanded ? Color.brandSoft : Color.card)
     }
 
     // MARK: The rest of the row
@@ -81,7 +82,8 @@ struct ApplicationRow: View {
             }
             if !shown.role.isEmpty || !shown.link.isEmpty || notOpen {
                 ApplicationProgramName(
-                    name: shown.role.isEmpty ? "Posting" : shown.role, link: shown.link, notOpen: notOpen
+                    name: shown.role.isEmpty ? "Posting" : shown.role, link: shown.link, notOpen: notOpen,
+                    font: ApplicationMetrics.phone
                 )
             }
         }
@@ -91,8 +93,8 @@ struct ApplicationRow: View {
         }
         if let note = app?.notes.split(separator: "\n", omittingEmptySubsequences: false).first, !note.isEmpty {
             Text(verbatim: String(note))
-                .font(ApplicationMetrics.text)
-                .foregroundStyle(.cardBody)
+                .font(ApplicationMetrics.phone)
+                .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -107,7 +109,7 @@ struct ApplicationRow: View {
                      app?.lastYear.map { "Last year \(ApplicationsStore.dayLabel($0))" } ?? "",
                      app?.coverLetter == .required ? "Cover letter" : ""] where !text.isEmpty {
             out.append(AnyView(
-                Text(verbatim: text).font(ApplicationMetrics.text).foregroundStyle(.cardBody)
+                Text(verbatim: text).font(ApplicationMetrics.phone).foregroundStyle(.muted)
                     .accessibilityLabel(text.hasSuffix("locations") ? places.joined(separator: ", ") : text == "Cover letter" ? "Cover letter required" : text)
             ))
         }
@@ -116,7 +118,7 @@ struct ApplicationRow: View {
 
     private func date(_ label: String, _ day: String, _ style: ApplicationDateStyle) -> some View {
         Text(verbatim: "\(label) \(ApplicationsStore.dayLabel(day))")
-            .font(.inter(style.bold ? .semibold : .regular, size: 14, relativeTo: .subheadline))
+            .font(style.bold ? TextStyle.callout.font.weight(.semibold) : ApplicationMetrics.phone)
             .monospacedDigit()
             .foregroundStyle(style.fill == nil ? (style.ink == .muted ? Color.muted : .cardBody) : style.ink)
             .padding(.horizontal, style.fill == nil ? 0 : 6)
@@ -128,7 +130,7 @@ struct ApplicationRow: View {
     /// One of the firm's other postings: its name, its dates and places.
     private func posting(row: ApplicationsLogic.Row, _ p: FeedPosting) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            ApplicationProgramName(name: p.role, link: p.closed ? "" : ApplicationsStore.cleanLink(p.url) ?? "")
+            ApplicationProgramName(name: p.role, link: p.closed ? "" : ApplicationsStore.cleanLink(p.url) ?? "", font: ApplicationMetrics.phone)
             Flow(spacing: 8, rowSpacing: 4) {
                 if let opens = p.opened { date("Opens", opens, .opens(opens, closes: p.closes)) }
                 if let closes = p.closes {
@@ -137,7 +139,7 @@ struct ApplicationRow: View {
                 if !p.location.isEmpty {
                     let places = ApplicationsStore.placesOf(p.location)
                     Text(verbatim: places.count > 1 ? "\(places.count) locations" : p.location)
-                        .font(ApplicationMetrics.text).foregroundStyle(.cardBody)
+                        .font(ApplicationMetrics.phone).foregroundStyle(.muted)
                         .accessibilityLabel(places.joined(separator: ", "))
                 }
             }

@@ -29,6 +29,9 @@ struct ExploreView: View {
             }
         }
         .formStyle(.grouped)
+        #if os(iOS)
+        .listSectionSpacing(Space.loose)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.page)
         .navigationTitle("Explore")
@@ -37,9 +40,14 @@ struct ExploreView: View {
         }
     }
 
-    /// A group's heading in the web's style, as Profile's sections have.
+    /// A group's heading at Title 1 (Figma 69): more room above it than below.
     private func header(_ text: String) -> some View {
-        ProfileHeading(text).textCase(nil)
+        Text(text)
+            .textStyle(.title1)
+            .foregroundStyle(.inkStrong)
+            .textCase(nil)
+            .resumeHeaderInset()
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// A destination: its icon and name, in the same Surface row as Profile and settings.
@@ -47,17 +55,29 @@ struct ExploreView: View {
         NavigationLink(value: page) {
             Label {
                 Text(page.label)
-                    .textStyle(.body)
-                    .foregroundStyle(.ink)
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
             } icon: {
-                // The web's menu rows: the icon inherits Ink at 20 px, stroke 1.75
-                // (Sidebar.tsx:650-654), unlike the Icon Muted rows in Profile and Search.
+                // Row v2: a plain 22 pt glyph in Muted, 16 before the title.
                 page.icon
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(.ink)
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(.iconMuted)
+                    .frame(width: 28)
             }
+            .labelStyle(ExploreRowLabel())
+            .frame(minHeight: 44)
         }
-        .listRowBackground(Color(Token.surface))
+        .listRowBackground(Color(Token.card))
+    }
+}
+
+/// Icon, 16 pt, title: the Row v2 label.
+private struct ExploreRowLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Space.base) {
+            configuration.icon
+            configuration.title
+        }
     }
 }
 

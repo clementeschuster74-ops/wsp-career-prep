@@ -6,15 +6,16 @@ import UniformTypeIdentifiers
 // it (design/ResumeEditor.dc.html): the resume's title in the navigation bar, back to "Your
 // resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, with
 // Undo, Redo and Rename as one control group at the top of the actions. Below, the editor's own
-// tab bar (the web's phone tabs): Resume (`ResumeOutlineView`), Coach (`ResumeCoachView`), Design
+// tabs (the web's phone tabs, as the redesign's brand underline tabs under the navigation bar): Resume (`ResumeOutlineView`), Coach (`ResumeCoachView`), Design
 // (`ResumeDesignView`), Preview (`ResumePreviewView`) and Review (`ResumeReviewView`). The checks
 // run here, shortly after each change, so the Review tab and the Preview's score agree; the tab
 // shows the web's Review glyph, not a score ring, and VoiceOver reads the score with it.
 //
-// iPhone: presented full screen over the library, each tab with its own stack, the prototype's
-// default, so the editor has the whole screen. iPad and Mac: pushed on the Resume Builder's stack
-// beside the sidebar, where the system back button returns to the library and an item opened in
-// the Resume tab pushes on that stack (web-fixes, Navigation changes).
+// iPhone: presented full screen over the library, in one stack, so the editor has the whole screen;
+// a section opened on the Resume tab pushes over the tabs (and shows its own title), the system back
+// button returns to them. Each tab keeps its state once opened. iPad and Mac: pushed on the Resume
+// Builder's stack beside the sidebar, where the system back button returns to the library and an
+// item opened in the Resume tab pushes on that stack (web-fixes, Navigation changes).
 //
 // Download (the web's download popover): Download PDF or Download DOCX asks the engine for the
 // file (`/api/pdf`, `/api/docx`, the resume as it is now) and hands it to the system's save panel,
@@ -45,6 +46,8 @@ struct ResumeEditorView: View {
     @State private var showingVersions = false
     @State private var restoring = false
     @State private var tab: Tab = .resume
+    /// The tabs opened so far, which stay built.
+    @State private var visited: Set<Tab> = [.resume]
     /// What the student last opened or typed in on the Resume tab, which Coach looks at.
     @State private var opened: String?
     @State private var review = ResumeReview()
@@ -60,8 +63,18 @@ struct ResumeEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// The editor's tabs, in the web's order.
-    enum Tab: Hashable {
+    enum Tab: Hashable, CaseIterable {
         case resume, coach, design, preview, review
+
+        var title: String {
+            switch self {
+            case .resume: "Resume"
+            case .coach: "Coach"
+            case .design: "Design"
+            case .preview: "Preview"
+            case .review: "Review"
+            }
+        }
     }
 
     init(onClose: (() -> Void)?) {
@@ -70,31 +83,7 @@ struct ResumeEditorView: View {
 
     var body: some View {
         let aiOn = library.engine?.aiConfigured == true
-        TabView(selection: $tab) {
-            SwiftUI.Tab("Resume", image: "web.rb-phone-resume", value: Tab.resume) {
-                page { ResumeOutlineView() }
-            }
-            SwiftUI.Tab("Coach", image: "web.coach-mark", value: Tab.coach) {
-                page { ResumeCoachView(nodeID: opened, coach: coach) }
-            }
-            SwiftUI.Tab("Design", image: "web.rb-phone-design", value: Tab.design) {
-                page { ResumeDesignView() }
-            }
-            SwiftUI.Tab("Preview", image: "web.rb-preview", value: Tab.preview) {
-                page { ResumePreviewView(review: review) { tab = .review } }
-            }
-            SwiftUI.Tab("Review", image: "web.rb-review", value: Tab.review) {
-                page {
-                    ResumeReviewView(review: review, kind: $reviewKind, coach: coach) { checks += 1 } onCoach: { node in
-                        // Fix with AI and Ask AI: Coach, about the item when there is one.
-                        if let node { opened = node }
-                        tab = .coach
-                    }
-                }
-            }
-            .accessibilityValue(Text(verbatim: ResumeReviewView.spoken(
-                review, library.current ?? .null, generation: library.generation)))
-        }
+        shell
         // A short pause after each change (in `refresh`), so typing checks once it settles.
         // "Fix resume with AI" checks once, at its end (`runAnalysis` returns while it runs).
         .task(id: ReviewKey(generation: library.generation, checks: checks, aiOn: aiOn, fixing: coach.fixRun != nil)) {
@@ -113,7 +102,6 @@ struct ResumeEditorView: View {
             }
             .presentationDetents([.large])
         }
-        .onChange(of: tab) { library.endTextEdit() }
         .onAppear {
             coach.open = { openView($0, $1) }
             coach.currentFindings = { review.currentFindings(generation: library.generation, aiOn: library.engine?.aiConfigured == true) }
@@ -191,16 +179,28 @@ struct ResumeEditorView: View {
         let fixing: Bool
     }
 
-    /// A tab's page: the open resume's title and the editor's bar, in the tab's own stack when the
-    /// editor is full screen.
-    @ViewBuilder private func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        let page = SwiftUI.Group {
-            if library.current != nil {
-                content()
-            } else {
-                EmptyState("That resume is no longer in the library.", titleStyle: .page) { EmptyView() }
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    /// The tab strip over the open tab's page, with the resume's name and save status in the bar. A
+    /// tab is built when first opened and kept, so what was typed or scrolled on it is still there
+    /// on coming back; only the open one is seen or read aloud.
+    @ViewBuilder private var shell: some View {
+        let content = VStack(spacing: 0) {
+            ResumeUnderlineTabs(
+                tabs: Tab.allCases.map { ($0, $0.title) },
+                selection: $tab,
+                label: "Editor sections",
+                values: [.review: ResumeReviewView.spoken(review, library.current ?? .null, generation: library.generation)]
+            )
+            .background(.page)
+            ZStack {
+                ForEach(Tab.allCases, id: \.self) { which in
+                    if built(which) {
+                        page(which)
+                            .opacity(tab == which ? 1 : 0)
+                            .allowsHitTesting(tab == which)
+                            .accessibilityHidden(tab != which)
+                            .zIndex(tab == which ? 1 : 0)
+                    }
+                }
             }
         }
         .background(.page)
@@ -212,13 +212,48 @@ struct ResumeEditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar { chrome }
-        // Above the tab bar, inside the tab.
+        // Above the page, inside it.
         .resumeToast($toast)
-        if onClose != nil {
-            NavigationStack { page }
-        } else {
-            page
+        .onAppear { visited.insert(tab) }
+        .onChange(of: tab) { _, now in
+            visited.insert(now)
+            library.endTextEdit()
+            #if os(iOS)
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            #endif
         }
+        if onClose != nil {
+            NavigationStack { content }
+        } else {
+            content
+        }
+    }
+
+    private func built(_ which: Tab) -> Bool { visited.contains(which) || which == tab }
+
+    /// One tab's page (the open resume, or a note when it is no longer in the library).
+    @ViewBuilder private func page(_ which: Tab) -> some View {
+        SwiftUI.Group {
+            if library.current == nil {
+                EmptyState("That resume is no longer in the library.", titleStyle: .page) { EmptyView() }
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                switch which {
+                case .resume: ResumeOutlineView()
+                case .coach: ResumeCoachView(nodeID: opened, coach: coach, active: tab == .coach)
+                case .design: ResumeDesignView()
+                case .preview: ResumePreviewView(review: review, active: tab == .preview) { tab = .review }
+                case .review:
+                    ResumeReviewView(review: review, kind: $reviewKind, coach: coach) { checks += 1 } onCoach: { node in
+                        // Fix with AI and Ask AI: Coach, about the item when there is one.
+                        if let node { opened = node }
+                        tab = .coach
+                    }
+                }
+            }
+        }
+        .background(.page)
     }
 
     /// The title before " — " (the web's "Avery Lin — IB 2026" names the person first).
@@ -235,7 +270,7 @@ struct ResumeEditorView: View {
                     library.endTextEdit()
                     onClose()
                 } label: {
-                    Label("Back to resumes", icon: "web.rb-back")
+                    Label("Back to resumes", systemImage: "chevron.left")
                 }
                 .labelStyle(.iconOnly)
             }
@@ -253,13 +288,13 @@ struct ResumeEditorView: View {
             Section("Download resume") {
                 ForEach(ResumeFile.Format.allCases, id: \.self) { format in
                     Button { Task { await build(format) } } label: {
-                        Label(format.menuLabel, icon: format == .pdf ? "web.rb-export-pdf" : "web.rb-export-docx")
+                        Label(format.menuLabel, systemImage: format == .pdf ? "doc.richtext" : "doc.text")
                     }
                 }
             }
         } label: {
             // The icon keeps its frame while the file builds; the spinner sits over it.
-            Label("Download", icon: "web.rb-download")
+            Label("Download", systemImage: "square.and.arrow.down")
                 .opacity(building == nil ? 1 : 0)
                 .overlay {
                     ProgressView()
@@ -293,42 +328,42 @@ struct ResumeEditorView: View {
     private var actions: some View {
         Menu {
             ControlGroup {
-                Button { undo(redo: false) } label: { Label("Undo", icon: "web.rb-undo") }
+                Button { undo(redo: false) } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
                     .disabled(!library.canUndo)
-                Button { undo(redo: true) } label: { Label("Redo", icon: "web.rb-redo") }
+                Button { undo(redo: true) } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
                     .disabled(!library.canRedo)
                 Button {
                     library.endTextEdit()
                     title = library.current?.text("title") ?? ""
                     renaming = true
                 } label: {
-                    Label("Rename", icon: "web.rb-menu-rename")
+                    Label("Rename", systemImage: "pencil")
                 }
             }
             Button {
                 library.endTextEdit()
                 if skipDuplicateConfirmation { duplicate() } else { duplicating = true }
             } label: {
-                Label("Duplicate resume", icon: "web.rb-menu-duplicate")
+                Label("Duplicate resume", systemImage: "doc.on.doc")
             }
             Button {
                 library.endTextEdit()
                 findingJobs = true
             } label: {
-                Label("Tailor for job", icon: "web.rb-menu-tailor")
+                Label("Tailor for job", systemImage: "briefcase")
             }
             Button {
                 library.endTextEdit()
                 versionName = ""
                 naming = true
             } label: {
-                Label("Save version", icon: "web.rb-menu-save-version")
+                Label("Save version", systemImage: "bookmark")
             }
             Button {
                 library.endTextEdit()
                 showingVersions = true
             } label: {
-                Label("Version history", icon: "web.rb-menu-versions")
+                Label("Version history", systemImage: "clock.arrow.circlepath")
             }
             // Library & workspace (index.html:92-101). The web's Reset workspace layout resets its
             // resizable panes, which the app doesn't have (the system sizes the split view).
@@ -339,29 +374,32 @@ struct ResumeEditorView: View {
                         Text("Back up library")
                         Text("Includes resumes, versions and review notes. Coach chats and saved jobs stay on this device.")
                     } icon: {
-                        Image(icon: "lucide.download")
+                        Image(systemName: "square.and.arrow.down")
                     }
                 }
                 Button {
                     library.endTextEdit()
                     restoring = true
                 } label: {
-                    Label("Restore backup", icon: "web.rb-menu-upload")
+                    Label("Restore backup", systemImage: "square.and.arrow.up")
                 }
             } label: {
-                Label("Library & workspace", icon: "web.rb-menu-library")
+                Label("Library & workspace", systemImage: "books.vertical")
             }
             Divider()
             Button(role: .destructive) {
                 library.endTextEdit()
                 deleting = true
             } label: {
-                Label("Delete resume", icon: "web.rb-menu-delete")
+                Label("Delete resume", systemImage: "trash")
             }
             .disabled(library.resumes.count == 1)
         } label: {
-            Label("Resume actions", icon: "web.rb-more")
+            Label("Resume actions", systemImage: "ellipsis")
+                .tint(.brand)
         }
+        // The menu's icons in ink, not the app's cyan (Figma 76); the bar's own glyph keeps its tint.
+        .tint(.ink)
     }
 
     /// Restore backup (app.js `#restore-file`): the engine checks the backup (`/api/validate-backup`),

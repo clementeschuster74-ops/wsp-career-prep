@@ -90,8 +90,9 @@ struct NetworkingView: View {
         }
     }
 
+    /// The three views as the redesign's underline tabs (Figma 84), then the filter and sort menus.
     private var controls: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
             sectionPicker
             // The web hides search, filter and sort while the view has no records at all.
             if !emptyCollection {
@@ -99,28 +100,21 @@ struct NetworkingView: View {
                     HStack { filterMenu; Spacer(minLength: 12); sortMenu }
                     VStack(alignment: .leading, spacing: 4) { filterMenu; sortMenu }
                 }
+                .padding(.horizontal, Space.gutter)
+                .padding(.vertical, Space.tight)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
     }
 
-    @ViewBuilder private var sectionPicker: some View {
+    private var sectionPicker: some View {
         let due = CrmLogic.dueCount(store.data)
-        let picker = Picker("Networking views", selection: Binding(get: { screen.section }, set: { screen.show($0) })) {
-            ForEach(CrmSection.allCases) { section in
-                if section == .tasks, due > 0 {
-                    Text("Follow-ups · \(due)").tag(section).accessibilityLabel("Follow-ups, \(due) due")
-                } else {
-                    Text(section.title).tag(section)
-                }
-            }
-        }
-        if typeSize.isAccessibilitySize {
-            picker.pickerStyle(.menu).labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            picker.pickerStyle(.segmented)
-        }
+        return ResumeUnderlineTabs(
+            tabs: CrmSection.allCases.map { section in
+                (section, section == .tasks && due > 0 ? "Follow-ups · \(due)" : section.title)
+            },
+            selection: Binding(get: { screen.section }, set: { screen.show($0) }),
+            label: "Networking views",
+            values: due > 0 ? [.tasks: "\(due) due"] : [:])
     }
 
     private var filterMenu: some View {
@@ -152,7 +146,7 @@ struct NetworkingView: View {
 
     private func menuLabel(_ text: String) -> some View {
         HStack(spacing: 4) {
-            Text(text).font(.inter(.medium, size: 14, relativeTo: .subheadline))
+            Text(text).textStyle(.calloutMedium)
             Image(icon: "lucide.chevron-down").font(.system(size: 12))
         }
         .foregroundStyle(.brand)
@@ -172,7 +166,7 @@ struct NetworkingView: View {
                         CrmRow(item: item, section: screen.section)
                     }
                     .buttonStyle(.plain)
-                    .listRowBackground(regular && screen.selection == item.id ? Color.brandSoft : Color.surface)
+                    .listRowBackground(regular && screen.selection == item.id ? Color.brandSoft : Color.card)
                     .accessibilityAddTraits(regular && screen.selection == item.id ? .isSelected : [])
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) { archiveButton(item) }
                     .swipeActions(edge: .leading, allowsFullSwipe: false) {
@@ -226,7 +220,7 @@ struct NetworkingView: View {
     private var problem: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(store.error)
-                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                .textStyle(.callout)
                 .foregroundStyle(.weak)
             Button("Reload records") {
                 let ok = store.reload()
@@ -235,7 +229,7 @@ struct NetworkingView: View {
             .pillButton(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.gutter)
         .padding(.bottom, 8)
         .accessibilityElement(children: .contain)
     }
@@ -252,30 +246,27 @@ struct NetworkingView: View {
         // title is for VoiceOver only.
         return EmptyState(copy.title) {
             Image(icon: screen.section == .tasks ? "lucide.calendar-days" : "lucide.users-round")
-                .font(.system(size: 40, weight: .light))
+                .font(.system(size: 48, weight: .light))
                 .foregroundStyle(.muted)
         } detail: {
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement()
                 .accessibilityLabel(copy.message)
         } actions: {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { emptyActions(needsContact) }
-                VStack(spacing: 8) { emptyActions(needsContact) }
-            }
+            VStack(spacing: Space.snug) { emptyActions(needsContact) }
         }
     }
 
     @ViewBuilder private func emptyActions(_ needsContact: Bool) -> some View {
-        if screen.section == .contacts {
-            Button("Import contacts") { screen.managingData = true }
-                .pillButton(.secondary)
-        }
         Button(needsContact ? "Add a contact first" : screen.section.addTitle) {
             if needsContact { screen.show(.contacts) }
             screen.add(in: store)
         }
-        .pillButton(.primary)
+        .pillButton(.primary, size: .large)
+        if screen.section == .contacts {
+            Button("Import contacts") { screen.managingData = true }
+                .pillButton(.secondary, size: .large)
+        }
     }
 
     /// `empty('No matches here', …)` and the web's empty filtered states.
@@ -324,12 +315,12 @@ private struct CrmRow: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.inter(.semibold, size: 16, relativeTo: .body)).foregroundStyle(.ink)
+                Text(item.title).textStyle(.title).foregroundStyle(.inkStrong)
                 if !item.subtitle.isEmpty {
-                    Text(item.subtitle).font(.inter(.regular, size: 14, relativeTo: .subheadline)).foregroundStyle(.muted)
+                    Text(item.subtitle).textStyle(.callout).foregroundStyle(.muted)
                 }
                 if !item.email.isEmpty {
-                    Text(item.email).font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.muted)
+                    Text(item.email).textStyle(.callout).foregroundStyle(.muted)
                 }
                 // The web's second and third columns (Relationship / Focus / Contact, Next step / Connections / Due).
                 let middle = Text(item.middle).foregroundStyle(section == .contacts ? Color.brand : Color.muted)

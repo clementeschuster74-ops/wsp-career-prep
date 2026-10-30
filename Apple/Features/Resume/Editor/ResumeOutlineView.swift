@@ -18,6 +18,9 @@ struct ResumeOutlineView: View {
     @State private var sectionTitle = ""
     @State private var deleting: String?
     @State private var adding = false
+    #if os(iOS)
+    @State private var editMode: EditMode = .inactive
+    #endif
     /// The section just added, opened as the web focuses it.
     @State private var added: String?
     /// The web's SKIP_SECTION_DELETE_KEY.
@@ -59,27 +62,26 @@ struct ResumeOutlineView: View {
                     .moveDisabled(section.nodeType == "personal")
                 }
                 .onMove { from, to in ResumeNodes.move(sections, from: from, to: to, report: report) }
-            } header: {
-                HStack {
-                    Text("Sections")
-                    Spacer()
-                    #if os(iOS)
-                    EditButton()
-                        .font(.inter(.medium, size: 16, relativeTo: .body))
-                        .textCase(nil)
-                    #endif
-                }
-            }
-            Section {
                 Button {
                     library.endTextEdit()
                     adding = true
-                } label: { Label("Add section", icon: "lucide.plus") }
-                .font(.inter(.medium, size: 16, relativeTo: .body))
-                .foregroundStyle(.ink)
+                } label: { ResumeAddLabel(title: "Add section") }
+                .buttonStyle(.plain)
                 .listRowBackground(Color.card)
+            } header: {
+                #if os(iOS)
+                ResumeHeading(title: "Sections", action: (editMode.isEditing ? "Done" : "Edit", {
+                    withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                }))
+                #else
+                ResumeHeading(title: "Sections")
+                #endif
             }
         }
+        #if os(iOS)
+        .environment(\.editMode, $editMode)
+        .listSectionSpacing(Space.loose)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.page)
         .sheet(isPresented: $adding) {
@@ -165,13 +167,13 @@ struct ResumeRowLabel: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.hair) {
                 Text(verbatim: title)
-                    .font(.inter(.medium, size: 16, relativeTo: .body))
-                    .foregroundStyle(hidden ? Color.muted : Color.ink)
+                    .textStyle(.title)
+                    .foregroundStyle(hidden ? Color.muted : Color.inkStrong)
                 if !detail.isEmpty {
                     Text(verbatim: detail)
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .textStyle(.callout)
                         .foregroundStyle(.muted)
                 }
             }
@@ -181,7 +183,7 @@ struct ResumeRowLabel: View {
                     .foregroundStyle(.iconMuted)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.tight)
         .accessibilityElement(children: .combine)
         .accessibilityValue(hidden ? Text("Hidden from resume") : Text(verbatim: ""))
     }
