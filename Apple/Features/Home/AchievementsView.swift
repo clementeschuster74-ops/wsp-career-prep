@@ -28,30 +28,31 @@ struct AchievementsView: View {
     var body: some View {
         let badges = Badges.badgeStatus(progressStore.state, roles.role, in: content)
         let earned = badges.filter(\.earned).count
-        let columns = [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 280 : 150), spacing: 12, alignment: .top)]
+        let columns = [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 280 : 150), spacing: Space.snug, alignment: .top)]
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(earned) of \(badges.count) earned")
-                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .textStyle(.callout)
                     .monospacedDigit()
-                    .foregroundStyle(.cardBody)
+                    .foregroundStyle(.muted)
                 ForEach(HomeRules.KINDS, id: \.kind) { entry in
                     let list = badges.filter { $0.kind == entry.kind }
                     if !list.isEmpty {
+                        // Title 1 sections: 40 above, 12 below.
                         Text(entry.title)
-                            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+                            .textStyle(.title1)
                             .foregroundStyle(.inkStrong)
                             .accessibilityAddTraits(.isHeader)
-                            .padding(.top, 32)
-                        LazyVGrid(columns: columns, spacing: 12) {
+                            .padding(.top, Space.section)
+                        LazyVGrid(columns: columns, spacing: Space.snug) {
                             ForEach(list) { AchievementTile(badge: $0) }
                         }
-                        .padding(.top, 12)
+                        .padding(.top, Space.snug)
                     }
                 }
             }
             .frame(maxWidth: 860, alignment: .leading)
-            .padding(.horizontal, isRegularWidth ? 28 : 16)
+            .padding(.horizontal, isRegularWidth ? 28 : Space.gutter)
             .padding(.top, 8)
             .padding(.bottom, 64)
             .frame(maxWidth: .infinity)
@@ -72,7 +73,7 @@ private struct AchievementTile: View {
         VStack(spacing: 0) {
             BadgeEmblem(id: badge.id, kind: badge.kind, earned: badge.earned)
             Text(verbatim: badge.name)
-                .font(.inter(.semibold, size: 13.5, relativeTo: .subheadline))
+                .textStyle(.title)
                 .foregroundStyle(badge.earned ? Color.inkStrong : Color.muted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -80,22 +81,22 @@ private struct AchievementTile: View {
             // A locked badge's grey emblem already says "not yet"; only dates and counts show.
             if HomeRules.badgeStatus(badge) != "Not yet" {
                 Text(HomeRules.badgeStatus(badge))
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .textStyle(.callout)
                     .monospacedDigit()
                     .foregroundStyle(.muted)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 4)
+                    .padding(.top, Space.hair)
             }
         }
         // The emblem and the words are one thing to VoiceOver; the (i) stays its own button.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(badge.name), \(HomeRules.badgeStatus(badge))")
-        .padding(.horizontal, 12)
-        .padding(.top, 24)
-        .padding(.bottom, 16)
+        .padding(.horizontal, Space.snug)
+        .padding(.top, Space.loose)
+        .padding(.bottom, Space.base)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.surface, in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.cardBorder))
+        .background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
         .overlay(alignment: .topTrailing) {
             Button {
                 info.toggle()
@@ -110,11 +111,11 @@ private struct AchievementTile: View {
             .accessibilityLabel("How to earn \(badge.name)")
             .popover(isPresented: $info, arrowEdge: .top) {
                 Text(verbatim: badge.detail)
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .textStyle(.callout)
                     .foregroundStyle(.cardBody)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 260, alignment: .leading)
-                    .padding(12)
+                    .frame(maxWidth: 280, alignment: .leading)
+                    .padding(Space.base)
                     .presentationCompactAdaptation(.popover)
             }
         }
