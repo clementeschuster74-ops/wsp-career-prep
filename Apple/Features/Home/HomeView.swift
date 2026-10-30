@@ -5,23 +5,23 @@ import SwiftUI
 // (/home/achievements) are screens of their own, routes the shell pushes; Path (/path) is its own
 // place, also pushed from here.
 //
-// The hierarchy (the 2026-10-29 redesign, Figma "Redesign · Home"), every piece of the web's Home
-// kept:
+// A compact bento (owner, 2026-10-29, "make it bento style", after the redesign's Figma "Redesign ·
+// Home"), every piece of the web's Home kept, each tile naming itself inside:
 //   Greeting         Large Title, with the interview countdown under it when there is one.
-//   Stat chips       the weekly goal and the level, each opening its sheet.
-//   Your next step   the hero: the step's name and stage picture, the stage track, "Start mock".
+//   Your next step   the hero tile: the step's name, the five stages, the stage's picture, "Start mock".
+//   This week        the weekly goal and the level, two half tiles, each opening its sheet.
 //   Up next          the plan's other steps (the hero's "Or instead"); the first screen ends here.
-//   Pick up where you left off (Quick actions), Upcoming dates, Your progress (the four counts, the
-//   Score trend, Weak spots, Mock interviews), By topic, Achievements: titled sections of grouped
-//   cards, 40 pt apart.
-// iPhone: one column in that order, 20 pt margins. iPad and Mac: a main column (the hero, Up next,
-// Pick up where you left off, Your progress, By topic) beside a 340 pt rail (This week, Upcoming
-// dates, Achievements), at most 1120 wide. At accessibility text sizes everything is one column and
-// the chips wrap. The practice streak is the top bar's flame. The greeting is the bar's title on
-// iPad and Mac; on iPhone it heads the page at Large Title and wraps.
+//   Pick up where you left off (Quick actions), Upcoming dates, the four counts, Score trend, Weak
+//   spots, Mock interviews, By topic, Achievements: full-width tiles.
+// Tiles sit 12 pt apart on iPhone, 16 on iPad and Mac. iPhone: one column in that order, 20 pt
+// margins. iPad and Mac, where the main column keeps at least 380 pt: it (the hero, Up next, Pick up
+// where you left off, the progress tiles, By topic) runs beside a 340 pt rail (This week, Upcoming
+// dates, Achievements), at most 1120 wide; narrower (iPad portrait beside the sidebar) and at
+// accessibility text sizes, one column. The practice streak is the top bar's flame. The greeting is
+// the bar's title on iPad and Mac; on iPhone it heads the page at Large Title and wraps.
 //
 // The First Screen Rule (DESIGN.md): in each column, the first screen ends at the end of the last
-// section that fits (Up next on a 390 x 844 phone); what follows starts below the screen's edge
+// tile that fits (Up next on a 390 x 844 phone); what follows starts below the screen's edge
 // and closes up as the page scrolls (it rises twice as fast until it sits in place), so no empty
 // band shows once scrolling starts. Scrolling down also hides the iPhone tab bar
 // (`hidesTabBarOnScroll`).
@@ -155,7 +155,7 @@ struct HomeView: View {
     }
 }
 
-/// The sections in their scroll view, and the layout state the First Screen Rule needs.
+/// The tiles in their scroll view, and the layout state the First Screen Rule needs.
 private struct HomePage: View {
     let data: HomeData
     let tiles: HomeTilesData
@@ -181,11 +181,10 @@ private struct HomePage: View {
         var maxY: CGFloat
     }
 
-    /// The sections in reading order. Wide, the hero, Up next, Pick up where you left off, Your
-    /// progress and By topic make the main column; This week, Upcoming dates and Achievements the
-    /// rail.
+    /// The tiles in reading order. Wide, the hero, Up next, Pick up where you left off, the progress
+    /// tiles and By topic make the main column; This week, Upcoming dates and Achievements the rail.
     private enum Slot: Int, CaseIterable {
-        case glance, hero, upNext, pickUp, upcoming, progress, topics, achievements
+        case hero, glance, upNext, pickUp, upcoming, progress, topics, achievements
     }
 
     private struct Span: Equatable {
@@ -199,9 +198,14 @@ private struct HomePage: View {
         var under: CGFloat = 0
     }
 
-    /// Two columns on a regular width; one at accessibility text sizes.
-    private var wide: Bool { isRegularWidth && !typeSize.isAccessibilitySize }
+    /// Two columns on a regular width where the main column keeps at least 380 pt beside the 340 pt
+    /// rail; one at accessibility text sizes, and before the width is known.
+    private var wide: Bool {
+        isRegularWidth && !typeSize.isAccessibilitySize && fold.width - 2 * gutter >= 380 + tileGap + 340
+    }
     private var gutter: CGFloat { isRegularWidth ? 24 : Space.gutter }
+    /// Between tiles, and between the columns.
+    private var tileGap: CGFloat { isRegularWidth ? Space.base : Space.snug }
 
     private func column(_ slot: Slot) -> Int {
         guard wide else { return 0 }
@@ -225,10 +229,10 @@ private struct HomePage: View {
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, Space.snug)
+                    .padding(.bottom, Space.base)
                 }
                 if wide {
-                    HStack(alignment: .top, spacing: 24) {
+                    HStack(alignment: .top, spacing: tileGap) {
                         VStack(alignment: .leading, spacing: 0) {
                             slot(.hero) { hero }
                             if !tiles.others.isEmpty { slot(.upNext) { upNext } }
@@ -245,8 +249,8 @@ private struct HomePage: View {
                         .frame(width: 340)
                     }
                 } else {
-                    slot(.glance) { glance }
                     slot(.hero) { hero }
+                    slot(.glance) { glance }
                     if !tiles.others.isEmpty { slot(.upNext) { upNext } }
                     slot(.pickUp) { pickUp }
                     slot(.upcoming) { UpcomingSection(progress: data.progress) }
@@ -281,10 +285,13 @@ private struct HomePage: View {
         }
     }
 
-    /// Takes a row off Up next when its card, as just laid out, runs past the first screen's bottom
-    /// edge (until one is left). Looks only at the page at the top, and only ever takes rows off.
+    /// Takes a row off Up next when its tile, as just laid out, runs past the first screen's bottom
+    /// edge (until one is left), but only when the tiles above it end on the first screen: otherwise
+    /// Up next starts below it anyway (large text sizes) and keeps every row. Looks only at the page
+    /// at the top, and only ever takes rows off.
     private func fitUpNext() {
-        guard !wide, scrolled == 0, fold.visible > 0, upNextRows > 1,
+        let above = [Slot.hero, .glance].compactMap { frames[$0]?.maxY }.max() ?? 0
+        guard !wide, scrolled == 0, fold.visible > 0, upNextRows > 1, above <= fold.visible,
               let end = upNextEnd, end.rows == upNextRows, end.maxY > fold.visible else { return }
         upNextRows -= 1
     }
@@ -295,13 +302,9 @@ private struct HomePage: View {
         HomeHero(data: data)
     }
 
-    /// The weekly goal and the level: two chips on iPhone, the rail's This week card wide.
-    @ViewBuilder private var glance: some View {
-        if wide {
-            ThisWeekCard(progress: data.progress, report: data.report)
-        } else {
-            StatChips(progress: data.progress, report: data.report)
-        }
+    /// The weekly goal and the level, two half tiles.
+    private var glance: some View {
+        ThisWeekTiles(progress: data.progress, report: data.report, spacing: tileGap)
     }
 
     private var upNext: some View {
@@ -313,22 +316,11 @@ private struct HomePage: View {
     }
 
     private var progress: some View {
-        YourProgressSection(data: data, counts: tiles.counts, weak: tiles.weak, mocks: tiles.mocks)
+        YourProgressSection(data: data, counts: tiles.counts, weak: tiles.weak, mocks: tiles.mocks, spacing: tileGap)
     }
 
     private var topics: some View {
         ByTopic(topics: data.report.card.topics, progress: data.progress)
-    }
-
-    /// The space under a section: 12 under the chips and 24 under the hero on iPhone, so Up next ends
-    /// the first screen; 40 between the rest.
-    private func gap(after which: Slot) -> CGFloat {
-        guard !wide else { return Space.section }
-        switch which {
-        case .glance: return Space.snug
-        case .hero: return Space.loose
-        default: return Space.section
-        }
     }
 
     // MARK: The First Screen Rule
@@ -368,7 +360,7 @@ private struct HomePage: View {
                     fitUpNext()
                 }
             }
-            .padding(.bottom, gap(after: which))
+            .padding(.bottom, tileGap)
             .offset(y: drawn)
     }
 }

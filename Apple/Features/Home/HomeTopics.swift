@@ -1,27 +1,25 @@
 import SwiftUI
 
-// By topic (src/components/report/ReportCard.tsx `ByTopic`), the section before Achievements: each
+// By topic (src/components/report/ReportCard.tsx `ByTopic`), the tile before Achievements: each
 // technical topic on the role's list, its level (with how many of its concepts are understood), the
 // average on its questions as a band in the band's color with how far it is to the goal, and its one
-// next step. The web's table becomes one card of rows, the same on every screen: the name (Title 2),
+// next step. The web's table becomes one tile of rows, the same on every screen: the name (Title 2),
 // the level line (Callout), the band over its meter, and the next step at the end as Practice in
 // Prep Cyan. A topic not practiced yet is just its name and that step. The whole row opens the
 // topic's always- and often-asked questions, as the web's stretched link does.
 
-/// The section: a Title 1 heading over a card of the topics' rows.
+/// The tile of the topics' rows.
 struct ByTopic: View {
     let topics: [Readiness.TopicGrade]
     let progress: Progress.State
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.snug) {
-            HomeSectionHeader("By topic")
-            HomeRowGroup(inset: Space.base) {
+        HomeTile("By topic", rows: true) {
+            HomeRowGroup {
                 ForEach(topics, id: \.topic) { grade in
                     TopicRow(grade: grade, progress: progress)
                 }
             }
-            .homeGroupCard()
         }
     }
 }
@@ -58,7 +56,7 @@ private struct TopicRow: View {
             next(NextStep.topicAction(t))
         }
         .padding(.horizontal, Space.base)
-        .padding(.vertical, 14)
+        .padding(.vertical, Space.snug)
         // The name is the row's link, stretched over it; the next step sits above it.
         .contentShape(.rect)
         .onTapGesture(perform: openTopic)

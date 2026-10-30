@@ -11,8 +11,8 @@ import SwiftUI
 extension EnvironmentValues {
     /// True inside the iPhone Home list: each `Panel` is then one of its `Section`s.
     @Entry var panelsInList = false
-    /// True on Home: each `Panel` is then a card (Card fill, hairline, 20 pt corners, 20 pt padding)
-    /// with its heading in Title 2 inside.
+    /// True on Home: each `Panel` is then a bento tile (Card fill, hairline, 20 pt corners, 16 pt
+    /// padding) with its heading in Title 2 inside.
     @Entry var bentoTiles = false
 }
 
@@ -45,7 +45,7 @@ struct Panel<Action: View, Content: View>: View {
                 heading
                 VStack(alignment: .leading, spacing: 0) { content }
             }
-            .padding(Space.gutter)
+            .padding(Space.base)
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))

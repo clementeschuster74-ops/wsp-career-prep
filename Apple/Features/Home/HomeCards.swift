@@ -46,10 +46,10 @@ struct DuotoneIcon: View {
     }
 }
 
-/// A row of a grouped card (Figma "Row v2"): a plain 22 pt line icon (never boxed), the title in
-/// Title 2 over one Callout line, what sits at the end (a result, an action's name), then the
-/// chevron. At least 60 pt tall, 16 pt in from the card's edges; the row is the button. At
-/// accessibility sizes the words get the whole width (see `stacked`).
+/// A row of a tile (Figma "Row v2"): a plain 22 pt line icon when it carries meaning (never boxed),
+/// the title in Title 2 over one Callout line, what sits at the end (a result, an action's name),
+/// then the chevron. 12 pt above and below, at least 52 pt tall, 16 pt in from the tile's edges; the
+/// row is the button. At accessibility sizes the words get the whole width (see `stacked`).
 struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
     /// A Lucide or Phosphor glyph name ("lucide.target").
@@ -74,8 +74,8 @@ struct HomeRow<Meta: View, Trailing: View>: View {
                 if typeSize.isAccessibilitySize { stacked } else { inline }
             }
             .padding(.horizontal, Space.base)
-            .padding(.vertical, 14)
-            .frame(minHeight: 60)
+            .padding(.vertical, Space.snug)
+            .frame(minHeight: 52)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -97,12 +97,12 @@ struct HomeRow<Meta: View, Trailing: View>: View {
     }
 
     /// At accessibility sizes the words get the row's whole width, so no word breaks: the icon goes
-    /// over them, the chevron to the end of the line (with the end's words, when it has any), and
-    /// the row grows taller.
+    /// over them with the chevron at its end; without an icon the chevron ends a line under the
+    /// words (with the end's words, when it has any), and the row grows taller.
     private var stacked: some View {
         let hasWords = Trailing.self != EmptyView.self
         return VStack(alignment: .leading, spacing: Space.tight) {
-            if icon != nil || !hasWords {
+            if icon != nil {
                 HStack(spacing: 0) {
                     iconView
                     Spacer(minLength: 0)
@@ -110,7 +110,7 @@ struct HomeRow<Meta: View, Trailing: View>: View {
                 }
             }
             words
-            if hasWords {
+            if hasWords || icon == nil {
                 HStack(spacing: Space.tight) {
                     trailing
                     Spacer(minLength: 0)
@@ -158,10 +158,10 @@ extension HomeRow where Trailing == EmptyView {
     }
 }
 
-/// Rows in one grouped card, an inset hairline between them from the text's leading edge (52 pt: the
-/// 16 pt side, the 22 pt icon, the 14 pt gap). Put `homeGroupCard()` on it.
+/// Rows in one tile, an inset hairline between them from the text's leading edge (16 pt, or 52 when
+/// the rows have icons: the 16 pt side, the 22 pt icon, the 14 pt gap).
 struct HomeRowGroup<Content: View>: View {
-    var inset: CGFloat = 52
+    var inset: CGFloat = Space.base
     @ViewBuilder let content: Content
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -182,7 +182,8 @@ struct HomeRowGroup<Content: View>: View {
     }
 }
 
-/// "Show all 8" / "Show fewer" under a panel's rows.
+/// "Show all 8" / "Show fewer" under a tile's rows, after a hairline, its words in line with the
+/// rows' (the quiet pill's own 8 pt side and these 8).
 struct ShowAllButton: View {
     let all: Bool
     let count: Int
@@ -192,6 +193,11 @@ struct ShowAllButton: View {
         Button(HomeRules.showAll(all, count: count), action: toggle)
             .pillButton(.quiet)
             .tint(.inkStrong)
+            .padding(.horizontal, Space.tight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .top) {
+                Rectangle().fill(Color.cardBorder).frame(height: 1).padding(.leading, Space.base)
+            }
     }
 }
 
@@ -543,7 +549,7 @@ struct LevelExplanation: View {
 
 /// The concepts the student keeps missing, worst first, each a row that opens one way to fix it:
 /// Learn (its study session, opened on it) or, once learned there, Test yourself (a short drill on
-/// its questions). Five, then Show all (Home.tsx `WeakSpots`): a Title 2 subheading over its rows.
+/// its questions). Five, then Show all (Home.tsx `WeakSpots`): a tile of rows.
 struct WeakSpots: View {
     let weak: [Focus.WeakConcept]
 
@@ -555,24 +561,22 @@ struct WeakSpots: View {
     }
 
     var body: some View {
-        HomeSubsection(title: "Weak spots") {
+        HomeTile("Weak spots", rows: !weak.isEmpty) {
             if weak.isEmpty {
                 EmptyRow(text: HomeRules.WEAK_EMPTY)
             } else {
-                HomeRowGroup(inset: Space.base) {
+                HomeRowGroup {
                     ForEach(all ? weak : Array(weak.prefix(HomeRules.SHOWN)), id: \.concept.id) { WeakRow(weak: $0) }
                 }
-                .homeGroupCard()
                 if weak.count > HomeRules.SHOWN {
                     ShowAllButton(all: all, count: weak.count) { all.toggle() }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
     }
 }
 
-/// A card's line when it has nothing to list yet: one Callout, in the card.
+/// A tile's line when it has nothing to list yet: one Callout.
 private struct EmptyRow: View {
     let text: String
 
@@ -580,9 +584,8 @@ private struct EmptyRow: View {
         Text(text)
             .textStyle(.callout)
             .foregroundStyle(.muted)
-            .padding(Space.base)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .homeGroupCard()
     }
 }
 
@@ -627,17 +630,15 @@ struct MockHistory: View {
     }
 
     var body: some View {
-        HomeSubsection(title: "Mock interviews") {
+        HomeTile("Mock interviews", rows: !mocks.isEmpty) {
             if mocks.isEmpty {
                 EmptyRow(text: HomeRules.MOCKS_EMPTY)
             } else {
-                HomeRowGroup(inset: Space.base) {
+                HomeRowGroup {
                     ForEach(all ? mocks : Array(mocks.prefix(HomeRules.SHOWN)), id: \.id) { row($0) }
                 }
-                .homeGroupCard()
                 if mocks.count > HomeRules.SHOWN {
                     ShowAllButton(all: all, count: mocks.count) { all.toggle() }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

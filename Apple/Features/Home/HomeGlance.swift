@@ -2,149 +2,32 @@ import SwiftUI
 
 // The weekly goal and the level (src/components/home/Home.tsx `StatStrip`, report/Dashboard.tsx
 // `WeeklyGoal`), each opening its sheet: the goal's ring with − and + (5 to 50, saved at once) and
-// the week's days, and the level's ladder with how it's worked out. On iPhone they are two chips
-// under the greeting (`StatChips`); on iPad and Mac, the rail's This week card, two cells split by a
-// hairline with the days as dots, today ringed (`ThisWeekCard`). The four counts are Your
-// progress's first card (`CountsGrid`, below). At accessibility text sizes the chips wrap and the
-// cells stack.
+// the week's days, and the level's ladder with how it's worked out. They are two half tiles of the
+// bento, side by side and as tall as each other (`ThisWeekTiles`): the count with the days as dots,
+// today ringed, and the level with what the next one takes. The four counts are Your progress's
+// first tile (`CountsGrid`, below). At accessibility text sizes the tiles stack.
 //
 // Native touches: the ring easing to a new goal, one haptic per step and one when the goal is
 // reached, system sheets.
 
-/// The weekly goal and the level as two chips (Figma "Stat chips"): Row fill, 36 pt tall, one
-/// Callout line each, 8 apart, wrapping when they don't fit. Each opens its sheet.
-struct StatChips: View {
+/// This week: the weekly goal beside the level, two half tiles `spacing` apart and as tall as each
+/// other; stacked at accessibility sizes.
+struct ThisWeekTiles: View {
     let progress: Progress.State
     let report: Readiness.Report
-
-    var body: some View {
-        Flow(spacing: Space.tight, rowSpacing: Space.tight) {
-            GoalChip(progress: progress)
-            LevelChip(report: report)
-        }
-    }
-}
-
-/// A chip: a lead (the goal's ring, or none) and one Callout line on Row, 36 pt tall, 44 to touch.
-private struct StatChip<Lead: View>: View {
-    let text: String
-    let action: () -> Void
-    @ViewBuilder let lead: Lead
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.tight) {
-                lead
-                Text(verbatim: text)
-                    .textStyle(.callout)
-                    .monospacedDigit()
-                    .foregroundStyle(.ink)
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, Space.snug)
-            .frame(minHeight: 36)
-            .background(Color.row, in: .rect(cornerRadius: 18, style: .continuous))
-            .contentShape(Rectangle().inset(by: -4))
-        }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-    }
-}
-
-/// "0 of 5 this week" with the goal's ring; it opens the goal's sheet.
-private struct GoalChip: View {
-    let progress: Progress.State
-
-    @Environment(GoalsStore.self) private var goalsStore
-    @State private var editing = false
-
-    var body: some View {
-        let goal = goalsStore.goals.weeklyGoal
-        let done = Activity.practiceThisWeek(progress)
-        StatChip(text: "\(done) of \(goal) this week") {
-            editing = true
-        } lead: {
-            GoalGlyph(done: done, goal: goal)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Weekly goal, \(GoalRing.sentence(done: done, goal: goal))")
-        .accessibilityValue(WeekDots.summary(Activity.weekByDay(progress)))
-        .accessibilityHint("Change weekly goal")
-        .accessibilityAddTraits(.isButton)
-        .sheet(isPresented: $editing) {
-            WeeklyGoalSheet(progress: progress)
-        }
-    }
-}
-
-/// "Intern · 23 to Analyst"; it opens the level's sheet.
-private struct LevelChip: View {
-    let report: Readiness.Report
-
-    @State private var open = false
-
-    var body: some View {
-        let line = HomeRules.levelLine(report)
-        StatChip(text: "\(line.level) · \(line.toNext)") {
-            open = true
-        } lead: {
-            EmptyView()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(line.label)
-        .accessibilityHint("Shows how your level is worked out")
-        .accessibilityAddTraits(.isButton)
-        .sheet(isPresented: $open) {
-            LevelSheet(report: report)
-        }
-    }
-}
-
-/// The goal as a 16 pt ring: a muted track and a Meter arc as far as the week has come (Progress
-/// Green once reached); the track alone at 0.
-private struct GoalGlyph: View {
-    let done: Int
-    let goal: Int
-
-    var body: some View {
-        let part = min(1, Double(done) / Double(max(1, goal)))
-        let line: CGFloat = 2.5
-        ZStack {
-            Circle().stroke(Color.ink.opacity(0.15), lineWidth: line)
-            Circle()
-                .trim(from: 0, to: part)
-                .stroke(done >= goal ? Color.progress : Color.meter, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .opacity(part > 0 ? 1 : 0)
-        }
-        .padding(line / 2)
-        .frame(width: 16, height: 16)
-        .accessibilityHidden(true)
-    }
-}
-
-/// This week (iPad and Mac): the weekly goal beside the level in one card.
-struct ThisWeekCard: View {
-    let progress: Progress.State
-    let report: Readiness.Report
+    let spacing: CGFloat
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let stacked = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
         layout {
-            WeeklyGoalCell(progress: progress)
-            Rectangle()
-                .fill(Color.cardBorder)
-                .frame(width: stacked ? nil : 1, height: stacked ? 1 : nil)
-            LevelCell(report: report)
+            WeeklyGoalCell(progress: progress).homeGroupCard()
+            LevelCell(report: report).homeGroupCard()
         }
         .fixedSize(horizontal: false, vertical: true)
-        .homeGroupCard()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("This week")
     }
@@ -178,7 +61,7 @@ private struct LevelCell: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(Space.base)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .contentShape(.rect)
+            .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
         .buttonStyle(.plain)
         #if os(iOS)
@@ -324,7 +207,7 @@ private struct WeeklyGoalCell: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(Space.base)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .contentShape(.rect)
+            .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
         .buttonStyle(.plain)
         #if os(iOS)

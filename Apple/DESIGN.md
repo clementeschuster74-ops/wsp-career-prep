@@ -279,14 +279,17 @@ from weight and size, never a new face or a fixed size that ignores Dynamic Type
 
 **The Real Container Rule.** A container marks a real object, boundary or state: the question card,
 sheets, menus, charts. No panels inside panels, no boxed rows, no floating dashboard tiles. Home is
-the one exception, and keeps a clear hierarchy (owner, 2026-10-29, "Hero + sections"): first the
-hero, Your next step, one card ringed in Prep Cyan on Brand Soft that is the button; then a small
-At a glance bento (the level beside the weekly goal, the four counts in one hairline grid); then
-titled sections of full-width cards (Quick actions, Upcoming dates, Achievements, Your progress),
-a Title-size heading with at most one action at its end. On iPad and Mac a main column (the hero,
-Quick actions, Your progress) runs beside a 340 pt rail (At a glance, Upcoming dates,
-Achievements). Hierarchy comes from type size and spacing (28 pt between sections, 12 pt inside
-the bento), never from shadows or eyebrows.
+the one exception: a compact bento (owner, 2026-10-29, "make it bento style", replacing "Hero +
+sections"). First the hero, Your next step, the one tile ringed in Prep Cyan on Brand Soft, its
+five stages as small icons with no line between them; then the weekly goal and the level as two
+half tiles; then full-width tiles (Up next, Pick up where you left off, Upcoming dates, the four
+counts, Score trend, Weak spots, Mock interviews, By topic, Achievements). Every tile names itself
+inside, Title 2 at its top with at most one action at the end; there are no headings between
+tiles. List rows are words only (no row icons), and run to the tile's edges between hairlines. On
+iPad and Mac a main column (the hero, Up next, Pick up where you left off, the progress tiles, By
+topic) runs beside a 340 pt rail (the weekly goal and level, Upcoming dates, Achievements). Tiles
+sit 12 pt apart on iPhone and 16 on iPad and Mac, with 16 pt inside; hierarchy comes from the
+hero's ring and type size, never from shadows or eyebrows.
 
 **The Whole Words Rule.** Text is never clipped by default (owner, 2026-10-23). On Home above all,
 every line shows in full: no line limits, no "…", no scaling text down to fit. Words wrap and the
