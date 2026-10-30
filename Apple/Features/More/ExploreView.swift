@@ -44,6 +44,7 @@ struct ExploreView: View {
             .textStyle(.title1)
             .foregroundStyle(.inkStrong)
             .textCase(nil)
+            .resumeHeaderInset()
             .accessibilityAddTraits(.isHeader)
     }
 

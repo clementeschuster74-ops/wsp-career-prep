@@ -411,7 +411,7 @@ struct ResumeReviewView: View {
                 Text("Coach can review mapped text, but some document content cannot be checked reliably. Review the full document in the editor before exporting.")
                     .foregroundStyle(.cardBody)
             } header: {
-                cardTitle("Full-document checks are unavailable")
+                cardTitle("Full-document checks are unavailable").resumeHeaderInset()
             }
             .listRowBackground(Color.card)
         } else if review.analysisError != nil {
@@ -425,7 +425,7 @@ struct ResumeReviewView: View {
                         : "\(ResumeGateway.aiOff) Format & structure checks still work.")
                         .foregroundStyle(.cardBody)
                 } header: {
-                    cardTitle("Review the finished page")
+                    cardTitle("Review the finished page").resumeHeaderInset()
                 }
                 .listRowBackground(Color.card)
             }
@@ -448,7 +448,7 @@ struct ResumeReviewView: View {
                 Text("The updated checklist will appear here.")
                     .foregroundStyle(.cardBody)
             } header: {
-                cardTitle("Checking your resume…")
+                cardTitle("Checking your resume…").resumeHeaderInset()
             }
             .listRowBackground(Color.card)
         }
@@ -582,7 +582,7 @@ struct ResumeReviewView: View {
                          summary: ratings[criterion.id]?.text("reason") ?? "")
                 }
             } header: {
-                cardTitle("AI quality review")
+                cardTitle("AI quality review").resumeHeaderInset()
             }
             .listRowBackground(Color.card)
             if !findings.isEmpty {
@@ -602,7 +602,7 @@ struct ResumeReviewView: View {
                         .padding(.vertical, 4)
                     }
                 } header: {
-                    cardTitle("What to fix")
+                    cardTitle("What to fix").resumeHeaderInset()
                 }
                 .listRowBackground(Color.card)
             }
@@ -626,7 +626,7 @@ struct ResumeReviewView: View {
                     .padding(.vertical, 4)
                 }
             } header: {
-                cardTitle("Spelling")
+                cardTitle("Spelling").resumeHeaderInset()
             }
             .listRowBackground(Color.card)
         }
@@ -658,7 +658,7 @@ struct ResumeReviewView: View {
                 }
             }
         } header: {
-            cardTitle("How your Resume score adds up")
+            cardTitle("How your Resume score adds up").resumeHeaderInset()
         }
         .listRowBackground(Color.card)
     }
@@ -700,7 +700,7 @@ struct ResumeReviewView: View {
                     }
                 }
             } header: {
-                cardTitle("What an ATS reads from your PDF")
+                cardTitle("What an ATS reads from your PDF").resumeHeaderInset()
             }
             .listRowBackground(Color.card)
         }
@@ -885,7 +885,7 @@ struct ResumeReviewView: View {
                 }
             }
         } header: {
-            cardTitle("Across your resume")
+            cardTitle("Across your resume").resumeHeaderInset()
         }
         .listRowBackground(Color.card)
         if review.analysisError == nil, !Self.isDocument(resume) {
@@ -996,7 +996,7 @@ struct ResumeReviewView: View {
                     .padding(.vertical, 4)
                 }
             } header: {
-                cardTitle("Requirements")
+                cardTitle("Requirements").resumeHeaderInset()
             }
             .listRowBackground(Color.card)
         }
@@ -1030,7 +1030,7 @@ struct ResumeReviewView: View {
                 }
                 .padding(.vertical, 6)
             } header: {
-                cardTitle(title)
+                cardTitle(title).resumeHeaderInset()
             }
             .listRowBackground(Color.card)
         }
