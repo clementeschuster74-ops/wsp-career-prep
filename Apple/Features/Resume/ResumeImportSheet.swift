@@ -2,9 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 // resume-builder/app/app.js's New resume dialog (index.html:558-585, `openNewResumeDialog`,
-// `syncNewResumeSource`, `importResume`, `standardizeResumeFile`) as the design prototype's sheet
-// (design/canvas/Resume.dc.html "Paste or upload / New resume", large detent): "Paste resume text"
-// with its count and help, Upload PDF or DOCX (the system file picker; a chosen file replaces the
+// `syncNewResumeSource`, `importResume`, `standardizeResumeFile`) as the redesign's sheet (Figma 70):
+// one drop-zone card with "Paste resume text" and, inside it, Upload PDF or DOCX (the system file picker; a chosen file replaces the
 // text field with its name and Remove), "Resume name (optional)", and the one button at the foot:
 // Create blank resume, Create resume when there is text or a file, Creating resume… while the
 // engine works, Try again after a failure. "Paste or upload a resume" opens the same sheet without
@@ -46,87 +45,49 @@ struct ResumeImportSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    if let file {
-                        HStack(spacing: 12) {
-                            Image(icon: "lucide.file-text")
-                                .font(.system(size: 22))
-                                .foregroundStyle(.muted)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: file.name).font(.inter(.semibold, size: 16, relativeTo: .body))
-                                Text("Ready to import").font(.inter(.regular, size: 14, relativeTo: .subheadline)).foregroundStyle(.muted)
-                            }
-                            Spacer(minLength: 8)
-                            Button {
-                                self.file = nil
-                                status = nil
-                            } label: {
-                                Image(icon: "lucide.x")
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(.rect)
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("Remove file")
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.loose) {
+                    zone
+                    VStack(alignment: .leading, spacing: Space.tight) {
+                        Text("Resume name (optional)")
+                            .textStyle(.callout)
+                            .foregroundStyle(.muted)
+                        TextField("Untitled resume", text: $name)
+                            .textStyle(.body)
                             .disabled(working != nil)
-                        }
-                        .accessibilityElement(children: .contain)
-                    } else {
-                        TextField("Paste resume text", text: $pasted, axis: .vertical)
-                            .lineLimit(5...14)
-                            .labelsHidden()
-                            .disabled(working != nil)
+                            .padding(.horizontal, Space.base)
+                            .frame(minHeight: 52)
+                            .background(.card, in: .rect(cornerRadius: Corner.tile, style: .continuous))
+                            .overlay { RoundedRectangle(cornerRadius: Corner.tile, style: .continuous).strokeBorder(Color.cardBorder) }
                     }
-                    Button { choosing = true } label: {
-                        Label(file == nil ? "Upload PDF or DOCX" : "Replace file", icon: "lucide.upload")
-                    }
-                    .disabled(working != nil)
-                } header: {
-                    if file == nil {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text("Paste resume text")
-                            Spacer(minLength: 8)
-                            Text(verbatim: ResumeImport.count(pasted))
-                                .monospacedDigit()
-                                .foregroundStyle(pasted.utf16.count > ResumeImport.pasteLimit ? Color.weak : Color.muted)
-                        }
-                        .textCase(nil)
-                    }
-                } footer: {
-                    if file == nil {
-                        Text("Copy everything from your resume and paste it here. We sort it into sections and open it in the editor.")
-                    }
-                }
-                .listRowBackground(Color.card)
-
-                Section {
-                    TextField("Untitled resume", text: $name)
-                        .disabled(working != nil)
-                } header: {
-                    Text("Resume name (optional)").textCase(nil)
-                }
-                .listRowBackground(Color.card)
-
-                if let status {
-                    Section {
+                    if let status {
                         VStack(alignment: .leading, spacing: 4) {
-                            if failed { Text("Resume wasn’t created").font(.inter(.semibold, size: 16, relativeTo: .body)) }
-                            Text(status)
+                            if failed { Text("Resume wasn’t created").textStyle(.title) }
+                            Text(status).textStyle(.body)
                         }
                         .foregroundStyle(failed ? Color.weak : Color.ink)
                         .accessibilityElement(children: .combine)
                     }
-                    .listRowBackground(Color.card)
                 }
+                .padding(.horizontal, Space.gutter)
+                .padding(.top, Space.base)
+                .padding(.bottom, Space.loose)
             }
-            .font(.inter(.regular, size: 16, relativeTo: .body))
-            .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .background(.page)
             .navigationTitle(importOnly ? "Paste or upload a resume" : "New resume")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
+                // Sheet header v2: the title at Title 1, left, with the close circle at the other end.
+                ToolbarItem(placement: .topBarLeading) {
+                    Text(importOnly ? "Paste or upload a resume" : "New resume")
+                        .textStyle(.title1)
+                        .foregroundStyle(.inkStrong)
+                        .accessibilityHidden(true)
+                }
+                .sharedBackgroundVisibility(.hidden)
                 SheetClose { dismiss() }
             }
             .safeAreaBar(edge: .bottom) {
@@ -138,10 +99,10 @@ struct ResumeImportSheet: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .pillButton(.primary)
+                .pillButton(.primary, size: .large)
                 .disabled(working != nil || pasted.utf16.count > ResumeImport.pasteLimit && file == nil)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Space.gutter)
+                .padding(.vertical, Space.tight)
             }
             .fileImporter(isPresented: $choosing, allowedContentTypes: [.pdf, ResumeFile.Format.docx.type]) { result in
                 if case .success(let url) = result { stage(url) }
@@ -150,6 +111,62 @@ struct ResumeImportSheet: View {
         .interactiveDismissDisabled(working != nil)
         .onDisappear { working?.cancel() }
         .onChange(of: pasted) { if !failed { status = nil } }
+    }
+
+    /// The drop zone (Figma 70): a Row-filled card with the paste field, or the chosen file, and the
+    /// upload button at its foot under a hairline.
+    private var zone: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.tight) {
+                if let file {
+                    HStack(spacing: Space.snug) {
+                        Image(icon: "lucide.file-text")
+                            .font(.system(size: 22))
+                            .foregroundStyle(.muted)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: file.name).textStyle(.title)
+                            Text("Ready to import").textStyle(.callout).foregroundStyle(.muted)
+                        }
+                        Spacer(minLength: 8)
+                        Button {
+                            self.file = nil
+                            status = nil
+                        } label: {
+                            Image(icon: "lucide.x")
+                                .frame(width: 44, height: 44)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Remove file")
+                        .disabled(working != nil)
+                    }
+                    .accessibilityElement(children: .contain)
+                } else {
+                    TextField("Paste resume text", text: $pasted, axis: .vertical)
+                        .textStyle(.body)
+                        .lineLimit(6...14)
+                        .labelsHidden()
+                        .disabled(working != nil)
+                    if !pasted.isEmpty {
+                        Text(verbatim: ResumeImport.count(pasted))
+                            .textStyle(.label)
+                            .monospacedDigit()
+                            .foregroundStyle(pasted.utf16.count > ResumeImport.pasteLimit ? Color.weak : Color.muted)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+            }
+            .padding(Space.base)
+            Rectangle().fill(Color.cardBorder).frame(height: 1).padding(.horizontal, Space.base)
+            Button { choosing = true } label: {
+                Label(file == nil ? "Upload PDF or DOCX" : "Replace file", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .pillButton(.tertiary)
+            .padding(.horizontal, Space.base)
+            .disabled(working != nil)
+        }
+        .background(.row, in: .rect(cornerRadius: Corner.card, style: .continuous))
     }
 
     // MARK: Actions
