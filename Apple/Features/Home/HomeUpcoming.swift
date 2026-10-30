@@ -21,6 +21,7 @@ struct UpcomingSection: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var form: UpcomingRules.Draft?
     @State private var saves = 0
 
@@ -42,7 +43,8 @@ struct UpcomingSection: View {
                 }
                 .accessibilityLabel("Add a date")
             }
-            HomeRowGroup(inset: 74) {
+            // The hairlines start at the names, which sit under their tiles at accessibility sizes.
+            HomeRowGroup(inset: typeSize.isAccessibilitySize ? Space.base : 74) {
                 interview(goals: goals, days: days)
                 ForEach(listed) { b in
                     // The program only tells two entries of one bank apart.
@@ -192,12 +194,15 @@ private struct DateRow: View {
     var accent = false
     let action: () -> Void
 
-    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 44
-    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 48
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // At accessibility sizes the tile (which grows with its words) goes over the text.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.tight))
+            : AnyLayout(HStackLayout(spacing: 14))
         Button(action: action) {
-            HStack(spacing: 14) {
+            layout {
                 tile
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title)
@@ -228,9 +233,9 @@ private struct DateRow: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    /// 44 by 48 at the usual sizes; it grows with its words at larger ones.
     private var tile: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: Space.snug, style: .continuous).fill(Color.row)
+        Group {
             switch face {
             case .date(let date):
                 if let tile = UpcomingRules.tile(date) {
@@ -252,7 +257,9 @@ private struct DateRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .frame(width: width, height: height)
+        .padding(Space.hair)
+        .frame(minWidth: 44, minHeight: 48)
+        .background(Color.row, in: .rect(cornerRadius: Space.snug, style: .continuous))
     }
 }
 

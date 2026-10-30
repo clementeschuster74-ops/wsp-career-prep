@@ -144,13 +144,15 @@ struct HomeHero: View {
 /// The five stages as a track (Home.tsx `StageTrail`): a Progress Green check once done, the one
 /// you're on larger and in Prep Cyan, the rest muted; the line green as far as the stages done, and
 /// after the current one filled as far as it has come. Decorative: the card's name says where the
-/// stage stands.
+/// stage stands, so it keeps its size at every text size.
 struct StageTrail: View {
     let path: [ReadyPath.Stage]
     let here: ReadyPath.Stage?
 
-    @ScaledMetric(relativeTo: .body) private var icon: CGFloat = 20
-    @ScaledMetric(relativeTo: .body) private var current: CGFloat = 26
+    // Fixed, not scaled with the text: five glyphs and their lines have to fit the card's width at
+    // the largest sizes, and the track is decorative.
+    private let icon: CGFloat = 20
+    private let current: CGFloat = 26
 
     var body: some View {
         HStack(spacing: 6) {
