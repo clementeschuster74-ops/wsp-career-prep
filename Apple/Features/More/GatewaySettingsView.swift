@@ -58,8 +58,15 @@ struct GatewaySettingsView: View {
     var body: some View {
         Form {
             SwiftUI.Section {
-                TextField("Gateway address", text: $model.address, prompt: Text("https://").foregroundStyle(Color(Token.placeholder)))
+                // A long address wraps onto a second line rather than being cut; Return still saves.
+                TextField("Gateway address", text: $model.address, prompt: Text("https://").foregroundStyle(Color(Token.placeholder)), axis: .vertical)
                     .labelsHidden()
+                    .lineLimit(1...5)
+                    .onChange(of: model.address) { _, now in
+                        guard now.contains(where: \.isNewline) else { return }
+                        model.address = now.filter { !$0.isNewline }
+                        save()
+                    }
                     .textStyle(.body)
                     .foregroundStyle(.ink)
                     .autocorrectionDisabled()
@@ -163,7 +170,7 @@ struct GatewaySettingsView: View {
                             .foregroundStyle(.ink)
                     } icon: {
                         Image(icon: "lucide.refresh-cw")
-                            .foregroundStyle(.iconMuted)
+                            .foregroundStyle(.muted)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(.rect)
@@ -176,10 +183,18 @@ struct GatewaySettingsView: View {
             .listRowBackground(Color(Token.surface))
         }
         .formStyle(.grouped)
+        .listSectionSpacing(Space.loose)
         .scrollContentBackground(.hidden)
         .background(paintsPage ? Color.page : .clear)
         .navigationTitle("Gateway")
         #if os(iOS)
+        // The pushed page's title is Title 1 at the gutter under the bar (Figma 97), not the
+        // bar's centred one; its back button and Save stay the system's.
+        .toolbar(removing: .title)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            SheetHeader("Gateway", top: 0)
+                .background(paintsPage ? Color.page : .clear)
+        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save", action: save)
@@ -253,9 +268,11 @@ struct GatewaySettingsView: View {
 
     private func heading(_ text: String) -> some View {
         Text(text)
-            .textStyle(.label)
+            .textStyle(.title)
             .foregroundStyle(.inkStrong)
             .textCase(nil)
+            // The grouped list insets its headers 16 pt past its cards: back to the card's edge.
+            .padding(.leading, -Space.base)
     }
 
     /// The section's explanation, or the problem that stopped a save in its place.
@@ -263,7 +280,7 @@ struct GatewaySettingsView: View {
         if let problem {
             SwiftUI.Label {
                 Text(problem)
-                    .textStyle(.label)
+                    .textStyle(.callout)
                     .foregroundStyle(.weak)
             } icon: {
                 Image(icon: "lucide.circle-alert")
@@ -271,7 +288,7 @@ struct GatewaySettingsView: View {
             }
         } else {
             Text(text)
-                .textStyle(.label)
+                .textStyle(.callout)
                 .foregroundStyle(.muted)
         }
     }

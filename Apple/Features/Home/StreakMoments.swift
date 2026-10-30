@@ -163,7 +163,7 @@ private struct StreakToast: View {
         HStack(spacing: 8) {
             DuotoneIcon("flame", fill: .tierAlways, outline: .inkStrong, size: 28)
             Text("\(days) \(HomeRules.streakUnit(days)) in a row")
-                .font(.inter(.semibold, size: 16, relativeTo: .callout))
+                .textStyle(.title)
                 .foregroundStyle(.inkStrong)
                 .multilineTextAlignment(.center)
         }
@@ -179,7 +179,8 @@ private struct StreakToast: View {
     }
 }
 
-/// The milestone's sheet, or the first day's offer.
+/// The milestone's sheet, or the first day's offer (Figma 02 "streak started"): the lit flame,
+/// the words in Title 1 over a Body line, one Primary pill, and for the offer a tertiary "Not now".
 private struct StreakSheet: View {
     let moment: StreakMoment
     let dismiss: () -> Void
@@ -195,9 +196,9 @@ private struct StreakSheet: View {
                 default: offer
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Space.gutter)
             .padding(.top, 36)
-            .padding(.bottom, 28)
+            .padding(.bottom, Space.loose)
             .frame(maxWidth: .infinity)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
         }
@@ -207,6 +208,7 @@ private struct StreakSheet: View {
         #endif
         .presentationDetents([.height(fitted), .large])
         .presentationDragIndicator(.visible)
+        .presentationBackground(.page)
     }
 
     private func flame(_ size: CGFloat) -> some View {
@@ -220,60 +222,59 @@ private struct StreakSheet: View {
             VStack(spacing: 0) {
                 flame(88)
                 Text(String(n))
-                    .font(.inter(.bold, size: 56, relativeTo: .largeTitle))
+                    .textStyle(.display)
                     .monospacedDigit()
                     .foregroundStyle(.inkStrong)
-                    .padding(.top, 10)
+                    .padding(.top, Space.snug)
                 Text("days in a row")
-                    .font(.inter(.regular, size: 17, relativeTo: .body))
-                    .foregroundStyle(.cardBody)
-                    .padding(.top, 2)
+                    .textStyle(.body)
+                    .foregroundStyle(.muted)
+                    .padding(.top, Space.hair)
                 Text(StreakMoment.line(n))
-                    .font(.inter(.semibold, size: 22, relativeTo: .title2))
+                    .textStyle(.title1)
                     .foregroundStyle(.inkStrong)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 18)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Space.base)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(n) days in a row. \(StreakMoment.line(n))")
-            Button("Continue", action: dismiss)
-                .pillButton(.brand)
-                .buttonSizing(.flexible)
-                .padding(.top, 32)
+            Button(action: dismiss) { Text("Continue").frame(maxWidth: .infinity) }
+                .pillButton(.primary, size: .large)
+                .padding(.top, Space.loose)
         }
     }
 
     private var offer: some View {
         VStack(spacing: 0) {
-            flame(72)
+            flame(48)
             Text("Your streak has started")
-                .font(.inter(.semibold, size: 22, relativeTo: .title2))
+                .textStyle(.title1)
                 .foregroundStyle(.inkStrong)
                 .multilineTextAlignment(.center)
-                .padding(.top, 14)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Space.base)
             Text("Practice once a day to keep it going. Want a reminder on days you haven’t practiced yet?")
-                .font(.inter(.regular, size: 16, relativeTo: .callout))
-                .foregroundStyle(.cardBody)
+                .textStyle(.body)
+                .foregroundStyle(.muted)
                 .multilineTextAlignment(.center)
-                .padding(.top, 8)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Space.tight)
             ReminderDenied()
-                .padding(.top, 4)
-            Button("Remind me at \(settings.timeLabel)") {
+                .padding(.top, Space.hair)
+            Button {
                 Task {
                     await settings.turnOn()
                     if settings.on { dismiss() }
                 }
+            } label: {
+                Text("Remind me at \(settings.timeLabel)").frame(maxWidth: .infinity)
             }
-            .pillButton(.brand)
-            .buttonSizing(.flexible)
-            .padding(.top, 28)
+            .pillButton(.primary, size: .large)
+            .padding(.top, Space.loose)
             Button("Not now", action: dismiss)
-                .font(.inter(.medium, size: 17, relativeTo: .body))
-                .foregroundStyle(Color.brand)
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .contentShape(.rect)
-                .padding(.top, 8)
+                .pillButton(.tertiary)
+                .padding(.top, Space.tight)
         }
     }
 }

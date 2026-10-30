@@ -104,7 +104,7 @@ private struct ToastView: View {
             }
             Button(action: open) {
                 Text(verbatim: toast.text)
-                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                    .textStyle(.calloutMedium)
                     .multilineTextAlignment(.leading)
                     .frame(minHeight: 44)
                     .contentShape(.rect)
@@ -120,9 +120,9 @@ private struct ToastView: View {
             .accessibilityLabel("Dismiss")
         }
         .foregroundStyle(.onInk)
-        .padding(.leading, 14)
+        .padding(.leading, Space.base)
         .padding(.trailing, 4)
-        .background(Color.inkStrong, in: .rect(cornerRadius: 12))
+        .background(Color.inkStrong, in: .rect(cornerRadius: 24, style: .continuous))
         .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
         .fixedSize(horizontal: false, vertical: true)
     }
