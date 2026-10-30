@@ -247,7 +247,7 @@ private struct DayCard: View {
             .padding(.vertical, 10)
             .padding(.horizontal, stacked ? 0 : Space.base)
             .frame(maxWidth: .infinity, minHeight: stacked ? 72 : 52, alignment: .leading)
-            .background(!stacked && isToday ? Color.brandSoft : .clear)
+            .background(!stacked && isToday ? Color.brandSoft : .clear, in: Rectangle())
             .contentShape(.rect)
         }
         .modifier(DayCardStyle(stacked: stacked, open: open, today: isToday))
