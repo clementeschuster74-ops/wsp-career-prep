@@ -95,6 +95,7 @@ struct ResumeHeading: View {
             }
         }
         .textCase(nil)
+        .resumeHeaderInset()
     }
 }
 
@@ -143,6 +144,12 @@ struct ResumeMenuRow<Choices: View>: View {
 }
 
 extension View {
+    /// A grouped list's section heading, pulled out to the card's edge (the system sets it 16 pt in),
+    /// so it stands on the page gutter as in the redesign.
+    func resumeHeaderInset() -> some View {
+        padding(.horizontal, -Space.base)
+    }
+
     /// A Form row set to the redesign's gutter (20 side, no extra height), for rows that draw
     /// their own padding.
     func resumeRowInsets(vertical: CGFloat = 0) -> some View {
