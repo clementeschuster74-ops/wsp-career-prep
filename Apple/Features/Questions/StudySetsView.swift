@@ -68,7 +68,7 @@ struct StudySetsView<Header: View>: View {
     }
 
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
-    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
+    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : Space.gutter }
     /// A set row's side inset: the gutter, or more to keep the 1120 pt column centered.
     private var side: CGFloat { max(gutter, (width - 1120) / 2) }
 
@@ -88,8 +88,8 @@ struct StudySetsView<Header: View>: View {
                 header.modifier(SetsColumn(gutter: gutter))
                 if sets.isEmpty {
                     SetsEmpty(icon: "lucide.list-plus", title: "No study sets yet") {
-                        newSetButton
                         aiButton
+                        newSetButton
                     }
                     .modifier(SetsColumn(gutter: gutter))
                 } else {
@@ -133,7 +133,9 @@ struct StudySetsView<Header: View>: View {
 
     private var aiButton: some View {
         Button { dialog = .ai } label: {
-            Label { Text("Make a set with AI") } icon: { CoachMark(size: 16) }
+            // The chip style: in a List row the automatic one draws the icon alone.
+            Label { Text("Make a set with AI") } icon: { CoachMark(size: 18) }
+                .labelStyle(.chip)
                 .pillLabel(.medium, size: 13.5, sides: 0)
         }
         .pillButton(.primary)
@@ -257,6 +259,7 @@ private struct SetMeta: View {
 }
 
 private struct SetsEmpty<Actions: View>: View {
+    @Environment(\.isRegularWidth) private var isRegularWidth
     let icon: String?
     let title: String
     var text: String?
@@ -265,36 +268,38 @@ private struct SetsEmpty<Actions: View>: View {
     var body: some View {
         VStack(spacing: 8) {
             if let icon {
-                MetaSymbol(icon, size: 28, weight: .regular)
+                // The empty state's 48 pt glyph (Figma 11, 12).
+                Image(icon: icon)
+                    .font(.system(size: 44, weight: .light))
                     .foregroundStyle(.iconMuted)
                     .padding(.bottom, 4)
                     .accessibilityHidden(true)
             }
             emptyTitle(title)
             if let text { emptyText(text) }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { actions }
-                VStack(spacing: 8) { actions }
-            }
-            .padding(.top, 12)
+            // One action over the next, 12 apart, as the redesign's empty states.
+            VStack(spacing: Space.snug) { actions }
+                .padding(.top, Space.snug)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: 440)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 40)
+        // About where the middle of the screen sits on a phone (Figma 12).
+        .padding(.top, isRegularWidth ? 40 : 120)
+        .padding(.bottom, 40)
     }
 }
 
 @MainActor private func emptyTitle(_ text: String) -> some View {
     Text(text)
-        .font(.inter(.semibold, size: 15, relativeTo: .headline))
+        .textStyle(.title1)
         .foregroundStyle(.inkStrong)
 }
 
 @MainActor private func emptyText(_ text: String) -> some View {
     Text(text)
-        .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+        .textStyle(.body)
         .foregroundStyle(.cardBody)
 }
 
@@ -359,7 +364,7 @@ struct StudySetScreen: View {
 
     private var set: Progress.StudySet? { progress.state.sets[id] }
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
-    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
+    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : Space.gutter }
 
     var body: some View {
         page
@@ -874,13 +879,7 @@ struct AddToSetSheet: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Add \(question.number) to a set")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                SheetClose(label: "Close") { dismiss() }
-            }
+            .sheetHeader("Add \(question.number) to a set") { dismiss() }
         }
         .tint(.brand)
         .presentationDetents([.medium, .large])
