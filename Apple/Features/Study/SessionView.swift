@@ -726,7 +726,7 @@ private struct SessionScreen: View {
                     if !regular {
                         // The title the phone's bar truncates, in full and wrapping.
                         Text(model.title)
-                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                            .textStyle(.title1)
                             .foregroundStyle(.inkStrong)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)

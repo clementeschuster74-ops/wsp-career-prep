@@ -641,8 +641,9 @@ struct ProfileRoleChoice: View {
     }
 }
 
-/// A one-of choice under the web's heading (and its sub line), named with the heading: on iOS a
-/// `Form` section of rows with the system checkmark, on the Mac a radio group.
+#if !os(iOS)
+/// The Mac card's one-of choice under the web's heading (and its sub line), named with the
+/// heading, as a radio group. iOS draws its own rows (`ProfileRoleChoice`).
 private struct ProfileChoice<Value: Hashable, Options: View>: View {
     let title: String
     var sub: String? = nil
@@ -656,27 +657,16 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        let picker = Picker(title, selection: $selection) { options }
-            .labelsHidden()
-            .focused($focused)
-        #if os(iOS)
-        // The sub line is the section's footer, under the choices.
-        SwiftUI.Section {
-            picker.pickerStyle(.inline)
-        } header: {
-            if titled { heading }
-        }
-        // The role's sub line is the Mac card's; on iPhone the heading says it (Figma 95).
-        .listRowBackground(Color(Token.surface))
-        #else
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 heading
                 if let sub { subLine(sub) }
             }
-            picker.pickerStyle(.radioGroup)
+            Picker(title, selection: $selection) { options }
+                .labelsHidden()
+                .focused($focused)
+                .pickerStyle(.radioGroup)
         }
-        #endif
     }
 
     /// The heading carries the haptic and the opening focus, since a section's modifiers would
@@ -696,6 +686,7 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 }
+#endif
 
 /// "Dark theme", the system's toggle. Until the student picks, it shows the system's appearance
 /// (theme.ts reads the `dark` class index.html set from it).
