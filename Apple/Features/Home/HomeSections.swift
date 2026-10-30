@@ -1,12 +1,14 @@
 import SwiftUI
 
-// Home's titled sections (src/components/home/Home.tsx): Quick actions, Achievements and Your
-// progress, each a heading in the Title style (one action at its end where the web has one) over
-// full-width cards. Upcoming dates is its own file.
+// Home's titled sections (src/components/home/Home.tsx), in the redesign's one pattern (Figma
+// "Redesign · Home"): a Title 1 heading, 40 pt of space above it and 12 below, over a grouped card
+// of rows or one card of its own. Up next merges what the hero used to offer instead with Quick
+// actions; Your progress holds the counts, the score trend, Weak spots and Mock interviews; By
+// topic and Upcoming dates are files of their own.
 //
 // Native touches: whole-row buttons with one accessibility name, the system's header trait.
 
-/// A section's heading: its title at the left, at most one action at the right.
+/// A section's heading: Title 1 at the left, at most one action at the right.
 struct HomeSectionHeader<Trailing: View>: View {
     let title: String
     let trailing: Trailing
@@ -20,18 +22,17 @@ struct HomeSectionHeader<Trailing: View>: View {
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.snug))
         layout {
             Text(title)
-                .font(.inter(.semibold, size: 20, relativeTo: .title3))
-                .tracking(-0.3)
+                .textStyle(.title1)
                 .foregroundStyle(.inkStrong)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             trailing
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: 32)
     }
 }
 
@@ -41,41 +42,42 @@ extension HomeSectionHeader where Trailing == EmptyView {
     }
 }
 
-/// A heading's action: its name in Prep Cyan, 44 pt tall.
+/// A heading's action: the tertiary pill (Prep Cyan words, 44 pt tall), its text flush with the
+/// edge it sits on.
 struct SectionLink: View {
     let title: String
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                .foregroundStyle(.brand)
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
+        Button(title, action: action)
+            .pillButton(.tertiary)
+            .padding(typeSize.isAccessibilitySize ? .leading : .trailing, -8)
     }
 }
 
 extension View {
-    /// A tile's face: Home's card surface with 16 pt inside.
-    func homeTile() -> some View {
-        padding(16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .homeCardSurface()
+    /// A grouped card (Figma "Card group"): Card fill, a hairline, 20 pt continuous corners.
+    func homeGroupCard() -> some View {
+        background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
     }
 }
 
-// MARK: - Quick actions
+// MARK: - Up next
 
-/// Quick actions (Home.tsx `QuickActions`): back into what's unfinished, a mock interview, and the
-/// resume, each a row with what it opens. The resume row is the AI's pick of where the resume goes
-/// next (a job being applied to, a bank followed, the interview's bank or the score), from the
-/// student model, like Your next step.
-struct QuickActionsSection: View {
+/// Up next (Home.tsx `QuickActions` and the hero's "Or instead", merged): one list, continuations
+/// first (Jump back in, Resume your mock), then the plan's study sessions and mock interviews with
+/// the AI's pick leading, then the resume. The resume row is the AI's pick of where the resume goes
+/// next (a job being applied to, a bank followed, the interview's bank or the score), as is the plan
+/// rows' lead, both from the student model. An item that two sources offer shows once.
+struct UpNextSection: View {
     let data: HomeData
     let quick: [HomeRules.Quick]
+    let others: [HomeRules.Other]
+    /// How many of `others` to show: three on iPhone, five on iPad and Mac.
+    let limit: Int
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
@@ -86,51 +88,93 @@ struct QuickActionsSection: View {
         let body: String
         let pickId: String?
     }
-    @State private var asked: Asked?
-    @State private var requests = RequestMemo()
+    @State private var askedResume: Asked?
+    @State private var askedOthers: Asked?
+    @State private var resumeRequests = RequestMemo()
+    @State private var otherRequests = RequestMemo()
 
-    init(data: HomeData, quick: [HomeRules.Quick]) {
+    /// One row of the list.
+    private struct Entry {
+        let icon: String
+        let title: String
+        let detail: String?
+        let to: String
+        /// VoiceOver's name for the row.
+        let label: String
+
+        init(_ q: HomeRules.Quick) {
+            icon = q.icon
+            title = q.title
+            detail = q.detail
+            to = q.to
+            label = q.detail.map { "\(q.title), \($0)" } ?? q.title
+        }
+
+        init(_ o: HomeRules.Other) {
+            icon = o.kind == .study ? "lucide.book-open" : "lucide.users-round"
+            title = o.step.title
+            detail = o.meta
+            to = o.step.action.to
+            label = "\(o.step.detail): \(o.step.title)"
+        }
+    }
+
+    init(data: HomeData, quick: [HomeRules.Quick], others: [HomeRules.Other], limit: Int) {
         self.data = data
         self.quick = quick
+        self.others = others
+        self.limit = limit
     }
 
     var body: some View {
+        let learner = Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog)
         let steps = HomeRules.resumeSteps(tracker.applications, goals: goals.goals)
-        // The memo keys on progress, role and goals; the tracker's entries go in by the steps.
-        let request = requests.body(role: data.role + steps.map(\.id).joined(), progress: data.progress, goals: goals.goals, catalog: catalog) {
-            NextStep.requestBody(steps, Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog))
+        // The memos key on progress, role and goals; the tracker's entries go in by the steps.
+        let resumeRequest = resumeRequests.body(role: data.role + steps.map(\.id).joined(), progress: data.progress, goals: goals.goals, catalog: catalog) {
+            NextStep.requestBody(steps, learner)
         }
-        let pickId = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request, list: HomeRules.RESUME_LIST)?.pick?.id
-        let resume = steps.first { $0.id == pickId } ?? steps[0]
-        let rows = quick + [HomeRules.Quick(icon: "lucide.file-text", title: resume.title, detail: resume.detail, to: resume.action.to)]
-        content(rows)
-            .task(id: request) {
-                guard NextStep.cachedPick(request, list: HomeRules.RESUME_LIST) == nil else { return }
-                try? await Task.sleep(for: .seconds(1))
-                guard !Task.isCancelled else { return }
-                let reply = await NextStep.askNextStep(request, list: HomeRules.RESUME_LIST)
-                guard !Task.isCancelled else { return }
-                asked = Asked(body: request, pickId: reply?.id)
-            }
-    }
-
-    private func content(_ rows: [HomeRules.Quick]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HomeSectionHeader("Quick actions")
-            VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
-                    if i > 0 { Divider().overlay(Color.cardBorder) }
-                    HomeRow(title: row.title, icon: row.icon, action: { router.openAddress(row.to, in: catalog) }) {
-                        if let detail = row.detail { Text(verbatim: detail) }
+        let otherRequest = otherRequests.body(role: data.role, progress: data.progress, goals: goals.goals, catalog: catalog) {
+            NextStep.requestBody(others.map(\.step), learner)
+        }
+        let resumePick = askedResume?.body == resumeRequest
+            ? askedResume?.pickId : NextStep.cachedPick(resumeRequest, list: HomeRules.RESUME_LIST)?.pick?.id
+        let othersPick = askedOthers?.body == otherRequest
+            ? askedOthers?.pickId : NextStep.cachedPick(otherRequest, list: HomeRules.OTHERS_LIST)?.pick?.id
+        let resume = steps.first { $0.id == resumePick } ?? steps[0]
+        let resumeRow = HomeRules.Quick(icon: "lucide.file-text", title: resume.title, detail: resume.detail, to: resume.action.to)
+        let plan = HomeRules.leading(others, pickId: othersPick).prefix(limit)
+        let all = quick.map(Entry.init) + plan.map(Entry.init) + [Entry(resumeRow)]
+        var seen = Set<String>()
+        let entries = all.filter { seen.insert($0.to).inserted }
+        VStack(alignment: .leading, spacing: Space.snug) {
+            HomeSectionHeader("Up next")
+            HomeRowGroup {
+                ForEach(entries, id: \.to) { entry in
+                    HomeRow(title: entry.title, icon: entry.icon, action: { router.openAddress(entry.to, in: catalog) }) {
+                        if let detail = entry.detail { Text(verbatim: detail) }
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(row.detail.map { "\(row.title), \($0)" } ?? row.title)
+                    .accessibilityLabel(entry.label)
                     .accessibilityAddTraits(.isButton)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 2)
-            .homeCardSurface()
+            .homeGroupCard()
+        }
+        .task(id: resumeRequest) {
+            guard NextStep.cachedPick(resumeRequest, list: HomeRules.RESUME_LIST) == nil else { return }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            let reply = await NextStep.askNextStep(resumeRequest, list: HomeRules.RESUME_LIST)
+            guard !Task.isCancelled else { return }
+            askedResume = Asked(body: resumeRequest, pickId: reply?.id)
+        }
+        .task(id: otherRequest) {
+            guard !others.isEmpty, NextStep.cachedPick(otherRequest, list: HomeRules.OTHERS_LIST) == nil else { return }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            let reply = await NextStep.askNextStep(otherRequest, list: HomeRules.OTHERS_LIST)
+            guard !Task.isCancelled else { return }
+            askedOthers = Asked(body: otherRequest, pickId: reply?.id)
         }
     }
 }
@@ -138,8 +182,9 @@ struct QuickActionsSection: View {
 // MARK: - Achievements
 
 /// Achievements (Achievements.tsx `AchievementsCard`): how many are earned, the latest three as
-/// emblems (before any, the first three to earn, greyed), and the one you're nearest with how far
-/// along it is (or the next first to earn, by name). View all opens every achievement.
+/// emblems (before any, the first three to earn, greyed), and under a hairline the one you're
+/// nearest with how far along it is (or the next first to earn, by name). View all opens every
+/// achievement. The last section of the page.
 struct AchievementsSection: View {
     let badges: [Badges.Status]
 
@@ -151,9 +196,9 @@ struct AchievementsSection: View {
         let card = HomeRules.achievementsCard(badges)
         // At accessibility sizes the count goes over the emblems, which keep the card's width.
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 16))
-        VStack(alignment: .leading, spacing: 8) {
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
+            : AnyLayout(HStackLayout(spacing: Space.base))
+        VStack(alignment: .leading, spacing: Space.snug) {
             HomeSectionHeader("Achievements") {
                 SectionLink(title: "View all") { router.open(.achievements) }
             }
@@ -161,90 +206,110 @@ struct AchievementsSection: View {
                 layout {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(String(earned))
-                            .font(.inter(.bold, size: 28, relativeTo: .title))
+                            .textStyle(.largeTitle)
                             .contentTransition(.numericText())
                             .foregroundStyle(.inkStrong)
-                        Text("of \(badges.count)")
-                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(.cardBody)
+                        Text("of \(badges.count) earned")
+                            .textStyle(.callout)
+                            .foregroundStyle(.muted)
                     }
                     .monospacedDigit()
                     .fixedSize()
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(earned) of \(badges.count) earned")
                     if !card.shown.isEmpty {
-                        HStack(spacing: 8) {
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                        HStack(spacing: Space.base) {
                             ForEach(card.shown) { b in
-                                BadgeEmblem(id: b.id, kind: b.kind, earned: b.earned, size: 48)
-                                    .frame(maxWidth: .infinity)
+                                BadgeEmblem(id: b.id, kind: b.kind, earned: b.earned, size: 52)
                                     .accessibilityElement(children: .ignore)
                                     .accessibilityLabel(b.name)
                                     .help(b.name)
                             }
                         }
-                        .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(earned > 0 ? "Latest earned" : "First to earn")
                     }
                 }
                 if let next = card.next {
                     nextRow(next.badge) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.tight) {
                             Text(verbatim: next.badge.name)
-                                .foregroundStyle(.ink)
+                                .textStyle(.title)
+                                .foregroundStyle(.inkStrong)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            Text("\(next.badge.have ?? 0)/\(next.badge.need ?? 0)")
+                            Text("\(next.badge.have ?? 0) of \(next.badge.need ?? 0)")
+                                .textStyle(.callout)
                                 .monospacedDigit()
                                 .foregroundStyle(.muted)
                         }
                         Bar(value: next.part, height: 6)
-                            .padding(.top, 6)
+                            .padding(.top, Space.tight)
                     }
                 } else if let first = card.first {
                     nextRow(first) {
-                        Text(verbatim: first.name).foregroundStyle(.ink)
+                        Text(verbatim: first.name)
+                            .textStyle(.title)
+                            .foregroundStyle(.inkStrong)
                     }
                     .accessibilityHint(first.detail)
                 }
             }
-            .homeTile()
+            .padding(Space.gutter)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .homeGroupCard()
         }
     }
 
-    /// The badge to earn next, greyed, with what's said about it.
+    /// The badge to earn next, under a hairline, with what's said about it.
     private func nextRow(_ b: Badges.Status, @ViewBuilder words: () -> some View) -> some View {
-        HStack(spacing: 10) {
-            BadgeEmblem(id: b.id, kind: b.kind, earned: false, size: 24)
-            VStack(alignment: .leading, spacing: 0) { words() }
-                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.top, 12)
-        .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1) }
-        .padding(.top, 12)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Next: \(b.name)")
+        VStack(alignment: .leading, spacing: 0) { words() }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, Space.base)
+            .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1) }
+            .padding(.top, Space.base)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Next: \(b.name)")
     }
 }
 
 // MARK: - Your progress
 
-/// Your progress (Home.tsx, under the tiles): weak spots, mock interviews, the score trend and each
-/// topic, every card at its own height.
+/// Your progress (Home.tsx): the four counts in one card, the score trend in its card, then Weak
+/// spots and Mock interviews, each a Title 2 subheading over its rows. By topic follows as a
+/// section of its own.
 struct YourProgressSection: View {
     let data: HomeData
+    let counts: HomeRules.Counts
     let weak: [Focus.WeakConcept]
     let mocks: [Progress.MockInterview]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.snug) {
             HomeSectionHeader("Your progress")
-            VStack(spacing: 12) {
-                WeakSpots(weak: weak)
-                MockHistory(mocks: mocks, role: data.role)
-                ScoreTrendView(progress: data.progress)
-                ByTopic(topics: data.report.card.topics, progress: data.progress)
-            }
+            CountsGrid(counts: counts)
+            ScoreTrendView(progress: data.progress)
+                .environment(\.bentoTiles, true)
+            WeakSpots(weak: weak)
+            MockHistory(mocks: mocks, role: data.role)
+        }
+    }
+}
+
+/// A subheading over its card (Weak spots, Mock interviews): Title 2, with the 12 pt that parts it
+/// from the card above and 8 over its own card.
+struct HomeSubsection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.tight) {
+            Text(title)
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, Space.snug)
+            content
         }
     }
 }

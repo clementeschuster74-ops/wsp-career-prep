@@ -5,25 +5,27 @@ import SwiftUI
 // (/home/achievements) are screens of their own, routes the shell pushes; Path (/path) is its own
 // place, also pushed from here.
 //
-// The hierarchy (owner, 2026-10-29, "Hero + sections": less bento, hierarchical boxes with some
-// bento), every piece of the web's Home kept:
-//   Your next step   the hero: the stage track, the step, "Start mock →", then what to do instead.
-//   At a glance      the bento: the level beside the weekly goal, then the four counts.
-//   Quick actions, Upcoming dates, Achievements, Your progress (Weak spots, Mock interviews, the
-//                    Score trend, By topic): titled sections of full-width cards.
-// iPhone: one column in that order, 16 pt margins. iPad and Mac: a main column (the hero, Quick
-// actions, Your progress) beside a 340 pt rail (At a glance, Upcoming dates, Achievements), at most
-// 1120 wide. At accessibility text sizes everything is one column. The practice streak is the top
-// bar's flame. The greeting, with the interview countdown under it when there is one, is the bar's
-// title on iPad and Mac; on iPhone it heads the page and wraps.
+// The hierarchy (the 2026-10-29 redesign, Figma "Redesign · Home"), every piece of the web's Home
+// kept:
+//   Your next step   the hero: the stage's picture, its name, the stage track, "Start mock".
+//   This week        the weekly goal and the level, one card of two cells.
+//   Up next          Quick actions and the hero's "Or instead" as one list, the resume last.
+//   Upcoming dates, Your progress (the four counts, the Score trend, Weak spots, Mock interviews),
+//   By topic, Achievements: titled sections of grouped cards, 40 pt apart.
+// iPhone: one column in that order, 20 pt margins. iPad and Mac: a main column (the hero, Up next,
+// Your progress, By topic) beside a 340 pt rail (This week, Upcoming dates, Achievements), at most
+// 1120 wide. At accessibility text sizes everything is one column and the cells stack. The practice
+// streak is the top bar's flame. The greeting, with the interview countdown under it when there is
+// one, is the bar's title on iPad and Mac; on iPhone it heads the page at Large Title and wraps.
 //
 // The First Screen Rule (DESIGN.md): in each column, the first screen ends at the end of the last
-// section that fits; what follows starts below the screen's edge and closes up as the page
-// scrolls (it rises twice as fast until it sits in place), so no empty band shows once scrolling
-// starts. Scrolling down also hides the iPhone tab bar (`hidesTabBarOnScroll`).
+// section that fits (the hero and This week on a 390 x 844 phone); what follows starts below the
+// screen's edge and closes up as the page scrolls (it rises twice as fast until it sits in place),
+// so no empty band shows once scrolling starts. Scrolling down also hides the iPhone tab bar
+// (`hidesTabBarOnScroll`).
 //
 // Native touches: bar items with the system's glass, system sheets and popovers, Dynamic Type
-// that stacks the bento.
+// that stacks the cells.
 
 /// What Home and Path both read: readiness for the role, the path's stages and their
 /// checklists, and the stage the student is on.
@@ -167,10 +169,10 @@ private struct HomePage: View {
     /// How far the page has scrolled, up to the largest lift (past it nothing here changes).
     @State private var scrolled: CGFloat = 0
 
-    /// The sections in reading order. Wide, the hero, Quick actions and Your progress make the
-    /// main column; At a glance, Upcoming dates and Achievements the rail.
+    /// The sections in reading order. Wide, the hero, Up next, Your progress and By topic make the
+    /// main column; This week, Upcoming dates and Achievements the rail.
     private enum Slot: Int, CaseIterable {
-        case hero, glance, quick, upcoming, achievements, progress
+        case hero, glance, upNext, upcoming, progress, topics, achievements
     }
 
     private struct Span: Equatable {
@@ -186,12 +188,12 @@ private struct HomePage: View {
 
     /// Two columns on a regular width; one at accessibility text sizes.
     private var wide: Bool { isRegularWidth && !typeSize.isAccessibilitySize }
-    private var gutter: CGFloat { isRegularWidth ? 24 : 16 }
+    private var gutter: CGFloat { isRegularWidth ? 24 : Space.gutter }
 
     private func column(_ slot: Slot) -> Int {
         guard wide else { return 0 }
         switch slot {
-        case .hero, .quick, .progress: return 0
+        case .hero, .upNext, .progress, .topics: return 0
         case .glance, .upcoming, .achievements: return 1
         }
     }
@@ -200,24 +202,25 @@ private struct HomePage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let heading {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Space.hair) {
                         Text(heading.greeting)
-                            .textStyle(.display)
-                            .foregroundStyle(.ink)
+                            .textStyle(.largeTitle)
+                            .foregroundStyle(.inkStrong)
                             .accessibilityAddTraits(.isHeader)
                         if let countdown = heading.countdown {
-                            Text(countdown).textStyle(.label).foregroundStyle(.muted)
+                            Text(countdown).textStyle(.callout).foregroundStyle(.muted)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, Space.gutter)
                 }
                 if wide {
                     HStack(alignment: .top, spacing: 24) {
                         VStack(alignment: .leading, spacing: 0) {
                             slot(.hero) { hero }
-                            slot(.quick) { QuickActionsSection(data: data, quick: tiles.quick) }
-                            slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
+                            slot(.upNext) { upNext }
+                            slot(.progress) { progress }
+                            slot(.topics) { topics }
                         }
                         .frame(minWidth: 0, maxWidth: .infinity)
                         VStack(alignment: .leading, spacing: 0) {
@@ -230,10 +233,11 @@ private struct HomePage: View {
                 } else {
                     slot(.hero) { hero }
                     slot(.glance) { glance }
-                    slot(.quick) { QuickActionsSection(data: data, quick: tiles.quick) }
+                    slot(.upNext) { upNext }
                     slot(.upcoming) { UpcomingSection(progress: data.progress) }
+                    slot(.progress) { progress }
+                    slot(.topics) { topics }
                     slot(.achievements) { AchievementsSection(badges: tiles.badges) }
-                    slot(.progress) { YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks) }
                 }
             }
             // Both bounds on each frame: the column takes the width offered (at most 1120) even if
@@ -242,7 +246,6 @@ private struct HomePage: View {
             .padding(.horizontal, gutter)
             .frame(minWidth: 0, maxWidth: .infinity)
             .padding(.top, 8)
-            .padding(.bottom, 40)
             .coordinateSpace(.named(Self.page))
         }
         .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, y in
@@ -262,27 +265,24 @@ private struct HomePage: View {
     private static let page = "home.page"
 
     private var hero: some View {
-        HomeHero(data: data, others: tiles.others, limit: wide ? 5 : 3)
+        HomeHero(data: data)
     }
 
-    /// At a glance: on iPhone the level beside the weekly goal over the counts in a row; in the
-    /// rail the level, the counts two by two, then the weekly goal.
-    @ViewBuilder private var glance: some View {
-        let level = LevelTile(report: data.report)
-        let goal = WeeklyGoalTile(progress: data.progress)
-        VStack(spacing: 12) {
-            if wide {
-                level
-                CountsGrid(counts: tiles.counts, across: 2)
-                goal
-            } else {
-                HomeGrid(columns: typeSize.isAccessibilitySize ? 1 : 2, spacing: 12) {
-                    level
-                    goal
-                }
-                CountsGrid(counts: tiles.counts)
-            }
-        }
+    /// This week: the weekly goal beside the level.
+    private var glance: some View {
+        ThisWeekCard(progress: data.progress, report: data.report)
+    }
+
+    private var upNext: some View {
+        UpNextSection(data: data, quick: tiles.quick, others: tiles.others, limit: wide ? 5 : 3)
+    }
+
+    private var progress: some View {
+        YourProgressSection(data: data, counts: tiles.counts, weak: tiles.weak, mocks: tiles.mocks)
+    }
+
+    private var topics: some View {
+        ByTopic(topics: data.report.card.topics, progress: data.progress)
     }
 
     // MARK: The First Screen Rule
@@ -316,7 +316,7 @@ private struct HomePage: View {
             } action: {
                 frames[which] = $0
             }
-            .padding(.bottom, which == .hero && !wide ? 16 : 28)
+            .padding(.bottom, which == .hero && !wide ? Space.base : Space.section)
             .offset(y: drawn)
     }
 }
