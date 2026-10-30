@@ -70,10 +70,13 @@ struct CoachModeTests {
 
     @Test func copyMatchesTheWebForEveryRole() {
         #expect(golden.modes.map(\.mode) == CoachMode.allCases)
+        // The redesign's Composer v2 field is narrower (Figma "Redesign · Coach"), so two
+        // placeholders say less than the web's.
+        let shortened: [CoachMode: String] = [.study: "Name a topic", .mock: "Describe a mock"]
         for g in golden.modes {
             #expect(g.mode.name == g.name)
             #expect(g.mode.heading == g.heading)
-            #expect(g.mode.placeholder == g.placeholder)
+            #expect(g.mode.placeholder == shortened[g.mode] ?? g.placeholder)
         }
     }
 

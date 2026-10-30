@@ -208,6 +208,16 @@ import Testing
         #expect(voice.hushes == 2)
     }
 
+    /// Composer v2's end slot (`.surface`): Talk while there is nothing to send and no reply to
+    /// stop, then Send, then Stop; the `.filled` pill keeps Talk beside Send.
+    @Test func theSurfaceComposersEndSlotIsTalkSendOrStop() {
+        #expect(AIComposer.talksInSendSlot(style: .surface, voice: true, stopping: false, ready: false))
+        #expect(!AIComposer.talksInSendSlot(style: .surface, voice: true, stopping: false, ready: true))
+        #expect(!AIComposer.talksInSendSlot(style: .surface, voice: true, stopping: true, ready: false))
+        #expect(!AIComposer.talksInSendSlot(style: .surface, voice: false, stopping: false, ready: false))
+        #expect(!AIComposer.talksInSendSlot(style: .filled, voice: true, stopping: false, ready: false))
+    }
+
     /// The field grows to min(192 px, 25% of the visible height), as the web's max-height: 24 px
     /// lines inside its 10 px padding, at least one.
     @Test func fieldCapFollowsTheVisibleHeight() {

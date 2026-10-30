@@ -95,7 +95,10 @@ struct CoachStartTests {
 
     @Test func mockStartsSetupWithTheMessage() async throws {
         let catalog = try await ContentStore.shared.content()
-        #expect(CoachStartView.placeholder(.mock, attached: true) == "Describe the mock you want")
+        // Composer v2's field is narrow: the placeholders are short (Figma "Redesign · Coach").
+        #expect(CoachMode.study.placeholder == "Name a topic")
+        #expect(CoachMode.mock.placeholder == "Describe a mock")
+        #expect(CoachStartView.placeholder(.mock, attached: true) == "Describe a mock")
         #expect(
             CoachStartView.outcome(mode: .mock, text: "A quick LBO round", files: [], attached: nil, in: catalog)
                 == .mockSetup(message: "A quick LBO round"))
