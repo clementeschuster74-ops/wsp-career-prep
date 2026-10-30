@@ -315,8 +315,38 @@ struct SearchView: View {
         let groups = SearchResults.groups(query, progress.state, chatStore.chats, in: content)
         let rows = groups.flatMap(\.rows)
         let q = SearchResults.query(query)
-        // iPad and Mac: a selection list, so the system moves the selection with the arrow keys
-        // (Home and End too) and opens it with Return, a double click on the Mac or a tap on iPad.
+        // A query on iPhone: the groups as Title 1 headings over grouped cards (Figma 91). iPad and
+        // Mac, and iPhone's empty field (Pinned and History), stay the system list.
+        Group {
+            if !regular && !q.isEmpty {
+                phoneResults(groups, query: q)
+            } else {
+                list(groups, rows: rows, query: q)
+            }
+        }
+        .onChange(of: q) { selected = nil }
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .background(.page)
+        // Nothing yet, or no match: the system empty-state layout with the web's copy. With no
+        // rows there is no history either, so Pinned and History are empty too.
+        .overlay {
+            if rows.isEmpty { SearchEmptyView(query: query) }
+        }
+        .navigationTitle("Search")
+        // The web's polite status: read at low priority, so it doesn't cut off VoiceOver's echo
+        // of the typing.
+        .onChange(of: SearchResults.announcement(query, count: rows.count)) { _, text in
+            guard !text.isEmpty else { return }
+            var line = AttributedString(text)
+            line.accessibilitySpeechAnnouncementPriority = .low
+            AccessibilityNotification.Announcement(line).post()
+        }
+    }
+
+    /// iPad and Mac: a selection list, so the system moves the selection with the arrow keys (Home
+    /// and End too) and opens it with Return, a double click on the Mac or a tap on iPad.
+    private func list(_ groups: [SearchResults.ResultGroup], rows: [SearchResults.Row], query q: String) -> some View {
         List(selection: regular ? $selected : nil) {
             // iPhone: the phone menu's Pinned and History, in place of Recent, which listed the same
             // rows again under them. On iPad and Mac the sidebar lists them, so Recent stays there.
@@ -343,24 +373,33 @@ struct SearchView: View {
         .contextMenu(forSelectionType: String.self, menu: { _ in EmptyView() }) { ids in
             if let row = rows.first(where: { ids.contains($0.id) }) { open(row.target) }
         }
-        .onChange(of: q) { selected = nil }
-        .scrollContentBackground(.hidden)
+    }
+
+    /// iPhone's results: each group a Title 1 heading with its count over one grouped card of
+    /// rows, hairlines between them from the text's leading edge.
+    private func phoneResults(_ groups: [SearchResults.ResultGroup], query q: String) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(searchGroupsIndexed(groups)) { entry in
+                    SearchGroupHeader(label: entry.group.label, count: entry.group.rows.count)
+                        .padding(.top, entry.start == 0 ? Space.base : Space.section)
+                        .padding(.bottom, Space.snug)
+                    VStack(spacing: 0) {
+                        ForEach(Array(entry.group.rows.enumerated()), id: \.element.id) { offset, row in
+                            if offset > 0 {
+                                Rectangle().fill(Color.cardBorder).frame(height: 1).padding(.leading, Space.base + 22 + 14)
+                            }
+                            SearchRowView(row: row, query: q, current: entry.start + offset == 0, wide: false) { open(row.target) }
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+                    .homeGroupCard()
+                }
+            }
+            .padding(.horizontal, Space.gutter)
+            .padding(.bottom, Space.loose)
+        }
         .scrollDismissesKeyboard(.interactively)
-        .background(.page)
-        // Nothing yet, or no match: the system empty-state layout with the web's copy. With no
-        // rows there is no history either, so Pinned and History are empty too.
-        .overlay {
-            if rows.isEmpty { SearchEmptyView(query: query) }
-        }
-        .navigationTitle("Search")
-        // The web's polite status: read at low priority, so it doesn't cut off VoiceOver's echo
-        // of the typing.
-        .onChange(of: SearchResults.announcement(query, count: rows.count)) { _, text in
-            guard !text.isEmpty else { return }
-            var line = AttributedString(text)
-            line.accessibilitySpeechAnnouncementPriority = .low
-            AccessibilityNotification.Announcement(line).post()
-        }
     }
 
     /// One result: a button on iPhone, the selection list's row on iPad and Mac.
@@ -455,15 +494,17 @@ struct SearchRowLabel: View {
 
     var body: some View {
         let stacked = dynamicTypeSize.isAccessibilitySize
-        HStack(spacing: 12) {
-            // The web's 16 px icon at stroke 1.75 (SearchDialog.tsx:257-259).
-            MetaSymbol(row.kind.symbol, size: 16, weight: .regular)
-                .foregroundStyle(style(.iconMuted, .secondary))
+        HStack(alignment: wide ? .center : .top, spacing: wide ? 12 : 14) {
+            // The web's 16 px icon at stroke 1.75 (SearchDialog.tsx:257-259); on iPhone Row v2's
+            // 22 pt plain glyph in Muted.
+            MetaSymbol(row.kind.symbol, size: wide ? 16 : 22, weight: .regular)
+                .foregroundStyle(style(wide ? .iconMuted : .muted, .secondary))
+                .frame(minWidth: wide ? 0 : 22, minHeight: wide ? 0 : 24)
             VStack(alignment: .leading, spacing: 2) {
                 if !wide {
                     title
                     Text(verbatim: SearchResults.phoneLine(row))
-                        .font(.inter(.regular, size: 13, relativeTo: .caption))
+                        .textStyle(.callout)
                         .foregroundStyle(style(.muted, .secondary))
                         .fixedSize(horizontal: false, vertical: true)
                 } else if stacked {
@@ -481,16 +522,17 @@ struct SearchRowLabel: View {
                 }
                 if let snippet = row.snippet {
                     marked(snippet)
-                        .font(.inter(.regular, size: 13, relativeTo: .caption))
+                        .font(wide ? .inter(.regular, size: 13, relativeTo: .caption) : TextStyle.callout.font)
                         .foregroundStyle(style(.muted, .secondary))
                 }
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .background(current ? Color(.tab) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-        .contentShape(RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, wide ? 10 : Space.base)
+        .padding(.vertical, wide ? 8 : 14)
+        .frame(maxWidth: .infinity, minHeight: wide ? 44 : 60, alignment: .leading)
+        // A grouped card's row is square inside the card's own corners.
+        .background(current ? Color(.tab) : Color.clear, in: RoundedRectangle(cornerRadius: wide ? 8 : 0))
+        .contentShape(RoundedRectangle(cornerRadius: wide ? 8 : 0))
     }
 
     /// The web's token, or on the system's vivid selection the system style, which adapts to it.
@@ -507,8 +549,8 @@ struct SearchRowLabel: View {
 
     private var title: some View {
         marked(row.title)
-            // The web's 14 px on wide screens; 15 on iPhone, over its second line (the prototype).
-            .font(.inter(.regular, size: wide ? 14 : 15, relativeTo: .subheadline))
+            // The web's 14 px on wide screens; on iPhone Title 2 over its Callout line (Figma 91).
+            .font(wide ? .inter(.regular, size: 14, relativeTo: .subheadline) : TextStyle.title.font)
             .foregroundStyle(style(.inkStrong, .primary))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -527,14 +569,14 @@ struct SearchRowLabel: View {
         .foregroundStyle(style(.muted, .secondary))
     }
 
-    /// The text with every word of the query on Brand Soft.
+    /// The text with every word of the query in Prep Cyan on Brand Soft.
     private func marked(_ text: String) -> Text {
         var out = AttributedString()
         for part in SearchResults.marked(text, query) {
             var piece = AttributedString(part.text)
             if part.mark {
                 piece.backgroundColor = Color(.brandSoft)
-                piece.foregroundColor = Color(.inkStrong)
+                piece.foregroundColor = wide ? Color(.inkStrong) : Color(.brand)
             }
             out += piece
         }
@@ -546,42 +588,57 @@ struct SearchRowLabel: View {
 private struct SearchGroupHeader: View {
     let label: String
     let count: Int?
+    @Environment(\.isRegularWidth) private var regular
+    private var wide: Bool { regular }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(label)
-                .font(.inter(.medium, size: 13, relativeTo: .caption))
-                .foregroundStyle(.muted)
+                .textStyle(wide ? .calloutMedium : .title1)
+                .foregroundStyle(wide ? Color.muted : Color.inkStrong)
             if let count {
                 Text(String(count))
-                    .font(.inter(.regular, size: 13, relativeTo: .caption))
-                    .foregroundStyle(.mutedFaint)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
                     .monospacedDigit()
             }
         }
         .textCase(nil)
-        .padding(.horizontal, 10)
-        .padding(.top, 6)
-        .padding(.bottom, 4)
+        .padding(.horizontal, wide ? 10 : 0)
+        .padding(.top, wide ? 6 : 0)
+        .padding(.bottom, wide ? 4 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Nothing to list: nothing yet, or no matches with a hint. The system empty-state layout
-/// (`ContentUnavailableView`) with the web's copy and, as on the web, no icon
-/// (SearchDialog.tsx:205-214).
+/// Nothing to list: nothing yet, or no matches with a hint. The empty-state layout of the
+/// redesign (Figma 92): a 48 pt glyph, the title in Title 1, the hint in Body, in Muted.
 private struct SearchEmptyView: View {
     let query: String
 
     var body: some View {
         let copy = SearchResults.empty(query)
-        ContentUnavailableView {
+        VStack(spacing: Space.snug) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 48, weight: .regular))
+                .foregroundStyle(.muted)
+                .accessibilityHidden(true)
             Text(copy.title)
-        } description: {
+                .textStyle(.title1)
+                .foregroundStyle(.inkStrong)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text(copy.detail)
+                .textStyle(.body)
+                .foregroundStyle(.muted)
+                .multilineTextAlignment(.center)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Space.gutter)
+        .frame(maxWidth: 420)
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -76,7 +76,6 @@ private struct GoalChip: View {
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $editing) {
             WeeklyGoalSheet(progress: progress)
-                .presentationDetents([.medium])
         }
     }
 }
@@ -100,7 +99,6 @@ private struct LevelChip: View {
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $open) {
             LevelSheet(report: report)
-                .presentationDetents([.medium, .large])
         }
     }
 }
@@ -192,52 +190,96 @@ private struct LevelCell: View {
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $open) {
             LevelSheet(report: report)
-                .presentationDetents([.medium, .large])
         }
     }
 }
 
-/// "Your level": the level on its ladder, what's left to the goal, and how it's worked out (the
-/// web's (i) popover, ReportCard.tsx `HowItWorks`).
+/// "Your level" (Figma 03): the level in Large Title over its ladder, what's left to the goal in
+/// Body, and "How your level is worked out" as a disclosure row that, opened, becomes a Title 1
+/// section with the web's copy under it (the web's (i) popover, ReportCard.tsx `HowItWorks`). The
+/// sheet is as tall as the closed page and opens to the large detent with the explanation.
 private struct LevelSheet: View {
     let report: Readiness.Report
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var expanded = false
+    @State private var detent = PresentationDetent.height(520)
+    /// The header's and the closed page's heights.
+    @State private var header: CGFloat = 62
+    @State private var closed: CGFloat = 460
 
     var body: some View {
         let technical = report.technical
-        NavigationStack {
+        let fitted = PresentationDetent.height(header + closed)
+        VStack(spacing: 0) {
+            SheetHeader("Your level") { dismiss() }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { header = $0 }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: HomeRules.levelTitle(report))
-                        .textStyle(.headline)
-                        .foregroundStyle(.inkStrong)
-                    Ladder(index: technical.levelIndex, progress: technical.progress)
-                        .padding(.top, 14)
-                    Text("\(Text("Goal: \(HomeRules.goal).").font(.inter(.semibold, size: 15, relativeTo: .subheadline)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
-                        .font(.inter(.regular, size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(.cardBody)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 14)
-                    Text("How your level is worked out")
-                        .textStyle(.title)
-                        .foregroundStyle(.inkStrong)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 28)
-                    LevelExplanation(role: report.role)
-                        .padding(.top, 10)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: HomeRules.levelTitle(report))
+                            .textStyle(.largeTitle)
+                            .foregroundStyle(.inkStrong)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Ladder(index: technical.levelIndex, progress: technical.progress)
+                            .padding(.top, Space.base)
+                        Text("\(Text("Goal: \(HomeRules.goal).").font(TextStyle.bodyMedium.font).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
+                            .textStyle(.body)
+                            .foregroundStyle(.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, Space.base)
+                        disclosure
+                            .padding(.top, Space.loose)
+                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if !expanded { closed = $0 + Space.loose * 2 } }
+                    if expanded {
+                        LevelExplanation(role: report.role)
+                            .padding(.top, Space.snug)
+                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
+                .padding(.horizontal, Space.gutter)
+                .padding(.vertical, Space.loose)
             }
-            .navigationTitle("Your level")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                SheetClose { dismiss() }
-            }
+            .scrollBounceBehavior(.basedOnSize)
         }
+        .background(.page)
+        .presentationDetents([fitted, .large], selection: $detent)
+        .presentationDragIndicator(.visible)
+        .onChange(of: fitted) { _, now in if !expanded { detent = now } }
+        .onAppear { detent = fitted }
+    }
+
+    /// Closed, a card row (Title 2, a chevron); opened, the section's Title 1 heading, which closes it.
+    private var disclosure: some View {
+        Button {
+            withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { expanded.toggle() }
+            detent = expanded ? .large : .height(header + closed)
+        } label: {
+            HStack(spacing: Space.tight) {
+                Text("How your level is worked out")
+                    .textStyle(expanded ? .title1 : .title)
+                    .foregroundStyle(.inkStrong)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !expanded {
+                    Image(icon: "lucide.chevron-down")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.muted)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, expanded ? 0 : Space.base)
+            .frame(maxWidth: .infinity, minHeight: expanded ? 44 : 60, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .background {
+            if !expanded { Color.clear.homeGroupCard() }
+        }
+        .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+        .accessibilityHint(expanded ? "Hides how your level is worked out" : "Shows how your level is worked out")
     }
 }
 
@@ -295,13 +337,13 @@ private struct WeeklyGoalCell: View {
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $editing) {
             WeeklyGoalSheet(progress: progress)
-                .presentationDetents([.medium])
         }
     }
 }
 
-/// The goal's sheet: the ring that fills with this week's questions and concepts, and a − and a +
-/// either side of it. Each steps the goal (5 to 50) and saves it at once, the ring easing to it.
+/// The goal's sheet (Figma 04): the ring that fills with this week's questions and concepts, and a
+/// − and a + either side of it, the week day by day under it. Each button steps the goal (5 to 50)
+/// and saves it at once, the ring easing to it.
 private struct WeeklyGoalSheet: View {
     let progress: Progress.State
 
@@ -310,32 +352,37 @@ private struct WeeklyGoalSheet: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(\.content) private var catalog
     @Environment(\.dismiss) private var dismiss
+    /// The header's and the content's heights, so the sheet is as tall as what it holds.
+    @State private var header: CGFloat = 62
+    @State private var fitted: CGFloat = 400
 
     var body: some View {
         let goal = goalsStore.goals.weeklyGoal
         let done = Activity.practiceThisWeek(progress)
         let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: goal) ?? 0
-        NavigationStack {
-            VStack {
-                HStack(spacing: Space.loose) {
-                    stepper(-1, disabled: at <= 0)
-                    GoalRing(done: done, goal: goal)
-                    stepper(1, disabled: at >= GoalsStore.WEEKLY_GOALS.count - 1)
+        VStack(spacing: 0) {
+            SheetHeader("Weekly goal") { dismiss() }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { header = $0 }
+            ScrollView {
+                VStack(spacing: Space.loose) {
+                    HStack(spacing: Space.loose) {
+                        stepper(-1, disabled: at <= 0)
+                        GoalRing(done: done, goal: goal)
+                        stepper(1, disabled: at >= GoalsStore.WEEKLY_GOALS.count - 1)
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    // The week, day by day, under the ring.
+                    WeekDots(week: Activity.weekByDay(progress), letters: true)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                // The week, day by day, under the ring.
-                WeekDots(week: Activity.weekByDay(progress), letters: true)
-                    .padding(.bottom, Space.loose)
+                .padding(.horizontal, Space.gutter)
+                .padding(.vertical, Space.loose)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
             }
-            .padding(Space.gutter)
-            .navigationTitle("Weekly goal")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                SheetClose { dismiss() }
-            }
+            .scrollBounceBehavior(.basedOnSize)
         }
+        .background(.page)
+        .presentationDetents([.height(header + fitted), .large])
+        .presentationDragIndicator(.visible)
         .sensoryFeedback(.selection, trigger: goal)
         .sensoryFeedback(.success, trigger: done >= goal) { was, now in !was && now }
     }
@@ -374,7 +421,7 @@ private struct GoalRing: View {
     let done: Int
     let goal: Int
 
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 96
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 128
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -396,12 +443,12 @@ private struct GoalRing: View {
                         .background(Color.progress, in: .circle)
                 }
                 Text(String(done))
-                    .textStyle(.title1)
+                    .textStyle(.largeTitle)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.inkStrong)
                 Text("of \(goal)")
-                    .textStyle(.label)
+                    .textStyle(.callout)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.muted)

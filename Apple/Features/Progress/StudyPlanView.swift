@@ -284,7 +284,7 @@ struct PlanLine: View {
                 go(words)
             }
         }
-        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+        .textStyle(.callout)
         .foregroundStyle(.ink)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -315,7 +315,7 @@ struct PlanLine: View {
     /// Prep Cyan words and an arrow: what pressing the row does.
     private func go(_ title: String) -> some View {
         HStack(spacing: 6) {
-            Text(title).font(.inter(.medium, size: 14, relativeTo: .subheadline))
+            Text(title).textStyle(.calloutMedium)
             arrow(.brand)
         }
         .foregroundStyle(.brand)
@@ -363,7 +363,7 @@ private struct StudyPlanSheet: View {
     /// indent) rules read the viewport: a phone's sheet fills it, so its width stands in for it; an
     /// iPad form sheet or a Mac sheet is the desktop dialog, which keeps the 24 pt gutter.
     @State private var width: CGFloat = 620
-    @ScaledMetric(relativeTo: .footnote) private var labelWidth: CGFloat = 64
+    @ScaledMetric(relativeTo: .callout) private var labelWidth: CGFloat = 72
 
     private var planner: Plan.Builder { injectedPlanner ?? .shared }
     private var gutter: CGFloat {
@@ -379,16 +379,19 @@ private struct StudyPlanSheet: View {
 
     var body: some View {
         let weeks = StudyPlanRules.weeks(plan, progress.state, in: content)
-        NavigationStack {
+        // Sheet header v2: the plan's title (Title 1) and pace (Callout) with the close circle; the
+        // grabber above. The weeks scroll under it, the two actions stay in the bottom bar.
+        VStack(spacing: 0) {
+            SheetHeader(StudyPlanRules.title(plan), subtitle: StudyPlanRules.pace(plan), close: onClose)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(plan.summary)
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .textStyle(.callout)
                         .lineSpacing(3)
                         .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: "Made \(StudyPlanRules.made(plan))")
-                        .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                        .textStyle(.label)
                         .foregroundStyle(.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
@@ -406,19 +409,12 @@ private struct StudyPlanSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .navigationTitle(StudyPlanRules.title(plan))
-            .navigationSubtitle(StudyPlanRules.pace(plan))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                // The web's X and Done, as the system's close button (Esc presses it).
-                SheetClose(label: "Close", action: onClose)
-            }
             .safeAreaBar(edge: .bottom) { footer }
         }
+        .background(.page)
         #if os(iOS)
         .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
         #else
         .frame(minWidth: 480, idealWidth: 620, maxWidth: 620, minHeight: 420, idealHeight: 720, maxHeight: 860)
         #endif
@@ -442,33 +438,32 @@ private struct StudyPlanSheet: View {
                     }
                 }
                 .padding(.top, 8)
-                .padding(.leading, narrow || stacked ? 0 : 76)
+                .padding(.leading, narrow || stacked ? 0 : labelWidth + 12)
                 if let more = StudyPlanRules.moreLabel(count: w.items.count, all: all) {
                     Button(more) {
                         withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { all.toggle() }
                     }
                     .pillButton(.quiet)
                     .padding(.top, 4)
-                    .padding(.leading, narrow || stacked ? -2 : 66)
+                    .padding(.leading, narrow || stacked ? -2 : labelWidth + 2)
                 }
             }
         }
         .padding(.vertical, 12)
-        .font(.inter(.regular, size: 13, relativeTo: .footnote))
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private func weekHeader(_ w: StudyPlanRules.WeekRow) -> some View {
         let label = Text(w.label)
-            .font(.inter(w.current ? .semibold : .regular, size: 13, relativeTo: .footnote))
+            .textStyle(w.current ? .title : .callout)
             .foregroundStyle(w.current ? Color.inkStrong : Color.muted)
         let focus = Text(w.focus)
-            .font(.inter(w.current ? .medium : .regular, size: 13, relativeTo: .footnote))
+            .textStyle(w.current ? .calloutMedium : .callout)
             .foregroundStyle(w.current ? Color.inkStrong : Color.ink)
             .fixedSize(horizontal: false, vertical: true)
         let status = Text(w.status)
-            .font(.inter(.regular, size: 12, relativeTo: .caption))
-            .foregroundStyle(.cardBody)
+            .textStyle(.label)
+            .foregroundStyle(.muted)
             .monospacedDigit()
         Group {
             if stacked {
@@ -533,7 +528,7 @@ private struct PlanRow: View {
 
     @Environment(\.content) private var content
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .caption) private var numberWidth: CGFloat = 52
+    @ScaledMetric(relativeTo: .footnote) private var numberWidth: CGFloat = 56
 
     var body: some View {
         let text = StudyPlanRules.itemText(item, in: content)
@@ -580,14 +575,13 @@ private struct PlanRow: View {
 
     private func numberText(_ number: String) -> some View {
         Text(number)
-            .font(.inter(.regular, size: 11.5, relativeTo: .caption))
-            .tracking(0.02 * 11.5)
+            .textStyle(.label)
             .foregroundStyle(.muted)
     }
 
     private func titleText(_ title: String) -> some View {
         Text(title)
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .textStyle(.callout)
             .strikethrough(item.done, color: Color.cardBorderHover)
             .foregroundStyle(item.done ? Color.muted : Color.ink)
             .multilineTextAlignment(.leading)
