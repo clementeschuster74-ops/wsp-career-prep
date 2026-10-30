@@ -49,7 +49,7 @@ struct DuotoneIcon: View {
 /// A row of a grouped card (Figma "Row v2"): a plain 22 pt line icon (never boxed), the title in
 /// Title 2 over one Callout line, what sits at the end (a result, an action's name), then the
 /// chevron. At least 60 pt tall, 16 pt in from the card's edges; the row is the button. At
-/// accessibility sizes a result or action's name goes under the text.
+/// accessibility sizes the words get the whole width (see `stacked`).
 struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
     /// A Lucide or Phosphor glyph name ("lucide.target").
@@ -69,39 +69,9 @@ struct HomeRow<Meta: View, Trailing: View>: View {
     }
 
     var body: some View {
-        // The end goes under the text only when it has words; the chevron alone stays at the edge.
-        let layout = typeSize.isAccessibilitySize && Trailing.self != EmptyView.self
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
-            : AnyLayout(HStackLayout(spacing: Space.tight))
         Button(action: action) {
-            layout {
-                HStack(spacing: 14) {
-                    if let icon {
-                        Image(icon: icon)
-                            .font(.system(size: 22, weight: .regular))
-                            .foregroundStyle(.muted)
-                            .frame(width: 22)
-                            .accessibilityHidden(true)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: title)
-                            .textStyle(.title)
-                            .foregroundStyle(.inkStrong)
-                        meta
-                            .textStyle(.callout)
-                            .foregroundStyle(.muted)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                HStack(spacing: Space.tight) {
-                    trailing
-                    Image(icon: "lucide.chevron-right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.muted)
-                        .accessibilityHidden(true)
-                }
+            Group {
+                if typeSize.isAccessibilitySize { stacked } else { inline }
             }
             .padding(.horizontal, Space.base)
             .padding(.vertical, 14)
@@ -112,6 +82,73 @@ struct HomeRow<Meta: View, Trailing: View>: View {
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
+    }
+
+    /// The icon, the words, then what comes at the end and the chevron, in a line.
+    private var inline: some View {
+        HStack(spacing: Space.tight) {
+            HStack(spacing: 14) {
+                iconView
+                words.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            trailing
+            chevron
+        }
+    }
+
+    /// At accessibility sizes the words get the row's whole width, so no word breaks: the icon goes
+    /// over them, the chevron to the end of the line (with the end's words, when it has any), and
+    /// the row grows taller.
+    private var stacked: some View {
+        let hasWords = Trailing.self != EmptyView.self
+        return VStack(alignment: .leading, spacing: Space.tight) {
+            if icon != nil || !hasWords {
+                HStack(spacing: 0) {
+                    iconView
+                    Spacer(minLength: 0)
+                    if !hasWords { chevron }
+                }
+            }
+            words
+            if hasWords {
+                HStack(spacing: Space.tight) {
+                    trailing
+                    Spacer(minLength: 0)
+                    chevron
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var iconView: some View {
+        if let icon {
+            Image(icon: icon)
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(.muted)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: title)
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
+            meta
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var chevron: some View {
+        Image(icon: "lucide.chevron-right")
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.muted)
+            .accessibilityHidden(true)
     }
 }
 
@@ -127,12 +164,16 @@ struct HomeRowGroup<Content: View>: View {
     var inset: CGFloat = 52
     @ViewBuilder let content: Content
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         VStack(spacing: 0) {
             Group(subviews: content) { rows in
                 ForEach(rows) { row in
                     if row.id != rows.first?.id {
-                        Rectangle().fill(Color.cardBorder).frame(height: 1).padding(.leading, inset)
+                        // At accessibility sizes the icon is over the words, which start at 16.
+                        Rectangle().fill(Color.cardBorder).frame(height: 1)
+                            .padding(.leading, typeSize.isAccessibilitySize ? Space.base : inset)
                     }
                     row
                 }
