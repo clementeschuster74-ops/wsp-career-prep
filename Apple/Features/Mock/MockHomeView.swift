@@ -5,10 +5,11 @@ import SwiftUI
 // suggested ones from the student's record first, then the role's catalog, with a search. Picking
 // one opens the setup prefilled (`CoachMode.openMockSetup(id)`).
 //
-// Look, from the React markup and src/index.css (`.interview-suggestion*`, `.interview-no-results`):
-// each interview a card (Card fill, Card Border, 12 pt corners, 16 pt padding) with the title (15
-// medium), detail (13, Card Body), "time · difficulty" (12, Muted) and a muted arrow; the system's
-// press and pointer highlight stand in for the web's hover. The list rises in once (`enter-rise`), not at all with Reduce Motion.
+// Look, the 2026-10-29 redesign (Figma 60): the interviews are one grouped list. Its rows sit on a
+// Card group (20 pt corners, a hairline) with hairlines inset to the text between them: a clock
+// glyph, the title (Title 2), one Callout line (its time, how many questions, how it last went and
+// where its pass stands) and a chevron. The system's press and pointer highlight stand in for the
+// web's hover. The list rises in once (`enter-rise`), not at all with Reduce Motion.
 //
 // What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /
 // Mock / All interviews") and the page's h1 are the system navigation
@@ -19,10 +20,9 @@ import SwiftUI
 //   not on this page (clemente, 2026-10-15).
 // - The web's "Find an interview" box is the system search field: pinned under the bar title on
 //   iPhone and iPad, in the toolbar on the Mac (native spec, Mock interviews; web-fixes row).
-// - iPad and Mac, against the web at Laptop L: the cards in two columns of equal-height rows. The
-//   web drops to one column at a 900 px viewport; natively that is a column narrower than 598 pt
-//   (900 less the 240 pt sidebar and the gutters), and one column at accessibility sizes too.
-// - iPhone, against the web at 375 px: the cards in one column.
+// - iPad and Mac: the same grouped list, in a column at most 820 pt wide (the web's two columns of
+//   cards went with the cards).
+// - iPhone: the grouped list at the 20 pt gutter.
 // - Scrolling the list dismisses the keyboard interactively.
 //
 // Native touches: the system back button with its long-press history; the page's name as the bar
@@ -38,8 +38,8 @@ struct MockHomeView: View {
     @State private var width: CGFloat = 0
     @State private var query = ""
 
-    /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
-    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
+    /// The page gutter: 20 pt on phones, clamp(28px, 3.5vw, 64px) wider.
+    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : Space.gutter }
 
     var body: some View {
         let role = roleStore.role
@@ -53,10 +53,10 @@ struct MockHomeView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                InterviewCatalog(all: all, results: results(all, role: role), query: query, columnWidth: max(0, width - 2 * gutter))
-                    .padding(.top, 16)
+                InterviewCatalog(all: all, results: results(all, role: role), query: query)
+                    .padding(.top, Space.base)
             }
-            .frame(maxWidth: 1120, alignment: .leading)
+            .frame(maxWidth: 820, alignment: .leading)
             .padding(.bottom, 64)
             .padding(.horizontal, gutter)
             .frame(maxWidth: .infinity)
@@ -107,18 +107,14 @@ struct MockHomeView: View {
     #endif
 }
 
-/// The cards that match the search.
+/// The interviews that match the search, as one grouped list.
 private struct InterviewCatalog: View {
     let all: [MockSuggestions.Suggestion]
-    /// How each card last went, by id.
+    /// How each interview last went, by id.
     let results: [String: MockHomeView.CardResult]
     /// The search field's text, as typed.
     let query: String
-    /// The content column's width, for the web's two columns.
-    let columnWidth: CGFloat
 
-    @Environment(\.isRegularWidth) private var regular
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var risen = false
 
@@ -127,11 +123,6 @@ private struct InterviewCatalog: View {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !q.isEmpty else { return all }
         return all.filter { "\($0.title) \($0.detail)".lowercased().contains(q) }
-    }
-
-    /// Two columns where the web has them (a viewport over 900 px), one at accessibility sizes.
-    private var twoColumns: Bool {
-        regular && columnWidth >= 598 && !typeSize.isAccessibilitySize
     }
 
     /// "No interviews match “q”. …", with the query as typed (M-04).
@@ -144,27 +135,27 @@ private struct InterviewCatalog: View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if shown.isEmpty {
-                    // `.interview-no-results`: a plain 14 pt Muted line in the list's place.
+                    // `.interview-no-results`: a plain Callout line in the list's place.
                     Text(noResults(query))
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .textStyle(.callout)
                         .foregroundStyle(.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 24)
-                } else if twoColumns {
-                    Grid(alignment: .topLeading, horizontalSpacing: 10, verticalSpacing: 10) {
-                        ForEach(Array(stride(from: 0, to: shown.count, by: 2)), id: \.self) { i in
-                            GridRow {
-                                SuggestionRow(item: shown[i], result: results[shown[i].id])
-                                if i + 1 < shown.count {
-                                    SuggestionRow(item: shown[i + 1], result: results[shown[i + 1].id])
-                                }
+                        .padding(.vertical, Space.loose)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
+                            if i > 0 {
+                                // Inset to the text: the glyph's column and its gap.
+                                Rectangle().fill(Color.cardBorder).frame(height: 1)
+                                    .padding(.leading, SuggestionRow.inset)
+                                    .accessibilityHidden(true)
                             }
+                            SuggestionRow(item: item, result: results[item.id])
                         }
                     }
-                } else {
-                    VStack(spacing: 10) {
-                        ForEach(shown, id: \.id) { SuggestionRow(item: $0, result: results[$0.id]) }
-                    }
+                    .background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 1) }
+                    .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
                 }
             }
             .opacity(risen || reduceMotion ? 1 : 0)
@@ -185,14 +176,17 @@ private struct InterviewCatalog: View {
     }
 }
 
-/// One interview (M-04): its title, then its length with a clock (and how many questions, for a
-/// format), how it last went as a band ring once tried, and where its pass stands in words (Passed
-/// in Progress green). The whole card opens its setup prefilled, so it needs no arrow.
+/// One interview (M-04): a clock, its title, then one Callout line with its length (and how many
+/// questions, for a format), how it last went as a band ring once tried, and where its pass stands
+/// in words (Passed in Progress green), and a chevron. The whole row opens its setup prefilled.
 private struct SuggestionRow: View {
     let item: MockSuggestions.Suggestion
     let result: MockHomeView.CardResult?
 
     @Environment(Router.self) private var router
+
+    /// Where the text starts: the row's padding, the 22 pt glyph and its gap (16).
+    static let inset: CGFloat = Space.base + 22 + Space.base
 
     /// "5 min · 1 question" for a format, else the time (MockHome.tsx:93-95).
     private var time: String {
@@ -215,38 +209,41 @@ private struct SuggestionRow: View {
         Button {
             CoachMode.openMockSetup(item.id, router: router)
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: item.title)
-                    .font(.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .subheadline))
-                    .lineSpacing(15 * (1.4 - 1.21))
-                    .foregroundStyle(.inkStrong)
-                // `.interview-suggestion-meta`: 13 pt Muted, wrapping, 14 pt apart.
-                Flow(spacing: 14, rowSpacing: 4) {
-                    HStack(spacing: 6) {
-                        MetaSymbol("lucide.clock", size: 14)
+            HStack(alignment: .firstTextBaseline, spacing: Space.base) {
+                Image(icon: "lucide.clock")
+                    .font(.system(size: 22))
+                    .foregroundStyle(.muted)
+                    .frame(width: 22)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: item.title)
+                        .textStyle(.title)
+                        .foregroundStyle(.inkStrong)
+                    Flow(spacing: Space.snug, rowSpacing: 2) {
                         Text(verbatim: time)
+                        if let last = result?.last {
+                            ScoreDot(band: QuestionMeta.bandOf(last))
+                        }
+                        if let pass = result?.pass {
+                            Text(verbatim: pass)
+                                .fontWeight(result?.passed == true ? .medium : nil)
+                                .foregroundStyle(result?.passed == true ? Color.progress : Color.muted)
+                        }
                     }
-                    if let last = result?.last {
-                        ScoreDot(band: QuestionMeta.bandOf(last))
-                    }
-                    if let pass = result?.pass {
-                        Text(verbatim: pass)
-                            .fontWeight(result?.passed == true ? .medium : nil)
-                            .foregroundStyle(result?.passed == true ? Color.progress : Color.muted)
-                    }
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
                 }
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.muted)
+                    .accessibilityHidden(true)
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 12)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            // `.interview-suggestion`: Card fill, Card Border, 12 pt corners.
-            .background(Color.card, in: .rect(cornerRadius: 12, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 1) }
-            .contentShape(.rect(cornerRadius: 12, style: .continuous))
+            .padding(.vertical, Space.base)
+            .padding(.horizontal, Space.base)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .contentShape(.rect)
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
         .buttonStyle(.borderless)

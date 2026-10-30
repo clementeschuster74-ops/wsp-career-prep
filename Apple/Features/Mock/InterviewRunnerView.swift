@@ -34,6 +34,12 @@ import SwiftUI
 // - Results scroll as one column, as the web's do below 640 px ("What went well" above "What to work
 //   on"); New mock interview sits under the scroll in the system's bottom bar, not after the last
 //   question (design a30ca92).
+// The 2026-10-29 redesign (Figma 62, 63): End is a text button after Back in the bar's leading slot
+// (iPhone; on iPad and Mac it stays at the trailing end as "End interview"), still with no confirm;
+// the answer clock is a thin meter above the composer (AnswerClock.swift), the composer is Composer
+// v2; the interviewer's lines and the student's bubbles are the chat's Body; the page gutter is
+// 20 pt. Results are Display's average over Title 1 headings with Body bullets, and each question
+// a row on a grouped Card.
 // iPad and Mac follow Laptop L: an 820 pt stage, the summary's two lists side by side.
 // Native touches: the system back button with its long-press history; End as a system toolbar
 // button; the round counter as the navigation subtitle; on iPhone the tab bar hides while the
@@ -84,12 +90,12 @@ struct InterviewRunnerView: View {
                     .id(m.id)
             }
         } else {
-            // M-33: the web's plain 14 pt Muted line, 48 from the top.
+            // M-33: the web's plain Muted line, 48 from the top.
             Text("This mock interview isn’t here.")
-                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                .textStyle(.callout)
                 .foregroundStyle(.muted)
                 .padding(.top, 48)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Space.gutter)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(.page)
         }
@@ -481,8 +487,8 @@ private struct RunningInterview: View {
     private var dictating: Bool { speech.listening }
     private var shown: String { dictating ? speech.transcript : draft }
 
-    /// The workspace's gutter (`.app-workspace`: `clamp(28px, 3.5vw, 64px)`, 12 px on phones).
-    private var gutter: CGFloat { regular ? min(64, max(28, size.width * 0.035)) : 12 }
+    /// The page gutter: 20 pt on phones, `clamp(28px, 3.5vw, 64px)` wider.
+    private var gutter: CGFloat { regular ? min(64, max(28, size.width * 0.035)) : Space.gutter }
 
     /// A short screen (`max-width: 900px and max-height: 600px`, an iPhone on its side): the
     /// transcript and dock take less padding.
@@ -555,10 +561,19 @@ private struct RunningInterview: View {
         .frame(maxWidth: 820)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, gutter)
-        // The counter is the bar's subtitle, End its primary action (M-34, M-47).
-        .coachBreadcrumb(.mock, current: regular ? Mock.setupLine(stage.setup) : stage.shortTitle, subtitle: stage.counter) {
+        // The counter is the bar's subtitle, End its primary action (M-34, M-47): after Back on a
+        // phone (Figma 62), at the trailing end wider.
+        .coachBreadcrumb(
+            .mock, current: regular ? Mock.setupLine(stage.setup) : stage.shortTitle, subtitle: stage.counter,
+            showsTrailing: regular
+        ) {
             endButton
         }
+        #if os(iOS)
+        .toolbar {
+            if !regular { ToolbarItem(placement: .topBarLeading) { endButton } }
+        }
+        #endif
     }
 
     /// What the interviewer last said this round (voice's opening line and caption).
@@ -567,11 +582,11 @@ private struct RunningInterview: View {
     }
 
     /// End, with no confirm (M-47): just "End" on phones, leaving room for the interview's name.
+    /// Its own words are the whole label, so no icon beside them there.
     private var endButton: some View {
         Button(action: end) {
-            Label(regular ? "End interview" : "End", systemImage: "xmark")
+            if regular { Label("End interview", systemImage: "xmark") } else { Text("End").foregroundStyle(Color.inkStrong) }
         }
-        .labelStyle(.titleAndIcon)
         .disabled(model.busy)
         .accessibilityLabel("End interview")
         .help("End interview")
@@ -584,16 +599,18 @@ private struct RunningInterview: View {
         return ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 20) {
-                        if !regular {
-                            // The setup line the phone's bar title shortens, in full and wrapping.
-                            Text(Mock.setupLine(stage.setup))
-                                .font(inter(.regular, 13, .footnote))
-                                .foregroundStyle(.muted)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if stage.round == 0, let setupTurns = m.setupTurns {
-                            SetupDisclosure(turns: setupTurns)
+                    VStack(alignment: .leading, spacing: Space.loose) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if !regular {
+                                // The setup line the phone's bar title shortens, in full and wrapping.
+                                Text(Mock.setupLine(stage.setup))
+                                    .textStyle(.label)
+                                    .foregroundStyle(.muted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            if stage.round == 0, let setupTurns = m.setupTurns {
+                                SetupDisclosure(turns: setupTurns)
+                            }
                         }
                         ForEach(Array(turns.enumerated()), id: \.offset) { _, turn in
                             TurnView(turn: turn, bubbleMax: bubbleMax)
@@ -607,7 +624,7 @@ private struct RunningInterview: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
                     // pt-6 pb-6; 4 pt on a short screen (`.mock-stage .mock-transcript`).
-                    .padding(.vertical, short ? 4 : 24)
+                    .padding(.vertical, short ? 4 : Space.loose)
                     .frame(minHeight: 112, alignment: .top)
                     .motion(Motion.reveal, value: turns.count)
                     .motion(Motion.reveal, value: model.busy)
@@ -654,9 +671,9 @@ private struct RunningInterview: View {
     // MARK: Composer (M-42)
 
     private var dock: some View {
-        VStack(spacing: 8) {
-            // The answer clock (InterviewRunner.tsx:343): shown while a question is out to answer.
-            // Its line keeps its place while the reply is on its way, so the dock doesn't bounce.
+        VStack(spacing: 0) {
+            // The answer clock (InterviewRunner.tsx:343): a thin meter while a question is out to
+            // answer. It keeps its place while the reply is on its way, so the dock doesn't bounce.
             if let m = model.mock, let current = m.current {
                 let shown = !model.busy && active
                 AnswerClockView(
@@ -665,9 +682,9 @@ private struct RunningInterview: View {
                 )
                 .opacity(shown ? 1 : 0)
                 .accessibilityHidden(!shown)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.horizontal, 4)
-                .padding(.top, 8)
+                .padding(.horizontal, Space.tight)
+                .padding(.top, Space.tight)
+                .padding(.bottom, Space.base)
             }
             composer
         }
@@ -707,11 +724,11 @@ private struct RunningInterview: View {
             voiceMicOff: live.voiceMicOff,
             onMuteVoice: { live.setMuted(!live.muted) },
             onEndVoice: { live.stop() },
-            mode: AnyView(ModeLabel(mode: .mock))
+            style: .surface
         )
-        .padding(.top, 12)
-        // pb-4; 8 pt on a short screen.
-        .padding(.bottom, short ? 8 : 16)
+        // Composer v2: 8 pt above the keyboard or the bottom edge.
+        .padding(.top, Space.tight)
+        .padding(.bottom, Space.tight)
         .frame(maxWidth: .infinity)
     }
 
@@ -756,26 +773,41 @@ private struct RunningInterview: View {
 }
 
 /// "Show interview setup" (round one only, M-40): the coordinator conversation that set this
-/// interview up, collapsed until asked for. The system disclosure: its label keeps still while the
-/// thread opens under it.
+/// interview up, collapsed until asked for. A text button with a chevron after it (Figma 62): its
+/// label keeps still while the thread opens under it.
 private struct SetupDisclosure: View {
     let turns: [Progress.SetupTurn]
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var open = false
 
     var body: some View {
-        DisclosureGroup(isExpanded: $open) {
-            SetupThread(turns: turns)
-                .padding(.top, 20)
-        } label: {
-            Text(open ? "Hide interview setup" : "Show interview setup")
-                .font(inter(.medium, 13, .footnote))
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { open.toggle() }
+            } label: {
+                HStack(spacing: Space.tight) {
+                    Text(open ? "Hide interview setup" : "Show interview setup")
+                        // The words swap in place; only the thread below moves.
+                        .animation(nil, value: open)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .rotationEffect(.degrees(open ? 90 : 0))
+                        .accessibilityHidden(true)
+                }
+                .textStyle(.calloutMedium)
                 .foregroundStyle(.muted)
-                // The words swap in place; only the thread below moves.
-                .animation(nil, value: open)
                 .frame(minHeight: summaryHeight)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(open ? "Expanded" : "Collapsed")
+            if open {
+                SetupThread(turns: turns)
+                    .padding(.top, Space.base)
+                    .transition(Motion.transition(reduceMotion: reduceMotion))
+            }
         }
-        .tint(.muted)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -790,20 +822,15 @@ private struct SetupDisclosure: View {
 }
 
 /// A line of the interview: the interviewer's full width, the student's in a bubble at the right.
-/// Shown verbatim, line breaks and spaces kept (`.wsp-conversation-message`).
+/// Shown verbatim, line breaks and spaces kept (`.wsp-conversation-message`). Body, as the chat.
 private struct TurnView: View {
     let turn: Progress.Message
     let bubbleMax: CGFloat
 
-    /// line-height 1.68 (coach) and 1.6 (student) at 16 px, as the study session's messages.
-    @ScaledMetric(relativeTo: .body) private var coachLeading: CGFloat = 7.5
-    @ScaledMetric(relativeTo: .body) private var studentLeading: CGFloat = 6.2
-
     var body: some View {
         if turn.from == .coach {
             Text(verbatim: turn.text)
-                .font(inter(.regular, 16, .body))
-                .lineSpacing(coachLeading)
+                .textStyle(.body)
                 .foregroundStyle(.ink)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
@@ -812,14 +839,13 @@ private struct TurnView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             Text(verbatim: turn.text)
-                .font(inter(.regular, 16, .body))
-                .lineSpacing(studentLeading)
+                .textStyle(.body)
                 .foregroundStyle(.ink)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 11)
-                .background(.row, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, Space.base)
+                .padding(.vertical, Space.snug)
+                .background(.row, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .frame(maxWidth: bubbleMax, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -842,57 +868,51 @@ private struct RoundBreak: View {
         let avg = Mock.average(answers.map(\.score))
         VStack(spacing: 0) {
             Text(verbatim: "Round \(round + 1) of \(rounds) done")
-                .font(inter(.regular, 13, .footnote))
+                .textStyle(.callout)
                 .foregroundStyle(.muted)
             Text(verbatim: Mock.outOf(avg))
-                .font(inter(.semibold, 26, .title))
+                .textStyle(.largeTitle)
                 .foregroundStyle(.inkStrong)
                 .monospacedDigit()
-                .padding(.top, 4)
+                .padding(.top, Space.hair)
             Text(verbatim: "Average score across \(answers.count) question\(answers.count == 1 ? "" : "s")")
-                .font(inter(.regular, 13, .footnote))
-                .foregroundStyle(.cardBody)
-                .padding(.top, 4)
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+                .padding(.top, Space.hair)
             if Mock.INTERVIEWERS.indices.contains(round + 1) {
                 Text(verbatim: "Next up: \(Mock.INTERVIEWERS[round + 1]), round \(round + 2) of \(rounds).")
-                    .font(inter(.regular, 14, .subheadline))
+                    .textStyle(.body)
                     .foregroundStyle(.ink)
-                    .padding(.top, 24)
+                    .padding(.top, Space.loose)
             }
-            // flex-wrap: side by side, or one above the other where they don't fit.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { buttons }
-                VStack(spacing: 8) { buttons }
+            VStack(spacing: Space.snug) {
+                Button(action: onNext) { Text(verbatim: "Start round \(round + 2)").frame(maxWidth: .infinity) }
+                    .pillButton(.primary, size: .large)
+                    .disabled(busy)
+                Button(action: onEnd) { Text("End here and see results").frame(maxWidth: .infinity) }
+                    .pillButton(.secondary, size: .large)
+                    .disabled(busy)
             }
-            .padding(.top, 16)
+            .padding(.top, Space.loose)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 40)
-        .background(.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Space.gutter)
+        .background(.card, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
+            RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
         }
-        .padding(.top, 40)
+        .padding(.top, Space.section)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Between rounds")
-    }
-
-    @ViewBuilder private var buttons: some View {
-        Button(action: onNext) { Text(verbatim: "Start round \(round + 2)") }
-            .pillButton(.brand)
-            .disabled(busy)
-        Button("End here and see results", action: onEnd)
-            .pillButton(.secondary)
-            .disabled(busy)
     }
 }
 
 // MARK: - Results (M-49 to M-53)
 
-/// The assessment once it's over: how it went overall, per round for a Superday, and each question.
+/// The assessment once it's over (Figma 63): how it went overall, per round for a Superday, and
+/// each question.
 private struct InterviewResults: View {
     let m: Progress.MockInterview
     let onNew: () -> Void
@@ -903,32 +923,28 @@ private struct InterviewResults: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width: CGFloat = 0
 
-    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
+    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : Space.gutter }
 
     var body: some View {
         let answers = m.rounds.flatMap(\.answers)
         let setup = Mock.Setup(m.setup)
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Mock interview results")
-                    .font(inter(.semibold, 24, .title2))
-                    .tracking(-0.025 * 24)
-                    .foregroundStyle(.inkStrong)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 24)
-                Text(verbatim: "\(Date(timeIntervalSince1970: m.startedAt / 1000).formatted(.dateTime.month(.abbreviated).day())) · \(m.role) · \(Mock.setupLine(setup))")
-                    .font(inter(.regular, 13, .footnote))
-                    .foregroundStyle(.muted)
-                    .padding(.top, 8)
-                howItWent(answers)
-                    .padding(.top, 32)
-                if !answers.isEmpty {
-                    eachQuestion(answers)
-                        .padding(.top, 40)
+            VStack(alignment: .leading, spacing: Space.section) {
+                VStack(alignment: .leading, spacing: Space.hair) {
+                    Text("Mock interview results")
+                        .textStyle(.title1)
+                        .foregroundStyle(.inkStrong)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(verbatim: "\(Date(timeIntervalSince1970: m.startedAt / 1000).formatted(.dateTime.month(.abbreviated).day())) · \(m.role) · \(Mock.setupLine(setup))")
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
                 }
+                howItWent(answers)
+                if !answers.isEmpty { eachQuestion(answers) }
             }
+            .padding(.top, Space.base)
             .frame(maxWidth: 820, alignment: .leading)
-            .padding(.bottom, 32)
+            .padding(.bottom, Space.loose)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, gutter)
         }
@@ -937,100 +953,92 @@ private struct InterviewResults: View {
         // effect behind it, in place of the web's button after the last question (design a30ca92,
         // clemente 2026-10-16).
         .safeAreaBar(edge: .bottom, spacing: 0) {
-            Button(action: onNew) {
-                HStack(spacing: 16) {
-                    Text("New mock interview")
-                    Image(icon: "lucide.arrow-right")
-                        .font(.system(size: 15, weight: .medium))
-                        .accessibilityHidden(true)
-                }
-            }
-            // `.interview-primary`: the Prep Cyan pill with an arrow.
-            .pillButton(.brand)
-            .frame(maxWidth: 820, alignment: .leading)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, gutter)
-            .padding(.vertical, 12)
+            Button(action: onNew) { Text("New mock interview").frame(maxWidth: .infinity) }
+                .pillButton(.primary, size: .large)
+                .frame(maxWidth: 820, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, gutter)
+                .padding(.vertical, Space.snug)
         }
         .background(.page)
         .coachBreadcrumb(.mock, current: "Results")
     }
 
+    /// The average, the verdict and the written assessment, one block after another (Figma 63):
+    /// 40 pt apart, as the page's sections.
     private func howItWent(_ answers: [Progress.MockAnswer]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // flex-wrap items-baseline gap-x-6 gap-y-2
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 24) { average }
-                VStack(alignment: .leading, spacing: 8) { average }
-            }
-            if let verdict = InterviewStage.verdictLine(m, in: catalog) {
-                Text(verbatim: verdict)
-                    .font(inter(.medium, 14, .subheadline))
-                    .foregroundStyle(.inkStrong)
+        VStack(alignment: .leading, spacing: Space.section) {
+            VStack(alignment: .leading, spacing: Space.tight) {
+                average
+                Text(verbatim: InterviewStage.averageLine(m))
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
+                    .monospacedDigit()
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                if let verdict = InterviewStage.verdictLine(m, in: catalog) {
+                    Text(verbatim: verdict)
+                        .textStyle(.bodyMedium)
+                        .foregroundStyle(.inkStrong)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.tight)
+                }
             }
             if let summary = m.summary {
                 Text(verbatim: summary.overall)
-                    .font(inter(.regular, 14.5, .subheadline))
-                    .lineSpacing(14.5 * 0.6 - 4)
-                    .foregroundStyle(.inkStrong)
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 16)
-                Group {
-                    if regular && !typeSize.isAccessibilitySize {
-                        HStack(alignment: .top, spacing: 24) {
-                            SummaryList(title: "What went well", items: summary.strengths)
-                            SummaryList(title: "What to work on", items: summary.improve)
-                        }
-                    } else {
-                        VStack(alignment: .leading, spacing: 24) {
-                            SummaryList(title: "What went well", items: summary.strengths)
-                            SummaryList(title: "What to work on", items: summary.improve)
-                        }
+                if regular && !typeSize.isAccessibilitySize {
+                    HStack(alignment: .top, spacing: Space.loose) {
+                        SummaryList(title: "What went well", items: summary.strengths)
+                        SummaryList(title: "What to work on", items: summary.improve)
                     }
+                } else {
+                    SummaryList(title: "What went well", items: summary.strengths)
+                    SummaryList(title: "What to work on", items: summary.improve)
                 }
-                .padding(.top, 20)
             } else {
                 Text(verbatim: InterviewStage.missingSummaryLine(answers: answers.count))
-                    .font(inter(.regular, 13, .footnote))
-                    .foregroundStyle(.cardBody)
-                    .padding(.top, 12)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background(.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
-        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("How it went")
     }
 
+    /// "2.0" at Display over "/10" at Title 1 in Muted, on one baseline. A mock's average is the
+    /// one number results show.
     @ViewBuilder private var average: some View {
         let answers = m.rounds.flatMap(\.answers)
-        Text(verbatim: Mock.outOf(Mock.average(answers.map(\.score))))
-            .font(inter(.semibold, 26, .title))
-            .foregroundStyle(.inkStrong)
-            .monospacedDigit()
-            .fixedSize()
-        Text(verbatim: InterviewStage.averageLine(m))
-            .font(inter(.regular, 13, .footnote))
-            .foregroundStyle(.cardBody)
-            .monospacedDigit()
-            .fixedSize(horizontal: false, vertical: true)
+        let text = Mock.outOf(Mock.average(answers.map(\.score)))
+        let value = String(text.prefix { $0 != "/" })
+        HStack(alignment: .lastTextBaseline, spacing: Space.tight) {
+            Text(verbatim: value)
+                .textStyle(.display)
+                .foregroundStyle(.inkStrong)
+                .monospacedDigit()
+            if value.count < text.count {
+                Text(verbatim: String(text.dropFirst(value.count)))
+                    .textStyle(.title1)
+                    .foregroundStyle(.muted)
+            }
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 
     private func eachQuestion(_ answers: [Progress.MockAnswer]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.snug) {
             Text("Each question")
-                .font(inter(.semibold, 15, .headline))
+                .textStyle(.title1)
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(Array(answers.enumerated()), id: \.offset) { i, a in
-                    if i > 0 { Rectangle().fill(.cardBorder).frame(height: 1) }
+                    if i > 0 { Rectangle().fill(.cardBorder).frame(height: 1).padding(.leading, Space.base) }
                     Button {
                         router.open(InterviewStage.questionRoute(a.number))
                     } label: {
@@ -1044,115 +1052,109 @@ private struct InterviewResults: View {
                     .accessibilityHint("Opens the question")
                 }
             }
-            .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
-            .overlay(alignment: .bottom) { Rectangle().fill(.cardBorder).frame(height: 1) }
-            .padding(.top, 12)
+            .background(.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1) }
+            .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Each question")
     }
 }
 
-/// One answer: its score, the question as asked and what it missed, and the question's number.
+/// One answer (Figma 63): its band in the band's color with the question's number and a chevron
+/// at the end of the line, the question as asked (Title 2) and what it missed (Callout).
 private struct ResultRow: View {
     let answer: Progress.MockAnswer
-    /// Accessibility sizes: the score above the question instead of beside it.
+    /// Accessibility sizes: the number under the band instead of beside it.
     let stacked: Bool
 
     var body: some View {
         // A band, never a number (InterviewRunner.tsx:581).
-        let score = Text(verbatim: QuestionMeta.bandLabel(answer.score))
-            .font(inter(.semibold, 14, .subheadline))
-            .foregroundStyle(.inkStrong)
-        Group {
+        let band = Text(verbatim: QuestionMeta.bandLabel(answer.score))
+            .textStyle(.calloutMedium)
+            .foregroundStyle(Self.color(answer.score))
+        VStack(alignment: .leading, spacing: Space.hair) {
             if stacked {
-                VStack(alignment: .leading, spacing: 4) {
-                    score
-                    asked
+                VStack(alignment: .leading, spacing: Space.hair) {
+                    band
                     number
                 }
             } else {
-                HStack(alignment: .top, spacing: 16) {
-                    score
-                        .frame(width: 96, alignment: .leading)
-                        .padding(.top, 1)
-                    asked
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: Space.tight) {
+                    band
+                    Spacer(minLength: Space.tight)
                     number
                 }
             }
-        }
-        .multilineTextAlignment(.leading)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // The whole row is the button; its 8 pt inset hangs into the margin (the web's `-mx-2 px-2`).
-        .contentShape(.rect)
-        .padding(.horizontal, -8)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var asked: some View {
-        VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: answer.asked)
-                .font(inter(.regular, 14, .subheadline))
-                .foregroundStyle(.ink)
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
             if let note = InterviewStage.rowNote(answer) {
                 Text(verbatim: note)
-                    .font(inter(.regular, 12.5, .caption))
-                    .foregroundStyle(.cardBody)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, Space.base)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 
     private var number: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Space.tight) {
             Text(verbatim: answer.number)
-                .font(inter(.regular, 12, .caption))
+                .textStyle(.label)
             Image(systemName: "chevron.right")
-                .font(.system(size: 15, weight: .regular))
+                .font(.system(size: 13, weight: .semibold))
                 .accessibilityHidden(true)
         }
         .foregroundStyle(.muted)
         .fixedSize()
     }
+
+    /// The band's text color: Shaky in the red, Almost There in the amber, Nailed It in Progress green.
+    private static func color(_ score: Double) -> Color {
+        switch QuestionMeta.bandOf(score) {
+        case .shaky: .weak
+        case .almost: .shaky
+        case .nailed: .progress
+        case .none: .muted
+        }
+    }
 }
 
-/// "What went well" / "What to work on": a bold title over a bulleted list.
+/// "What went well" / "What to work on": a Title 1 heading over Body bullets.
 private struct SummaryList: View {
     let title: String
     let items: [String]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.snug) {
             Text(title)
-                .font(inter(.semibold, 13, .footnote))
+                .textStyle(.title1)
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(verbatim: "•")
-                            .foregroundStyle(.iconMuted)
-                            .accessibilityHidden(true)
-                        Text(verbatim: item)
-                            .foregroundStyle(.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .font(inter(.regular, 13.5, .footnote))
-                    .padding(.leading, 6)
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                HStack(alignment: .firstTextBaseline, spacing: Space.snug) {
+                    Circle()
+                        .fill(Color.ink)
+                        .frame(width: 6, height: 6)
+                        .alignmentGuide(.firstTextBaseline) { $0[.top] + 10 }
+                        .accessibilityHidden(true)
+                    Text(verbatim: item)
+                        .textStyle(.body)
+                        .foregroundStyle(.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-}
-
-/// Inter at a web pixel size, scaling with Dynamic Type relative to `style`.
-private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
 }
 
 #Preview("Running") {
