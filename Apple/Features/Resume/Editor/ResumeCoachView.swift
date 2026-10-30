@@ -2,8 +2,9 @@ import SwiftUI
 
 // resume-builder/app/app.js `renderCoach` and `sendCoachMessage` (app.js:2980-3330), the editor's
 // Coach tab, as the design prototype draws it (design/ResumeCoach.dc.html, polish pass): the
-// conversation, the web's empty state with its starters as outlined boxes in a 2-column grid (one
-// column at large text), and the app's shared composer (`AIComposer`) with dictation.
+// conversation, the web's empty state, its starters as the AI Coach's suggestion lines just above
+// the composer while the chat is empty (owner, 2026-10-29: the same lines as the AI Coach's), and
+// the app's shared composer (`AIComposer`) with dictation.
 //
 // Coach knows what is being edited without a Focus chip (clemente, 2026-10-16: "remove the
 // focus… the AI Coach should be able to tell what section we are editing"): the section, item or
@@ -58,6 +59,9 @@ struct ResumeCoachView: View {
         ("Adjust formatting", "Help me adjust my resume’s formatting. Ask which colors, fonts, or spacing I want to change, then propose the changes for me to review."),
     ]
 
+    /// Each starter's duotone icon and fill, in the AI Coach starters' three fills.
+    private static let starterIcons: [(name: String, fill: Int)] = [("list-bullets", 0), ("notebook", 3), ("paint-brush", 2)]
+
     /// `COACH_MESSAGE_LIMIT`, `COACH_INPUT_LIMIT`.
     static let messageLimit = 8
     static let inputLimit = 8000
@@ -99,6 +103,9 @@ struct ResumeCoachView: View {
         .background(.page)
         .safeAreaBar(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
+                if coach.messages.isEmpty {
+                    starterLines(aiOn)
+                }
                 HStack(spacing: 0) {
                     if aiOn { permissionMenu }
                     Spacer(minLength: 8)
@@ -251,28 +258,33 @@ struct ResumeCoachView: View {
     // MARK: Pieces
 
     /// The empty state (Figma 72), as the AI Coach's: the greeting at Large Title and its line in Body,
-    /// centred, with the starters as chips that send at once.
+    /// centred; the starters are lines above the composer (`starterLines`).
     private func empty(_ aiOn: Bool) -> some View {
-        VStack(spacing: Space.loose) {
-            VStack(spacing: Space.snug) {
-                Text("Make your experience stand out.")
-                    .textStyle(.largeTitle)
-                    .foregroundStyle(.inkStrong)
-                    .multilineTextAlignment(.center)
-                Text(aiOn ? coach.permission.help : "\(ResumeGateway.aiOff) Editing, review checks and downloads still work.")
-                    .textStyle(.body)
-                    .foregroundStyle(.muted)
-                    .multilineTextAlignment(.center)
-            }
-            ActionList(title: "Conversation starters") {
-                ForEach(Self.starters, id: \.title) { starter in
-                    StarterChip(title: starter.title) { send(starter.prompt) }
-                        .disabled(!aiOn || coach.busy)
-                }
-            }
+        VStack(spacing: Space.snug) {
+            Text("Make your experience stand out.")
+                .textStyle(.largeTitle)
+                .foregroundStyle(.inkStrong)
+                .multilineTextAlignment(.center)
+            Text(aiOn ? coach.permission.help : "\(ResumeGateway.aiOff) Editing, review checks and downloads still work.")
+                .textStyle(.body)
+                .foregroundStyle(.muted)
+                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, Space.loose)
+    }
+
+    /// The starters as the AI Coach's suggestion lines (`StarterRow`), each sending at once.
+    private func starterLines(_ aiOn: Bool) -> some View {
+        ActionList(title: "Conversation starters") {
+            ForEach(Array(Self.starters.enumerated()), id: \.offset) { i, starter in
+                StarterRow(
+                    icon: Self.starterIcons[i].name, fill: Curriculum.iconFill(row: Self.starterIcons[i].fill),
+                    title: starter.title
+                ) { send(starter.prompt) }
+                .disabled(!aiOn || coach.busy)
+            }
+        }
     }
 
     @ViewBuilder private func row(_ message: ResumeCoach.Message) -> some View {
