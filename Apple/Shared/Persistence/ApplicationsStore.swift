@@ -267,12 +267,7 @@ import Observation
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         guard parts.count == 3, let day = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return date }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_GB")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "dd MMM yy"
-        return formatter.string(from: day)
+        return DateText.string(day, "dd MMM yy", locale: "en_GB", timeZone: calendar.timeZone)
     }
 
     /// applications.ts `placesOf`: the places in an entry's locations, split where several are listed.

@@ -74,7 +74,7 @@ enum HistorySearch {
 
     /// The topic of a study session, nil for an id that isn't one.
     static func chapterOf(_ lessonId: String, in catalog: Catalog) -> String? {
-        lessons(in: catalog).first { $0.lesson.id == lessonId }?.chapter
+        catalog.chapters.first { $0.sections.contains { $0.lessons.contains { $0.id == lessonId } } }?.name
     }
 
     /// Study sessions the student has started, by when they last studied them (a concept checked

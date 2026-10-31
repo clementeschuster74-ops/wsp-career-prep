@@ -603,7 +603,7 @@ import Testing
     @Test func resultOptionsFollowTheScoreAndWhatTheDrillOffers() {
         #expect(
             DrillResultCard.options(study: false, next: false)
-                == [DrillResultCard.Option(label: "Try again", icon: "arrow.counterclockwise")])
+                == [DrillResultCard.Option(label: "Try again", icon: "lucide.rotate-ccw")])
         #expect(
             DrillResultCard.options(study: true, next: true).map(\.label)
                 == ["Try again", "Study the concepts", "Next question"])

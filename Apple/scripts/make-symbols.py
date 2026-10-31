@@ -46,20 +46,22 @@ ASSETS = ROOT / "Apple/App/Assets.xcassets"
 # web's own glyph clemente chose for Explore (the phone menu's Menu).
 LUCIDE = [
     "arrow-down-up", "arrow-left", "arrow-right", "arrow-up", "arrow-up-right", "audio-lines",
-    "award", "book-marked", "book-open", "briefcase-business", "calendar-clock", "calendar-days", "chart-no-axes-column-increasing", "check",
-    "chevron-down", "chevron-left", "chevron-right", "circle-alert", "circle-check", "circle-dashed", "circle-off",
-    "message-circle-check", "message-circle-dashed",
-    "clipboard-check", "clipboard-list", "clock", "corner-down-left", "download", "ellipsis", "external-link",
-    "file-text", "flame", "gauge", "goal", "graduation-cap", "house", "info", "keyboard", "landmark", "library-big",
-    "list-checks", "list-ordered", "list-plus", "lock", "menu", "message-square-plus",
-    "message-square-text", "messages-square", "mic", "mic-off", "minus", "notebook-pen",
-    "paperclip", "pencil", "pin", "pin-off", "play", "plus", "refresh-cw", "repeat", "rotate-ccw", "route",
-    "save", "search", "sliders-horizontal", "snowflake", "square", "square-pen", "star", "target", "trash", "trophy",
-    "triangle-alert", "upload", "users-round", "x",
+    "award", "book-marked", "book-open", "briefcase-business", "calendar-clock", "calendar-days",
+    "chart-no-axes-column-increasing", "check", "chevron-down", "chevron-left", "chevron-right",
+    "circle-alert", "circle-check", "circle-dashed", "circle-off", "clipboard-check",
+    "clipboard-list", "clock", "compass", "corner-down-left", "download", "ellipsis",
+    "external-link", "eye", "eye-off", "file-plus-2", "file-text", "filter-x", "flag", "flame",
+    "gauge", "goal", "graduation-cap", "house", "info", "keyboard", "landmark", "library-big",
+    "lightbulb", "list-checks", "list-ordered", "list-plus", "lock", "menu", "message-circle-check",
+    "message-circle-dashed", "message-square-plus", "message-square-text", "messages-square", "mic",
+    "mic-off", "minus", "notebook-pen", "paperclip", "pen-line", "pencil", "pin", "pin-off", "play",
+    "plus", "refresh-cw", "repeat", "rotate-ccw", "route", "save", "search", "search-x",
+    "sliders-horizontal", "snowflake", "square", "square-pen", "star", "target", "trash", "trash-2",
+    "triangle-alert", "trophy", "upload", "users-round", "x",
 ]
 # Lucide glyphs the web also draws filled (`fill="currentColor"`: the composer's stop square), as a
 # `.fill` twin with the first element filled.
-LUCIDE_FILL = ["square", "star"]
+LUCIDE_FILL = ["play", "square", "star"]
 # Phosphor's regular outline, each with its duotone `.fill` twin: the lesson icons
 # (src/data/chapters/*.ts) and the rest of the web's Phosphor glyphs.
 PHOSPHOR = [

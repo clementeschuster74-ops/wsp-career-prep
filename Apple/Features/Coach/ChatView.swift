@@ -640,10 +640,13 @@ struct ChatView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .navigationBarBackButtonHidden(topLevel)
+        .navigationBarBackButtonHidden(topLevel || bridge.returnPoint != nil)
         .toolbar {
+            if let back = bridge.returnPoint {
+                ToolbarItem(placement: .cancellationAction) { backToQuestion(back) }
+            }
             #if os(iOS)
-            if topLevel, let openDrawer {
+            if bridge.returnPoint == nil, topLevel, let openDrawer {
                 CoachDrawerItem(open: openDrawer.open)
             }
             #endif
@@ -678,6 +681,8 @@ struct ChatView: View {
         }
         .onChange(of: router.page) {
             if showing { take() } else { pause() }
+            // Away from the AI Coach, the way back to the question is spent.
+            if router.page != .coach { bridge.returnPoint = nil }
         }
         .onChange(of: bridge.pending) { take() }
         // Another chat, or a new one: the response being read is no longer on screen.
@@ -710,6 +715,21 @@ struct ChatView: View {
             if speech.listening { model.draft = speech.transcript }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: model.sent)
+    }
+
+    /// Back to the question Ask Coach was opened from: its tab, still on the question.
+    private func backToQuestion(_ back: CoachBridge.ReturnPoint) -> some View {
+        Button {
+            router.page = back.page
+        } label: {
+            HStack(spacing: 4) {
+                Image(icon: "lucide.chevron-left").font(.system(size: 17, weight: .semibold))
+                Text(verbatim: back.title)
+            }
+            .foregroundStyle(.inkStrong)
+        }
+        .accessibilityLabel(Text(verbatim: "Back to question \(back.title)"))
+        .help("Back to the question")
     }
 
     /// The bar's pencil: the empty chat, in place, its composer ready (the shell's New

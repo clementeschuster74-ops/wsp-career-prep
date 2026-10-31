@@ -19,7 +19,7 @@ enum SessionStatus {
         let marks = progress.sessions[lesson.id] ?? [:]
         let understood = items.filter { marks[$0.id]?.status == .understood }.count
         if !items.isEmpty && understood == items.count { return .complete }
-        if !marks.isEmpty || !Progress.conversationsFor(progress, lesson.id).isEmpty { return .inProgress }
+        if !marks.isEmpty || progress.conversations.values.contains(where: { $0.lessonId == lesson.id }) { return .inProgress }
         return .notStarted
     }
 

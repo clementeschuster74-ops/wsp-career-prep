@@ -1026,7 +1026,7 @@ struct DrillPanel: View {
         }
         if let openInCoach {
             ToolbarItem(placement: .primaryAction) {
-                Button("Open in Coach", systemImage: "arrow.up.right", action: openInCoach)
+                Button(action: openInCoach) { Label("Open in Coach", icon: "lucide.arrow-up-right") }
                     .labelStyle(.iconOnly)
                     .tint(.brand)
             }
@@ -1215,7 +1215,7 @@ struct DrillPanel: View {
                     model.hintNow()
                     if model.showing == .chat { field = true }
                 } label: {
-                    Label("Get a hint", icon: "lightbulb")
+                    Label("Get a hint", icon: "lucide.lightbulb")
                         .textStyle(.callout)
                 }
                 .pillButton(.quiet)
@@ -1315,7 +1315,7 @@ private struct DrillHeader: View {
             if let onOpenInCoach {
                 Button(action: onOpenInCoach) {
                     // ArrowUpRight alone, 18 px at a 2 stroke; its words are the tooltip and name.
-                    MetaSymbol("arrow.up.right", size: 18, weight: .medium)
+                    MetaSymbol("lucide.arrow-up-right", size: 18, weight: .medium)
                         .foregroundStyle(.brand)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
@@ -1326,7 +1326,7 @@ private struct DrillHeader: View {
             }
             Button(action: onClose) {
                 // The web's X, 18 px at a 2 stroke.
-                MetaSymbol("xmark", size: 18, weight: .medium)
+                MetaSymbol("lucide.x", size: 18, weight: .medium)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
@@ -1388,9 +1388,9 @@ struct DrillResultCard: View {
 
     /// What to do next, in order; Study and Next only where the drill has them.
     nonisolated static func options(study: Bool, next: Bool) -> [Option] {
-        var options = [Option(label: "Try again", icon: "arrow.counterclockwise")]
-        if study { options.append(Option(label: "Study the concepts", icon: "book")) }
-        if next { options.append(Option(label: "Next question", icon: "arrow.right")) }
+        var options = [Option(label: "Try again", icon: "lucide.rotate-ccw")]
+        if study { options.append(Option(label: "Study the concepts", icon: "lucide.book-open")) }
+        if next { options.append(Option(label: "Next question", icon: "lucide.arrow-right")) }
         return options
     }
 
@@ -1527,7 +1527,7 @@ struct DrillResultCard: View {
             // the web).
             if let cap = Self.capped(score) {
                 Button { showsCap = true } label: {
-                    MetaSymbol("lightbulb", size: 16, weight: .medium)
+                    MetaSymbol("lucide.lightbulb", size: 16, weight: .medium)
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)

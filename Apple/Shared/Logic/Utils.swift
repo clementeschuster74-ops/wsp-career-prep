@@ -140,11 +140,6 @@ enum Utils {
         if days == 1 { return "Yesterday" }
         if days < 7 { return "\(Int(days)) days ago" }
         // toLocaleDateString('en-US', { month: 'short', day: 'numeric' }): "Oct 9".
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "MMM d"
-        return formatter.string(from: Date(timeIntervalSince1970: t / 1000))
+        return DateText.string(Date(timeIntervalSince1970: t / 1000), "MMM d", timeZone: calendar.timeZone)
     }
 }

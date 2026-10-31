@@ -59,6 +59,8 @@ private struct CrmFormScaffold<Content: View>: View {
                 .resumeBareRow()
                 content
             }
+                .scrollContentBackground(.hidden)
+                .background(.page)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
@@ -83,7 +85,7 @@ private struct CrmFormScaffold<Content: View>: View {
                             .foregroundStyle(.weak)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(Space.base)
-                            .background(.bar)
+                            .background(.surface)
                             .accessibilityAddTraits(.isStaticText)
                     }
                 }
@@ -457,6 +459,8 @@ private struct CrmDraftSheet: View {
                     if !status.isEmpty { Text(status).accessibilityAddTraits(.isStaticText) }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(.page)
             .navigationTitle("Email \(contact?.name ?? "")")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -482,7 +486,7 @@ private struct CrmDraftSheet: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !error.isEmpty {
                     Text(error).font(.inter(.medium, size: 14, relativeTo: .subheadline)).foregroundStyle(.weak)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(.bar)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(.surface)
                 }
             }
             .onChange(of: error) { _, error in

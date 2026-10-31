@@ -110,12 +110,7 @@ import Observation
         let days = daysUntil(date, now)
         let calendar = localCalendar()
         // toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }): "Wed, Oct 14".
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "EEE, MMM d"
-        let when = formatter.string(from: localDate(date, calendar))
+        let when = DateText.string(localDate(date, calendar), "EEE, MMM d", timeZone: calendar.timeZone)
         let at = bank.isEmpty ? "" : " at \(bank)"
         if days > 1 { return "Interview\(at) in \(days) days · \(when)" }
         if days == 1 { return "Interview\(at) tomorrow · \(when)" }
@@ -126,12 +121,7 @@ import Observation
     /// The interview's day, short, for the end of Home's road: "Oct 31".
     nonisolated static func interviewDay(_ date: String) -> String {
         let calendar = localCalendar()
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "MMM d"
-        return formatter.string(from: localDate(date, calendar))
+        return DateText.string(localDate(date, calendar), "MMM d", timeZone: calendar.timeZone)
     }
 
     /// The Gregorian calendar where the student is, as JavaScript's `Date` uses.

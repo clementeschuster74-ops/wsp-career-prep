@@ -79,9 +79,10 @@ struct SectionLink: View {
 }
 
 extension View {
-    /// A tile's card (Figma "Card group"): Card fill, a hairline, 20 pt continuous corners.
+    /// A tile's card (Figma "Card group"): Surface fill (Home.tsx `bg-surface`), a hairline, 20 pt
+    /// continuous corners.
     func homeGroupCard() -> some View {
-        background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+        background(Color.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
     }
 }

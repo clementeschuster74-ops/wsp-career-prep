@@ -592,15 +592,15 @@ struct CoachStarters: View {
     }
 }
 
-/// One suggestion: a 28 pt duotone icon, then the words in 17 pt Ink, whole and wrapped (the
-/// Whole Words Rule), at least 54 pt tall, with the system's press.
+/// One suggestion: a 32 pt duotone icon, then the words in 19 pt Ink, whole and wrapped (the
+/// Whole Words Rule), at least 60 pt tall, with the system's press (bigger, owner 2026-10-31).
 struct StarterRow: View {
     let icon: String
     let fill: Color
     let title: String
     let action: () -> Void
 
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 28
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 32
 
     var body: some View {
         Button(action: action) {
@@ -613,15 +613,15 @@ struct StarterRow: View {
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)
                 Text(title)
-                    .font(.inter(.regular, size: 17, relativeTo: .body))
+                    .font(.inter(.regular, size: 19, relativeTo: .body))
                     .foregroundStyle(.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.borderless)
@@ -680,9 +680,9 @@ struct ActionList<Rows: View>: View {
     }
 }
 
-/// One action as a line (ChatGPT's starter rows, a little thicker): a 20 pt muted icon and the
-/// title in 16 pt, wrapping rather than truncating; a mock suggestion adds its length with a clock.
-/// `hidden` (where it stands, and when) is said to VoiceOver only. At least 56 pt tall, with the
+/// One action as a line (ChatGPT's starter rows, a little thicker): a 22 pt muted icon and the
+/// title in 18 pt, wrapping rather than truncating; a mock suggestion adds its length with a clock.
+/// `hidden` (where it stands, and when) is said to VoiceOver only. At least 60 pt tall, with the
 /// system's press.
 struct ActionRow: View {
     /// An `Image(icon:)` name: an SF Symbol, or the web's own Lucide glyph.
@@ -692,7 +692,7 @@ struct ActionRow: View {
     let hidden: String?
     let action: () -> Void
 
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
 
     init(icon: String, title: String, time: String? = nil, hidden: String? = nil, action: @escaping () -> Void) {
         self.icon = icon
@@ -713,7 +713,7 @@ struct ActionRow: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 16, relativeTo: .body))
+                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 18, relativeTo: .body))
                         .foregroundStyle(.inkStrong)
                     if let time {
                         // `.coach-action-meta`: a 14 pt clock and the length, 13 pt Card Body.
@@ -729,9 +729,9 @@ struct ActionRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 10)
             .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         // The system's press, focus effect and (iPad) pointer highlight.

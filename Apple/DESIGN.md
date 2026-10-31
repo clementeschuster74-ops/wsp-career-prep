@@ -321,7 +321,10 @@ shadow.
 items, system sheets and popovers. Content uses the website's flat surfaces (Card with Card Border,
 `outlineButton`, `pillButton`): no `.glassEffect`, `GlassEffectContainer`, or `.glass` or
 `.glassProminent` button styles on cards, panels, rows, the composer or any button in the page, and
-never hand-rolled with blur on content.
+never hand-rolled with blur on content. One exception, the owner's (2026-10-31: "I don't like the
+liquid glass"): a "…" menu of a card's actions is the website's own panel (`ActionMenu`, a Surface
+panel with a Card Border, 12 pt corners and `shadow-lg`, Icon Muted glyphs, Ink words), not the
+system's glass menu. It opens downward, or up from a button at the window's foot.
 
 ## Shapes
 
@@ -401,7 +404,8 @@ control reachable by keyboard on iPad and Mac.
 ### Don't:
 
 - **Don't** rebuild what Apple provides (tab bars, back buttons, sheets, menus, alerts, search
-  fields) as web-shaped views, or hide the system back button.
+  fields) as web-shaped views, or hide the system back button. (A card's "…" menu is the one
+  exception: the Glass-Is-Chrome Rule.)
 - **Don't** put Liquid Glass, blur or glows on content, or use inset grouped cells for questions.
 - **Don't** make a gesture the only way to do something.
 - **Don't** add features the website doesn't have (widgets, quick actions, Spotlight, Shortcuts,

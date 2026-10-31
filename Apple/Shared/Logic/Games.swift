@@ -211,12 +211,7 @@ struct Games: Sendable {
     // MARK: - What the games say (gameText.ts)
 
     private func formatted(_ key: String, _ format: String) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.calendar = calendar
-        f.timeZone = calendar.timeZone
-        f.dateFormat = format
-        return f.string(from: date(key))
+        DateText.string(date(key), format, timeZone: calendar.timeZone)
     }
 
     /// "Mon" and "Oct 5".

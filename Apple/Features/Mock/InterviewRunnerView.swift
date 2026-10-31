@@ -585,7 +585,7 @@ private struct RunningInterview: View {
     /// Its own words are the whole label, so no icon beside them there.
     private var endButton: some View {
         Button(action: end) {
-            if regular { Label("End interview", systemImage: "xmark") } else { Text("End").foregroundStyle(Color.inkStrong) }
+            if regular { Label("End interview", icon: "lucide.x") } else { Text("End").foregroundStyle(Color.inkStrong) }
         }
         .disabled(model.busy)
         .accessibilityLabel("End interview")
@@ -790,7 +790,7 @@ private struct SetupDisclosure: View {
                     Text(open ? "Hide interview setup" : "Show interview setup")
                         // The words swap in place; only the thread below moves.
                         .animation(nil, value: open)
-                    Image(systemName: "chevron.right")
+                    Image(icon: "lucide.chevron-right")
                         .font(.system(size: 13, weight: .semibold))
                         .rotationEffect(.degrees(open ? 90 : 0))
                         .accessibilityHidden(true)
@@ -899,7 +899,7 @@ private struct RoundBreak: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
         .padding(Space.gutter)
-        .background(.card, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+        .background(.surface, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
         }

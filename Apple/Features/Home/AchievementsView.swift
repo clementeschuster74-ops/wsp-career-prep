@@ -95,7 +95,7 @@ private struct AchievementTile: View {
         .padding(.top, Space.loose)
         .padding(.bottom, Space.base)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+        .background(Color.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
         .overlay(alignment: .topTrailing) {
             Button {

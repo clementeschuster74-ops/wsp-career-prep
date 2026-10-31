@@ -410,15 +410,13 @@ private struct ConceptMark: View {
     @ViewBuilder private var symbol: some View {
         switch mark {
         case .understood:
-            Image(systemName: "checkmark.circle.fill")
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(.surface, .progress)
+            Image(icon: "web.concept-understood").foregroundStyle(.progress)
         case .shaky:
-            Image(systemName: "circle.righthalf.filled").foregroundStyle(.shaky)
+            Image(icon: "web.concept-shaky").foregroundStyle(.shaky)
         case .current:
-            Image(systemName: "smallcircle.filled.circle").foregroundStyle(.brand)
+            Image(icon: "web.concept-current").foregroundStyle(.brand)
         case .notStarted:
-            Image(systemName: "circle").foregroundStyle(.iconFaint)
+            Image(icon: "web.concept-not-started").foregroundStyle(.iconFaint)
         }
     }
 }

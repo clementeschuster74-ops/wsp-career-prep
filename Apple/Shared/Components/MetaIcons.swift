@@ -434,7 +434,7 @@ struct MetaItemIcon: View {
         switch item {
         case .tier(let tier): TierIcon(tier: tier, size: size)
         case .notAsked: MetaSymbol("lucide.circle-off", size: size).foregroundStyle(.iconMuted)
-        case .yours: MetaSymbol("pencil.line", size: size).foregroundStyle(.iconMuted)
+        case .yours: MetaSymbol("lucide.pen-line", size: size).foregroundStyle(.iconMuted)
         case .difficulty(let level): DifficultyIcon(level: level, size: size)
         case .wordings: MetaSymbol("lucide.messages-square", size: size).foregroundStyle(.iconMuted)
         }

@@ -178,7 +178,7 @@ struct ResumeRowLabel: View {
                 }
             }
             if hidden {
-                Image(systemName: "eye.slash")
+                Image(icon: "web.rb-eye-off")
                     .font(.system(size: 15))
                     .foregroundStyle(.iconMuted)
             }
@@ -217,7 +217,9 @@ struct ResumeRowLabel: View {
     /// Hide from resume / Show in resume, as a swipe action or menu item.
     static func visibilityButton(_ node: JSONValue, action: @escaping () -> Void) -> some View {
         let hidden = ResumeTree.editorHidden(node)
-        return Button(hidden ? "Show in resume" : "Hide from resume", systemImage: hidden ? "eye" : "eye.slash", action: action)
+        // The web's icon follows the item's state (app.js `itemVisibility`): eye-off when hidden, a bullet's own eye otherwise.
+        let icon = hidden ? "web.rb-eye-off" : node.nodeType == "bullet" ? "web.rb-bullet-hide" : "web.rb-eye"
+        return Button(action: action) { Label(hidden ? "Show in resume" : "Hide from resume", icon: icon) }
             .tint(.muted)
     }
 

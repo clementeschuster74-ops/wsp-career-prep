@@ -84,6 +84,8 @@ struct CrmDataSheet: View {
                     Text("Replaces all Networking records. Download a backup first.")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(.page)
             .navigationTitle("Manage data")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -100,7 +102,7 @@ struct CrmDataSheet: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !error.isEmpty {
                 Text(error).font(.inter(.medium, size: 14, relativeTo: .subheadline)).foregroundStyle(.weak)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(.bar)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(.surface)
             }
         }
         .onChange(of: error) { _, error in
@@ -173,6 +175,8 @@ struct CrmDataSheet: View {
                 Text("\(count) row\(count == 1 ? "" : "s") found. Map Name and any other fields you want to import.")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(.page)
         .navigationTitle("Map columns")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -224,6 +228,8 @@ struct CrmDataSheet: View {
                     if plan.rows.count > 50 { Text("Preview shows the first 50 rows. Every row was validated.") }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(.page)
             .navigationTitle("Review import")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -262,6 +268,8 @@ struct CrmDataSheet: View {
                     Button("Restore CRM backup", role: .destructive) { flow.confirming = true }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(.page)
             // The web's "Replace my CRM records with this backup." checkbox, as the system's confirmation.
             .confirmationDialog("Replace my CRM records with this backup?", isPresented: Binding(get: { flow.confirming }, set: { flow.confirming = $0 }), titleVisibility: .visible) {
                 Button("Replace my CRM records", role: .destructive) { restore(backup.text) }

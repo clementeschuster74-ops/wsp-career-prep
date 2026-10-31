@@ -74,11 +74,7 @@ struct LastResult: Equatable, Sendable {
 
     /// "Oct 18": the web's `toLocaleDateString('en-US', { month: 'short', day: 'numeric' })`.
     static func day(_ ms: Double, _ timeZone: TimeZone = .current) -> String {
-        let format = DateFormatter()
-        format.locale = Locale(identifier: "en_US")
-        format.timeZone = timeZone
-        format.dateFormat = "MMM d"
-        return format.string(from: Date(timeIntervalSince1970: ms / 1000))
+        DateText.string(Date(timeIntervalSince1970: ms / 1000), "MMM d", locale: "en_US", timeZone: timeZone)
     }
 }
 

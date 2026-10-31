@@ -38,7 +38,7 @@ extension Page {
         case .resume: Image(icon: "lucide.file-text")
         case .networking: Image(icon: "lucide.users-round")
         case .applications: Image(icon: "lucide.briefcase-business")
-        case .books: Image(icon: "lucide.book-open")
+        case .books: Image(icon: "lucide.book-marked")
         }
     }
 

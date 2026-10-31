@@ -497,7 +497,7 @@ struct AttachedQuestion: View {
                     .motion(Motion.feedback, value: open)
             }
             headButton("Remove \(question.number)", action: onRemove) {
-                Image(systemName: "xmark")
+                Image(icon: "lucide.x")
             }
         }
         .padding(.vertical, 8)

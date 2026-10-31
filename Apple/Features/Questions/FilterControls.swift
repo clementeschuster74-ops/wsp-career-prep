@@ -277,7 +277,7 @@ struct FilterChipButton: View {
                     Text(verbatim: chip.label)
                     if removable {
                         // X, 12 px at a 2.25 stroke.
-                        MetaSymbol("xmark", size: 12, weight: .semibold).foregroundStyle(Color.iconMuted)
+                        MetaSymbol("lucide.x", size: 12, weight: .semibold).foregroundStyle(Color.iconMuted)
                     }
                 }
                 .padding(.horizontal, 10)
@@ -456,7 +456,7 @@ private struct FilterControlsPreview: View {
     private var facets: [FilterControls.Facet] {
         [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("flame", size: 16, weight: .regular)),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("lucide.flame", size: 16, weight: .regular)),
                 options: QuestionMeta.LIST_TIERS.map { t in Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id))) },
                 selected: view.tiers.map { $0.rawValue }),
             FilterControls.Facet(

@@ -194,7 +194,7 @@ struct ApplicationsTable: View {
                         if isExpanded { expanded.remove(row.key) } else { expanded.insert(row.key) }
                     }
                 } label: {
-                    Image(systemName: "play.fill")
+                    Image(icon: "lucide.play.fill")
                         .font(.system(size: 9))
                         .foregroundStyle(.inkStrong)
                         .rotationEffect(.degrees(isExpanded ? 90 : 0))

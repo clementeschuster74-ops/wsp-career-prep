@@ -66,7 +66,7 @@ struct ApplicationRow: View {
                     withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { expanded.toggle() }
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "play.fill")
+                        Image(icon: "lucide.play.fill")
                             .font(.system(size: 9))
                             .rotationEffect(.degrees(expanded ? 90 : 0))
                         Text("\(row.postings.count)").monospacedDigit()

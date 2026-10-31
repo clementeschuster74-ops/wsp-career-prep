@@ -48,7 +48,7 @@ struct CloseCircle: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark")
+            Image(icon: "lucide.x")
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(.muted)
                 .frame(width: 30, height: 30)

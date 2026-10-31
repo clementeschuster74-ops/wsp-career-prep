@@ -751,7 +751,7 @@ struct QuestionBankView: View {
                             .textStyle(.title1)
                             .foregroundStyle(.inkStrong)
                     } icon: {
-                        Image(systemName: "doc.badge.plus").foregroundStyle(.muted)
+                        Image(icon: "lucide.file-plus-2").foregroundStyle(.muted)
                     }
                 } actions: {
                     addButton.padding(.top, Space.snug)
@@ -803,7 +803,7 @@ struct QuestionBankView: View {
             let shown = QuestionBank.outsideCount(lists, view, role, in: content)
             Button { update { $0.outside = showing ? nil : true } } label: {
                 HStack(spacing: 6) {
-                    MetaSymbol(showing ? "eye" : "eye.slash", size: 16, weight: .medium)
+                    MetaSymbol(showing ? "lucide.eye" : "lucide.eye-off", size: 16, weight: .medium)
                     if shown > 0 { Text(verbatim: shown.formatted()).monospacedDigit() }
                 }
                 .font(.inter(.regular, size: 13, relativeTo: .footnote))
@@ -1015,7 +1015,7 @@ struct QuestionBankView: View {
         typealias Option = FilterControls.FacetOption
         let facets = [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("flame", size: 16, weight: .regular)),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("lucide.flame", size: 16, weight: .regular)),
                 options: QuestionMeta.LIST_TIERS.map { t in
                     Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id)))
                 },
@@ -1099,7 +1099,7 @@ struct QuestionBankView: View {
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
                     // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
-                    MetaSymbol("xmark", size: 14, weight: .medium)
+                    MetaSymbol("lucide.x", size: 14, weight: .medium)
                         .foregroundStyle(.searchIcon)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -1158,7 +1158,7 @@ struct QuestionBankView: View {
                     .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
                     .foregroundStyle(.cardBody)
             } else {
-                Image(systemName: "magnifyingglass")
+                Image(icon: "lucide.search-x")
                     .font(.system(size: 32, weight: .light))
                     .foregroundStyle(.iconMuted)
                     .accessibilityLabel("No matching questions")

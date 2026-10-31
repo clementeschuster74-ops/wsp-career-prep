@@ -324,7 +324,7 @@ private struct ResumeBulletRow: View {
                     Menu {
                         actions
                     } label: {
-                        Label("Bullet actions", systemImage: "ellipsis.circle")
+                        Label("Bullet actions", icon: "web.rb-item-more")
                     }
                     .frame(minWidth: 44, minHeight: 44)
                 }

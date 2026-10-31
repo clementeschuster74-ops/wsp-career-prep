@@ -169,8 +169,8 @@ struct MockQuestionCard: View {
                     row(option, at: i)
                 }
             }
-            .background(.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1) }
+            .background(.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorderHover, lineWidth: 1) }
             .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
             footer
         }
@@ -219,7 +219,7 @@ struct MockQuestionCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if lit && multi == nil {
-                    Image(systemName: "arrow.turn.down.left")
+                    Image(icon: "lucide.corner-down-left")
                         .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(.iconMuted)
                         .accessibilityHidden(true)
@@ -255,7 +255,7 @@ struct MockQuestionCard: View {
             ZStack {
                 if on {
                     RoundedRectangle(cornerRadius: 6).fill(.inkStrong)
-                    Image(systemName: "checkmark").font(.system(.footnote, weight: .bold)).foregroundStyle(.onInk)
+                    Image(icon: "lucide.check").font(.system(.footnote, weight: .bold)).foregroundStyle(.onInk)
                 } else {
                     RoundedRectangle(cornerRadius: 6).strokeBorder(.controlBorder)
                 }

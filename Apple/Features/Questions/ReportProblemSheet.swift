@@ -321,6 +321,8 @@ struct ReportProblemSheet: View {
             ScrollViewReader { proxy in
                 form
                     .formStyle(.grouped)
+                    .scrollContentBackground(.hidden)
+                    .background(.page)
                     .scrollDismissesKeyboard(.interactively)
                     .motion(Motion.reveal, value: model.phase)
                     // Send sits in the toolbar, away from the form's end: bring a failure into view.

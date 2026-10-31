@@ -40,6 +40,13 @@ private struct LevelCell: View {
 
     @State private var open = false
 
+    /// Practiced over what the next level takes; full at the top, or when only the average is left.
+    static func share(_ m: Readiness.Measure) -> Double {
+        let more = Readiness.questionsToNext(m)
+        guard !m.done, more > 0 else { return 1 }
+        return Double(m.practiced) / Double(m.practiced + more)
+    }
+
     var body: some View {
         let line = HomeRules.levelLine(report)
         Button {
@@ -56,6 +63,11 @@ private struct LevelCell: View {
                     .textStyle(.callout)
                     .monospacedDigit()
                     .foregroundStyle(.muted)
+                // How far to the next level (Duolingo's bar, owner 2026-10-31), in Progress Green:
+                // the questions practiced of those the next level takes.
+                ProgressView(value: Self.share(report.technical))
+                    .progressViewStyle(MeterStyle(track: .progressSoft, fill: .progress))
+                    .padding(.top, 8)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -435,7 +447,7 @@ struct CountsGrid: View {
             .padding(.horizontal, Space.snug)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.card)
+            .background(Color.surface)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

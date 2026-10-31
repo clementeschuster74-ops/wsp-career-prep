@@ -47,7 +47,7 @@ struct Panel<Action: View, Content: View>: View {
             }
             .padding(Space.base)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(Color.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .background(Color.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)

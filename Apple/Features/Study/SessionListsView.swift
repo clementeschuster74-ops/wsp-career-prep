@@ -42,10 +42,10 @@ enum SessionLists {
         /// The `Image(icon:)` name.
         var symbol: String {
             switch self {
-            case .study: "book"
+            case .study: "lucide.book-open"
             case .mock: "lucide.users-round"
             case .target: "lucide.target"
-            case .compass: "safari"
+            case .compass: "lucide.compass"
             }
         }
     }
@@ -241,7 +241,7 @@ private struct SeeAllButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Text("See all")
-                Image(systemName: "arrow.right")
+                Image(icon: "lucide.arrow-right")
                     .font(.system(size: 15, weight: .semibold))
                     .accessibilityHidden(true)
             }
@@ -435,7 +435,7 @@ private struct SessionInProgressRow: View {
                         titles.frame(maxWidth: .infinity, alignment: .leading)
                         track.frame(width: 140)
                         whenText.frame(width: 88, alignment: .trailing)
-                        Image(systemName: "arrow.right")
+                        Image(icon: "lucide.arrow-right")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(.iconMuted)
                             .frame(width: 16)
@@ -553,7 +553,7 @@ private struct SessionFinishedRow: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Image(systemName: "arrow.right")
+                Image(icon: "lucide.arrow-right")
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.iconMuted)
                     .frame(width: 16)
