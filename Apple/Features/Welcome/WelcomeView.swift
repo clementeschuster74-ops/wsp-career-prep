@@ -232,13 +232,7 @@ enum Welcome {
     }
 
     private static func formatted(_ date: Date, _ format: String) -> String {
-        let calendar = localCalendar()
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = format
-        return formatter.string(from: date)
+        DateText.string(date, format)
     }
 }
 
@@ -1039,7 +1033,7 @@ private struct WelcomeNav<Trailing: View>: View {
         HStack(spacing: 0) {
             if let back {
                 Button(action: back) {
-                    Image(systemName: "chevron.left")
+                    Image(icon: "lucide.arrow-left")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.inkStrong)
                         .frame(width: 44, height: 44)

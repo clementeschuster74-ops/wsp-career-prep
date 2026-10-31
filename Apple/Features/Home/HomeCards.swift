@@ -125,7 +125,7 @@ struct HomeRow<Meta: View, Trailing: View>: View {
         if let icon {
             Image(icon: icon)
                 .font(.system(size: 22, weight: .regular))
-                .foregroundStyle(.muted)
+                .foregroundStyle(.iconMuted)
                 .frame(width: 22)
                 .accessibilityHidden(true)
         }
@@ -147,7 +147,7 @@ struct HomeRow<Meta: View, Trailing: View>: View {
     private var chevron: some View {
         Image(icon: "lucide.chevron-right")
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.muted)
+            .foregroundStyle(.iconMuted)
             .accessibilityHidden(true)
     }
 }

@@ -284,16 +284,6 @@ enum HomeRules {
     nonisolated static func week(_ days: Set<String>, frozen: Set<String> = [], now: Double = Progress.now()) -> [Tile] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
-        let long = DateFormatter()
-        long.locale = Locale(identifier: "en_US_POSIX")
-        long.calendar = calendar
-        long.timeZone = .current
-        long.dateFormat = "EEEE, MMM d"
-        let narrow = DateFormatter()
-        narrow.locale = Locale(identifier: "en_US_POSIX")
-        narrow.calendar = calendar
-        narrow.timeZone = .current
-        narrow.dateFormat = "EEEEE"
         let today = Activity.dayKey(now)
         return (0..<7).map { i in
             let date = calendar.date(byAdding: .day, value: i - 6, to: Date(timeIntervalSince1970: now / 1000))!
@@ -302,9 +292,9 @@ enum HomeRules {
             let isToday = key == today
             let kept = frozen.contains(key)
             return Tile(
-                key: key, weekday: narrow.string(from: date), day: calendar.component(.day, from: date),
+                key: key, weekday: DateText.string(date, "EEEEE"), day: calendar.component(.day, from: date),
                 isToday: isToday, practiced: practiced, frozen: kept,
-                label: "\(long.string(from: date)): \(practiced ? "practiced" : kept ? "missed, a streak freeze kept your streak" : isToday ? "not yet" : "missed")"
+                label: "\(DateText.string(date, "EEEE, MMM d")): \(practiced ? "practiced" : kept ? "missed, a streak freeze kept your streak" : isToday ? "not yet" : "missed")"
             )
         }
     }

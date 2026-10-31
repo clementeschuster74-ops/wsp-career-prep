@@ -136,7 +136,9 @@ struct ProfileButton: View {
                     Form { ProfileSections(gatewayPaintsPage: true, draft: $draft) }
                         .formStyle(.grouped)
                         .scrollContentBackground(.hidden)
+                        #if os(iOS)
                         .listSectionSpacing(Space.loose)
+                        #endif
                 }
                 .background(.page)
                 #if os(iOS)

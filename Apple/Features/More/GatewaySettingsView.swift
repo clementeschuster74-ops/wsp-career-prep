@@ -183,7 +183,9 @@ struct GatewaySettingsView: View {
             .listRowBackground(Color(Token.surface))
         }
         .formStyle(.grouped)
+        #if os(iOS)
         .listSectionSpacing(Space.loose)
+        #endif
         .scrollContentBackground(.hidden)
         .background(paintsPage ? Color.page : .clear)
         .navigationTitle("Gateway")

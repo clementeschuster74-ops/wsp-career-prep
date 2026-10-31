@@ -560,18 +560,18 @@ private struct RowAnswer: View {
     static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
         return ui.icon.image(filled: on && ui.filled)
-            .foregroundStyle(on ? Color(ui.mark) : .muted)
+            .foregroundStyle(on ? Color(ui.mark) : .ink)
     }
 
     static func star(on: Bool) -> some View {
-        StarMark(on: on).foregroundStyle(.muted)
+        StarMark(on: on).foregroundStyle(.ink)
     }
 
     /// lucide ChevronRight at a 1.75 stroke (regular), 22 pt beside the 28 pt marks.
     static var open: some View {
-        // Prep Cyan: the row's call to action.
+        // Icon Muted, as the web's `text-icon-muted`.
         MetaSymbol("lucide.chevron-right", size: 22, weight: .medium)
-            .foregroundStyle(.brand)
+            .foregroundStyle(.iconMuted)
     }
 }
 

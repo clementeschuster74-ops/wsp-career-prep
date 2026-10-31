@@ -134,24 +134,13 @@ enum Plan {
             return "your interview"
         }
         // An ISO date keeps its year as written (0099 is the year 99).
-        return formatter().string(from: localDate(parts[0], parts[1], parts[2], twoDigitYears: false))
+        return DateText.string(localDate(parts[0], parts[1], parts[2], twoDigitYears: false), "EEE, MMM d")
     }
 
     /// "Fri, Nov 13", from a timestamp (milliseconds since 1970), in local time.
     static func formatDay(_ ms: Double) -> String {
         guard ms.isFinite else { return "an unknown date" }
-        return formatter().string(from: Date(timeIntervalSince1970: ms / 1000))
-    }
-
-    /// toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).
-    private static func formatter() -> DateFormatter {
-        let calendar = localCalendar()
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.calendar = calendar
-        f.timeZone = calendar.timeZone
-        f.dateFormat = "EEE, MMM d"
-        return f
+        return DateText.string(Date(timeIntervalSince1970: ms / 1000), "EEE, MMM d")
     }
 
     private static func localCalendar() -> Calendar {

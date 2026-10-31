@@ -385,20 +385,20 @@ struct ResumeLibraryView: View {
     /// The card's More actions, also its context menu.
     @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
         let id = resume.nodeID
-        Button { previewing = id } label: { Label("Preview", systemImage: "eye") }
-        Button { askDuplicate(id) } label: { Label("Duplicate", systemImage: "doc.on.doc") }
+        Button { previewing = id } label: { Label("Preview", icon: "web.rb-eye") }
+        Button { askDuplicate(id) } label: { Label("Duplicate", icon: "web.rb-menu-duplicate") }
         if library.engine?.aiConfigured == true {
-            Button { tailor(id) } label: { Label("Tailor for job", systemImage: "briefcase") }
+            Button { tailor(id) } label: { Label("Tailor for job", icon: "web.rb-menu-tailor") }
         }
         if !example {
-            Button(isDefault ? "Default resume" : "Set as default", systemImage: "star") { setDefault(id) }
+            Button { setDefault(id) } label: { Label(isDefault ? "Default resume" : "Set as default", icon: "lucide.star") }
                 .disabled(isDefault)
         }
         let last = library.resumes.count == 1
         Button(role: .destructive) {
             deleting = id
         } label: {
-            Label("Delete resume", systemImage: "trash")
+            Label("Delete resume", icon: "web.rb-menu-delete")
             if last { Text("Keep at least one resume in your library.") }
         }
         .disabled(last)

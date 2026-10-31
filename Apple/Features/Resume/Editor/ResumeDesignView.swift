@@ -188,10 +188,10 @@ struct ResumeDesignView: View {
             Spacer(minLength: 0)
             Button { choosingTemplate = true } label: {
                 if typeSize.isAccessibilitySize {
-                    Label("Templates", systemImage: "square.grid.2x2").labelStyle(.iconOnly)
+                    Label("Templates", icon: "web.rb-templates").labelStyle(.iconOnly)
                 } else {
                     // Never broken mid-word; the template's name beside it wraps instead.
-                    Label("Templates", systemImage: "square.grid.2x2").fixedSize()
+                    Label("Templates", icon: "web.rb-templates").fixedSize()
                 }
             }
             .outlineButton()

@@ -32,11 +32,11 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
     }
 
     /// The web's Lucide glyph, as an `Image(icon:)` name: its own MessageSquareText and UsersRound,
-    /// and SF's book for BookOpen (the same shape).
+    /// and BookOpen.
     var symbol: String {
         switch self {
         case .ask: "lucide.message-square-text"
-        case .study: "book"
+        case .study: "lucide.book-open"
         case .mock: "lucide.users-round"
         }
     }

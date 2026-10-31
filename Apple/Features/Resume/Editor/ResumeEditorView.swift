@@ -270,7 +270,7 @@ struct ResumeEditorView: View {
                     library.endTextEdit()
                     onClose()
                 } label: {
-                    Label("Back to resumes", systemImage: "chevron.left")
+                    Label("Back to resumes", icon: "web.rb-back")
                 }
                 .labelStyle(.iconOnly)
             }
@@ -288,13 +288,13 @@ struct ResumeEditorView: View {
             Section("Download resume") {
                 ForEach(ResumeFile.Format.allCases, id: \.self) { format in
                     Button { Task { await build(format) } } label: {
-                        Label(format.menuLabel, systemImage: format == .pdf ? "doc.richtext" : "doc.text")
+                        Label(format.menuLabel, icon: format == .pdf ? "web.rb-export-pdf" : "web.rb-export-docx")
                     }
                 }
             }
         } label: {
             // The icon keeps its frame while the file builds; the spinner sits over it.
-            Label("Download", systemImage: "square.and.arrow.down")
+            Label("Download", icon: "web.rb-download")
                 .opacity(building == nil ? 1 : 0)
                 .overlay {
                     ProgressView()
@@ -328,42 +328,42 @@ struct ResumeEditorView: View {
     private var actions: some View {
         Menu {
             ControlGroup {
-                Button { undo(redo: false) } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                Button { undo(redo: false) } label: { Label("Undo", icon: "web.rb-undo") }
                     .disabled(!library.canUndo)
-                Button { undo(redo: true) } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+                Button { undo(redo: true) } label: { Label("Redo", icon: "web.rb-redo") }
                     .disabled(!library.canRedo)
                 Button {
                     library.endTextEdit()
                     title = library.current?.text("title") ?? ""
                     renaming = true
                 } label: {
-                    Label("Rename", systemImage: "pencil")
+                    Label("Rename", icon: "web.rb-menu-rename")
                 }
             }
             Button {
                 library.endTextEdit()
                 if skipDuplicateConfirmation { duplicate() } else { duplicating = true }
             } label: {
-                Label("Duplicate resume", systemImage: "doc.on.doc")
+                Label("Duplicate resume", icon: "web.rb-menu-duplicate")
             }
             Button {
                 library.endTextEdit()
                 findingJobs = true
             } label: {
-                Label("Tailor for job", systemImage: "briefcase")
+                Label("Tailor for job", icon: "web.rb-menu-tailor")
             }
             Button {
                 library.endTextEdit()
                 versionName = ""
                 naming = true
             } label: {
-                Label("Save version", systemImage: "bookmark")
+                Label("Save version", icon: "web.rb-menu-save-version")
             }
             Button {
                 library.endTextEdit()
                 showingVersions = true
             } label: {
-                Label("Version history", systemImage: "clock.arrow.circlepath")
+                Label("Version history", icon: "web.rb-menu-versions")
             }
             // Library & workspace (index.html:92-101). The web's Reset workspace layout resets its
             // resizable panes, which the app doesn't have (the system sizes the split view).
@@ -384,18 +384,18 @@ struct ResumeEditorView: View {
                     Label("Restore backup", systemImage: "square.and.arrow.up")
                 }
             } label: {
-                Label("Library & workspace", systemImage: "books.vertical")
+                Label("Library & workspace", icon: "web.rb-menu-library")
             }
             Divider()
             Button(role: .destructive) {
                 library.endTextEdit()
                 deleting = true
             } label: {
-                Label("Delete resume", systemImage: "trash")
+                Label("Delete resume", icon: "web.rb-menu-delete")
             }
             .disabled(library.resumes.count == 1)
         } label: {
-            Label("Resume actions", systemImage: "ellipsis")
+            Label("Resume actions", icon: "web.rb-more")
                 .tint(.brand)
         }
         // The menu's icons in ink, not the app's cyan (Figma 76); the bar's own glyph keeps its tint.

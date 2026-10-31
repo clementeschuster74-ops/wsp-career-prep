@@ -3,9 +3,9 @@ import SwiftUI
 // Your next step, Home's hero (src/components/home/Home.tsx `NextStep`, with the stages from
 // `StatStrip`): the bento's lead tile, ringed in Prep Cyan on Brand Soft, the first thing seen. Top
 // to bottom: "Your next step" with the way to Path; the step's name over where the stage stands and
-// the five stages as small icons (no line between them, owner 2026-10-29), with the stage's picture
-// from Path beside them; and one Brand pill, "Start mock": a mock interview on what's left of the
-// stage. What else to do (the web's "Or instead") is Up next. The AI's reason isn't shown (the
+// the five stages as the Path page's small nodes (no line between them, owner 2026-10-29), with the
+// stage's picture from Path beside them; and one Brand button on its lip, "Start mock": a mock
+// interview on what's left of the stage. What else to do (the web's "Or instead") is Up next. The AI's reason isn't shown (the
 // web's choice).
 //
 // Native touches: one accessibility name per button, Dynamic Type that wraps every line (the picture
@@ -57,7 +57,7 @@ struct HomeHero: View {
             stage(hero)
                 .padding(.top, Space.tight)
             start(hero)
-                .padding(.top, Space.base)
+                .padding(.top, Space.snug)
         }
         // 16 pt inside the 1.5 pt ring, as every tile.
         .padding(17.5)
@@ -116,7 +116,7 @@ struct HomeHero: View {
                     .monospacedDigit()
                     .foregroundStyle(.muted)
                 StageTrail(path: data.path, here: data.here)
-                    .padding(.top, 10)
+                    .padding(.top, 6)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -143,40 +143,77 @@ struct HomeHero: View {
         } label: {
             Text("Start mock").frame(maxWidth: .infinity)
         }
-        .pillButton(.brand)
+        .buttonStyle(ChunkyButtonStyle())
         .accessibilityLabel(hero.label)
     }
 }
 
-/// The five stages as small icons in a row, no line between them (Home.tsx `StageTrail`, owner
-/// 2026-10-29): a Progress Green check once done, the one you're on in Prep Cyan, the rest muted.
-/// Decorative: the tile's words say where the stage stands, so it keeps its size at every text size.
+/// The five stages as small nodes in a row, no line between them (owner 2026-10-29), drawn as the
+/// Path page's steps (PathMap.tsx `FACE`, Duolingo's path; owner 2026-10-31: "push the UI further"):
+/// a lime face with a check once done, the Path Next face with the stage's glyph on the one you're
+/// on, grey ahead, each on its darker lip. Decorative: the tile's words say where the stage stands,
+/// so it keeps its size at every text size.
 struct StageTrail: View {
     let path: [ReadyPath.Stage]
     let here: ReadyPath.Stage?
 
     // Fixed, not scaled with the text: the row has to fit the tile's text column at the largest
     // sizes, and it is decorative.
-    private let icon: CGFloat = 16
+    private let node: CGFloat = 24
+    private let lip: CGFloat = 3
 
     var body: some View {
-        HStack(spacing: Space.snug) {
+        HStack(spacing: Space.tight) {
             ForEach(path, id: \.id) { mark($0) }
         }
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func mark(_ stage: ReadyPath.Stage) -> some View {
-        if stage.done {
-            Image(icon: "lucide.check")
-                .font(.system(size: icon * 0.6, weight: .bold))
-                .foregroundStyle(.onInk)
-                .frame(width: icon, height: icon)
-                .background(Color.progress, in: .circle)
-        } else if stage.id == here?.id {
-            DuotoneIcon(stage.id.icon, fill: .brand, outline: .brand, size: icon, scales: false)
-        } else {
-            DuotoneIcon(stage.id.icon, outline: .iconMuted, size: icon, scales: false)
+    private func mark(_ stage: ReadyPath.Stage) -> some View {
+        let look: PathFace = stage.done ? .done : stage.id == here?.id ? .next : .open
+        return ZStack {
+            Circle().fill(look.lip).offset(y: lip)
+            Circle().fill(look.face)
+            if stage.done {
+                Image(icon: "lucide.check")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(look.icon)
+            } else {
+                DuotoneIcon(stage.id.icon, outline: look.icon, size: 14, scales: false)
+            }
         }
+        .frame(width: node, height: node)
+        .padding(.bottom, lip)
+    }
+}
+
+/// A Duolingo button (owner 2026-10-31): the pill on a darker lip of its own color, sinking onto
+/// it while pressed, with a light tap. The label is Title in Page on Brand, as the Brand pill's.
+private struct ChunkyButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let lip: CGFloat = 4
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .textStyle(.title)
+            .foregroundStyle(.page)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(Color.brand, in: Capsule())
+            .contentShape(Capsule())
+            .offset(y: pressed ? lip : 0)
+            .padding(.bottom, lip)
+            .background(alignment: .bottom) {
+                // The lip: Brand, a quarter darker.
+                Capsule()
+                    .fill(Color.brand)
+                    .overlay(Capsule().fill(.black.opacity(0.25)))
+                    .frame(height: 44)
+            }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, now in now }
     }
 }

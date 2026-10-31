@@ -63,7 +63,7 @@ struct UpcomingSection: View {
                         HStack(spacing: 14) {
                             Image(icon: "web.star")
                                 .font(.system(size: 22, weight: .regular))
-                                .foregroundStyle(.muted)
+                                .foregroundStyle(.iconMuted)
                                 .frame(width: 22)
                                 .accessibilityHidden(true)
                             Text("Star banks to follow")
@@ -126,7 +126,7 @@ struct UpcomingSection: View {
                 HStack(spacing: 14) {
                     Image(icon: "lucide.calendar-days")
                         .font(.system(size: 22, weight: .regular))
-                        .foregroundStyle(.muted)
+                        .foregroundStyle(.iconMuted)
                         .frame(width: 22)
                         .accessibilityHidden(true)
                     Text("Add your interview")
@@ -251,7 +251,7 @@ private struct DateRow: View {
             case .glyph(let name):
                 Image(icon: name)
                     .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(.muted)
+                    .foregroundStyle(.iconMuted)
                     .accessibilityHidden(true)
             }
         }
@@ -350,12 +350,7 @@ enum UpcomingRules {
     /// A day's date tile: "Nov" over "15".
     static func tile(_ date: String) -> (month: String, day: String)? {
         guard let d = Welcome.day(date) else { return nil }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "MMM"
-        let month = f.string(from: d)
-        f.dateFormat = "d"
-        return (month, f.string(from: d))
+        return (DateText.string(d, "MMM"), DateText.string(d, "d"))
     }
 
     /// "Today", "Tomorrow" or "12 days".
@@ -364,10 +359,7 @@ enum UpcomingRules {
     /// "Nov 1", or "Sat, Nov 1" with the weekday.
     static func day(_ date: String, weekday: Bool = false) -> String {
         guard let d = Welcome.day(date) else { return date }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = weekday ? "EEE, MMM d" : "MMM d"
-        return f.string(from: d)
+        return DateText.string(d, weekday ? "EEE, MMM d" : "MMM d")
     }
 }
 

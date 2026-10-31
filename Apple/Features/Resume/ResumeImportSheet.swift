@@ -162,7 +162,7 @@ struct ResumeImportSheet: View {
             .padding(Space.base)
             Rectangle().fill(Color.cardBorder).frame(height: 1).padding(.horizontal, Space.base)
             Button { choosing = true } label: {
-                Label(file == nil ? "Upload PDF or DOCX" : "Replace file", systemImage: "square.and.arrow.up")
+                Label(file == nil ? "Upload PDF or DOCX" : "Replace file", icon: "web.rb-library-upload")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .pillButton(.tertiary)

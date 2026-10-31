@@ -139,7 +139,7 @@ struct ApplicationBand: View {
                     .monospacedDigit()
                     .foregroundStyle(.muted)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.down")
+                Image(icon: "lucide.chevron-down")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .rotationEffect(.degrees(open ? 0 : -90))

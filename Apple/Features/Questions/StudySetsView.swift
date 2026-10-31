@@ -795,6 +795,8 @@ private struct NameSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(.page)
             .navigationTitle(title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -879,6 +881,8 @@ struct AddToSetSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(.page)
             .sheetHeader("Add \(question.number) to a set") { dismiss() }
         }
         .tint(.brand)
@@ -979,6 +983,8 @@ private struct AISetSheet: View {
                     }
                 }
                 .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                .background(.page)
                 .scrollDismissesKeyboard(.interactively)
                 // Make set sits in the toolbar, away from the form's end: bring a failure into view.
                 .onChange(of: model.error) { _, error in

@@ -118,10 +118,22 @@ import UniformTypeIdentifiers
         self.chats = chats
     }
 
+    /// Where the Chat was opened from, for its way back: Ask Coach on a question leaves the
+    /// question's tab, so the Chat leads with a Back to it until the student leaves the AI Coach
+    /// (owner, 2026-10-31: "you can't get out").
+    struct ReturnPoint: Equatable {
+        let page: Page
+        /// The Back button's words: the question's number.
+        let title: String
+    }
+
+    var returnPoint: ReturnPoint?
+
     /// Opens the Chat with `request`. When the Chat is already the AI Coach's top screen it only
     /// selects AI Coach, so the open Chat takes the request instead of a second one being pushed.
-    func openCoach(_ request: CoachRequest? = nil) {
+    func openCoach(_ request: CoachRequest? = nil, returningTo point: ReturnPoint? = nil) {
         pending = request
+        returnPoint = point
         if case .chat = router.paths[.coach]?.last {
             router.page = .coach
         } else {

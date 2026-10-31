@@ -334,6 +334,8 @@ struct MyQuestionSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(.page)
             .motion(Motion.reveal, value: model.errors)
             .motion(Motion.disclosure, value: model.points.map(\.id))
             .scrollDismissesKeyboard(.interactively)
