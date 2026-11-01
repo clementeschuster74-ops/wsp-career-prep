@@ -1,44 +1,46 @@
 import SwiftUI
 
 // The welcome (src/components/Welcome.tsx): a landing moment before the app, once per launch, when
-// a window opens on Progress. The shell (Platform/AppShell.swift) decides when it shows (W-01: no
-// link, nothing restored mid-task, not seen this launch) and draws it over the app; this file is
-// what it shows. A new student (no name or skip saved, and no progress, goals or role from earlier
-// use, W-02) gets the landing, then a short setup, one question at a time: their name, the role
-// they're preparing for and the interview date, then "You're set" (W-04 to W-14). Anyone who has
-// used the app before gets a welcome back, by name if they gave one; the name and the role can be
-// changed there, and someone who never picked a role is asked for it first (W-16 to W-20).
+// a window opens on Home. The shell (Platform/AppShell.swift) decides when it shows (W-01: no link,
+// nothing restored mid-task, not seen this launch) and draws it over the app; this file is what it
+// shows. A new student (no name or skip saved, and no progress, goals or role from earlier use,
+// W-02) gets the onboarding; anyone who has used the app before gets a welcome back (W-16 to W-20).
 //
-// The "term sheet" (the 2026-10-29 redesign, Figma "Redesign · Welcome"): one Surface card holds
-// the three terms, Prepared for, Role and Interview, and every screen is that card in a different
-// state. A term waits empty and dimmed, is answered with a Prep Cyan label and a 2 pt rule, and
-// locks to an ink value over a hairline. The landing and the finish anchor the heading and the
-// card low above the main action; the questions lift the card to the top under a navigation row
-// (Back, and Skip or Not sure yet), with the keyboard or the six roles or the calendar opening
-// inside it. The finish draws a Prep Cyan swash under the card. A welcome back is the signed card
-// under "Welcome back", its name and role rows opening their editors in place.
+// The onboarding (owner 2026-10-31: "a more premium intro page… a full on onboarding", after
+// Duolingo and Brilliant; the log-in waits for real accounts):
+// 1. The intro: three pages to swipe, each one of the Path page's illustrations asking its question
+//    in a bubble, a Display line and one sentence of what the app does, the page dots under them and
+//    Get started always in reach.
+// 2. Four questions, one a screen: a heading, the web's explainer under it (W-23) and the answer.
+//    The name (Skip), the role as six chunky cards with the role's always-asked count, the interview
+//    date on the system calendar (Not sure yet), and a weekly goal as four chunky cards. A progress
+//    bar fills along the top beside Back.
+// 3. The plan: "You're set, {name}." over a card of the answers, then the five stages of the path to
+//    ready as the Path page's nodes, each with where it stands for the role, the first marked Start
+//    here. Start preparing goes to Home.
+// The welcome back: the illustration of the stage the student is on, "Welcome back, {name}.", a card
+// of the name and the role (each opens its question in place), the interview and the path's five
+// nodes, then Let's go. Someone who never picked a role is asked for it first (W-18).
 //
-// iPhone presentation, against the web at 375 px:
+// iPhone presentation:
 // - The welcome covers the tab bar, as the web's covers its top bar and menu: nothing else is
 //   reachable until the student goes in.
-// - The main action pins to the bottom edge on every step, above the home indicator and the
-//   keyboard (the web's sticky action bar, W-07), in the system's bottom bar (its scroll edge
-//   effect, no band of its own), so Continue stays put between steps.
-// - The role is a row of the card choosing among the web's six roles; choosing one sets the role at
-//   once and taps a selection haptic. The Mac's choices are the same rows.
-// - The date is the system's calendar shown inline (from today on), not the web's date input:
-//   nothing is saved until the student picks a day, so Continue waits as on the web.
+// - The main action is the chunky Brand button pinned to the bottom edge on every screen, above the
+//   home indicator and the keyboard (W-07), so it stays put between steps.
+// - The chosen role and goal are bold Prep Cyan on Brand Soft with a Brand border and lip, no check
+//   (the owner's rule for choices the app draws); choosing one saves it at once with a selection
+//   haptic.
+// - The date is the system's calendar shown inline (from today on): nothing is saved until the
+//   student picks a day, so Continue waits as on the web.
 // - The name is the system TextField, its caret Prep Cyan, limited to 24 characters.
-// - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
-//   on each step's field, chosen role or main button (W-22).
-// Motion (the spec beside the frames): the card rises 24 pt and fades in a beat after the heading,
-// slides to the top as setup starts, each locked term thins its rule left to right, the roles and
-// the calendar open inside the card, and the swash draws over 480 ms; a selection haptic on each
-// lock and a success haptic on signing. Under Reduce Motion every move is a 150 ms crossfade and
-// the swash appears whole.
+// - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts on
+//   each step's field, chosen card or main button (W-22).
+// Motion: the screen rises 24 pt as it first shows, each step slides 12 pt and fades in (W-06), the
+// plan's stages rise one after another; a selection haptic on each step forward and a success
+// haptic on the plan. Under Reduce Motion every change is a 150 ms crossfade and nothing travels.
 
-/// What the shell shows over the app until the student goes in: setup for a new student, or the
-/// welcome back.
+/// What the shell shows over the app until the student goes in: the onboarding for a new student,
+/// or the welcome back.
 struct WelcomeView: View {
     /// Goes into the app (marks the welcome seen for this launch); the shell passes it.
     let onEnter: () -> Void
@@ -95,39 +97,68 @@ struct WelcomeView: View {
 
 /// The welcome's decisions and copy as plain values, so they can be tested (WelcomeViewTests).
 enum Welcome {
-    /// Setup's steps, in order. The three questions are counted; the finish isn't.
+    /// The onboarding's questions, in order, then the plan. The questions are counted; the plan
+    /// isn't.
     enum Step: Int, CaseIterable, Sendable {
-        case name, role, date, done
+        case name, role, date, goal, done
     }
 
-    static let ASKED = 3
+    static let ASKED = 4
     /// A name longer than this (in characters as people see them) steps the greeting down.
     static let LONG_NAME = 12
 
-    /// A term on the card: waiting (dimmed), being answered (Prep Cyan label, 2 pt rule) or
-    /// locked (ink over a hairline).
-    enum Term: Sendable {
-        case empty, active, done
+    /// The questions' headings and explainers (W-23).
+    static let NAME = "What should we call you?"
+    static let NAME_LINE = "Saved on this device only. You can change it here on the welcome screen next time."
+    static let ROLE = "What are you preparing for?"
+    static let ROLE_LINE = "It shapes your question list and your level. You can change it any time."
+    static let DATE = "When is your interview?"
+    static let DATE_LINE = "Home counts down to it, and the placement test plans your weeks around it."
+    static let GOAL = "Set a weekly goal"
+    static let GOAL_LINE = "Questions and concepts practiced, Sunday to Saturday. You can change it on Home."
+
+    /// An intro page: one of the Path page's illustrations (its bubble asks the question it asks
+    /// there, `PathArt.asks`), a line and what it means.
+    struct Page: Hashable, Sendable {
+        var art: String
+        var title: String
+        var line: String
     }
 
-    /// The three terms' states, top to bottom.
-    struct Terms: Equatable, Sendable {
-        var name: Term
-        var role: Term
-        var date: Term
+    /// The intro. `questions` is the bank's size, said only once the bank has loaded.
+    static func pages(questions: Int) -> [Page] {
+        let bank = questions > 0 ? "\(questions.formatted(.number.locale(Locale(identifier: "en_US")))) questions" : "Questions"
+        return [
+            Page(art: "path-your-story", title: "Practice your interview out loud.",
+                 line: "\(bank) with ideal answers, from Wall Street Prep’s own curriculum."),
+            Page(art: "path-financial-analysis", title: "Know what gets asked.",
+                 line: "Every question is rated by how often it comes up for your role, so the most asked come first."),
+            Page(art: "path-football-field", title: "See where you stand.",
+                 line: "Each answer is scored on its key points, from Shaky to Nailed It. Mock interviews put it all together."),
+        ]
     }
 
-    /// The card in each setup step (nil is the landing): the answered terms lock, the asked one
-    /// lights up, the rest wait. A skipped name never locks.
-    static func terms(at step: Step?, named: Bool) -> Terms {
-        let name: Term = named ? .done : .empty
-        switch step {
-        case nil: return Terms(name: .empty, role: .empty, date: .empty)
-        case .name: return Terms(name: .active, role: .empty, date: .empty)
-        case .role: return Terms(name: name, role: .active, date: .empty)
-        case .date: return Terms(name: name, role: .done, date: .active)
-        case .done: return Terms(name: name, role: .done, date: .done)
-        }
+    /// A weekly goal offered, one of `GoalsStore.WEEKLY_GOALS`, with its word.
+    struct Goal: Hashable, Sendable {
+        var count: Int
+        var name: String
+    }
+
+    static let GOALS = [
+        Goal(count: 10, name: "Light"),
+        Goal(count: 20, name: "Steady"),
+        Goal(count: 30, name: "Serious"),
+        Goal(count: 50, name: "Intense"),
+    ]
+
+    /// The progress bar on each step: a fifth more each step, full on the plan.
+    static func progress(_ step: Step) -> Double {
+        Double(step.rawValue + 1) / Double(ASKED + 1)
+    }
+
+    /// How many of the bank's questions are always asked for the role.
+    static func alwaysAsked(_ role: String, in catalog: Catalog) -> Int {
+        catalog.tiers.values.filter { $0[role] == .always }.count
     }
 
     /// New means nothing saved yet: no name or skip, and no progress, goals or role from earlier
@@ -178,7 +209,20 @@ enum Welcome {
         return formatted(date, sameYear ? "EEE, MMM d" : "EEE, MMM d, y")
     }
 
-    /// The finish in words, which VoiceOver reads for the signed card: the role, and the interview
+    /// The interview and how soon: "Fri, Nov 20 · in 20 days", "… · tomorrow", "… · today", just
+    /// the day once it has passed; nil for no date.
+    static func interviewWhen(_ interviewDate: String?, now: Date = Date()) -> String? {
+        guard let interviewDate, let text = interviewText(interviewDate, now: now) else { return nil }
+        let days = GoalsStore.daysUntil(interviewDate, now.timeIntervalSince1970 * 1000)
+        switch days {
+        case 2...: return "\(text) · in \(days) days"
+        case 1: return "\(text) · tomorrow"
+        case 0: return "\(text) · today"
+        default: return text
+        }
+    }
+
+    /// The finish in words, which VoiceOver reads for the plan's card: the role, and the interview
     /// when there is one.
     static func doneLine(role: String, interviewDate: String?, now: Date = Date()) -> String {
         guard let when = interviewText(interviewDate, now: now) else { return "Preparing for \(role)." }
@@ -225,6 +269,13 @@ enum Welcome {
         learner.setLearner(LearnerStore.Learner(name: name, declined: name.isEmpty))
     }
 
+    /// A weekly goal chosen: saved as Home's stepper saves it.
+    @MainActor static func saveGoal(_ goal: Int, role: String, goals: GoalsStore, planner: Plan.Builder, in catalog: Catalog) {
+        var next = goals.goals
+        next.weeklyGoal = goal
+        planner.saveGoals(goals.goals, next, role, in: catalog)
+    }
+
     private static func localCalendar() -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
@@ -236,11 +287,12 @@ enum Welcome {
     }
 }
 
-// MARK: - Setup
+// MARK: - Onboarding
 
-/// The landing, then name, role and interview date one at a time, then the finish. Back keeps each
-/// answer (W-13); the role is saved as it's chosen, the date and name when the date step is done
-/// (W-12). Escape does nothing on the landing, so setup is never skipped by accident.
+/// The intro, then name, role, interview date and weekly goal one at a time, then the plan. Back
+/// keeps each answer (W-13); the role and the goal are saved as they're chosen, the date and name
+/// when the date step is done (W-12). Escape does nothing on the intro, so setup is never skipped
+/// by accident.
 private struct WelcomeSetup: View {
     let onEnter: () -> Void
 
@@ -253,135 +305,122 @@ private struct WelcomeSetup: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The landing's Get started leads into setup; setup's first Back returns to it.
+    /// The intro's Get started leads into the questions; the first Back returns to it.
     @State private var started = false
     @State private var at = 0
+    @State private var forward = true
     /// The name given (or "" when skipped), kept through Back.
     @State private var name = ""
     @State private var draft = ""
     @State private var date = ""
-    /// The swash, drawn once the finish has settled.
-    @State private var signed = false
     @FocusState private var focus: WelcomeFocus?
 
-    /// nil on the landing.
+    /// nil on the intro.
     private var current: Welcome.Step? { started ? Welcome.Step.allCases[at] : nil }
-    /// The landing and the finish sit low with their heading; the questions lift the card.
-    private var anchored: Bool { current == nil || current == .done }
+    private var planner: Plan.Builder { injectedPlanner ?? .shared }
 
     var body: some View {
-        let terms = Welcome.terms(at: current, named: !name.isEmpty)
-        WelcomeStage(anchored: anchored) {
+        WelcomeStage(centered: current == nil, page: current.map { $0.rawValue + 1 } ?? 0, forward: forward) {
             topBar
-        } heading: {
-            if current == .done {
-                GreetingText(lead: "You’re set", name: name)
-            } else {
-                DisplayText(text: "Welcome to Wall Street Prep Interview Prep.")
-            }
-        } sheet: {
-            TermSheet {
-                NameLine(state: terms.name, shown: name, draft: $draft, focus: $focus, submit: saveName)
-                TermRow(
-                    label: "Role", value: terms.role == .empty ? .placeholder("Your role") : .text(roles.role),
-                    state: terms.role
-                )
-                if current == .role { RoleChoices(focus: $focus) }
-                TermRow(
-                    label: "Interview", value: interviewValue, state: terms.date, rule: current == .done
-                )
-                if current == .date { DateCalendar(date: $date, focus: $focus) }
-                if current == .done { Signature(drawn: signed) }
-            }
-            // The landing's card is a preview of the setup, not yet something to read or touch; the
-            // signed card reads as the finish in words, one element.
-            .accessibilityHidden(current == nil)
-            .accessibilityElement(children: current == .done ? .ignore : .contain)
-            .accessibilityLabel(current == .done ? signedSummary : "")
+        } content: {
+            content
         } actions: {
             actions
         }
         .task(id: current) {
             switch current {
-            case nil: focus = .main
+            case nil, .done: focus = .main
             case .name: focus = .name
             case .role: focus = .role(roles.role)
             case .date: focus = .date
-            case .done: focus = .main
+            case .goal: focus = .goal(goals.goals.weeklyGoal)
             }
         }
-        .task(id: current) {
-            guard current == .done else {
-                signed = false
-                return
-            }
-            // A beat after the finish arrives, the swash signs the card.
-            try? await Task.sleep(for: .milliseconds(250))
-            signed = true
-        }
-        // A selection haptic on each lock, a success haptic on signing; Back is silent.
+        // A selection haptic on each step forward, a success haptic on the plan; Back is silent.
         .sensoryFeedback(trigger: at) { old, new in
             guard started, new > old else { return nil }
             return new == Welcome.Step.done.rawValue ? .success : .selection
         }
     }
 
-    /// "Prepared for John. Preparing for Private Equity. Interview on Sat, Oct 31."
-    private var signedSummary: String {
-        let line = Welcome.doneLine(role: roles.role, interviewDate: goals.goals.interviewDate)
-        return name.isEmpty ? line : "Prepared for \(name). \(line)"
-    }
-
-    private var interviewValue: TermRow.Value {
+    @ViewBuilder private var content: some View {
         switch current {
-        case .date: date.isEmpty ? .placeholder("Your date") : .text(Welcome.interviewText(date) ?? "")
-        case .done: .text(Welcome.interviewText(goals.goals.interviewDate) ?? "Not set")
-        default: .placeholder("Your date")
+        case nil:
+            IntroPager(pages: Welcome.pages(questions: catalog.all.count))
+        case .name:
+            Asking(title: Welcome.NAME, line: Welcome.NAME_LINE) {
+                NameField(draft: $draft, focus: $focus, submit: saveName)
+            }
+        case .role:
+            Asking(title: Welcome.ROLE, line: Welcome.ROLE_LINE) {
+                RoleChoices(focus: $focus)
+            }
+        case .date:
+            Asking(title: Welcome.DATE, line: Welcome.DATE_LINE) {
+                DateCalendar(date: $date, focus: $focus)
+            }
+        case .goal:
+            Asking(title: Welcome.GOAL, line: Welcome.GOAL_LINE) {
+                GoalChoices(focus: $focus) { goal in
+                    Welcome.saveGoal(goal, role: roles.role, goals: goals, planner: planner, in: catalog)
+                }
+            }
+        case .done:
+            PlanReveal(name: name)
         }
     }
 
     @ViewBuilder private var topBar: some View {
-        if anchored {
-            LogoBar().transition(.opacity)
-        } else {
-            WelcomeNav(back: { go(-1) }) {
-                switch current {
-                case .name:
-                    Button { skip() } label: { Text(verbatim: "Skip") }.pillButton(.tertiary)
-                case .date:
-                    Button { saveDate(nil) } label: { Text(verbatim: "Not sure yet") }.pillButton(.tertiary)
-                default:
-                    EmptyView()
+        switch current {
+        case nil, .done:
+            LogoBar()
+        case let step?:
+            WelcomeNav(back: { go(-1) }, step: step) {
+                // The bar keeps one length on every step: the slot is as wide as its widest
+                // action, empty or not.
+                ZStack(alignment: .trailing) {
+                    Button(action: {}) { Text(verbatim: "Not sure yet") }.pillButton(.tertiary).hidden()
+                    switch step {
+                    case .name:
+                        Button(action: skip) { Text(verbatim: "Skip") }.pillButton(.tertiary)
+                    case .date:
+                        Button { saveDate(nil) } label: { Text(verbatim: "Not sure yet") }.pillButton(.tertiary)
+                    default:
+                        EmptyView()
+                    }
                 }
             }
-            .transition(.opacity)
         }
     }
 
     @ViewBuilder private var actions: some View {
         switch current {
         case nil:
-            MainPill(title: "Get started", action: start).focused($focus, equals: .main)
+            MainButton(title: "Get started", action: start).focused($focus, equals: .main)
         case .name:
-            MainPill(title: "Continue", enabled: !LearnerStore.cleanName(draft).isEmpty, action: saveName)
+            MainButton(title: "Continue", enabled: !LearnerStore.cleanName(draft).isEmpty, action: saveName)
         case .role:
-            MainPill(title: "Continue") {
+            MainButton(title: "Continue") {
                 // Continuing keeps the role shown, even the default.
                 roles.setRole(roles.role)
                 go(1)
             }
             .keyboardShortcut(.defaultAction)
         case .date:
-            MainPill(title: "Continue", enabled: !date.isEmpty) { saveDate(date) }
+            MainButton(title: "Continue", enabled: !date.isEmpty) { saveDate(date) }
+                .keyboardShortcut(.defaultAction)
+        case .goal:
+            MainButton(title: "Continue") { go(1) }
                 .keyboardShortcut(.defaultAction)
         case .done:
-            MainPill(title: "Go to Home", action: onEnter)
+            MainButton(title: "Start preparing", action: onEnter)
                 .keyboardShortcut(.defaultAction)
                 .focused($focus, equals: .main)
         }
     }
 
     private func start() {
+        forward = true
         move { started = true }
     }
 
@@ -400,41 +439,252 @@ private struct WelcomeSetup: View {
     private func saveDate(_ next: String?) {
         if let next, next.isEmpty { return }
         Welcome.finishDate(next, name: name, role: roles.role, goals: goals, learner: learner,
-                           planner: injectedPlanner ?? .shared, in: catalog)
+                           planner: planner, in: catalog)
         go(1)
     }
 
-    /// One step on or back; back from the first returns to the landing. Each step opens with its
+    /// One step on or back; back from the first returns to the intro. Each step opens with its
     /// answer as saved or given so far.
     private func go(_ by: Int) {
         let next = at + by
+        forward = by > 0
         guard next >= 0 else { return move { started = false } }
         if next == Welcome.Step.name.rawValue { draft = name }
         if next == Welcome.Step.date.rawValue { date = goals.goals.interviewDate ?? "" }
         move { at = next }
     }
 
-    /// The card moves over the navigation spring, or crossfades under Reduce Motion.
+    /// Steps move over the navigation spring, or crossfade under Reduce Motion.
     private func move(_ change: () -> Void) {
         withAnimation(SheetMotion.resolved(Motion.navigation, reduceMotion), change)
     }
 }
 
+/// The intro: three pages side by side to swipe, the page dots under them. Each page is one of the
+/// Path page's illustrations with the question it asks there in a bubble, a Display line and a
+/// sentence. Nothing turns the pages but the student.
+private struct IntroPager: View {
+    let pages: [Welcome.Page]
+    @State private var at: Int? = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.base) {
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(pages.indices, id: \.self) { i in
+                        IntroPage(page: pages[i])
+                            .padding(.horizontal, Space.gutter)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $at)
+            .scrollIndicators(.hidden)
+            PageDots(count: pages.count, at: Binding(get: { at ?? 0 }, set: { at = $0 }))
+                .padding(.horizontal, Space.gutter)
+        }
+        // The pages run to the window's edges, so a swipe isn't cut at the gutter.
+        .padding(.horizontal, -Space.gutter)
+    }
+}
+
+private struct IntroPage: View {
+    let page: Welcome.Page
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                Image(page.art)
+                    .resizable()
+                    .scaledToFit()
+                    // About the picture's own size (2x art), so it stays sharp.
+                    .frame(maxWidth: .infinity, maxHeight: 200)
+                    .padding(.top, 40)
+                if let asks = PathArt.asks(page.art) {
+                    // The bubble hugs its words, up to two thirds of the page.
+                    HStack(spacing: 0) {
+                        AsksBubble(text: asks)
+                        Spacer(minLength: 120)
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+            DisplayText(text: page.title)
+                .padding(.top, Space.loose)
+            Text(verbatim: page.line)
+                .textStyle(.body)
+                .foregroundStyle(.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Space.snug)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The question an illustration asks, as the Path page's bubble: Card Body words on Surface inside
+/// a 2 pt Card Border.
+private struct AsksBubble: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .textStyle(.callout)
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Color.surface, in: .rect(cornerRadius: Corner.control, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Corner.control, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 2))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+/// Which page shows: the current one a Brand capsule, the others small dots. A tap goes to the next
+/// page (round to the first); VoiceOver adjusts it.
+private struct PageDots: View {
+    let count: Int
+    @Binding var at: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule()
+                    .fill(i == at ? Color.brand : .cardBorderHover)
+                    .frame(width: i == at ? 22 : 8, height: 8)
+            }
+        }
+        .frame(minHeight: 44)
+        .contentShape(.rect)
+        .onTapGesture { turn(to: (at + 1) % count) }
+        .animation(SheetMotion.resolved(Motion.control, reduceMotion), value: at)
+        .accessibilityElement()
+        .accessibilityLabel("Page")
+        .accessibilityValue("\(at + 1) of \(count)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: turn(to: min(count - 1, at + 1))
+            case .decrement: turn(to: max(0, at - 1))
+            @unknown default: break
+            }
+        }
+    }
+
+    private func turn(to page: Int) {
+        withAnimation(SheetMotion.resolved(Motion.navigation, reduceMotion)) { at = page }
+    }
+}
+
+/// A question screen: the question as a heading, its explainer under it, then the answer.
+private struct Asking<Answer: View>: View {
+    let title: String
+    let line: String
+    @ViewBuilder let answer: Answer
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title)
+                .textStyle(.headline)
+                .foregroundStyle(.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: line)
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Space.tight)
+            answer
+                .padding(.top, Space.loose)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The plan: "You're set", a card of the answers, then the path to ready, its five stages rising
+/// one after another, each with where it stands for the role and the first marked Start here.
+private struct PlanReveal: View {
+    let name: String
+
+    @Environment(\.content) private var catalog
+    @Environment(RoleStore.self) private var roles
+    @Environment(GoalsStore.self) private var goals
+    @Environment(ProgressStore.self) private var progress
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    var body: some View {
+        let data = HomeData(progress.state, role: roles.role, in: catalog)
+        VStack(alignment: .leading, spacing: 0) {
+            GreetingText(lead: "You’re set", name: name)
+            TermSheet {
+                TermRow(label: "Role", value: .text(roles.role))
+                TermRow(label: "Interview", value: .text(Welcome.interviewWhen(goals.goals.interviewDate) ?? "Not set"))
+                TermRow(label: "Weekly goal", value: .text("\(goals.goals.weeklyGoal) a week"), rule: false)
+            }
+            .padding(.top, Space.loose)
+            Text(verbatim: "Your path")
+                .textStyle(.title1)
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, Space.loose)
+            VStack(alignment: .leading, spacing: Space.snug) {
+                ForEach(Array(data.path.enumerated()), id: \.element.id) { i, stage in
+                    row(stage, here: data.here)
+                        .opacity(shown ? 1 : 0)
+                        .offset(y: shown || reduceMotion ? 0 : 12)
+                        .animation(reduceMotion ? SheetMotion.crossfade : Motion.morph.delay(0.15 + Double(i) * 0.07), value: shown)
+                }
+            }
+            .padding(.top, Space.snug)
+        }
+        .onAppear { shown = true }
+    }
+
+    private func row(_ stage: ReadyPath.Stage, here: ReadyPath.Stage?) -> some View {
+        let next = stage.id == here?.id
+        return HStack(spacing: Space.base) {
+            StageNode(stage: stage, look: stage.done ? .done : next ? .next : .open, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: stage.name)
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                Text(verbatim: stage.status)
+                    .textStyle(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if next {
+                Text(verbatim: "Start here")
+                    .textStyle(.label)
+                    .foregroundStyle(.brand)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Welcome back
 
-/// Every later landing: a welcome back, by name if there is one, over the signed card. Enter goes
-/// in, and Escape too; the name's row and the role's row open their editors in place. Someone who
-/// never picked a role is asked for it first, with no way past it (W-18).
+/// Every later landing: a welcome back, by name if there is one, over the card of the student's
+/// terms and path. Enter goes in, and Escape too; the name's row and the role's row open their
+/// questions in place. Someone who never picked a role is asked for it first, with no way past it
+/// (W-18).
 private struct WelcomeReturn: View {
-    enum Showing: Hashable {
+    enum Showing: Int, Hashable {
         case greet, role, name
     }
 
     let onEnter: () -> Void
 
+    @Environment(\.content) private var catalog
     @Environment(LearnerStore.self) private var learner
     @Environment(RoleStore.self) private var roles
     @Environment(GoalsStore.self) private var goals
+    @Environment(ProgressStore.self) private var progress
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showing: Showing
@@ -449,28 +699,18 @@ private struct WelcomeReturn: View {
     }
 
     var body: some View {
-        let name = learner.learner.name
-        WelcomeStage(anchored: showing == .greet) {
+        WelcomeStage(centered: showing == .greet, page: showing.rawValue, forward: showing != .greet) {
             topBar
-        } heading: {
-            GreetingText(lead: "Welcome back", name: name)
-        } sheet: {
-            TermSheet {
-                if showing == .name {
-                    NameLine(state: .active, shown: name, draft: $draft, focus: $focus, submit: saveName)
-                } else {
-                    row(
-                        label: "Prepared for", value: name.isEmpty ? .prompt("Add your name") : .text(name),
-                        opens: .name, accessibility: Welcome.nameButton(name), focusID: .changeName)
+        } content: {
+            switch showing {
+            case .greet:
+                greet
+            case .role:
+                Asking(title: Welcome.ROLE, line: Welcome.ROLE_LINE) { RoleChoices(focus: $focus) }
+            case .name:
+                Asking(title: Welcome.NAME, line: Welcome.NAME_LINE) {
+                    NameField(draft: $draft, focus: $focus, submit: saveName)
                 }
-                row(
-                    label: "Role", value: .text(roles.role), state: showing == .role ? .active : .done,
-                    opens: .role, accessibility: "Change role", focusID: .changeRole)
-                if showing == .role { RoleChoices(focus: $focus) }
-                TermRow(
-                    label: "Interview",
-                    value: .text(Welcome.interviewText(goals.goals.interviewDate) ?? "Not set"),
-                    state: .done, rule: false)
             }
         } actions: {
             actions
@@ -486,61 +726,63 @@ private struct WelcomeReturn: View {
         }
     }
 
-    /// The name or the role: a button with a chevron on the welcome back, a plain row while an
-    /// editor is open.
-    @ViewBuilder private func row(
-        label: String, value: TermRow.Value, state: Welcome.Term = .done, opens: Showing,
-        accessibility: String, focusID: WelcomeFocus
-    ) -> some View {
-        if showing == .greet {
-            Button { open(opens) } label: {
-                // The whole row is the target, not only its words.
-                TermRow(label: label, value: value, state: state, chevron: true).contentShape(.rect)
+    private var greet: some View {
+        let name = learner.learner.name
+        let data = HomeData(progress.state, role: roles.role, in: catalog)
+        return VStack(alignment: .leading, spacing: 0) {
+            StageArt(stage: data.here)
+            GreetingText(lead: "Welcome back", name: name)
+                .padding(.top, Space.loose)
+            TermSheet {
+                row(label: "Prepared for", value: name.isEmpty ? .prompt("Add your name") : .text(name),
+                    opens: .name, accessibility: Welcome.nameButton(name), focusID: .changeName)
+                row(label: "Role", value: .text(roles.role), opens: .role, accessibility: "Change role", focusID: .changeRole)
+                TermRow(label: "Interview", value: .text(Welcome.interviewWhen(goals.goals.interviewDate) ?? "Not set"))
+                PathRow(path: data.path, here: data.here)
             }
-            .buttonStyle(.plain)
-            .focused($focus, equals: focusID)
-            .accessibilityLabel(accessibility)
-            .accessibilityValue(valueText(value))
-        } else {
-            TermRow(label: label, value: value, state: state)
+            .padding(.top, Space.loose)
         }
     }
 
-    private func valueText(_ value: TermRow.Value) -> String {
-        switch value {
-        case .text(let text), .placeholder(let text), .prompt(let text): text
+    /// The name or the role: the whole row a button with a chevron.
+    private func row(label: String, value: TermRow.Value, opens: Showing, accessibility: String, focusID: WelcomeFocus) -> some View {
+        Button { open(opens) } label: {
+            TermRow(label: label, value: value, chevron: true).contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .focused($focus, equals: focusID)
+        .accessibilityLabel(accessibility)
+        .accessibilityValue(value.text)
     }
 
     @ViewBuilder private var topBar: some View {
         if showing == .name {
-            WelcomeNav(back: nil) {
+            WelcomeNav(back: nil, step: nil) {
                 // Escape is Cancel here too.
                 Button(action: back) { Text(verbatim: "Cancel") }
                     .pillButton(.tertiary)
                     .keyboardShortcut(.cancelAction)
             }
-            .transition(.opacity)
         } else {
             // The role has nothing to cancel (the first question can't even be left).
-            LogoBar().transition(.opacity)
+            LogoBar()
         }
     }
 
     @ViewBuilder private var actions: some View {
         switch showing {
         case .greet:
-            MainPill(title: "Let’s go", action: onEnter)
+            MainButton(title: "Let’s go", action: onEnter)
                 .keyboardShortcut(.defaultAction)
                 .focused($focus, equals: .main)
         case .role:
-            MainPill(title: "Continue") {
+            MainButton(title: "Continue") {
                 roles.setRole(roles.role)
                 back()
             }
             .keyboardShortcut(.defaultAction)
         case .name:
-            MainPill(title: "Continue", enabled: !LearnerStore.cleanName(draft).isEmpty, action: saveName)
+            MainButton(title: "Continue", enabled: !LearnerStore.cleanName(draft).isEmpty, action: saveName)
         }
     }
 
@@ -576,7 +818,273 @@ private struct WelcomeReturn: View {
     }
 }
 
-// MARK: - The term sheet
+/// The picture of the stage the student is on (its first Path illustration), or its node, large,
+/// for a stage drawn with an icon; a lime trophy once every stage is done.
+private struct StageArt: View {
+    let stage: ReadyPath.Stage?
+
+    var body: some View {
+        Group {
+            if let art = stage.flatMap({ PathArt.image(of: $0.id) }) {
+                Image(art)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 168)
+            } else if let stage {
+                StageNode(stage: stage, look: .next, size: 96)
+            } else {
+                ZStack {
+                    Circle().fill(PathFace.done.lip).offset(y: 12)
+                    Circle().fill(PathFace.done.face)
+                    Image(icon: "lucide.trophy")
+                        .font(.system(size: 44, weight: .medium))
+                        .foregroundStyle(PathFace.done.icon)
+                }
+                .frame(width: 96, height: 96)
+                .padding(.bottom, 12)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The path on the welcome back's card: "Your path", and the five nodes over the stage the student
+/// is on.
+private struct PathRow: View {
+    let path: [ReadyPath.Stage]
+    let here: ReadyPath.Stage?
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Space.snug) {
+            Text(verbatim: "Your path")
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+                .fixedSize()
+            VStack(alignment: .trailing, spacing: 6) {
+                StageTrail(path: path, here: here)
+                Text(verbatim: here?.name ?? ReadyPath.standing(path))
+                    .textStyle(.callout)
+                    .foregroundStyle(.inkStrong)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(.vertical, 18)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Your path")
+        .accessibilityValue(here.map { "\($0.name), \($0.status)" } ?? ReadyPath.standing(path))
+    }
+}
+
+// MARK: - Answers
+
+/// The name: Large Title in a Surface field with a 2 pt border, Prep Cyan while it's being typed in,
+/// its caret Prep Cyan, limited to 24 characters (W-08, W-09).
+private struct NameField: View {
+    @Binding var draft: String
+    var focus: FocusState<WelcomeFocus?>.Binding
+    let submit: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Corner.tile, style: .continuous)
+        let active = focus.wrappedValue == .name
+        TextField("", text: $draft, prompt: Text(verbatim: "Your name").foregroundStyle(Color.placeholder))
+            .textStyle(.largeTitle)
+            .foregroundStyle(.inkStrong)
+            .tint(.brand)
+            .autocorrectionDisabled()
+            #if os(iOS)
+            .textContentType(.givenName)
+            #endif
+            .submitLabel(.continue)
+            .onSubmit(submit)
+            .focused(focus, equals: .name)
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.snug)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(Color.surface, in: shape)
+            .overlay(shape.strokeBorder(active ? Color.brand : .cardBorder, lineWidth: 2))
+            // The whole field is the target, not only the text.
+            .contentShape(shape)
+            .onTapGesture { focus.wrappedValue = .name }
+            .animation(Motion.feedback, value: active)
+            .accessibilityLabel(Welcome.NAME)
+            .onChange(of: draft) { _, next in
+                let cut = Welcome.limitName(next)
+                if cut != next { draft = cut }
+            }
+    }
+}
+
+/// The six roles as chunky cards, each with how many questions are always asked for it. Choosing
+/// one sets the role at once (W-10, the same setting as the "Preparing for" picker) and taps a
+/// selection haptic.
+private struct RoleChoices: View {
+    var focus: FocusState<WelcomeFocus?>.Binding
+
+    @Environment(\.content) private var catalog
+    @Environment(RoleStore.self) private var roles
+
+    var body: some View {
+        VStack(spacing: Space.tight) {
+            ForEach(Curriculum.ROLES, id: \.self) { role in
+                row(role)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Welcome.ROLE)
+        .sensoryFeedback(.selection, trigger: roles.role)
+    }
+
+    private func row(_ role: String) -> some View {
+        let chosen = role == roles.role
+        let asked = Welcome.alwaysAsked(role, in: catalog)
+        return Button {
+            roles.setRole(role)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: role)
+                    .textStyle(chosen ? .title : .bodyMedium)
+                    .foregroundStyle(chosen ? Color.brand : .inkStrong)
+                if asked > 0 {
+                    Text(verbatim: "\(asked) always asked")
+                        .textStyle(.callout)
+                        .monospacedDigit()
+                        .foregroundStyle(chosen ? Color.brand : .muted)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(ChoiceStyle(chosen: chosen))
+        .focused(focus, equals: .role(role))
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+}
+
+/// Four weekly goals as chunky cards: the word, and how many a week. Choosing one saves it at once.
+private struct GoalChoices: View {
+    var focus: FocusState<WelcomeFocus?>.Binding
+    let choose: (Int) -> Void
+
+    @Environment(GoalsStore.self) private var goals
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let goal = goals.goals.weeklyGoal
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(spacing: Space.snug))
+        VStack(spacing: Space.tight) {
+            ForEach(Welcome.GOALS, id: \.count) { option in
+                let chosen = option.count == goal
+                Button { choose(option.count) } label: {
+                    layout {
+                        Text(verbatim: option.name)
+                            .textStyle(chosen ? .title : .bodyMedium)
+                            .foregroundStyle(chosen ? Color.brand : .inkStrong)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(verbatim: "\(option.count) a week")
+                            .textStyle(.callout)
+                            .monospacedDigit()
+                            .foregroundStyle(chosen ? Color.brand : .muted)
+                    }
+                }
+                .buttonStyle(ChoiceStyle(chosen: chosen))
+                .focused(focus, equals: .goal(option.count))
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Welcome.GOAL)
+        .sensoryFeedback(.selection, trigger: goal)
+    }
+}
+
+/// A chunky choice (Duolingo's): Surface inside a 2 pt Card Border on a Card Border lip, sinking
+/// onto it while pressed; chosen, Brand Soft inside a Brand border on a Brand lip.
+private struct ChoiceStyle: ButtonStyle {
+    let chosen: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let lip: CGFloat = 4
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        let shape = RoundedRectangle(cornerRadius: Corner.tile, style: .continuous)
+        configuration.label
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.snug)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(chosen ? Color.brandSoft : .surface, in: shape)
+            .overlay(shape.strokeBorder(chosen ? Color.brand : .cardBorder, lineWidth: 2))
+            .contentShape(shape)
+            .offset(y: pressed ? lip : 0)
+            .padding(.bottom, lip)
+            .background(alignment: .bottom) {
+                shape.fill(chosen ? Color.brand : .cardBorder).padding(.top, lip)
+            }
+            #if os(iOS)
+            .hoverEffect(.highlight)
+            #endif
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
+            .animation(SheetMotion.resolved(Motion.control, reduceMotion), value: chosen)
+    }
+}
+
+/// The interview date, the same one Home counts down to, from today on; optional (W-11). The
+/// system's calendar, shown inline, writes only the student's own pick, so Continue waits for it as
+/// the web's empty input does. On iOS it is the multiple-date calendar keeping one day, the one
+/// system calendar with nothing chosen until a tap (tapping the chosen day clears it). The Mac has
+/// no such calendar: its calendar always shows a day (today until the student picks one) and records
+/// only a change, so while nothing is chosen a "Today" link under it picks today in one click; the
+/// month arrows only browse.
+private struct DateCalendar: View {
+    @Binding var date: String
+    var focus: FocusState<WelcomeFocus?>.Binding
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        let today = calendar.startOfDay(for: Date(timeIntervalSince1970: Progress.now() / 1000))
+        #if os(iOS)
+        let days = Binding(
+            get: { Set(Welcome.day(date).map { [calendar.dateComponents([.calendar, .era, .year, .month, .day], from: $0)] } ?? []) },
+            set: { date = Welcome.pick($0, previous: date, calendar: calendar) })
+        MultiDatePicker(Welcome.DATE, selection: days, in: today...)
+            .labelsHidden()
+            // Its natural height: given the page's room it would stretch its weeks to fill it.
+            .fixedSize(horizontal: false, vertical: true)
+            // A calendar card (Surface, Card Border, 20 pt corners): the system calendar's own
+            // inset reads as part of the card instead of a shifted column.
+            .padding(Space.tight)
+            .background(.surface, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 2) }
+            .frame(maxWidth: 400)
+            .focused(focus, equals: .date)
+        #else
+        VStack(alignment: .leading, spacing: 8) {
+            DatePicker(
+                Welcome.DATE,
+                selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
+                in: today...,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .focused(focus, equals: .date)
+            // The calendar shows today already chosen, so clicking it changes nothing.
+            if date.isEmpty {
+                Button("Today") { date = Welcome.dayText(today) }
+                    .buttonStyle(.link)
+            }
+        }
+        .frame(maxWidth: 400, alignment: .leading)
+        #endif
+    }
+}
+
+// MARK: - The card
 
 /// The card: Surface, 24 pt corners and the question card's soft shadow (Figma Elevation/Question
 /// card: 0 1 2 at 6% and 0 8 24 -8 at 8%), holding the terms.
@@ -586,9 +1094,8 @@ private struct TermSheet<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .padding(.top, Space.hair)
-            .padding(.bottom, Space.loose)
             .padding(.horizontal, Space.loose)
+            .padding(.vertical, Space.hair)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 let shape = RoundedRectangle(cornerRadius: Corner.question, style: .continuous)
@@ -604,98 +1111,24 @@ private struct TermSheet<Content: View>: View {
     }
 }
 
-/// A term's rule: a hairline, which the active term draws over with a 2 pt Prep Cyan line from the
-/// left; locking thins it back to the hairline, left to right (220 ms). Under Reduce Motion the
-/// line only fades.
-private struct TermRule: View {
-    let active: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Rectangle().fill(Color.cardBorder).frame(height: 1)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.brand).frame(height: 2)
-                    .scaleEffect(x: active || reduceMotion ? 1 : 0, anchor: active ? .leading : .trailing)
-                    .opacity(active || !reduceMotion ? 1 : 0)
-            }
-            .animation(SheetMotion.resolved(Motion.disclosure, reduceMotion), value: active)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Prepared for: the name at Large Title over its rule. Answered, an ink name; asked, the system
-/// text field with a Prep Cyan caret, limited to 24 characters (W-08, W-09); waiting or skipped,
-/// "Your name", dimmed.
-private struct NameLine: View {
-    let state: Welcome.Term
-    /// The name as given, shown while the field isn't open.
-    let shown: String
-    @Binding var draft: String
-    var focus: FocusState<WelcomeFocus?>.Binding
-    let submit: () -> Void
-
-    private let hint = "Saved on this device only. You can change it here on the welcome screen next time."
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: "Prepared for")
-                .textStyle(.callout)
-                .foregroundStyle(state == .active ? Color.brand : .muted)
-            value
-                .padding(.bottom, 14)
-            TermRule(active: state == .active)
-        }
-        .padding(.top, Space.gutter)
-    }
-
-    @ViewBuilder private var value: some View {
-        if state == .active {
-            TextField("", text: $draft, prompt: Text(verbatim: "Your name").foregroundStyle(Color.placeholder))
-                .textStyle(.largeTitle)
-                .foregroundStyle(.inkStrong)
-                .tint(.brand)
-                .autocorrectionDisabled()
-                #if os(iOS)
-                .textContentType(.givenName)
-                #endif
-                .submitLabel(.continue)
-                .onSubmit(submit)
-                .focused(focus, equals: .name)
-                .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
-                // The padded line is the target, not only the text.
-                .contentShape(.rect)
-                .onTapGesture { focus.wrappedValue = .name }
-                .accessibilityLabel("What should we call you?")
-                .accessibilityHint(hint)
-                .onChange(of: draft) { _, next in
-                    let cut = Welcome.limitName(next)
-                    if cut != next { draft = cut }
-                }
-        } else {
-            Text(verbatim: shown.isEmpty ? "Your name" : shown)
-                .textStyle(.largeTitle)
-                .foregroundStyle(shown.isEmpty ? Color.placeholder : .inkStrong)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 38, alignment: .leading)
-        }
-    }
-}
-
-/// A term: its label at Callout, its value at Title 2 on the right, over its rule. At accessibility
-/// sizes the label stacks over the value. With a chevron the term opens an editor (the welcome back).
+/// A term: its label at Callout, its value at Title on the right, over a hairline. At accessibility
+/// sizes the label stacks over the value. With a chevron the term opens its question.
 private struct TermRow: View {
     enum Value {
         /// An answer: ink.
         case text(String)
-        /// What an unanswered term will hold ("Your role"): dimmed.
-        case placeholder(String)
         /// A call to answer ("Add your name"): Prep Cyan.
         case prompt(String)
+
+        var text: String {
+            switch self {
+            case .text(let text), .prompt(let text): text
+            }
+        }
     }
 
     let label: String
     let value: Value
-    let state: Welcome.Term
     var chevron = false
     var rule = true
 
@@ -722,7 +1155,9 @@ private struct TermRow: View {
             }
             .padding(.vertical, 18)
             .frame(maxWidth: .infinity, minHeight: 59, alignment: .leading)
-            if rule { TermRule(active: state == .active) }
+            if rule {
+                Rectangle().fill(Color.cardBorder).frame(height: 1).accessibilityHidden(true)
+            }
         }
         // One element for VoiceOver: "Role, Investment Banking".
         .accessibilityElement(children: .combine)
@@ -731,172 +1166,25 @@ private struct TermRow: View {
     private var labelText: some View {
         Text(verbatim: label)
             .textStyle(.callout)
-            .foregroundStyle(state == .active ? Color.brand : .muted)
+            .foregroundStyle(.muted)
             .fixedSize(horizontal: true, vertical: false)
     }
 
     private var valueText: some View {
-        let (text, color): (String, Color) = switch value {
-        case .text(let text): (text, .inkStrong)
-        case .placeholder(let text): (text, .placeholder)
-        case .prompt(let text): (text, .brand)
-        }
-        return Text(verbatim: text)
+        let color: Color = if case .prompt = value { .brand } else { .inkStrong }
+        return Text(verbatim: value.text)
             .textStyle(.title)
             .foregroundStyle(color)
             .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var chevronMark: some View {
         if chevron {
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.muted)
+            Image(icon: "lucide.chevron-right")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.iconMuted)
                 .accessibilityHidden(true)
-        }
-    }
-}
-
-/// The six roles, one tap each, under the Role term: the chosen one bold Prep Cyan on Brand Soft,
-/// no check (the owner's rule for rows the app draws itself). Choosing one sets the role at once
-/// (W-10, the same setting as the "Preparing for" picker) and taps a selection haptic.
-private struct RoleChoices: View {
-    var focus: FocusState<WelcomeFocus?>.Binding
-
-    @Environment(RoleStore.self) private var roles
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        VStack(spacing: Space.hair) {
-            ForEach(Curriculum.ROLES, id: \.self) { role in
-                row(role)
-            }
-        }
-        .padding(.vertical, Space.snug)
-        .transition(.opacity)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("What are you preparing for?")
-        .sensoryFeedback(.selection, trigger: roles.role)
-        .animation(SheetMotion.resolved(Motion.control, reduceMotion), value: roles.role)
-    }
-
-    private func row(_ role: String) -> some View {
-        let chosen = role == roles.role
-        return Button {
-            roles.setRole(role)
-        } label: {
-            Text(verbatim: role)
-                .textStyle(chosen ? .title : .bodyMedium)
-                .foregroundStyle(chosen ? Color.brand : .inkStrong)
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 14)
-                .padding(.vertical, Space.snug)
-                .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
-                .background(chosen ? Color.brandSoft : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-        .focused(focus, equals: .role(role))
-        .accessibilityAddTraits(chosen ? .isSelected : [])
-    }
-}
-
-/// The interview date, the same one Home counts down to, from today on; optional (W-11). The
-/// system's calendar, shown inline under the Interview term, writes only the student's own pick, so
-/// Continue waits for it as the web's empty input does. On iOS it is the multiple-date calendar
-/// keeping one day, the one system calendar with nothing chosen until a tap (tapping the chosen day
-/// clears it). The Mac has no such calendar: its calendar always shows a day (today until the
-/// student picks one) and records only a change, so while nothing is chosen a "Today" link under it
-/// picks today in one click; the month arrows only browse.
-private struct DateCalendar: View {
-    @Binding var date: String
-    var focus: FocusState<WelcomeFocus?>.Binding
-    @Environment(\.calendar) private var calendar
-
-    private let explainer = "Home counts down to it, and the placement test plans your weeks around it."
-
-    var body: some View {
-        picker
-            .padding(.top, Space.tight)
-            .transition(.opacity)
-    }
-
-    private var picker: some View {
-        let today = calendar.startOfDay(for: Date(timeIntervalSince1970: Progress.now() / 1000))
-        #if os(iOS)
-        let days = Binding(
-            get: { Set(Welcome.day(date).map { [calendar.dateComponents([.calendar, .era, .year, .month, .day], from: $0)] } ?? []) },
-            set: { date = Welcome.pick($0, previous: date, calendar: calendar) })
-        return MultiDatePicker("When is your interview?", selection: days, in: today...)
-            .labelsHidden()
-            // Its natural height: given the page's room it would stretch its weeks to fill it.
-            .fixedSize(horizontal: false, vertical: true)
-            // The design's calendar card (Surface, Card Border, 20 pt corners): the system
-            // calendar's own inset reads as part of the card instead of a shifted column.
-            .padding(Space.tight)
-            .background(.surface, in: RoundedRectangle(cornerRadius: Corner.card, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder) }
-            .frame(maxWidth: 400)
-            .focused(focus, equals: .date)
-            .accessibilityHint(explainer)
-        #else
-        return VStack(alignment: .leading, spacing: 8) {
-            DatePicker(
-                "When is your interview?",
-                selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
-                in: today...,
-                displayedComponents: .date
-            )
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .focused(focus, equals: .date)
-            .accessibilityHint(explainer)
-            // The calendar shows today already chosen, so clicking it changes nothing.
-            if date.isEmpty {
-                Button("Today") { date = Welcome.dayText(today) }
-                    .buttonStyle(.link)
-            }
-        }
-        .frame(maxWidth: 400, alignment: .leading)
-        #endif
-    }
-}
-
-/// The signing: a Prep Cyan swash drawn left to right over 480 ms (ease-out) above a hairline, under
-/// the last term. Under Reduce Motion it appears whole.
-private struct Signature: View {
-    let drawn: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            Rectangle().fill(Color.cardBorder).frame(height: 1).offset(y: 52)
-            Stroke()
-                .trim(from: 0, to: drawn || reduceMotion ? 1 : 0)
-                .stroke(Color.brand, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                .opacity(drawn || !reduceMotion ? 1 : 0)
-        }
-        .frame(height: 80)
-        .animation(reduceMotion ? SheetMotion.crossfade : SheetMotion.swash, value: drawn)
-        .accessibilityHidden(true)
-    }
-
-    /// The Figma swash (Signature 52:44), 302 by 80, stretched to the card's width.
-    private struct Stroke: Shape {
-        func path(in rect: CGRect) -> Path {
-            func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-                CGPoint(x: rect.minX + x / 302.094 * rect.width, y: rect.minY + y / 80 * rect.height)
-            }
-            var path = Path()
-            path.move(to: point(0.094, 46.118))
-            path.addCurve(to: point(82.094, 20.118), control1: point(32.094, 48.118), control2: point(50.094, 22.118))
-            path.addCurve(to: point(134.094, 42.118), control1: point(110.094, 18.118), control2: point(106.094, 42.118))
-            path.addCurve(to: point(238.094, 24.118), control1: point(168.094, 42.118), control2: point(194.094, 26.118))
-            path.addCurve(to: point(298.094, 26.118), control1: point(260.094, 23.118), control2: point(280.094, 24.118))
-            return path
         }
     }
 }
@@ -905,33 +1193,31 @@ private struct Signature: View {
 
 /// What can hold focus on the welcome.
 private enum WelcomeFocus: Hashable {
-    case main, name, date, role(String), changeRole, changeName
+    case main, name, date, role(String), goal(Int), changeRole, changeName
 }
 
-/// The card's motion, from the Figma spec ("Welcome: the term sheet"): the rise and the moves use
-/// the app's springs, the swash is its own 480 ms ease-out, and under Reduce Motion every move is
-/// a 150 ms crossfade.
+/// Under Reduce Motion every move is a 150 ms crossfade.
 private enum SheetMotion {
     static let crossfade = Animation.easeInOut(duration: 0.15)
-    static let swash = Animation.easeOut(duration: 0.48)
 
     static func resolved(_ animation: Animation, _ reduceMotion: Bool) -> Animation {
         reduceMotion ? crossfade : animation
     }
 }
 
-/// The welcome's full screen on Page: a top bar (the logo, or the navigation row), the heading and
-/// the card, and the main action pinned to the bottom on every step so it stays in one place, in
-/// reach, above the keyboard. `anchored` sits the heading and card low above the action (the
-/// landing, the finish, the welcome back); otherwise the card sits at the top under the bar.
-/// It's one scroll view, so a tall card (the six roles, the calendar, large text) scrolls clear of
-/// the bars instead of shrinking. The heading fades in, then the card rises 24 pt a beat later,
-/// once.
-private struct WelcomeStage<Top: View, Heading: View, Sheet: View, Actions: View>: View {
-    let anchored: Bool
+/// The welcome's full screen on Page: a top bar (the logo, or Back with the progress bar), the
+/// content, and the main action pinned to the bottom on every screen so it stays in one place, in
+/// reach, above the keyboard. `centered` sits the content in the middle of the room (the intro and
+/// the welcome back); otherwise it starts at the top under the bar. It's one scroll view, so tall
+/// content (the six roles, the calendar, large text) scrolls clear of the bars instead of
+/// shrinking. A new `page` slides in 12 pt from the side it comes from as the old one fades; the
+/// whole screen rises 24 pt as it first shows.
+private struct WelcomeStage<Top: View, Content: View, Actions: View>: View {
+    let centered: Bool
+    let page: Int
+    let forward: Bool
     private let top: Top
-    private let heading: Heading
-    private let sheet: Sheet
+    private let content: Content
     private let actions: Actions
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -939,54 +1225,47 @@ private struct WelcomeStage<Top: View, Heading: View, Sheet: View, Actions: View
     @State private var room: CGFloat = 0
     @State private var topBar: CGFloat = 0
     @State private var bottomBar: CGFloat = 0
-    @State private var headingIn = false
-    @State private var sheetIn = false
+    @State private var shown = false
 
     init(
-        anchored: Bool,
-        @ViewBuilder top: () -> Top, @ViewBuilder heading: () -> Heading,
-        @ViewBuilder sheet: () -> Sheet, @ViewBuilder actions: () -> Actions
+        centered: Bool, page: Int, forward: Bool,
+        @ViewBuilder top: () -> Top, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions
     ) {
-        self.anchored = anchored
+        self.centered = centered
+        self.page = page
+        self.forward = forward
         self.top = top()
-        self.heading = heading()
-        self.sheet = sheet()
+        self.content = content()
         self.actions = actions()
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if anchored {
-                    heading
-                        .opacity(headingIn ? 1 : 0)
-                        .transition(.opacity)
-                    Color.clear.frame(height: 32)
-                }
-                sheet
-                    .opacity(sheetIn ? 1 : 0)
-                    .offset(y: sheetIn || reduceMotion ? 0 : 24)
+            ZStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .id(page)
+                    .transition(slide)
             }
-            .padding(.bottom, anchored ? Space.section : Space.base)
+            .padding(.top, Space.tight)
+            .padding(.bottom, Space.loose)
             .padding(.horizontal, Space.gutter)
             .frame(maxWidth: Self.column + 2 * Space.gutter)
             .frame(maxWidth: .infinity)
-            .frame(minHeight: max(0, room - topBar - bottomBar), alignment: anchored ? .bottom : .top)
-            // Under Reduce Motion the card doesn't travel: each layout is its own view and they
-            // crossfade.
-            .id(reduceMotion ? anchored : true)
+            .frame(minHeight: max(0, room - topBar - bottomBar), alignment: centered ? .center : .top)
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown || reduceMotion ? 0 : 24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         // Page behind the scrolling content, so the bars' edge effect fades into Page, not white,
-        // and soft, so the card's shadow isn't cut by a hairline above the action.
+        // and soft, so a card's shadow isn't cut by a hairline above the action.
         .background(.page)
         .scrollEdgeEffectStyle(.soft, for: .all)
         .safeAreaBar(edge: .top, spacing: 0) {
             ZStack { top }
                 .frame(maxWidth: Self.column + 2 * Space.gutter)
                 .frame(maxWidth: .infinity)
-                .opacity(headingIn ? 1 : 0)
+                .opacity(shown ? 1 : 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topBar = $0 }
         }
         .safeAreaBar(edge: .bottom, spacing: 0) {
@@ -999,21 +1278,21 @@ private struct WelcomeStage<Top: View, Heading: View, Sheet: View, Actions: View
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }
         .task {
-            if reduceMotion {
-                withAnimation(SheetMotion.crossfade) { headingIn = true; sheetIn = true }
-                return
-            }
-            withAnimation(.easeOut(duration: 0.25)) { headingIn = true }
-            try? await Task.sleep(for: .milliseconds(140))
-            withAnimation(Motion.morph) { sheetIn = true }
+            withAnimation(reduceMotion ? SheetMotion.crossfade : Motion.morph) { shown = true }
         }
+    }
+
+    /// In from the side it comes from, out as a fade; only a fade under Reduce Motion.
+    private var slide: AnyTransition {
+        if reduceMotion { return .opacity }
+        return .asymmetric(insertion: .opacity.combined(with: .offset(x: forward ? 12 : -12)), removal: .opacity)
     }
 
     /// The column's width: the phone's, or a centred one on an iPad or a Mac.
     private static var column: CGFloat { 560 }
 }
 
-/// The logo at the top left, with the heading and the card low on the page.
+/// The logo at the top left.
 private struct LogoBar: View {
     var body: some View {
         Logo(height: 21.5)
@@ -1023,40 +1302,47 @@ private struct LogoBar: View {
     }
 }
 
-/// The navigation row above a question: Back (a Surface circle) leading, a tertiary action
-/// trailing (Skip, Not sure yet, Cancel), then 12 pt of air above the card.
+/// The row above a question: Back leading, the progress bar through the questions, and a tertiary
+/// action trailing (Skip, Not sure yet, Cancel).
 private struct WelcomeNav<Trailing: View>: View {
     let back: (() -> Void)?
+    /// The question shown, for the progress bar; nil shows none.
+    let step: Welcome.Step?
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: Space.tight) {
             if let back {
                 Button(action: back) {
                     Image(icon: "lucide.arrow-left")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(.inkStrong)
                         .frame(width: 44, height: 44)
-                        .background(.surface, in: Circle())
-                        .overlay { Circle().strokeBorder(.cardBorder) }
-                        .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
-                        .contentShape(Circle())
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Back")
             }
-            Spacer(minLength: 0)
+            if let step {
+                ProgressView(value: Welcome.progress(step))
+                    .progressViewStyle(MeterStyle(track: .tab, height: 10, fill: .brand))
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel("Setup")
+                    .accessibilityValue("Step \(step.rawValue + 1) of \(Welcome.ASKED)")
+            } else {
+                Spacer(minLength: 0)
+            }
             trailing
         }
-        .padding(.leading, Space.base)
+        .padding(.leading, Space.hair)
         .padding(.trailing, Space.snug)
-        .padding(.bottom, Space.snug)
-        .frame(minHeight: 44 + Space.snug)
+        .padding(.vertical, Space.hair)
+        .frame(minHeight: 52)
     }
 }
 
-/// The screen's main action: Ink Strong, the large 52 pt pill across the column.
-private struct MainPill: View {
+/// The screen's main action: the chunky Brand button across the column, the large pill's 52 pt.
+private struct MainButton: View {
     let title: String
     var enabled = true
     let action: () -> Void
@@ -1065,14 +1351,14 @@ private struct MainPill: View {
         Button(action: action) {
             Text(verbatim: title).frame(maxWidth: .infinity)
         }
-        .pillButton(.primary, size: .large)
+        .buttonStyle(ChunkyButtonStyle(height: 52))
         .disabled(!enabled)
     }
 }
 
 // MARK: - Type
 
-/// Display, for the welcome itself; a long name steps down to Large Title.
+/// Display, for the welcome's lines; a long name steps down to Large Title.
 private struct DisplayText: View {
     let text: String
     var long = false

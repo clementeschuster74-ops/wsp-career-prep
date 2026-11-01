@@ -246,7 +246,7 @@ a Dynamic Type style (`relativeTo:`), so text grows with the student's reading s
 
 iPhone and iPad sizes, then the Mac's (the website's desktop scale):
 
-- **Display** (600, 34 pt / Mac 52 pt, -0.04em, scales with Large Title): the welcome screen only.
+- **Display** (600, 34 pt / Mac 52 pt, -0.04em, scales with Large Title): the welcome only (its intro lines and greetings).
 - **Headline** (600, 28 pt, -0.035em, with Title): page headings where the website has them.
 - **Title** (600, 17 pt / Mac 15 pt, -0.015em, with Headline): section headings, question prompts.
 - **Body** (400, 16 pt / Mac 13.5 pt, with Body): answers, coach messages, descriptions.
@@ -316,6 +316,9 @@ the system. The desk is flat: depth on content is tonal (Paper, Surface, Row, Ta
 where surfaces meet. The question card keeps the website's soft two-layer lift, and the AI Coach's
 composer a faint one (after ChatGPT's, owner 2026-10-23); nothing else on the desk carries a resting
 shadow.
+The Duolingo lips (owner 2026-10-31) are not shadows: Home's Start mock, the Path nodes, and the
+welcome's main button and choice cards sit on a darker lip of their own color and sink onto it while
+pressed (`ChunkyButtonStyle`).
 
 **The Glass-Is-Chrome Rule.** Liquid Glass only on system chrome: the tab bar, toolbars and their
 items, system sheets and popovers. Content uses the website's flat surfaces (Card with Card Border,
