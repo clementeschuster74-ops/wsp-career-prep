@@ -131,6 +131,70 @@ struct ActionMenu<Label: View>: View {
     }
 }
 
+extension View {
+    /// The same panel, opened from this view by something else: a keyboard bar's button, whose own
+    /// view goes when the keyboard does, opens it from the row being typed in.
+    func actionMenu(isPresented: Binding<Bool>, title: String, items: [ActionMenuItem]) -> some View {
+        modifier(ActionMenuPresenter(isPresented: isPresented, title: title, items: items))
+    }
+}
+
+private struct ActionMenuPresenter: ViewModifier {
+    @Binding var isPresented: Bool
+    let title: String
+    let items: [ActionMenuItem]
+
+    @State private var open = false
+    @State private var chosen: (() -> Void)?
+    #if os(iOS)
+    @State private var room = ScrollRoom()
+    #endif
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        content
+            .background(ScrollRoomProbe(room: room))
+            .onChange(of: isPresented) {
+                guard isPresented else { return }
+                // Scrolls the page to make room first, as ActionMenu does, then opens from the view.
+                let wait = room.makeRoom(ActionMenu<EmptyView>.height(of: items))
+                Task {
+                    try? await Task.sleep(for: .milliseconds(wait ? 320 : 0))
+                    var still = Transaction()
+                    still.disablesAnimations = true
+                    withTransaction(still) { open = true }
+                }
+            }
+            .fullScreenCover(isPresented: $open, onDismiss: run) {
+                ActionMenuPanel(title: title, items: items, note: nil, anchor: room.frameInWindow ?? .zero, opensUp: false) { action in
+                    chosen = action
+                    var still = Transaction()
+                    still.disablesAnimations = true
+                    withTransaction(still) { open = false }
+                }
+                .presentationBackground(.clear)
+            }
+        #else
+        content
+            .popover(isPresented: $isPresented, arrowEdge: .top) {
+                ActionMenuRows(items: items, note: nil) { action in
+                    chosen = action
+                    isPresented = false
+                }
+                .padding(6).frame(minWidth: 220)
+            }
+            .onChange(of: isPresented) { if !isPresented { run() } }
+        #endif
+    }
+
+    private func run() {
+        isPresented = false
+        guard let action = chosen else { return }
+        chosen = nil
+        action()
+    }
+}
+
 private struct ActionMenuPanel: View {
     let title: String
     let items: [ActionMenuItem]

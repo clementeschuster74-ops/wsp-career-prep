@@ -196,7 +196,9 @@ private struct StreakToast: View {
         .padding(.leading, 12)
         .padding(.trailing, 18)
         .frame(minHeight: 48)
-        .glassEffect(.regular, in: .capsule)
+        // Solid, as the web's menu panel (the Little-Glass Rule).
+        .background(Color.surface, in: .capsule)
+        .overlay(Capsule().strokeBorder(.cardBorder))
         .shadow(color: .black.opacity(0.12), radius: 15, y: 10)
         .fixedSize(horizontal: false, vertical: true)
         // The announcement says it; a touch passes through to what is underneath.
