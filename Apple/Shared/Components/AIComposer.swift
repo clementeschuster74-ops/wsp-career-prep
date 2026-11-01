@@ -926,8 +926,8 @@ struct ComposerFileChips: View {
                 Text(file.name)
                     .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.ink)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button {
                     guard files.indices.contains(index) else { return }
                     files.remove(at: index)

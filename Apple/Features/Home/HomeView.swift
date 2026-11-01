@@ -9,7 +9,7 @@ import SwiftUI
 // Home"), every piece of the web's Home kept, each tile naming itself inside:
 //   Greeting         Large Title, with the interview countdown under it when there is one.
 //   Your next step   the hero tile: the step's name, the five stages, the stage's picture, "Start mock".
-//   This week        the weekly goal and the level, two half tiles, each opening its sheet.
+//   Today            the question of the day and the level, two half tiles (the weekly goal is in the bar).
 //   Up next          the plan's other steps (the hero's "Or instead"); the first screen ends here.
 //   Pick up where you left off (Quick actions), Upcoming dates, the four counts, Score trend, Weak
 //   spots, Mock interviews, By topic, Achievements: full-width tiles.
@@ -142,6 +142,11 @@ struct HomeView: View {
             // The streak; on iPhone the profile's initials follow, a fixed space apart, without
             // glass of their own.
             .toolbar {
+                // The weekly goal, then the streak (owner, 2026-11-01: the goal beside the flame).
+                ToolbarItem(placement: .primaryAction) {
+                    WeeklyGoalBarItem(progress: progress)
+                }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .primaryAction) {
                     StreakBarItem(progress: progress, next: data.nextItem)
                 }

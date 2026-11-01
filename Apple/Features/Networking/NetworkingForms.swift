@@ -209,31 +209,32 @@ private struct CrmContactForm: View {
         return options
     }
 
-    /// The saved firms, then the directory's by type: `firmOptions`.
+    /// The saved firms, then the directory's by type: `firmOptions`. A select, the chosen firm bold
+    /// Prep Cyan on Brand Soft, each group under its heading (as CrmContactPicker's SelectRow).
     private var firmPicker: some View {
         let saved = store.data.firms.filter { !$0.archived || $0.id == initial.firmId }
         let names = Set(saved.map { $0.name.lowercased() })
         let indexed = Array(screen.directory.firms.enumerated())
-        return Picker("Firm", selection: $firmChoice) {
-            Text("No firm linked").tag("")
-            if !saved.isEmpty {
-                Section("Your firms") { ForEach(saved) { Text($0.name).tag($0.id) } }
-            }
-            if !initial.firmId.isEmpty, !saved.contains(where: { $0.id == initial.firmId }) {
-                Text("Unavailable link — select a replacement").tag(initial.firmId)
-            }
-            ForEach(["Investment banking", "Private equity", "Asset management"], id: \.self) { group in
-                let matches = indexed.filter { $0.element.type == group && !names.contains($0.element.name.lowercased()) }
-                if !matches.isEmpty {
-                    Section("Add from directory · \(group)") {
-                        ForEach(matches, id: \.offset) { Text($0.element.name).tag("directory:\($0.offset)") }
-                    }
-                }
+        var items: [ActionMenuItem] = []
+        var labels: [String: String] = ["": "No firm linked"]
+        func add(_ label: String, _ value: String, heading: String? = nil, startsGroup: Bool = false) {
+            labels[value] = label
+            items.append(ActionMenuItem(label: label, selected: firmChoice == value, startsGroup: startsGroup, heading: heading) { firmChoice = value })
+        }
+        add("No firm linked", "")
+        for (index, firm) in saved.enumerated() {
+            add(firm.name, firm.id, heading: index == 0 ? "Your firms" : nil, startsGroup: index == 0)
+        }
+        if !initial.firmId.isEmpty, !saved.contains(where: { $0.id == initial.firmId }) {
+            add("Unavailable link — select a replacement", initial.firmId, startsGroup: true)
+        }
+        for group in ["Investment banking", "Private equity", "Asset management"] {
+            let matches = indexed.filter { $0.element.type == group && !names.contains($0.element.name.lowercased()) }
+            for (index, match) in matches.enumerated() {
+                add(match.element.name, "directory:\(match.offset)", heading: index == 0 ? "Add from directory · \(group)" : nil, startsGroup: index == 0)
             }
         }
-        #if os(iOS)
-        .pickerStyle(.navigationLink)
-        #endif
+        return MenuRow(title: "Firm", value: labels[firmChoice] ?? "", items: items)
     }
 
     private func save() {

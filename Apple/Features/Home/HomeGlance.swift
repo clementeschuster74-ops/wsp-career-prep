@@ -2,15 +2,15 @@ import SwiftUI
 
 // The weekly goal and the level (src/components/home/Home.tsx `StatStrip`, report/Dashboard.tsx
 // `WeeklyGoal`), each opening its sheet: the goal's ring with − and + (5 to 50, saved at once) and
-// the week's days, and the level's ladder with how it's worked out. They are two half tiles of the
-// bento, side by side and as tall as each other (`ThisWeekTiles`): the count with the days as dots,
-// today ringed, and the level with what the next one takes. The four counts are Your progress's
-// first tile (`CountsGrid`, below). At accessibility text sizes the tiles stack.
+// the week's days, and the level's ladder with how it's worked out. The goal sits in the bar beside
+// the streak (`WeeklyGoalBarItem`, owner 2026-11-01); under the hero, the question of the day and
+// the level are two half tiles (`ThisWeekTiles`), the level with what the next one takes. The four counts are Your progress's first tile
+// (`CountsGrid`, below).
 //
 // Native touches: the ring easing to a new goal, one haptic per step and one when the goal is
 // reached, system sheets.
 
-/// This week: the weekly goal beside the level, two half tiles `spacing` apart and as tall as each
+/// The question of the day beside the level, two half tiles `spacing` apart and as tall as each
 /// other; stacked at accessibility sizes.
 struct ThisWeekTiles: View {
     let progress: Progress.State
@@ -24,12 +24,50 @@ struct ThisWeekTiles: View {
             ? AnyLayout(VStackLayout(spacing: spacing))
             : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
         layout {
-            WeeklyGoalCell(progress: progress).homeGroupCard()
+            DailyQuestionCell().homeGroupCard()
             LevelCell(report: report).homeGroupCard()
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("This week")
+    }
+}
+
+/// The question of the day (owner, 2026-11-01: a tile left of the level), the same one the Home
+/// Screen widget shows; a tap opens it.
+private struct DailyQuestionCell: View {
+    @Environment(\.content) private var catalog
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        if let question = HomeRules.dailyQuestion(in: catalog) {
+            Button {
+                router.openAddress("/questions/\(question.number)", in: catalog)
+            } label: {
+                VStack(alignment: .leading, spacing: Space.hair) {
+                    Text("Question of the day")
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
+                    // Callout Medium, so a long question keeps the row near the level's height.
+                    Text(verbatim: question.q)
+                        .textStyle(.calloutMedium)
+                        .foregroundStyle(.inkStrong)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(Space.base)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            #if os(iOS)
+            .hoverEffect(.highlight)
+            #endif
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Question of the day: \(question.q)")
+            .accessibilityHint("Opens the question")
+            .accessibilityAddTraits(.isButton)
+        }
     }
 }
 
@@ -178,56 +216,50 @@ private struct LevelSheet: View {
     }
 }
 
-/// The weekly goal (Dashboard.tsx `WeeklyGoal`): the count this week against the goal, and the days
-/// practiced as dots under it, today ringed. It opens the goal's sheet. Reached, the count turns
-/// Progress Green with a check.
-private struct WeeklyGoalCell: View {
+/// The weekly goal in the bar, beside the streak (owner, 2026-11-01): a small ring filling with
+/// this week's count, the count over the goal beside it, and the goal's sheet on a tap. Reached, the
+/// ring is Progress Green.
+struct WeeklyGoalBarItem: View {
     let progress: Progress.State
 
     @Environment(GoalsStore.self) private var goalsStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editing = false
 
     var body: some View {
         let goal = goalsStore.goals.weeklyGoal
         let done = Activity.practiceThisWeek(progress)
         let reached = done >= goal
-        let week = Activity.weekByDay(progress)
+        let part = min(1, Double(done) / Double(max(1, goal)))
         Button {
             editing = true
         } label: {
-            VStack(alignment: .leading, spacing: Space.hair) {
-                Text("Weekly goal")
-                    .textStyle(.callout)
-                    .foregroundStyle(.muted)
-                HStack(spacing: 6) {
-                    Text("\(done) of \(goal)")
-                        .textStyle(.title1)
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .foregroundStyle(reached ? Color.progress : Color.inkStrong)
-                    if reached {
-                        Image(icon: "lucide.check")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(.progress)
-                            .accessibilityHidden(true)
-                    }
+            HStack(spacing: 6) {
+                ZStack {
+                    Circle().stroke(Color.ink.opacity(0.12), lineWidth: 4)
+                    Circle()
+                        .trim(from: 0, to: part)
+                        .stroke(reached ? Color.progress : Color.meter, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .opacity(part > 0 ? 1 : 0)
                 }
-                WeekDots(week: week)
-                    .padding(.top, 10)
+                .frame(width: 24, height: 24)
+                .animation(reduceMotion ? nil : Motion.control, value: part)
+                Text(verbatim: "\(done)/\(goal)")
+                    .font(.inter(.bold, size: 17, relativeTo: .headline))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .foregroundStyle(reached ? Color.progress : Color.inkStrong)
+                    // One short line: the bar would otherwise break "0/5" in two.
+                    .fixedSize()
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(Space.base)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Weekly goal, \(GoalRing.sentence(done: done, goal: goal))")
-        .accessibilityValue(WeekDots.summary(week))
+        .accessibilityValue(WeekDots.summary(Activity.weekByDay(progress)))
         .accessibilityHint("Change weekly goal")
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $editing) {

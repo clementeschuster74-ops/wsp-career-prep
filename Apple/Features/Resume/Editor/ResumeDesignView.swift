@@ -10,8 +10,8 @@ import SwiftUI
 //
 // Controls (rb-notes "ResumeDesign"): the web's selects are menu rows opening the web's own menu
 // (`MenuRow`, no Liquid Glass, owner 2026-10-31); Name case, Contact
-// separator and List style are segmented (a menu at accessibility sizes, where four words can't
-// share a row); the web's slider and number field are one Stepper showing the exact value, at the
+// separator and List style are segmented (a menu where their words won't fit the row, at a narrow
+// width or a larger text size); the web's slider and number field are one Stepper showing the exact value, at the
 // web's steps and limits, spacing stored in points and shown in inches as the web shows it; the
 // two switches are Toggles; "Show work experience by" is an inline Picker with the web's little
 // diagrams; the role styles are button-style Toggles, Normal clearing them. The web's hidden hints
@@ -232,19 +232,8 @@ struct ResumeDesignView: View {
                 ? library.current?["presentation"]?["format"]?["headerAlign"]?.textValue ?? "auto"
                 : format[key]?.textValue ?? ""
             let selection = Binding(get: { value }, set: { set(key, .string($0)) })
-            if let faces = Self.segments[key], !typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(label)
-                    Picker(label, selection: selection) {
-                        ForEach(options, id: \.id) { option in
-                            Text(verbatim: faces[option.id]?.face ?? option.label)
-                                .accessibilityLabel(faces[option.id]?.name ?? option.label)
-                                .tag(option.id)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                }
+            if let faces = Self.segments[key] {
+                ResumeFaceRow(label: label, options: options, faces: faces, selection: selection)
             } else {
                 MenuRow(title: label, value: options.first { $0.id == value }?.label ?? value,
                               items: options.map { option in
@@ -420,6 +409,56 @@ struct ResumeDesignView: View {
     }
 }
 
+/// A choice drawn as the web's segmented control (Name case, Contact separator, List style), or as
+/// a menu row when its words wouldn't fit the row at this width and text size (never truncated).
+private struct ResumeFaceRow: View {
+    let label: String
+    let options: [(id: String, label: String)]
+    let faces: [String: (face: String, name: String)]
+    let selection: Binding<String>
+
+    @State private var width: CGFloat = 0
+    /// About one character of a segment's 13 pt label, and a segment's side padding.
+    @ScaledMetric(relativeTo: .footnote) private var glyph: CGFloat = 7.5
+    @ScaledMetric(relativeTo: .footnote) private var padding: CGFloat = 14
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Every segment as wide as the longest face, as the system draws them.
+    private var fits: Bool {
+        guard !typeSize.isAccessibilitySize else { return false }
+        let longest = options.map { (faces[$0.id]?.face ?? $0.label).count }.max() ?? 1
+        return width == 0 || width >= CGFloat(options.count) * (CGFloat(longest) * glyph + padding)
+    }
+
+    var body: some View {
+        SwiftUI.Group {
+            if fits {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(label)
+                    Picker(label, selection: selection) {
+                        ForEach(options, id: \.id) { option in
+                            Text(verbatim: faces[option.id]?.face ?? option.label)
+                                .accessibilityLabel(faces[option.id]?.name ?? option.label)
+                                .tag(option.id)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+            } else {
+                MenuRow(title: label, value: options.first { $0.id == selection.wrappedValue }?.label ?? selection.wrappedValue,
+                        items: options.map { option in
+                            ActionMenuItem(label: option.label, selected: option.id == selection.wrappedValue) { selection.wrappedValue = option.id }
+                        })
+                        // As tall as the stepper rows beside it; the row still taps at 44 pt.
+                        .padding(.vertical, -7)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
 /// Accent color and Link color: the web's 11 swatches, then the system ColorPicker for any other.
 /// The picker reports every color while it's open, so its choice is saved once it settles.
 struct ResumeColorRow: View {
@@ -447,7 +486,7 @@ struct ResumeColorRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 44), spacing: 4), count: 6), spacing: 4) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 4)], spacing: 4) {
                 ForEach(Self.swatches, id: \.hex) { swatch in
                     let chosen = value.lowercased() == swatch.hex
                     Button { onChoose(swatch.hex) } label: {

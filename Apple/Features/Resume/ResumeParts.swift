@@ -42,12 +42,6 @@ extension View {
         padding(.horizontal, -Space.base)
     }
 
-    /// A Form row set to the redesign's gutter (20 side, no extra height), for rows that draw
-    /// their own padding.
-    func resumeRowInsets(vertical: CGFloat = 0) -> some View {
-        listRowInsets(EdgeInsets(top: vertical, leading: Space.gutter, bottom: vertical, trailing: Space.gutter))
-    }
-
     /// A Form row with no card behind it (a heading, a button, the tabs) that spans the card's width.
     func resumeBareRow(top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
         listRowBackground(Color.clear)

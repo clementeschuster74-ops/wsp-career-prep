@@ -403,18 +403,28 @@ struct StreakBarItem: View {
         let streak = Activity.streakState(days)
         let doneToday = days.contains(Activity.dayKey(Progress.now()))
         let lit = HomeRules.flame(current: streak.current, doneToday: doneToday) == .lit
+        let scale = HomeRules.flameScale(streak.current)
         Button {
             open = true
         } label: {
             HStack(spacing: 4) {
-                // The fill is always there (Tab until lit), so the coral can come in.
+                // The fill is always there (Tab until lit), so the coral can come in. It keeps its
+                // 28 pt in the bar and draws bigger over it as the run grows; lit, it glows and flickers.
                 DuotoneIcon("flame", fill: lit ? Color.tierAlways : Color.tab, outline: lit ? .inkStrong : .iconFaint, size: 28)
-                    .keyframeAnimator(initialValue: 1.0, trigger: lights) { icon, scale in
-                        icon.scaleEffect(scale)
+                    .phaseAnimator(lit && !reduceMotion ? [0.0, 1.0] : [0.0]) { icon, phase in
+                        icon
+                            .scaleEffect(x: 1 - phase * 0.03, y: 1 + phase * 0.05, anchor: .bottom)
+                            .rotationEffect(.degrees(phase * 2 - 1), anchor: .bottom)
+                    } animation: { _ in .easeInOut(duration: 0.9) }
+                    .shadow(color: lit ? Color.tierAlways.opacity(0.45) : .clear, radius: 4 + 4 * scale)
+                    .scaleEffect(scale)
+                    .keyframeAnimator(initialValue: 1.0, trigger: lights) { icon, pop in
+                        icon.scaleEffect(pop)
                     } keyframes: { _ in
                         CubicKeyframe(reduceMotion ? 1 : 1.3, duration: 0.15)
                         SpringKeyframe(1, duration: 0.3)
                     }
+                    .padding(.horizontal, max(0, scale - 1) * 14)
                 Text(String(streak.current))
                     .font(.inter(.bold, size: 17, relativeTo: .headline))
                     .monospacedDigit()
