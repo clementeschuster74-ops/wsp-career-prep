@@ -52,11 +52,9 @@ struct HomeHero: View {
         let picked = steps.first { $0.id == pickId } ?? steps.first
         let hero = HomeRules.hero(data.here, data.hereItems, picked: picked, in: catalog)
         VStack(alignment: .leading, spacing: 0) {
-            header
             stage(hero)
-                .padding(.top, Space.hair)
             start(hero)
-                .padding(.top, Space.snug)
+                .padding(.top, Space.base)
         }
         // 16 pt inside the 1.5 pt ring, as every tile.
         .padding(17.5)
@@ -88,27 +86,28 @@ struct HomeHero: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// The step's name; the stage's picture, 56 pt tall, at the trailing edge (under it at
-    /// accessibility sizes, and none for a stage drawn with an icon).
+    /// "Your next step" over the step's name; the stage's picture, 80 pt tall, at the trailing edge
+    /// (under them at accessibility sizes, and none for a stage drawn with an icon).
     private func stage(_ hero: HomeRules.Hero) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
             : AnyLayout(HStackLayout(alignment: .top, spacing: Space.snug))
         return layout {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.hair) {
+                header
                 Text(verbatim: hero.title)
-                    .textStyle(.title1)
+                    .textStyle(.headline)
                     .foregroundStyle(.inkStrong)
+                    .accessibilityElement(children: .combine)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
             if let art = data.here.flatMap({ PathArt.image(of: $0.id) }) {
                 Image(art)
                     .resizable()
                     .scaledToFit()
-                    .frame(height: 56)
+                    .frame(height: 80)
                     .accessibilityHidden(true)
             }
         }

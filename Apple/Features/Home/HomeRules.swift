@@ -229,17 +229,6 @@ enum HomeRules {
         current > 0 && doneToday ? .lit : .grey
     }
 
-    /// The question of the day: the bank in order, one a day, counted in local days from a fixed date.
-    /// The Home Screen widget picks the same way from the same order (DailyQuestionWidget.swift,
-    /// scripts/sync-widget-content.sh), so the two always show one question.
-    nonisolated static func dailyQuestion(on date: Date = .now, calendar: Calendar = .current, in catalog: Catalog) -> Question? {
-        let all = catalog.all
-        guard !all.isEmpty else { return nil }
-        let start = calendar.startOfDay(for: Date(timeIntervalSinceReferenceDate: 0))
-        let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: date)).day ?? 0
-        return all[((days % all.count) + all.count) % all.count]
-    }
-
     /// How big the bar's flame draws, as Duolingo's grows with the run, on a log scale (owner,
     /// 2026-11-01): 10 days is its 28 pt, each tenfold run doubles it (100 days ≈ 2×), never under
     /// 0.85 or over 2.

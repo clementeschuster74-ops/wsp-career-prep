@@ -171,6 +171,15 @@ struct HomeViewTests {
         }
     }
 
+    /// The daily reminder's shortcut names the same next item as Home, for every golden student.
+    @Test func theReminderNamesHomesNextItem() async throws {
+        let catalog = try await ContentStore.shared.content()
+        for s in try Self.golden().scenarios {
+            let progress = try Progress.readBackup(s.backup, in: catalog).progress
+            #expect(HomeData.nextTitle(progress, role: s.role, in: catalog) == HomeData(progress, role: s.role, in: catalog).nextItem?.title, "\(s.label)")
+        }
+    }
+
     /// With no unfinished item (every stage done) the step is a mock interview.
     @Test func theDoneStateOffersAMock() async throws {
         let catalog = try await ContentStore.shared.content()

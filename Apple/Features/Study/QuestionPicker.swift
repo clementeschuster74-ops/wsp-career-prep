@@ -78,7 +78,7 @@ enum QuestionChooser {
             // `Questions.matchesSearch` over the given search text: bytes, as the web compares code units.
             found = pool.filter { x in
                 (difficulty == nil || x.difficulty == difficulty)
-                    && (q.isEmpty || searchText(x).utf8.firstRange(of: q.utf8) != nil)
+                    && (q.isEmpty || Utils.includes(searchText(x), q))
             }
         }
         let n = found.count

@@ -2510,7 +2510,7 @@ private struct ContentsPanel: View {
         let items = shownList.indices.compactMap { i -> ContentsItem? in
             let x = shownList[i]
             let shown = (!starredOnly || progress.state.starred[x.id] == true)
-                && (q.isEmpty || Utils.normalize("\(x.number) \(x.q)").utf8.firstRange(of: q.utf8) != nil)
+                && (q.isEmpty || Utils.includes(Utils.normalize("\(x.number) \(x.q)"), q))
             return shown ? ContentsItem(i: i, x: x) : nil
         }
         // A topic header before each run when the list spans topics and nothing is searched.

@@ -8,15 +8,16 @@ import SwiftUI
 // A compact bento (owner, 2026-10-29, "make it bento style", after the redesign's Figma "Redesign ·
 // Home"), every piece of the web's Home kept, each tile naming itself inside:
 //   Greeting         Large Title, with the interview countdown under it when there is one.
-//   Your next step   the hero tile, kept small: the step's name, the stage's picture, "Start mock".
-//   Today            a bento: the question of the day, tall, beside the level over the brain teasers.
-//   Up next          the plan's other steps (the hero's "Or instead"); the first screen ends here.
+//   Your next step   the hero tile: the step's name, the stage's picture, "Start mock".
+//   Shortcuts        Ask your coach beside Practice questions, then the level with its bar (the
+//                    owner's mockup, 2026-11-01).
+//   Up next          one card, the plan's next other step with a picture; the first screen ends here.
 //   Pick up where you left off (Quick actions), Upcoming dates, the four counts, Score trend, Weak
 //   spots, Mock interviews, By topic, Achievements: full-width tiles.
 // Tiles sit 12 pt apart on iPhone, 16 on iPad and Mac. iPhone: one column in that order, 20 pt
 // margins. iPad and Mac, where the main column keeps at least 380 pt: it (the hero, Up next, Pick up
-// where you left off, the progress tiles, By topic) runs beside a 340 pt rail (This week, Upcoming
-// dates, Achievements), at most 1120 wide; narrower (iPad portrait beside the sidebar) and at
+// where you left off, the progress tiles, By topic) runs beside a 340 pt rail (the shortcuts and
+// the level, Upcoming dates, Achievements), at most 1120 wide; narrower (iPad portrait beside the sidebar) and at
 // accessibility text sizes, one column. The practice streak is the top bar's flame. The greeting is
 // the bar's title on iPad and Mac; on iPhone it heads the page at Large Title and wraps.
 //
@@ -26,7 +27,7 @@ import SwiftUI
 // band shows once scrolling starts. Scrolling down also hides the iPhone tab bar
 // (`hidesTabBarOnScroll`).
 //
-// Native touches: bar items with the system's glass, system sheets and popovers, Dynamic Type
+// Native touches: plain bar items (no glass), system sheets and popovers, Dynamic Type
 // that wraps the chips and the rows.
 
 /// What Home and Path both read: readiness for the role, the path's stages and their
@@ -63,6 +64,14 @@ struct HomeData {
     /// The first unfinished one: what the streak's nudge opens.
     var nextItem: ReadyPath.Item? { hereItems.first { !$0.done } }
 
+    /// `nextItem`'s title alone, for the daily reminder on every save: titles don't need the mock
+    /// links, most of the cost.
+    static func nextTitle(_ progress: Progress.State, role: String, in catalog: Catalog) -> String? {
+        let report = Readiness.readiness(role, progress, in: catalog)
+        guard let here = ReadyPath.currentStage(ReadyPath.stages(report, progress.drills)) else { return nil }
+        return ReadyPath.stageItems(here.id, report, progress.drills, in: catalog).first { !$0.done }?.title
+    }
+
     /// The suggested interview of each kind the Mock Interviews stage counts (the Superday first,
     /// for a final round), opened at its setup (Home.tsx `useMockLinks`).
     static func mockLinks(_ role: String, _ progress: Progress.State, in catalog: Catalog) -> [Behavioral.MockKind: String] {
@@ -96,7 +105,7 @@ struct HomeTilesData {
     init(_ data: HomeData, in catalog: Catalog) {
         let progress = data.progress
         counts = HomeRules.counts(progress, role: data.role, in: catalog)
-        badges = Badges.badgeStatus(progress, data.role, in: catalog)
+        badges = Badges.badgeStatus(progress, data.role, ready: data.report, in: catalog)
         weak = Focus.focusAreas(progress.drills, progress.focus, progress.sessions, in: catalog).concepts
         quick = HomeRules.quickActions(progress, role: data.role, in: catalog)
         others = HomeRules.others(data.role, progress, in: catalog)
@@ -113,20 +122,39 @@ struct HomeView: View {
     @Environment(\.content) private var content
     @Environment(\.isRegularWidth) private var isRegularWidth
 
+    /// Home's data and what it was worked out from. After the first time it's worked out off the main
+    /// thread: with every question drilled it took 200 ms (Debug) per saved answer, and Home stays
+    /// live under a drill. The page shows the last data until the new one lands.
+    @State private var shown: (key: Key, data: HomeData, tiles: HomeTilesData)?
+
+    private struct Key: Equatable, Sendable {
+        let state: Progress.State
+        let role: String
+        let catalog: ObjectIdentifier
+    }
+
     // Explicit: the environment values are private.
     init() {}
 
     var body: some View {
         let progress = progressStore.state
         let role = roles.role
-        let data = HomeData(progress, role: role, in: content)
+        let key = Key(state: progress, role: role, catalog: ObjectIdentifier(content))
+        let (data, tiles) = shown.map { ($0.data, $0.tiles) } ?? Self.work(progress, role, content)
         let first = HomeRules.firstName(Student.studentName(learnerStore.learner.name))
         let greeting = HomeRules.greeting(returning: HomeRules.returning(progress), first: first)
         let countdown = HomeRules.countdown(days: goalsStore.goals.interviewDate.map { GoalsStore.daysUntil($0) })
         // The layout's own state lives in HomePage, so measuring it never works the data out again.
         HomePage(
-            data: data, tiles: HomeTilesData(data, in: content),
+            data: data, tiles: tiles,
             heading: isRegularWidth ? nil : (greeting, countdown))
+            .task(id: key) {
+                guard shown?.key != key else { return }
+                let catalog = content
+                let fresh = await Task.detached(priority: .userInitiated) { Self.work(progress, role, catalog) }.value
+                guard !Task.isCancelled else { return }
+                shown = (key, fresh.data, fresh.tiles)
+            }
             .background(.page)
             // Leaving Home leaves /home?plan on the web: a plan dialog asked for and not shown yet
             // (no plan, or no date) doesn't open later by surprise.
@@ -159,6 +187,11 @@ struct HomeView: View {
                 #endif
             }
     }
+
+    private nonisolated static func work(_ progress: Progress.State, _ role: String, _ catalog: Catalog) -> (data: HomeData, tiles: HomeTilesData) {
+        let data = HomeData(progress, role: role, in: catalog)
+        return (data, HomeTilesData(data, in: catalog))
+    }
 }
 
 /// The tiles in their scroll view, and the layout state the First Screen Rule needs.
@@ -176,19 +209,10 @@ private struct HomePage: View {
     @State private var frames: [Slot: Span] = [:]
     /// How far the page has scrolled, up to the largest lift (past it nothing here changes).
     @State private var scrolled: CGFloat = 0
-    /// How many plan steps Up next shows on iPhone: three, fewer when a long title would push its card
-    /// past the tab bar, so the first screen still ends at the end of Up next. `upNextEnd` is where
-    /// the card ended with that many rows showing.
-    @State private var upNextRows = 3
-    @State private var upNextEnd: UpNextEnd?
-
-    private struct UpNextEnd: Equatable {
-        var rows: Int
-        var maxY: CGFloat
-    }
 
     /// The tiles in reading order. Wide, the hero, Up next, Pick up where you left off, the progress
-    /// tiles and By topic make the main column; This week, Upcoming dates and Achievements the rail.
+    /// tiles and By topic make the main column; the shortcuts and the level, Upcoming dates and
+    /// Achievements the rail.
     private enum Slot: Int, CaseIterable {
         case hero, glance, upNext, pickUp, upcoming, progress, topics, achievements
     }
@@ -235,7 +259,7 @@ private struct HomePage: View {
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, Space.base)
+                    .padding(.bottom, Space.snug)
                 }
                 if wide {
                     HStack(alignment: .top, spacing: tileGap) {
@@ -285,21 +309,6 @@ private struct HomePage: View {
         } action: { next in
             if scrolled == 0 || next.width != fold.width { fold = next }
         }
-        // A new first screen starts again from three rows.
-        .onChange(of: fold) {
-            if upNextRows == 3 { fitUpNext() } else { upNextRows = 3 }
-        }
-    }
-
-    /// Takes a row off Up next when its tile, as just laid out, runs past the first screen's bottom
-    /// edge (until one is left), but only when the tiles above it end on the first screen: otherwise
-    /// Up next starts below it anyway (large text sizes) and keeps every row. Looks only at the page
-    /// at the top, and only ever takes rows off.
-    private func fitUpNext() {
-        let above = [Slot.hero, .glance].compactMap { frames[$0]?.maxY }.max() ?? 0
-        guard !wide, scrolled == 0, fold.visible > 0, upNextRows > 1, above <= fold.visible,
-              let end = upNextEnd, end.rows == upNextRows, end.maxY > fold.visible else { return }
-        upNextRows -= 1
     }
 
     private static let page = "home.page"
@@ -308,13 +317,13 @@ private struct HomePage: View {
         HomeHero(data: data)
     }
 
-    /// The weekly goal and the level, two half tiles.
+    /// Ask your coach and Practice questions, then the level.
     private var glance: some View {
-        ThisWeekTiles(progress: data.progress, report: data.report, spacing: tileGap)
+        HomeShortcuts(report: data.report, spacing: tileGap)
     }
 
     private var upNext: some View {
-        UpNextSection(data: data, others: tiles.others, limit: wide ? 5 : upNextRows)
+        UpNextSection(data: data, others: tiles.others)
     }
 
     private var pickUp: some View {
@@ -353,18 +362,12 @@ private struct HomePage: View {
     private func slot(_ which: Slot, @ViewBuilder content: () -> some View) -> some View {
         let shift = lift(column(which)).flatMap { which.rawValue >= $0.from.rawValue ? $0.by : nil } ?? 0
         let drawn = max(0, shift - scrolled)
-        // The rows Up next showed when this was laid out.
-        let rows = upNextRows
         return content()
             .onGeometryChange(for: Span.self) {
                 let f = $0.frame(in: .named(Self.page))
                 return Span(minY: f.minY - drawn, maxY: f.maxY - drawn)
             } action: {
                 frames[which] = $0
-                if which == .upNext {
-                    upNextEnd = UpNextEnd(rows: rows, maxY: $0.maxY)
-                    fitUpNext()
-                }
             }
             .padding(.bottom, tileGap)
             .offset(y: drawn)

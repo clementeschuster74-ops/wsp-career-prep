@@ -103,7 +103,7 @@ struct CurriculumSections: View {
     nonisolated static func matching(_ curriculum: [CurriculumSection], _ query: String) -> [Match] {
         let q = Utils.normalize(Utils.trim(query))
         // Bytes, as JavaScript's `includes` compares code units (see `Questions.matchesSearch`).
-        func has(_ text: String) -> Bool { Utils.normalize(text).utf8.firstRange(of: q.utf8) != nil }
+        func has(_ text: String) -> Bool { Utils.includes(Utils.normalize(text), q) }
         return curriculum.enumerated()
             .map { row, section in
                 Match(

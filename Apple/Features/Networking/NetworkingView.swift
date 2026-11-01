@@ -47,6 +47,7 @@ struct NetworkingView: View {
                 listPane
                     .navigationDestination(item: $screen.selection) { id in
                         CrmDetailView(section: screen.section, id: id, screen: screen, showsHeading: false)
+                            .tabBarSpace()
                     }
             }
         }

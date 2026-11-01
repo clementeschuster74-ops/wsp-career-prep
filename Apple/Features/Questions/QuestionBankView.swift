@@ -190,7 +190,7 @@ enum QuestionBank {
         if !view.tags.isEmpty, !view.tags.contains(where: { p.tags[x.id] == $0 }) { return false }
         if view.starred, p.starred[x.id] != true { return false }
         if let concept = view.concept, !concept.isEmpty, !Focus.conceptsOf(x, in: catalog).contains(concept) { return false }
-        return q.isEmpty || haystack(x).utf8.firstRange(of: q.utf8) != nil
+        return q.isEmpty || Utils.includes(haystack(x), q)
     }
 
     /// All questions hides what's never asked for the role (the student's own stay), behind

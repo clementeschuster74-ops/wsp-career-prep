@@ -16,7 +16,7 @@ node -e '
 const fs = require("fs");
 const content = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
 // The order of the app (Catalog.all): chapter by chapter, the questions of its sections sorted by
-// number, so the question of the day here is the one Home shows (HomeRules.dailyQuestion).
+// number, the order the widget walks one question a day (DailyQuestionWidget.swift).
 const digits = (x) => parseInt(x.number.replace(/\D/g, ""), 10) || 0;
 const rows = content.chapters
   .flatMap((c) => c.sections.flatMap((s) => content.questions[s.id] || []).sort((a, b) => digits(a) - digits(b)))
