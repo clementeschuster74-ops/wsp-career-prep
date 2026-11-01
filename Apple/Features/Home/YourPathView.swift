@@ -396,6 +396,11 @@ struct PathArt: Hashable {
     static func image(of stage: ReadyPath.StageId) -> String? {
         ART[stage]?.lazy.compactMap(\.image).first
     }
+
+    /// The question an illustration asks in its bubble, for the welcome's intro.
+    static func asks(_ image: String) -> String? {
+        ART.values.lazy.flatMap { $0 }.first { $0.image == image }?.say
+    }
 }
 
 private struct PathPicture: View {
