@@ -494,17 +494,29 @@ export function Sidebar({
     mobile ? 3 : Math.min(8, Math.max(0, room - pinnedShown.length)),
   )
   const shown = pinnedShown.length + recents.length
+  // The body's height and rows when some were last taken away: rows differ in height (a long title
+  // wraps), so adding one back to the same body and rows could overflow again and loop forever
+  const shrunkAt = useRef('')
+  const everyRow = [...pinned, ...recent, ...drills, ...study, ...mocks].map((r) => r.id).join()
   useLayoutEffect(() => {
     const body = bodyRef.current
     if (!body || mobile || !body.clientHeight) return
     const fit = () => {
-      const row = body.querySelector<HTMLElement>('[data-row]')
-      const height = row?.offsetHeight || 36
+      const rows = [...body.querySelectorAll<HTMLElement>('[data-row]')]
       const last = body.lastElementChild as HTMLElement | null
       const used = last ? last.offsetTop - body.offsetTop + last.offsetHeight + 16 : 0
-      const spare = body.clientHeight - used
-      if (spare < 0 && shown > 0) setRoom(Math.max(0, shown - Math.ceil(-spare / height)))
-      else if (spare >= height) setRoom((n) => (n > shown ? n : shown + Math.floor(spare / height)))
+      const at = `${body.clientHeight} ${everyRow}`
+      let spare = body.clientHeight - used
+      if (spare < 0 && shown > 0) {
+        // Off the end, by each row's own height, until the rest fit
+        let n = shown
+        while (n > 0 && spare < 0) spare += rows[--n]?.offsetHeight ?? 36
+        shrunkAt.current = at
+        setRoom(n)
+      } else if (at !== shrunkAt.current) {
+        const height = Math.max(36, ...rows.map((r) => r.offsetHeight))
+        if (spare >= height) setRoom((n) => (n > shown ? n : shown + Math.floor(spare / height)))
+      }
     }
     fit()
     const observer = new ResizeObserver(fit)

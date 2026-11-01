@@ -8,22 +8,22 @@ import { cn, rovingTabs } from '@/lib/utils'
 // they don't all fit, the row scrolls sideways, its edges fade where there's more, and a round
 // arrow sits outside each end (dimmed at the end reached) to slide it by most of its width. Swipe,
 // the trackpad and the arrow keys (rovingTabs, which scroll the focused tab into view) work too,
-// so the arrows are for the pointer only. `wrap` instead lays them out as squared tabs over as many
-// lines as they need, every one in view and a click away (the Questions topics).
+// so the arrows are for the pointer only. `square` gives the track and tabs squared corners (the
+// Questions topics).
 export function SegmentTabs({
   label,
   selected,
-  wrap,
+  square,
   children,
 }: {
   label: string
   selected: unknown
-  wrap?: boolean
+  square?: boolean
   children: ReactNode
 }) {
   const { track, more, fade } = useSegmentFade(selected)
   const pill = useIndicator<HTMLDivElement>(selected)
-  const overflow = !wrap && (more.left || more.right)
+  const overflow = more.left || more.right
   const slide = (by: -1 | 1) => {
     const el = track.current
     if (!el) return
@@ -33,25 +33,14 @@ export function SegmentTabs({
   return (
     <div className="flex max-w-full items-center gap-1.5">
       {overflow && <SlideArrow side="left" off={!more.left} onClick={() => slide(-1)} />}
-      <div
-        ref={track}
-        className={
-          wrap
-            ? 'flex max-w-full min-w-0 rounded-xl border border-card-border bg-row p-1'
-            : segmentTrack
-        }
-        style={wrap ? undefined : fade}
-      >
+      <div ref={track} className={cn(segmentTrack, square && 'rounded-xl')} style={fade}>
         {/* The tabs on their own row inside the scrolling track, so the pill scrolls with them */}
         <div
           ref={pill}
           role="tablist"
           aria-label={label}
           {...rovingTabs}
-          className={cn(
-            'segment-slider slide-indicator flex gap-0.5',
-            wrap && 'segment-square flex-wrap',
-          )}
+          className={cn('segment-slider slide-indicator flex gap-0.5', square && 'segment-square')}
         >
           {children}
         </div>

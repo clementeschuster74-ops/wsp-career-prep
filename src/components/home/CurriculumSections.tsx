@@ -47,7 +47,8 @@ export function SessionSearchResults({
   status = null,
   onOpen,
 }: {
-  current: Chapter
+  // The topic open in the library, or null on All
+  current: Chapter | null
   query: string
   status?: LessonStatus | null
   onOpen?: (lessonId: string) => void
@@ -58,21 +59,21 @@ export function SessionSearchResults({
       s.lessons.some((l) => !status || sessionStatus(l, progress) === status),
     )
   const others = CHAPTERS.filter((c) => c !== current && has(c))
-  const here = has(current)
+  const here = current !== null && has(current)
   if (!here && others.length === 0) return <CurriculumSections curriculum={[]} query={query} />
   return (
     <>
       {here ? (
         <CurriculumSections
-          curriculum={CURRICULA[current]}
+          curriculum={CURRICULA[current!]}
           query={query}
           status={status}
           onOpen={onOpen}
         />
       ) : (
-        <p className="mt-7 text-[13px] text-card-body">No matches in {current}.</p>
+        current && <p className="mt-7 text-[13px] text-card-body">No matches in {current}.</p>
       )}
-      {others.length > 0 && (
+      {current && others.length > 0 && (
         <p className="mt-10 text-[13px] font-medium text-muted">Also in other topics</p>
       )}
       {others.map((c) => (
