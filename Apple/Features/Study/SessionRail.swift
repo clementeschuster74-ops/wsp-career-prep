@@ -503,6 +503,7 @@ private struct ConversationRow: View {
                 ToolbarItem(placement: .primaryAction) {
                     SessionRailButton(props) { shown.toggle() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .inspector(isPresented: $shown) {
                 SessionRailInspector(props) { shown = false }

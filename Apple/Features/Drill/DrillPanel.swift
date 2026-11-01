@@ -1024,12 +1024,14 @@ struct DrillPanel: View {
             .labelStyle(.titleAndIcon)
             .accessibilityAddTraits(.isHeader)
         }
+        .sharedBackgroundVisibility(.hidden)
         if let openInCoach {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: openInCoach) { Label("Open in Coach", icon: "lucide.arrow-up-right") }
                     .labelStyle(.iconOnly)
                     .tint(.brand)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
     #endif

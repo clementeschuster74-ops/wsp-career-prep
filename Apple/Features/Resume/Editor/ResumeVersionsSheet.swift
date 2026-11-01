@@ -64,6 +64,7 @@ struct ResumeVersionsSheet: View {
                     }
                     .labelStyle(.iconOnly)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .onChange(of: status) { _, status in
                 // The web's role="status".

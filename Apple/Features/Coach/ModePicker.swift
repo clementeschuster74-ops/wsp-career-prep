@@ -4,10 +4,9 @@ import SwiftUI
 //
 // SessionTypeChoice: the Sessions place's type picker. The web keeps it as a pill in the composer
 // where a chat app keeps its model picker; Composer v2 (one 52 pt capsule, Figma "Redesign ·
-// Coach") has no room for it, so it is the first rows of the composer's + menu: the system's inline
-// picker of Study and Mock interview with its check on the current type, which already gives
-// what the web codes by hand (arrows, Return or Space picks, Escape or a tap outside closes,
-// VoiceOver "selected" on the current type). Unlike the web, it has no Chat (clemente, 2026-10-15:
+// Coach") has no room for it, so it is the first rows of the composer's + menu: Study and Mock
+// interview as choices in the web's panel, the current type bold Prep Cyan (VoiceOver "selected"),
+// Escape or a tap outside closing it. Unlike the web, it has no Chat (clemente, 2026-10-15:
 // the picker is only for Study and Mock; the switch above is the way to the Chat), so C-53 is not
 // ported.
 // ModeLabel: inside a conversation the mode is fixed; the `.filled` composer shows it as a quiet
@@ -35,22 +34,13 @@ private func modeIconFont(_ mode: CoachMode) -> Font {
 /// The web's 13.5 px label text, at the same size on every device and scaling with Dynamic Type.
 private let labelFont = Font.custom(TextStyle.Weight.regular.postScriptName, size: 13.5, relativeTo: .footnote)
 
-/// Sessions' type picker (C-22): Study and Mock interview as an inline picker, for the top of the
-/// composer's + menu.
-struct SessionTypeChoice: View {
-    let value: CoachMode.SessionType
-    let onChange: (CoachMode.SessionType) -> Void
-
-    var body: some View {
-        Picker("Session type", selection: Binding(get: { value }, set: { onChange($0) })) {
-            ForEach(types, id: \.self) { type in
-                Label(pickerMode(type).name, icon: pickerMode(type).symbol)
-                    .tag(type)
-            }
+/// Sessions' type picker (C-22): Study and Mock interview as choices at the top of the composer's
+/// + menu.
+enum SessionTypeChoice {
+    static func items(value: CoachMode.SessionType, onChange: @escaping (CoachMode.SessionType) -> Void) -> [ActionMenuItem] {
+        types.map { type in
+            ActionMenuItem(label: pickerMode(type).name, icon: pickerMode(type).symbol, selected: type == value) { onChange(type) }
         }
-        .pickerStyle(.inline)
-        .labelsHidden()
-        .sensoryFeedback(.selection, trigger: value)
     }
 }
 

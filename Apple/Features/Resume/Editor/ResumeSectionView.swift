@@ -98,7 +98,7 @@ struct ResumeSectionView: View {
         .listSectionSpacing(Space.loose)
         .toolbar {
             // Edit reorders the items, at the bar's trailing edge as the redesign has it (Figma 77).
-            if !entries.isEmpty { ToolbarItem(placement: .primaryAction) { EditButton() } }
+            if !entries.isEmpty { ToolbarItem(placement: .primaryAction) { EditButton() }.sharedBackgroundVisibility(.hidden) }
         }
         #endif
     }

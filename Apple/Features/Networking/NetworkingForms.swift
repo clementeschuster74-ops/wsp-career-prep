@@ -68,9 +68,11 @@ private struct CrmFormScaffold<Content: View>: View {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { if changed { confirmingDiscard = true } else { dismiss() } }
                     }
+                    .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .confirmationAction) {
                         Button(saveTitle, action: save).disabled(!canSave)
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
                 .confirmationDialog("Discard the changes in this form?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
                     Button("Discard changes", role: .destructive) { dismiss() }
@@ -174,9 +176,7 @@ private struct CrmContactForm: View {
                 // The directory's line is the firm picker's description, for VoiceOver only (the
                 // web's "less small text", 2026-10-28).
                 firmPicker.accessibilityHint(screen.directory.hint)
-                Picker("Relationship", selection: $row.status) {
-                    ForEach(CrmRules.statuses, id: \.self) { Text($0).tag($0) }
-                }
+                SelectRow(title: "Relationship", selection: $row.status, options: CrmRules.statuses.map { ($0, $0) })
             }
             Section {
                 TextField("Email", text: $row.email).crmEmailField()
@@ -185,24 +185,28 @@ private struct CrmContactForm: View {
                 TextField("Notes", text: $row.notes, axis: .vertical).lineLimit(3...10)
             }
             Section("Recruiting links") {
-                Picker("Linked resume", selection: $row.resumeId) {
-                    Text("No resume linked").tag("")
-                    ForEach(library.resumes, id: \.nodeID) { Text($0.text("title")).tag($0.nodeID) }
-                    if !row.resumeId.isEmpty, library.resume(row.resumeId) == nil {
-                        Text("Unavailable link — select a replacement").tag(row.resumeId)
-                    }
-                }
-                Picker("Saved job", selection: $row.jobId) {
-                    Text("No saved job linked").tag("")
-                    ForEach(jobs.jobs, id: \.nodeID) { Text("\($0.text("role")) · \($0.text("company"))").tag($0.nodeID) }
-                    if !row.jobId.isEmpty, !jobs.jobs.contains(where: { $0.nodeID == row.jobId }) {
-                        Text("Unavailable link — select a replacement").tag(row.jobId)
-                    }
-                }
+                SelectRow(title: "Linked resume", selection: $row.resumeId, options: resumeOptions)
+                SelectRow(title: "Saved job", selection: $row.jobId, options: jobOptions)
             }
         }
         .task { library.open() }
         .task { await screen.directory.load() }
+    }
+
+    private var resumeOptions: [(value: String, label: String)] {
+        var options = [("", "No resume linked")] + library.resumes.map { ($0.nodeID, $0.text("title")) }
+        if !row.resumeId.isEmpty, library.resume(row.resumeId) == nil {
+            options.append((row.resumeId, "Unavailable link — select a replacement"))
+        }
+        return options
+    }
+
+    private var jobOptions: [(value: String, label: String)] {
+        var options = [("", "No saved job linked")] + jobs.jobs.map { ($0.nodeID, "\($0.text("role")) · \($0.text("company"))") }
+        if !row.jobId.isEmpty, !jobs.jobs.contains(where: { $0.nodeID == row.jobId }) {
+            options.append((row.jobId, "Unavailable link — select a replacement"))
+        }
+        return options
     }
 
     /// The saved firms, then the directory's by type: `firmOptions`.
@@ -276,9 +280,7 @@ private struct CrmFirmForm: View {
                         canSave: !row.name.trimmed.isEmpty && store.error.isEmpty, error: error, save: save) {
             Section {
                 TextField("Firm name (required)", text: $row.name)
-                Picker("Firm type", selection: $row.type) {
-                    ForEach(CrmRules.firmTypes, id: \.self) { Text($0).tag($0) }
-                }
+                SelectRow(title: "Firm type", selection: $row.type, options: CrmRules.firmTypes.map { ($0, $0) })
                 TextField("Website URL", text: $row.website).crmLinkField()
                 TextField("Notes", text: $row.notes, axis: .vertical).lineLimit(3...10)
             }
@@ -306,12 +308,10 @@ private struct CrmContactPicker: View {
     let store: CrmStore
 
     var body: some View {
-        Picker("Contact", selection: $contactId) {
-            Text("Choose a contact").tag("")
-            ForEach(store.data.contacts.filter { !$0.archived || $0.id == contactId }) { contact in
-                Text("\(contact.name)\(contact.firmId.isEmpty ? "" : " · \(CrmLogic.firmName(contact.firmId, store.data))")").tag(contact.id)
-            }
+        let contacts = store.data.contacts.filter { !$0.archived || $0.id == contactId }.map { contact in
+            (contact.id, "\(contact.name)\(contact.firmId.isEmpty ? "" : " · \(CrmLogic.firmName(contact.firmId, store.data))")")
         }
+        SelectRow(title: "Contact", selection: $contactId, options: [("", "Choose a contact")] + contacts)
     }
 }
 
@@ -337,9 +337,7 @@ private struct CrmActivityForm: View {
                         canSave: !row.contactId.isEmpty && !row.note.trimmed.isEmpty && store.error.isEmpty, error: error, save: save) {
             Section {
                 CrmContactPicker(contactId: $row.contactId, store: store)
-                Picker("Activity type", selection: $row.kind) {
-                    ForEach(CrmRules.activityTypes, id: \.self) { Text($0).tag($0) }
-                }
+                SelectRow(title: "Activity type", selection: $row.kind, options: CrmRules.activityTypes.map { ($0, $0) })
                 DatePicker("Date", selection: dayBinding($row.date), in: earliestDay..., displayedComponents: .date)
                 TextField("What happened? (required)", text: $row.note, axis: .vertical).lineLimit(3...10)
                     .accessibilityHint("Record outreach you completed. Nothing is sent from this form.")
@@ -467,9 +465,11 @@ private struct CrmDraftSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismissAsking() } }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save draft") { saveDraft() }.disabled(subject.trimmed.isEmpty || messageText.trimmed.isEmpty)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .confirmationDialog("Discard the changes in this form?", isPresented: $confirmingClose, titleVisibility: .visible) {
                 Button("Discard changes", role: .destructive) { dismiss() }

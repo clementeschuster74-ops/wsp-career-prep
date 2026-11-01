@@ -79,11 +79,13 @@ struct ResumeLibraryView: View {
             .navigationTitle("Your resumes")
             .toolbar {
                 if library.phase == .ready {
+                    // A plain glyph, no glass behind it (owner, 2026-10-31).
                     ToolbarItem(placement: .primaryAction) {
                         Button(action: findJobs) {
                             Label("Find jobs", icon: "web.rb-library-jobs")
                         }
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
             .sheet(isPresented: Binding(get: { tailoring != nil }, set: { if !$0 { tailoring = nil } })) {
@@ -331,18 +333,15 @@ struct ResumeLibraryView: View {
                         .foregroundStyle(.muted)
                 }
                 Spacer(minLength: 0)
-                Menu {
-                    actions(resume, title: title, example: example, isDefault: isDefault)
-                } label: {
+                // The web's card menu as its own panel, not the system's glass menu.
+                ActionMenu(title: "More actions for \(title)", items: menu(resume, example: example, isDefault: isDefault)) {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 20))
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .menuIndicator(.hidden)
                 .buttonStyle(.borderless)
-                .accessibilityLabel("More actions for \(title)")
                 .padding(.trailing, -10)
             }
             .frame(minHeight: 44)
@@ -383,25 +382,36 @@ struct ResumeLibraryView: View {
     }
 
     /// The card's More actions, also its context menu.
-    @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
+    /// A card's actions (the web's card menu), once: the "…" shows them as the web's panel, a long
+    /// press as the system's menu.
+    private func menu(_ resume: JSONValue, example: Bool, isDefault: Bool) -> [ActionMenuItem] {
         let id = resume.nodeID
-        Button { previewing = id } label: { Label("Preview", icon: "web.rb-eye") }
-        Button { askDuplicate(id) } label: { Label("Duplicate", icon: "web.rb-menu-duplicate") }
+        let last = library.resumes.count == 1
+        var items = [
+            ActionMenuItem(label: "Preview", icon: "web.rb-eye") { previewing = id },
+            ActionMenuItem(label: "Duplicate", icon: "web.rb-menu-duplicate") { askDuplicate(id) },
+        ]
         if library.engine?.aiConfigured == true {
-            Button { tailor(id) } label: { Label("Tailor for job", icon: "web.rb-menu-tailor") }
+            items.append(ActionMenuItem(label: "Tailor for job", icon: "web.rb-menu-tailor") { tailor(id) })
         }
         if !example {
-            Button { setDefault(id) } label: { Label(isDefault ? "Default resume" : "Set as default", icon: "lucide.star") }
-                .disabled(isDefault)
+            items.append(ActionMenuItem(label: isDefault ? "Default resume" : "Set as default", icon: "lucide.star",
+                                        disabled: isDefault) { setDefault(id) })
         }
-        let last = library.resumes.count == 1
-        Button(role: .destructive) {
-            deleting = id
-        } label: {
-            Label("Delete resume", icon: "web.rb-menu-delete")
-            if last { Text("Keep at least one resume in your library.") }
+        items.append(ActionMenuItem(label: "Delete resume", icon: "web.rb-menu-delete",
+                                    detail: last ? "Keep at least one resume in your library." : nil,
+                                    destructive: true, disabled: last, startsGroup: true) { deleting = id })
+        return items
+    }
+
+    @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
+        ForEach(menu(resume, example: example, isDefault: isDefault)) { item in
+            Button(role: item.destructive ? .destructive : nil, action: item.action) {
+                Label(item.label, icon: item.icon ?? "")
+                if let detail = item.detail { Text(detail) }
+            }
+            .disabled(item.disabled)
         }
-        .disabled(last)
     }
 
     // MARK: Recovery (app.js renderStorageState, recovery)

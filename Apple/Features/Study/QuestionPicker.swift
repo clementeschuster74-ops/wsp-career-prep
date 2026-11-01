@@ -15,7 +15,7 @@ import SwiftUI
 //   keyboard up an iPhone has almost no room there, so it's a sheet with medium and large detents
 //   instead (FEATURES C-13), with the same chooser inside. Nothing is dropped or hidden: every
 //   control is on screen, the 50 rows scroll.
-// - The selects are the system's menu pickers, named "Topic" and "Difficulty" as the web's are,
+// - The selects are the web's menu panel (`SelectButton`), named "Topic" and "Difficulty" as the web's are,
 //   44 pt tall (a wheel would hide the list behind it).
 // - At accessibility sizes the two selects stack, and a row's number, topic and meta stack above
 //   its wording, so nothing truncates. No match is the web's plain line.
@@ -398,20 +398,15 @@ private struct Chooser: View {
     }
 }
 
-/// A filter under the search: the system's select, named `label` as the web's `aria-label`, its
-/// options in order with the current one checked. 44 pt tall on iPhone and iPad.
+/// A filter under the search: the web's select, named `label` as its `aria-label`, its options in
+/// order with the current one marked. 44 pt tall on iPhone and iPad.
 private struct FilterSelect<Value: Hashable & Sendable>: View {
     let label: String
     @Binding var value: Value
     let options: [QuestionMeta.Option<Value>]
 
     var body: some View {
-        Picker(label, selection: $value) {
-            ForEach(options, id: \.id) { option in
-                Text(option.label).tag(option.id)
-            }
-        }
-        .systemSelect(label, value: options.first { $0.id == value }?.label ?? "")
+        SelectButton(title: label, selection: $value, options: options.map { (value: $0.id, label: $0.label) })
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

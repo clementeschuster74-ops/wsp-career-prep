@@ -25,8 +25,8 @@ struct ApplicationStar: View {
     }
 }
 
-/// StatusMenu.tsx: the student's status, set in place. The system menu with its checkmark (form
-/// controls go native, DESIGN.md); its label is the web's: the status in its color, upright except
+/// StatusMenu.tsx: the student's status, set in place, in the web's menu panel (no Liquid Glass);
+/// its label is the web's: the status in its color, upright except
 /// Not Applied (Weak red italic, as Trackr), with the chevron.
 struct ApplicationStatusMenu: View {
     let stage: ApplicationStage
@@ -36,12 +36,10 @@ struct ApplicationStatusMenu: View {
     let set: (ApplicationStage) -> Void
 
     var body: some View {
-        Menu {
-            Picker("My status", selection: Binding(get: { stage }, set: set)) {
-                ForEach(ApplicationStage.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.inline)
-        } label: {
+        ActionMenu(
+            title: "My status, \(name)",
+            items: ActionMenuItem.choices(ApplicationStage.allCases.map { ($0, $0.label) }, Binding(get: { stage }, set: set))
+        ) {
             HStack(spacing: 6) {
                 Text(stage.label)
                     .textStyle(.callout)
@@ -57,10 +55,7 @@ struct ApplicationStatusMenu: View {
             .frame(minHeight: ApplicationMetrics.target)
             .contentShape(.rect)
         }
-        .menuStyle(.button)
         .buttonStyle(.borderless)
-        .menuIndicator(.hidden)
-        .accessibilityLabel("My status, \(name)")
         .accessibilityValue(stage.label)
         .sensoryFeedback(.selection, trigger: stage)
     }

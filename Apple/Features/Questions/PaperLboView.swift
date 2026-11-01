@@ -16,7 +16,7 @@ import SwiftUI
 /// opens a sheet. The solution's Show calculations and returns sensitivity open as sheets too, and
 /// its steps are tighter. The keyboard carries Check answer above it, and the scroll view keeps
 /// the focused field in sight. At accessibility sizes it is the web's phone card in one scrolling
-/// column: the buttons and fields stack, Difficulty is a menu picker, and the disclosures open in
+/// column: the buttons and fields stack, Difficulty is a select menu, and the disclosures open in
 /// place, so no label truncates.
 /// iPad and Mac (Laptop L): the web's 960 pt card, the estimates and the solution figures side by side.
 ///
@@ -24,7 +24,7 @@ import SwiftUI
 /// collapses to its first column in compact widths and can't hold row headers or picked cells).
 ///
 /// Native touches:
-/// - Difficulty is a segmented `Picker` in Prep Cyan (iPhone: the shared `systemSelect` menu).
+/// - Difficulty is a segmented `Picker` in Prep Cyan (iPhone: the web's menu panel, each level with its blurb).
 ///   With estimates typed, picking a level asks first; Keep working puts the picker back on the
 ///   case's level.
 /// - "Replace your estimates with a new … case?" (New case or another level with estimates typed)
@@ -204,7 +204,7 @@ struct PaperLboView: View {
                                 }
                                 .hidden()
                             }
-                            levelControl(levelPicker.systemSelect("Difficulty", value: levelLabel))
+                            levelControl(levelSelect)
                         }
                         .font(TextStyle.calloutMedium.font)
                     }
@@ -308,24 +308,10 @@ struct PaperLboView: View {
         PaperLbo.LBO_LEVELS.first { $0.id == (levelChoice ?? level) }?.label ?? ""
     }
 
-    /// The Difficulty picker: the level picked while it asks, then the case's own (the new one
-    /// after Replace, the old one after Keep working: a real state change, so the control
-    /// follows). In the one-screen menu each level carries its blurb.
-    @ViewBuilder private var levelPicker: some View {
-        if oneScreen {
-            levelRows(row: { l in
-                VStack(alignment: .leading) {
-                    Text(verbatim: l.label)
-                    Text(verbatim: l.blurb)
-                }
-            })
-        } else {
-            levelRows(row: { l in Text(verbatim: l.label) })
-        }
-    }
-
-    private func levelRows<Row: View>(@ViewBuilder row: @escaping (PaperLbo.LevelInfo) -> Row) -> some View {
-        let picked = Binding<PaperLbo.LboLevel>(
+    /// The level picked while it asks, then the case's own (the new one after Replace, the old one
+    /// after Keep working: a real state change, so the control follows).
+    private var pickedLevel: Binding<PaperLbo.LboLevel> {
+        Binding(
             get: { levelChoice ?? level },
             set: { to in
                 guard to != level else { return }
@@ -334,14 +320,43 @@ struct PaperLboView: View {
                 if replacing.ask == nil { levelChoice = nil }
             }
         )
-        return Picker(selection: picked) {
+    }
+
+    /// The segmented Difficulty picker.
+    private var levelPicker: some View {
+        Picker(selection: pickedLevel) {
             ForEach(PaperLbo.LBO_LEVELS) { l in
-                row(l).tag(l.id)
+                Text(verbatim: l.label).tag(l.id)
             }
         } label: {
             Text(verbatim: "Difficulty")
         }
         .labelsHidden()
+    }
+
+    /// The Difficulty select, opening the web's menu panel (not the system's glass menu). In the
+    /// one-screen layout each level carries its blurb.
+    private var levelSelect: some View {
+        let picked = pickedLevel
+        return ActionMenu(title: "Difficulty", items: PaperLbo.LBO_LEVELS.map { l in
+            ActionMenuItem(label: l.label, detail: oneScreen ? l.blurb : nil, selected: l.id == picked.wrappedValue) {
+                picked.wrappedValue = l.id
+            }
+        }) {
+            // A value that wraps at large text sizes reads flush left, the chevron on its first line.
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: levelLabel)
+                    .multilineTextAlignment(.leading)
+                Image(icon: "lucide.chevron-down")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(.tint)
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityValue(levelLabel)
     }
 
     /// The Difficulty control's shared behaviour, whichever form it takes.
@@ -359,9 +374,9 @@ struct PaperLboView: View {
     /// "Difficulty" for VoiceOver with the level's blurb as its hint (no visible label or blurb).
     private var difficulty: some View {
         levelControl(Group {
-            // At accessibility sizes three segments would truncate, so the same picker is a menu.
+            // At accessibility sizes three segments would truncate, so it is a select menu.
             if large {
-                levelPicker.pickerStyle(.menu)
+                levelSelect
             } else {
                 levelPicker.pickerStyle(.segmented)
                     .fixedSize(horizontal: !compact, vertical: false)

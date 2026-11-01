@@ -241,6 +241,8 @@ struct CoachStartView: View {
         .pickerStyle(.segmented)
         .labelsHidden()
         .sensoryFeedback(.selection, trigger: tab)
+        // A pick of Study or Mock interview in the + menu.
+        .sensoryFeedback(.selection, trigger: type)
     }
 
     /// The bar lays its centre item out after the leading Chats button, not on the screen's centre
@@ -400,7 +402,7 @@ struct CoachStartView: View {
             ),
             error: notice.isEmpty ? speech.error : notice,
             // Composer v2 has no room for the old pill: Study or Mock interview is the + menu's first rows.
-            menu: tab == .sessions ? AnyView(SessionTypeChoice(value: type) { pick($0) }) : nil,
+            menu: tab == .sessions ? SessionTypeChoice.items(value: type) { pick($0) } : [],
             attachment: attachment,
             sendEmpty: mode == .ask && attached != nil,
             popover: picking

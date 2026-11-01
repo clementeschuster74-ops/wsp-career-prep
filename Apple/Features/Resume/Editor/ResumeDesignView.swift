@@ -8,7 +8,8 @@ import SwiftUI
 // Each control shows the value the resume renders with: the template's own value until the
 // student sets one (`resolved`). Each change is one undoable step, as on the web.
 //
-// Controls (rb-notes "ResumeDesign"): the web's selects are menu Pickers; Name case, Contact
+// Controls (rb-notes "ResumeDesign"): the web's selects are menu rows opening the web's own menu
+// (`MenuRow`, no Liquid Glass, owner 2026-10-31); Name case, Contact
 // separator and List style are segmented (a menu at accessibility sizes, where four words can't
 // share a row); the web's slider and number field are one Stepper showing the exact value, at the
 // web's steps and limits, spacing stored in points and shown in inches as the web shows it; the
@@ -157,6 +158,11 @@ struct ResumeDesignView: View {
                 }
             }
             .font(.inter(.regular, size: 16, relativeTo: .body))
+            // The groups 16 pt apart and 12 pt under the header, as the Review tab's cards sit.
+            #if os(iOS)
+            .listSectionSpacing(Space.base)
+            #endif
+            .contentMargins(.top, Space.snug, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(.page)
             .safeAreaInset(edge: .top, spacing: 0) { header(resume, format: format, fields: fields) }
@@ -240,10 +246,12 @@ struct ResumeDesignView: View {
                     .labelsHidden()
                 }
             } else {
-                Picker(label, selection: selection) {
-                    ForEach(options, id: \.id) { Text(verbatim: $0.label).tag($0.id) }
-                }
-                .pickerStyle(.menu)
+                MenuRow(title: label, value: options.first { $0.id == value }?.label ?? value,
+                              items: options.map { option in
+                                  ActionMenuItem(label: option.label, selected: option.id == value) { selection.wrappedValue = option.id }
+                              })
+                              // As tall as the stepper rows beside it; the row still taps at 44 pt.
+                              .padding(.vertical, -7)
                 if key == "dateStyle", value == "shortYear" {
                     Text("Two-digit years may not read in ATS parsers.")
                         .font(.inter(.regular, size: 13, relativeTo: .footnote))

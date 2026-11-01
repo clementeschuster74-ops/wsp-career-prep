@@ -155,15 +155,13 @@ struct ResumeEntryView: View {
             HStack {
                 Text(verbatim: ResumeNodes.label(group))
                 Spacer()
-                Menu {
-                    ResumeNodes.visibilityButton(group) { toggle(group.nodeID) }
-                    moveButton(group)
-                    Button(role: .destructive) { remove(group.nodeID) } label: { Label("Delete item", icon: "lucide.trash") }
-                } label: {
-                    Label("Actions for \(ResumeNodes.label(group))", icon: "web.rb-item-more")
-                        .labelStyle(.iconOnly)
+                // The web's panel, no glass (owner 2026-10-31): the same actions as the long press.
+                ActionMenu(title: "Actions for \(ResumeNodes.label(group))", items: groupActions(group)) {
+                    Image(icon: "web.rb-item-more")
                         .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
                 }
+                .buttonStyle(.borderless)
             }
         }
         .listRowBackground(Color.card)
@@ -200,6 +198,22 @@ struct ResumeEntryView: View {
     }
 
     /// The web's Move item, shown only when the item has somewhere to go.
+    /// A transaction group's "…": Hide or Show, Move, then Delete in red.
+    private func groupActions(_ group: JSONValue) -> [ActionMenuItem] {
+        let hidden = ResumeTree.editorHidden(group)
+        var items = [ActionMenuItem(label: hidden ? "Show in resume" : "Hide from resume", icon: hidden ? "web.rb-eye-off" : "web.rb-eye") {
+            toggle(group.nodeID)
+        }]
+        if !ResumeNodes.moveTargets(library.current ?? .null, group.nodeID).isEmpty {
+            items.append(ActionMenuItem(label: ResumeMoveSheet.menuLabel(group), icon: "lucide.arrow-right") {
+                library.endTextEdit()
+                moving = group.nodeID
+            })
+        }
+        items.append(ActionMenuItem(label: "Delete item", icon: "lucide.trash", destructive: true, startsGroup: true) { remove(group.nodeID) })
+        return items
+    }
+
     @ViewBuilder private func moveButton(_ node: JSONValue) -> some View {
         if !ResumeNodes.moveTargets(library.current ?? .null, node.nodeID).isEmpty {
             Button {

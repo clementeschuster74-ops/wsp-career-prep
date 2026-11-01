@@ -28,8 +28,78 @@ struct TemporaryChatItem: ToolbarContent {
             .accessibilityValue(on ? "On" : "Off")
             .help(on ? "Turn off temporary chat" : "Temporary chat: not saved to your history")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 }
+
+/// A chat's "…" (the iPhone drawer's rows, the Chat's bar): the web's panel on iPhone and iPad (owner
+/// 2026-10-31: no Liquid Glass), Share through the system's share sheet; the Mac keeps its menu.
+struct ChatActionMenu<Label: View>: View {
+    /// What VoiceOver calls the button.
+    let title: String
+    let chat: ChatTarget
+    var pin: (pinned: Bool, toggle: () -> Void)?
+    @Binding var renaming: ChatTarget?
+    @Binding var deleting: ChatTarget?
+    @ViewBuilder let label: () -> Label
+
+    @Environment(ChatStore.self) private var chats
+
+    var body: some View {
+        #if os(iOS)
+        ActionMenu(title: title, items: items, label: label)
+        #else
+        Menu {
+            ChatActionItems(chat: chat, pin: pin, renaming: $renaming, deleting: $deleting)
+        } label: {
+            label()
+        }
+        .menuIndicator(.hidden)
+        .accessibilityLabel(title)
+        #endif
+    }
+
+    #if os(iOS)
+    /// `ChatActionItems`' rows, Delete in red under a hairline.
+    private var items: [ActionMenuItem] {
+        var items: [ActionMenuItem] = []
+        if let pin {
+            items.append(ActionMenuItem(label: pin.pinned ? "Unpin chat" : "Pin chat", icon: pin.pinned ? "lucide.pin-off" : "lucide.pin",
+                                        action: pin.toggle))
+        }
+        if chats.thread(chat.id) != nil {
+            let id = chat.id
+            items.append(ActionMenuItem(label: "Share", icon: "web.share") {
+                guard let thread = chats.thread(id) else { return }
+                ShareSheet.present(ChatActionItems.transcript(thread.messages, inherited: thread.branchOrigin?.inheritedMessageCount))
+            })
+        }
+        items.append(ActionMenuItem(label: "Rename", icon: "lucide.pencil") { renaming = chat })
+        items.append(ActionMenuItem(label: "Delete", icon: "lucide.trash", destructive: true, startsGroup: true) { deleting = chat })
+        return items
+    }
+    #endif
+}
+
+#if os(iOS)
+/// The system's share sheet for some text, from the screen in front: the web's panel can't hold a
+/// ShareLink.
+@MainActor enum ShareSheet {
+    static func present(_ text: String) {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        guard var top = scene?.keyWindow?.rootViewController else { return }
+        while let next = top.presentedViewController { top = next }
+        let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(sheet, animated: true)
+    }
+}
+#endif
 
 /// The menu's items. `pin` is nil where the row already shows its own pin button.
 struct ChatActionItems: View {

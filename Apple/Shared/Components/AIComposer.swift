@@ -20,7 +20,7 @@ import AppKit
 // circles). `.surface`, the AI Coach's, is the redesign's Composer v2 (Figma "Redesign · System",
 // 2026-10-29): one 52 pt capsule, a 36 pt + circle, the Body 17 field growing to 5 lines, the mic
 // glyph and a 36 pt action circle, each in a 44 pt target. What adapts is interaction only: the +
-// menu is the system menu, and the on-screen keyboard's Return starts a new line (Send sends; a
+// menu is the web's panel (`ActionMenu`, no glass), and the on-screen keyboard's Return starts a new line (Send sends; a
 // hardware keyboard's Return sends, as on the web). With a keyboard, ⌘↩ also sends, and Esc stops a
 // reply where Stop has taken Send's place (`onStop`).
 
@@ -174,7 +174,7 @@ struct AIComposer: View {
     let onEndVoice: (() -> Void)?
     let voiceOrb: AnyView?
     let mode: AnyView?
-    let menu: AnyView?
+    let menu: [ActionMenuItem]
     let attachment: AnyView?
     let sendEmpty: Bool
     let popover: AnyView?
@@ -229,7 +229,7 @@ struct AIComposer: View {
         onEndVoice: (() -> Void)? = nil,
         voiceOrb: AnyView? = nil,
         mode: AnyView? = nil,
-        menu: AnyView? = nil,
+        menu: [ActionMenuItem] = [],
         attachment: AnyView? = nil,
         sendEmpty: Bool = false,
         popover: AnyView? = nil,
@@ -485,7 +485,7 @@ struct AIComposer: View {
         }
     }
 
-    private var hasMenu: Bool { !actions.isEmpty || (style == .surface && menu != nil) }
+    private var hasMenu: Bool { !actions.isEmpty || (style == .surface && !menu.isEmpty) }
 
     @ViewBuilder private func pillBackground(_ shape: RoundedRectangle) -> some View {
         switch style {
@@ -823,22 +823,17 @@ struct AIComposer: View {
         .composerHover()
     }
 
-    /// The + menu (X-35): the system menu, rising from the composer, with arrow keys, Escape and
-    /// focus back to + built in. While the composer is busy its rows stay, dimmed, and do nothing.
-    /// Composer v2 draws + as a 36 pt Row circle, with the host's `menu` rows first.
+    /// The + menu (X-35): the web's panel (owner 2026-10-31: no Liquid Glass), rising from the
+    /// composer, each row's short line under it, Escape closing it. While the composer is busy its
+    /// rows stay, dimmed, and do nothing. Composer v2 draws + as a 36 pt Row circle, with the host's
+    /// `menu` rows first and the actions in a group under them.
     private var actionsMenu: some View {
-        Menu {
-            if style == .surface, let menu { menu }
-            ForEach(actions, id: \.label) { item in
-                Button {
-                    item.action()
-                } label: {
-                    Label(icon: item.icon) { Text(item.label) }
-                }
-                .accessibilityHint(item.detail ?? "")
-                .disabled(busy || disabled)
-            }
-        } label: {
+        let first = style == .surface ? menu : []
+        let rows = actions.enumerated().map { index, item in
+            ActionMenuItem(label: item.label, icon: item.icon, detail: item.detail, disabled: busy || disabled,
+                           startsGroup: index == 0 && !first.isEmpty) { item.action() }
+        }
+        return ActionMenu(title: "Coach actions", items: first + rows, opensUp: true) {
             Image(icon: "lucide.plus")
                 .font(.system(size: 20))
                 .foregroundStyle(.ink)
@@ -847,11 +842,8 @@ struct AIComposer: View {
                 .frame(width: 44, height: 44)
                 .contentShape(.circle)
         }
-        .menuStyle(.button)
         .buttonStyle(.borderless)
-        .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel("Coach actions")
         .help("Coach actions")
         .composerHover()
     }

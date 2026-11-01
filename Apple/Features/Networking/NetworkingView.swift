@@ -64,6 +64,7 @@ struct NetworkingView: View {
                 }
                 Button { screen.managingData = true } label: { Label("Manage data", icon: "lucide.download") }
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .sheet(item: $screen.form) { form in CrmFormSheet(form: form, screen: screen) }
         .sheet(isPresented: $screen.managingData) { CrmDataSheet(screen: screen) }
@@ -119,28 +120,25 @@ struct NetworkingView: View {
 
     private var filterMenu: some View {
         let current = screen.section.filters.first { $0.id == screen.filter }?.label ?? ""
-        return Menu {
-            Picker("Filter records", selection: $screen.filter) {
-                ForEach(screen.section.filters, id: \.id) { Text($0.label).tag($0.id) }
-            }
-        } label: {
+        return ActionMenu(
+            title: "Filter records",
+            items: ActionMenuItem.choices(screen.section.filters.map { ($0.id, $0.label) }, $screen.filter)
+        ) {
             menuLabel(current)
         }
-        .accessibilityLabel("Filter records")
+        .buttonStyle(.borderless)
         .accessibilityValue(current)
     }
 
     private var sortMenu: some View {
         let current = screen.newestFirst ? "Recently added" : screen.section.defaultSortTitle
-        return Menu {
-            Picker("Sort records", selection: $screen.newestFirst) {
-                Text(screen.section.defaultSortTitle).tag(false)
-                Text("Recently added").tag(true)
-            }
-        } label: {
+        return ActionMenu(
+            title: "Sort records",
+            items: ActionMenuItem.choices([(false, screen.section.defaultSortTitle), (true, "Recently added")], $screen.newestFirst)
+        ) {
             menuLabel(current)
         }
-        .accessibilityLabel("Sort records")
+        .buttonStyle(.borderless)
         .accessibilityValue(current)
     }
 

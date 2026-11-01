@@ -571,7 +571,7 @@ private struct RunningInterview: View {
         }
         #if os(iOS)
         .toolbar {
-            if !regular { ToolbarItem(placement: .topBarLeading) { endButton } }
+            if !regular { ToolbarItem(placement: .topBarLeading) { endButton }.sharedBackgroundVisibility(.hidden) }
         }
         #endif
     }

@@ -52,6 +52,7 @@ struct CoachDrawerItem: ToolbarContent {
             .accessibilityLabel("Show chats")
             .help("Show chats")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 }
 
@@ -339,17 +340,10 @@ struct CoachDrawer: View {
                 .buttonStyle(.borderless)
                 .accessibilityAddTraits(active ? [.isSelected] : [])
                 if row.kind == .chat {
-                    Menu {
-                        ChatActionItems(chat: chat, renaming: $renaming, deleting: $deleting)
-                    } label: {
+                    ChatActionMenu(title: "More actions for \(row.title)", chat: chat, renaming: $renaming, deleting: $deleting) {
                         rowIcon("lucide.ellipsis", color: .muted)
                     }
-                    .menuStyle(.button)
                     .buttonStyle(.borderless)
-                    .menuIndicator(.hidden)
-                    // Ink menu icons, as ChatGPT's; Delete keeps the system's destructive red.
-                    .tint(.inkStrong)
-                    .accessibilityLabel("More actions for \(row.title)")
                     Button { pin(row) } label: {
                         rowIcon(row.pinned ? "lucide.pin-off" : "lucide.pin", color: row.pinned ? .inkStrong : .iconFaint)
                     }

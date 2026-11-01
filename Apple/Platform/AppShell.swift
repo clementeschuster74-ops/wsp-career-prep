@@ -823,6 +823,7 @@ struct NewConversationItem: ToolbarContent {
             .accessibilityLabel("New conversation")
             .help("New conversation")
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 }
 

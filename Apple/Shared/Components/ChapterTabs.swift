@@ -1,18 +1,18 @@
 import SwiftUI
 
 /// The topic choice (src/components/home/ChapterTabs.tsx): a "Topic" select of every topic, the
-/// current one checked, as the web's phones show it. Options read "Accounting (120)".
+/// current one marked, as the web's phones show it. Options read "Accounting (120)".
 ///
 /// iPhone (the web at 375 px, its `max-width: 900px` `.mobile-topic-picker`): nothing moved. The
-/// web's "Topic" label, 13 px Muted, beside the system's select (a menu picker named "Topic",
-/// 44 pt tall), whose list is the system menu. At accessibility sizes the label goes above the
-/// select so the topic's name keeps the width.
+/// web's "Topic" label, 13 px Muted, beside the select (named "Topic", 44 pt tall),
+/// whose list is the web's menu panel, not the system's glass menu. At accessibility sizes the
+/// label goes above the select so the topic's name keeps the width.
 /// iPad and Mac: the same select, in place of the web's wrapping chip row (12 px, 34 px chips): the
-/// system Picker replaces the hand-built chips, their roving arrow keys and focus ring (break-it
+/// select replaces the hand-built chips, their roving arrow keys and focus ring (break-it
 /// round 1; clemente's 05:18Z rule), and eleven topics with counts don't fit a segmented control.
 ///
-/// Native touches: the select is the system's (iOS 26's menu button with the current topic and
-/// up-down chevrons, in the app's tint; the Mac's pop-up button), with its own keyboard and focus.
+/// Native touches: the select is the shared `SelectButton` (the current topic and the web's chevron
+/// in the app's tint, opening the web's menu panel), with its own keyboard and focus.
 ///
 /// `order` puts the topics in another order (e.g. by role; every topic in catalog order when nil).
 /// `all` adds a first choice for every topic, selected when `value` is nil. `count` puts a number
@@ -106,15 +106,13 @@ struct ChapterTabs: View {
                 .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
-            Picker("Topic", selection: Binding(get: { shown }, set: { choice in
-                if choice != selected { pick(choice) }
-            })) {
-                ForEach(choices, id: \.self) { choice in
-                    Text(verbatim: ChapterTabRules.optionLabel(label(choice), count: number(choice)))
-                        .tag(choice)
-                }
-            }
-            .systemSelect("Topic", value: ChapterTabRules.optionLabel(label(shown), count: number(shown)))
+            SelectButton(
+                title: "Topic",
+                selection: Binding(get: { shown }, set: { choice in
+                    if choice != selected { pick(choice) }
+                }),
+                options: choices.map { (value: $0, label: ChapterTabRules.optionLabel(label($0), count: number($0))) }
+            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

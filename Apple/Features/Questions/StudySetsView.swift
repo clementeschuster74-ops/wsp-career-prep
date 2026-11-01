@@ -21,15 +21,15 @@ import SwiftUI
 //   bar's menu (the web's ⋯ beside the heading); the page shows the count, Practice in order and
 //   the questions as YourListView's rows. The same on iPad and Mac.
 // - Dialogs are system sheets holding a `Form` (title in the bar, Cancel / Save or Make set in the
-//   toolbar, Done alone in Add to set). Make a set with AI's Questions and Mix are two menu
-//   pickers on their own rows, not the web's 1 : 2 pair of selects. Delete asks with the system
+//   toolbar, Done alone in Add to set). Make a set with AI's Questions and Mix are two select
+//   rows (the web's panel, not the system's glass menu) on their own rows, not the web's 1 : 2 pair of selects. Delete asks with the system
 //   alert (`Confirm`).
 // iPad and Mac follow Laptop L: the same column at up to 1120 pt inside the page gutter.
 //
 // Native touches:
 // - A set row has a trailing swipe "Delete…" and a context menu Rename… / Delete…, the same actions
 //   as the set's own Set actions menu (gestures add to it, never replace it).
-// - Set actions is a system `Menu` (`ellipsis`); empty and missing states are a
+// - Set actions is the web's `ActionMenu` (`ellipsis`), not the system's glass menu; empty and missing states are a
 //   centred empty state (`SetsEmpty`) with the web's copy and buttons.
 // - Add to set's sets are system toggles: the switch on iPhone and iPad, a checkbox on the Mac; the
 //   per-set count rolls with `.numericText()` (a fade with Reduce Motion), with a selection haptic.
@@ -456,19 +456,21 @@ struct StudySetScreen: View {
 
     /// Set actions, the bar's menu.
     private func actions(_ set: Progress.StudySet) -> some View {
-        Menu {
-            Button { renaming = true } label: { Label("Rename…", icon: "lucide.pencil") }
-            Button(role: .destructive) {
+        ActionMenu(title: "Set actions", items: [
+            ActionMenuItem(label: "Rename…", icon: "lucide.pencil") { renaming = true },
+            ActionMenuItem(label: "Delete…", icon: "lucide.trash", destructive: true) {
                 confirm = deleteConfirm(set) {
                     progress.deleteSet(set.id)
                     dismiss()
                 }
-            } label: {
-                Label("Delete…", icon: "lucide.trash")
-            }
-        } label: {
+            },
+        ]) {
             Label("Set actions", icon: "lucide.ellipsis")
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
+        .buttonStyle(.borderless)
         .help("More")
     }
 
@@ -806,10 +808,12 @@ private struct NameSheet: View {
                     Button("Cancel") { dismiss() }
                         .keyboardShortcut(.cancelAction)
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
                         .disabled(saved || Utils.trim(draft).isEmpty)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .tint(.brand)
@@ -961,18 +965,9 @@ private struct AISetSheet: View {
                         Text("What do you want to practice?")
                     }
                     SwiftUI.Section {
-                        Picker("Questions", selection: $model.count) {
-                            ForEach(StudySetAI.SIZES, id: \.self) { n in
-                                Text("\(n)").tag(n)
-                            }
-                        }
-                        Picker("Mix", selection: $model.mix) {
-                            ForEach(StudySetAI.Mix.allCases, id: \.self) { mix in
-                                Text(mix.label).tag(mix)
-                            }
-                        }
+                        SelectRow(title: "Questions", selection: $model.count, options: StudySetAI.SIZES.map { (value: $0, label: "\($0)") })
+                        SelectRow(title: "Mix", selection: $model.mix, options: StudySetAI.Mix.allCases.map { (value: $0, label: $0.label) })
                     }
-                    .pickerStyle(.menu)
                     if !model.error.isEmpty {
                         SwiftUI.Section {
                             Text(model.error)
@@ -1003,6 +998,7 @@ private struct AISetSheet: View {
                     Button("Cancel") { dismiss() }
                         .keyboardShortcut(.cancelAction)
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     // Busy, the slot shows progress, so the title keeps its room at 320 pt.
                     if model.busy {
@@ -1013,6 +1009,7 @@ private struct AISetSheet: View {
                             .disabled(Utils.trim(model.practice).isEmpty)
                     }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .tint(.brand)

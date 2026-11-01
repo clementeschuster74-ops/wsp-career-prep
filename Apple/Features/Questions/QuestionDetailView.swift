@@ -26,7 +26,7 @@ import SwiftUI
 // and its edge swipe, its long-press history; the question's number as the title, the web's
 // aria-current crumb, with the topic as the Mac window's subtitle), with Filters and Contents as
 // its trailing items. Each opens one popover that is a sheet with medium and large detents in
-// compact width. Contents is a searchable plain List with the topic as a menu Picker and Starred
+// compact width. Contents is a searchable plain List with the topic as a select (the web's menu panel) and Starred
 // as a button Toggle; Reveal, Back and Next are system pill buttons; the marks are the web's
 // glyphs in borderless buttons, as on the list's rows; "…" is the web's ActionMenu, Shortcuts a borderless button with its
 // popover, the note a sheet. Drawn here, where SwiftUI has no equivalent: the card itself
@@ -35,7 +35,7 @@ import SwiftUI
 //
 // iPhone (the web at 375 px, and the design prototype's question deck; see Navigation changes in
 // web-fixes.md): the question is a card in a deck. The bar's title is the position ("3 of 65") with
-// the list and its filters under it, its system title menu stepping to the previous or next
+// the list and its filters under it, its title menu (the web's panel) stepping to the previous or next
 // question without a swipe, and the bar holds Back and one menu with Filters and Contents. The card
 // fills the room and stays put, its top line the number, the topic and the difficulty, its question
 // (centred while alone) and answer scrolling inside it. A tap on the card turns it over on its
@@ -227,10 +227,6 @@ struct QuestionDetailView: View {
                     // iPhone: the bar says where the deck is, with the list under it (the prototype).
                     deck(walk)
                         .navigationTitle(Text(verbatim: heading ?? walk.position))
-                        .modifier(SetSubtitle(text: walk.sealed == nil ? walk.setName : nil))
-                        // A way to step without swiping (Switch Control, motor access): the title's
-                        // system menu.
-                        .toolbarTitleMenu { titleMenu(walk) }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -264,16 +260,22 @@ struct QuestionDetailView: View {
             Button("Type in chat", role: .cancel) { startDrill(.chat) }
         }
         .toolbar {
+            if !regular {
+                ToolbarItem(placement: .principal) { titleMenu(walk, title: heading ?? walk.position) }
+                    .sharedBackgroundVisibility(.hidden)
+            }
             if let sealed = walk.sealed {
                 // A sealed drill has no list to filter or browse: Back to where it was opened, and,
                 // on the last question, Finish (iPad has it in the card's foot too).
                 ToolbarItem(placement: .navigation) { sealedBack(sealed) }
+                .sharedBackgroundVisibility(.hidden)
                 if !regular && walk.neighbor(1) == nil {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Finish") { finishing = true }
                             .buttonStyle(.borderedProminent)
                             .tint(.brand)
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             } else {
                 ScreenControls {
@@ -491,19 +493,51 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// iPhone: the bar title's menu, Previous and Next question, for stepping without a swipe.
-    @ViewBuilder private func titleMenu(_ walk: QuestionWalk) -> some View {
+    /// iPhone: the bar's title is a menu, with the set under it and a chevron: Previous and Next
+    /// question, for stepping without a swipe (Switch Control, motor access). The web's panel, not
+    /// the system's title menu, so it draws as the other menus do.
+    private func titleMenu(_ walk: QuestionWalk, title: String) -> some View {
+        var items: [ActionMenuItem] = []
         // The card no longer carries its topic; its list is one tap away here.
         if walk.sealed == nil {
-            Button { leave(to: walk.topicView, back: false) } label: {
-                Label(walk.chapterOf(walk.open), icon: "lucide.list")
-            }
+            items.append(ActionMenuItem(label: walk.chapterOf(walk.open), icon: "lucide.list") { leave(to: walk.topicView, back: false) })
         }
         if let prev = walk.neighbor(-1) {
-            Button { go(walk, to: prev) } label: { Label("Previous question", icon: "lucide.arrow-left") }
+            items.append(ActionMenuItem(label: "Previous question", icon: "lucide.arrow-left") { go(walk, to: prev) })
         }
         if let next = walk.neighbor(1) {
-            Button { go(walk, to: next) } label: { Label("Next question", icon: "lucide.arrow-right") }
+            items.append(ActionMenuItem(label: "Next question", icon: "lucide.arrow-right") { go(walk, to: next) })
+        }
+        // A sealed drill's name is in its title instead of a set line.
+        let subtitle = walk.sealed == nil ? walk.setName : nil
+        let label = VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: title)
+                    .font(.inter(.semibold, size: 17, relativeTo: .headline))
+                    .foregroundStyle(.ink)
+                if !items.isEmpty {
+                    Image(icon: "lucide.chevron-down")
+                        .imageScale(.small)
+                        .foregroundStyle(.iconMuted)
+                        .accessibilityHidden(true)
+                }
+            }
+            if let subtitle {
+                Text(verbatim: subtitle)
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .foregroundStyle(.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(minHeight: 44)
+        .contentShape(.rect)
+        return Group {
+            if items.isEmpty {
+                label.accessibilityElement(children: .combine)
+            } else {
+                ActionMenu(title: title, items: items) { label }.buttonStyle(.plain).accessibilityValue(subtitle ?? "")
+            }
         }
     }
 
@@ -602,16 +636,16 @@ struct QuestionDetailView: View {
     /// iPhone: Filters and Contents as one bar menu, so the bar holds the back button and one item
     /// (the web's two buttons at 375 px); each opens the same sheet.
     private func listMenu(_ walk: QuestionWalk) -> some View {
-        Menu {
-            Button { filtersOpen = true } label: {
-                Label(FilterControls.buttonLabel(on: walk.filters.count), icon: "lucide.sliders-horizontal")
-            }
-            Button { contentsOpen = true } label: {
-                Label("Contents", icon: "lucide.list-ordered")
-            }
-        } label: {
+        ActionMenu(title: "Filters and Contents", items: [
+            ActionMenuItem(label: FilterControls.buttonLabel(on: walk.filters.count), icon: "lucide.sliders-horizontal") { filtersOpen = true },
+            ActionMenuItem(label: "Contents", icon: "lucide.list-ordered") { contentsOpen = true },
+        ]) {
             Label("Filters and Contents", icon: "lucide.sliders-horizontal")
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
+        .buttonStyle(.borderless)
         .popover(isPresented: $filtersOpen) { filtersPanel(walk) }
         .popover(isPresented: $contentsOpen) { contentsPanel(walk) }
     }
@@ -2441,7 +2475,7 @@ private struct BrowsingLine: View {
 
 /// Every question in the walk, searchable, the current one marked; another topic can be looked at
 /// without leaving this question until one is picked. In a navigation stack titled "Contents" with
-/// the standard Close: the topic Picker, the Browsing line, the find field (the bar's search on iOS;
+/// the standard Close: the topic select, the Browsing line, the find field (the bar's search on iOS;
 /// a system field on the Mac, whose popover has no bar) and Starred, then the rows as a plain List.
 private struct ContentsPanel: View {
     let walk: QuestionWalk
@@ -2627,15 +2661,13 @@ private struct ContentsPanel: View {
         .accessibilityAddTraits(current ? .isSelected : [])
     }
 
-    /// The web's topic `<select>` (named "Topic") as the system's: the walk's own scope first when
-    /// it isn't a topic (My questions), then every topic in order, the current one checked.
+    /// The web's topic `<select>` (named "Topic"): the walk's own scope first when it isn't a topic
+    /// (My questions), then every topic in order, the current one marked.
     private var topicPicker: some View {
         let topics = walk.catalog.chapters.map(\.name)
         let options = (topics.contains(walk.topic) ? [] : [walk.topic]) + topics
-        return Picker("Topic", selection: Binding(get: { topic }, set: { shownTopic = $0 })) {
-            ForEach(options, id: \.self) { Text(verbatim: $0).tag($0) }
-        }
-        .systemSelect("Topic", value: topic)
+        return SelectButton(title: "Topic", selection: Binding(get: { topic }, set: { shownTopic = $0 }),
+                            options: options.map { (value: $0, label: $0) })
     }
 
     /// Starred: narrows the rows to the starred ones, a button Toggle as the bank's.
@@ -2878,15 +2910,6 @@ enum QuestionMoreAction: Hashable, Sendable {
         first = false
         made[number] = .some(run)
         return run
-    }
-}
-
-/// The bar's subtitle, where there is one (a sealed drill's name is in its title instead).
-private struct SetSubtitle: ViewModifier {
-    let text: String?
-
-    func body(content: Content) -> some View {
-        if let text { content.navigationSubtitle(Text(verbatim: text)) } else { content }
     }
 }
 

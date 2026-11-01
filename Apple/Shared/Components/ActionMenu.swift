@@ -3,14 +3,34 @@ import SwiftUI
 /// One of an `ActionMenu`'s rows.
 struct ActionMenuItem: Identifiable {
     let label: String
-    /// An `Image(icon:)` name, the web's own Lucide glyph.
-    let icon: String
+    /// An `Image(icon:)` name, the web's own Lucide glyph; nil for a choice with no glyph.
+    var icon: String? = nil
+    /// A second line under the label, saying what a choice means.
+    var detail: String? = nil
+    /// The chosen option of a choice: bold Prep Cyan on Brand Soft, with no check (CLAUDE.md).
+    var selected = false
+    /// Delete and the like, in the web's red.
+    var destructive = false
+    var disabled = false
+    /// A hairline above the row starts a new group, as the web's menus divide theirs.
+    var startsGroup = false
+    /// A muted heading above the row, naming the group it starts (a filter's "My status").
+    var heading: String? = nil
+    /// The panel stays open after this row acts, so several can be set in a row (a filter's toggles).
+    var keepsOpen = false
     let action: () -> Void
 
     var id: String { label }
+
+    /// A select's options as rows, the chosen one marked.
+    static func choices<Value: Hashable>(_ options: [(value: Value, label: String)], _ selection: Binding<Value>) -> [ActionMenuItem] {
+        options.map { option in
+            ActionMenuItem(label: option.label, selected: option.value == selection.wrappedValue) { selection.wrappedValue = option.value }
+        }
+    }
 }
 
-/// A button's menu of tertiary actions, drawn as the website's (ActionMenu.tsx), not as the
+/// A button's menu of actions or choices, drawn as the website's (ActionMenu.tsx), not as the
 /// system's Liquid Glass menu or popover (owner, 2026-10-31: no glass, the same look as the web
 /// platform): a Surface panel with a Card Border hairline, 12 pt corners and the web's
 /// `shadow-lg`, 6 pt in, each row 44 pt with a 16 pt Icon Muted glyph and its words in Ink,
@@ -19,36 +39,77 @@ struct ActionMenuItem: Identifiable {
 ///
 /// It shows over the whole window with nothing behind it, so a tap anywhere outside closes it, and
 /// it is modal for VoiceOver (its escape closes it, as Escape does). A chosen row acts once the
-/// panel has gone, so a sheet it opens can show.
+/// panel has gone, so a sheet it opens can show. When a downward menu has no room under its button,
+/// it first scrolls the page up to make room, as the web's `dropDown.ts` does, never flipping up.
 struct ActionMenu<Label: View>: View {
     let title: String
     let items: [ActionMenuItem]
+    /// A muted line at the panel's top, read as it opens (the Coach response menu's clock).
+    var note: (() -> String)? = nil
     var opensUp = false
     @ViewBuilder let label: () -> Label
 
     @State private var open = false
     @State private var anchor: CGRect = .zero
     @State private var chosen: (() -> Void)?
+    #if os(iOS)
+    @State private var room = ScrollRoom()
+    #endif
 
     var body: some View {
         // Read here, so the cover is built with where the button is now, not where it first was.
         let at = anchor
-        let button = Button(action: { toggle(true) }, label: label)
-            .accessibilityLabel(Text(verbatim: title))
         #if os(iOS)
-        button
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { anchor = $0 }
-            .fullScreenCover(isPresented: $open, onDismiss: run) {
-                ActionMenuPanel(title: title, items: items, anchor: at, opensUp: opensUp, close: choose)
-                    .presentationBackground(.clear)
-            }
+        // The probe sits inside the label, so a bar keeps the button as this view (where it can be
+        // measured) instead of turning a plain icon label into its own native bar button.
+        Button(action: show) {
+            label()
+                .background(ScrollRoomProbe(room: room))
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { anchor = $0 }
+        }
+        .accessibilityLabel(Text(verbatim: title))
+        .fullScreenCover(isPresented: $open, onDismiss: run) {
+            ActionMenuPanel(title: title, items: items, note: note?(), anchor: at, opensUp: opensUp, close: choose)
+                .presentationBackground(.clear)
+        }
         #else
         // The Mac's popover is a plain panel already.
-        button.popover(isPresented: $open, arrowEdge: opensUp ? .bottom : .top) {
-            ActionMenuRows(items: items, close: choose).padding(6).frame(minWidth: 220)
-        }
-        .onChange(of: open) { if !open { run() } }
+        Button(action: show, label: label)
+            .accessibilityLabel(Text(verbatim: title))
+            .popover(isPresented: $open, arrowEdge: opensUp ? .bottom : .top) {
+                ActionMenuRows(items: items, note: note?(), close: choose).padding(6).frame(minWidth: 220)
+            }
+            .onChange(of: open) { if !open { run() } }
         #endif
+    }
+
+    private func show() {
+        #if os(iOS)
+        if !opensUp, room.makeRoom(Self.height(of: items) + (note == nil ? 0 : 28)) {
+            // Opens once the page has scrolled, from where the button then is.
+            Task {
+                try? await Task.sleep(for: .milliseconds(320))
+                present()
+            }
+            return
+        }
+        #endif
+        present()
+    }
+
+    private func present() {
+        #if os(iOS)
+        // UIKit's frame of the button in the window: SwiftUI's global frame of a bar button can be
+        // in the bar's own space, which would open the panel under the status bar.
+        if let frame = room.frameInWindow { anchor = frame }
+        #endif
+        toggle(true)
+    }
+
+    /// About how tall the panel will be: 44 pt rows, two more lines for a row's detail, a
+    /// hairline's room between groups, 6 pt in.
+    static func height(of items: [ActionMenuItem]) -> CGFloat {
+        items.reduce(12) { $0 + 44 + ($1.detail == nil ? 0 : 36) + ($1.startsGroup ? 11 : 0) + ($1.heading == nil ? 0 : 24) }
     }
 
     private func choose(_ action: (() -> Void)?) {
@@ -73,6 +134,7 @@ struct ActionMenu<Label: View>: View {
 private struct ActionMenuPanel: View {
     let title: String
     let items: [ActionMenuItem]
+    let note: String?
     /// The button's frame in the window.
     let anchor: CGRect
     let opensUp: Bool
@@ -82,80 +144,297 @@ private struct ActionMenuPanel: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var size: CGSize = .zero
+    @State private var window: CGSize = .zero
     @State private var shown = false
 
     var body: some View {
         // `shadow-lg`: ink at 10%, 15 pt blur, 10 pt down (black at 40% in the dark).
         let shadow = colorScheme == .dark ? Color.black.opacity(0.4) : Color.inkStrong.opacity(0.1)
-        ZStack(alignment: .topLeading) {
-            Color.clear
-                .contentShape(.rect)
-                .onTapGesture { close(nil) }
-                .accessibilityHidden(true)
-            ActionMenuRows(items: items, close: close)
-                .padding(6)
-                .frame(minWidth: 220, alignment: .leading)
-                .fixedSize()
+        // The backdrop is the window: the panel and the measuring copy ride on it as overlay and
+        // background, so a list taller than the window can't grow it and push the panel up.
+        Color.clear
+            .contentShape(.rect)
+            .onTapGesture { close(nil) }
+            .accessibilityHidden(true)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { window = $0 }
+            .background(alignment: .topLeading) {
+                // The rows at their own size, measured unseen, so the panel can hug them.
+                ActionMenuRows(items: items, note: note, close: { _ in })
+                    .padding(6)
+                    .frame(width: wraps ? Self.wrapWidth : nil)
+                    .fixedSize(horizontal: !wraps, vertical: true)
+                    .frame(minWidth: 220, alignment: .leading)
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+            }
+            .overlay(alignment: .topLeading) {
+                ScrollView {
+                    ActionMenuRows(items: items, note: note, close: close).padding(6)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(width: width, height: height)
                 .background(Color.surface, in: .rect(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.cardBorder))
                 .shadow(color: shadow, radius: 15, y: 10)
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
                 .offset(origin)
-                .opacity(shown ? 1 : 0)
+                .opacity(shown && size != .zero ? 1 : 0)
                 .scaleEffect(shown || reduceMotion ? 1 : 0.96, anchor: opensUp ? .bottomTrailing : .topTrailing)
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: title))
                 .accessibilityAddTraits(.isModal)
-        }
+            }
         .ignoresSafeArea()
         .accessibilityAction(.escape) { close(nil) }
         .onKeyPress(.escape) { close(nil); return .handled }
         .onAppear { withAnimation(.easeOut(duration: 0.15)) { shown = true } }
     }
 
+    /// Rows with a second line wrap at this width instead of running as wide as their words.
+    static let wrapWidth: CGFloat = 300
+    private var wraps: Bool { items.contains { $0.detail != nil } }
+
+    /// As wide as the rows, never wider than the window less 8 pt each side.
+    private var width: CGFloat { min(size.width, max(window.width - 16, 0)) }
+
+    /// As tall as the rows, or the room on its side of the button; the rows scroll past that.
+    private var height: CGFloat { min(size.height, max(room, 132)) }
+
+    /// The space between the button and the window's edge on the side it opens to.
+    private var room: CGFloat {
+        opensUp ? anchor.minY - 4 - Self.margin : window.height - anchor.maxY - 4 - Self.margin
+    }
+
+    private static let margin: CGFloat = 12
+
     /// Right-aligned to the button (the web's `right-0`), 4 pt below it, or above it when it opens
-    /// up; kept 8 pt inside the window's left edge.
+    /// up; kept 8 pt inside the window's sides. Where the side it opens to is too short, it stays
+    /// on that side and scrolls rather than flipping over the button.
     private var origin: CGSize {
-        let x = max(8, anchor.maxX - size.width)
-        let y = opensUp ? anchor.minY - 4 - size.height : anchor.maxY + 4
+        let x = min(max(8, anchor.maxX - width), max(8, window.width - 8 - width))
+        let y = opensUp ? anchor.minY - 4 - height : anchor.maxY + 4
         return CGSize(width: x, height: y)
     }
 }
 
-/// The rows: each a 16 pt Icon Muted glyph and its words in Ink, 44 pt tall.
+/// The rows: each a 16 pt Icon Muted glyph and its words in Ink, 44 pt tall; a group's first row
+/// under a hairline.
 private struct ActionMenuRows: View {
     let items: [ActionMenuItem]
+    var note: String? = nil
     let close: ((() -> Void)?) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(items) { item in
-                Button { close(item.action) } label: {
-                    HStack(spacing: 10) {
-                        Image(icon: item.icon)
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(.iconMuted)
-                            .frame(width: 18)
-                        Text(verbatim: item.label)
-                            .font(.inter(.regular, size: 16, relativeTo: .body))
-                            .foregroundStyle(.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.leading, 12)
-                    .padding(.trailing, 16)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(.rect)
+            if let note {
+                Text(verbatim: note)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.muted)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+            }
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                if item.startsGroup, index > 0 {
+                    Rectangle()
+                        .fill(Color.cardBorder)
+                        .frame(height: 1)
+                        .padding(.vertical, 5)
+                        .padding(.horizontal, 6)
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(ActionMenuRow())
+                if let heading = item.heading {
+                    Text(verbatim: heading)
+                        .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(.muted)
+                        .padding(.horizontal, 12)
+                        .padding(.top, index == 0 ? 6 : 2)
+                        .padding(.bottom, 2)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                Button { if item.keepsOpen { item.action() } else { close(item.action) } } label: { ActionMenuRowLabel(item: item) }
+                    .buttonStyle(ActionMenuRow(selected: item.selected))
+                    .disabled(item.disabled)
+                    .accessibilityAddTraits(item.selected ? .isSelected : [])
             }
         }
     }
 }
 
-/// A row pressed shows Row behind it, at 8 pt corners (the web's `hover:bg-row`).
+private struct ActionMenuRowLabel: View {
+    let item: ActionMenuItem
+
+    var body: some View {
+        let words: Color = item.selected ? .brand : item.destructive ? .weak : .ink
+        HStack(alignment: item.detail == nil ? .center : .firstTextBaseline, spacing: 10) {
+            if let icon = item.icon {
+                Image(icon: icon)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(item.selected ? .brand : item.destructive ? .weak : .iconMuted)
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.label)
+                    .font(.inter(item.selected ? .semibold : .regular, size: 16, relativeTo: .body))
+                    .foregroundStyle(words)
+                if let detail = item.detail {
+                    Text(verbatim: detail)
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(.muted)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 16)
+        .padding(.vertical, item.detail == nil ? 0 : 8)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
+    }
+}
+
+/// A row pressed shows Row behind it, and the chosen one Brand Soft, at 8 pt corners (the web's
+/// `hover:bg-row`); a row that can't act now fades.
 private struct ActionMenuRow: ButtonStyle {
+    let selected: Bool
+    @Environment(\.isEnabled) private var enabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? Color.row : .clear, in: .rect(cornerRadius: 8, style: .continuous))
+            .background(selected ? Color.brandSoft : configuration.isPressed ? Color.row : .clear,
+                        in: .rect(cornerRadius: 8, style: .continuous))
+            .opacity(enabled ? 1 : 0.4)
+    }
+}
+
+#if os(iOS)
+/// The page a menu's button sits in, found from a plain view behind the button, so the menu can
+/// scroll it to make room below the button.
+@MainActor private final class ScrollRoom {
+    weak var view: UIView?
+
+    /// The button's frame in its window.
+    var frameInWindow: CGRect? {
+        guard let view, let window = view.window else { return nil }
+        return view.convert(view.bounds, to: window)
+    }
+
+    /// Scrolls the nearest vertically scrolling page up until `height` fits under the button and
+    /// above the page's bottom bars; true when it moved.
+    func makeRoom(_ height: CGFloat) -> Bool {
+        guard let view else { return false }
+        var parent = view.superview
+        while let candidate = parent {
+            if let page = candidate as? UIScrollView,
+               page.contentSize.height + page.adjustedContentInset.top + page.adjustedContentInset.bottom > page.bounds.height + 1 {
+                let button = view.convert(view.bounds, to: page)
+                let visibleBottom = page.contentOffset.y + page.bounds.height - page.adjustedContentInset.bottom
+                let short = button.maxY + 4 + height + 12 - visibleBottom
+                let furthest = page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height
+                let target = min(page.contentOffset.y + short, furthest)
+                guard short > 0, target > page.contentOffset.y + 1 else { return false }
+                page.setContentOffset(CGPoint(x: page.contentOffset.x, y: target), animated: true)
+                return true
+            }
+            parent = candidate.superview
+        }
+        return false
+    }
+}
+
+private struct ScrollRoomProbe: UIViewRepresentable {
+    let room: ScrollRoom
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        room.view = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        room.view = view
+    }
+}
+#endif
+
+// MARK: Selects
+
+/// The web's `<select>` as a value in the tint with the web's chevron, 44 pt tall, opening its
+/// options in the web's panel (owner 2026-10-31: no Liquid Glass). In place of a menu Picker.
+struct SelectButton<Value: Hashable>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: [(value: Value, label: String)]
+
+    var body: some View {
+        let value = options.first { $0.value == selection }?.label ?? ""
+        ActionMenu(title: title, items: ActionMenuItem.choices(options, $selection)) {
+            // A value that wraps at large text sizes reads flush left, the chevron on its first line.
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: value)
+                    .multilineTextAlignment(.leading)
+                Image(icon: "lucide.chevron-down")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(.tint)
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityValue(value)
+    }
+}
+
+/// A row that opens the web's menu (Figma "Row v2" with a value): the title, the chosen value in
+/// Card Body and a down chevron. The menu opens downward from the row, right-aligned to it as the
+/// web's selects open. At accessibility sizes the value goes under the title.
+struct MenuRow: View {
+    let title: String
+    let value: String
+    let items: [ActionMenuItem]
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ActionMenu(title: title, items: items) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
+                : AnyLayout(HStackLayout(spacing: Space.snug))
+            HStack(spacing: Space.tight) {
+                layout {
+                    Text(verbatim: title)
+                        .foregroundStyle(.ink)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: Space.snug) }
+                    Text(verbatim: value)
+                        .foregroundStyle(.cardBody)
+                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                }
+                if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Image(icon: "lucide.chevron-down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.iconMuted)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(value)
+    }
+}
+
+/// A Form's select row: a `MenuRow` over a binding and its options. In place of a Picker that a
+/// Form would draw as the system's glass menu.
+struct SelectRow<Value: Hashable>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: [(value: Value, label: String)]
+
+    var body: some View {
+        MenuRow(title: title, value: options.first { $0.value == selection }?.label ?? "", items: ActionMenuItem.choices(options, $selection))
     }
 }

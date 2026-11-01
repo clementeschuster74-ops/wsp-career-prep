@@ -20,8 +20,10 @@ struct ScreenControls<Content: View>: ToolbarContent {
         #if os(macOS)
         ToolbarSpacer(.flexible)
         ToolbarItemGroup(placement: .automatic) { content }
+        .sharedBackgroundVisibility(.hidden)
         #else
         ToolbarItemGroup(placement: .primaryAction) { content }
+        .sharedBackgroundVisibility(.hidden)
         #endif
     }
 }

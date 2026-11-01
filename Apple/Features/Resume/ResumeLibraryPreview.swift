@@ -46,6 +46,7 @@ struct ResumeLibraryPreview: View {
                         }
                         .labelStyle(.iconOnly)
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
                 .safeAreaBar(edge: .bottom) { footer }
         }
@@ -96,18 +97,11 @@ struct ResumeLibraryPreview: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        Menu {
-            Section("Download previewed resume") {
-                Button { Task { await download(.pdf) } } label: {
-                    Label("PDF", icon: "web.rb-export-pdf")
-                    Text("Ready to share")
-                }
-                Button { Task { await download(.docx) } } label: {
-                    Label("Word (DOCX)", icon: "web.rb-export-docx")
-                    Text("Editable document")
-                }
-            }
-        } label: {
+        // The web's panel, no glass (owner 2026-10-31), its heading as the panel's note.
+        ActionMenu(title: "Download", items: [
+            ActionMenuItem(label: "PDF", icon: "web.rb-export-pdf", detail: "Ready to share") { Task { await download(.pdf) } },
+            ActionMenuItem(label: "Word (DOCX)", icon: "web.rb-export-docx", detail: "Editable document") { Task { await download(.docx) } },
+        ], note: { "Download previewed resume" }) {
             Label {
                 // Both labels held in place, so the button keeps its width while it prepares.
                 ZStack {

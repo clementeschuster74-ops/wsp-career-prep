@@ -165,10 +165,10 @@ struct CrmDataSheet: View {
         Form {
             Section {
                 ForEach(CrmCsv.fields, id: \.self) { field in
-                    Picker(label(field), selection: Binding(get: { flow.mapping[field] ?? -1 }, set: { flow.mapping[field] = $0 })) {
-                        Text("Skip this field").tag(-1)
-                        ForEach(Array((flow.table?.headers ?? []).enumerated()), id: \.offset) { Text($0.element).tag($0.offset) }
-                    }
+                    SelectRow(
+                        title: label(field),
+                        selection: Binding(get: { flow.mapping[field] ?? -1 }, set: { flow.mapping[field] = $0 }),
+                        options: [(-1, "Skip this field")] + (flow.table?.headers ?? []).enumerated().map { ($0.offset, $0.element) })
                 }
             } footer: {
                 let count = flow.table?.rows.count ?? 0
@@ -183,6 +183,7 @@ struct CrmDataSheet: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .confirmationAction) { Button("Preview import") { preview() } }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -238,6 +239,7 @@ struct CrmDataSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add \(plan.added) contact\(plan.added == 1 ? "" : "s")") { commit(plan) }.disabled(plan.added == 0)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
     }
