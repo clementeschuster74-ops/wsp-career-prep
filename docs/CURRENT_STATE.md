@@ -55,6 +55,11 @@ flow and the design system.
     `next-step-ai:resume`) among `src/data/resumeSteps.ts`: tailor the resume for a job being
     applied to (soonest to close first), then a bank followed in Applications, then the interview's
     bank, and always last, improving the resume score.
+  - **Or instead**, under Up next's mock: study sessions not yet started (weak spots first) and the
+    mock interviews AI Coach suggests, taken by turns, study first; one mock until a study session
+    is done. The AI picks the one to lead (`next-step-ai:others`). Its rows and Quick actions' are
+    words only (no icons), tight, with white space at the card's foot; a cyan arrow slides in on
+    hover or focus.
   - **Your path** (`/home/path`, `src/data/path.ts`): five stages in a suggested order: Your Story,
     Core Technicals, Depth, Behavioral Stories, Mock Interviews. They split the readiness rule
     exactly (below), so every stage done is ready. Each has a checklist (`stageItems`); an item
@@ -65,8 +70,9 @@ flow and the design system.
     feed readiness. `BadgeWatcher` loads the checks lazily and shows one toast, which opens the list.
 - **Questions** (`/questions`): browse by topic, with multi-select filters (Frequency, Difficulty,
   Score, your tags; options within a filter add up) and the topics as one segmented row by short
-  name (`src/components/home/ChapterTabs.tsx`), led by an All tab (`topic=all`) that lists every
-  topic's questions under its topic heading, in the role's order. All questions hides the
+  name (`src/components/home/ChapterTabs.tsx`, one sliding row with arrows when it doesn't fit),
+  led by an All tab (`topic=all`) that lists every topic's questions under its topic heading, in
+  the role's order. The study library (`/sessions`) uses the same row, also opening on All. All questions hides the
   questions never asked for the role until "Show Them" (`outside=1`). Tabs: Drills, All questions,
   My questions, Sets, Paper LBO, Brain Teasers (`src/components/questions/QuestionBank.tsx`). A question page reveals the ideal answer and key
   points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
