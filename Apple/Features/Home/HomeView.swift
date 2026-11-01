@@ -8,8 +8,8 @@ import SwiftUI
 // A compact bento (owner, 2026-10-29, "make it bento style", after the redesign's Figma "Redesign ·
 // Home"), every piece of the web's Home kept, each tile naming itself inside:
 //   Greeting         Large Title, with the interview countdown under it when there is one.
-//   Your next step   the hero tile: the step's name, the five stages, the stage's picture, "Start mock".
-//   Today            the question of the day and the level, two half tiles (the weekly goal is in the bar).
+//   Your next step   the hero tile, kept small: the step's name, the stage's picture, "Start mock".
+//   Today            a bento: the question of the day, tall, beside the level over the brain teasers.
 //   Up next          the plan's other steps (the hero's "Or instead"); the first screen ends here.
 //   Pick up where you left off (Quick actions), Upcoming dates, the four counts, Score trend, Weak
 //   spots, Mock interviews, By topic, Achievements: full-width tiles.

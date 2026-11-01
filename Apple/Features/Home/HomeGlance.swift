@@ -10,8 +10,9 @@ import SwiftUI
 // Native touches: the ring easing to a new goal, one haptic per step and one when the goal is
 // reached, system sheets.
 
-/// The question of the day beside the level, two half tiles `spacing` apart and as tall as each
-/// other; stacked at accessibility sizes.
+/// A bento under the hero (owner, 2026-11-01): the question of the day as a tall tile on the left,
+/// the level over today's brain teasers on the right, `spacing` apart, the left as tall as the
+/// right; one column at accessibility sizes.
 struct ThisWeekTiles: View {
     let progress: Progress.State
     let report: Readiness.Report
@@ -25,7 +26,10 @@ struct ThisWeekTiles: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
         layout {
             DailyQuestionCell().homeGroupCard()
-            LevelCell(report: report).homeGroupCard()
+            VStack(spacing: spacing) {
+                LevelCell(report: report).homeGroupCard()
+                TeasersCell(progress: progress).homeGroupCard()
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .contain)
@@ -48,13 +52,22 @@ private struct DailyQuestionCell: View {
                     Text("Question of the day")
                         .textStyle(.callout)
                         .foregroundStyle(.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                     // Callout Medium, so a long question keeps the row near the level's height.
                     Text(verbatim: question.q)
                         .textStyle(.calloutMedium)
                         .foregroundStyle(.inkStrong)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // The tile's action at its foot, where the tall tile has room.
+                    Spacer(minLength: Space.snug)
+                    HStack(spacing: Space.hair) {
+                        Text("Answer it")
+                        Image(icon: "lucide.arrow-right").accessibilityHidden(true)
+                    }
+                    .textStyle(.calloutMedium)
+                    .foregroundStyle(.brand)
                 }
                 .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
                 .padding(Space.base)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
@@ -66,6 +79,52 @@ private struct DailyQuestionCell: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Question of the day: \(question.q)")
             .accessibilityHint("Opens the question")
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+}
+
+/// Today's brain teasers (Group It and Order Up): how many are solved today, and a tap opens them.
+/// None without the games in the content.
+private struct TeasersCell: View {
+    let progress: Progress.State
+
+    @Environment(\.content) private var catalog
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        if let content = catalog.games {
+            let day = Games(content: content).today()
+            let solved = GameID.allCases.filter { progress.games[Games.resultKey($0, day)]?.solved == true }.count
+            let all = GameID.allCases.count
+            Button {
+                router.openAddress("/questions?list=teasers", in: catalog)
+            } label: {
+                VStack(alignment: .leading, spacing: Space.hair) {
+                    Text("Brain Teasers")
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
+                    Text(verbatim: "\(solved) of \(all)")
+                        .textStyle(.title1)
+                        .monospacedDigit()
+                        .foregroundStyle(solved == all ? Color.progress : Color.inkStrong)
+                    Text(solved == all ? "Solved today" : "To solve today")
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(Space.base)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            #if os(iOS)
+            .hoverEffect(.highlight)
+            #endif
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Brain Teasers, \(solved) of \(all) solved today")
+            .accessibilityHint("Opens Group It and Order Up")
             .accessibilityAddTraits(.isButton)
         }
     }
