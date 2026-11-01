@@ -827,8 +827,6 @@ struct ProfileAvatar: View {
             .font(fixed ? Font.custom(TextStyle.Weight.semibold.postScriptName, fixedSize: 13)
                 : large ? Font.inter(.semibold, size: 15, relativeTo: .callout) : Font.inter(.semibold, size: 13, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
             .frame(width: size, height: size)
             .background(.tab, in: .circle)
             .accessibilityHidden(true)

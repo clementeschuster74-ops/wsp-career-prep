@@ -119,7 +119,10 @@ struct ResumeEditorView: View {
             contentType: exported?.format.type ?? .pdf,
             defaultFilename: exported?.filename
         ) { result in
-            if case .failure(let error) = result { toast = ResumeToastMessage(text: error.localizedDescription) }
+            // Closing the save panel isn't a failure.
+            if case .failure(let error) = result, (error as? CocoaError)?.code != .userCancelled {
+                toast = ResumeToastMessage(text: error.localizedDescription)
+            }
             exported = nil
         }
         .fileImporter(isPresented: $restoring, allowedContentTypes: [.json]) { result in
@@ -207,8 +210,8 @@ struct ResumeEditorView: View {
         .background(.page)
         // Back up library: the web's download of the library file, to the save panel.
         .fileExporter(isPresented: $backingUp, item: ResumeBackupFile(), contentTypes: [.json],
-                      defaultFilename: "resume-library-backup-\(Date.now.formatted(.iso8601.year().month().day()))") { result in
-            if case .failure(let error) = result { toast = ResumeToastMessage(text: error.localizedDescription) }
+                      defaultFilename: ResumeBackupFile.name) { result in
+            if let message = ResumeBackupFile.finished(result) { toast = ResumeToastMessage(text: message) }
         }
         // The person's name, so the bar never cuts it off; the full title is in Rename.
         .navigationTitle(library.current.map(Self.name) ?? "")
@@ -518,14 +521,23 @@ extension EnvironmentValues {
 
 /// The web's "Back up library" file (`resume-library-backup-{date}.json`), written when shared.
 struct ResumeBackupFile: Transferable {
+    static var name: String { "resume-library-backup-\(Date.now.formatted(.iso8601.year().month().day()))" }
+    private static var temporary: URL { FileManager.default.temporaryDirectory.appending(path: "\(name).json") }
+
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .json) { _ in
             let data = try await MainActor.run { try ResumeLibrary.shared.backup() }
-            let day = Date.now.formatted(.iso8601.year().month().day())
-            let url = FileManager.default.temporaryDirectory.appending(path: "resume-library-backup-\(day).json")
-            try data.write(to: url, options: .atomic)
-            return SentTransferredFile(url)
+            try data.write(to: temporary, options: .atomic)
+            return SentTransferredFile(temporary)
         }
+    }
+
+    /// The save panel is done: the temporary copy goes, and a failure's words come back (none when
+    /// the student only closed the panel).
+    static func finished(_ result: Result<URL, Error>) -> String? {
+        try? FileManager.default.removeItem(at: temporary)
+        guard case .failure(let error) = result, (error as? CocoaError)?.code != .userCancelled else { return nil }
+        return error.localizedDescription
     }
 }
 

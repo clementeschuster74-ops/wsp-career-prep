@@ -475,7 +475,7 @@ struct ResumeReviewView: View {
     }
 
     /// The Fix with AI button of a flagged item, while the panel still flags it.
-    @ViewBuilder private func fixAction(_ id: String, fixable: Set<String>, generation: Int? = nil) -> some View {
+    @ViewBuilder private func fixAction(_ id: String, fixable: Set<String>) -> some View {
         if fixable.contains(id),
            let finding = review.currentFindings(generation: library.generation, aiOn: true).first(where: { $0.text("id") == id }) {
             action("Fix with AI", disabled: coach.busy) {
@@ -1256,7 +1256,8 @@ private struct ResumeTargetField: View {
                 .font(.inter(.medium, size: 15, relativeTo: .subheadline))
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
-            TextField(label, text: $text, prompt: Text(placeholder), axis: multiline ? .vertical : .horizontal)
+            // Vertical either way, so a long role or company wraps instead of scrolling sideways.
+            TextField(label, text: $text, prompt: Text(placeholder), axis: .vertical)
                 .lineLimit(multiline ? 4...12 : 1...3)
                 .focused($focused)
         }
@@ -1278,6 +1279,9 @@ struct ResumeFieldSheet: View {
     let nodeID: String
 
     @State private var library = ResumeLibrary.shared
+    /// The sheet covers the editor's toast and Rewrite with AI sheet, so it carries its own.
+    @State private var toast: ResumeToastMessage?
+    @State private var rewriting: String?
     @Environment(\.dismiss) private var dismiss
 
     init(nodeID: String) {
@@ -1319,6 +1323,17 @@ struct ResumeFieldSheet: View {
                 .sharedBackgroundVisibility(.hidden)
             }
         }
+        .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
+        .environment(\.resumeRewrite) { rewriting = $0 }
+        .sheet(item: Binding(get: { rewriting.map(RewriteTarget.init) }, set: { rewriting = $0?.id })) { target in
+            ResumeRewriteSheet(nodeID: target.id) { message in
+                toast = ResumeToastMessage(text: message, action: .init(label: "Undo") {
+                    do { try library.undo(); toast = ResumeToastMessage(text: "Change undone.") } catch { toast = ResumeToastMessage(text: error.localizedDescription) }
+                })
+            }
+            .presentationDetents([.large])
+        }
+        .resumeToast($toast)
         .presentationDetents([.large])
     }
 }
@@ -1344,7 +1359,7 @@ private struct ResumeScoreSwitch: View {
                         .foregroundStyle(on ? Color.inkStrong : Color.muted)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, Space.tight)
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .background {
                             if on {
                                 Capsule()

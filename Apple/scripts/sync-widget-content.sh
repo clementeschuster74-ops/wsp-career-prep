@@ -15,6 +15,11 @@ fi
 node -e '
 const fs = require("fs");
 const content = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-const rows = Object.values(content.questions).flat().map((x) => [x.number, x.q]);
+// The order of the app (Catalog.all): chapter by chapter, the questions of its sections sorted by
+// number, so the question of the day here is the one Home shows (HomeRules.dailyQuestion).
+const digits = (x) => parseInt(x.number.replace(/\D/g, ""), 10) || 0;
+const rows = content.chapters
+  .flatMap((c) => c.sections.flatMap((s) => content.questions[s.id] || []).sort((a, b) => digits(a) - digits(b)))
+  .map((x) => [x.number, x.q]);
 fs.writeFileSync(process.argv[2], JSON.stringify(rows));
 ' "$full" "$out"

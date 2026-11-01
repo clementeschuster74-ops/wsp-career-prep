@@ -46,6 +46,25 @@ struct HomeRulesTests {
         #expect(HomeRules.best(14) == "Best: 14")
     }
 
+    /// The question of the day walks the bank in order, one a day, and wraps around.
+    @Test func theQuestionOfTheDayWalksTheBank() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let calendar = Calendar(identifier: .gregorian)
+        let start = calendar.startOfDay(for: Date(timeIntervalSinceReferenceDate: 0))
+        let day = { (n: Int) in calendar.date(byAdding: .day, value: n, to: start)! }
+        #expect(HomeRules.dailyQuestion(on: day(0), calendar: calendar, in: catalog) == catalog.all[0])
+        #expect(HomeRules.dailyQuestion(on: day(1), calendar: calendar, in: catalog) == catalog.all[1])
+        #expect(HomeRules.dailyQuestion(on: day(catalog.all.count), calendar: calendar, in: catalog) == catalog.all[0])
+    }
+
+    /// The flame grows on a log scale: 10 days is its own size, 100 days about double, within 0.85–2.
+    @Test func theFlameGrowsTenfoldRunsTwice() {
+        #expect(HomeRules.flameScale(10) == 1)
+        #expect(abs(HomeRules.flameScale(100) / HomeRules.flameScale(10) - 1.92) < 0.01)
+        #expect(HomeRules.flameScale(0) == 0.85)
+        #expect(HomeRules.flameScale(5000) == 2)
+    }
+
     /// The bar's flame: coral only once today is practiced; grey while the run is alive but today is
     /// not yet done, and at zero. VoiceOver reads the run and whether today is done.
     @Test func theBarFlameFollowsTheRunAndToday() {

@@ -111,11 +111,11 @@ private struct PathBanner: View {
                         Text(String(stage.shaky))
                     }
                 }
-                Capsule().fill(Color.white.opacity(0.3))
+                Capsule().fill(Color.onGrid.opacity(0.3))
                     .frame(width: narrow ? 48 : 80, height: 6)
                     .overlay(alignment: .leading) {
                         GeometryReader { g in
-                            Capsule().fill(Color.white).frame(width: g.size.width * stage.fill)
+                            Capsule().fill(Color.onGrid).frame(width: g.size.width * stage.fill)
                         }
                     }
                     .clipShape(Capsule())
@@ -132,13 +132,13 @@ private struct PathBanner: View {
                         Circle().fill(Color.pathDone)
                         Image(icon: "lucide.check")
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(PathFace.doneIcon)
+                            .foregroundStyle(Color.pathDoneIcon)
                     }
                 }
                 .frame(width: 36, height: 36)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(.onGrid)
         .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
@@ -163,9 +163,7 @@ enum PathFace {
 
     var face: Color { self == .done ? .pathDone : self == .next ? .pathNext : .pathOpen }
     var lip: Color { self == .done ? .pathDoneLip : self == .next ? .pathNextLip : .pathOpenLip }
-    var icon: Color { self == .done ? Self.doneIcon : self == .next ? .white : .pathOpenIcon }
-    /// The web's fixed ink on the lime face (#0f1318), the same in both themes.
-    static let doneIcon = Color(red: 15 / 255, green: 19 / 255, blue: 24 / 255)
+    var icon: Color { self == .done ? .pathDoneIcon : self == .next ? .onGrid : .pathOpenIcon }
 }
 
 /// A stage's steps on the curve, then its trophy. Each step sits right of the centre line by a

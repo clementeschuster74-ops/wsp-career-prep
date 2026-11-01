@@ -291,12 +291,12 @@ final class ReportProblemModel {
 /// flagging {id}." ("Feedback sent. Thanks for letting us know.") alone.
 /// iPhone (375 px): what moved and why: the dialog's footer buttons (Cancel, Send / Sending…, Done)
 /// are the sheet's toolbar buttons, since a sheet's actions live there, and the web's Close × is
-/// Cancel; the reasons are the system's checkmark rows. Medium and large detents.
+/// Cancel; the reasons are rows, the chosen one bold Prep Cyan on Brand Soft. Medium and large detents.
 /// iPad and Mac: a form-sized sheet; on the Mac the reasons are a radio group and the toolbar
 /// buttons sit at the sheet's bottom right.
 ///
 /// Native touches:
-/// - System Form, Picker (`.inline` / `.radioGroup`) and vertical TextField, with their own focus.
+/// - System Form, the Mac's radio-group Picker and vertical TextField, with their own focus.
 /// - `.sensoryFeedback` success or error once it's sent or failed; the result is announced.
 struct ReportProblemSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -464,9 +464,12 @@ struct ReportProblemSheet: View {
             : Text("Your feedback")
     }
 
-    /// The web's radios as the system's one-of choice; none is picked until one is chosen,
-    /// and Send waits for it.
+    /// The web's radios; none is picked until one is chosen, and Send waits for it. The Mac's are
+    /// its radio group; elsewhere each reason is a row, the chosen one bold Prep Cyan on Brand Soft
+    /// with no check (the app's chosen-option style, as FilterControls' rows).
+    @ViewBuilder
     private var reasonPicker: some View {
+        #if os(macOS)
         Picker("What’s wrong?", selection: $model.reason) {
             ForEach(model.reasons, id: \.self) { reason in
                 Text(reason.label)
@@ -475,12 +478,26 @@ struct ReportProblemSheet: View {
                     .tag(Optional(reason))
             }
         }
-        #if os(macOS)
         .pickerStyle(.radioGroup)
-        #else
-        .pickerStyle(.inline)
-        #endif
         .labelsHidden()
+        #else
+        ForEach(model.reasons, id: \.self) { reason in
+            let on = model.reason == reason
+            Button { model.reason = reason } label: {
+                Text(reason.label)
+                    .textStyle(.body)
+                    .fontWeight(on ? .bold : .regular)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(on ? Color.brand : .ink)
+            .listRowBackground(on ? Color.brandSoft : nil)
+            .accessibilityAddTraits(on ? .isSelected : [])
+        }
+        #endif
     }
 }
 

@@ -4,7 +4,8 @@ import SwiftUI
 // a window opens on Home. The shell (Platform/AppShell.swift) decides when it shows (W-01: no link,
 // nothing restored mid-task, not seen this launch) and draws it over the app; this file is what it
 // shows. A new student (no name or skip saved, and no progress, goals or role from earlier use,
-// W-02) gets the onboarding; anyone who has used the app before gets a welcome back (W-16 to W-20).
+// W-02), or one whose setup was left unfinished (it restarts with the answers given so far chosen),
+// gets the onboarding; anyone who has used the app before gets a welcome back (W-16 to W-20).
 //
 // The onboarding (owner 2026-10-31: "a more premium intro page… a full on onboarding", after
 // Duolingo and Brilliant; the log-in waits for real accounts):
@@ -32,7 +33,8 @@ import SwiftUI
 //   haptic.
 // - The date is the system's calendar shown inline (from today on): nothing is saved until the
 //   student picks a day, so Continue waits as on the web.
-// - The name is the system TextField, its caret Prep Cyan, limited to 24 characters.
+// - The name is the system TextField, its caret Prep Cyan, limited to 24 characters; it wraps
+//   rather than scrolls sideways, and Return goes on.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts on
 //   each step's field, chosen card or main button (W-22).
 // Motion: the screen rises 24 pt as it first shows, each step slides 12 pt and fades in (W-06), the
@@ -89,6 +91,7 @@ struct WelcomeView: View {
         }
         if StoreFiles.defaults.object(forKey: GoalsStore.KEY) != nil { keys.insert(GoalsStore.KEY) }
         if roles.roleChosen { keys.insert(RoleStore.KEY) }
+        if StoreFiles.defaults.bool(forKey: Welcome.SETUP_KEY) { keys.insert(Welcome.SETUP_KEY) }
         return keys
     }
 }
@@ -125,18 +128,15 @@ enum Welcome {
         var line: String
     }
 
-    /// The intro. `questions` is the bank's size, said only once the bank has loaded.
-    static func pages(questions: Int) -> [Page] {
-        let bank = questions > 0 ? "\(questions.formatted(.number.locale(Locale(identifier: "en_US")))) questions" : "Questions"
-        return [
-            Page(art: "path-your-story", title: "Practice your interview out loud.",
-                 line: "\(bank) with ideal answers, from Wall Street Prep’s own curriculum."),
-            Page(art: "path-financial-analysis", title: "Know what gets asked.",
-                 line: "Every question is rated by how often it comes up for your role, so the most asked come first."),
-            Page(art: "path-football-field", title: "See where you stand.",
-                 line: "Each answer is scored on its key points, from Shaky to Nailed It. Mock interviews put it all together."),
-        ]
-    }
+    /// The intro. No count: it would change once the bank loads.
+    static let pages = [
+        Page(art: "path-your-story", title: "Practice your interview out loud.",
+             line: "Every question comes with an ideal answer, from Wall Street Prep’s own curriculum."),
+        Page(art: "path-financial-analysis", title: "Know what gets asked.",
+             line: "Every question is rated by how often it comes up for your role, so the most asked come first."),
+        Page(art: "path-football-field", title: "See where you stand.",
+             line: "Each answer is scored on its key points, from Shaky to Nailed It. Mock interviews put it all together."),
+    ]
 
     /// A weekly goal offered, one of `GoalsStore.WEEKLY_GOALS`, with its word.
     struct Goal: Hashable, Sendable {
@@ -161,9 +161,15 @@ enum Welcome {
         catalog.tiers.values.filter { $0[role] == .always }.count
     }
 
+    /// Set when the intro's Get started is tapped, cleared by Start preparing: while it is there,
+    /// setup was left unfinished and starts again (the role saves as it is chosen, the rest as the
+    /// steps go, so what is saved can't tell).
+    static let SETUP_KEY = "welcome-setup"
+
     /// New means nothing saved yet: no name or skip, and no progress, goals or role from earlier
-    /// use. `saved` holds the web's storage keys that have a value.
+    /// use, or a setup left unfinished. `saved` holds the web's storage keys that have a value.
     static func isNew(name: String, declined: Bool, saved: Set<String>) -> Bool {
+        if saved.contains(SETUP_KEY) { return true }
         if !name.isEmpty || declined { return false }
         return ![Progress.KEY, GoalsStore.KEY, RoleStore.KEY].contains { saved.contains($0) }
     }
@@ -177,8 +183,6 @@ enum Welcome {
         var long: Bool
 
         var text: String { head + last + "." }
-        /// What never wraps apart.
-        var kept: String { last + "." }
     }
 
     static func greeting(lead: String, name: String) -> Greeting {
@@ -220,13 +224,6 @@ enum Welcome {
         case 0: return "\(text) · today"
         default: return text
         }
-    }
-
-    /// The finish in words, which VoiceOver reads for the plan's card: the role, and the interview
-    /// when there is one.
-    static func doneLine(role: String, interviewDate: String?, now: Date = Date()) -> String {
-        guard let when = interviewText(interviewDate, now: now) else { return "Preparing for \(role)." }
-        return "Preparing for \(role). Interview on \(when)."
     }
 
     /// A `YYYY-MM-DD` date as local midnight; nil when it isn't shaped like one.
@@ -292,7 +289,7 @@ enum Welcome {
 /// The intro, then name, role, interview date and weekly goal one at a time, then the plan. Back
 /// keeps each answer (W-13); the role and the goal are saved as they're chosen, the date and name
 /// when the date step is done (W-12). Escape does nothing on the intro, so setup is never skipped
-/// by accident.
+/// by accident. Left unfinished, it restarts next time with what was saved already chosen.
 private struct WelcomeSetup: View {
     let onEnter: () -> Void
 
@@ -304,6 +301,7 @@ private struct WelcomeSetup: View {
     /// back to the shared one (the same instance) rather than trapping.
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The intro's Get started leads into the questions; the first Back returns to it.
     @State private var started = false
@@ -314,20 +312,31 @@ private struct WelcomeSetup: View {
     @State private var draft = ""
     @State private var date = ""
     @FocusState private var focus: WelcomeFocus?
+    /// The step whose heading VoiceOver reads on arrival (0 the intro, else the step's number).
+    @AccessibilityFocusState private var headed: Int?
 
     /// nil on the intro.
     private var current: Welcome.Step? { started ? Welcome.Step.allCases[at] : nil }
+    private var page: Int { current.map { $0.rawValue + 1 } ?? 0 }
     private var planner: Plan.Builder { injectedPlanner ?? .shared }
 
     var body: some View {
-        WelcomeStage(centered: current == nil, page: current.map { $0.rawValue + 1 } ?? 0, forward: forward) {
+        WelcomeStage(centered: current == nil, page: page, forward: forward) {
             topBar
         } content: {
             content
         } actions: {
             actions
         }
+        .environment(\.headingFocus, HeadingFocus(focus: $headed, page: page))
+        // A name saved before setup was left carries over.
+        .onAppear {
+            guard name.isEmpty, draft.isEmpty else { return }
+            name = learner.learner.name
+            draft = name
+        }
         .task(id: current) {
+            headed = page
             switch current {
             case nil, .done: focus = .main
             case .name: focus = .name
@@ -346,7 +355,7 @@ private struct WelcomeSetup: View {
     @ViewBuilder private var content: some View {
         switch current {
         case nil:
-            IntroPager(pages: Welcome.pages(questions: catalog.all.count))
+            IntroPager(pages: Welcome.pages)
         case .name:
             Asking(title: Welcome.NAME, line: Welcome.NAME_LINE) {
                 NameField(draft: $draft, focus: $focus, submit: saveName)
@@ -377,9 +386,12 @@ private struct WelcomeSetup: View {
         case let step?:
             WelcomeNav(back: { go(-1) }, step: step) {
                 // The bar keeps one length on every step: the slot is as wide as its widest
-                // action, empty or not.
+                // action, empty or not. At accessibility sizes the action sits under the bar
+                // instead, so the slot is not held.
                 ZStack(alignment: .trailing) {
-                    Button(action: {}) { Text(verbatim: "Not sure yet") }.pillButton(.tertiary).hidden()
+                    if !typeSize.isAccessibilitySize {
+                        Button(action: {}) { Text(verbatim: "Not sure yet") }.pillButton(.tertiary).hidden()
+                    }
                     switch step {
                     case .name:
                         Button(action: skip) { Text(verbatim: "Skip") }.pillButton(.tertiary)
@@ -413,17 +425,22 @@ private struct WelcomeSetup: View {
             MainButton(title: "Continue") { go(1) }
                 .keyboardShortcut(.defaultAction)
         case .done:
-            MainButton(title: "Start preparing", action: onEnter)
-                .keyboardShortcut(.defaultAction)
-                .focused($focus, equals: .main)
+            MainButton(title: "Start preparing") {
+                StoreFiles.defaults.removeObject(forKey: Welcome.SETUP_KEY)
+                onEnter()
+            }
+            .keyboardShortcut(.defaultAction)
+            .focused($focus, equals: .main)
         }
     }
 
     private func start() {
+        StoreFiles.defaults.set(true, forKey: Welcome.SETUP_KEY)
         forward = true
         move { started = true }
     }
 
+    /// Skip keeps what was typed in the field, so Back finds it.
     private func skip() {
         name = ""
         go(1)
@@ -449,7 +466,6 @@ private struct WelcomeSetup: View {
         let next = at + by
         forward = by > 0
         guard next >= 0 else { return move { started = false } }
-        if next == Welcome.Step.name.rawValue { draft = name }
         if next == Welcome.Step.date.rawValue { date = goals.goals.interviewDate ?? "" }
         move { at = next }
     }
@@ -466,6 +482,7 @@ private struct WelcomeSetup: View {
 private struct IntroPager: View {
     let pages: [Welcome.Page]
     @State private var at: Int? = 0
+    @Environment(\.headingFocus) private var headingFocus
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.base) {
@@ -473,6 +490,8 @@ private struct IntroPager: View {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(pages.indices, id: \.self) { i in
                         IntroPage(page: pages[i])
+                            // One heading takes VoiceOver's focus: the first page's.
+                            .environment(\.headingFocus, i == 0 ? headingFocus : nil)
                             .padding(.horizontal, Space.gutter)
                             .containerRelativeFrame(.horizontal)
                     }
@@ -590,6 +609,7 @@ private struct Asking<Answer: View>: View {
                 .foregroundStyle(.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .headingFocused()
             Text(verbatim: line)
                 .textStyle(.callout)
                 .foregroundStyle(.muted)
@@ -612,6 +632,7 @@ private struct PlanReveal: View {
     @Environment(GoalsStore.self) private var goals
     @Environment(ProgressStore.self) private var progress
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var shown = false
 
     var body: some View {
@@ -644,6 +665,7 @@ private struct PlanReveal: View {
 
     private func row(_ stage: ReadyPath.Stage, here: ReadyPath.Stage?) -> some View {
         let next = stage.id == here?.id
+        let startHere = Text(verbatim: "Start here").textStyle(.label).foregroundStyle(.brand)
         return HStack(spacing: Space.base) {
             StageNode(stage: stage, look: stage.done ? .done : next ? .next : .open, size: 40)
             VStack(alignment: .leading, spacing: 2) {
@@ -654,14 +676,12 @@ private struct PlanReveal: View {
                     .textStyle(.callout)
                     .monospacedDigit()
                     .foregroundStyle(.muted)
+                // At accessibility sizes it has no room beside the words: under them.
+                if next && typeSize.isAccessibilitySize { startHere }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if next {
-                Text(verbatim: "Start here")
-                    .textStyle(.label)
-                    .foregroundStyle(.brand)
-            }
+            if next && !typeSize.isAccessibilitySize { startHere }
         }
         .accessibilityElement(children: .combine)
     }
@@ -855,21 +875,28 @@ private struct PathRow: View {
     let path: [ReadyPath.Stage]
     let here: ReadyPath.Stage?
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .center, spacing: Space.snug) {
+        // At accessibility sizes the label stacks over the trail, as TermRow's does.
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.snug))
+        layout {
             Text(verbatim: "Your path")
                 .textStyle(.callout)
                 .foregroundStyle(.muted)
-                .fixedSize()
-            VStack(alignment: .trailing, spacing: 6) {
+                .fixedSize(horizontal: !stacked, vertical: false)
+            VStack(alignment: stacked ? .leading : .trailing, spacing: 6) {
                 StageTrail(path: path, here: here)
                 Text(verbatim: here?.name ?? ReadyPath.standing(path))
                     .textStyle(.callout)
                     .foregroundStyle(.inkStrong)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(stacked ? .leading : .trailing)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(maxWidth: .infinity, alignment: stacked ? .leading : .trailing)
         }
         .padding(.vertical, 18)
         .accessibilityElement(children: .ignore)
@@ -890,7 +917,8 @@ private struct NameField: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Corner.tile, style: .continuous)
         let active = focus.wrappedValue == .name
-        TextField("", text: $draft, prompt: Text(verbatim: "Your name").foregroundStyle(Color.placeholder))
+        // Vertical, so a long name wraps instead of scrolling sideways; Return is caught below.
+        TextField("", text: $draft, prompt: Text(verbatim: "Your name").foregroundStyle(Color.placeholder), axis: .vertical)
             .textStyle(.largeTitle)
             .foregroundStyle(.inkStrong)
             .tint(.brand)
@@ -912,8 +940,10 @@ private struct NameField: View {
             .animation(Motion.feedback, value: active)
             .accessibilityLabel(Welcome.NAME)
             .onChange(of: draft) { _, next in
-                let cut = Welcome.limitName(next)
+                // A vertical field types Return as a line break: it submits instead.
+                let cut = Welcome.limitName(next.filter { !$0.isNewline })
                 if cut != next { draft = cut }
+                if next.last?.isNewline == true { submit() }
             }
     }
 }
@@ -1310,7 +1340,23 @@ private struct WelcomeNav<Trailing: View>: View {
     let step: Welcome.Step?
     @ViewBuilder let trailing: Trailing
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        // With a progress bar at accessibility sizes the action drops under the bar, so the bar
+        // keeps its width.
+        let below = step != nil && typeSize.isAccessibilitySize
+        VStack(alignment: .trailing, spacing: 0) {
+            row(trailing: !below)
+            if below { trailing }
+        }
+        .padding(.leading, Space.hair)
+        .padding(.trailing, Space.snug)
+        .padding(.vertical, Space.hair)
+        .frame(minHeight: 52)
+    }
+
+    private func row(trailing showTrailing: Bool) -> some View {
         HStack(spacing: Space.tight) {
             if let back {
                 Button(action: back) {
@@ -1332,12 +1378,8 @@ private struct WelcomeNav<Trailing: View>: View {
             } else {
                 Spacer(minLength: 0)
             }
-            trailing
+            if showTrailing { trailing }
         }
-        .padding(.leading, Space.hair)
-        .padding(.trailing, Space.snug)
-        .padding(.vertical, Space.hair)
-        .frame(minHeight: 52)
     }
 }
 
@@ -1374,6 +1416,7 @@ private struct DisplayText: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
+            .headingFocused()
             // Already display size: it grows with the reader's size up to xxxLarge (about 47 pt)
             // and holds there, never smaller a step up, so its longest word ("Interview") stays
             // whole at every accessibility size (P-70).
@@ -1396,6 +1439,35 @@ private struct GreetingText: View {
 }
 
 // MARK: - Helpers
+
+/// Where VoiceOver lands on a new setup step: its heading (the setup sets it, nothing else does).
+private struct HeadingFocus {
+    var focus: AccessibilityFocusState<Int?>.Binding
+    var page: Int
+}
+
+private extension EnvironmentValues {
+    @Entry var headingFocus: HeadingFocus?
+}
+
+private extension View {
+    /// Takes VoiceOver's focus when the setup reaches this heading's step.
+    func headingFocused() -> some View {
+        modifier(HeadingFocused())
+    }
+}
+
+private struct HeadingFocused: ViewModifier {
+    @Environment(\.headingFocus) private var heading
+
+    func body(content: Content) -> some View {
+        if let heading {
+            content.accessibilityFocused(heading.focus, equals: heading.page)
+        } else {
+            content
+        }
+    }
+}
 
 private extension View {
     /// Escape on a hardware keyboard runs `action`; nil leaves Escape alone.

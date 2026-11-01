@@ -52,6 +52,8 @@ struct ActionMenu<Label: View>: View {
     @State private var open = false
     @State private var anchor: CGRect = .zero
     @State private var chosen: (() -> Void)?
+    /// Waiting for the page to scroll before opening: a second tap then does nothing.
+    @State private var pending = false
     #if os(iOS)
     @State private var room = ScrollRoom()
     #endif
@@ -65,7 +67,6 @@ struct ActionMenu<Label: View>: View {
         Button(action: show) {
             label()
                 .background(ScrollRoomProbe(room: room))
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { anchor = $0 }
         }
         .accessibilityLabel(Text(verbatim: title))
         .fullScreenCover(isPresented: $open, onDismiss: run) {
@@ -84,11 +85,14 @@ struct ActionMenu<Label: View>: View {
     }
 
     private func show() {
+        guard !open, !pending else { return }
         #if os(iOS)
         if !opensUp, room.makeRoom(Self.height(of: items) + (note == nil ? 0 : 28)) {
             // Opens once the page has scrolled, from where the button then is.
+            pending = true
             Task {
                 try? await Task.sleep(for: .milliseconds(320))
+                pending = false
                 present()
             }
             return
@@ -112,7 +116,9 @@ struct ActionMenu<Label: View>: View {
         items.reduce(12) { $0 + 44 + ($1.detail == nil ? 0 : 36) + ($1.startsGroup ? 11 : 0) + ($1.heading == nil ? 0 : 24) }
     }
 
+    /// The first choice wins: a tap while the panel is going can't replace or clear it.
     private func choose(_ action: (() -> Void)?) {
+        guard open else { return }
         chosen = action
         toggle(false)
     }
@@ -145,6 +151,7 @@ private struct ActionMenuPresenter: ViewModifier {
     let items: [ActionMenuItem]
 
     @State private var open = false
+    @State private var anchor: CGRect = .zero
     @State private var chosen: (() -> Void)?
     #if os(iOS)
     @State private var room = ScrollRoom()
@@ -152,21 +159,29 @@ private struct ActionMenuPresenter: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
+        let at = anchor
         content
             .background(ScrollRoomProbe(room: room))
             .onChange(of: isPresented) {
                 guard isPresented else { return }
-                // Scrolls the page to make room first, as ActionMenu does, then opens from the view.
-                let wait = room.makeRoom(ActionMenu<EmptyView>.height(of: items))
                 Task {
-                    try? await Task.sleep(for: .milliseconds(wait ? 320 : 0))
+                    // The keyboard that asked for it goes first, and the page settles under it.
+                    try? await Task.sleep(for: .milliseconds(350))
+                    // Then the page scrolls to make room, as ActionMenu does, and it opens from the
+                    // view where it then is.
+                    if room.makeRoom(ActionMenu<EmptyView>.height(of: items)) {
+                        try? await Task.sleep(for: .milliseconds(320))
+                    }
+                    guard let frame = room.frameInWindow else { isPresented = false; return }
+                    anchor = frame
                     var still = Transaction()
                     still.disablesAnimations = true
                     withTransaction(still) { open = true }
                 }
             }
             .fullScreenCover(isPresented: $open, onDismiss: run) {
-                ActionMenuPanel(title: title, items: items, note: nil, anchor: room.frameInWindow ?? .zero, opensUp: false) { action in
+                ActionMenuPanel(title: title, items: items, note: nil, anchor: at, opensUp: false) { action in
+                    guard open else { return }
                     chosen = action
                     var still = Transaction()
                     still.disablesAnimations = true
@@ -208,6 +223,8 @@ private struct ActionMenuPanel: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var size: CGSize = .zero
+    /// The rows' height at the width they show at, where long words wrap.
+    @State private var fitted: CGFloat = 0
     @State private var window: CGSize = .zero
     @State private var shown = false
 
@@ -231,6 +248,14 @@ private struct ActionMenuPanel: View {
                     .hidden()
                     .accessibilityHidden(true)
                     .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+                // Again at the panel's width, for its height: in a narrow window rows wrap.
+                ActionMenuRows(items: items, note: note, close: { _ in })
+                    .padding(6)
+                    .frame(width: width)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
             }
             .overlay(alignment: .topLeading) {
                 ScrollView {
@@ -262,7 +287,7 @@ private struct ActionMenuPanel: View {
     private var width: CGFloat { min(size.width, max(window.width - 16, 0)) }
 
     /// As tall as the rows, or the room on its side of the button; the rows scroll past that.
-    private var height: CGFloat { min(size.height, max(room, 132)) }
+    private var height: CGFloat { min(max(fitted, size.height), max(room, 132), max(window.height - 2 * Self.margin, 0)) }
 
     /// The space between the button and the window's edge on the side it opens to.
     private var room: CGFloat {
@@ -277,7 +302,8 @@ private struct ActionMenuPanel: View {
     private var origin: CGSize {
         let x = min(max(8, anchor.maxX - width), max(8, window.width - 8 - width))
         let y = opensUp ? anchor.minY - 4 - height : anchor.maxY + 4
-        return CGSize(width: x, height: y)
+        // Never past the window's edge: with no room left to scroll, it slides over the button.
+        return CGSize(width: x, height: min(max(Self.margin, y), max(Self.margin, window.height - Self.margin - height)))
     }
 }
 
@@ -394,9 +420,11 @@ private struct ActionMenuRow: ButtonStyle {
                page.contentSize.height + page.adjustedContentInset.top + page.adjustedContentInset.bottom > page.bounds.height + 1 {
                 let button = view.convert(view.bounds, to: page)
                 let visibleBottom = page.contentOffset.y + page.bounds.height - page.adjustedContentInset.bottom
-                let short = button.maxY + 4 + height + 12 - visibleBottom
+                let short = button.maxY + 4 + min(height, page.bounds.height * 0.6) + 12 - visibleBottom
                 let furthest = page.contentSize.height + page.adjustedContentInset.bottom - page.bounds.height
-                let target = min(page.contentOffset.y + short, furthest)
+                // Never so far the button leaves the top of the page.
+                let highest = button.minY - page.adjustedContentInset.top - 8
+                let target = min(page.contentOffset.y + short, furthest, highest)
                 guard short > 0, target > page.contentOffset.y + 1 else { return false }
                 page.setContentOffset(CGPoint(x: page.contentOffset.x, y: target), animated: true)
                 return true
