@@ -306,6 +306,7 @@ struct ResumeCoachPagePreview: View {
                     }
                     .labelStyle(.iconOnly)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
     }

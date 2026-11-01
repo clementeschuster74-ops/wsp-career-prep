@@ -506,18 +506,17 @@ struct ChatListRow: View {
                     .accessibilityHidden(true)
             }
             #endif
-            Menu {
-                PinItem(pinned: row.pinned, pin: pin)
-            } label: {
+            // The web's panel, no glass (owner 2026-10-31).
+            ActionMenu(title: "More for \(row.title)", items: [
+                ActionMenuItem(label: row.pinned ? "Unpin" : "Pin", icon: row.pinned ? "lucide.pin-off" : "lucide.pin", action: pin),
+            ]) {
                 Image(icon: "lucide.ellipsis")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(.muted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect(cornerRadius: 8))
             }
-            .menuStyle(.button)
             .buttonStyle(.borderless)
-            .menuIndicator(.hidden)
             .fixedSize()
             .focused(focus, equals: .more(row.id))
             .opacity(showsMore ? 1 : 0)

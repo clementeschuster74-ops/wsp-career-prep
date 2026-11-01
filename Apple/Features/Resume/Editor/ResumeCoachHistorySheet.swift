@@ -43,6 +43,7 @@ struct ResumeCoachHistorySheet: View {
                     }
                     .labelStyle(.iconOnly)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .alert(
                 "Delete chat?",

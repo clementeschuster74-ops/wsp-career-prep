@@ -83,11 +83,7 @@ struct ResumePreviewView: View {
     }
 
     @ViewBuilder private func bar(spread: Bool) -> some View {
-        Picker("Zoom", selection: $zoom) {
-            ForEach(Zoom.allCases) { Text($0.label).tag($0) }
-        }
-        .pickerStyle(.menu)
-        .accessibilityLabel("Resume zoom")
+        SelectButton(title: "Resume zoom", selection: $zoom, options: Zoom.allCases.map { ($0, $0.label) })
         if spread { Spacer(minLength: 0) }
         if rendering {
             ProgressView()

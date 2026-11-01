@@ -644,6 +644,7 @@ struct ChatView: View {
         .toolbar {
             if let back = bridge.returnPoint {
                 ToolbarItem(placement: .cancellationAction) { backToQuestion(back) }
+                .sharedBackgroundVisibility(.hidden)
             }
             #if os(iOS)
             if bridge.returnPoint == nil, topLevel, let openDrawer {
@@ -652,8 +653,10 @@ struct ChatView: View {
             #endif
             if model.status != .loading && model.status != .unavailable {
                 ToolbarItem(placement: .primaryAction) { newChat }
+                .sharedBackgroundVisibility(.hidden)
                 if let chat = listedChat {
                     ToolbarItem(placement: .primaryAction) { chatMenu(chat) }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }
@@ -761,17 +764,15 @@ struct ChatView: View {
     }
 
     private func chatMenu(_ chat: CoachChats.Chat) -> some View {
-        Menu {
-            ChatActionItems(
-                chat: ChatTarget(id: chat.id, title: chat.title),
-                pin: (chat.pinned, { bridge.pinCoachChat(chat.id, !chat.pinned) }),
-                renaming: $renaming, deleting: $deleting)
-        } label: {
-            Image(icon: "lucide.ellipsis").foregroundStyle(.inkStrong)
+        ChatActionMenu(title: "More actions", chat: ChatTarget(id: chat.id, title: chat.title),
+                       pin: (chat.pinned, { bridge.pinCoachChat(chat.id, !chat.pinned) }),
+                       renaming: $renaming, deleting: $deleting) {
+            Image(icon: "lucide.ellipsis")
+                .foregroundStyle(.inkStrong)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
-        .menuIndicator(.hidden)
-        .tint(.inkStrong)
-        .accessibilityLabel("More actions")
+        .buttonStyle(.borderless)
         .help("More actions")
     }
 
@@ -1230,21 +1231,14 @@ struct MessageRow: View {
                         .accessibilityLabel("Regenerate response")
                         .help("Regenerate response")
                     }
-                    Menu {
-                        // The bundle's `.coach-response-menu-time`: today's clock as the menu opens.
-                        Text("Today, \(Date.now.formatted(date: .omitted, time: .shortened))")
-                        if let onBranch {
-                            Button(action: onBranch) {
-                                Label("Branch in new chat", icon: "web.branch")
-                            }
-                        }
-                    } label: {
+                    // The web's panel, no glass; the bundle's `.coach-response-menu-time` is its
+                    // note: today's clock as the menu opens.
+                    ActionMenu(title: "More response actions",
+                               items: onBranch.map { [ActionMenuItem(label: "Branch in new chat", icon: "web.branch", action: $0)] } ?? [],
+                               note: { "Today, \(Date.now.formatted(date: .omitted, time: .shortened))" }) {
                         actionIcon("web.more")
                     }
-                    .menuStyle(.button)
-                    .menuIndicator(.hidden)
                     .buttonStyle(.borderless)
-                    .accessibilityLabel("More response actions")
                     .help("More response actions")
                     if versionCount > 1 {
                         versions

@@ -206,25 +206,13 @@ struct ResumeCoachView: View {
         .accessibilityHint(hint)
     }
 
-    /// The web's permission picker (`#coach-permission`): what Coach may do, with each choice's line.
+    /// The web's permission picker (`#coach-permission`): what Coach may do, with each choice's line,
+    /// as the web's panel (no glass), opening up from the composer at the window's foot.
     private var permissionMenu: some View {
-        Menu {
-            Picker("How can Coach edit your resume?", selection: Binding(
-                get: { coach.permission },
-                set: { coach.setPermission($0) }
-            )) {
-                ForEach(ResumeCoach.Permission.allCases) { permission in
-                    Label {
-                        Text(permission.label)
-                        Text(permission.detail)
-                    } icon: {
-                        Image(systemName: permission.symbol)
-                    }
-                    .tag(permission)
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
+        ActionMenu(title: "How can Coach edit your resume?", items: ResumeCoach.Permission.allCases.map { permission in
+            ActionMenuItem(label: permission.label, icon: permission.symbol, detail: permission.detail,
+                           selected: permission == coach.permission) { coach.setPermission(permission) }
+        }, opensUp: true) {
             Label {
                 // Every choice held in place, so the menu keeps its width when it changes.
                 ZStack(alignment: .leading) {
@@ -239,7 +227,6 @@ struct ResumeCoachView: View {
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
-        .menuStyle(.button)
         .buttonStyle(.borderless)
         .accessibilityLabel("Coach permissions: \(coach.permission.label)")
         .accessibilityHint(coach.permission.help)

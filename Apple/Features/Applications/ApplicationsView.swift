@@ -12,13 +12,15 @@ import SwiftUI
 // What changed and why:
 // - iPad and Mac show the web's table (ApplicationsTable); iPhone shows each firm as a row between
 //   hairlines (ApplicationRow), as DESIGN.md turns dense web tables into rows.
-// - The program tabs are the web's pills on iPad and Mac; on iPhone the system menu picker with the
+// - The program tabs are the web's pills on iPad and Mac; on iPhone the web's select panel with the
 //   full names (as Questions' view tabs), since five pills don't fit a phone's width.
-// - The web's filter bar (a bold name above each control) is the bar's Filters menu: My status and
-//   Location as checkmark lists that stay open while choices are made, Open status and Cover
-//   letter as pickers; the search is the system search field. The icon fills while a filter is on.
+// - The web's filter bar (a bold name above each control) is the bar's Filters menu, the web's
+//   panel (no Liquid Glass): each filter a group under its bold name, My status and Location as
+//   toggles and Open status and Cover letter as choices, the ones on in bold Prep Cyan, the panel
+//   staying open while choices are made; the search is the system search field. The icon fills
+//   while a filter is on.
 // - The web's centered heading "Applications Tracker" is the bar's title.
-// Native touches: the system search field, menus and pickers; the posting opens in the browser.
+// Native touches: the system search field; the posting opens in the browser.
 
 struct ApplicationsView: View {
     @Environment(ApplicationsStore.self) private var store
@@ -61,6 +63,7 @@ struct ApplicationsView: View {
             ToolbarItem(placement: .primaryAction) {
                 ApplicationFilters(view: $router.applicationsView, places: ApplicationsLogic.places(groups, picked: view.places))
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .task { feeds.start() }
         .onChange(of: scenePhase) { _, phase in feeds.setActive(phase == .active) }
@@ -81,10 +84,7 @@ struct ApplicationsView: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Program")
         } else {
-            Picker("Program", selection: program) {
-                ForEach(ApplicationProgram.allCases) { Text($0.label).tag($0) }
-            }
-            .systemSelect("Program", value: program.wrappedValue.label)
+            SelectButton(title: "Program", selection: program, options: ApplicationProgram.allCases.map { ($0, $0.label) })
             .textStyle(.title)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Space.gutter)
@@ -191,68 +191,59 @@ private struct ApplicationFilters: View {
 
     var body: some View {
         let count = view.status.count + view.places.count + (view.open == nil ? 0 : 1) + (view.cover == nil ? 0 : 1)
-        Menu {
-            Menu("My status") {
-                ForEach(ApplicationStage.allCases) { stage in
-                    Toggle(stage.label, isOn: Binding(
-                        get: { view.status.contains(stage) },
-                        set: { if $0 { view.status.insert(stage) } else { view.status.remove(stage) } }
-                    ))
-                    .keepsMenuOpen()
-                }
-            }
-            Picker("Open status", selection: $view.open) {
-                Text("No filter").tag(ApplicationsLogic.OpenFilter?.none)
-                ForEach(ApplicationsLogic.OpenFilter.allCases) { Text($0.label).tag(Optional($0)) }
-            }
-            .pickerStyle(.menu)
-            Menu("Location") {
-                if places.isEmpty {
-                    Text("No locations yet")
-                } else {
-                    ForEach(places, id: \.self) { place in
-                        let on = view.places.contains { $0.lowercased() == place.lowercased() }
-                        Toggle(place, isOn: Binding(
-                            get: { on },
-                            set: { pick in
-                                view.places.removeAll { $0.lowercased() == place.lowercased() }
-                                if pick { view.places.append(place) }
-                            }
-                        ))
-                        .keepsMenuOpen()
-                    }
-                }
-            }
-            Picker("Cover letter", selection: $view.cover) {
-                Text("No filter").tag(CoverLetter?.none)
-                ForEach(CoverLetter.allCases) { Text($0.label).tag(Optional($0)) }
-            }
-            .pickerStyle(.menu)
-            if count > 0 {
-                Divider()
-                Button("Clear filters") {
-                    view.status = []
-                    view.open = nil
-                    view.places = []
-                    view.cover = nil
-                }
-            }
-        } label: {
+        // The web's panel (no Liquid Glass, owner 2026-10-31): each filter a group under its name,
+        // the ones on in bold Prep Cyan, staying open so several can be set in a row.
+        ActionMenu(title: "Filters", items: items(count: count)) {
             Label("Filters", systemImage: count > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
+        .buttonStyle(.borderless)
         .accessibilityValue(count > 0 ? "\(count) on" : "")
     }
 }
 
-private extension View {
-    /// A menu choice that leaves the menu open, so several can be set in a row. The system's
-    /// `.menuActionDismissBehavior(.disabled)` exists on iOS only; on the Mac the menu closes after
-    /// each choice, as AppKit's menus do.
-    @ViewBuilder func keepsMenuOpen() -> some View {
-        #if os(iOS)
-        menuActionDismissBehavior(.disabled)
-        #else
-        self
-        #endif
+extension ApplicationFilters {
+    /// My status and Location as toggles, Open status and Cover letter as choices with "No
+    /// filter", then Clear filters, which closes the panel.
+    private func items(count: Int) -> [ActionMenuItem] {
+        var items: [ActionMenuItem] = []
+        for (index, stage) in ApplicationStage.allCases.enumerated() {
+            let on = view.status.contains(stage)
+            items.append(ActionMenuItem(label: stage.label, selected: on, heading: index == 0 ? "My status" : nil, keepsOpen: true) {
+                if on { view.status.remove(stage) } else { view.status.insert(stage) }
+            })
+        }
+        let opens: [ApplicationsLogic.OpenFilter?] = [nil] + ApplicationsLogic.OpenFilter.allCases.map(Optional.some)
+        for (index, choice) in opens.enumerated() {
+            items.append(ActionMenuItem(label: choice?.label ?? "No filter", selected: view.open == choice, startsGroup: index == 0,
+                                        heading: index == 0 ? "Open status" : nil, keepsOpen: true) { view.open = choice })
+        }
+        if places.isEmpty {
+            items.append(ActionMenuItem(label: "No locations yet", disabled: true, startsGroup: true, heading: "Location") {})
+        }
+        for (index, place) in places.enumerated() {
+            let on = view.places.contains { $0.lowercased() == place.lowercased() }
+            items.append(ActionMenuItem(label: place, selected: on, startsGroup: index == 0, heading: index == 0 ? "Location" : nil,
+                                        keepsOpen: true) {
+                view.places.removeAll { $0.lowercased() == place.lowercased() }
+                if !on { view.places.append(place) }
+            })
+        }
+        let covers: [CoverLetter?] = [nil] + CoverLetter.allCases.map(Optional.some)
+        for (index, choice) in covers.enumerated() {
+            items.append(ActionMenuItem(label: choice?.label ?? "No filter", selected: view.cover == choice, startsGroup: index == 0,
+                                        heading: index == 0 ? "Cover letter" : nil, keepsOpen: true) { view.cover = choice })
+        }
+        if count > 0 {
+            items.append(ActionMenuItem(label: "Clear filters", startsGroup: true) {
+                view.status = []
+                view.open = nil
+                view.places = []
+                view.cover = nil
+            })
+        }
+        return items
     }
 }

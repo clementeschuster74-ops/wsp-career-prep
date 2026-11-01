@@ -389,10 +389,7 @@ private struct UpcomingForm: View {
                     .onChange(of: firm) { _, now in
                         if now.utf16.count > 80 { firm = Progress.slice(now, 80) }
                     }
-                Picker("What", selection: $kind) {
-                    ForEach(UpcomingRules.Draft.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.menu)
+                SelectRow(title: "What", selection: $kind, options: UpcomingRules.Draft.Kind.allCases.map { ($0, $0.label) })
                 LabeledContent("When") {
                     InterviewDateField(date: $date)
                 }
@@ -424,6 +421,7 @@ private struct UpcomingForm: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         onSave(draft, UpcomingRules.Draft(kind: kind, firm: firm, date: date))
@@ -432,6 +430,7 @@ private struct UpcomingForm: View {
                     // A firm (not just spaces) unless it's an interview, and a day from today on.
                     .disabled(date.isEmpty || GoalsStore.daysUntil(date) < 0 || (kind != .interview && Utils.trim(firm).isEmpty))
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .onAppear {
                 guard !loaded else { return }

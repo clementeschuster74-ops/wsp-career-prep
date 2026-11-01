@@ -44,6 +44,7 @@ import SwiftUI
 struct ProfileBarItem: ToolbarContent {
     @ToolbarContentBuilder var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) { ProfileButton(inSidebar: false) }
+        .sharedBackgroundVisibility(.hidden)
     }
 }
 
@@ -352,6 +353,7 @@ private struct ProfileEditBar: ViewModifier {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { draft = nil }
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         current.save(learner: learnerStore, goals: goalsStore, planner: injectedPlanner ?? .shared, role: roleStore.role, in: catalog)
@@ -359,10 +361,12 @@ private struct ProfileEditBar: ViewModifier {
                     }
                     .disabled(current.cleanName.isEmpty)
                 }
+                .sharedBackgroundVisibility(.hidden)
             } else {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Edit") { draft = ProfileDraft(learner: learnerStore, goals: goalsStore) }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .sensoryFeedback(.success, trigger: learnerStore.learner)

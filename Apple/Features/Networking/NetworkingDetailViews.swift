@@ -79,6 +79,7 @@ private struct CrmDetailBar: ToolbarContent {
             Button("Edit", action: edit).disabled(!enabled)
             Button(archived ? "Restore" : "Archive", action: archive).disabled(!enabled)
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 }
 

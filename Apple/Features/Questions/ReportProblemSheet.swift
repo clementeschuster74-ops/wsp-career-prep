@@ -443,6 +443,7 @@ struct ReportProblemSheet: View {
                 Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .confirmationAction) {
                 Button {
                     noteFocused = false
@@ -452,6 +453,7 @@ struct ReportProblemSheet: View {
                 }
                 .disabled(!model.canSend)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 

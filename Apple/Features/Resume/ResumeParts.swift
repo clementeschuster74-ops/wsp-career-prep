@@ -1,9 +1,8 @@
 import SwiftUI
 
 // The Resume Builder's shared pieces of the 2026-10-29 redesign (Figma "Redesign · Resume"): a
-// Title 1 section heading with an optional trailing action, and the menu row
-// (a title, its value and a down chevron) that opens a system menu. Kept here, in the feature,
-// so the editor's screens read the same.
+// Title 1 section heading with an optional trailing action. Kept here, in the feature, so the
+// editor's screens read the same; the menu row is the shared `MenuRow`.
 
 /// A section heading at Title 1 with an optional trailing tertiary action ("Add", "Edit"):
 /// 40 above, 12 below, as the redesign's headings are.
@@ -33,50 +32,6 @@ struct ResumeHeading: View {
         }
         .textCase(nil)
         .resumeHeaderInset()
-    }
-}
-
-/// A row that opens a system menu (Figma "Row v2" with a value): the title at Title 2, the chosen
-/// value in Callout Muted and a down chevron. The choices are an inline Picker, so the menu opens
-/// downward from the row. At accessibility sizes the value goes under the title.
-struct ResumeMenuRow<Choices: View>: View {
-    let title: String
-    let value: String
-    @ViewBuilder let choices: Choices
-
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        Menu {
-            choices
-        } label: {
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
-                : AnyLayout(HStackLayout(spacing: Space.snug))
-            HStack(spacing: Space.tight) {
-                layout {
-                    Text(verbatim: title)
-                        .textStyle(.title)
-                        .foregroundStyle(.inkStrong)
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: Space.snug) }
-                    Text(verbatim: value)
-                        .textStyle(.callout)
-                        .foregroundStyle(.muted)
-                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                }
-                if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .menuIndicator(.hidden)
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(value)
     }
 }
 

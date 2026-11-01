@@ -68,6 +68,7 @@ struct ResumeJobsSheet: View {
                             }
                             .disabled(loading != nil)
                         }
+                        .sharedBackgroundVisibility(.hidden)
                     }
                 }
                 .safeAreaBar(edge: .bottom) { bar }
@@ -134,37 +135,31 @@ struct ResumeJobsSheet: View {
 
     private var selectedSource: JSONValue? { sources.first { $0.text("company") == company } }
 
+    /// The Company select's options: All companies, then each group's companies (with "All bulge
+    /// brackets" and the like first, where the web has them).
+    static func companyOptions(_ companies: [String], groupOf: [String: String]) -> [(value: String, label: String)] {
+        var options: [(value: String, label: String)] = [("", "All companies")]
+        for group in ResumeJobCatalog.groups {
+            let members = companies.filter { groupOf[$0, default: "saved"] == group.key }
+            guard !members.isEmpty else { continue }
+            if ["bb", "eb", "mm"].contains(group.key) { options.append(("group:\(group.key)", "All \(group.label.lowercased())")) }
+            options += members.map { ($0, $0) }
+        }
+        return options
+    }
+
     private var list: some View {
         let shown = visible
         let companies = self.companies
         let groupOf = self.groupOf
         return List {
             Section {
-                Picker("Jobs", selection: $scope) {
-                    ForEach(ResumeJobCatalog.Scope.allCases) { Text($0.label).tag($0) }
-                }
-                Picker("Company", selection: $company) {
-                    Text("All companies").tag("")
-                    ForEach(ResumeJobCatalog.groups, id: \.key) { group in
-                        let members = companies.filter { groupOf[$0, default: "saved"] == group.key }
-                        if !members.isEmpty {
-                            Section(group.label) {
-                                if ["bb", "eb", "mm"].contains(group.key) {
-                                    Text("All \(group.label.lowercased())").tag("group:\(group.key)")
-                                }
-                                ForEach(members, id: \.self) { Text(verbatim: $0).tag($0) }
-                            }
-                        }
-                    }
-                }
-                Picker("Location", selection: $city) {
-                    Text("All cities").tag("")
-                    ForEach(ResumeJobCatalog.cityFilters, id: \.name) { Text($0.name).tag($0.name) }
-                }
-                Picker("Seniority", selection: $level) {
-                    Text("All levels").tag("")
-                    ForEach(levels, id: \.self) { Text($0).tag($0) }
-                }
+                // The web's selects, each opening the web's panel (no Liquid Glass, owner 2026-10-31).
+                SelectRow(title: "Jobs", selection: $scope, options: ResumeJobCatalog.Scope.allCases.map { ($0, $0.label) })
+                SelectRow(title: "Company", selection: $company, options: Self.companyOptions(companies, groupOf: groupOf))
+                SelectRow(title: "Location", selection: $city,
+                          options: [("", "All cities")] + ResumeJobCatalog.cityFilters.map { ($0.name, $0.name) })
+                SelectRow(title: "Seniority", selection: $level, options: [("", "All levels")] + levels.map { ($0, $0) })
             } footer: {
                 if let line = statusLine {
                     Text(verbatim: line)
@@ -276,14 +271,10 @@ struct ResumeJobsSheet: View {
                     }
                     Spacer(minLength: 0)
                     if scope == .saved {
-                        Picker("Application stage for \(role) at \(company)", selection: Binding(
+                        SelectButton(title: "Application stage for \(role) at \(company)", selection: Binding(
                             get: { saved.stage(id) },
                             set: { setStage(id, $0) }
-                        )) {
-                            ForEach(ResumeSavedJobs.stages, id: \.self) { Text($0).tag($0) }
-                        }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
+                        ), options: ResumeSavedJobs.stages.map { ($0, $0) })
                     }
                 }
             }

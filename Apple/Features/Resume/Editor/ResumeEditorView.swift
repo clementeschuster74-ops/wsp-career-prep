@@ -4,8 +4,8 @@ import UniformTypeIdentifiers
 // resume-builder/app/app.js's editor shell (index.html top bar, Resume actions menu, the rename,
 // duplicate, save-version and delete dialogs) for the open resume, as the design prototype draws
 // it (design/ResumeEditor.dc.html): the resume's title in the navigation bar, back to "Your
-// resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, with
-// Undo, Redo and Rename as one control group at the top of the actions. Below, the editor's own
+// resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, all
+// three plain glyphs with no glass, each menu the web's panel (`ActionMenu`, owner 2026-10-31). Below, the editor's own
 // tabs (the web's phone tabs, as the redesign's brand underline tabs under the navigation bar): Resume (`ResumeOutlineView`), Coach (`ResumeCoachView`), Design
 // (`ResumeDesignView`), Preview (`ResumePreviewView`) and Review (`ResumeReviewView`). The checks
 // run here, shortly after each change, so the Review tab and the Preview's score agree; the tab
@@ -45,6 +45,7 @@ struct ResumeEditorView: View {
     @State private var findingJobs = false
     @State private var showingVersions = false
     @State private var restoring = false
+    @State private var backingUp = false
     @State private var tab: Tab = .resume
     /// The tabs opened so far, which stay built.
     @State private var visited: Set<Tab> = [.resume]
@@ -204,6 +205,11 @@ struct ResumeEditorView: View {
             }
         }
         .background(.page)
+        // Back up library: the web's download of the library file, to the save panel.
+        .fileExporter(isPresented: $backingUp, item: ResumeBackupFile(), contentTypes: [.json],
+                      defaultFilename: "resume-library-backup-\(Date.now.formatted(.iso8601.year().month().day()))") { result in
+            if case .failure(let error) = result { toast = ResumeToastMessage(text: error.localizedDescription) }
+        }
         // The person's name, so the bar never cuts it off; the full title is in Rename.
         .navigationTitle(library.current.map(Self.name) ?? "")
         // One modifier, so a change of status never rebuilds the editor.
@@ -263,6 +269,8 @@ struct ResumeEditorView: View {
         return name.isEmpty ? title : name
     }
 
+    /// The bar's three controls as plain glyphs, with no glass behind them (owner, 2026-10-31:
+    /// "limit the amount of liquid glass"), as the web's top bar draws them.
     @ToolbarContentBuilder private var chrome: some ToolbarContent {
         if let onClose {
             ToolbarItem(placement: .navigation) {
@@ -270,31 +278,38 @@ struct ResumeEditorView: View {
                     library.endTextEdit()
                     onClose()
                 } label: {
-                    Label("Back to resumes", icon: "web.rb-back")
+                    Self.barGlyph("web.rb-back")
                 }
-                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Back to resumes")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
-        ToolbarItemGroup(placement: .primaryAction) {
-            download
-            actions
-        }
+        ToolbarItem(placement: .primaryAction) { download }
+            .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .primaryAction) { actions }
+            .sharedBackgroundVisibility(.hidden)
+    }
+
+    /// A bar glyph in a 44 pt target.
+    private static func barGlyph(_ icon: String, color: Color = .ink) -> some View {
+        Image(icon: icon)
+            .font(.system(size: 19, weight: .medium))
+            .foregroundStyle(color)
+            .frame(width: 44, height: 44)
+            .contentShape(.rect)
     }
 
     // MARK: Download (app.js downloadResume)
 
     private var download: some View {
-        Menu {
-            Section("Download resume") {
-                ForEach(ResumeFile.Format.allCases, id: \.self) { format in
-                    Button { Task { await build(format) } } label: {
-                        Label(format.menuLabel, icon: format == .pdf ? "web.rb-export-pdf" : "web.rb-export-docx")
-                    }
-                }
+        ActionMenu(title: "Download", items: ResumeFile.Format.allCases.map { format in
+            ActionMenuItem(label: format.menuLabel, icon: format == .pdf ? "web.rb-export-pdf" : "web.rb-export-docx") {
+                Task { await build(format) }
             }
-        } label: {
-            // The icon keeps its frame while the file builds; the spinner sits over it.
-            Label("Download", icon: "web.rb-download")
+        }) {
+            // The glyph keeps its frame while the file builds; the spinner sits over it.
+            Self.barGlyph("web.rb-download", color: .brand)
                 .opacity(building == nil ? 1 : 0)
                 .overlay {
                     ProgressView()
@@ -302,6 +317,7 @@ struct ResumeEditorView: View {
                         .accessibilityHidden(true)
                 }
         }
+        .buttonStyle(.borderless)
         .disabled(building != nil || library.current == nil)
     }
 
@@ -325,81 +341,56 @@ struct ResumeEditorView: View {
 
     // MARK: Resume actions (app.js resume-actions menu)
 
+    /// The web's resume actions in its groups: undo and the resume itself, the job, versions,
+    /// the library, then Delete in red. The web's Coach, Resume fields and Page setup are the tabs
+    /// here; its Reset workspace layout resets panes the app doesn't have.
     private var actions: some View {
-        Menu {
-            ControlGroup {
-                Button { undo(redo: false) } label: { Label("Undo", icon: "web.rb-undo") }
-                    .disabled(!library.canUndo)
-                Button { undo(redo: true) } label: { Label("Redo", icon: "web.rb-redo") }
-                    .disabled(!library.canRedo)
-                Button {
-                    library.endTextEdit()
-                    title = library.current?.text("title") ?? ""
-                    renaming = true
-                } label: {
-                    Label("Rename", icon: "web.rb-menu-rename")
-                }
-            }
-            Button {
+        ActionMenu(title: "Resume actions", items: [
+            ActionMenuItem(label: "Undo", icon: "web.rb-undo", disabled: !library.canUndo) { undo(redo: false) },
+            ActionMenuItem(label: "Redo", icon: "web.rb-redo", disabled: !library.canRedo) { undo(redo: true) },
+            ActionMenuItem(label: "Rename resume", icon: "web.rb-menu-rename") {
+                library.endTextEdit()
+                title = library.current?.text("title") ?? ""
+                renaming = true
+            },
+            ActionMenuItem(label: "Duplicate resume", icon: "web.rb-menu-duplicate", startsGroup: true) {
                 library.endTextEdit()
                 if skipDuplicateConfirmation { duplicate() } else { duplicating = true }
-            } label: {
-                Label("Duplicate resume", icon: "web.rb-menu-duplicate")
-            }
-            Button {
+            },
+            ActionMenuItem(label: "Tailor for job", icon: "web.rb-menu-tailor") {
                 library.endTextEdit()
                 findingJobs = true
-            } label: {
-                Label("Tailor for job", icon: "web.rb-menu-tailor")
-            }
-            Button {
+            },
+            ActionMenuItem(label: "Version history", icon: "web.rb-menu-versions", startsGroup: true) {
+                library.endTextEdit()
+                showingVersions = true
+            },
+            ActionMenuItem(label: "Save version", icon: "web.rb-menu-save-version") {
                 library.endTextEdit()
                 versionName = ""
                 naming = true
-            } label: {
-                Label("Save version", icon: "web.rb-menu-save-version")
-            }
-            Button {
+            },
+            // Library & workspace (index.html:92-101); also how work leaves the device when saving
+            // has stopped.
+            ActionMenuItem(label: "Back up library", icon: "lucide.download",
+                           detail: "Resumes, versions and review notes. Coach chats and saved jobs stay on this device.",
+                           startsGroup: true) {
                 library.endTextEdit()
-                showingVersions = true
-            } label: {
-                Label("Version history", icon: "web.rb-menu-versions")
-            }
-            // Library & workspace (index.html:92-101). The web's Reset workspace layout resets its
-            // resizable panes, which the app doesn't have (the system sizes the split view).
-            Menu {
-                // Also how work leaves the device when saving has stopped.
-                ShareLink(item: ResumeBackupFile(), preview: SharePreview("Resume library backup")) {
-                    Label {
-                        Text("Back up library")
-                        Text("Includes resumes, versions and review notes. Coach chats and saved jobs stay on this device.")
-                    } icon: {
-                        Image(systemName: "square.and.arrow.down")
-                    }
-                }
-                Button {
-                    library.endTextEdit()
-                    restoring = true
-                } label: {
-                    Label("Restore backup", systemImage: "square.and.arrow.up")
-                }
-            } label: {
-                Label("Library & workspace", icon: "web.rb-menu-library")
-            }
-            Divider()
-            Button(role: .destructive) {
+                backingUp = true
+            },
+            ActionMenuItem(label: "Restore backup", icon: "lucide.upload") {
+                library.endTextEdit()
+                restoring = true
+            },
+            ActionMenuItem(label: "Delete resume", icon: "web.rb-menu-delete", destructive: true,
+                           disabled: library.resumes.count == 1, startsGroup: true) {
                 library.endTextEdit()
                 deleting = true
-            } label: {
-                Label("Delete resume", icon: "web.rb-menu-delete")
-            }
-            .disabled(library.resumes.count == 1)
-        } label: {
-            Label("Resume actions", icon: "web.rb-more")
-                .tint(.brand)
+            },
+        ]) {
+            Self.barGlyph("web.rb-more")
         }
-        // The menu's icons in ink, not the app's cyan (Figma 76); the bar's own glyph keeps its tint.
-        .tint(.ink)
+        .buttonStyle(.borderless)
     }
 
     /// Restore backup (app.js `#restore-file`): the engine checks the backup (`/api/validate-backup`),

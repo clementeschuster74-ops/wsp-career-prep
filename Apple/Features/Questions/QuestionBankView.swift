@@ -19,7 +19,7 @@ import SwiftUI
 // (Apple/scripts/goldens/question-bank.goldens.tsx).
 //
 // Built from SwiftUI's own controls, styled to the web: the view tabs are a segmented Picker (short
-// names on phones so the five fit at 320 pt, a menu Picker where they still don't: accessibility
+// names on phones so the five fit at 320 pt, a select menu where they still don't: accessibility
 // sizes), the study states are button-style Toggles tinted in their colours when on, the empty
 // states are ContentUnavailableView with the web's copy, and the list is a plain List. Layout,
 // order, copy and colours stay the web's.
@@ -587,11 +587,11 @@ struct QuestionBankView: View {
     /// The web's view tabs as the system's segmented control. On phones the short names (All, Mine,
     /// LBO, Teasers) so the six fit one line at 320 pt, as the web does at ≤480 px, each segment
     /// still reading its full name; where even those don't fit (accessibility text sizes) the
-    /// system menu picker with the full names.
+    /// select menu (the web's panel) with the full names.
     ///
     /// A segmented control must not sit in a List row on the Mac: its accessibility override walks into
     /// the row's table cell and loops the view graph (the app hangs at launch). There `inList` falls
-    /// back to the menu picker; the lists put the tabs above the List instead.
+    /// back to the select menu; the lists put the tabs above the List instead.
     private func viewTabs(_ selected: QuestionBank.ViewTab, inList: Bool = false) -> some View {
         let picked = Binding<QuestionBank.ViewTab>(
             get: { selected },
@@ -638,8 +638,8 @@ struct QuestionBankView: View {
                     if isRegularWidth && fixed {
                         picker(short: true).pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
                     }
-                    // The shared select: the system menu behind a 44 pt label.
-                    picker(short: false).systemSelect("Questions", value: selected.label)
+                    // The shared select: the web's menu panel behind a 44 pt label.
+                    SelectButton(title: "Questions", selection: picked, options: QuestionBank.ViewTab.allCases.map { (value: $0, label: $0.label) })
                 }
             }
         }

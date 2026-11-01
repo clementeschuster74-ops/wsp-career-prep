@@ -203,6 +203,7 @@ struct GatewaySettingsView: View {
                     .disabled(!model.changed)
                     .keyboardShortcut("s", modifiers: .command)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         #endif
         .motion(Motion.reveal, value: model.status)

@@ -261,7 +261,8 @@ final class MyQuestionModel {
 /// iPhone, what moved vs the web at 375 px and why: the title moves into the inline navigation
 /// bar; Close ×, Cancel and Add question / Save become the toolbar's Cancel and confirm (a sheet's
 /// actions live there; Escape and ⌘Return on a keyboard); Difficulty and Topic, side by side on
-/// the web above 420 px, are two menu-picker rows, label leading and value trailing. The bulleted
+/// the web above 420 px, are two select rows (the web's menu panel, not the system's glass menu), label leading and value
+/// trailing. The bulleted
 /// key points textarea is one row per bullet, since a phone keyboard has no reliable Enter or
 /// Backspace on an empty line (see MyQuestionModel). The web closes without asking, so nothing asks
 /// here either; only a stray swipe can't throw away what's been written.
@@ -271,8 +272,8 @@ final class MyQuestionModel {
 /// Native touches:
 /// - System sheet and toolbar (Liquid Glass on iOS 26 / macOS 26), no painted background; on
 ///   iPhone full height with a drag indicator.
-/// - Difficulty and Topic are system menu pickers (iOS menu button, Mac pop-up button) with the
-///   system's focus and hover; the fields draw the system focus effect.
+/// - Difficulty and Topic open the web's menu panel (`ActionMenu`), the chosen option in Prep Cyan;
+///   the fields draw the system focus effect.
 /// - Motion through Motion.swift: errors and added or removed key points animate
 ///   (`Motion.reveal`, `Motion.disclosure`); with Reduce Motion they only fade.
 /// - `.sensoryFeedback`: an error tap when a save finds a wrong field, a success tap once saved.
@@ -379,12 +380,14 @@ struct MyQuestionSheet: View {
                 Button(role: .cancel) {} label: { Text(verbatim: "Keep editing") }
             }
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .confirmationAction) {
             Button(MyQuestionForm.submitLabel(model.editing), action: save)
                 .disabled(model.saving || model.saved)
                 // Return breaks lines in the fields, so ⌘Return saves.
                 .keyboardShortcut(.return, modifiers: .command)
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     private func save() {
@@ -518,26 +521,37 @@ struct MyQuestionSheet: View {
     }
 
     private var difficultyPicker: some View {
-        Picker(selection: $model.difficulty) {
-            ForEach(QuestionMeta.DIFFICULTIES, id: \.id) { d in
-                Text(d.label).tag(d.id)
-            }
-        } label: {
-            labelText("Difficulty")
-        }
-        .pickerStyle(.menu)
+        selectRow(labelText("Difficulty"), title: "Difficulty", selection: $model.difficulty,
+                  options: QuestionMeta.DIFFICULTIES.map { (value: $0.id, label: $0.label) })
     }
 
     private var topicPicker: some View {
-        Picker(selection: $model.topic) {
-            Text("No topic").tag("")
-            ForEach(content.chapters) { c in
-                Text(c.name).tag(c.name)
+        selectRow(labelText("Topic", optional: true), title: "Topic (optional)", selection: $model.topic,
+                  options: [(value: "", label: "No topic")] + content.chapters.map { (value: $0.name, label: $0.name) })
+    }
+
+    /// A Form row that opens the web's panel: the styled label leading, the chosen value and a
+    /// chevron trailing, as a menu Picker's row reads. `MenuRow` takes a plain title, so the
+    /// "(optional)" in the label would be lost.
+    private func selectRow<Value: Hashable>(_ label: Text, title: String, selection: Binding<Value>, options: [(value: Value, label: String)]) -> some View {
+        let value = options.first { $0.value == selection.wrappedValue }?.label ?? ""
+        return ActionMenu(title: title, items: ActionMenuItem.choices(options, selection)) {
+            HStack(spacing: Space.tight) {
+                label
+                Spacer(minLength: Space.snug)
+                Text(verbatim: value)
+                    .foregroundStyle(.cardBody)
+                    .multilineTextAlignment(.trailing)
+                Image(icon: "lucide.chevron-down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.iconMuted)
+                    .accessibilityHidden(true)
             }
-        } label: {
-            labelText("Topic", optional: true)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
         }
-        .pickerStyle(.menu)
+        .buttonStyle(.plain)
+        .accessibilityValue(value)
     }
 
     /// The web's `<label>`: 13 px semibold Ink Strong, "(optional)" in `font-normal text-muted`.

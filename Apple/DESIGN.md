@@ -147,7 +147,8 @@ sections 4 and 7.
 The website's quiet, well-ordered desk (cool blue-grey paper, near-black ink, Prep Cyan used like a
 highlighter for what is selected or current, Progress Green only where something is done or improving) sits inside the frame every iPhone, iPad
 and Mac user already knows. Apple owns the frame: tab bar, navigation bars, toolbars, sheets,
-menus, pickers, alerts, search fields and empty states, in Liquid Glass. The website owns
+alerts, search fields and empty states, with as little Liquid Glass as Apple allows (the
+Little-Glass Rule); menus and selects are the website's panel. The website owns
 everything on the desk: the question card, question rows and marks, chips, underline tabs, the
 Chat/Study switch, the practice grid, meters, panels, pill buttons, the composer and messages, in
 its colors, type and words. The question in front of the student and the next action outrank the
@@ -167,7 +168,7 @@ colors, typefaces, gradients or effects to "look premium".
 
 **Key Characteristics:**
 
-- Native chrome, website content; Liquid Glass on chrome only.
+- Native chrome, website content; Liquid Glass only where Apple draws it (tab bar, back button, sheets).
 - Same information and functions as the website; laid out for the device (one column on iPhone,
   the website's Laptop L layout on iPad and Mac).
 - Flat at rest, small exact Inter type, hairline dividers, cyan as a highlighter, green for progress only.
@@ -311,20 +312,29 @@ bar's floating button over the page.
 
 ## Elevation & Depth
 
-Two layers. The frame floats: Liquid Glass bars, toolbars, sheets, popovers and menus, all drawn by
-the system. The desk is flat: depth on content is tonal (Paper, Surface, Row, Tab) with hairlines
+Two layers. The frame floats: the system's bars and sheets, with their buttons plain (the
+Little-Glass Rule), and the website's menu panel with its `shadow-lg`. The desk is flat: depth on content is tonal (Paper, Surface, Row, Tab) with hairlines
 where surfaces meet. The question card keeps the website's soft two-layer lift, and the AI Coach's
 composer a faint one (after ChatGPT's, owner 2026-10-23); nothing else on the desk carries a resting
 shadow.
 
-**The Glass-Is-Chrome Rule.** Liquid Glass only on system chrome: the tab bar, toolbars and their
-items, system sheets and popovers. Content uses the website's flat surfaces (Card with Card Border,
-`outlineButton`, `pillButton`): no `.glassEffect`, `GlassEffectContainer`, or `.glass` or
-`.glassProminent` button styles on cards, panels, rows, the composer or any button in the page, and
-never hand-rolled with blur on content. One exception, the owner's (2026-10-31: "I don't like the
-liquid glass"): a "…" menu of a card's actions is the website's own panel (`ActionMenu`, a Surface
-panel with a Card Border, 12 pt corners and `shadow-lg`, Icon Muted glyphs, Ink words), not the
-system's glass menu. It opens downward, or up from a button at the window's foot.
+**The Little-Glass Rule** (owner, 2026-10-31: "I don't like the liquid glass", "limit the amount
+of liquid glass", then "Yes, app-wide"). Liquid Glass stays only where Apple draws it and the app
+can't sensibly replace it: the tab bar, the system back button, sheets, alerts, keyboard bars,
+long-press context menus, date pickers and segmented controls. Everything else is the website's
+flat look:
+- **Bar buttons** in every toolbar are plain glyphs or words with no glass behind them
+  (`.sharedBackgroundVisibility(.hidden)` on each `ToolbarItem`).
+- **Menus and selects** are the website's own panel (`ActionMenu`: a Surface panel with a Card
+  Border, 12 pt corners and `shadow-lg`, Icon Muted glyphs, Ink words, groups between hairlines,
+  Delete in Weak red, the chosen option bold Prep Cyan on Brand Soft with no check), never a SwiftUI
+  `Menu` or a menu `Picker`. A Form's select is `SelectRow` (or `MenuRow`), a select elsewhere
+  `SelectButton`. It opens downward, scrolling the page to make room as the web's `dropDown.ts`
+  does, or up from a button at the window's foot (a composer).
+- **Content** uses the website's flat surfaces (Card with Card Border, `outlineButton`,
+  `pillButton`): no `.glassEffect`, `GlassEffectContainer`, or `.glass` or `.glassProminent`
+  button styles on cards, panels, rows, the composer or any button in the page, and never
+  hand-rolled with blur.
 
 ## Shapes
 
@@ -404,8 +414,8 @@ control reachable by keyboard on iPad and Mac.
 ### Don't:
 
 - **Don't** rebuild what Apple provides (tab bars, back buttons, sheets, menus, alerts, search
-  fields) as web-shaped views, or hide the system back button. (A card's "…" menu is the one
-  exception: the Glass-Is-Chrome Rule.)
+  fields) as web-shaped views, or hide the system back button. (Menus and selects are the
+  exception: the Little-Glass Rule.)
 - **Don't** put Liquid Glass, blur or glows on content, or use inset grouped cells for questions.
 - **Don't** make a gesture the only way to do something.
 - **Don't** add features the website doesn't have (widgets, quick actions, Spotlight, Shortcuts,

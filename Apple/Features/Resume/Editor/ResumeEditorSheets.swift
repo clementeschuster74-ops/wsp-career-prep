@@ -109,6 +109,7 @@ struct ResumeAddSectionSheet: View {
                     Button("Close add section", systemImage: "xmark") { dismiss() }
                         .labelStyle(.iconOnly)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .safeAreaInset(edge: .bottom) {
                 Button { add() } label: { Text("Add section").frame(maxWidth: .infinity) }
@@ -170,11 +171,8 @@ struct ResumeMoveSheet: View {
                     Text(verbatim: "\(ResumeNodes.label(node)) — currently in \(found?.parent.map { ResumeNodes.label($0) } ?? "the resume").")
                         .font(.inter(.regular, size: 15, relativeTo: .body))
                         .foregroundStyle(.cardBody)
-                    Picker("Destination", selection: $destination) {
-                        Text("Choose a destination…").tag("")
-                        ForEach(targets, id: \.id) { Text(verbatim: $0.label).tag($0.id) }
-                    }
-                    .pickerStyle(.menu)
+                    SelectRow(title: "Destination", selection: $destination,
+                              options: [("", "Choose a destination…")] + targets.map { ($0.id, $0.label) })
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Self.description(node: node, parent: found?.parent, type: type,
@@ -194,6 +192,7 @@ struct ResumeMoveSheet: View {
                     Button("Close move", systemImage: "xmark") { dismiss() }
                         .labelStyle(.iconOnly)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .safeAreaInset(edge: .bottom) {
                 Button { move(toJob: toJob) } label: { Text(Self.action(node)).frame(maxWidth: .infinity) }
