@@ -24,7 +24,8 @@ final class LaunchTests: XCTestCase {
             let noDate = app.buttons["Not sure yet"]
             XCTAssertTrue(noDate.waitForExistence(timeout: 10))
             noDate.tap()
-            let home = app.buttons["Go to Home"]
+            app.buttons["Continue"].tap()
+            let home = app.buttons["Start preparing"]
             XCTAssertTrue(home.waitForExistence(timeout: 10))
             home.tap()
         }

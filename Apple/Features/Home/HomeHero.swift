@@ -160,7 +160,6 @@ struct StageTrail: View {
     // Fixed, not scaled with the text: the row has to fit the tile's text column at the largest
     // sizes, and it is decorative.
     private let node: CGFloat = 24
-    private let lip: CGFloat = 3
 
     var body: some View {
         HStack(spacing: Space.tight) {
@@ -170,50 +169,31 @@ struct StageTrail: View {
     }
 
     private func mark(_ stage: ReadyPath.Stage) -> some View {
-        let look: PathFace = stage.done ? .done : stage.id == here?.id ? .next : .open
-        return ZStack {
+        StageNode(stage: stage, look: stage.done ? .done : stage.id == here?.id ? .next : .open, size: node)
+    }
+}
+
+/// One stage as the Path page draws a step: its face on a darker lip, a check once done, else the
+/// stage's glyph. Fixed in size (decorative: the words beside it say where the stage stands).
+struct StageNode: View {
+    let stage: ReadyPath.Stage
+    let look: PathFace
+    let size: CGFloat
+
+    var body: some View {
+        let lip = (size / 8).rounded()
+        ZStack {
             Circle().fill(look.lip).offset(y: lip)
             Circle().fill(look.face)
             if stage.done {
                 Image(icon: "lucide.check")
-                    .font(.system(size: 11, weight: .heavy))
+                    .font(.system(size: size * 0.46, weight: .heavy))
                     .foregroundStyle(look.icon)
             } else {
-                DuotoneIcon(stage.id.icon, outline: look.icon, size: 14, scales: false)
+                DuotoneIcon(stage.id.icon, outline: look.icon, size: size * 0.58, scales: false)
             }
         }
-        .frame(width: node, height: node)
+        .frame(width: size, height: size)
         .padding(.bottom, lip)
-    }
-}
-
-/// A Duolingo button (owner 2026-10-31): the pill on a darker lip of its own color, sinking onto
-/// it while pressed, with a light tap. The label is Title in Page on Brand, as the Brand pill's.
-private struct ChunkyButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let lip: CGFloat = 4
-
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        configuration.label
-            .textStyle(.title)
-            .foregroundStyle(.page)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 8)
-            .frame(minHeight: 44)
-            .background(Color.brand, in: Capsule())
-            .contentShape(Capsule())
-            .offset(y: pressed ? lip : 0)
-            .padding(.bottom, lip)
-            .background(alignment: .bottom) {
-                // The lip: Brand, a quarter darker.
-                Capsule()
-                    .fill(Color.brand)
-                    .overlay(Capsule().fill(.black.opacity(0.25)))
-                    .frame(height: 44)
-            }
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
-            .sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, now in now }
     }
 }

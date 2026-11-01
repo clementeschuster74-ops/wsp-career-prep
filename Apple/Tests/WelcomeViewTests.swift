@@ -225,18 +225,57 @@ struct WelcomeViewTests {
         #expect(Welcome.doneLine(role: "Restructuring", interviewDate: nil, now: now) == "Preparing for Restructuring.")
     }
 
-    // MARK: The term sheet (2026-10-29 redesign)
+    // MARK: The onboarding (2026-10-31)
 
-    /// The card's three terms in each step: the answered ones lock, the asked one lights up, the
-    /// rest wait; a skipped name never locks.
-    @Test func termsLockAsTheyAreAnswered() {
-        typealias T = Welcome.Terms
-        #expect(Welcome.terms(at: nil, named: true) == T(name: .empty, role: .empty, date: .empty))
-        #expect(Welcome.terms(at: .name, named: false) == T(name: .active, role: .empty, date: .empty))
-        #expect(Welcome.terms(at: .role, named: true) == T(name: .done, role: .active, date: .empty))
-        #expect(Welcome.terms(at: .date, named: true) == T(name: .done, role: .done, date: .active))
-        #expect(Welcome.terms(at: .done, named: true) == T(name: .done, role: .done, date: .done))
-        #expect(Welcome.terms(at: .done, named: false) == T(name: .empty, role: .done, date: .done))
+    /// The intro's three pages: each picture asks its Path question, and the bank's size is said
+    /// only once the bank has loaded.
+    @Test func introPages() {
+        let pages = Welcome.pages(questions: 2104)
+        #expect(pages.count == 3)
+        #expect(pages.allSatisfy { PathArt.asks($0.art) != nil })
+        #expect(pages[0].line.hasPrefix("2,104 questions with ideal answers"))
+        #expect(Welcome.pages(questions: 0)[0].line.hasPrefix("Questions with ideal answers"))
+    }
+
+    /// Four questions, then the plan: the bar fills a fifth a step; the goals offered are the
+    /// stepper's, the default among them.
+    @Test func questionsAndGoals() {
+        #expect(Welcome.Step.allCases.count == Welcome.ASKED + 1)
+        #expect(Welcome.progress(.name) == 0.2)
+        #expect(Welcome.progress(.done) == 1)
+        #expect(Welcome.GOALS.allSatisfy { GoalsStore.WEEKLY_GOALS.contains($0.count) })
+        #expect(Welcome.GOALS.contains { $0.count == GoalsStore.DEFAULT.weeklyGoal })
+    }
+
+    /// The goal step saves the weekly goal and nothing else.
+    @Test @MainActor func goalSaves() {
+        let goals = GoalsStore(defaults: nil)
+        let planner = Plan.Builder(progress: ProgressStore(fileURL: nil), goals: goals, client: .shared)
+        Welcome.saveGoal(30, role: "Investment Banking", goals: goals, planner: planner, in: .empty)
+        #expect(goals.goals.weeklyGoal == 30)
+        #expect(goals.goals.interviewDate == nil)
+    }
+
+    /// The plan's interview: the day and how soon, just the day once passed.
+    @Test func interviewCountdown() {
+        let today = Welcome.dayText(now)
+        let tomorrow = Welcome.dayText(now.addingTimeInterval(86_400))
+        let later = Welcome.dayText(now.addingTimeInterval(20 * 86_400))
+        let past = Welcome.dayText(now.addingTimeInterval(-3 * 86_400))
+        #expect(Welcome.interviewWhen(today, now: now)?.hasSuffix(" · today") == true)
+        #expect(Welcome.interviewWhen(tomorrow, now: now)?.hasSuffix(" · tomorrow") == true)
+        #expect(Welcome.interviewWhen(later, now: now)?.hasSuffix(" · in 20 days") == true)
+        #expect(Welcome.interviewWhen(past, now: now) == Welcome.interviewText(past, now: now))
+        #expect(Welcome.interviewWhen(nil, now: now) == nil)
+    }
+
+    /// Each role's card counts its always-asked questions from the bank's ratings.
+    @Test func alwaysAskedPerRole() async throws {
+        let catalog = try await ContentStore.shared.content()
+        for role in Curriculum.ROLES {
+            #expect(Welcome.alwaysAsked(role, in: catalog) > 0, "\(role)")
+        }
+        #expect(Welcome.alwaysAsked("Investment Banking", in: .empty) == 0)
     }
 
     /// The Interview term's value: "Sat, Oct 31", with the year when it isn't this year's; nothing

@@ -253,3 +253,48 @@ private struct TouchTargetBorderless: PrimitiveButtonStyle {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(.page)
 }
+
+/// A Duolingo button (owner 2026-10-31): the Brand pill on a darker lip of its own color, sinking
+/// onto it while pressed, with a light tap. The label is Title in Page on Brand, as the Brand
+/// pill's. Disabled, it goes flat Tab with Muted words on a Card Border lip. Home's Start mock is
+/// one, at 44 pt; the welcome's main action another, at the large pill's 52.
+struct ChunkyButtonStyle: ButtonStyle {
+    var height: CGFloat = 44
+
+    func makeBody(configuration: Configuration) -> some View {
+        ChunkyButton(configuration: configuration, height: height)
+    }
+
+    private struct ChunkyButton: View {
+        let configuration: ButtonStyleConfiguration
+        let height: CGFloat
+
+        @Environment(\.isEnabled) private var enabled
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        private let lip: CGFloat = 4
+
+        var body: some View {
+            let pressed = configuration.isPressed && enabled
+            configuration.label
+                .textStyle(.title)
+                .foregroundStyle(enabled ? Color.page : .muted)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 8)
+                .frame(minHeight: height)
+                .background(enabled ? Color.brand : .tab, in: Capsule())
+                .contentShape(Capsule())
+                .offset(y: pressed ? lip : 0)
+                .padding(.bottom, lip)
+                .background(alignment: .bottom) {
+                    // The lip: the face's height, a lip lower; Brand a quarter darker.
+                    Capsule()
+                        .fill(enabled ? Color.brand : .cardBorder)
+                        .overlay(Capsule().fill(.black.opacity(enabled ? 0.25 : 0)))
+                        .padding(.top, lip)
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
+                .sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, now in now }
+        }
+    }
+}
