@@ -51,7 +51,7 @@ private struct TabBarOnScroll: ViewModifier {
                 guard next.hidden != hidden else { return }
                 withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) { hidden = next.hidden }
             }
-            .toolbarVisibility(!regular && hidden ? .hidden : .automatic, for: .tabBar)
+            .tabBarHidden(!regular && hidden)
     }
 }
 #endif

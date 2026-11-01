@@ -35,7 +35,8 @@ final class LaunchTests: XCTestCase {
         // segment that phones name "All".
         let enter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Let'")).firstMatch
         if enter.waitForExistence(timeout: 30) { enter.tap() }
-        let tab = app.tabBars.buttons["Questions"]
+        // The app's own tab bar (PhoneTabBar.swift) on iPhone; the sidebar's row on iPad.
+        let tab = app.otherElements["Tab bar"].buttons["Questions"]
         (tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch).tap()
         let all = app.buttons.matching(NSPredicate(format: "label IN {'All questions', 'All'}")).firstMatch
         XCTAssertTrue(all.waitForExistence(timeout: 10), "Questions never showed its tabs.")

@@ -13,6 +13,18 @@ struct UtilsTests {
         return date.timeIntervalSince1970 * 1000
     }
 
+    /// `includes` is JavaScript's: bytes, so a composed "é" doesn't match a decomposed one.
+    @Test func includesComparesBytes() {
+        #expect(Utils.includes("ev/ebitda multiple", "ebitda"))
+        #expect(Utils.includes("ebitda", "ebitda"))
+        #expect(!Utils.includes("ebitd", "ebitda"))
+        #expect(Utils.includes("anything", ""))
+        #expect(Utils.includes("", ""))
+        #expect(!Utils.includes("", "a"))
+        #expect(!Utils.includes("caf\u{E9}", "cafe\u{301}"))
+        #expect(Utils.includes("le caf\u{E9} ouvert", "caf\u{E9}"))
+    }
+
     @Test func midSentenceTitlesKeepAcronymsInCapitals() {
         #expect(Utils.midSentence("DCF strengths and weaknesses") == "DCF strengths and weaknesses")
         #expect(Utils.midSentence("Free cash flow and EV/EBITDA") == "free cash flow and EV/EBITDA")

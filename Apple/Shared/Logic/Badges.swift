@@ -16,12 +16,14 @@ enum Badges {
     }
 
     /// What a check reads, worked out once for all the badges: the progress, the role's readiness,
-    /// and the days with practice.
+    /// the days with practice and the scored attempts.
     struct Context: Sendable {
         var progress: Progress.State
         var now: Double
         var ready: Readiness.Report
         var days: Set<String>
+        /// Every scored attempt, oldest first per question, out of 10 (`attempts`).
+        var scores: [[Int]]
     }
 
     struct Badge: Sendable {
@@ -129,10 +131,10 @@ enum Badges {
         }
         let fixed = [
             Badge(id: "first-drill", name: "First Drill", detail: "Drill your first question.", kind: .first) {
-                Check(earned: attempts($0.progress).contains { !$0.isEmpty })
+                Check(earned: $0.scores.contains { !$0.isEmpty })
             },
             Badge(id: "first-nailed", name: "First Nailed It", detail: "Nail a question: every key point, well built.", kind: .first) {
-                Check(earned: attempts($0.progress).contains { $0.contains(10) })
+                Check(earned: $0.scores.contains { $0.contains(10) })
             },
             Badge(id: "first-study", name: "First Study Session", detail: "Work through a concept in a study session.", kind: .first) {
                 Check(earned: $0.progress.sessions.values.contains { !$0.isEmpty })
@@ -175,12 +177,12 @@ enum Badges {
         }
         var rest: [Badge] = [10, 50, 150].map { n in
             Badge(id: "nailed-\(n)", name: "Nailed \(n)", detail: "Nail \(n) different questions.", kind: .nailed) {
-                count(attempts($0.progress).filter { $0.contains(10) }.count, n)
+                count($0.scores.filter { $0.contains(10) }.count, n)
             }
         }
         rest += [
             Badge(id: "comeback", name: "Shaky to Nailed", detail: "Nail a question you were Shaky on before.", kind: .nailed) {
-                Check(earned: attempts($0.progress).contains { scores in
+                Check(earned: $0.scores.contains { scores in
                     guard let shaky = scores.firstIndex(where: { QuestionMeta.bandOf(Double($0)) == .shaky }) else { return false }
                     return scores[(shaky + 1)...].contains(10)
                 })
@@ -224,11 +226,14 @@ enum Badges {
 
     /// Each badge for the role, in order, with whether it's earned (checked now, or recorded earlier:
     /// an earned badge stays earned), when it was recorded, and progress toward a count badge.
-    static func badgeStatus(_ progress: Progress.State, _ role: String, now: Double = Progress.now(), in catalog: Catalog) -> [Status] {
+    static func badgeStatus(
+        _ progress: Progress.State, _ role: String, now: Double = Progress.now(), ready: Readiness.Report? = nil, in catalog: Catalog
+    ) -> [Status] {
         let ctx = Context(
             progress: progress, now: now,
-            ready: Readiness.readiness(role, progress, in: catalog),
-            days: Activity.practiceDays(progress)
+            ready: ready ?? Readiness.readiness(role, progress, in: catalog),
+            days: Activity.practiceDays(progress),
+            scores: attempts(progress)
         )
         return badgesFor(role, progress, in: catalog).map { b in
             let c = b.check(ctx)

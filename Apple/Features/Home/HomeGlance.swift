@@ -1,132 +1,102 @@
 import SwiftUI
 
-// The weekly goal and the level (src/components/home/Home.tsx `StatStrip`, report/Dashboard.tsx
-// `WeeklyGoal`), each opening its sheet: the goal's ring with − and + (5 to 50, saved at once) and
-// the week's days, and the level's ladder with how it's worked out. The goal sits in the bar beside
-// the streak (`WeeklyGoalBarItem`, owner 2026-11-01); under the hero, the question of the day and
-// the level are two half tiles (`ThisWeekTiles`), the level with what the next one takes. The four counts are Your progress's first tile
-// (`CountsGrid`, below).
+// Under the hero (the owner's Home mockup, 2026-11-01): Ask your coach beside Practice questions,
+// each a picture over its name and a line, then the level across the page with its bar (Home.tsx
+// `StatStrip`'s level cell), opening the level's sheet: the ladder and how it's worked out. The
+// weekly goal sits in the bar beside the streak (`WeeklyGoalBarItem`), opening its sheet: the ring
+// with − and + (5 to 50, saved at once) and the week's days. The four counts are Your progress's
+// first tile (`CountsGrid`, below).
 //
-// Native touches: the ring easing to a new goal, one haptic per step and one when the goal is
-// reached, system sheets.
+// Native touches: whole-tile buttons with one accessibility name, the ring easing to a new goal,
+// one haptic per step and one when the goal is reached, system sheets.
 
-/// A bento under the hero (owner, 2026-11-01): the question of the day as a tall tile on the left,
-/// the level over today's brain teasers on the right, `spacing` apart, the left as tall as the
-/// right; one column at accessibility sizes.
-struct ThisWeekTiles: View {
-    let progress: Progress.State
+/// Ask your coach and Practice questions, `spacing` apart and as tall as each other (one over the
+/// other at accessibility sizes), then the level.
+struct HomeShortcuts: View {
     let report: Readiness.Report
     let spacing: CGFloat
 
+    @Environment(Router.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
+        let pair = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: spacing))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
-        layout {
-            DailyQuestionCell().homeGroupCard()
-            VStack(spacing: spacing) {
-                LevelCell(report: report).homeGroupCard()
-                TeasersCell(progress: progress).homeGroupCard()
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("This week")
-    }
-}
-
-/// The question of the day (owner, 2026-11-01: a tile left of the level), the same one the Home
-/// Screen widget shows; a tap opens it.
-private struct DailyQuestionCell: View {
-    @Environment(\.content) private var catalog
-    @Environment(Router.self) private var router
-
-    var body: some View {
-        if let question = HomeRules.dailyQuestion(in: catalog) {
-            Button {
-                router.openAddress("/questions/\(question.number)", in: catalog)
-            } label: {
-                VStack(alignment: .leading, spacing: Space.hair) {
-                    Text("Question of the day")
-                        .textStyle(.callout)
-                        .foregroundStyle(.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    // Callout Medium, so a long question keeps the row near the level's height.
-                    Text(verbatim: question.q)
-                        .textStyle(.calloutMedium)
-                        .foregroundStyle(.inkStrong)
-                        .fixedSize(horizontal: false, vertical: true)
-                    // The tile's action at its foot, where the tall tile has room.
-                    Spacer(minLength: Space.snug)
-                    HStack(spacing: Space.hair) {
-                        Text("Answer it")
-                        Image(icon: "lucide.arrow-right").accessibilityHidden(true)
-                    }
-                    .textStyle(.calloutMedium)
-                    .foregroundStyle(.brand)
+            // 8 pt between the two, as the mockup: "Practice questions" keeps one line on a 390 pt phone.
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.tight))
+        VStack(spacing: spacing) {
+            pair {
+                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Get unstuck and get guidance", tinted: true) {
+                    router.goToPage(.coach)
                 }
-                .multilineTextAlignment(.leading)
-                .padding(Space.base)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
+                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Build skills with targeted practice", tinted: false) {
+                    router.goToPage(.questions)
+                }
             }
-            .buttonStyle(.plain)
-            #if os(iOS)
-            .hoverEffect(.highlight)
-            #endif
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Question of the day: \(question.q)")
-            .accessibilityHint("Opens the question")
-            .accessibilityAddTraits(.isButton)
+            .fixedSize(horizontal: false, vertical: true)
+            LevelCell(report: report).homeGroupCard()
         }
     }
 }
 
-/// Today's brain teasers (Group It and Order Up): how many are solved today, and a tap opens them.
-/// None without the games in the content.
-private struct TeasersCell: View {
-    let progress: Progress.State
-
-    @Environment(\.content) private var catalog
-    @Environment(Router.self) private var router
+/// A picture, the tile's name in Title, and its line in Callout with the chevron beside it. The
+/// coach's tile is a lighter Brand Soft than the hero's, as the mockup draws it.
+private struct ShortcutTile: View {
+    let art: String
+    let title: String
+    let line: String
+    let tinted: Bool
+    let action: () -> Void
 
     var body: some View {
-        if let content = catalog.games {
-            let day = Games(content: content).today()
-            let solved = GameID.allCases.filter { progress.games[Games.resultKey($0, day)]?.solved == true }.count
-            let all = GameID.allCases.count
-            Button {
-                router.openAddress("/questions?list=teasers", in: catalog)
-            } label: {
-                VStack(alignment: .leading, spacing: Space.hair) {
-                    Text("Brain Teasers")
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                Image(art)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 75)
+                    .accessibilityHidden(true)
+                Spacer(minLength: Space.snug)
+                Text(title)
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: Space.hair) {
+                    Text(line)
                         .textStyle(.callout)
                         .foregroundStyle(.muted)
-                    Text(verbatim: "\(solved) of \(all)")
-                        .textStyle(.title1)
-                        .monospacedDigit()
-                        .foregroundStyle(solved == all ? Color.progress : Color.inkStrong)
-                    Text(solved == all ? "Solved today" : "To solve today")
-                        .textStyle(.callout)
-                        .foregroundStyle(.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HomeChevron()
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(Space.base)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-                .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
+                .padding(.top, Space.hair)
             }
-            .buttonStyle(.plain)
-            #if os(iOS)
-            .hoverEffect(.highlight)
-            #endif
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Brain Teasers, \(solved) of \(all) solved today")
-            .accessibilityHint("Opens Group It and Order Up")
-            .accessibilityAddTraits(.isButton)
+            .multilineTextAlignment(.leading)
+            // 12 pt at the sides, so "Practice questions" keeps one line beside its neighbour.
+            .padding(.horizontal, Space.snug)
+            .padding(.vertical, Space.base)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(tinted ? Color.brandSoft.opacity(0.55) : Color.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
+            .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(line)")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The chevron at the end of a Home tile that opens something.
+struct HomeChevron: View {
+    var body: some View {
+        Image(icon: "lucide.chevron-right")
+            .font(.system(size: 18, weight: .medium))
+            .foregroundStyle(.iconMuted)
+            .accessibilityHidden(true)
     }
 }
 
@@ -135,6 +105,7 @@ private struct TeasersCell: View {
 private struct LevelCell: View {
     let report: Readiness.Report
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var open = false
 
     /// Practiced over what the next level takes; full at the top, or when only the average is left.
@@ -146,30 +117,42 @@ private struct LevelCell: View {
 
     var body: some View {
         let line = HomeRules.levelLine(report)
+        // The words, then the bar across the rest (under them at accessibility sizes), and the chevron.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
+            : AnyLayout(HStackLayout(spacing: Space.base))
         Button {
             open = true
         } label: {
-            VStack(alignment: .leading, spacing: Space.hair) {
-                Text("Level")
-                    .textStyle(.callout)
-                    .foregroundStyle(.muted)
-                Text(verbatim: line.level)
-                    .textStyle(.title1)
-                    .foregroundStyle(.inkStrong)
-                Text(verbatim: line.toNext)
-                    .textStyle(.callout)
-                    .monospacedDigit()
-                    .foregroundStyle(.muted)
-                // How far to the next level (Duolingo's bar, owner 2026-10-31), in Progress Green:
-                // the questions practiced of those the next level takes.
-                ProgressView(value: Self.share(report.technical))
-                    .progressViewStyle(MeterStyle(track: .progressSoft, fill: .progress))
-                    .padding(.top, 8)
+            HStack(spacing: Space.snug) {
+                layout {
+                    VStack(alignment: .leading, spacing: Space.hair) {
+                        Text("Level")
+                            .textStyle(.callout)
+                            .foregroundStyle(.muted)
+                        Text(verbatim: line.level)
+                            .textStyle(.title1)
+                            .foregroundStyle(.inkStrong)
+                        Text(verbatim: line.toNext)
+                            .textStyle(.callout)
+                            .monospacedDigit()
+                            .foregroundStyle(.muted)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // How far to the next level (Duolingo's bar, owner 2026-10-31), in Progress
+                    // Green: the questions practiced of those the next level takes.
+                    ProgressView(value: Self.share(report.technical))
+                        .progressViewStyle(MeterStyle(track: .progressSoft, height: 10, fill: .progress))
+                        .frame(maxWidth: .infinity)
+                }
+                HomeChevron()
             }
             .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(Space.base)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // The chevron 12 pt from the edge, as the shortcut tiles'.
+            .padding([.vertical, .leading], Space.base)
+            .padding(.trailing, Space.snug)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
         .buttonStyle(.plain)
