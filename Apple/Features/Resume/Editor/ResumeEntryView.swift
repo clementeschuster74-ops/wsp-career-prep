@@ -269,6 +269,9 @@ private struct ResumeBulletRow: View {
     @State private var linking = false
     @State private var address = ""
     @State private var linkRange: Range<Int>?
+    /// The web panels the keyboard bar opens from the row (the bar goes with the keyboard).
+    @State private var showingActions = false
+    @State private var showingAlignment = false
     @FocusState private var focused: Bool
     @Environment(\.resumeReport) private var report
     @Environment(\.resumeMove) private var move
@@ -326,22 +329,36 @@ private struct ResumeBulletRow: View {
             }
             .padding(.vertical, Space.base)
             handle
+                .actionMenu(isPresented: $showingActions, title: "Bullet actions", items: bulletItems)
+                .actionMenu(isPresented: $showingAlignment, title: "Alignment", items: alignmentItems)
         }
         .padding(.leading, level == 1 ? 20 : 0)
         #if os(iOS)
         .toolbar {
             if focused {
-                ToolbarItemGroup(placement: .keyboard) {
-                    formatBar
-                    // The row's other actions, while it is being typed in (the field covers the row,
-                    // so the long press there selects words).
-                    Menu {
-                        actions
-                    } label: {
-                        Label("Bullet actions", icon: "web.rb-item-more")
+                // One row, so iOS never folds the overflow into its own glass "…" menu.
+                ToolbarItem(placement: .keyboard) {
+                    HStack(spacing: 0) {
+                        formatBar
+                        // The row's other actions, while it is being typed in (the field covers the row,
+                        // so the long press there selects words): the web's panel, from the row.
+                        Button {
+                            focused = false
+                            showingActions = true
+                        } label: {
+                            Label("Bullet actions", icon: "web.rb-item-more")
+                        }
+                        .frame(minWidth: 44, minHeight: 44)
                     }
-                    .frame(minWidth: 44, minHeight: 44)
+                    .labelStyle(.iconOnly)
+                    .toggleStyle(.button)
+                    .buttonStyle(.borderless)
+                    .frame(maxWidth: .infinity)
+                    // A solid bar, as the web's menu panel, so the text under it never shows through.
+                    .background(Color.surface, in: .rect(cornerRadius: 12, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.cardBorder))
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         #endif
@@ -459,11 +476,9 @@ private struct ResumeBulletRow: View {
             Label("Add or edit link", icon: "web.rb-bullet-link")
         }
         .frame(minWidth: 44, minHeight: 44)
-        Menu {
-            Picker("Alignment", selection: Binding(get: { alignment }, set: { setFormatting(ResumeBulletFormat.aligned($0, stored, live?["formatting"])) })) {
-                ForEach(ResumeBulletFormat.alignments, id: \.id) { Label($0.label, systemImage: $0.symbol).tag($0.id) }
-            }
-            .pickerStyle(.inline)
+        Button {
+            focused = false
+            showingAlignment = true
         } label: {
             Label("Alignment: \(ResumeBulletFormat.alignments.first { $0.id == alignment }?.label ?? "Follow document")", icon: "web.rb-bullet-alignment")
         }
@@ -519,32 +534,61 @@ private struct ResumeBulletRow: View {
         setFormatting(ResumeBulletFormat.linked(href, linkRange, stored, live?["formatting"]))
     }
 
-    @ViewBuilder private var actions: some View {
+    /// The web's bullet actions, as rows: the keyboard bar's panel and the long press share them.
+    private var bulletItems: [ActionMenuItem] {
         let id = bullet.nodeID
-        if aiOn { rewriteButton }
+        var items: [ActionMenuItem] = []
+        if aiOn {
+            items.append(ActionMenuItem(label: "Rewrite with AI", icon: "web.coach-mark") {
+                library.endTextEdit()
+                rewrite(id)
+            })
+        }
         // Reordering without a drag (the handle's drag is the touch way).
-        if position > 0 { Button { shift(-1) } label: { Label("Move up", systemImage: "arrow.up") } }
-        if position < count - 1 { Button { shift(1) } label: { Label("Move down", systemImage: "arrow.down") } }
-        Button { copy() } label: { Label("Copy bullet", icon: "web.rb-bullet-copy") }
-        Button { run { try library.duplicateBullet(id) } } label: { Label("Duplicate bullet", icon: "web.rb-menu-duplicate") }
+        if position > 0 { items.append(ActionMenuItem(label: "Move up", icon: "arrow.up") { shift(-1) }) }
+        if position < count - 1 { items.append(ActionMenuItem(label: "Move down", icon: "arrow.down") { shift(1) }) }
+        items.append(ActionMenuItem(label: "Copy bullet", icon: "web.rb-bullet-copy") { copy() })
+        items.append(ActionMenuItem(label: "Duplicate bullet", icon: "web.rb-menu-duplicate") { run { try library.duplicateBullet(id) } })
         if inTransaction {
-            Picker("Level", selection: Binding(get: { level }, set: { next in run { try library.setBulletLevel(id, next) } })) {
-                Text("Main").tag(0)
-                Text("Sub-bullet").tag(1)
+            for (value, label) in [(0, "Main"), (1, "Sub-bullet")] {
+                items.append(ActionMenuItem(label: label, selected: level == value, startsGroup: value == 0,
+                                            heading: value == 0 ? "Level" : nil) {
+                    run { try library.setBulletLevel(id, value) }
+                })
             }
-            .pickerStyle(.menu)
         }
         if !ResumeNodes.moveTargets(library.current ?? .null, id).isEmpty {
-            Button {
+            items.append(ActionMenuItem(label: ResumeMoveSheet.menuLabel(bullet), icon: "lucide.arrow-right", startsGroup: true) {
                 library.endTextEdit()
                 move(id)
-            } label: { Label(ResumeMoveSheet.menuLabel(bullet), icon: "lucide.arrow-right") }
+            })
         }
         if inJob {
-            Button("Move into transaction experience", systemImage: "list.bullet.indent") { run { try library.groupBullet(id) } }
+            items.append(ActionMenuItem(label: "Move into transaction experience", icon: "list.bullet.indent") { run { try library.groupBullet(id) } })
         }
-        ResumeNodes.visibilityButton(bullet) { run { try library.toggleHidden(id) } }
-        Button(role: .destructive) { run { try library.remove(id) } } label: { Label("Delete bullet", icon: "lucide.trash") }
+        let hidden = ResumeTree.editorHidden(bullet)
+        items.append(ActionMenuItem(label: hidden ? "Show in resume" : "Hide from resume", icon: hidden ? "web.rb-eye-off" : "web.rb-bullet-hide",
+                                    startsGroup: true) { run { try library.toggleHidden(id) } })
+        items.append(ActionMenuItem(label: "Delete bullet", icon: "lucide.trash", destructive: true) { run { try library.remove(id) } })
+        return items
+    }
+
+    /// The web's alignment choices, the bullet's own marked.
+    private var alignmentItems: [ActionMenuItem] {
+        ResumeBulletFormat.alignments.map { choice in
+            ActionMenuItem(label: choice.label, icon: choice.symbol, selected: choice.id == alignment) {
+                setFormatting(ResumeBulletFormat.aligned(choice.id, stored, live?["formatting"]))
+            }
+        }
+    }
+
+    /// The same rows as the long press's system menu.
+    @ViewBuilder private var actions: some View {
+        ForEach(bulletItems) { item in
+            Button(role: item.destructive ? .destructive : nil, action: item.action) {
+                if let icon = item.icon { Label(item.label, icon: icon) } else { Text(item.label) }
+            }
+        }
     }
 
     /// app.js `bulletQuickActions` "Rewrite with AI": shown while the workspace's AI is on.
