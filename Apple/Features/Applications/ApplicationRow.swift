@@ -73,7 +73,7 @@ struct ApplicationRow: View {
                     }
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.inkStrong)
-                    .frame(minWidth: 44, minHeight: 28, alignment: .leading)
+                    .frame(minWidth: 44, minHeight: ApplicationMetrics.target, alignment: .leading)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)

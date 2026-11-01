@@ -183,7 +183,6 @@ private struct PathStageSteps: View {
 
     /// How far each step sits right of the centre line, at the path's full 700 pt, repeating.
     private static let BULGE: [CGFloat] = [0, 48, 80, 48]
-    private static let BEND = 2
 
     /// The centre line, a little left of the middle (further left on a phone, where names need room).
     private var center: CGFloat { width * (width >= 520 ? 0.46 : 0.38) }
@@ -249,10 +248,6 @@ private struct PathNode: View {
         let start = look == .next
         let name = HomeRules.itemName(stage, item, in: catalog)
         ZStack(alignment: .topLeading) {
-            if let art {
-                PathPicture(art: art, n: n, phone: phone)
-                    .position(x: artX, y: 37)
-            }
             Button {
                 router.openAddress(item.to, in: catalog)
             } label: {
@@ -278,6 +273,13 @@ private struct PathNode: View {
             .accessibilityAddTraits(.isButton)
         }
         .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
+        // Drawn over the row, as the web's absolutely placed picture: it adds nothing to its height.
+        .overlay {
+            if let art {
+                PathPicture(art: art, n: n, phone: phone)
+                    .position(x: artX, y: 37)
+            }
+        }
     }
 }
 

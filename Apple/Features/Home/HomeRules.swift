@@ -82,21 +82,6 @@ enum HomeRules {
 
     // MARK: Path
 
-    /// The strip's button name for a stage: "Core Technicals: 39 of 58 drilled · 7 Shaky".
-    nonisolated static func stageLabel(_ s: ReadyPath.Stage, here: Bool) -> String {
-        "\(s.name): \(s.done ? "done" : s.status)\(here ? ", you’re here" : "")"
-    }
-
-    /// "Show checklist (3)" / "Hide checklist".
-    nonisolated static func checklistToggle(open: Bool, count: Int) -> String {
-        open ? "Hide checklist" : "Show checklist (\(count))"
-    }
-
-    /// Your path's sub-line.
-    nonisolated static func pathSubline(role: String, _ path: [ReadyPath.Stage]) -> String {
-        "Five stages to ready for \(role) · \(path.filter(\.done).count) of \(path.count) done"
-    }
-
     // MARK: Up next
 
     /// The step Up next shows: the AI's pick when it names one of the steps and says why, else the
@@ -217,11 +202,6 @@ enum HomeRules {
     nonisolated static func leading(_ xs: [Other], pickId: String?) -> [Other] {
         guard let lead = xs.first(where: { $0.step.id == pickId }) else { return xs }
         return [lead] + xs.filter { $0.step.id != lead.step.id }
-    }
-
-    /// The whole card's one accessibility name: "Continue: Core Valuation. Drill its 8 questions".
-    nonisolated static func upNextLabel(_ step: NextStep.Step) -> String {
-        "\(step.action.label): \(step.title). \(step.detail)"
     }
 
     /// The card's kicker: "Up next · Your Story"; bare in the done state.
