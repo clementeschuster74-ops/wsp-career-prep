@@ -1,6 +1,5 @@
 # Wall Street Prep Interview Prep: web structure checklist (for the SwiftUI skeleton review)
 
-
 The iPhone shell is a native bottom tab bar (clemente, 2026-10-15), so section 1.4 is the reference for what the phone shell must still offer (Search, Pinned, History, New conversation, profile, Demo), not for its layout. iPad and Mac follow section 1.5.
 Source: `/home/claude/wall-street-prep-native-app/src` (read-only). Line numbers are per file.
 Screenshots: `/mnt/project-files/web-reference/{mobile,laptop-l}/{light,dark}/NN-name.png`.
@@ -13,6 +12,7 @@ Other breakpoints that change structure: 1100px, 1024px, 700px, 640px, 600px, 48
 ## 1. Shell
 
 ### 1.1 Boot order
+
 - `main.tsx`: `<Welcome><App/></Welcome>`: the Welcome flow (section 2.1) wraps the whole app.
 - Lazy pages show a Skeleton with an sr-only label while loading (App.tsx): "Loading questions"
   (208-212, 249-261), "Loading progress" (268-273), "Loading interviews" (281-286), "Loading sessions"
@@ -20,31 +20,33 @@ Other breakpoints that change structure: 1100px, 1024px, 700px, 640px, 600px, 48
 - Global shortcut: Cmd+K / Ctrl+K toggles the Search palette (App.tsx:121-130).
 
 ### 1.2 Routes (lib/routes.ts, App.tsx:232-389)
-| Path | Screen | Sidebar item lit |
-|---|---|---|
-| `/progress` (also `/`, unknown paths, `/focus-areas`, `/report-card`) | Progress (ReportCard) | Progress |
-| `/progress?plan` | Progress + "Your plan" dialog open | Progress |
-| `/progress/test` | Placement test | Progress |
-| `/questions` (+ `list`, `set`, `topic`, `tier`, `q`, `difficulty`, `score`, `tag`, `starred=1`, `concept`, `sort`, `page`, `drill=1`) | Question Bank / question page | Questions |
-| `/paper-lbo` | Question Bank, Paper LBO tab | Questions |
-| `/practice-tools` | redirects to `/questions` (App.tsx:78-80) | Questions |
-| `/coach` | AI Coach start (Chat / Study tabs) | AI Coach |
-| `/ask` | Chat (iframe Coach) | AI Coach |
-| `/sessions` (`?topic=&q=&status=`) | Study sessions library | AI Coach |
-| `/sessions/<id>` (`?focus=&from=&c=&m=`) | One study session | AI Coach |
-| `/mock-interviews` | Mock home "All interviews" | AI Coach |
-| `/mock-interviews/new` (`?start=`) | Mock setup (coordinator) | AI Coach |
-| `/mock-interviews/<id>` | Mock run / results | AI Coach |
-| `/resume-builder` | Resume Builder (iframe) | Resume Builder |
-| `/networking` | Networking (same iframe, other view) | Networking |
-| `/books` | Placeholder | Books |
-AI pages map to sidebar "AI Coach"; paper-lbo/practice-tools map to "Questions" (App.tsx:71-75).
-Topic slugs: accounting, ev, valuation, ma, lbo, modeling, markets, brainteasers, industry, behavioral.
+
+| Path                                                                                                                                  | Screen                                    | Sidebar item lit |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ---------------- |
+| `/progress` (also `/`, unknown paths, `/focus-areas`, `/report-card`)                                                                 | Progress (ReportCard)                     | Progress         |
+| `/progress?plan`                                                                                                                      | Progress + "Your plan" dialog open        | Progress         |
+| `/progress/test`                                                                                                                      | Placement test                            | Progress         |
+| `/questions` (+ `list`, `set`, `topic`, `tier`, `q`, `difficulty`, `score`, `tag`, `starred=1`, `concept`, `sort`, `page`, `drill=1`) | Question Bank / question page             | Questions        |
+| `/paper-lbo`                                                                                                                          | Question Bank, Paper LBO tab              | Questions        |
+| `/practice-tools`                                                                                                                     | redirects to `/questions` (App.tsx:78-80) | Questions        |
+| `/coach`                                                                                                                              | AI Coach start (Chat / Study tabs)        | AI Coach         |
+| `/ask`                                                                                                                                | Chat (iframe Coach)                       | AI Coach         |
+| `/sessions` (`?topic=&q=&status=`)                                                                                                    | Study sessions library                    | AI Coach         |
+| `/sessions/<id>` (`?focus=&from=&c=&m=`)                                                                                              | One study session                         | AI Coach         |
+| `/mock-interviews`                                                                                                                    | Mock home "All interviews"                | AI Coach         |
+| `/mock-interviews/new` (`?start=`)                                                                                                    | Mock setup (coordinator)                  | AI Coach         |
+| `/mock-interviews/<id>`                                                                                                               | Mock run / results                        | AI Coach         |
+| `/resume-builder`                                                                                                                     | Resume Builder (iframe)                   | Resume Builder   |
+| `/networking`                                                                                                                         | Networking (same iframe, other view)      | Networking       |
+| `/books`                                                                                                                              | Placeholder                               | Books            |
+| AI pages map to sidebar "AI Coach"; paper-lbo/practice-tools map to "Questions" (App.tsx:71-75).                                      |
+| Topic slugs: accounting, ev, valuation, ma, lbo, modeling, markets, brainteasers, industry, behavioral.                               |
 
 Kept-mounted (state survives switching away): MockInterviews hidden div (App.tsx:199-219),
 ResumeBuilder (220-225), CoachWorkspace for /ask (231).
 
 ### 1.3 Primary nav entries, in order (data/nav.ts, PAGES)
+
 1. Progress (icon ChartColumnIncreasing)
 2. Questions (LibraryBig)
 3. AI Coach (custom CoachMark icon)
@@ -56,6 +58,7 @@ Nav click behaviour (App.tsx:168): AI Coach always opens `/coach` start; every o
 the last place visited on that page (`goToPage`).
 
 ### 1.4 375 (web Mobile) shell (Sidebar.tsx; screenshot mobile/*/26-menu.png)
+
 - Top bar, 52px (index.css 2069-2106):
   - Left: menu toggle, aria "Menu" (open state "Close navigation") (Sidebar.tsx:531-537).
   - Logo button "Wall Street Prep, go to Progress" -> Progress (596-606).
@@ -71,6 +74,7 @@ the last place visited on that page (`goToPage`).
   3. Footer: ProfileMenu button + Demo flask (if demo enabled) (323-330, 721).
 
 ### 1.5 1440 (Laptop L) shell (screenshots laptop-l/*/40-resume-builder.png etc.)
+
 - Left sidebar, expanded:
   - Header: toggle "Collapse sidebar" (expand state "Expand sidebar") (531-537) + logo.
   - Nav: the 6 entries.
@@ -81,7 +85,7 @@ the last place visited on that page (`goToPage`).
       listed beneath (History up to 8 rows, fitted to available height) (458-469, 700-717).
       Pinned/History labels show even when empty (screenshot 40).
   - Footer: ProfileMenu (avatar initials, name "John Doe", role truncated "Investment...", chevron)
-    + flask "Demo progress".
+    - flask "Demo progress".
 - Collapsed rail (56px, index.css 1802-1867): icon-only nav with hover tooltips; New conversation,
   Search, Pinned, History as icons; Pinned/History open flyouts (697-698).
 - Chat row (ListRow, Sidebar.tsx:174-284): icon + title; pin icon if pinned; "…" button aria
@@ -92,6 +96,7 @@ the last place visited on that page (`goToPage`).
   yet." (450-457).
 
 ### 1.6 Global dialogs and menus
+
 - **Search palette** (SearchDialog.tsx): Modal "Search your study history", opens near top (15vh;
   phones pt-4).
   - Input placeholder "Search your history"; "esc" kbd on desktop; Close X on phones/coarse pointer
@@ -103,7 +108,7 @@ the last place visited on that page (`goToPage`).
   - Empty states (205-215): "Nothing to search yet" / "Your study sessions, mock interviews and chats
     will show up here."; "No matches for “q”" / "Try a topic, a session title or a word from one of
     your answers."
-  - Footer hint (hidden on phones) "↑↓ navigate  ↵ open  esc close" (293-309).
+  - Footer hint (hidden on phones) "↑↓ navigate ↵ open esc close" (293-309).
   - Open target: lesson -> /sessions/<id>, conversation -> `?c=&m=` (jumps to message), mock ->
     /mock-interviews/<id>, chat -> /ask (App.tsx:173-193).
 - **Profile card** (ProfileMenu.tsx 72-160): button aria "<name>, <role>: profile and settings"
@@ -132,7 +137,7 @@ the last place visited on that page (`goToPage`).
   ≤1100 on Coach header (index.css 638-643).
 - `Breadcrumb` (AI pages): back chevron "Back to Chat|Study" -> /coach on that tab; "AI Coach"
   (hidden ≤700) / place ("Chat" or "Study"); mock mode adds "/" + chip "Mock" (label sr-only ≤430);
-  current page title (truncates). Study mode has no "/" before current (screenshot reads "Study  All
+  current page title (truncates). Study mode has no "/" before current (screenshot reads "Study All
   sessions").
 
 ---
@@ -140,8 +145,10 @@ the last place visited on that page (`goToPage`).
 ## 2. Screens
 
 ### 2.1 Welcome / setup (components/Welcome.tsx)
+
 Shown once per tab when landing on `/` or `/progress` without query (22-30). New user (no name,
 role, goals or progress) -> Landing -> Setup; otherwise Return.
+
 - **Landing** (159-177): h1 "Welcome to Wall Street Prep Interview Prep."; "Get started →".
 - **Setup** top bar: logo + 3-segment progress "N of 3" (206-228). Actions sticky at bottom.
   1. Name (272-315): "What should we call you?", text input (max 24), hint "Saved on this device
@@ -160,7 +167,9 @@ role, goals or progress) -> Landing -> Setup; otherwise Return.
   role view without Back, Esc blocked. Name view has "Cancel".
 
 ### 2.2 Progress (`/progress`; components/progress/ReportCard.tsx; shots 10-progress)
+
 Outline:
+
 1. Header row: RolePicker + ProgressMenu "…" (64-69).
    - ProgressMenu (ProgressMenu.tsx), aria "Progress actions": "Download backup", "Restore from
      backup…", "Reset progress…". Confirms: "Restore this backup?" (Restore); "Reset your progress?"
@@ -207,6 +216,7 @@ Outline:
    list on that topic); level or "Not graded"/"Not tested"; "{p} of {t} practiced" or "{x} of {y}
    sometimes asked"; tooltip "{u} of {t} concepts understood"; Avg; bar "% to goal"; action button or
    "✓ Done".
+
 - 375: header column labels hidden, topic rows stack (container ≤701, index.css 2395-2447); RolePicker
   full width with "…" beside; activity grid 13 weeks (screenshot).
 - Dialog "Your plan" (PlanDialog, `?plan`; full-screen ≤700): "Your plan to {date}"; "{n} weeks at {g}
@@ -217,6 +227,7 @@ Outline:
   ("Updating…"), "Done".
 
 ### 2.3 Placement test (`/progress/test`; PlacementTest.tsx)
+
 - Back "‹ Progress" (63-70).
 - Start (93-189): h1 "Placement test" (ClipboardCheck icon); intro (days to date, or "Then, with your
   interview date set on Progress, …"); facts list: n questions + per-topic counts, "About an hour",
@@ -232,9 +243,11 @@ Outline:
   "Every answer" (rows -> question), "Retake the test", "Back to Progress".
 
 ### 2.4 Question Bank (`/questions`; QuestionBank.tsx; shots 20-questions)
+
 Header (589-595): h1 "Questions" + RolePicker.
 Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My questions" ("Mine"
 ≤480), "Sets", "Paper LBO". 375: tabs wrap (Paper LBO on second line).
+
 - **Your list / All questions** (list view):
   - ChapterTabs (716-739): Your list = "All topics" + topics in role order with counts; All questions
     = all topics with counts. ≤700: replaced by select "Topic" (e.g. "Accounting (65)").
@@ -286,6 +299,7 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
   ≥sm: 2 columns.
 
 ### 2.5 Question page + drill (`/questions?...` open question; QuestionDetail.tsx; shots 23-question-ACC-1)
+
 1. Top bar (237-258): "‹ Questions" (back to list); "Filters" (label hidden <640; count badge;
    popover: BrowsingLine "Browsing: scope chips — i of n · Show all in {scope}" + filter buttons +
    "Clear all"); "Contents" (label hidden <640).
@@ -326,6 +340,7 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
      microphone", "End voice".
 
 ### 2.6 AI Coach start (`/coach`; CoachStart.tsx; shots 30-coach)
+
 1. Header (150-157): h1 CoachMark + "AI Coach" (mark hidden ≤400); tab switch "Chat" | "Study"
    (CoachSwitch.tsx:5-8); RolePicker ("Preparing for" text hidden ≤1100). ≤700: title + role on row
    1, switch full width on row 2 (index.css 933-983).
@@ -349,12 +364,14 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
    /mock-interviews); attachment chips; Study tab shows SessionPicker pill (menu Chat / Study / Mock
    interview); notice "Type a topic to study, or pick a session above."
 6. Footnote "AI Coach can make mistakes. Double-check important answers." (320-322).
+
 - Send routing (98-139): Chat -> /ask; Study -> matching session or Coach; Mock -> /mock-interviews/new
   with the message.
 - Tab and mode remembered in localStorage.
 - 375: top bar shows New conversation icon.
 
 ### 2.7 Chat (`/ask`; CoachWorkspace.tsx; shots 31-ask)
+
 - Breadcrumb "AI Coach / Chat" (375: back chevron + "Chat") (App.tsx:226-230).
 - Body: iframe `${origin}/coach/?view=coach` (frozen Coach bundle). The chat UI inside is NOT in
   `src/` (coach/index.html + embedded.js).
@@ -366,6 +383,7 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
 - Coach can request a mock -> /mock-interviews/new.
 
 ### 2.8 Study sessions library (`/sessions`; App.tsx:300-388; shots 32-sessions)
+
 1. Breadcrumb study "All sessions" + RolePicker (hidden ≤600) (301-305).
 2. h1 "Study sessions" (306).
 3. SessionsOverview (only with no query/status; SessionLists.tsx:126-231):
@@ -385,6 +403,7 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
    {topic}.", "Also in other topics".
 
 ### 2.9 One study session (`/sessions/<id>`; SessionView.tsx; shots 33-session-acc-fs-1)
+
 - Breadcrumb study, current = session title; <1100: SessionSheetButton "Concept n of m" (459-461).
 - Transcript: coach/student bubbles; `m` param highlights a message; typing "Coach is typing";
   custom sessions show BuildingSteps / PlanCard.
@@ -397,6 +416,7 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
   conversation" (only after the student spoke).
 
 ### 2.10 Mock interviews
+
 - **Home** (`/mock-interviews`; MockHome.tsx; shot 34-mock-home): Breadcrumb mock "All interviews" +
   RolePicker (hidden ≤600); h1 "All interviews"; search "Find an interview"; grid of cards (title,
   detail, "{time} · {difficulty}", arrow; 2 columns at 1440) -> setup `?start=id`; empty "No
@@ -428,6 +448,7 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
   / takeaway / number -> question page; "New mock interview →".
 
 ### 2.11 Resume Builder and Networking (`/resume-builder`, `/networking`; resume/ResumeBuilder.tsx; shots 40, 41)
+
 - One iframe `${origin}/resume-builder/?theme=…` for both; view switched by postMessage (48-55). The
   editor UI is NOT in `src/` (resume-builder/ frontend); this checklist does not cover its insides.
 - Status overlay (140-201), icon FileText:
@@ -442,11 +463,13 @@ Tabs (599-649), in order: "Your list", "All questions" (short "All" ≤480), "My
   bank (11-21, 93-106).
 
 ### 2.12 Books (`/books`; PlaceholderPage.tsx; App.tsx:293-298)
+
 - h1 icon + "Books"; dashed card with icon, "No books loaded", blurb "Your book library is empty."
 
 ---
 
 ## 3. Easy to miss
+
 1. New conversation lives in the 1440 sidebar and in the 375 top bar only on AI Coach pages; the 375
    menu has no New conversation.
 2. 375 menu shows Pinned/History only when non-empty, max 3 rows each; 1440 always shows them as
