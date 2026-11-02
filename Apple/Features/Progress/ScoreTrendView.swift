@@ -110,14 +110,14 @@ enum ScoreTrendRules {
     static func clamp(_ i: Int) -> Int { max(0, min(LAST, i)) }
 }
 
-// MARK: - The card (Dashboard.tsx's Panel)
+// MARK: - The card (Dashboard.tsx's Panel, Home's tile)
 
 private struct ScoreTrendCard: View {
     let weeks: [Activity.Week]
 
     var body: some View {
         // With no scored drill yet the grid is drawn empty, under one short line.
-        Panel(title: "Score trend") {
+        HomeTile("Score trend") {
             ScoreTrendChart(weeks: weeks, empty: !ScoreTrendRules.hasScores(weeks))
         }
     }

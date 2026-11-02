@@ -409,7 +409,6 @@ struct YourProgressSection: View {
         VStack(alignment: .leading, spacing: spacing) {
             CountsGrid(counts: counts)
             ScoreTrendView(progress: data.progress)
-                .environment(\.bentoTiles, true)
             WeakSpots(weak: weak)
             MockHistory(mocks: mocks, role: data.role)
         }

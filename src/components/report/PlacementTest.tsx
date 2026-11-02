@@ -352,7 +352,7 @@ function Ask({
             readOnly={speech.listening}
             placeholder="Say it the way you would in the interview."
             className={cn(
-              'block w-full resize-y rounded-lg border border-field-border bg-surface px-3.5 pt-3 text-[14px] leading-normal text-ink placeholder:text-placeholder focus:border-focus',
+              'block w-full resize-y rounded-lg border border-control-border bg-surface px-3.5 pt-3 text-[14px] leading-normal text-ink placeholder:text-placeholder focus:border-focus',
               speechSupported ? 'pb-14' : 'pb-3',
             )}
           />

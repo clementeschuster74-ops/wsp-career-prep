@@ -174,8 +174,9 @@ function ChatPanel({
 
 // One chat, study session or mock in the expanded sidebar: its title, left-aligned. A chat also
 // has a "…" menu (on hover or focus, always on touch screens) to pin or unpin it, and a pin mark
-// while pinned. The menu is fixed under its button (over it near the screen's foot), so a list
-// that scrolls inside can't clip it; any scroll or resize, which moves the button, closes it.
+// while pinned. The menu is fixed under its button, so a list that scrolls inside can't clip it;
+// it always opens downward (src/lib/dropDown.ts), and near the screen's foot it keeps the room
+// there is and scrolls inside. Any scroll or resize, which moves the button, closes it.
 function ListRow({ row }: { row: Row }) {
   const [menu, setMenu] = useState<React.CSSProperties | null>(null)
   const root = useRef<HTMLLIElement>(null)
@@ -183,9 +184,12 @@ function ListRow({ row }: { row: Row }) {
   const place = (): React.CSSProperties => {
     const r = more.current!.getBoundingClientRect()
     const { clientWidth: w, clientHeight: h } = document.documentElement
-    return h - r.bottom < 64
-      ? { right: w - r.right, bottom: h - r.top - 4 }
-      : { right: w - r.right, top: r.bottom - 4 }
+    return {
+      right: w - r.right,
+      top: r.bottom - 4,
+      maxHeight: Math.max(44, h - r.bottom - 4),
+      overflowY: 'auto',
+    }
   }
   useEffect(() => {
     if (!menu) return

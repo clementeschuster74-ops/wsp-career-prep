@@ -21,6 +21,7 @@ struct ResumeCoachHistorySheet: View {
                 Section {
                     ForEach(coach.history) { chat in
                         row(chat)
+                            .listRowBackground(chat.id == coach.activeChatID ? Color.brandSoft : Color.card)
                     }
                 } footer: {
                     if let error = coach.storageError {
@@ -36,15 +37,7 @@ struct ResumeCoachHistorySheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) { dismiss() } label: {
-                        Label("Close chat history", icon: "lucide.x")
-                    }
-                    .labelStyle(.iconOnly)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
+            .toolbar { SheetClose(label: "Close chat history") { dismiss() } }
             .alert(
                 "Delete chat?",
                 isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
@@ -68,17 +61,11 @@ struct ResumeCoachHistorySheet: View {
                 coach.select(chat.id)
                 dismiss()
             } label: {
-                HStack(spacing: 8) {
-                    Text(verbatim: title)
-                        .font(.inter(.regular, size: 16, relativeTo: .body))
-                        .foregroundStyle(.ink)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 8)
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.ink)
-                        .opacity(open ? 1 : 0)
-                        .accessibilityHidden(true)
-                }
+                // The open chat bold Prep Cyan on Brand Soft, no check (the Chosen Option Rule).
+                Text(verbatim: title)
+                    .textStyle(open ? .title : .body)
+                    .foregroundStyle(open ? Color.brand : Color.ink)
+                    .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }

@@ -97,7 +97,7 @@ export function VoiceView({
       {/* Keeps its line when the cue is for screen readers only, so nothing jumps as it shows */}
       <div className="mt-1 min-h-lh w-full shrink-0 text-center text-[14px]">
         {error && (
-          <p role="alert" className="text-level-hard">
+          <p role="alert" className="text-weak">
             {error}
           </p>
         )}

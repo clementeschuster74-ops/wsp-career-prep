@@ -980,7 +980,7 @@ function Pager({
         aria-label="Questions per page"
         value={pageSize}
         onChange={(e) => onPageSize(Number(e.target.value))}
-        className="h-8 rounded-md border border-field-border bg-surface px-2 text-ink max-[900px]:h-11"
+        className="h-8 rounded-md border border-control-border bg-surface px-2 text-ink max-[900px]:h-11"
       >
         {PAGE_SIZES.map((n) => (
           <option key={n} value={n}>
