@@ -6,7 +6,12 @@ import { mkdirSync } from 'node:fs'
 const ORIGIN = 'http://127.0.0.1:5391'
 const OUT = process.argv[2]
 const SIZES = {
-  mobile: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  mobile: {
+    viewport: { width: 375, height: 812 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  },
   'laptop-l': { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 }
 const ROUTES = [
@@ -29,20 +34,28 @@ const ROUTES = [
   ['42-books', '/books'],
 ]
 
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' })
+const browser = await chromium.launch({
+  executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+})
 const notes = []
 for (const [size, opts] of Object.entries(SIZES)) {
   for (const theme of ['light', 'dark']) {
     const dir = `${OUT}/${size}/${theme}`
     mkdirSync(dir, { recursive: true })
-    const context = await browser.newContext({ ...opts, colorScheme: theme, reducedMotion: 'reduce' })
+    const context = await browser.newContext({
+      ...opts,
+      colorScheme: theme,
+      reducedMotion: 'reduce',
+    })
     await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
     const page = await context.newPage()
     const shot = async (name) => {
       await page.waitForTimeout(900)
       await page.screenshot({ path: `${dir}/${name}.png` })
       if (size === 'mobile') {
-        const tall = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 4)
+        const tall = await page.evaluate(
+          () => document.documentElement.scrollHeight > innerHeight + 4,
+        )
         if (tall) await page.screenshot({ path: `${dir}/${name}.full.png`, fullPage: true })
       }
     }
