@@ -278,29 +278,25 @@ struct ResumeDesignView: View {
 
     /// "Show work experience by", with the web's diagrams.
     @ViewBuilder private func grouping(_ label: String, format: [String: JSONValue], field: JSONValue) -> some View {
+        let chosen = format["experienceGrouping"]?.textValue ?? "position"
         Text(label)
-        Picker(label, selection: Binding(get: { format["experienceGrouping"]?.textValue ?? "position" },
-                                         set: { set("experienceGrouping", .string($0)) })) {
-            ForEach(Self.optionOrder["experienceGrouping"] ?? [], id: \.self) { id in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: field["options"]?[id]?.textValue ?? id)
-                    SwiftUI.Group {
-                        if id == "organization" {
-                            Text("**Organization**\nPosition  *Dates*\nAnother position  *Dates*")
-                        } else {
-                            Text("**Organization  *Dates***\nPosition\n**Organization  *Dates***\nAnother position")
-                        }
+        ForEach(Self.optionOrder["experienceGrouping"] ?? [], id: \.self) { id in
+            ChoiceRow(field["options"]?[id]?.textValue ?? id, chosen: id == chosen) {
+                set("experienceGrouping", .string(id))
+            } detail: {
+                SwiftUI.Group {
+                    if id == "organization" {
+                        Text("**Organization**\nPosition  *Dates*\nAnother position  *Dates*")
+                    } else {
+                        Text("**Organization  *Dates***\nPosition\n**Organization  *Dates***\nAnother position")
                     }
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.muted)
-                    .accessibilityHidden(true)
                 }
-                .accessibilityHint(id == "organization" ? "Combine positions under one employer." : "Show each position with its employer.")
-                .tag(id)
+                .textStyle(.label)
+                .foregroundStyle(.muted)
+                .accessibilityHidden(true)
             }
+            .accessibilityHint(id == "organization" ? "Combine positions under one employer." : "Show each position with its employer.")
         }
-        .pickerStyle(.inline)
-        .labelsHidden()
     }
 
     /// "Role description font style": Normal, then each mark as its own toggle, drawn in its style.
@@ -558,15 +554,8 @@ private struct ResumeTemplateSheet: View {
                             do { try library.applyTemplate(template.id) } catch { report(error.localizedDescription) }
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
+                                // The chosen template: its Prep Cyan ring, no check (the Chosen Option Rule).
                                 ResumeRenderedPage(resume: Self.previewed(resume, template.id))
-                                    .overlay(alignment: .topTrailing) {
-                                        if chosen {
-                                            Image(systemName: "checkmark.circle.fill")
-                                                .font(.title3)
-                                                .foregroundStyle(.onInk, Color.brand)
-                                                .padding(6)
-                                        }
-                                    }
                                     .overlay {
                                         RoundedRectangle(cornerRadius: 6, style: .continuous)
                                             .strokeBorder(chosen ? Color.brand : Color.cardBorder, lineWidth: chosen ? 2 : 1)

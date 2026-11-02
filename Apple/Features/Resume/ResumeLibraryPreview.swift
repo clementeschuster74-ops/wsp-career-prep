@@ -39,15 +39,7 @@ struct ResumeLibraryPreview: View {
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .cancel) { dismiss() } label: {
-                            Label("Close preview", icon: "lucide.x")
-                        }
-                        .labelStyle(.iconOnly)
-                    }
-                    .sharedBackgroundVisibility(.hidden)
-                }
+                .toolbar { SheetClose(label: "Close preview") { dismiss() } }
                 .safeAreaBar(edge: .bottom) { footer }
         }
         .task(id: attempt) { await render() }

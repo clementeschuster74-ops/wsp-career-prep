@@ -1293,7 +1293,8 @@ select {
   color: var(--color-ink);
 }
 .study-sheet::backdrop {
-  background: color-mix(in srgb, var(--color-ink-strong) 35%, transparent);
+  /* Always a darkening veil: Ink Strong turns near-white in dark mode. */
+  background: rgb(0 0 0 / 0.35);
 }
 .study-sheet-body {
   position: relative;
@@ -2917,7 +2918,7 @@ select {
   max-height: none;
 }
 .coach-panel::backdrop {
-  background: color-mix(in srgb, var(--color-ink-strong) 35%, transparent);
+  background: rgb(0 0 0 / 0.35);
 }
 @media (min-width: 1024px) {
   .question-detail[data-coach] {

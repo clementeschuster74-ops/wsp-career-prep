@@ -46,23 +46,20 @@ struct DuotoneIcon: View {
     }
 }
 
-/// A row of a tile (Figma "Row v2"): a plain 22 pt line icon when it carries meaning (never boxed),
-/// the title in Title 2 over one Callout line, what sits at the end (a result, an action's name),
-/// then the chevron. 12 pt above and below, at least 52 pt tall, 16 pt in from the tile's edges; the
+/// A row of a tile (Figma "Row v2"): words only (owner, 2026-10-29: fewer icons), the title in
+/// Title 2 over one Callout line, what sits at the end (a result, an action's name), then Home's
+/// chevron. 12 pt above and below, at least 52 pt tall, 16 pt in from the tile's edges; the
 /// row is the button. At accessibility sizes the words get the whole width (see `stacked`).
 struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
-    /// A Lucide or Phosphor glyph name ("lucide.target").
-    let icon: String?
     let meta: Meta
     let trailing: Trailing
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(title: String, icon: String? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
+    init(title: String, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
-        self.icon = icon
         self.action = action
         self.meta = meta()
         self.trailing = trailing()
@@ -84,51 +81,27 @@ struct HomeRow<Meta: View, Trailing: View>: View {
         #endif
     }
 
-    /// The icon, the words, then what comes at the end and the chevron, in a line.
+    /// The words, then what comes at the end and the chevron, in a line.
     private var inline: some View {
         HStack(spacing: Space.tight) {
-            HStack(spacing: 14) {
-                iconView
-                words.frame(maxWidth: .infinity, alignment: .leading)
-            }
+            words.frame(maxWidth: .infinity, alignment: .leading)
             trailing
-            chevron
+            HomeChevron()
         }
     }
 
-    /// At accessibility sizes the words get the row's whole width, so no word breaks: the icon goes
-    /// over them with the chevron at its end; without an icon the chevron ends a line under the
-    /// words (with the end's words, when it has any), and the row grows taller.
+    /// At accessibility sizes the words get the row's whole width, so no word breaks: the chevron
+    /// ends a line under them (with the end's words, when it has any), and the row grows taller.
     private var stacked: some View {
-        let hasWords = Trailing.self != EmptyView.self
-        return VStack(alignment: .leading, spacing: Space.tight) {
-            if icon != nil {
-                HStack(spacing: 0) {
-                    iconView
-                    Spacer(minLength: 0)
-                    if !hasWords { chevron }
-                }
-            }
+        VStack(alignment: .leading, spacing: Space.tight) {
             words
-            if hasWords || icon == nil {
-                HStack(spacing: Space.tight) {
-                    trailing
-                    Spacer(minLength: 0)
-                    chevron
-                }
+            HStack(spacing: Space.tight) {
+                trailing
+                Spacer(minLength: 0)
+                HomeChevron()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private var iconView: some View {
-        if let icon {
-            Image(icon: icon)
-                .font(.system(size: 22, weight: .regular))
-                .foregroundStyle(.iconMuted)
-                .frame(width: 22)
-                .accessibilityHidden(true)
-        }
     }
 
     private var words: some View {
@@ -144,22 +117,16 @@ struct HomeRow<Meta: View, Trailing: View>: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var chevron: some View {
-        Image(icon: "lucide.chevron-right")
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.iconMuted)
-            .accessibilityHidden(true)
-    }
 }
 
 extension HomeRow where Trailing == EmptyView {
-    init(title: String, icon: String? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
-        self.init(title: title, icon: icon, action: action, meta: meta, trailing: { EmptyView() })
+    init(title: String, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
+        self.init(title: title, action: action, meta: meta, trailing: { EmptyView() })
     }
 }
 
-/// Rows in one tile, an inset hairline between them from the text's leading edge (16 pt, or 52 when
-/// the rows have icons: the 16 pt side, the 22 pt icon, the 14 pt gap).
+/// Rows in one tile, an inset hairline between them from the text's leading edge (16 pt, or more
+/// when the rows lead with something, as Upcoming's dates).
 struct HomeRowGroup<Content: View>: View {
     var inset: CGFloat = Space.base
     @ViewBuilder let content: Content
@@ -171,7 +138,7 @@ struct HomeRowGroup<Content: View>: View {
             Group(subviews: content) { rows in
                 ForEach(rows) { row in
                     if row.id != rows.first?.id {
-                        // At accessibility sizes the icon is over the words, which start at 16.
+                        // At accessibility sizes the words start at 16.
                         Rectangle().fill(Color.cardBorder).frame(height: 1)
                             .padding(.leading, typeSize.isAccessibilitySize ? Space.base : inset)
                     }
