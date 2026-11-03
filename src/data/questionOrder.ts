@@ -30,7 +30,14 @@ export function orderQuestions(
     (rank.get(a)! - rank.get(b)! ||
       Number(isOwn(a)) - Number(isOwn(b)) ||
       numberOrder(a.number, b.number)) * (by === 'number' && !up ? -1 : 1)
+  const age = (x: Question) => drills[x.id]?.at ?? 0
   return [...xs].sort((a, b) => {
+    if (sort === 'review') {
+      const sa = lastScore(drills[a.id]),
+        sb = lastScore(drills[b.id])
+      if (sa !== sb) return sa === undefined ? 1 : sb === undefined ? -1 : sa - sb
+      return age(a) - age(b) || byNumber(a, b)
+    }
     const ka = key(a),
       kb = key(b)
     if (ka === kb) return byNumber(a, b)
