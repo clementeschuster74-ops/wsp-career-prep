@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useSaveFailed } from '@/data/progress'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
 import { SESSION_STATUSES } from '@/data/sessionStatus'
@@ -71,6 +72,19 @@ if (typeof window !== 'undefined')
 
 // How many study sessions a topic has
 const sessionCount = (c: Chapter) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)
+
+// Progress lives only in this browser; when a save fails, say so while there is still time to back up.
+function SaveWarning() {
+  if (!useSaveFailed()) return null
+  return (
+    <p
+      role="status"
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-lg border border-card-border bg-card p-3 text-[13px] break-words text-ink-strong shadow-md"
+    >
+      Progress couldn’t be saved in this browser. Use Download backup to keep a copy.
+    </p>
+  )
+}
 
 export default function App() {
   // The URL decides the page, the Study Sessions topic tab, and any open session (see lib/routes).
@@ -193,6 +207,7 @@ export default function App() {
         onNewConversation={newConversation}
       />
       <BadgeWatcher />
+      <SaveWarning />
       {searching && (
         <SearchDialog
           onClose={() => setSearching(false)}
