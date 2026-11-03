@@ -38,7 +38,8 @@ import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { brandButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { useComposerDraft } from '@/lib/composerDraft'
-import { AIComposer, Typing, attachQuestion } from '../shared/AIComposer'
+import { AIComposer, attachQuestion } from '../shared/AIComposer'
+import { Thinking } from '../shared/Thinking'
 import { CoachMark } from '../shared/CoachMark'
 import { AnswerText } from './AnswerText'
 import { Tooltip } from './MetaIcons'
@@ -725,7 +726,7 @@ export function DrillPanel({
                 </div>
               ),
             )}
-            {busy && <Typing label="Coach is thinking" />}
+            {busy && <Thinking label="Coach is thinking" />}
             {/* Kept in view as the conversation grows */}
             <div ref={endRef} />
           </div>

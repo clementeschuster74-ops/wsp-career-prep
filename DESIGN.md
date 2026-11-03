@@ -265,7 +265,8 @@ Calm, precise, fast. Motion explains a state change (what moved, what opened, wh
 it never decorates, bounces, overshoots or loops (the voice orb is the one ambient loop), and it
 never delays a result: state changes at once and the animation runs on top.
 
-- **Tokens** (`:root` in `src/index.css`, the only source; Tailwind's `transition-*` utilities
+- **Tokens** (`:root` in `src/shared.css`, the only source; the Resume Builder and Coach
+  stylesheets carry a synced copy, `npm run sync:css`; Tailwind's `transition-*` utilities
   default to them, and `lib/motion.ts` reads them): feedback 120ms (hover colors, exits), reveal
   180ms (sliding indicators, menus, popovers, small entrances), disclosure 220ms (height changes,
   drawers, panels), morph 320ms (a data mark easing to a new value), grow 480ms (a data mark's first
@@ -301,8 +302,10 @@ never delays a result: state changes at once and the animation runs on top.
   through its `details` content.
 - **Theme** changes crossfade the whole page once with a view transition, not per-element
   transitions.
-- **Reduced motion**: every keyframe sits under `prefers-reduced-motion: no-preference`;
-  transitions inside `.app-shell` and the indicators' `::before` drop to 0s; `lib/motion.ts` skips
+- **Reduced motion**: every keyframe sits under `prefers-reduced-motion: no-preference`, and
+  `src/shared.css` cuts every animation and transition to 0.01ms (one iteration, no smooth
+  scrolling) for all three stylesheets; the typing dots and the orb tell their state without moving.
+  Transitions inside `.app-shell` and the indicators' `::before` drop to 0s; `lib/motion.ts` skips
   its animations, so everything still changes, instantly. Never animate focus rings, number
   count-ups, typing effects, search results, list reorders or page-wide entrance cascades.
 
@@ -669,7 +672,7 @@ ChatGPT: Page fill, a faint 16% Ink ring and a Muted arrow. While the Coach answ
 responding." in 14px, after the Coach's 16px spinner and with its silver shine passing through the
 words, sits just above the composer, aligned with the answer text, in the space under the
 conversation's last line, so the composer never shifts. Scrolled away from the bottom, the line gives
-way to three bouncing Muted dots in Jump to latest, which leads back there and follows the answer;
+way to three Muted dots in Jump to latest, fading like the app's typing dots, which leads back there and follows the answer;
 pointing at it or focusing it brings the arrow back. Only one of the two shows at a time. Spinner,
 shine and dots hold still under reduced motion.
 Answers bold only a key term or figure. It should look like Wall Street Prep built an excellent learning conversation, never like a

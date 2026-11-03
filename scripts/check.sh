@@ -5,6 +5,7 @@ set -euxo pipefail
 cd "$(dirname "$0")/.."
 
 npm run typecheck
+node scripts/sync-shared-css.mjs --check # the Resume and Coach copies of src/shared.css
 npm run lint
 npm run format:check
 node_modules/.bin/vitest run --maxWorkers=1

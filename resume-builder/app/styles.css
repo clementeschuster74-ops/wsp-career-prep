@@ -1,3 +1,79 @@
+/* shared:start (src/shared.css, copied by scripts/sync-shared-css.mjs) */
+/* What the web app, the Resume Builder app and the AI Coach share. src/index.css imports this file;
+   `node scripts/sync-shared-css.mjs` copies it between the shared:start and shared:end markers of
+   resume-builder/app/styles.css and coach/embedded.css (the Resume and Coach servers serve a fixed
+   list of files, so an @import there would have nothing to fetch; `--check` fails when a copy
+   drifts). Edit it here, never in a copy. */
+
+/* Motion: one set of durations and one easing (DESIGN.md, Motion). */
+:root {
+  --motion-feedback: 120ms;
+  --motion-reveal: 180ms;
+  --motion-disclosure: 220ms;
+  --motion-morph: 320ms;
+  --motion-grow: 480ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* "Working on it" dots (Thinking.tsx; the Coach's streaming mark): a slow fade, never a bounce. */
+@keyframes wsp-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.wsp-typing-dot {
+  animation: wsp-typing 1.2s ease-in-out infinite;
+}
+.wsp-typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.wsp-typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Touch screens: every control is at least 44px. :where() keeps this at zero specificity, so a
+   control sized by its own rule, or already larger, keeps that. */
+@media (pointer: coarse) {
+  :where(
+    :is(
+      button,
+      summary,
+      select,
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']),
+      [role='button'],
+      [role='tab'],
+      [role='menuitem'],
+      [role='option']
+    ):not(.sr-only)
+  ) {
+    min-height: 44px;
+  }
+  :where(:is(button, [role='button'], [role='tab']):not(.sr-only, [role='switch'])) {
+    min-width: 44px;
+  }
+}
+
+/* Reduced motion: nothing animates or glides. Indicators say their state without moving (the dots
+   stand still, the orb gets a ring: Orb.css). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .wsp-typing-dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+/* shared:end */
 @font-face { font-family: "Resume times"; src: url("/fonts/times-regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: block; }
 @font-face { font-family: "Resume times"; src: url("/fonts/times-bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: block; }
 @font-face { font-family: "Resume times"; src: url("/fonts/times-italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: block; }
@@ -130,10 +206,10 @@
   --document-font: "Resume Garamond", Garamond, Georgia, "Times New Roman", serif;
   --radius-control: 12px;
   --radius-group: 16px;
-  --motion-press: 90ms cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-control: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-view: 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-disclosure: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-press: 90ms var(--motion-ease-out);
+  --motion-control: 150ms var(--motion-ease-out);
+  --motion-view: 200ms var(--motion-ease-out);
+  --motion-disclosure: 180ms var(--motion-ease-out);
   --header-height: calc(64px + env(safe-area-inset-top));
   --navigation-width: 64px;
   --editor-width: 560px;
@@ -284,7 +360,7 @@ button[aria-busy="true"] { cursor: progress; }
 
 /* Success belongs to the existing action, not a second moving control. */
 @media (prefers-reduced-motion: no-preference) {
-  button[data-copied] > .figma-icon { animation: action-confirmed 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+  button[data-copied] > .figma-icon { animation: action-confirmed 160ms var(--motion-ease-out); }
   :is(.item-action-menu, .header-tools-menu, #coach-permission-menu):popover-open {
     animation: action-surface-in var(--motion-control);
   }
@@ -559,13 +635,11 @@ h3 {
 
 .resume-library-trigger-copy strong {
   display: block;
-  overflow: hidden;
   color: var(--color-strong-foreground);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .resume-library-back-icon {
@@ -665,8 +739,7 @@ h3 {
   overflow-x: auto;
   border: 0;
   border-radius: 26px;
-  background: rgba(229, 236, 239, .72);
-  backdrop-filter: blur(9px);
+  background: var(--color-surface-subordinate);
   margin: 6px 16px;
   padding: 4px;
   scrollbar-width: thin;
@@ -829,10 +902,10 @@ body[data-workspace-mode="preview"] .workspace {
 /* Let the fitted paper move across the panel boundary without clipping. */
 body.workspace-panel-motion :is(.preview-pane, .paper-stage) { overflow: visible; }
 ::view-transition { pointer-events: none; }
-::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: var(--motion-ease-out); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-new(editor-panel):only-child,
-::view-transition-new(template-panel):only-child { animation: workspace-panel-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+::view-transition-new(template-panel):only-child { animation: workspace-panel-in 220ms var(--motion-ease-out) both; }
 ::view-transition-old(editor-panel):only-child,
 ::view-transition-old(template-panel):only-child { animation: workspace-panel-out 160ms ease-out both; }
 @keyframes workspace-panel-in {
@@ -1166,10 +1239,7 @@ button.quiet.item-visibility:is(:hover, :active, :focus-visible) {
   font-weight: 650;
 }
 .bullet-editor > details > summary strong {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-weight: 500;
 }
 .bullet-editor { position: relative; container: bullet-card / inline-size; margin-block: 6px; border: 1px solid var(--color-border); border-radius: 12px; }
@@ -1250,9 +1320,7 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
   box-shadow: none;
   font-size: 1rem;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 
@@ -1348,8 +1416,7 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, .88);
-  backdrop-filter: blur(10px);
+  background: var(--color-surface);
   box-shadow: 0 2px 7px rgba(25, 59, 89, .05);
   padding: 8px 16px;
   color: var(--color-strong-foreground);
@@ -1418,8 +1485,8 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
   outline: 1px dashed var(--color-brand-border);
   outline-offset: 1px;
   pointer-events: none;
-  transition: left 190ms cubic-bezier(0.16, 1, 0.3, 1), top 190ms cubic-bezier(0.16, 1, 0.3, 1),
-    width 190ms cubic-bezier(0.16, 1, 0.3, 1), height 190ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: left 190ms var(--motion-ease-out), top 190ms var(--motion-ease-out),
+    width 190ms var(--motion-ease-out), height 190ms var(--motion-ease-out);
 }
 
 #preview-selection-frame.is-instant { transition: none; }
@@ -2279,7 +2346,7 @@ body.is-reordering * { cursor: grabbing !important; user-select: none !important
 .tailor-job-detail-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tailor-job-detail-filters label { display: grid; gap: 8px; }
 .tailor-job-detail-filters select { width: 100%; min-width: 0; min-height: 44px; }
-.tailor-job-company-filter select { min-width: 0; width: 100%; min-height: 44px; text-overflow: ellipsis; }
+.tailor-job-company-filter select { min-width: 0; width: 100%; min-height: 44px; }
 .tailor-job-search { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 12px; padding-inline: 12px; min-width: 0; background: var(--color-surface-subordinate); }
 .tailor-job-search:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .tailor-job-search input { border: 0; background: transparent; min-width: 0; width: 100%; padding-inline: 0; min-height: 44px; box-shadow: none; }
@@ -2444,7 +2511,7 @@ body[data-tailoring] #app-shell > :not(#clone-dialog) { visibility: hidden; }
 .resume-library-tabs button[aria-selected="true"] { color: var(--color-brand-strong); }
 .resume-library-tabs button { padding-inline: 14px; transition: color 180ms ease-out; }
 .resume-library-tabs button:first-child { padding-inline-start: 0; }
-.resume-library-tabs button::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; border-radius: 3px; background: var(--color-brand-strong); transform: scaleX(0); transform-origin: right; transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+.resume-library-tabs button::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; border-radius: 3px; background: var(--color-brand-strong); transform: scaleX(0); transform-origin: right; transition: transform 240ms var(--motion-ease-out); }
 .resume-library-tabs button:last-child::after { transform-origin: left; }
 .resume-library-tabs button[aria-selected="true"]::after { transform: scaleX(1); }
 .resume-library-tabs button span { transition: background-color 180ms ease-out; }
@@ -2454,8 +2521,8 @@ body[data-tailoring] #app-shell > :not(#clone-dialog) { visibility: hidden; }
 .library-preview-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .library-preview-shell > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--color-divider); }
 .library-preview-heading { min-width: 0; }
-.library-preview-heading p { margin: 3px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; color: var(--color-muted-foreground); }
-.library-preview-shell h2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-width: 0; margin: 0; overflow: hidden; font-size: 1.5rem; font-weight: 650; line-height: 1.25; color: var(--color-strong-foreground); overflow-wrap: anywhere; }
+.library-preview-heading p { margin: 3px 0 0; overflow-wrap: anywhere; font-size: 1rem; color: var(--color-muted-foreground); }
+.library-preview-shell h2 { min-width: 0; margin: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.25; color: var(--color-strong-foreground); overflow-wrap: anywhere; }
 .library-preview-shell > header, .library-preview-shell > footer { flex-shrink: 0; }
 .library-preview-stage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 28px 40px; background: var(--color-surface-subordinate); scrollbar-gutter: stable; }
 .paper.resume-quick-view-paper { height: auto; min-height: var(--paper-height); overflow: visible; user-select: text; }
@@ -2492,9 +2559,8 @@ body[data-tailoring] #app-shell > :not(#clone-dialog) { visibility: hidden; }
 .thumbnail-guide { border-bottom: .5px solid #222; height: 1em; font-size: 0; min-height: 5px; color: transparent; }
 .thumbnail-guide::before { color: #222; font-size: 1.8cqw; }
 .resume-library-card-copy { display: grid; align-content: start; flex: 1; width: 100%; min-width: 0; gap: 8px; padding: 20px 20px 16px; overflow-wrap: anywhere; }
-.resume-library-card-copy > strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; color: var(--color-strong-foreground); font-size: 18px; font-weight: 650; line-height: 1.35; }
+.resume-library-card-copy > strong { min-height: 2.7em; color: var(--color-strong-foreground); font-size: 18px; font-weight: 650; line-height: 1.35; }
 .resume-library-card-copy > span { color: var(--color-muted-foreground); font-size: 1rem; font-weight: 400; line-height: 1.45; }
-.resume-library-card-copy .library-target { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .resume-library-card-copy .library-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; justify-content: space-between; }
 .library-edited { font-family: var(--ui-font); font-size: 1rem; font-weight: 450; line-height: 1.5; letter-spacing: .01em; font-variant-numeric: lining-nums tabular-nums; color: var(--color-muted-foreground); }
 .library-current { color: var(--color-brand-strong); font-size: 1rem; font-weight: 600; }
@@ -2756,7 +2822,7 @@ body[data-tailoring] #app-shell > :not(#clone-dialog) { visibility: hidden; }
 .ai-fit-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .ai-fit-controls > label { display: grid; gap: 8px; min-width: 0; align-content: start; }
 #coach-fit-margin { margin-top: 12px; }
-.coach-current-focus { min-width: 0; flex: 1 1 auto; margin: 0 auto 0 0; padding: 6px 10px; border-radius: 8px; background: var(--color-soft-brand); color: var(--color-brand-strong); font-size: 1rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach-current-focus { min-width: 0; flex: 1 1 auto; margin: 0 auto 0 0; padding: 6px 10px; border-radius: 8px; background: var(--color-soft-brand); color: var(--color-brand-strong); font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 @media (max-width: 700px) {
   .coach-options-content :is(input, select, textarea) { font-size: 16px; }
 }
@@ -3454,17 +3520,12 @@ body[data-tailoring] #app-shell > :not(#clone-dialog) { visibility: hidden; }
   pointer-events: none;
 }
 
+/* The page-wide reduced-motion rule is shared.css's; ::details-content is not matched by *. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after,
   .editor-disclosure::details-content {
-    scroll-behavior: auto !important;
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-
 }
 
 @media (forced-colors: active) {
@@ -4121,7 +4182,7 @@ body[data-workspace-view="design"] #preview-refine-tools { display: none !import
   .brand { flex-direction: row; align-items: center; gap: 0; }
   .brand > div { min-height: 0; padding: 0; border: 0; }
   .brand h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
-  .workspace-bar { backdrop-filter: none; z-index: auto; }
+  .workspace-bar { z-index: auto; }
   .resume-library-trigger > img.figma-icon { position: fixed; z-index: 31; top: calc(10px + env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 44px; height: 44px; padding: 4px; border-radius: 22px; background: var(--color-surface); }
   .resume-library-trigger:focus-visible > img.figma-icon { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   body:has(#resume-library-dialog[open]) .resume-library-trigger > img.figma-icon { visibility: hidden; }
@@ -4327,7 +4388,7 @@ body.document-editing .preview-pane { padding-inline: 16px; }
 :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .item-actions { display: flex; margin-block-start: 0; margin-inline-end: 40px; }
 .section-editor-row:has(> .item-actions > .section-rename) { grid-template-columns: minmax(0, 1fr) 180px; }
 .section-editor-row:has(> .item-actions > .section-rename) > .editor-disclosure > .editor-disclosure-summary { padding-inline-end: 184px; }
-.section-disclosure-summary > strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; line-height: 1.4; }
+.section-disclosure-summary > strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 .section-editor-row:has(> .section-name-field:not([hidden])) > details > summary > strong { opacity: 0; }
 .section-editor-row > .section-name-field { grid-area: 1 / 1; z-index: 1; align-self: start; min-width: 0; margin: 6px 8px 0 8px; padding: 0; }
 .section-name-field .section-title-input { width: 100%; min-width: 0; min-height: 44px; height: 44px; padding: 8px; font: inherit; font-size: 1rem; font-weight: 650; color: var(--color-strong-foreground); }

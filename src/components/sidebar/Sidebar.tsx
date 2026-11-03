@@ -67,7 +67,7 @@ function HistoryRow({
         )}
       >
         <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={1.75} aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{row.title}</span>
+        <span className="min-w-0 flex-1 wrap-anywhere">{row.title}</span>
         <span className="shrink-0 text-[13px] text-muted">{relativeDay(row.at)}</span>
       </button>
     </li>
@@ -225,12 +225,12 @@ function ListRow({ row }: { row: Row }) {
         aria-current={row.active || undefined}
         onClick={row.open}
         className={cn(
-          'sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] transition-colors hover:bg-row hover:text-ink-strong',
+          'sidebar-row flex min-h-11 w-full items-center rounded-lg px-4 py-2 text-left text-[14px] transition-colors hover:bg-row hover:text-ink-strong',
           row.pin && 'pr-11',
           row.active ? 'bg-row font-medium text-ink-strong' : 'text-ink',
         )}
       >
-        <span className="truncate">{row.title}</span>
+        <span className="min-w-0 wrap-anywhere">{row.title}</span>
       </button>
       {row.pin && (
         <>

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './shared.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -362,30 +363,7 @@ select {
   }
 }
 
-/* "Working on it" dots: a slow fade in turn, never a bounce. */
-@keyframes wsp-typing {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.wsp-typing-dot {
-  animation: wsp-typing 1.2s ease-in-out infinite;
-}
-.wsp-typing-dot:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.wsp-typing-dot:nth-child(3) {
-  animation-delay: 0.4s;
-}
 @media (prefers-reduced-motion: reduce) {
-  .wsp-typing-dot {
-    animation: none;
-    opacity: 0.6;
-  }
   .app-shell * {
     transition-duration: 0s !important;
   }
@@ -1476,16 +1454,8 @@ select {
   display: none;
 }
 
-/* Motion explains control ownership: menus arrive from their trigger, details open in place. One
-   set of durations and one easing (DESIGN.md, Motion); Tailwind's transition utilities use them. */
-:root {
-  --motion-feedback: 120ms;
-  --motion-reveal: 180ms;
-  --motion-disclosure: 220ms;
-  --motion-morph: 320ms;
-  --motion-grow: 480ms;
-  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
+/* Motion explains control ownership: menus arrive from their trigger, details open in place. The
+   durations and easing are shared.css's (DESIGN.md, Motion); Tailwind's transition utilities use them. */
 @theme {
   --default-transition-duration: var(--motion-feedback);
   --default-transition-timing-function: var(--motion-ease-out);
@@ -1963,7 +1933,7 @@ select {
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    grid-template-rows 220ms var(--motion-ease-out),
     opacity 140ms ease-out;
 }
 .answer-reveal[data-open='true'] {
@@ -1976,7 +1946,7 @@ select {
 }
 .sidebar-frame {
   width: 240px;
-  transition: width 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 160ms var(--motion-ease-out);
 }
 .sidebar-frame[data-collapsed='true'] {
   width: 56px;
@@ -2278,7 +2248,7 @@ select {
     border-bottom: 1px solid var(--color-sidebar-border);
     overflow: hidden;
     clip-path: inset(0);
-    transition: clip-path 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: clip-path 180ms var(--motion-ease-out);
   }
   .sidebar-frame[data-collapsed='true'] {
     width: 100%;

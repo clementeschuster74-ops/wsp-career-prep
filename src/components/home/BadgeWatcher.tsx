@@ -56,7 +56,7 @@ export function BadgeWatcher() {
               setToast(null)
               navigate(ACHIEVEMENTS_PATH)
             }}
-            className="min-h-11 min-w-0 truncate text-left font-medium hover:underline"
+            className="min-h-11 min-w-0 text-left font-medium wrap-anywhere hover:underline"
           >
             {toast.text}
           </button>

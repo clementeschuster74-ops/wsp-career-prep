@@ -142,10 +142,10 @@ export function BuildSessionPanel({
                         className="group flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-row"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium text-ink-strong">
+                          <span className="block text-[13px] font-medium wrap-anywhere text-ink-strong">
                             {m.lesson.title}
                           </span>
-                          <span className="block truncate text-[11.5px] text-card-body">
+                          <span className="block text-[11.5px] wrap-anywhere text-card-body">
                             {m.section.title} · {m.chapter}
                           </span>
                         </span>

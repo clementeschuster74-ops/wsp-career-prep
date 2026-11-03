@@ -30,7 +30,8 @@ import { aiCoordinator } from '@/lib/interviewAI'
 import { useRole } from '@/lib/role'
 import { historyState, navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
-import { AIComposer, Typing, useConversationVoice } from '../shared/AIComposer'
+import { AIComposer, useConversationVoice } from '../shared/AIComposer'
+import { Thinking } from '../shared/Thinking'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { QuestionCard, type CardOption } from './QuestionCard'
@@ -625,7 +626,7 @@ export function MockCoordinator({
         className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
       >
         <SetupThread turns={turns} />
-        {busy && <Typing label="Setting it up">Setting up your {role} interview</Typing>}
+        {busy && <Thinking label="Setting it up">Setting up your {role} interview</Thinking>}
       </section>
 
       <div
