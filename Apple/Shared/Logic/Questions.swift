@@ -20,6 +20,6 @@ enum Questions {
     /// `String.contains` would match by whole characters and treat composed and decomposed accents
     /// as equal, which the web doesn't.
     static func matchesSearch(_ x: Question, _ q: String) -> Bool {
-        q.isEmpty || searchText(x).utf8.firstRange(of: q.utf8) != nil
+        q.isEmpty || Utils.includes(searchText(x), q)
     }
 }

@@ -30,7 +30,6 @@ struct WelcomeViewTests {
             let name: String
             let text: String
             let long: Bool
-            let kept: String?
         }
 
         struct Done: Decodable {
@@ -48,7 +47,6 @@ struct WelcomeViewTests {
             let role: String
             let date: String?
             let heading: String
-            let line: String
             let learner: Learner
             let goals: Goals
         }
@@ -113,7 +111,6 @@ struct WelcomeViewTests {
             let greeting = Welcome.greeting(lead: "Welcome back", name: c.name)
             #expect(greeting.text == c.text, "\(c.name)")
             #expect(greeting.long == c.long, "\(c.name)")
-            #expect(greeting.kept == c.kept, "\(c.name)")
         }
     }
 
@@ -123,7 +120,6 @@ struct WelcomeViewTests {
         let typed = LearnerStore.cleanName(Welcome.limitName("  Mary   Ann "))
         for c in cases {
             #expect(Welcome.greeting(lead: "You’re set", name: typed).text == c.heading)
-            #expect(Welcome.doneLine(role: c.role, interviewDate: c.date, now: now) == c.line, "\(c.role) \(c.date ?? "none")")
 
             // The date step's saves, as the web leaves them.
             let progress = ProgressStore(fileURL: nil)
@@ -153,8 +149,6 @@ struct WelcomeViewTests {
         #expect(Welcome.limitName(pasted) == String(repeating: "a", count: 23) + "👋🏽")
         #expect(LearnerStore.cleanName("Mary   Ann ") == "Mary Ann")
         #expect(Welcome.greeting(lead: "You’re set", name: "Mary Ann").text == "You’re set, Mary Ann.")
-        #expect(Welcome.doneLine(role: "Private Equity", interviewDate: "2099-11-20", now: now)
-            == "Preparing for Private Equity. Interview on Fri, Nov 20, 2099.")
         #expect(Welcome.Step.allCases.count == Welcome.ASKED + 1)
     }
 
@@ -173,10 +167,17 @@ struct WelcomeViewTests {
         #expect(Welcome.greeting(lead: "Welcome back", name: "").text == "Welcome back.")
     }
 
-    /// "setup left before anything is saved starts over; after the role, it is a return"
+    /// "setup left before anything is saved starts over"; native, setup left at any step after Get
+    /// started starts over too (the role saves as it is chosen), but a returning student, who never
+    /// has the marker, stays one.
     @Test func leftMidway() {
         #expect(Welcome.isNew(name: "", declined: false, saved: []))
         #expect(!Welcome.isNew(name: "", declined: false, saved: [RoleStore.KEY]))
+        let midway: Set = [Welcome.SETUP_KEY, RoleStore.KEY]
+        #expect(Welcome.isNew(name: "", declined: false, saved: midway))
+        #expect(Welcome.isNew(name: "Sam", declined: false, saved: midway.union([GoalsStore.KEY, Progress.KEY])))
+        #expect(Welcome.isNew(name: "", declined: true, saved: [Welcome.SETUP_KEY]))
+        #expect(!Welcome.isNew(name: "Sam", declined: false, saved: [GoalsStore.KEY, RoleStore.KEY]))
         #expect(Welcome.nameButton("") == "Add your name")
     }
 
@@ -198,7 +199,6 @@ struct WelcomeViewTests {
         let greeting = Welcome.greeting(lead: "Welcome back", name: "Bartholomewwwwwwwwwwwwww")
         #expect(greeting.text == "Welcome back, Bartholomewwwwwwwwwwwwww.")
         #expect(greeting.long)
-        #expect(greeting.kept == "w.")
     }
 
     // MARK: Native
@@ -218,23 +218,17 @@ struct WelcomeViewTests {
         #expect(Welcome.pick(days("2099-11-20", "2099-11-24"), previous: "2099-11-20", calendar: calendar) == "2099-11-24")
         #expect(Welcome.pick(days("2099-11-20", "2099-11-24"), previous: "", calendar: calendar) == "2099-11-24")
         #expect(Welcome.pick(days(), previous: "2099-11-20", calendar: calendar) == "")
-        // This year's date drops the year.
-        let thisYear = Calendar(identifier: .gregorian).component(.year, from: now)
-        #expect(Welcome.doneLine(role: "Restructuring", interviewDate: "\(thisYear)-12-01", now: now)
-            == "Preparing for Restructuring. Interview on Tue, Dec 1.")
-        #expect(Welcome.doneLine(role: "Restructuring", interviewDate: nil, now: now) == "Preparing for Restructuring.")
     }
 
     // MARK: The onboarding (2026-10-31)
 
-    /// The intro's three pages: each picture asks its Path question, and the bank's size is said
-    /// only once the bank has loaded.
+    /// The intro's three pages: each picture asks its Path question, and no line holds a count
+    /// that would change once the bank loads.
     @Test func introPages() {
-        let pages = Welcome.pages(questions: 2104)
+        let pages = Welcome.pages
         #expect(pages.count == 3)
         #expect(pages.allSatisfy { PathArt.asks($0.art) != nil })
-        #expect(pages[0].line.hasPrefix("2,104 questions with ideal answers"))
-        #expect(Welcome.pages(questions: 0)[0].line.hasPrefix("Questions with ideal answers"))
+        #expect(pages.allSatisfy { !$0.line.contains { $0.isNumber } })
     }
 
     /// Four questions, then the plan: the bar fills a fifth a step; the goals offered are the

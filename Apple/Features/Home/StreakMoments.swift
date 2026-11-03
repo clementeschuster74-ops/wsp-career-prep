@@ -176,7 +176,7 @@ private struct StreakWatcher: ViewModifier {
                 since: settings.since, showing: scenePhase == .active
             )) {
                 guard scenePhase == .active else { return }
-                let next = settings.on ? HomeData(progress.state, role: roles.role, in: catalog).nextItem?.title : nil
+                let next = settings.on ? HomeData.nextTitle(progress.state, role: roles.role, in: catalog) : nil
                 await DailyReminder.reschedule(settings, practiced: Activity.practiceDays(progress.state), next: next)
             }
     }

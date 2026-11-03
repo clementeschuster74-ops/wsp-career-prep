@@ -62,11 +62,9 @@ struct ResumeAddSectionSheet: View {
         NavigationStack {
             Form {
                 Section("Choose a section") {
-                    Picker("Choose a section", selection: $preset) {
-                        ForEach(Self.presets, id: \.id) { Text($0.label).tag($0.id) }
+                    ForEach(Self.presets, id: \.id) { option in
+                        ChoiceRow(option.label, chosen: preset == option.id) { preset = option.id }
                     }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
                 }
                 Section {
                     TextField("Section title", text: $title, prompt: Text("e.g. Projects"))
@@ -78,17 +76,11 @@ struct ResumeAddSectionSheet: View {
                 }
                 if preset == "custom" {
                     Section("What will this section contain?") {
-                        Picker("What will this section contain?", selection: $layout) {
-                            ForEach(Self.layouts, id: \.id) { option in
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(option.label)
-                                    Text(option.detail).font(.footnote).foregroundStyle(.muted)
-                                }
-                                .tag(option.id)
+                        ForEach(Self.layouts, id: \.id) { option in
+                            ChoiceRow(option.label, chosen: layout == option.id) { layout = option.id } detail: {
+                                Text(verbatim: option.detail).textStyle(.callout).foregroundStyle(.muted)
                             }
                         }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
                     }
                 } else {
                     Section {

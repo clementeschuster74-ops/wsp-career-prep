@@ -235,7 +235,7 @@ export function FilterMenu({
   }
 
   const row =
-    'flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] text-ink-strong transition-colors hover:bg-row focus-visible:bg-row focus-visible:outline-none aria-checked:bg-brand-soft aria-checked:font-semibold aria-checked:text-brand'
+    'flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] text-ink-strong transition-colors hover:bg-row focus-visible:bg-row aria-checked:bg-brand-soft aria-checked:font-semibold aria-checked:text-brand'
 
   // A facet (or Sort) in the menu, with what it's set to under its name and its options beside it.
   const facetRow = (
@@ -412,7 +412,7 @@ export function FilterMenu({
               onClick={onClear}
               className={cn(
                 row,
-                'text-level-hard disabled:text-icon-faint disabled:hover:bg-transparent',
+                'text-weak disabled:text-icon-faint disabled:hover:bg-transparent',
               )}
             >
               Clear filters

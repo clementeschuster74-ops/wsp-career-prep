@@ -480,11 +480,7 @@ function AnswerClock({ since, limit }: { since: number; limit: number }) {
       title={`Aim for about ${limit % 60 ? `${limit} seconds` : `${limit / 60} minutes`}`}
       className={cn(
         'mr-3 text-[13px] font-medium tabular-nums',
-        elapsed > limit
-          ? 'text-level-hard'
-          : elapsed > limit * 0.75
-            ? 'text-level-medium'
-            : 'text-muted',
+        elapsed > limit ? 'text-weak' : elapsed > limit * 0.75 ? 'text-shaky' : 'text-muted',
       )}
     >
       {clock(elapsed)} / {clock(limit)}

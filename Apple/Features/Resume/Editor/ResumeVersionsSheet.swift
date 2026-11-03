@@ -56,16 +56,8 @@ struct ResumeVersionsSheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    // The web's × (index.html:629): an icon, so the inline title keeps its room.
-                    Button(role: .cancel) { dismiss() } label: {
-                        Label("Close version history", icon: "lucide.x")
-                    }
-                    .labelStyle(.iconOnly)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
+            // The web's × (index.html:629), as every sheet's close.
+            .toolbar { SheetClose(label: "Close version history") { dismiss() } }
             .onChange(of: status) { _, status in
                 // The web's role="status".
                 if let status { AccessibilityNotification.Announcement(status).post() }

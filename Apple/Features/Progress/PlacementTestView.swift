@@ -122,7 +122,7 @@ struct PlacementTestView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         // The runner is a focus screen, like the drill: no tab bar on iPhone.
-        .toolbarVisibility(screen == .runner ? .hidden : .automatic, for: .tabBar)
+        .tabBarHidden(screen == .runner)
         #endif
     }
 

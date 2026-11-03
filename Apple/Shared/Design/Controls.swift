@@ -91,3 +91,44 @@ extension SheetHeader where Trailing == EmptyView {
         self.init(title: title, subtitle: subtitle, closeLabel: closeLabel, close: close, top: top, trailing: { EmptyView() })
     }
 }
+
+/// One option of a one-of choice in a Form or List (the Chosen Option Rule): the chosen one bold
+/// Prep Cyan on Brand Soft, never a check; the selected trait tells VoiceOver. An optional line of
+/// detail under the label. The whole row is the button, 44 pt at least.
+struct ChoiceRow<Detail: View>: View {
+    let label: String
+    let chosen: Bool
+    let action: () -> Void
+    let detail: Detail
+
+    init(_ label: String, chosen: Bool, action: @escaping () -> Void, @ViewBuilder detail: () -> Detail) {
+        self.label = label
+        self.chosen = chosen
+        self.action = action
+        self.detail = detail()
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: label)
+                    .textStyle(chosen ? .title : .bodyMedium)
+                    .foregroundStyle(chosen ? Color.brand : Color.inkStrong)
+                detail
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+        .listRowBackground(chosen ? Color.brandSoft : Color.surface)
+    }
+}
+
+extension ChoiceRow where Detail == EmptyView {
+    init(_ label: String, chosen: Bool, action: @escaping () -> Void) {
+        self.init(label, chosen: chosen, action: action) { EmptyView() }
+    }
+}

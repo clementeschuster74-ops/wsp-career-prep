@@ -309,6 +309,8 @@ private struct ResumeBulletRow: View {
                     .textStyle(.body)
                     .foregroundStyle(bullet.isHidden ? Color.muted : Color.ink)
                     .focused($focused)
+                    // The state goes in the label: a value would replace the text VoiceOver reads.
+                    .accessibilityLabel(bullet.isHidden ? "Bullet, hidden from resume" : level == 1 ? "Sub-bullet" : "Bullet")
                 if let formatted {
                     // How the page sets it; VoiceOver reads the field.
                     Text(formatted)
@@ -339,7 +341,12 @@ private struct ResumeBulletRow: View {
                 // One row, so iOS never folds the overflow into its own glass "…" menu.
                 ToolbarItem(placement: .keyboard) {
                     HStack(spacing: 0) {
-                        formatBar
+                        // Seven 44 pt controls need 308 pt: where the bar is narrower they scroll,
+                        // so none is clipped, and Bullet actions stays in view beside them.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 0) { formatBar }
+                            ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 0) { formatBar } }
+                        }
                         // The row's other actions, while it is being typed in (the field covers the row,
                         // so the long press there selects words): the web's panel, from the row.
                         Button {
@@ -383,23 +390,15 @@ private struct ResumeBulletRow: View {
             if aiOn { rewriteButton.tint(.brand) }
         }
         .contextMenu { actions }
+        // The same rows as the menus; the Level pair reads "Level: Sub-bullet", the current one left out.
         .accessibilityActions {
-            if position > 0 { Button("Move up") { shift(-1) } }
-            if position < count - 1 { Button("Move down") { shift(1) } }
-            Button("Copy bullet") { copy() }
-            Button("Duplicate bullet") { run { try library.duplicateBullet(id) } }
-            if inTransaction {
-                Button(level == 1 ? "Make main bullet" : "Make sub-bullet") { run { try library.setBulletLevel(id, level == 1 ? 0 : 1) } }
-            }
-            if !ResumeNodes.moveTargets(library.current ?? .null, id).isEmpty {
-                Button(ResumeMoveSheet.menuLabel(bullet)) {
-                    library.endTextEdit()
-                    move(id)
+            ForEach(Self.groups(bulletItems)) { group in
+                ForEach(group.items.filter { !$0.selected }) { item in
+                    Button(group.heading.map { "\($0): \(item.label)" } ?? item.label, role: item.destructive ? .destructive : nil, action: item.action)
+                        .disabled(item.disabled)
                 }
             }
-            if inJob { Button("Move into transaction experience") { run { try library.groupBullet(id) } } }
         }
-        .accessibilityValue(bullet.isHidden ? Text("Hidden from resume") : level == 1 ? Text("Sub-bullet") : Text(verbatim: ""))
         .alert("Edit link", isPresented: $linking) {
             TextField("https://example.com", text: $address)
                 #if os(iOS)
@@ -582,11 +581,47 @@ private struct ResumeBulletRow: View {
         }
     }
 
-    /// The same rows as the long press's system menu.
+    /// A menu's rows in its groups: a new group starts at `startsGroup` or a heading, which names it.
+    private struct ItemGroup: Identifiable {
+        let id: Int
+        var heading: String?
+        var items: [ActionMenuItem]
+    }
+
+    private static func groups(_ items: [ActionMenuItem]) -> [ItemGroup] {
+        var groups: [ItemGroup] = []
+        for item in items {
+            if item.startsGroup || item.heading != nil || groups.isEmpty {
+                groups.append(ItemGroup(id: groups.count, heading: item.heading, items: []))
+            }
+            groups[groups.count - 1].items.append(item)
+        }
+        return groups
+    }
+
+    /// The same rows as the long press's system menu: a group with a heading is a titled section,
+    /// the chosen row marked by the system's own selection; the rest are divided by a line.
     @ViewBuilder private var actions: some View {
-        ForEach(bulletItems) { item in
-            Button(role: item.destructive ? .destructive : nil, action: item.action) {
-                if let icon = item.icon { Label(item.label, icon: icon) } else { Text(item.label) }
+        ForEach(Self.groups(bulletItems)) { group in
+            if let heading = group.heading {
+                Section(heading) { menuRows(group.items) }
+            } else {
+                if group.id > 0 { Divider() }
+                menuRows(group.items)
+            }
+        }
+    }
+
+    @ViewBuilder private func menuRows(_ items: [ActionMenuItem]) -> some View {
+        ForEach(items) { item in
+            if items.contains(where: \.selected) {
+                Toggle(isOn: Binding(get: { item.selected }, set: { _ in item.action() })) { Text(item.label) }
+                    .disabled(item.disabled)
+            } else {
+                Button(role: item.destructive ? .destructive : nil, action: item.action) {
+                    if let icon = item.icon { Label(item.label, icon: icon) } else { Text(item.label) }
+                }
+                .disabled(item.disabled)
             }
         }
     }

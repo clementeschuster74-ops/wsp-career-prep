@@ -229,6 +229,13 @@ enum HomeRules {
         current > 0 && doneToday ? .lit : .grey
     }
 
+    /// How big the bar's flame draws, as Duolingo's grows with the run, on a log scale (owner,
+    /// 2026-11-01): 10 days is its 28 pt, each tenfold run doubles it (100 days ≈ 2×), never under
+    /// 0.85 or over 2.
+    nonisolated static func flameScale(_ days: Int) -> Double {
+        min(2, max(0.85, log10(Double(max(days, 0) + 1)) / log10(11)))
+    }
+
     /// The bar item's VoiceOver value: "12 days in a row, not practiced today, 1 streak freeze".
     nonisolated static func streakValue(current: Int, doneToday: Bool, freezes: Int = 0) -> String {
         "\(current) \(streakUnit(current)) in a row, \(doneToday ? "practiced" : "not practiced") today"

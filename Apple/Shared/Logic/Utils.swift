@@ -14,6 +14,15 @@ enum Utils {
     /// JavaScript's ASCII `\w` (`[A-Za-z0-9_]`), so "é", "$", "-" and curly quotes end one. Both `\b`
     /// anchors pin the match to a whole run, so a run loses its last "s" exactly when it is three or
     /// more of `[a-z0-9]` ending in "s": "class" → "clas", "is" stays, "foo_bars" stays.
+    /// JavaScript's `text.includes(q)` for normalized text: compares bytes, as `includes` compares
+    /// code units (`String.contains` would match whole characters and treat composed and decomposed
+    /// accents as equal). memmem: the generic `utf8.firstRange(of:)` took 150 ms (Debug) to search
+    /// the bank once.
+    static func includes(_ text: String, _ q: String) -> Bool {
+        var text = text, q = q
+        return text.withUTF8 { t in q.withUTF8 { n in n.isEmpty || memmem(t.baseAddress, t.count, n.baseAddress, n.count) != nil } }
+    }
+
     static func normalize(_ text: String) -> String {
         let lower = toLowerCase(text)
         var out: [UInt8] = []

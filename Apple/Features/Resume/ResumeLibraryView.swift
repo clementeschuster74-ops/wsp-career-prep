@@ -49,6 +49,7 @@ struct ResumeLibraryView: View {
     @State private var previewing: String?
     @State private var deleting: String?
     @State private var resetting = false
+    @State private var backingUp = false
     @State private var toast: ResumeToastMessage?
     @State private var original: URL?
     /// The grid's width, for its column count; it changes only when the window does.
@@ -102,6 +103,10 @@ struct ResumeLibraryView: View {
                 }
             }
             .resumeToast($toast)
+            // The editor's Back up library, offered where the delete warning asks for one.
+            .fileExporter(isPresented: $backingUp, item: ResumeBackupFile(), contentTypes: [.json], defaultFilename: ResumeBackupFile.name) { result in
+                if let message = ResumeBackupFile.finished(result) { toast = ResumeToastMessage(text: message) }
+            }
             .task { library.open() }
             // The web editor's library, saved jobs and chats come over once (RB-33).
             .task(id: library.phase) { await ResumeWebImport.shared.runOnce() }
@@ -218,6 +223,7 @@ struct ResumeLibraryView: View {
             presenting: deleting
         ) { id in
             Button("Delete resume", role: .destructive) { delete(id) }
+            Button("Back up library") { backingUp = true }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("This cannot be undone. Back up your library first if you may need the resume later.")
