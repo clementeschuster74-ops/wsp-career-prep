@@ -16,7 +16,7 @@ enum Token: String, CaseIterable, Sendable {
     case levelEasy = "level-easy", levelMedium = "level-medium", levelHard = "level-hard"
     case searchBorder = "search-border", searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
     // Path's map (Path.tsx): done lime, next blue, the rest grey, each with its darker lip.
-    case pathDone = "path-done", pathDoneLip = "path-done-lip", pathNext = "path-next", pathNextLip = "path-next-lip"
+    case pathDone = "path-done", pathDoneIcon = "path-done-icon", pathDoneLip = "path-done-lip", pathNext = "path-next", pathNextLip = "path-next-lip"
     case pathOpen = "path-open", pathOpenLip = "path-open-lip", pathOpenIcon = "path-open-icon", pathBanner = "path-banner"
     // The Applications tracker: date cells (open, opened this week), the column header and tier
     // bands, and the program pills.
@@ -73,6 +73,7 @@ enum Token: String, CaseIterable, Sendable {
         case .levelMedium: (0xe0a42c, 0xe0a42c)
         case .levelHard: (0xe0605a, 0xe0605a)
         case .pathDone: (0x72ffab, 0x72ffab)
+        case .pathDoneIcon: (0x0f1318, 0x0f1318)
         case .pathDoneLip: (0x3fcf7c, 0x3fcf7c)
         case .pathNext: (0x0b8ecc, 0x0b8ecc)
         case .pathNextLip: (0x076a99, 0x076a99)
@@ -181,6 +182,7 @@ extension ShapeStyle where Self == Color {
     static var searchIcon: Color { Color(.searchIcon) }
     static var searchPlaceholder: Color { Color(.searchPlaceholder) }
     static var pathDone: Color { Color(.pathDone) }
+    static var pathDoneIcon: Color { Color(.pathDoneIcon) }
     static var pathDoneLip: Color { Color(.pathDoneLip) }
     static var pathNext: Color { Color(.pathNext) }
     static var pathNextLip: Color { Color(.pathNextLip) }

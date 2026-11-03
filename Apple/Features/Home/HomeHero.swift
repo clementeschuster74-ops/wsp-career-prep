@@ -1,10 +1,9 @@
 import SwiftUI
 
-// Your next step, Home's hero (src/components/home/Home.tsx `NextStep`, with the stages from
-// `StatStrip`): the bento's lead tile, ringed in Prep Cyan on Brand Soft, the first thing seen. Top
-// to bottom: "Your next step" with the way to Path; the step's name over where the stage stands and
-// the five stages as the Path page's small nodes (no line between them, owner 2026-10-29), with the
-// stage's picture from Path beside them; and one Brand button on its lip, "Start mock": a mock
+// Your next step, Home's hero (src/components/home/Home.tsx `NextStep`): the bento's lead tile,
+// ringed in Prep Cyan on Brand Soft, the first thing seen, and kept small (owner, 2026-11-01: no
+// stage icons, count or Path link here; Path is in Explore). "Your next step", the step's name with
+// the stage's picture from Path beside it, and one Brand button on its lip, "Start mock": a mock
 // interview on what's left of the stage. What else to do (the web's "Or instead") is Up next. The AI's reason isn't shown (the
 // web's choice).
 //
@@ -53,11 +52,9 @@ struct HomeHero: View {
         let picked = steps.first { $0.id == pickId } ?? steps.first
         let hero = HomeRules.hero(data.here, data.hereItems, picked: picked, in: catalog)
         VStack(alignment: .leading, spacing: 0) {
-            header
             stage(hero)
-                .padding(.top, Space.tight)
             start(hero)
-                .padding(.top, Space.snug)
+                .padding(.top, Space.base)
         }
         // 16 pt inside the 1.5 pt ring, as every tile.
         .padding(17.5)
@@ -80,53 +77,37 @@ struct HomeHero: View {
         Learner.learnerModel(role: data.role, progress: data.progress, goals: goals.goals, in: catalog)
     }
 
-    /// "Your next step", and the way to the whole path (the web's strip opens Path on the stage). The
-    /// row is 24 pt tall; Path keeps its 44 pt to touch, over the space around the row.
+    /// "Your next step".
     private var header: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.hair))
-            : AnyLayout(HStackLayout(spacing: Space.snug))
-        return layout {
-            Text("Your next step")
-                .textStyle(.title)
-                .foregroundStyle(.inkStrong)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            SectionLink(title: "Path") { router.open(.yourPath(stage: data.here?.id.rawValue)) }
-                .padding(.vertical, -10)
-                .accessibilityLabel("Path, \(HomeRules.stageName(data.path, here: data.here))")
-        }
-        .frame(minHeight: 24)
+        Text("Your next step")
+            .textStyle(.callout)
+            .foregroundStyle(.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    /// The step's name, and under it the stage (unless the name already is it: Your Story, Stories)
-    /// and where it stands, then the five stages; the stage's picture, 64 pt tall, at the trailing
-    /// edge (under them at accessibility sizes, and none for a stage drawn with an icon).
+    /// "Your next step" over the step's name; the stage's picture, 80 pt tall, at the trailing edge
+    /// (under them at accessibility sizes, and none for a stage drawn with an icon).
     private func stage(_ hero: HomeRules.Hero) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
             : AnyLayout(HStackLayout(alignment: .top, spacing: Space.snug))
         return layout {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.hair) {
+                header
                 Text(verbatim: hero.title)
                     .textStyle(.headline)
                     .foregroundStyle(.inkStrong)
-                Text(verbatim: data.here.map { $0.name == hero.title ? $0.status : "\($0.name) · \($0.status)" } ?? ReadyPath.standing(data.path))
-                    .textStyle(.callout)
-                    .monospacedDigit()
-                    .foregroundStyle(.muted)
-                StageTrail(path: data.path, here: data.here)
-                    .padding(.top, 6)
+                    .accessibilityElement(children: .combine)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
             if let art = data.here.flatMap({ PathArt.image(of: $0.id) }) {
                 Image(art)
                     .resizable()
                     .scaledToFit()
-                    .frame(height: 64)
+                    .frame(height: 80)
                     .accessibilityHidden(true)
             }
         }

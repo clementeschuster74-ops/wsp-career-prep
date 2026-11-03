@@ -61,7 +61,7 @@ enum Sessions {
         let all = catalog.chapters.flatMap { chapter in
             chapter.sections.flatMap { section in section.lessons.map { (lesson: $0, section: section) } }
         }
-        func hit(_ text: String) -> Bool { Utils.normalize(text).utf8.firstRange(of: q.utf8) != nil }
+        func hit(_ text: String) -> Bool { Utils.includes(Utils.normalize(text), q) }
         let byTitle = all.filter { hit($0.lesson.title) }
         let byIntro = all.filter { !hit($0.lesson.title) && hit("\($0.lesson.intro) \($0.section.title)") }
         return (byTitle + byIntro).map(\.lesson)

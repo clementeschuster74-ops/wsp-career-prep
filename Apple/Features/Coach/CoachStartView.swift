@@ -196,7 +196,7 @@ struct CoachStartView: View {
         // iPhone: while the field is focused the tab bar gets out of the way; letting the field go
         // (the keyboard swiped down) brings it back with the draft kept (clemente, 2026-10-16: "make
         // the bottom bar disappear, and if you need it should open up").
-        .toolbarVisibility(!regular && field ? .hidden : .automatic, for: .tabBar)
+        .tabBarHidden(!regular && field)
         #endif
         .environment(\.coachActionsRise, rise)
         .composerFileImporter(isPresented: $importing, files: $files, text: text, notice: $notice, field: $field)

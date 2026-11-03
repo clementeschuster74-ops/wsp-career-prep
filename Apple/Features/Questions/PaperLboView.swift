@@ -939,8 +939,7 @@ private struct LboFigure: View {
                 .textStyle(.display)
                 .monospacedDigit()
                 .foregroundStyle(.inkStrong)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity, alignment: .leading)

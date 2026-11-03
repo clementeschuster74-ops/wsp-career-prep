@@ -72,7 +72,7 @@ struct InterviewRunnerView: View {
         .onAppear { retention.show(runner: id) }
         // The run is a focus screen, so the tab bar hides; Results keep it.
         #if os(iOS)
-        .toolbarVisibility(running ? .hidden : .automatic, for: .tabBar)
+        .tabBarHidden(running)
         #endif
     }
 

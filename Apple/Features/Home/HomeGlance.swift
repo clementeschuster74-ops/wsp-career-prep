@@ -1,35 +1,102 @@
 import SwiftUI
 
-// The weekly goal and the level (src/components/home/Home.tsx `StatStrip`, report/Dashboard.tsx
-// `WeeklyGoal`), each opening its sheet: the goal's ring with − and + (5 to 50, saved at once) and
-// the week's days, and the level's ladder with how it's worked out. They are two half tiles of the
-// bento, side by side and as tall as each other (`ThisWeekTiles`): the count with the days as dots,
-// today ringed, and the level with what the next one takes. The four counts are Your progress's
-// first tile (`CountsGrid`, below). At accessibility text sizes the tiles stack.
+// Under the hero (the owner's Home mockup, 2026-11-01): Ask your coach beside Practice questions,
+// each a picture over its name and a line, then the level across the page with its bar (Home.tsx
+// `StatStrip`'s level cell), opening the level's sheet: the ladder and how it's worked out. The
+// weekly goal sits in the bar beside the streak (`WeeklyGoalBarItem`), opening its sheet: the ring
+// with − and + (5 to 50, saved at once) and the week's days. The four counts are Your progress's
+// first tile (`CountsGrid`, below).
 //
-// Native touches: the ring easing to a new goal, one haptic per step and one when the goal is
-// reached, system sheets.
+// Native touches: whole-tile buttons with one accessibility name, the ring easing to a new goal,
+// one haptic per step and one when the goal is reached, system sheets.
 
-/// This week: the weekly goal beside the level, two half tiles `spacing` apart and as tall as each
-/// other; stacked at accessibility sizes.
-struct ThisWeekTiles: View {
-    let progress: Progress.State
+/// Ask your coach and Practice questions, `spacing` apart and as tall as each other (one over the
+/// other at accessibility sizes), then the level.
+struct HomeShortcuts: View {
     let report: Readiness.Report
     let spacing: CGFloat
 
+    @Environment(Router.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
+        let pair = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: spacing))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
-        layout {
-            WeeklyGoalCell(progress: progress).homeGroupCard()
+            // 8 pt between the two, as the mockup: "Practice questions" keeps one line on a 390 pt phone.
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.tight))
+        VStack(spacing: spacing) {
+            pair {
+                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Get unstuck and get guidance", tinted: true) {
+                    router.goToPage(.coach)
+                }
+                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Build skills with targeted practice", tinted: false) {
+                    router.goToPage(.questions)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
             LevelCell(report: report).homeGroupCard()
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("This week")
+    }
+}
+
+/// A picture, the tile's name in Title, and its line in Callout with the chevron beside it. The
+/// coach's tile is a lighter Brand Soft than the hero's, as the mockup draws it.
+private struct ShortcutTile: View {
+    let art: String
+    let title: String
+    let line: String
+    let tinted: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                Image(art)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 75)
+                    .accessibilityHidden(true)
+                Spacer(minLength: Space.snug)
+                Text(title)
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: Space.hair) {
+                    Text(line)
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HomeChevron()
+                }
+                .padding(.top, Space.hair)
+            }
+            .multilineTextAlignment(.leading)
+            // 12 pt at the sides, so "Practice questions" keeps one line beside its neighbour.
+            .padding(.horizontal, Space.snug)
+            .padding(.vertical, Space.base)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(tinted ? Color.brandSoft.opacity(0.55) : Color.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
+            .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(line)")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The chevron at the end of a Home tile that opens something.
+struct HomeChevron: View {
+    var body: some View {
+        Image(icon: "lucide.chevron-right")
+            .font(.system(size: 18, weight: .medium))
+            .foregroundStyle(.iconMuted)
+            .accessibilityHidden(true)
     }
 }
 
@@ -38,6 +105,7 @@ struct ThisWeekTiles: View {
 private struct LevelCell: View {
     let report: Readiness.Report
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var open = false
 
     /// Practiced over what the next level takes; full at the top, or when only the average is left.
@@ -49,30 +117,42 @@ private struct LevelCell: View {
 
     var body: some View {
         let line = HomeRules.levelLine(report)
+        // The words, then the bar across the rest (under them at accessibility sizes), and the chevron.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
+            : AnyLayout(HStackLayout(spacing: Space.base))
         Button {
             open = true
         } label: {
-            VStack(alignment: .leading, spacing: Space.hair) {
-                Text("Level")
-                    .textStyle(.callout)
-                    .foregroundStyle(.muted)
-                Text(verbatim: line.level)
-                    .textStyle(.title1)
-                    .foregroundStyle(.inkStrong)
-                Text(verbatim: line.toNext)
-                    .textStyle(.callout)
-                    .monospacedDigit()
-                    .foregroundStyle(.muted)
-                // How far to the next level (Duolingo's bar, owner 2026-10-31), in Progress Green:
-                // the questions practiced of those the next level takes.
-                ProgressView(value: Self.share(report.technical))
-                    .progressViewStyle(MeterStyle(track: .progressSoft, fill: .progress))
-                    .padding(.top, 8)
+            HStack(spacing: Space.snug) {
+                layout {
+                    VStack(alignment: .leading, spacing: Space.hair) {
+                        Text("Level")
+                            .textStyle(.callout)
+                            .foregroundStyle(.muted)
+                        Text(verbatim: line.level)
+                            .textStyle(.title1)
+                            .foregroundStyle(.inkStrong)
+                        Text(verbatim: line.toNext)
+                            .textStyle(.callout)
+                            .monospacedDigit()
+                            .foregroundStyle(.muted)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // How far to the next level (Duolingo's bar, owner 2026-10-31), in Progress
+                    // Green: the questions practiced of those the next level takes.
+                    ProgressView(value: Self.share(report.technical))
+                        .progressViewStyle(MeterStyle(track: .progressSoft, height: 10, fill: .progress))
+                        .frame(maxWidth: .infinity)
+                }
+                HomeChevron()
             }
             .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(Space.base)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // The chevron 12 pt from the edge, as the shortcut tiles'.
+            .padding([.vertical, .leading], Space.base)
+            .padding(.trailing, Space.snug)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -178,56 +258,50 @@ private struct LevelSheet: View {
     }
 }
 
-/// The weekly goal (Dashboard.tsx `WeeklyGoal`): the count this week against the goal, and the days
-/// practiced as dots under it, today ringed. It opens the goal's sheet. Reached, the count turns
-/// Progress Green with a check.
-private struct WeeklyGoalCell: View {
+/// The weekly goal in the bar, beside the streak (owner, 2026-11-01): a small ring filling with
+/// this week's count, the count over the goal beside it, and the goal's sheet on a tap. Reached, the
+/// ring is Progress Green.
+struct WeeklyGoalBarItem: View {
     let progress: Progress.State
 
     @Environment(GoalsStore.self) private var goalsStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editing = false
 
     var body: some View {
         let goal = goalsStore.goals.weeklyGoal
         let done = Activity.practiceThisWeek(progress)
         let reached = done >= goal
-        let week = Activity.weekByDay(progress)
+        let part = min(1, Double(done) / Double(max(1, goal)))
         Button {
             editing = true
         } label: {
-            VStack(alignment: .leading, spacing: Space.hair) {
-                Text("Weekly goal")
-                    .textStyle(.callout)
-                    .foregroundStyle(.muted)
-                HStack(spacing: 6) {
-                    Text("\(done) of \(goal)")
-                        .textStyle(.title1)
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .foregroundStyle(reached ? Color.progress : Color.inkStrong)
-                    if reached {
-                        Image(icon: "lucide.check")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(.progress)
-                            .accessibilityHidden(true)
-                    }
+            HStack(spacing: 6) {
+                ZStack {
+                    Circle().stroke(Color.ink.opacity(0.12), lineWidth: 4)
+                    Circle()
+                        .trim(from: 0, to: part)
+                        .stroke(reached ? Color.progress : Color.meter, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .opacity(part > 0 ? 1 : 0)
                 }
-                WeekDots(week: week)
-                    .padding(.top, 10)
+                .frame(width: 24, height: 24)
+                .animation(reduceMotion ? nil : Motion.control, value: part)
+                Text(verbatim: "\(done)/\(goal)")
+                    .font(.inter(.bold, size: 17, relativeTo: .headline))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .foregroundStyle(reached ? Color.progress : Color.inkStrong)
+                    // One short line: the bar would otherwise break "0/5" in two.
+                    .fixedSize()
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(Space.base)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Weekly goal, \(GoalRing.sentence(done: done, goal: goal))")
-        .accessibilityValue(WeekDots.summary(week))
+        .accessibilityValue(WeekDots.summary(Activity.weekByDay(progress)))
         .accessibilityHint("Change weekly goal")
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $editing) {

@@ -28,7 +28,7 @@ import SwiftUI
 // same copy (SD-09); the role's sub line is the role section's footer. Home's role card opens
 // `ProfileRoleChoice` alone in a sheet, so the app keeps one role picker.
 // iPad: the popover holds the same sections in its own navigation stack (a list, so the choices
-// are rows with the system checkmark, and Gateway pushes inside the popover). Mac: the web's card,
+// are `ChoiceRow`s, and Gateway pushes inside the popover). Mac: the web's card,
 // its sections between hairlines, with the choices as the system's radio groups and its switch.
 //
 // Native only (SD-11, clemente 2026-10-16): the name and interview date are edited here too: Edit
@@ -36,7 +36,8 @@ import SwiftUI
 // with Cancel and Save; the Mac card puts its Edit, Cancel and Save in the card (`ProfileEditor`).
 //
 // Native touches: the system popover (Liquid Glass, no background of its own); the web's radios
-// are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
+// are one-of choices (`ChoiceRow`s on iOS, the chosen one Prep Cyan on Brand Soft with no check;
+// radio groups on the Mac) and its switch
 // the system toggle, tinted Prep Cyan; a selection haptic on each change.
 
 /// The profile button as an iPhone tab root's bar item: the initials and the first name in the
@@ -156,7 +157,7 @@ struct ProfileButton: View {
 }
 
 /// The web's "Profile and settings" card: the sidebar's popover and the Mac Settings window. On the
-/// iPad it is the profile's sections in a list (rows with the system checkmark need one) in the
+/// iPad it is the profile's sections in a list (its `ChoiceRow`s need one) in the
 /// popover's own navigation stack, so Gateway pushes inside it; on the Mac the web's card with the
 /// system's radio groups and switch. The popover is the card, so it paints no background of its own.
 struct ProfileCard: View {
@@ -224,7 +225,7 @@ struct ProfileCard: View {
 }
 
 /// The card's pieces as `Form` sections: the iPhone profile sheet and the iPad's card. "Preparing
-/// for" is a section of rows with the system checkmark under the web's heading; then AI
+/// for" is a section of `ChoiceRow`s under the web's heading; then AI
 /// connection and About.
 struct ProfileSections: View {
     var focusesRole = false
@@ -601,21 +602,8 @@ struct ProfileRoleChoice: View {
         // selected trait tells VoiceOver. Each row is the whole button.
         SwiftUI.Section {
             ForEach(Curriculum.ROLES, id: \.self) { role in
-                let chosen = role == roleStore.role
-                Button {
-                    roleStore.setRole(role)
-                } label: {
-                    Text(verbatim: role)
-                        .textStyle(chosen ? .title : .bodyMedium)
-                        .foregroundStyle(chosen ? Color.brand : Color.inkStrong)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .focused($focused, equals: role)
-                .accessibilityAddTraits(chosen ? .isSelected : [])
-                .listRowBackground(chosen ? Color.brandSoft : Color(Token.surface))
+                ChoiceRow(role, chosen: role == roleStore.role) { roleStore.setRole(role) }
+                    .focused($focused, equals: role)
             }
         } header: {
             if titled {
@@ -827,8 +815,6 @@ struct ProfileAvatar: View {
             .font(fixed ? Font.custom(TextStyle.Weight.semibold.postScriptName, fixedSize: 13)
                 : large ? Font.inter(.semibold, size: 15, relativeTo: .callout) : Font.inter(.semibold, size: 13, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
             .frame(width: size, height: size)
             .background(.tab, in: .circle)
             .accessibilityHidden(true)

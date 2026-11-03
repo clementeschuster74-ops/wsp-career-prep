@@ -242,7 +242,8 @@ borders where two surfaces meet. Shadows are reserved for things that float abov
 
 ### Shadow Vocabulary
 
-- **Floating menu** (`box-shadow: 0 8px 24px #0000001f`, Tailwind `shadow-lg` in components):
+- **Floating menu** (`box-shadow: 0 8px 24px #0000001f` in CSS; components use Tailwind `shadow-lg`,
+  which is softer, `0 10px 15px -3px` plus `0 4px 6px -4px` at 10% black: a known mismatch):
   dropdowns, popovers, menus. Not the Pinned and History flyouts: those are Surface with a
   1px Control Border edge (3:1, so they read over a white card) and no shadow.
 - **Hairline lift** (Tailwind `shadow-sm`): rare, small raised controls.
@@ -361,6 +362,19 @@ Refined and restrained.
   placeholder.
 - **Focus:** the 2px Prep Cyan ring; the caret is Prep Cyan.
 
+### Menus and selects
+
+- **Direction:** a menu opens downward from its control, never flipped up over it; when the window
+  is short below, the page scrolls to make room (`makeRoomBelow`, `src/lib/dropDown.ts`) and the
+  menu keeps the room there is, scrolling inside. Only a composer pinned to the window's bottom
+  opens up. The sidebar footer's Profile and Demo menus open up from the window's foot today: an
+  exception the owner hasn't confirmed (2026-11-02 audit).
+- **Chosen option:** bold Prep Cyan on the Brand Soft tint, with no check icon (single choice).
+  Multi-select in the Applications filters still draws check boxes: also awaiting a decision.
+- **One per job:** `ActionMenu` for a control's actions, `FilterMenu` (`FilterControls.tsx`) for
+  filters and sort, the native `<select>` (`RolePicker`) for the role. Close on outside click and
+  Escape with `lib/dismiss.ts`, not a hand-rolled listener.
+
 ### Navigation
 
 - **Sidebar:** Sidebar Wash background, icon plus label rows for the seven pages, then Dark theme and
@@ -391,7 +405,7 @@ Refined and restrained.
 - **AI Coach breadcrumb:** inside the AI Coach every page has one breadcrumb bar: a back button
   (a 20px chevron in a 40px 8px square with a Control Border, 44px on touch, Row Tint on hover), then
   "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Prep Cyan Soft chip
-  (Study or Mock) and the page (truncating). Back returns to the start screen on the same place
+  (Study or Mock) and the page (wrapping, never cut). Back returns to the start screen on the same place
   and type. On phones "AI Coach" drops out and the chip shows only its icon.
 - **Tabs** (Questions): Drills, All questions, My questions, Sets, Paper LBO, Brain Teasers:
   medium-weight text tabs on a hairline baseline; selected is Ink Strong over a 2px Prep Cyan
@@ -425,7 +439,7 @@ nothing moves between questions, on reveal or with a note. The last result is a 
 row ("Almost There last time", its takeaway in the tooltip); a note is a Note chip that opens the
 note panel: a side sheet from 900px, a bottom sheet below, saving as you type. The card, a 16px-radius Surface with a soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
 
-- **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), then
+- **Top row**: a muted breadcrumb, Topic / Section / **ID** (wrapping, never cut), then
   the difficulty. No score: it isn't what the student needs while studying the card.
 - **The question** as the hero: 24 to 32px semibold, centered, balanced, with generous space
   around it that closes up, easing with the answer, when the answer opens. Under it, a quiet

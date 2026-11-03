@@ -181,10 +181,10 @@ test('the answer clock runs against the limit: grey, amber past three quarters, 
     expect(clock()).toHaveClass('text-muted')
     act(() => void vi.advanceTimersByTime(91_000))
     expect(clock()).toHaveTextContent('1:31 / 2:00')
-    expect(clock()).toHaveClass('text-level-medium')
+    expect(clock()).toHaveClass('text-shaky')
     act(() => void vi.advanceTimersByTime(30_000))
     expect(clock()).toHaveTextContent('2:01 / 2:00')
-    expect(clock()).toHaveClass('text-level-hard')
+    expect(clock()).toHaveClass('text-weak')
 
     await user.type(answerBox(), 'Short answer{Enter}')
     expect(await screen.findByText('2 of 8')).toBeInTheDocument()

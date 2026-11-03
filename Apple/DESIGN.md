@@ -62,7 +62,7 @@ colors:
 typography:
   display:
     fontFamily: 'Inter'
-    fontSize: '34pt'
+    fontSize: '40pt'
     fontWeight: 600
     letterSpacing: '-0.04em'
   headline:
@@ -77,7 +77,7 @@ typography:
     letterSpacing: '-0.015em'
   body:
     fontFamily: 'Inter'
-    fontSize: '16pt'
+    fontSize: '17pt'
     fontWeight: 400
   label:
     fontFamily: 'Inter'
@@ -88,13 +88,20 @@ typography:
     fontSize: '13pt'
     fontWeight: 500
 rounded:
-  sm: '6pt'
-  md: '8pt'
-  lg: '12pt'
-  card: '16pt'
+  control: '10pt'
+  tile: '14pt'
+  card: '20pt'
+  question: '24pt'
+  composer: '26pt'
   full: '9999pt'
 spacing:
-  gutter-compact: '12pt'
+  hair: '4pt'
+  tight: '8pt'
+  snug: '12pt'
+  base: '16pt'
+  loose: '24pt'
+  section: '40pt'
+  gutter-compact: '20pt'
   gutter-regular: 'clamp(28pt, 3.5vw, 64pt)'
   target: '44pt'
   target-mac: '36pt'
@@ -168,7 +175,8 @@ colors, typefaces, gradients or effects to "look premium".
 
 **Key Characteristics:**
 
-- Native chrome, website content; Liquid Glass only where Apple draws it (tab bar, back button, sheets).
+- Native chrome, website content; Liquid Glass only where Apple draws it (back button, sheets). The
+  iPhone tab bar is the app's own, solid (owner, 2026-11-01).
 - Same information and functions as the website; laid out for the device (one column on iPhone,
   the website's Laptop L layout on iPad and Mac).
 - Flat at rest, small exact Inter type, hairline dividers, cyan as a highlighter, green for progress only.
@@ -266,7 +274,7 @@ from weight and size, never a new face or a fixed size that ignores Dynamic Type
 
 ## Layout
 
-- **iPhone (compact width):** one column, full width, 12 pt side gutter (the website at 375 px).
+- **iPhone (compact width):** one column, full width, 20 pt side gutter (`Space.gutter`).
   The most important information first: the question and the next action outrank everything.
   Secondary details go behind a tap, a sheet or a disclosure, never more than two taps away.
   Dense web tables become rows between dividers. Everything sits inside the safe area.
@@ -341,9 +349,11 @@ flat look:
 
 ## Shapes
 
-The website's shapes: 6 pt small controls and fields, 8 pt most containers, 12 pt panels and cards,
-16 pt the question card, 22 pt the composer and the student's chat bubbles (after ChatGPT's, owner
-2026-10-23). Every filled or outlined text button is a full pill. Hairlines
+The redesign's corners (`Corner` in Spacing.swift): 10 pt controls, 14 pt tiles and fields, 20 pt
+cards, 24 pt the question card and the hero, 26 pt the composer. Older screens still carry the
+website's 6/8/12/16/22 pt literals (Placement test, the question page, Paper LBO, the Coach drawer,
+the sidebar); they move to `Corner` as they are touched, never to new literals. Spacing is `Space`:
+4, 8, 12, 16, 20 (the gutter), 24, 40. Every filled or outlined text button is a full pill. Hairlines
 are 1 pt; the selected tab is a 2 pt Prep Cyan underline. System chrome keeps Apple's shapes.
 
 ## Motion
@@ -356,9 +366,11 @@ once and drops into it (`dropReveal`): animating the row's height there draws th
 growth lower for a frame, with the rows under it gone.
 
 - **Native touches:** zoom from a question row into its page (iOS); system pushes, sheets and
-  back gestures; the sliding indicator under the underline tabs and the Chat/Study switch; symbols
+  back gestures; symbols
   that swap or draw in (star, crown and warning fill; Send to Stop); counts and scores roll with
-  `.contentTransition(.numericText())`; the tab bar shrinks on scroll.
+  `.contentTransition(.numericText())`; the tab bar hides on scroll down and returns on scroll up,
+  and its pill follows the finger across the tabs (the one spring with a little give, as the
+  system's bar).
 - **Haptics:** one per state change, through `.sensoryFeedback`: marks, reveal, option picks,
   submit, drill verdicts (success or warning), the weekly goal reached.
 - **Reduce Motion:** `Motion.resolved` turns every spring into a short crossfade and
@@ -368,8 +380,11 @@ growth lower for a frame, with the rows under it gone.
 
 **Goes native (Apple's control, the website's labels and copy):**
 
-- **Tab bar** (iPhone): Progress, Questions, AI Coach, Search (the search role), More. Hidden on
-  focus screens (question page, drill, study session, mock setup and interview).
+- **Tab bar** (iPhone, the app's own since 2026-11-01, `PhoneTabBar.swift`): Coach, Questions,
+  Home, Explore, Search on a solid Surface capsule, the current tab on a Tab grey pill in Prep Cyan;
+  press and slide across it as on the system's bar. Hidden on focus screens (question page, drill,
+  study session, mock setup and interview, `tabBarHidden`), while the keyboard is up, and while a
+  long page scrolls down. Every screen keeps room for it (`tabBarSpace`).
 - **Navigation bars:** large titles on tab roots that collapse on scroll, using the website's page
   heading; the Wall Street Prep wordmark on Progress; inline titles on pushed screens. The system
   back button and edge swipe work at every depth.
@@ -378,8 +393,9 @@ growth lower for a frame, with the rows under it gone.
 - **Sheets** for the website's dialogs (Filters, Contents, Edit goals, Add to set, a note, Report
   a problem, your own question): medium and large detents on iPhone, popovers or form sheets on
   iPad and Mac. Confirmations are system alerts with the website's exact copy.
-- **Form controls:** menus and pickers for selects, the role and depth choices (checkmark lists in
-  More), the date picker, text fields, toggles.
+- **Form controls:** the app's menu (`ActionMenu`) for selects; one-of choices in a list are
+  `ChoiceRow`s (the chosen one bold Prep Cyan on Brand Soft, never a check); the date picker, text
+  fields, toggles.
 - **Search:** the Search tab's own field in the bottom bar, focused when the tab opens; the
   website's ⌘K palette on iPad and Mac.
 - **Empty and not-connected states:** `ContentUnavailableView` with the website's icon, copy and
@@ -399,6 +415,29 @@ iPad, the system size on the Mac), the AI composer and messages, the voice orb, 
 **Focus:** the website's ring, 2 pt Prep Cyan outside the control, never animated, on every
 control reachable by keyboard on iPad and Mac.
 
+**Shared pieces (the one way; use these, never a copy):**
+
+| Job | Use | Where |
+|---|---|---|
+| Text style | `.textStyle(.display … .caption)` | Typography.swift |
+| Spacing, corners | `Space.*`, `Corner.*` | Spacing.swift |
+| Motion | `Motion.*`, `Motion.resolved(_, reduceMotion:)` | Motion.swift |
+| Buttons | `pillButton(_:)`, `outlineButton(_:)`, `ChunkyButtonStyle` | ButtonStyles.swift |
+| A one-of choice in a list | `ChoiceRow` | Controls.swift |
+| A menu or select | `.actionMenu(…)`, `SelectButton`, `SelectRow` | ActionMenu.swift |
+| A sheet's close and header | `SheetClose`, `SheetHeader`, `CloseCircle` | Controls.swift |
+| A card | `homeGroupCard()`, `HomeTile` | HomeSections.swift |
+| A row that opens something | `HomeRow`, rows in `HomeRowGroup` | HomeCards.swift |
+| The chevron at a row's or tile's end | `HomeChevron` | HomeGlance.swift |
+| A meter | `MeterStyle`, `Bar` | MeterStyle.swift, DashboardView.swift |
+| Tabs | `UnderlineTabs` | UnderlineTabs.swift |
+| Empty and not-connected | `EmptyState`, `NotConnectedState` | Shared/Components |
+| The iPhone tab bar | `phoneTabBar`, `tabBarHidden`, `tabBarSpace` | PhoneTabBar.swift |
+
+Known duplicates still to fold in (2026-11-02 audit): three toasts (streak, badge, Resume), hand-rolled
+chosen-option rows in the sidebar, filters, Paper LBO, Networking, Welcome and Report a problem,
+chevrons outside Home, and type, spacing and corner literals in older screens.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -416,9 +455,9 @@ control reachable by keyboard on iPad and Mac.
 
 ### Don't:
 
-- **Don't** rebuild what Apple provides (tab bars, back buttons, sheets, menus, alerts, search
-  fields) as web-shaped views, or hide the system back button. (Menus and selects are the
-  exception: the Little-Glass Rule.)
+- **Don't** rebuild what Apple provides (back buttons, sheets, alerts, search fields) as
+  web-shaped views, or hide the system back button. (Menus, selects and the iPhone tab bar are the
+  exceptions: the Little-Glass Rule.)
 - **Don't** put Liquid Glass, blur or glows on content, or use inset grouped cells for questions.
 - **Don't** make a gesture the only way to do something.
 - **Don't** add features the website doesn't have (widgets, quick actions, Spotlight, Shortcuts,

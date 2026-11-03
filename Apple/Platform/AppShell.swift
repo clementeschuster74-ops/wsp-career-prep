@@ -35,8 +35,8 @@ import SwiftUI
 // role ("Preparing for"): it is set in Profile and settings (clemente, 2026-10-15).
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
-// - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
-//   2026-10-15; clemente's mockup): AI Coach, Questions, Home in the centre as the key action
+// - The web's 52 px top bar and its full-screen Menu become the bottom tab bar (owner,
+//   2026-10-15; clemente's mockup; drawn by the app since 2026-11-01, solid, PhoneTabBar.swift): AI Coach, Questions, Home in the centre as the key action
 //   (clemente, 2026-10-16), Explore, then Search at the trailing end. The destinations are one
 //   tap away instead of two (Menu, then the item) and always visible.
 // - The menu's Search row and its Pinned and History lists (three rows each, only when not empty)
@@ -68,7 +68,8 @@ import SwiftUI
 //   or the placement test while it runs) hide the tab bar, as the web at 375 px shows no menu bar
 //   there; their own bottom bar is the only one. A mock's Results and the placement results keep
 //   it.
-// Native touches: the tab bar minimizes while scrolling down (iOS 26) and comes back scrolling up.
+// Native touches: the tab bar hides while scrolling down and comes back scrolling up, and slides
+// across its tabs as the system's does (PhoneTabBar.swift).
 
 /// The navigation shell: the iPhone tab bar, or the iPad and Mac sidebar beside the workspace.
 struct AppShell: View {
@@ -171,8 +172,12 @@ struct AppShell: View {
         }
     }
 
-    /// Each destination's root screen (App.tsx:232-298).
-    @ViewBuilder private func root(_ page: Page) -> some View {
+    /// Each destination's root screen (App.tsx:232-298), with room for the iPhone tab bar.
+    private func root(_ page: Page) -> some View {
+        rootScreen(page).tabBarSpace().systemTabBarHidden()
+    }
+
+    @ViewBuilder private func rootScreen(_ page: Page) -> some View {
         switch page {
         case .progress: HomeView()
         case .path: YourPathView(stage: nil)
@@ -384,7 +389,8 @@ private struct RouteDestination: View {
 
     var body: some View {
         // A link to the route this screen was pushed with, after it moved on in place, rebuilds it.
-        withTabBarRule.id(router.rebuilds[route, default: 0])
+        // The system's glass bar stays hidden on pushed screens too; the app's bar keeps its room.
+        withTabBarRule.tabBarSpace().systemTabBarHidden().id(router.rebuilds[route, default: 0])
     }
 
     @ViewBuilder private var withTabBarRule: some View {
@@ -393,7 +399,7 @@ private struct RouteDestination: View {
         // shell sets nothing, so a screen that hides it while it runs is the only rule; a route
         // never changes, so neither does the branch.
         if ShellRules.isFocusScreen(route, in: content) {
-            screen.toolbarVisibility(.hidden, for: .tabBar)
+            screen.tabBarHidden()
         } else {
             screen
         }
@@ -590,6 +596,8 @@ private struct CompactShell: View {
     @State private var searchQuery = ""
     @State private var searchPresented = false
     @State private var exploreOn = false
+    /// What hides the app's tab bar (PhoneTabBar.swift).
+    @State private var tabBar = TabBarState()
     /// The tab destination shown last, where Back from a page under Explore leaves the router.
     @State private var lastTab: Page = .progress
     /// The page open under Explore, so Explore reopens on it after another tab (SH-05); nil on its list.
@@ -619,11 +627,14 @@ private struct CompactShell: View {
         TabView(selection: selection) {
             ForEach(Page.phoneTabs, id: \.self) { page in
                 Tab(value: ShellRules.CompactTab.page(page)) {
-                    if page == .coach {
-                        coachStack
-                    } else {
-                        stack(page)
+                    Group {
+                        if page == .coach {
+                            coachStack
+                        } else {
+                            stack(page)
+                        }
                     }
+                    .systemTabBarHidden()
                 } label: {
                     // Outline, as the web's menu draws every icon: iOS fills tab symbols otherwise.
                     Label { Text(page.label) } icon: { page.icon }
@@ -632,6 +643,7 @@ private struct CompactShell: View {
             }
             Tab(value: ShellRules.CompactTab.explore) {
                 exploreStack
+                    .systemTabBarHidden()
             } label: {
                 // The web's phone menu button (Lucide Menu), where Explore's pages live on the web
                 // (clemente, 2026-10-15).
@@ -643,6 +655,7 @@ private struct CompactShell: View {
             Tab(value: ShellRules.CompactTab.search) {
                 NavigationStack {
                     SearchView(query: $searchQuery, onOpenLesson: openLesson)
+                        .tabBarSpace()
                         // No big "Search" title: the tab already says where you are, so the chats
                         // start right under the field (clemente, 2026-10-16). The title stays for
                         // VoiceOver and the app switcher.
@@ -673,16 +686,14 @@ private struct CompactShell: View {
                         searchQuery, progress: progress, chats: chatStore, in: content,
                         router: router, bridge: bridge, openLesson: openLesson)
                 }
+                .systemTabBarHidden()
             } label: {
                 Label { Text("Search") } icon: { Image(icon: "lucide.search") }
                     .environment(\.symbolVariants, .none)
             }
         }
-        #if os(iOS)
-        // Never the minimized bar's floating button over a page: the long pages hide the bar as
-        // they scroll down instead (`hidesTabBarOnScroll`).
-        .tabBarMinimizeBehavior(.never)
-        #endif
+        .phoneTabBar(phoneTabs, selection: selection)
+        .environment(tabBar)
         .tint(.brand)
         .onChange(of: router.navigations) {
             if holding {
@@ -712,6 +723,14 @@ private struct CompactShell: View {
             searchPresented = true
             router.searching = false
         }
+    }
+
+    /// The app's tab bar's tabs, in the order and with the icons the system's had.
+    private var phoneTabs: [PhoneTab] {
+        Page.phoneTabs.map { PhoneTab(id: .page($0), label: $0.label, icon: $0.icon) } + [
+            PhoneTab(id: .explore, label: "Explore", icon: Image(icon: "lucide.menu")),
+            PhoneTab(id: .search, label: "Search", icon: Image(icon: "lucide.search")),
+        ]
     }
 
     private var selection: Binding<ShellRules.CompactTab> {
@@ -786,6 +805,7 @@ private struct CompactShell: View {
     private var exploreStack: some View {
         NavigationStack(path: explorePath) {
             ExploreView()
+                .tabBarSpace()
                 .navigationDestination(for: Page.self) { page in root(page) }
         }
     }

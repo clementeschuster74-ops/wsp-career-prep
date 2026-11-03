@@ -134,17 +134,18 @@ private struct UpRows: View {
     }
 }
 
-/// Up next (the hero's "Or instead", Home.tsx `useOtherSteps`): the plan's other steps, study
-/// sessions not started and the mock interviews AI Coach suggests, the AI's pick leading. It ends
-/// the first screen on iPhone. Nothing to offer: no section.
+/// Up next (the hero's "Or instead", Home.tsx `useOtherSteps`): of the plan's other steps, study
+/// sessions not started and the mock interviews AI Coach suggests, the one the AI picks (the first
+/// until it answers), as one card with a picture (the owner's mockup, 2026-11-01). It ends the
+/// first screen on iPhone. Nothing to offer: no section.
 struct UpNextSection: View {
     let data: HomeData
     let others: [HomeRules.Other]
-    /// How many of `others` to show: three on iPhone, five on iPad and Mac.
-    let limit: Int
 
     @Environment(GoalsStore.self) private var goals
+    @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Asked: Equatable {
         let body: String
@@ -153,10 +154,9 @@ struct UpNextSection: View {
     @State private var asked: Asked?
     @State private var requests = RequestMemo()
 
-    init(data: HomeData, others: [HomeRules.Other], limit: Int) {
+    init(data: HomeData, others: [HomeRules.Other]) {
         self.data = data
         self.others = others
-        self.limit = limit
     }
 
     var body: some View {
@@ -165,17 +165,78 @@ struct UpNextSection: View {
             NextStep.requestBody(others.map(\.step), learner)
         }
         let pick = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request, list: HomeRules.OTHERS_LIST)?.pick?.id
-        HomeTile("Up next", rows: true) {
-            UpRows(rows: HomeRules.leading(others, pickId: pick).prefix(limit).map(UpRow.init))
+        if let next = HomeRules.leading(others, pickId: pick).first {
+            card(UpRow(next))
+                .task(id: request) {
+                    guard NextStep.cachedPick(request, list: HomeRules.OTHERS_LIST) == nil else { return }
+                    try? await Task.sleep(for: .seconds(1))
+                    guard !Task.isCancelled else { return }
+                    let reply = await NextStep.askNextStep(request, list: HomeRules.OTHERS_LIST)
+                    guard !Task.isCancelled else { return }
+                    asked = Asked(body: request, pickId: reply?.id)
+                }
         }
-        .task(id: request) {
-            guard !others.isEmpty, NextStep.cachedPick(request, list: HomeRules.OTHERS_LIST) == nil else { return }
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled else { return }
-            let reply = await NextStep.askNextStep(request, list: HomeRules.OTHERS_LIST)
-            guard !Task.isCancelled else { return }
-            asked = Asked(body: request, pickId: reply?.id)
+    }
+
+    /// "Up next", the step's name in Title and its kind under it, the picture and the chevron (no
+    /// picture at accessibility sizes).
+    private func card(_ row: UpRow) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.snug))
+        return Button {
+            router.openAddress(row.to, in: catalog)
+        } label: {
+            HStack(spacing: Space.hair) {
+                layout {
+                    words(row)
+                    // Decoration: none at accessibility sizes, where it would take a line of its own.
+                    if !typeSize.isAccessibilitySize { picture }
+                }
+                HomeChevron()
+            }
+            .multilineTextAlignment(.leading)
+            // The chevron 12 pt from the edge, as the shortcut tiles'.
+            .padding([.vertical, .leading], Space.base)
+            .padding(.trailing, Space.snug)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .homeGroupCard()
+            .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Up next: \(row.label)")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func words(_ row: UpRow) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Up next")
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+                .padding(.bottom, Space.tight)
+            Text(verbatim: row.title)
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
+            if let detail = row.detail {
+                Text(verbatim: detail)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var picture: some View {
+        Image("home-upnext")
+            .resizable()
+            .scaledToFit()
+            .frame(height: 82)
+            .accessibilityHidden(true)
     }
 }
 
@@ -348,7 +409,6 @@ struct YourProgressSection: View {
         VStack(alignment: .leading, spacing: spacing) {
             CountsGrid(counts: counts)
             ScoreTrendView(progress: data.progress)
-                .environment(\.bentoTiles, true)
             WeakSpots(weak: weak)
             MockHistory(mocks: mocks, role: data.role)
         }
