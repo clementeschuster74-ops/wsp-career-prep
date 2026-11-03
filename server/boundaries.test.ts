@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { POST as drill } from '../api/drill/index.ts'
 import { POST as session } from '../api/session.ts'
 import { POST as interview } from '../api/interview.ts'
@@ -30,8 +30,6 @@ const providerReply = () =>
     ],
     usage: { prompt_tokens: 10, completion_tokens: 4 },
   })
-// The limiter is per process, so these tests share one client; only the rate tests set a real cap.
-beforeEach(() => vi.stubEnv('AI_RATE_PER_MIN', '100000'))
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
@@ -435,6 +433,8 @@ test('a client over its per-minute cap gets 429 with Retry-After while another c
   expect(await limited.json()).toMatchObject({ error: 'rate_limited' })
   expect(fetch).toHaveBeenCalledTimes(2)
   expect((await drill(from('203.0.113.8'))).status).toBe(200)
+  // Without the header (behind the gateway, which limits per IP itself) nobody is counted.
+  for (let i = 0; i < 3; i++) expect((await drill(request(chat))).status).toBe(200)
 })
 
 test('a body over 1 MiB gets 413 without a provider call', async () => {

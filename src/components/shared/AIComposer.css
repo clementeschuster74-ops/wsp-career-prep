@@ -251,6 +251,8 @@
   min-width: 0;
   padding-block: 4px;
   overflow-wrap: anywhere;
+  max-height: 30dvh;
+  overflow-y: auto;
 }
 .wsp-composer-chip b {
   margin-right: 6px;
