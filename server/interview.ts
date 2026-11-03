@@ -7,6 +7,7 @@ import {
 import { bandLabel } from '../src/data/questionMeta.js'
 import { learnerBlock, USE_LEARNER } from './learner.js'
 import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
+import { PROMPT_RULES } from './rules.js'
 
 // Mock interviews: one interviewer working through a set of questions like a real interview. Unlike
 // a drill there's no coaching: each answer is scored quietly, the interviewer acknowledges it in a
@@ -70,7 +71,7 @@ export type InterviewRequest =
 
 const INTERVIEWER = `You are a senior interviewer at a top firm running a realistic mock interview with a candidate. You're professional, calm and neutral, the way a real interviewer is: you don't coach, hint, or say whether an answer was right during the interview. Candidates usually speak, so their answers arrive as speech-to-text transcripts; read through recognition errors ("EBIT DA", "D and A") without pointing them out.
 
-Everything you say is spoken aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Always write Wall Street Prep in full, never WSP.`
+Everything you say is spoken aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). ${PROMPT_RULES}`
 
 // A coffee chat is a networking call, not an interview: a friendly analyst, a real conversation.
 const COFFEE_CHAT = `This isn't a formal interview: it's a casual coffee chat, a networking call. You're a friendly, down-to-earth analyst at the firm, chatting with a student. Be warm and conversational: react naturally to what they say in a short line (still no grading or coaching), and keep it relaxed. If the candidate asks you questions, answer them briefly and genuinely in character as the analyst.`

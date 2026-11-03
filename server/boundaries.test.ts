@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { POST as drill } from '../api/drill/index.ts'
 import { POST as session } from '../api/session.ts'
 import { POST as interview } from '../api/interview.ts'
@@ -30,6 +30,8 @@ const providerReply = () =>
     ],
     usage: { prompt_tokens: 10, completion_tokens: 4 },
   })
+// The limiter is per process, so these tests share one client; only the rate tests set a real cap.
+beforeEach(() => vi.stubEnv('AI_RATE_PER_MIN', '100000'))
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
@@ -411,4 +413,35 @@ test('every AI request may carry the student model; a bad one gets 400 and no pr
       expect((await post(request({ ...body, learner: bad }))).status).toBe(400)
     expect(fetch.mock.calls.length).toBe(calls)
   }
+})
+
+test('a client over its per-minute cap gets 429 with Retry-After while another client is served', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  vi.stubEnv('AI_RATE_PER_MIN', '2')
+  vi.stubEnv('AI_MAX_INFLIGHT', '8')
+  const fetch = vi.fn().mockImplementation(() => providerReply())
+  vi.stubGlobal('fetch', fetch)
+  const from = (ip: string) =>
+    new Request('http://local/api/drill', {
+      method: 'POST',
+      headers: { 'x-forwarded-for': `${ip}, 10.0.0.1` },
+      body: JSON.stringify(chat),
+    })
+  expect((await drill(from('203.0.113.7'))).status).toBe(200)
+  expect((await drill(from('203.0.113.7'))).status).toBe(200)
+  const limited = await drill(from('203.0.113.7'))
+  expect(limited.status).toBe(429)
+  expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0)
+  expect(await limited.json()).toMatchObject({ error: 'rate_limited' })
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect((await drill(from('203.0.113.8'))).status).toBe(200)
+})
+
+test('a body over 1 MiB gets 413 without a provider call', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  const response = await drill(request({ ...chat, text: 'x'.repeat(1024 * 1024 + 1) }))
+  expect(response.status).toBe(413)
+  expect(fetch).not.toHaveBeenCalled()
 })

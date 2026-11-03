@@ -122,6 +122,50 @@ test('blocked and quota-limited storage retains memory and warns without saved t
   expect(JSON.stringify(warn.mock.calls)).not.toMatch(/private learner text|secret detail/)
 })
 
+test('a backup round-trips through backupText, readBackup and restoreBackup', async () => {
+  const p = await import('./progress')
+  p.setNote('a', 'remember this')
+  p.toggleStar('b')
+  const text = p.backupText()
+  expect(p.readBackup(text).progress).toEqual(p.currentProgress())
+  p.resetProgress()
+  expect(p.currentProgress().notes).toEqual({})
+  p.restoreBackup(text)
+  expect(p.currentProgress().notes.a).toBe('remember this')
+  expect(p.currentProgress().starred.b).toBe(true)
+  expect(() => p.readBackup('{"kind":"other"}')).toThrow(/isn’t a backup/)
+})
+
+test('corrupt JSON in storage loads as empty progress without throwing', async () => {
+  localStorage.setItem(KEY, '{not json')
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const p = await import('./progress')
+  expect(p.currentProgress()).toEqual(empty())
+  p.toggleStar('a')
+  expect(p.currentProgress().starred.a).toBe(true)
+})
+
+test('a rejected write raises the save-failed flag and a later successful write clears it', async () => {
+  const p = await import('./progress')
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const seen: boolean[] = []
+  const read = () => seen.push(p.saveFailedNow())
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+  expect(p.saveFailedNow()).toBe(false)
+  p.setNote('a', 'kept in memory')
+  read()
+  write.mockRestore()
+  p.toggleStar('b') // still in memory only, so the tab never overwrites another tab's data
+  read()
+  p.resetProgress() // an explicit reset retries storage and recovers
+  read()
+  p.toggleStar('c')
+  expect(seen).toEqual([true, true, false])
+  expect(JSON.parse(localStorage.getItem(KEY)!).starred).toEqual({ c: true })
+})
+
 test('random JSON never makes validated learner state unsafe to traverse', async () => {
   const p = await import('./progress')
   let seed = 571

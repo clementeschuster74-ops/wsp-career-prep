@@ -1,5 +1,6 @@
 import { checkPlan, weeksUntil, type PlanRequest } from '../src/data/planSchema.js'
 import { askDeepSeek } from './deepseek.js'
+import { PROMPT_RULES } from './rules.js'
 import { learnerBlock, USE_LEARNER } from './learner.js'
 
 // The study plan's "brain": DeepSeek orders the student's weak spots and remaining questions into
@@ -54,7 +55,7 @@ const instructions = (req: PlanRequest) => {
 - Order, across the whole plan: every "story" question in week 1 or 2, and the study sessions for weak concepts in week 1 or 2; then every question the placement test got wrong or partly right; then untested "core" questions, weakest topic on the test first; then "core" ones scoring under 8; then the "stories" questions; only then "depth" questions. No "depth" question may come in a week before a "core" or missed one. Within that order, keep a week's questions to a few topics. Topics come in the order given, most important first.
 - Mock interviews: the "behavioral" mock in a week no earlier than the last week with a "story" or "stories" question; the "technical" mock in a week no earlier than the last week with a "core" question; the "final" mock only in the last week. Put each after the work it follows if there's room, and mention a mock in that week's focus, like "Valuation, then a mock interview".
 - "summary": at most 2 sentences and 45 words, plain and direct, to the candidate ("you"). Say what the plan does first and why, from the test results. Don't give counts or say whether the weekly goal is enough; the app adds that. Never promise readiness or results.
-- Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. Always write Wall Street Prep in full, never WSP.${
+- Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. ${PROMPT_RULES}${
     req.learner
       ? `
 - After the data comes what is known about the candidate's saved practice. Use it as context for the summary and for ordering within the rules above; it never overrides a rule. ${USE_LEARNER}`

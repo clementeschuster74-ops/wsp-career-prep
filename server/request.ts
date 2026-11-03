@@ -25,6 +25,30 @@ export const json = (status: number, value: unknown) =>
     headers: { 'Content-Type': 'application/json' },
   })
 
+// A sliding window of request times per client. Behind the packaged server x-forwarded-for is the
+// socket address it sets itself; the map is capped so a spoofed header cannot grow it without bound.
+const hits = new Map<string, number[]>()
+const WINDOW_MS = 60_000
+const MAX_CLIENTS = 5000
+// Seconds until this client may retry, or 0 when the request is within its limit.
+export function rateWait(request: Request, now = Date.now()) {
+  const configured = Number(process.env.AI_RATE_PER_MIN ?? 60)
+  const max = Number.isInteger(configured) && configured > 0 ? configured : 60
+  const key = request.headers.get('x-forwarded-for')?.split(',')[0].trim().slice(0, 64) || 'unknown'
+  if (hits.size > 100)
+    for (const [other, times] of hits)
+      if (times[times.length - 1] <= now - WINDOW_MS) hits.delete(other)
+  const recent = (hits.get(key) ?? []).filter((t) => t > now - WINDOW_MS)
+  hits.delete(key)
+  if (hits.size >= MAX_CLIENTS) hits.delete(hits.keys().next().value!)
+  if (recent.length >= max) {
+    hits.set(key, recent)
+    return Math.ceil((recent[0] + WINDOW_MS - now) / 1000)
+  }
+  hits.set(key, [...recent, now])
+  return 0
+}
+
 export class BodyTooLarge extends Error {}
 export async function readBounded(body: ReadableStream<Uint8Array> | null, limit: number) {
   if (!body) return ''
@@ -73,16 +97,18 @@ export async function endpoint<T>(
       }),
     )
   }
-  const error = (status: number, message: string, retry = false) => {
+  const error = (status: number, message: string, retry: boolean | number = false) => {
     const response = json(status, { error: message, requestId: id })
-    if (retry) response.headers.set('Retry-After', '1')
+    if (retry) response.headers.set('Retry-After', String(retry === true ? 1 : retry))
     return response
   }
   let response: Response
+  let wait = 0
   try {
     const configuredLimit = Number(process.env.AI_MAX_INFLIGHT ?? 8)
     const limit = Number.isInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 8
     if (aiDisabled() || !configured() || draining) response = error(503, 'ai_unavailable')
+    else if ((wait = rateWait(request))) response = error(429, 'rate_limited', wait)
     else if (active >= limit) response = error(503, 'ai_unavailable', true)
     else {
       const raw = await readBounded(request.body, 1024 * 1024)

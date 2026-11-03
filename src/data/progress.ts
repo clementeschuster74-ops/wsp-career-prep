@@ -625,6 +625,13 @@ const localDeletions = new Map<string, { revision?: number }>()
 const deletedSince = (sync: Sync, path: string, seen: number, observed: typeof localDeletions) =>
   (sync.deleted[path] ?? 0) > Math.max(seen, observed.get(path)?.revision ?? 0)
 let memoryOnly = false
+// True while a browser write is failing (full or blocked storage): changes then live only in this tab.
+let saveFailed = false
+const setSaveFailed = (failed: boolean) => {
+  if (saveFailed === failed) return
+  saveFailed = failed
+  notify()
+}
 const notify = () => listeners.forEach((l) => l())
 const seenBy = (change: Change) => Math.max(change.base, change.afterReset?.revision ?? 0)
 function apply(change: Change, store: Store): Store {
@@ -688,7 +695,8 @@ function transact(change: Change, optimistic = true): Promise<void> {
   const commit = () => {
     // The lock covers read, conflict resolution, ID allocation and the single durable write.
     const disk = load()
-    const current = memoryOnly ? committed : (disk ?? committed)
+    // A reset or restore replaces everything on purpose, so it may retry storage and recover.
+    const current = memoryOnly && !change.reset ? committed : (disk ?? committed)
     committed = apply(change, current)
     if (change.resetStamp) change.resetStamp.revision = committed.sync.revision
     for (const [path, stamp] of change.deleteStamps ?? [])
@@ -696,14 +704,18 @@ function transact(change: Change, optimistic = true): Promise<void> {
         stamp.revision = committed.sync.revision
     try {
       // After a rejected write, keep this tab's memory rather than overwrite another tab on recovery.
-      if (!memoryOnly)
+      if (!memoryOnly || change.reset) {
         localStorage.setItem(
           KEY,
           JSON.stringify({ ...committed.progress, v: 2, _sync: committed.sync }),
         )
+        memoryOnly = false
+        setSaveFailed(false)
+      }
     } catch {
       memoryOnly = true
       unavailable()
+      setSaveFailed(true)
     }
     pending.splice(pending.indexOf(change), 1)
     publish()
@@ -716,6 +728,7 @@ function transact(change: Change, optimistic = true): Promise<void> {
     // A disabled lock API has the same in-tab fallback as unavailable storage.
     memoryOnly = true
     unavailable()
+    setSaveFailed(true)
     commit()
   })
 }
@@ -1249,6 +1262,8 @@ export function progressWriteGuard(id?: string): () => boolean {
 
 export const currentProgress = () => progress
 export const useProgress = () => useSyncExternalStore(subscribe, currentProgress)
+export const saveFailedNow = () => saveFailed
+export const useSaveFailed = () => useSyncExternalStore(subscribe, saveFailedNow)
 
 // The latest drill's score out of 10, when there is one.
 export function lastScore(record?: DrillRecord) {
