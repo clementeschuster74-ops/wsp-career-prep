@@ -79,7 +79,7 @@ function SaveWarning() {
   return (
     <p
       role="status"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-lg border border-card-border bg-card p-3 text-[13px] break-words text-ink-strong shadow-md"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-lg border border-card-border bg-card p-3 text-[13px] break-words text-ink-strong shadow-md"
     >
       Progress couldn’t be saved in this browser. Use Download backup to keep a copy.
     </p>

@@ -145,7 +145,7 @@ test('corrupt JSON in storage loads as empty progress without throwing', async (
   expect(p.currentProgress().starred.a).toBe(true)
 })
 
-test('a rejected write raises the save-failed flag and a later successful write clears it', async () => {
+test('a rejected write raises the save-failed flag and an explicit reset clears it', async () => {
   const p = await import('./progress')
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   const seen: boolean[] = []

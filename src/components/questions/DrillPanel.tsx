@@ -712,7 +712,9 @@ export function DrillPanel({
                     onNext={onNext}
                   />
                   {m.shift && (
-                    <p className="mt-2 text-[13px] break-words text-card-body">{m.shift}</p>
+                    <p role="status" className="mt-2 text-[13px] break-words text-card-body">
+                      {m.shift}
+                    </p>
                   )}
                 </Fragment>
               ) : (

@@ -25,8 +25,10 @@ export const json = (status: number, value: unknown) =>
     headers: { 'Content-Type': 'application/json' },
   })
 
-// A sliding window of request times per client. Behind the packaged server x-forwarded-for is the
-// socket address it sets itself; the map is capped so a spoofed header cannot grow it without bound.
+// A sliding window of request times per client, keyed by x-forwarded-for. The packaged gateway
+// (resume-builder/server.py) limits per IP itself and does not forward that header, so this cap is
+// for the dev server and direct callers, and a request without the header is not counted (one shared
+// bucket would throttle every student together). The map is capped so a spoofed header cannot grow it.
 const hits = new Map<string, number[]>()
 const WINDOW_MS = 60_000
 const MAX_CLIENTS = 5000
@@ -34,7 +36,8 @@ const MAX_CLIENTS = 5000
 export function rateWait(request: Request, now = Date.now()) {
   const configured = Number(process.env.AI_RATE_PER_MIN ?? 60)
   const max = Number.isInteger(configured) && configured > 0 ? configured : 60
-  const key = request.headers.get('x-forwarded-for')?.split(',')[0].trim().slice(0, 64) || 'unknown'
+  const key = request.headers.get('x-forwarded-for')?.split(',')[0].trim().slice(0, 64)
+  if (!key) return 0
   if (hits.size > 100)
     for (const [other, times] of hits)
       if (times[times.length - 1] <= now - WINDOW_MS) hits.delete(other)
