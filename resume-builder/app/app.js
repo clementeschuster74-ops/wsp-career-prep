@@ -1139,7 +1139,7 @@ function applyResumePresentation() {
   $("[data-role-normal]")?.setAttribute("aria-pressed", String(!["roleBold", "roleItalic", "roleUnderline", "roleStrike"].some(key => activeDesign.format[key])));
   for (const button of $$("[data-design-color]")) button.setAttribute("aria-pressed", String(activeDesign.format[button.dataset.designKey]?.toLowerCase() === button.dataset.designColor));
   for (const button of $$("[data-template-choice]")) button.setAttribute("aria-pressed", String(preset === button.dataset.templateChoice));
-  $("#design-template-name").textContent = TEMPLATE_CHOICES.find(([id]) => id === preset)?.[1] || "WSP";
+  $("#design-template-name").textContent = TEMPLATE_CHOICES.find(([id]) => id === preset)?.[1] || "Wall Street Prep";
   if (!$("#template-gallery").hidden) renderTemplateGallery();
 }
 
@@ -3126,7 +3126,7 @@ function initializeCoachOrb() {
     orbVisible = localStorage.getItem(VOICE_ORB_VISIBILITY_KEY) !== "hidden";
     const saved = localStorage.getItem(VOICE_PALETTE_KEY);
     if ([...palette.options].some(option => option.value === saved)) palette.value = saved;
-  } catch { /* Cosmetic preferences are optional; keep WSP blue & mint. */ }
+  } catch { /* Cosmetic preferences are optional; keep Wall Street Prep blue & mint. */ }
   setCoachOrbVisible(orbVisible);
   $("#coach-orb-toggle").addEventListener("click", () => {
     const visible = $("#coach-live-session").hidden;

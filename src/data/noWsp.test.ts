@@ -22,9 +22,9 @@ const code = (source: string) =>
     .replace(/from\s+'[^']*'/g, '')
 
 test('no visible text or prompt says WSP', () => {
-  const files = [...walk('src'), ...walk('server')].filter(
-    (f) => /\.tsx?$/.test(f) && !/\.test\./.test(f),
-  )
+  const files = [...walk('src'), ...walk('server')]
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+    .concat('resume-builder/app/index.html')
   expect(files.length).toBeGreaterThan(100)
   const found = files.flatMap((file) =>
     code(readFileSync(file, 'utf8'))
