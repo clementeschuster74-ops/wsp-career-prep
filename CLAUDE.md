@@ -88,3 +88,6 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 
 Outcome first in one or two lines, then a few bullets: what changed, what was checked, what needs a
 decision. Prefer a screenshot or table to prose. Link files as `path:line`.
+
+Emails and messages drafted for the owner: open with "Hello <name>," and close with "Sincerely,";
+plain human wording, no bold.
