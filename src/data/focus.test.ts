@@ -1,4 +1,11 @@
-import { conceptsOf, conceptsUnderstood, focusAreas, questionsFor } from './focus'
+import {
+  CONCEPTS,
+  conceptShift,
+  conceptsOf,
+  conceptsUnderstood,
+  focusAreas,
+  questionsFor,
+} from './focus'
 import type { PointResult } from './drill'
 import type { DrillRecord } from './progress'
 import { questionByNumber } from './questions'
@@ -165,4 +172,28 @@ test("an attempt moved from a merged question counts for its score, not for the 
   const both = focusAreas(history(miss('ACC-5'), moved(miss('ACC-6'))), {})
   expect(both.concepts).toEqual([])
   expect(both.questions.map((p) => p.question.number)).toEqual(['ACC-6', 'ACC-5'])
+})
+
+test('conceptShift names the first concept whose standing a drill changed, else nothing', () => {
+  const x = questionByNumber('ACC-1')!
+  const [concept] = conceptsOf(x)
+  const drillOf = (result: PointResult): Record<string, DrillRecord> => ({
+    [x.id]: {
+      verdict: result === 'hit' ? 'ready' : 'almost',
+      at: 1,
+      asked: [],
+      attempts: [
+        {
+          at: 1,
+          verdict: result === 'hit' ? 'ready' : 'almost',
+          points: conceptsOf(x).map(() => result),
+        },
+      ],
+    } as DrillRecord,
+  })
+  expect(conceptShift(x, {}, {})).toBeNull()
+  expect(conceptShift(x, drillOf('missed'), drillOf('missed'))).toBeNull()
+  expect(conceptShift(x, drillOf('missed'), drillOf('hit'))).toContain('needs work, now solid')
+  expect(conceptShift(x, {}, drillOf('hit'))).toContain(`first drill, now solid`)
+  expect(CONCEPTS[concept]).toBeDefined()
 })

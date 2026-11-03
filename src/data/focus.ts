@@ -142,6 +142,27 @@ export function conceptRecords(
   })
 }
 
+const STANDING_WORD = { 'not-drilled': 'new', solid: 'solid', 'needs-work': 'needs work' } as const
+
+// One line on how a drill moved the student's standing on the question's concepts, when it did:
+// "Discount rate: needs work, now solid." Says nothing when no concept changed.
+export function conceptShift(
+  x: Question,
+  before: Record<string, DrillRecord>,
+  after: Record<string, DrillRecord>,
+): string | null {
+  const ids = [...new Set(conceptsOf(x))]
+  const was = conceptRecords(ids, before)
+  const now = conceptRecords(ids, after)
+  const moved = now.findIndex(
+    (r, i) => r.standing !== was[i].standing && r.standing !== 'not-drilled',
+  )
+  if (moved < 0) return null
+  const title = CONCEPTS[ids[moved]]?.title ?? ids[moved]
+  const from = was[moved].standing
+  return `${title}: ${from === 'not-drilled' ? 'first drill' : STANDING_WORD[from]}, now ${STANDING_WORD[now[moved].standing]}.`
+}
+
 export type WeakConcept = {
   concept: Concept
   // Left shaky in a study session; understood in one since the misses (time to test it).
