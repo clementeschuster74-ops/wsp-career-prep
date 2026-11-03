@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen, Lightbulb, RotateCcw, X } from 'lucide-react'
 import { bandLabel } from '@/data/questionMeta'
-import { lazy, Suspense, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import {
   coachTurn,
   explainFromKeyPoints,
@@ -19,11 +19,12 @@ import {
   wantsRetry,
   type DrillScore,
 } from '@/data/drill'
-import { conceptRecords } from '@/data/focus'
+import { conceptRecords, conceptShift } from '@/data/focus'
 import {
   drillHistory,
   newConversation,
   progressWriteGuard,
+  currentProgress,
   recordDrill,
   recordSessionConcept,
   saveConversation,
@@ -57,7 +58,7 @@ const QuestionPicker = lazy(() => import('../session/QuestionPicker'))
 // Wandering past the question twice earns an offer to continue in the question's study session.
 type Msg =
   | { id: number; from: 'coach' | 'student'; text: string }
-  | { id: number; from: 'result'; score: DrillScore; text: string }
+  | { id: number; from: 'result'; score: DrillScore; text: string; shift: string | null }
   | { id: number; from: 'handoff'; text: string }
 
 // While answering: `attempt` 1, or 2 after coaching (`first` is how attempt 1 scored). `reasked`
@@ -248,6 +249,7 @@ export function DrillPanel({
         // Taught it, or answered with the answer on screen: helped. A hint: Almost There at best.
         if (stage.helped || peeked) score = markHelped(score)
         else if (stage.hints) score = markHinted(score)
+        const drillsBefore = currentProgress().drills
         recordDrill(
           x.id,
           {
@@ -260,12 +262,13 @@ export function DrillPanel({
           },
           asked,
         )
+        const shift = conceptShift(x, drillsBefore, currentProgress().drills)
         const close =
           (fromAI && ai.reply) ||
           (stage.helped || peeked
             ? 'Good, that’s the answer in your own words.'
             : 'Here’s how you did.')
-        add({ from: 'result', score, text: close })
+        add({ from: 'result', score, text: close, shift })
         setStage({ kind: 'done', score, drift: 0 })
         return { say: close, finished: true }
       }
@@ -691,23 +694,27 @@ export function DrillPanel({
                   </p>
                 </div>
               ) : m.from === 'result' ? (
-                <ResultCard
-                  key={m.id}
-                  className={arrived(m.id) || undefined}
-                  score={m.score}
-                  debrief={m.text}
-                  ideal={x.a}
-                  framework={x.framework}
-                  // Once the study stage has started, another click would only open a second conversation
-                  onStudy={stage.kind === 'study' ? undefined : openStudy}
-                  // A retry is asked in one of the question's other wordings, when it has them
-                  onRetry={() => {
-                    const next = pickWording(base, drillHistory(base.id)?.asked, asked)
-                    setAsked(next)
-                    restartWith(`Sure. From the top: ${next}`)
-                  }}
-                  onNext={onNext}
-                />
+                <Fragment key={m.id}>
+                  <ResultCard
+                    className={arrived(m.id) || undefined}
+                    score={m.score}
+                    debrief={m.text}
+                    ideal={x.a}
+                    framework={x.framework}
+                    // Once the study stage has started, another click would only open a second conversation
+                    onStudy={stage.kind === 'study' ? undefined : openStudy}
+                    // A retry is asked in one of the question's other wordings, when it has them
+                    onRetry={() => {
+                      const next = pickWording(base, drillHistory(base.id)?.asked, asked)
+                      setAsked(next)
+                      restartWith(`Sure. From the top: ${next}`)
+                    }}
+                    onNext={onNext}
+                  />
+                  {m.shift && (
+                    <p className="mt-2 text-[13px] break-words text-card-body">{m.shift}</p>
+                  )}
+                </Fragment>
               ) : (
                 <div key={m.id} className={cn('space-y-3', arrived(m.id))}>
                   <p className="text-[15px] leading-[1.6] text-ink">{m.text}</p>
