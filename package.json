@@ -18,6 +18,7 @@
     "build:api": "node scripts/build-api.mjs",
     "build:coach": "node scripts/build-coach.mjs",
     "build:resume": "node scripts/build-resume.mjs",
+    "sync:css": "node scripts/sync-shared-css.mjs",
     "start:workspace": "python3 resume-builder/launch.py"
   },
   "dependencies": {

@@ -99,7 +99,7 @@ export function MyQuestionDialog({
     'mt-1.5 block w-full rounded-lg border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder'
   const border = (bad?: string) => (bad ? 'border-weak' : 'border-control-border')
   const select =
-    'mt-1.5 block min-h-11 w-full truncate rounded-lg border border-control-border bg-surface pl-3 text-[14px] text-ink hover:border-card-border-hover'
+    'mt-1.5 block min-h-11 w-full rounded-lg border border-control-border bg-surface pl-3 text-[14px] text-ink hover:border-card-border-hover'
   const label = 'block text-[13px] font-semibold text-ink-strong'
   // An error under its field, read out with it.
   const error = (key: keyof typeof errors) =>

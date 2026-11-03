@@ -317,7 +317,7 @@ function Select({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="min-h-11 min-w-0 flex-1 basis-28 truncate rounded-lg border border-control-border bg-surface py-2 pl-3 text-[13px] leading-5 text-ink-strong hover:bg-row"
+      className="min-h-11 min-w-0 flex-1 basis-28 rounded-lg border border-control-border bg-surface py-2 pl-3 text-[13px] leading-5 text-ink-strong hover:bg-row"
     >
       {children}
     </select>

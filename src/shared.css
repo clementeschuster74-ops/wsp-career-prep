@@ -1,0 +1,74 @@
+/* What the web app, the Resume Builder app and the AI Coach share. src/index.css imports this file;
+   `node scripts/sync-shared-css.mjs` copies it between the shared:start and shared:end markers of
+   resume-builder/app/styles.css and coach/embedded.css (the Resume and Coach servers serve a fixed
+   list of files, so an @import there would have nothing to fetch; `--check` fails when a copy
+   drifts). Edit it here, never in a copy. */
+
+/* Motion: one set of durations and one easing (DESIGN.md, Motion). */
+:root {
+  --motion-feedback: 120ms;
+  --motion-reveal: 180ms;
+  --motion-disclosure: 220ms;
+  --motion-morph: 320ms;
+  --motion-grow: 480ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* "Working on it" dots (Thinking.tsx; the Coach's streaming mark): a slow fade, never a bounce. */
+@keyframes wsp-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.wsp-typing-dot {
+  animation: wsp-typing 1.2s ease-in-out infinite;
+}
+.wsp-typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.wsp-typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Touch screens: every control is at least 44px. :where() keeps this at zero specificity, so a
+   control sized by its own rule, or already larger, keeps that. */
+@media (pointer: coarse) {
+  :where(
+    :is(
+      button,
+      summary,
+      select,
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']),
+      [role='button'],
+      [role='tab'],
+      [role='menuitem'],
+      [role='option']
+    ):not(.sr-only)
+  ) {
+    min-height: 44px;
+  }
+  :where(:is(button, [role='button'], [role='tab']):not(.sr-only, [role='switch'])) {
+    min-width: 44px;
+  }
+}
+
+/* Reduced motion: nothing animates or glides. Indicators say their state without moving (the dots
+   stand still, the orb gets a ring: Orb.css). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .wsp-typing-dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}

@@ -263,5 +263,5 @@ export function Input(props: ComponentProps<'input'>) {
 
 // A select drawn like the fields around it; its chevron is every select's (index.css).
 export function Select(props: ComponentProps<'select'>) {
-  return <select {...props} className={cn(FIELD, 'truncate')} />
+  return <select {...props} className={FIELD} />
 }

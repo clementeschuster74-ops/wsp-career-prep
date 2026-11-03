@@ -29,7 +29,8 @@ import { MOCK_NAME, PASS, mockKindOf, mockResult } from '@/data/behavioral'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
 import { useSpeech } from '@/lib/speech'
-import { AIComposer, Typing } from '../shared/AIComposer'
+import { AIComposer } from '../shared/AIComposer'
+import { Thinking } from '../shared/Thinking'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { navigate } from '@/lib/router'
@@ -415,7 +416,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
                   </div>
                 ),
               )}
-              {busy && <Typing label="Interviewer is thinking" />}
+              {busy && <Thinking label="Interviewer is thinking" />}
             </section>
           )}
           {/* Pinned, so where the stage has to scroll (a narrow, short screen) the controls stay in view */}

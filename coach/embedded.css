@@ -1,3 +1,79 @@
+/* shared:start (src/shared.css, copied by scripts/sync-shared-css.mjs) */
+/* What the web app, the Resume Builder app and the AI Coach share. src/index.css imports this file;
+   `node scripts/sync-shared-css.mjs` copies it between the shared:start and shared:end markers of
+   resume-builder/app/styles.css and coach/embedded.css (the Resume and Coach servers serve a fixed
+   list of files, so an @import there would have nothing to fetch; `--check` fails when a copy
+   drifts). Edit it here, never in a copy. */
+
+/* Motion: one set of durations and one easing (DESIGN.md, Motion). */
+:root {
+  --motion-feedback: 120ms;
+  --motion-reveal: 180ms;
+  --motion-disclosure: 220ms;
+  --motion-morph: 320ms;
+  --motion-grow: 480ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* "Working on it" dots (Thinking.tsx; the Coach's streaming mark): a slow fade, never a bounce. */
+@keyframes wsp-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.wsp-typing-dot {
+  animation: wsp-typing 1.2s ease-in-out infinite;
+}
+.wsp-typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.wsp-typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Touch screens: every control is at least 44px. :where() keeps this at zero specificity, so a
+   control sized by its own rule, or already larger, keeps that. */
+@media (pointer: coarse) {
+  :where(
+    :is(
+      button,
+      summary,
+      select,
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']),
+      [role='button'],
+      [role='tab'],
+      [role='menuitem'],
+      [role='option']
+    ):not(.sr-only)
+  ) {
+    min-height: 44px;
+  }
+  :where(:is(button, [role='button'], [role='tab']):not(.sr-only, [role='switch'])) {
+    min-width: 44px;
+  }
+}
+
+/* Reduced motion: nothing animates or glides. Indicators say their state without moving (the dots
+   stand still, the orb gets a ring: Orb.css). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .wsp-typing-dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+/* shared:end */
 /* The interview workspace owns the brand and primary destinations. */
 html[data-embedded-host],
 html[data-embedded-host] body {
@@ -913,35 +989,7 @@ html[data-embedded-host='coach']
     0 3px,
     8px 3px,
     16px 3px;
-  animation: wsp-coach-dots 1s ease-in-out infinite;
-}
-@keyframes wsp-coach-dots {
-  0%,
-  60%,
-  100% {
-    background-position:
-      0 3px,
-      8px 3px,
-      16px 3px;
-  }
-  15% {
-    background-position:
-      0 0,
-      8px 3px,
-      16px 3px;
-  }
-  30% {
-    background-position:
-      0 3px,
-      8px 0,
-      16px 3px;
-  }
-  45% {
-    background-position:
-      0 3px,
-      8px 3px,
-      16px 0;
-  }
+  animation: wsp-typing 1.2s ease-in-out infinite;
 }
 html[data-embedded-host='coach'][data-reduced-motion='true'] .coach-jump-latest::before {
   animation: none;
@@ -1381,7 +1429,7 @@ html[data-embedded-host] .coach-history-menu > button.danger {
 @media (prefers-reduced-motion: no-preference) {
   .coach-history-menu,
   .coach-attachment-popover {
-    animation: wsp-coach-menu-open 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: wsp-coach-menu-open var(--motion-reveal) var(--motion-ease-out);
   }
 }
 @media (prefers-reduced-motion: reduce) {

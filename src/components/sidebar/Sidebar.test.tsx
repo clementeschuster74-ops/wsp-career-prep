@@ -282,7 +282,7 @@ test('History lists study sessions, mocks and unpinned chats, newest first, live
   const titles = (group: string) =>
     within(panel.getByRole('region', { name: group }))
       .getAllByRole('button')
-      .map((b) => b.querySelector('.truncate')!.textContent)
+      .map((b) => b.querySelector('.wrap-anywhere')!.textContent)
   const done = findLesson('acc-fs-1')!.lesson.title
   const started = findLesson('acc-fs-4')!.lesson.title
   // By last activity, not status or book order, each group counted; pinned chats stay in Pinned
@@ -347,7 +347,7 @@ test('Pinned lists the pinned chats and opens one in Ask', async () => {
   await user.click(screen.getByRole('button', { name: 'Pinned' }))
   const panel = within(screen.getByRole('dialog', { name: 'Pinned' }))
   expect(
-    panel.getAllByRole('button').map((b) => b.querySelector('.truncate')?.textContent),
+    panel.getAllByRole('button').map((b) => b.querySelector('.wrap-anywhere')?.textContent),
   ).toEqual(['LBO returns'])
   await user.click(panel.getByRole('button', { name: /^LBO returns/ }))
   expect(window.location.pathname).toBe('/ask')

@@ -774,8 +774,8 @@
     },
     {
       "path": "styles.css",
-      "bytes": 211720,
-      "sha256": "80bf5849d1c09121882ae985719a1382bcd3831d8c9e3bc7cdbea29638eef267"
+      "bytes": 213132,
+      "sha256": "0c849828a602d537000f741db1401a389058a25b04a6c62c8b421df8a8c4594b"
     },
     {
       "path": "sync.mjs",

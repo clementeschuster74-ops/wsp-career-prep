@@ -26,7 +26,8 @@ import { aiSession } from '@/lib/sessionAI'
 import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { useSpeech } from '@/lib/speech'
-import { AIComposer, Typing, attachQuestion, useComposerFiles } from '../shared/AIComposer'
+import { AIComposer, attachQuestion, useComposerFiles } from '../shared/AIComposer'
+import { Thinking } from '../shared/Thinking'
 import { useLiveComposer } from '@/lib/liveVoice'
 import { LiveVoiceOrb } from '../shared/LiveVoice'
 import { Breadcrumb } from '../shared/Breadcrumb'
@@ -482,7 +483,7 @@ export function SessionView({
                   </div>
                 ),
               )}
-              {typing && <Typing label="Coach is typing" />}
+              {typing && <Thinking label="Coach is typing" />}
             </div>
             <div ref={endRef} />
           </div>

@@ -527,25 +527,6 @@ function ActionsMenu({ actions, disabled }: { actions: Action[]; disabled: boole
   )
 }
 
-// The calm "working on it" mark in every AI conversation: three dots that fade in turn (still
-// under reduced motion). `children` is visible text; otherwise `label` is read to screen readers.
-export function Typing({ label, children }: { label: string; children?: ReactNode }) {
-  return (
-    <p
-      role="status"
-      className="enter-fade flex items-center gap-2 py-2 text-[13.5px] text-muted"
-      aria-label={label}
-    >
-      {children ?? <span className="sr-only">{label}</span>}
-      <span className="flex gap-1" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="wsp-typing-dot size-1.5 rounded-full bg-icon-muted" />
-        ))}
-      </span>
-    </p>
-  )
-}
-
 // Voice in study and setup: each reply is read aloud, then the mic opens and the words fill the
 // field (a pause sends them, see AIComposer). Mute turns off only the mic; typing takes over from
 // the mic until the next reply or a press of the mic toggle. Plain dictation (voice off) never
