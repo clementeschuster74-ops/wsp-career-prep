@@ -1,4 +1,5 @@
 import { askDeepSeekJson } from './deepseek.js'
+import { PROMPT_RULES } from './rules.js'
 import { checkLearner } from './learner.js'
 
 // Progress's recommended next step: the browser sends the steps it can open right now (best first
@@ -31,7 +32,7 @@ const SYSTEM = `You choose a finance interview candidate's next step in Wall Str
 
 Pick the one candidate that will most improve their interview readiness now. Finishing unfinished work and following their study plan usually come first; weigh the interview date, weak spots, low scores and what they did recently (don't send them back to something they just did well). Keep the app's default unless the facts give a clear reason to choose another.
 
-Reply with "id": one candidate id exactly as given, and "reason": one sentence of at most 25 words, to the candidate ("you"), that cites only facts present in the input. Results show as Shaky, Almost There or Nailed It, never as numbers. Never say you have a profile or data. Never invent numbers, scores, dates or features. Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. Always write Wall Street Prep in full, never WSP.`
+Reply with "id": one candidate id exactly as given, and "reason": one sentence of at most 25 words, to the candidate ("you"), that cites only facts present in the input. Results show as Shaky, Almost There or Nailed It, never as numbers. Never say you have a profile or data. Never invent numbers, scores, dates or features. Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. ${PROMPT_RULES}`
 
 // A checked pick; throws when the model's reply isn't one.
 export async function nextStepTurn(req: NextRequest): Promise<NextReply> {

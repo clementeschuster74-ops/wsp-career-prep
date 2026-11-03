@@ -1,6 +1,7 @@
 import { drillAttemptReply, drillExplainReply, drillChatReply } from '../src/data/aiReplies.js'
 import { learnerBlock, USE_LEARNER } from './learner.js'
 import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
+import { PROMPT_RULES } from './rules.js'
 
 // The drill's "brain": one interviewer who asks a single question, judges each answer against its
 // key points (content) and its answer framework (delivery), coaches one retry when the answer falls short, and closes with a spoken debrief. It
@@ -66,7 +67,7 @@ How to judge delivery (separately from content):
 - "pass" or "fail". Fail only for a real structural problem a good interviewer would notice: buried the answer, jumped around so the logic is hard to follow, or rambled well past what the question needed. Don't fail for filler words, small hesitations, or speech-to-text noise; this is spoken, and natural speech is fine.
 - Content and delivery are independent: a wrong answer can still be well built, and a complete one can be badly built.
 
-Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Always write Wall Street Prep in full, never WSP.`
+Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). ${PROMPT_RULES}`
 
 function questionBlock(q: QuestionIn) {
   const must = q.keyPoints.filter((p) => !/^Watch out:/i.test(p))

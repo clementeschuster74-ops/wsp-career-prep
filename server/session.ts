@@ -2,6 +2,7 @@ import { sessionReply } from '../src/data/aiReplies.js'
 import { bandLabel } from '../src/data/questionMeta.js'
 import { learnerBlock, USE_LEARNER } from './learner.js'
 import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
+import { PROMPT_RULES } from './rules.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
 // turn it replies, says which concept it's on, and marks a concept understood or shaky once its
@@ -55,7 +56,7 @@ How a session goes:
 - When every concept is marked, wrap up: name what they've got, and suggest testing themselves with a drill (from Home or Questions). Then keep helping if they ask more.
 - Treat speech-to-text quirks ("EBIT DA", "D and A") as what they obviously mean, without pointing them out.
 
-Write for the screen and for being read aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Always write Wall Street Prep in full, never WSP. Keep replies under 90 words, and usually end with a question.`
+Write for the screen and for being read aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). ${PROMPT_RULES} Keep replies under 90 words, and usually end with a question.`
 
 // Added to the tutor's instructions when the request carries the student model.
 const TUTOR_LEARNER = `You are also given what is known about the student's saved practice. Tailor the session to it: start from their weak concepts and the stage they are working on, connect ideas to questions they found Shaky, don't re-teach what they've Nailed, and mind the days to their interview. ${USE_LEARNER}`
