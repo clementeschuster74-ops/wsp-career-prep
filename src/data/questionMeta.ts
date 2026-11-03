@@ -51,7 +51,8 @@ export const TIER_LABEL = Object.fromEntries(LIST_TIERS.map((t) => [t.id, t])) a
 
 // The Question Bank's sort orders; by number, low to high, is the default. Frequency is how often it
 // comes up for the role (always, then usually, then the rest). Ties go by number. Questions
-// without a score go last in either score order.
+// without a score go last in either score order. Review is the weakest drill first, the longest
+// since drilled breaking ties.
 export const SORTS = [
   { id: 'number', label: '#: low to high' },
   { id: 'number-desc', label: '#: high to low' },
@@ -61,6 +62,7 @@ export const SORTS = [
   { id: 'difficulty-asc', label: 'Difficulty: easiest first' },
   { id: 'score-desc', label: 'Score: high to low' },
   { id: 'score-asc', label: 'Score: low to high' },
+  { id: 'review', label: 'Review: weakest and oldest first' },
 ] as const
 export type SortId = (typeof SORTS)[number]['id']
 

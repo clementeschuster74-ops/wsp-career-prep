@@ -117,10 +117,34 @@ test('every role and sort retains search/filter result order, ties, own question
       for (const filter of filters) {
         const expected = all.filter((x) => legacy(x) && filter(x))
         const actual = all.filter((x) => matchesSearch(x, q) && filter(x))
-        for (const { id: sort } of SORTS)
+        for (const { id: sort } of SORTS.filter((s) => s.id !== 'review'))
           expect(orderQuestions(actual, sort, role, drills, topicOf).map((x) => x.id)).toEqual(
             before(expected, sort, role, drills, topicOf).map((x) => x.id),
           )
       }
     }
 }, 20_000)
+
+test('review order puts the weakest drill first, the longest undrilled-since breaking ties, unscored last', () => {
+  const q = (n: string) =>
+    ({ id: n, number: n, lesson: '', q: n, a: '', difficulty: 'easy' }) as Question
+  const attempt = (verdict: 'hit' | 'missed', at: number) => ({
+    verdict,
+    at,
+    asked: [],
+    attempts: [{ at, verdict, points: [verdict === 'hit' ? 'hit' : 'missed'] }],
+  })
+  const drills = {
+    a: attempt('hit', 10),
+    b: attempt('missed', 30),
+    c: attempt('missed', 20),
+  } as unknown as Record<string, DrillRecord>
+  const order = orderQuestions(
+    [q('a'), q('b'), q('c'), q('d')],
+    'review',
+    'Investment Banking',
+    drills,
+    () => 'Accounting',
+  )
+  expect(order.map((x) => x.id)).toEqual(['c', 'b', 'a', 'd'])
+})
