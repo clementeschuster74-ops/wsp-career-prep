@@ -209,6 +209,7 @@ import Synchronization
     /// Clears everything (Reset on Progress, and tests). Results of work started before it are stale.
     func resetProgress() {
         update(Progress.State(), reset: true)
+        DraftStore.shared.clearAll()
     }
 
     /// Everything here as a backup file's text.
@@ -219,6 +220,7 @@ import Synchronization
     /// Replaces everything with a backup's contents; a file that isn't one throws and changes nothing.
     func restoreBackup(_ json: String, in catalog: Catalog) throws {
         update(try Progress.readBackup(json, in: catalog).progress, reset: true)
+        DraftStore.shared.clearAll()
     }
 
     // MARK: Own questions

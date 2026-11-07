@@ -761,11 +761,12 @@ cap, and where, is R:
   (`resume-builder/server.py:192`, `resume-builder/server.py:215-217`). V
 - **Per instance.** Each instance keeps its own counters, so more instances multiply the limits.
   One instance is assumed. R
-- **Probably one shared bucket.** With `WSP_TRUSTED_PROXY_CIDRS` unset, the client IP is the TCP
-  peer and `X-Forwarded-For` is ignored (`resume-builder/server.py:148-154`,
-  `resume-builder/server.py:652-653`). V On Render the peer is the platform's proxy, so all
-  visitors likely share one 60-call bucket; Render's proxy address ranges would be needed to fix
-  that. R
+- **Per visitor on Render.** On Render (`RENDER=true`) the client address is Cloudflare's
+  `CF-Connecting-IP`; `X-Forwarded-For` is not trusted there because Render appends to what the
+  visitor sent. Each address also gets `AI_IP_DAILY_UNITS` (300) of the daily budget,
+  `WSP_MAX_REQUESTS_PER_CLIENT` (6) request slots, and per-address caps on usage events,
+  reports and document renders. Without that header everyone shares the proxy's address and only
+  the overall caps apply (`resume-builder/server.py`, `client_ip`/`client_key`). R
 - **Classified by exact path.** Paid routes are matched on the decoded path, so `/api/` and
   `/coach-api/` paths with `;` parameters get 404 (`resume-builder/server.py:635-636`): the Resume
   engine ignores such parameters (`runtime/resume/server.py:469`) and they would otherwise skip
