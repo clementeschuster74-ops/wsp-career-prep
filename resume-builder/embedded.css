@@ -28,9 +28,9 @@
   --color-weak: #b42318;
 }
 :root[data-wsp-theme='dark'] {
-  --color-page: #0f1216;
-  --color-surface: #1b2025;
-  --color-on-ink: #0f1318;
+  --color-page: #0b1424;
+  --color-surface: #101c31;
+  --color-on-ink: #0b1424;
   --color-ink-strong: #f2f4f6;
   --color-ink: #e6e9ed;
   --color-muted: #c2c9d0;
@@ -38,16 +38,16 @@
   --color-icon-muted: #bcc4cb;
   --color-icon-faint: #a6afb7;
   --color-control-border: #6b7783;
-  --color-tab: #2a3037;
+  --color-tab: #23324d;
   --color-search-icon: #bcc4cb;
   --color-search-placeholder: #bcc4cb;
-  --color-row: #222830;
-  --color-card-border: #262b31;
-  --color-card-border-hover: #3a414a;
+  --color-row: #172741;
+  --color-card-border: #1e2c46;
+  --color-card-border-hover: #31425f;
   --color-card-body: #c2c9d0;
-  --color-brand: #86d3f7;
-  --color-brand-soft: #12354a;
-  --color-focus: #86d3f7;
+  --color-brand: #3fdcf2;
+  --color-brand-soft: #0e3550;
+  --color-focus: #3fdcf2;
   --color-shaky: #e0a42c;
   --color-progress: #8cd6ab;
   --color-weak: #f0756d;
