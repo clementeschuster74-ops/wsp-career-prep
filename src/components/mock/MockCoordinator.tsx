@@ -7,6 +7,7 @@ import {
   BEHAVIORAL,
   DEFAULT_SETUP,
   DIFFICULTIES,
+  difficultyOf,
   FORMATS,
   LENGTHS,
   listSetup,
@@ -143,7 +144,7 @@ function pickedLine(x: Suggestion, role: Role, available: number | null) {
   // A format runs a fixed script at a set pace, so it has no difficulty to name
   const pace = x.setup.format
     ? `about ${FORMATS[x.setup.format].seconds} seconds an answer`
-    : `${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty`
+    : `${difficultyOf(x.setup.difficulty).label.toLowerCase()} difficulty`
   return [
     `Here’s your interview: ${x.title}, ${size} ${n === 1 ? 'question' : 'questions'} (${x.time}), ${pace}.${topUp(x.setup, role, available)}`,
     x.note,

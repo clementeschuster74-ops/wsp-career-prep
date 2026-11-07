@@ -724,6 +724,9 @@ class Tracker:
                 self.log('tracker: the saved history could not be read; starting again')
             firms = {s['firm'] for s in self.registry}
             for jid, job in list(self.state['jobs'].items()):
+                if not isinstance(job, dict) or not isinstance(job.get('src', []), list):
+                    del self.state['jobs'][jid]  # A damaged entry must not stop the feed from starting.
+                    continue
                 job['src'] = [s for s in job.get('src', []) if s in self.by_id]
                 if job.get('firm') not in firms or (not job['src'] and not job.get('closed')):
                     del self.state['jobs'][jid]

@@ -168,7 +168,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       return save(next)
     }
     if (closing) next.rounds[r].turns.push({ from: 'coach', text: closing })
-    if (r < rounds - 1 && q) return save(next)
+    // A full round before the last breaks for the next interviewer; nextQuestion is undefined
+    // here precisely because the round is full, so it can't gate the break.
+    if (r < rounds - 1 && next.rounds[r].answers.length >= perRound) return save(next)
     return finish(next)
   }
 
@@ -195,11 +197,14 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   async function send(said?: string) {
     const text = (said ?? (dictating ? speech.transcript : draft)).trim()
     if (!activeRef.current || !text || busyRef.current || !m.current) return
+    // Resolved before anything is cleared or locked: a question gone from the catalog must not eat
+    // the answer or leave the composer stuck busy.
+    const x = questionByNumber(m.current.number)
+    if (!x) return
     busyRef.current = true
     speech.abort()
     setDraft('')
     speech.setTranscript('')
-    const x = questionByNumber(m.current.number)!
     const validMock = progressWriteGuard(m.id),
       validQuestion = progressWriteGuard(x.id)
     const valid = () => validMock() && validQuestion()

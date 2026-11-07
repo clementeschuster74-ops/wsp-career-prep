@@ -232,6 +232,22 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(seen[0][1:], (hashlib.sha256(body).hexdigest(), str(len(body))))
         self.assertTrue(seen[0][0].closed)
 
+    def test_a_trickled_body_releases_its_slot(self):
+        with patch('server.BODY_GRACE', .3), listener({}, EchoHandler) as server:
+            with socket.create_connection(('127.0.0.1', server.server_port), timeout=3) as slow:
+                slow.sendall(b'POST /api/drill HTTP/1.1\r\nHost: career.example\r\nOrigin: https://career.example\r\n'
+                             b'Content-Type: application/json\r\nContent-Length: 100\r\n\r\n')
+                started = time.monotonic()
+                try:
+                    for _ in range(8):  # One byte at a time, each well inside the socket timeout.
+                        slow.sendall(b' ')
+                        time.sleep(.1)
+                except OSError:
+                    pass  # The gateway answered and closed before the trickle ended.
+                self.assertIn(b' 408 ', slow.recv(200))
+                self.assertLess(time.monotonic() - started, 3)
+            self.assertEqual(call(server)[0], 200)  # The slot came back.
+
     def test_unbounded_length_and_deep_json_are_client_errors(self):
         with listener({}, EchoHandler) as server:
             self.assertEqual(call(server, headers={'Content-Length': '1' * 5000})[0], 400)

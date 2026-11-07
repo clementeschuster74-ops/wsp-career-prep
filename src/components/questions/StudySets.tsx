@@ -420,7 +420,8 @@ async function generateSet(
       }),
       credentials: 'same-origin',
       cache: 'no-store',
-      signal,
+      // The server gives the AI 120 s; past that the request is lost, so stop waiting and say so.
+      signal: AbortSignal.any([AbortSignal.timeout(150_000), ...(signal ? [signal] : [])]),
     })
   } catch (e) {
     if (signal?.aborted) throw e
