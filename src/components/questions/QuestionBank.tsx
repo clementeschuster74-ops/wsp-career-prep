@@ -523,11 +523,13 @@ export function QuestionBank({
     const fromSet = inSet.some((x) => x.id === open.id)
     const keep = (x: Question) => x.id === open.id || (matches(x) && visible(x))
     const fromMine = !fromSet && mineView
-    const list = fromSet
+    const listed = fromSet
       ? inSet
       : fromMine
         ? own
         : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
+    // A link whose topic isn't the question's own (a weak spot's concept spans topics) still opens it.
+    const list = listed.includes(open) ? listed : [open, ...listed]
     const go = (x: Question, patch: Partial<QuestionView> = {}, keepState = true) => {
       const where = fromSet
         ? { set: view.set }
