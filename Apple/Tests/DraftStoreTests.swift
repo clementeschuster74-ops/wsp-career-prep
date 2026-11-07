@@ -47,4 +47,16 @@ struct DraftStoreTests {
         store["test:blocked"] = "Keep this locally"
         #expect(store["test:blocked"] == "Keep this locally")
     }
+
+    @Test func clearAllRemovesEveryDraftFromMemoryAndDefaults() {
+        withSuite { defaults in
+            let store = DraftStore(defaults: defaults)
+            store["drill:ACC-12"] = "One"
+            store["mock:m1"] = "Two"
+            store.clearAll()
+            #expect(store["drill:ACC-12"] == "" && store["mock:m1"] == "")
+            #expect(DraftStore(defaults: defaults)["mock:m1"] == "")
+            #expect(defaults.object(forKey: "wsp-composer-draft:drill:ACC-12") == nil)
+        }
+    }
 }

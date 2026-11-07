@@ -124,6 +124,17 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(trusted_ip('10.0.0.2', 'garbage, 10.0.0.1', networks), '10.0.0.2')
         self.assertEqual(trusted_ip('::ffff:203.0.113.7', '', networks), '203.0.113.7')
 
+    def test_render_counts_each_visitor_by_cloudflare_address_which_forwarding_cannot_change(self):
+        with listener({'RENDER': 'true', 'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:
+            one = {'CF-Connecting-IP': '203.0.113.7'}
+            self.assertEqual([call(server, headers=one)[0] for _ in range(2)], [200, 200])
+            self.assertEqual(call(server, headers={**one, 'X-Forwarded-For': '198.51.100.9'})[0], 429)
+            self.assertEqual(call(server, headers={'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            # Without Cloudflare's address everyone shares the proxy's, so no per-visitor cap applies.
+            self.assertEqual([call(server)[0] for _ in range(3)], [200] * 3)
+        with listener({'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:  # Off Render the header is anyone's.
+            self.assertEqual([call(server, headers=one)[0] for _ in range(3)], [200] * 3)
+
     def test_bucket_memory_is_bounded_without_refilling_evicted_abusers(self):
         controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '1'}, clock=lambda: 0, wall=lambda: 0)
         for i in range(controls.MAX_BUCKETS):

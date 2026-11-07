@@ -22,13 +22,16 @@ export function ProgressMenu() {
     const a = document.createElement('a')
     a.href = url
     a.download = `wall-street-prep-interview-progress-${new Date().toISOString().slice(0, 10)}.json`
+    // Attached while clicked and revoked later: Safari and some Firefox builds lose the file otherwise
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   const choose = async (file: File | undefined) => {
     if (!file) return
-    const json = await file.text()
     try {
+      const json = await file.text()
       setAsk({ kind: 'restore', json, savedAt: readBackup(json).savedAt })
     } catch (e) {
       setAsk({ kind: 'error', message: (e as Error).message })

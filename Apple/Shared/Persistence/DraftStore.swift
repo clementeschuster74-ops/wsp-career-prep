@@ -47,4 +47,10 @@ import Observation
             }
         }
     }
+
+    /// Reset progress and Restore: every unsent draft goes, so old half-typed answers don't return.
+    func clearAll() {
+        for key in drafts.keys { defaults?.removeObject(forKey: Self.PREFIX + key) }
+        drafts = [:]
+    }
 }

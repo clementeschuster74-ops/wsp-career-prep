@@ -1476,7 +1476,17 @@ struct CoachRichText: View {
     private func inline(_ line: String) -> Text {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         let line = CoachMath.inline(line)
-        return Text((try? AttributedString(markdown: line, options: options)) ?? AttributedString(line))
+        return Text(Self.safeLinks(try? AttributedString(markdown: line, options: options)) ?? AttributedString(line))
+    }
+
+    /// A reply can carry [text](url) from a prompt-injected file: only https links stay tappable;
+    /// tel:, sms:, other apps' schemes and the like lose their link and show as plain text.
+    nonisolated static func safeLinks(_ text: AttributedString?) -> AttributedString? {
+        guard var text else { return nil }
+        for run in text.runs {
+            if let url = run.link, url.scheme?.lowercased() != "https" { text[run.range].link = nil }
+        }
+        return text
     }
 
     /// The reply's blocks, line by line; an unclosed code fence (a reply still streaming) runs to

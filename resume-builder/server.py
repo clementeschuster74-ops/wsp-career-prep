@@ -146,6 +146,8 @@ OWNER_PATHS = REPORT_PATHS | OWNER_READS | SIGN_IN_PATHS | {'/api/events', '/api
 # opens a 12-hour session cookie the browser's scripts can't read, signed with a key made from the
 # password, so changing it signs everyone out.
 SESSION_SECONDS = 12 * 3600
+# The Resume engine's document renders share one headless Chromium, so each visitor gets a fair share.
+DOC_RENDERS = {'/api/docs/render', '/api/docs/pdf', '/api/docs/finish'}
 
 
 def owner_session(password, expires):
@@ -229,13 +231,33 @@ class GatewayControls:
                                          environment.get('WSP_TRUSTED_PROXY_CIDRS', '').split(',') if value.strip())
         except ValueError:
             raise ValueError('Trusted proxy configuration is invalid.') from None
+        # Render puts Cloudflare in front of every service and Cloudflare sets CF-Connecting-IP itself, while
+        # Render only appends to X-Forwarded-For, so a visitor could write that header's earlier entries.
+        self.cloudflare = environment.get('RENDER') == 'true' and not self.trusted_proxies
+        self.client_daily = setting(environment, 'AI_IP_DAILY_UNITS', 300, minimum=0)
+        self.client_slots = setting(environment, 'WSP_MAX_REQUESTS_PER_CLIENT', 6, maximum=64)
         self.lock = Lock()
         self.buckets = {}
+        self.spent_by = {}  # Today's units per visitor address, so one visitor can't spend everyone's budget.
+        self.held = {}  # Request slots each visitor address holds now.
         self.day, self.spent = int(wall() // 86400), 0
         self.ai_slots = BoundedSemaphore(setting(environment, 'WSP_MAX_AI_REQUESTS', 4, maximum=32))
         self.upload_slot = BoundedSemaphore(1)
 
-    def admit(self, ip, weight, *, hosted, owner='', background=False):
+    def hold(self, ip):
+        with self.lock:
+            if self.held.get(ip, 0) >= self.client_slots or (ip not in self.held and len(self.held) >= self.MAX_BUCKETS):
+                return False
+            self.held[ip] = self.held.get(ip, 0) + 1
+            return True
+
+    def release(self, ip):
+        with self.lock:
+            self.held[ip] -= 1
+            if not self.held[ip]:
+                del self.held[ip]
+
+    def admit(self, ip, weight, *, hosted, owner='', background=False, known=False):
         with self.lock:
             if self.disabled:
                 return 503, 60
@@ -256,10 +278,18 @@ class GatewayControls:
                 self.buckets[ip] = (tokens - 1, now)
             day = int(self.wall() // 86400)
             if day > self.day:
-                self.day, self.spent = day, 0
+                self.day, self.spent, self.spent_by = day, 0, {}
+            until_tomorrow = max(1, math.ceil((self.day + 1) * 86400 - self.wall()))
+            # Only where addresses tell visitors apart; behind one shared proxy address this would stop everyone.
+            mine = known and not background
+            if mine and (self.spent_by.get(ip, 0) + weight > self.client_daily
+                         or (ip not in self.spent_by and len(self.spent_by) >= self.MAX_BUCKETS)):
+                return 429, until_tomorrow
             if self.spent + weight > self.budget:
-                return 503, max(1, math.ceil((self.day + 1) * 86400 - self.wall()))
+                return 503, until_tomorrow
             self.spent += weight
+            if mine:
+                self.spent_by[ip] = self.spent_by.get(ip, 0) + weight
             return 200, 0
 
 
@@ -281,6 +311,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
             print('WSP_OWNER_PASSWORD is shorter than 15 characters, so the command center sign-in is off.', flush=True)
             self.owner_password = ''
         self.windows = {}  # kind -> {key: (10-minute window start, count)}, for limited().
+        self.signed_out = {}  # Owner session cookie -> its expiry: signing out ends that session here too.
         self.draining = Event()
         self.active = Condition()
         self.active_sockets = set()
@@ -446,6 +477,7 @@ class Handler(BaseHTTPRequestHandler):
         self.request_id, self.response_status = uuid.uuid4().hex, 500
         self.request_body = None
         self.ai_admitted = self.upload_admitted = self.slot_admitted = False
+        self.client_held = None
         self.retry_after = 0
         self.provider = None
         started = time.monotonic()
@@ -466,6 +498,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.controls.ai_slots.release()
             if self.slot_admitted:
                 self.server.slots.release()
+            if self.client_held:
+                self.server.controls.release(self.client_held)
             if path.startswith(('/api/', '/coach-api/', '/_internal/')):
                 known = path in PAID_ROUTES or path in OWNER_PATHS or path in {'/api/import', '/api/job-watch', '/api/tracker', '/_internal/ai-admission'}
                 route = path if known else '/coach-api/other' if path.startswith('/coach-api/') else '/api/other'
@@ -711,11 +745,27 @@ class Handler(BaseHTTPRequestHandler):
             upstream.close()
 
     def client_ip(self):
+        if self.server.controls.cloudflare:
+            values = self.headers.get_all('CF-Connecting-IP', [])
+            if len(values) == 1:
+                try:
+                    return trusted_ip(values[0], '', ())
+                except ValueError:
+                    pass
         forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
         return trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
 
+    def client_key(self):
+        """This visitor's own address when hosted, or None when it's only the proxy's (shared by everyone)."""
+        if not self.server.public_origin:
+            return None
+        ip = self.client_ip()
+        return None if ip == trusted_ip(self.client_address[0], '', ()) else ip
+
     def admit(self, weight):
-        return self.server.controls.admit(self.client_ip(), weight, hosted=bool(self.server.public_origin), owner=self.owner_key())
+        key = self.client_key()
+        return self.server.controls.admit(key or self.client_ip(), weight, hosted=bool(self.server.public_origin),
+                                          owner=self.owner_key(), known=key is not None)
 
     def owner_key(self):
         return self.headers.get('X-WSP-Owner', '') if len(self.headers.get_all('X-WSP-Owner', [])) == 1 else ''
@@ -732,8 +782,12 @@ class Handler(BaseHTTPRequestHandler):
             return False
         value = cookie['wsp_owner'].value if 'wsp_owner' in cookie else ''
         expires = value.partition('.')[0]
-        return (re.fullmatch(r'[0-9]{1,12}', expires) is not None and int(expires) > time.time()
-                and hmac.compare_digest(value.encode(), owner_session(password, int(expires)).encode()))
+        valid = (re.fullmatch(r'[0-9]{1,12}', expires) is not None and int(expires) > time.time()
+                 and hmac.compare_digest(value.encode(), owner_session(password, int(expires)).encode()))
+        if valid:
+            self.owner_cookie = (value, int(expires))
+        with self.server.controls.lock:
+            return valid and value not in self.server.signed_out
 
     def session_cookie(self, value, seconds):
         secure = '; Secure' if (self.server.public_origin or '').startswith('https://') else ''
@@ -741,6 +795,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def sign_in(self, path):
         if path == '/api/owner/sign-out':
+            # A copied cookie must not outlive sign-out. Kept in memory: a restart forgets it, the 12 hours still end it.
+            self.owner_cookie = None
+            if self.signed_in() and self.owner_cookie:
+                now = time.time()
+                with self.server.controls.lock:
+                    self.server.signed_out = {k: v for k, v in self.server.signed_out.items() if v > now}
+                    self.server.signed_out[self.owner_cookie[0]] = self.owner_cookie[1]
             return self.respond(200, b'{"status":"signed_out"}', cookie=self.session_cookie('', 0))
         password = self.server.owner_password
         if not password:
@@ -756,7 +817,10 @@ class Handler(BaseHTTPRequestHandler):
         if not match:
             return self.error(401, 'That password is not right.')
         expires = int(time.time()) + SESSION_SECONDS
-        self.respond(200, b'{"status":"signed_in"}', cookie=self.session_cookie(owner_session(password, expires), SESSION_SECONDS))
+        session = owner_session(password, expires)
+        with self.server.controls.lock:
+            self.server.signed_out.pop(session, None)  # Signed out and back in within the same second.
+        self.respond(200, b'{"status":"signed_in"}', cookie=self.session_cookie(session, SESSION_SECONDS))
 
     def set_account(self, store):
         """The owner changes a student's name or role; their app takes it with the reply to its next batch."""
@@ -812,7 +876,7 @@ class Handler(BaseHTTPRequestHandler):
             report = parse_report(self.request_body, self.headers.get('User-Agent', ''))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected","code":"validation"}')
-        if self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300):
+        if self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300) or self.address_limited('reports-ip', 40):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             outcome, received = store.add_report(report)
@@ -840,6 +904,11 @@ class Handler(BaseHTTPRequestHandler):
                 over = over or count >= cap
         return over
 
+    def address_limited(self, kind, each):
+        """The same count by visitor address, so made-up browser ids don't each get a fresh allowance."""
+        key = self.client_key()
+        return key is not None and self.limited(kind, key, each, 10 ** 9)
+
     def events(self, store):
         # Usage is best effort: the browser backs off on a refusal rather than retry.
         if not store:
@@ -848,7 +917,7 @@ class Handler(BaseHTTPRequestHandler):
             rows, browser = parse_events(json.loads(self.request_body))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected"}')
-        if self.limited('events', browser['visitor'], 60, 6000):
+        if self.limited('events', browser['visitor'], 60, 6000) or self.address_limited('events-ip', 180):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             change = store.add_events(rows, browser)
@@ -870,6 +939,11 @@ class Handler(BaseHTTPRequestHandler):
         # Proxied requests and every other body read take a slot, so at most WSP_MAX_REQUESTS bodies sit in memory;
         # static GETs never wait for one.
         if self.command == 'POST' or path == '/version' or path.startswith(('/api/', '/coach-api/', '/fonts/')):
+            key = self.client_key()
+            if key:  # One visitor can't hold every slot, for instance by sending bodies slowly.
+                if not self.server.controls.hold(key):
+                    return self.admission_error(503, 1)
+                self.client_held = key
             if not self.server.slots.acquire(timeout=1):
                 return self.admission_error(503, 1)
             self.slot_admitted = True
@@ -903,6 +977,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
             return self.proxy(self.server.interview_port)
+        if path in DOC_RENDERS and (self.limited('render', 'all', 600, 600) or self.address_limited('render-ip', 30)):
+            return self.admission_error(429, 60)
         if path.startswith(('/api/', '/fonts/')):
             return self.proxy()
         if self.command not in {'GET', 'HEAD'}:
