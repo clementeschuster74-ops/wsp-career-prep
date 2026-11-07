@@ -196,9 +196,6 @@ function GoalRing({
   )
 }
 
-// This week day by day, Sunday to Saturday: a filled dot for each day with practice, today's letter
-// in bold.
-
 const FIELD =
   'block min-h-11 w-full min-w-0 rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink-strong placeholder:text-muted-faint hover:border-card-border-hover'
 
