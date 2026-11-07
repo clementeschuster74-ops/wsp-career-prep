@@ -167,10 +167,11 @@ if __name__ == '__main__':
             prepare_resume()
         start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME,
                          resume_environment(keyed))
-        if (ROOT.parent / 'coach/index.html').is_file():
-            if not (COACH_SOURCE / 'dist/index.html').is_file():
-                (COACH_SOURCE / 'dist').mkdir(exist_ok=True)
-                copyfile(ROOT.parent / 'coach/index.html', COACH_SOURCE / 'dist/index.html')
+        # The Coach runs from its packaged page; the built one fills it in when it's missing
+        if (ROOT.parent / 'coach/index.html').is_file() and not (COACH_SOURCE / 'dist/index.html').is_file():
+            (COACH_SOURCE / 'dist').mkdir(exist_ok=True)
+            copyfile(ROOT.parent / 'coach/index.html', COACH_SOURCE / 'dist/index.html')
+        if (COACH_SOURCE / 'dist/index.html').is_file():
             start_if_missing(COACH_PORT, '/api/books', 'books',
                              [node, '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs',
                               '--host', '127.0.0.1', '--port', str(COACH_PORT)],
