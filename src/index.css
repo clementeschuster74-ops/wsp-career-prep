@@ -260,8 +260,7 @@ select {
   max-width: 1120px;
 }
 /* Home scales up on a big full-screen window, so its type and tiles keep their proportion rather
-   than small text in tall cards. Zoom scales every length inside, the window height too, so Home's
-   first screen divides it back out (--home-zoom). */
+   than small text in tall cards. */
 .home {
   --home-zoom: 1;
   zoom: var(--home-zoom);
@@ -320,15 +319,20 @@ select {
 .xp-bar .meter-fill {
   box-shadow: 0 0 10px color-mix(in srgb, var(--color-meter) 70%, transparent);
 }
-/* Your next step: teal into navy in either theme, the student fading in from its left edge */
+/* Your next step: the student art over deep teal in either theme (the color shows while it loads) */
 .next-hero {
-  background: linear-gradient(115deg, #0f5266 0%, #0d3550 50%, #123e66 100%);
+  background: #0b3350;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
-.next-hero-art {
-  mask-image:
-    linear-gradient(to right, transparent, #000 28%), linear-gradient(transparent, #000 18%);
-  mask-composite: intersect;
+/* The art spans the card; its left side is plain background, so the text sits on it. A scrim
+   from the left keeps the text clear where a narrow card brings the student in under it. */
+.next-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0b3350 0%, rgb(11 51 80 / 0.7) 38%, transparent 62%);
+  pointer-events: none;
 }
 /* A pressable 3D button: bright cyan on a darker lip that it sinks into when pressed */
 .button-3d {
