@@ -59,6 +59,7 @@ export async function endpoint<T>(
   const usage = { provider: 'none', inputTokens: 0, outputTokens: 0, cacheTokens: 0 }
   let admitted = false
   let finished = false
+  let failure: string | undefined
   const finish = (status: number) => {
     if (finished) return
     finished = true
@@ -70,6 +71,7 @@ export async function endpoint<T>(
         status,
         ms: Math.round(performance.now() - start),
         ...usage,
+        ...(failure && { failure }),
       }),
     )
   }
@@ -111,6 +113,7 @@ export async function endpoint<T>(
       }
     }
   } catch (cause) {
+    failure = failureReason(cause)
     response =
       cause instanceof BodyTooLarge && !admitted
         ? error(413, 'bad_request')
@@ -126,4 +129,20 @@ export async function endpoint<T>(
   response.headers.set('X-Request-Id', id)
   finish(response.status)
   return response
+}
+
+// Why an AI call failed, for the request log: the provider's HTTP status, a timeout, or the network
+// error's code. Never the request or reply text, which can hold student content.
+export function failureReason(cause: unknown): string {
+  // AbortSignal.timeout's DOMException isn't an Error in Node, so the timeout is matched by name.
+  const name = (cause as { name?: unknown } | null)?.name
+  if (name === 'TimeoutError') return 'timeout'
+  if (name === 'AbortError') return 'aborted'
+  if (!(cause instanceof Error)) return 'unknown'
+  const status = (cause as { status?: unknown }).status
+  if (typeof status === 'number') return `provider ${status}`
+  const code = (cause.cause as { code?: unknown } | undefined)?.code
+  if (typeof code === 'string') return `network ${code}`
+  if (cause instanceof SyntaxError) return 'invalid reply'
+  return cause.message.slice(0, 120)
 }
