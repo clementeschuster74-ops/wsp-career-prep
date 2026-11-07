@@ -1,6 +1,0 @@
-@font-face { font-family: Garamond; src: url('/fonts/garamond-regular.ttf'); }
-@font-face { font-family: Garamond; src: url('/fonts/garamond-bold.ttf'); font-weight: 700; }
-@font-face { font-family: Garamond; src: url('/fonts/garamond-italic.ttf'); font-style: italic; }
-@font-face { font-family: Garamond; src: url('/fonts/garamond-bold-italic.ttf'); font-weight: 700; font-style: italic; }
-html, body { margin: 0; padding: 0; background: white; }
-#document-toolbar { display: none !important; }
