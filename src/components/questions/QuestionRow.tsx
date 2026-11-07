@@ -109,7 +109,7 @@ export function QuestionRow({
             }}
             // Every item is as tall as the wordings chip, so the line sits the same distance under
             // the question whether or not the chip shares it.
-            className="question-row-meta mt-1 ml-[74px] flex flex-wrap items-center gap-x-3 gap-y-1.5 *:min-h-7"
+            className="question-row-meta relative mt-1 ml-[74px] flex flex-wrap items-center gap-x-3 gap-y-1.5 *:min-h-7"
           >
             <QuestionMeta question={x} tier={tier} notAsked={notAsked} hideWays />
             {x.variants && x.variants.length > 0 && (
