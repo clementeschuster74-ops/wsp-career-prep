@@ -48,13 +48,30 @@ test('the AI’s pick is kept only if it names an offered step, and is cached', 
   const other = requestBody(offered, { role: ROLE, more: 1 })
   reply.mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'made-up', reason: 'Why.' }) })
   expect(await askNextStep(other)).toBeNull()
-  // No key (503): no pick, and it isn't asked again right away
+  // A failed request (no key/503, offline, slow) is no pick and is not remembered, so it is asked again
   const third = requestBody(offered, { role: ROLE, more: 2 })
+  const saved = localStorage.getItem('next-step-ai')
   const down = vi.fn(async () => ({ ok: false }))
   vi.stubGlobal('fetch', down)
   expect(await askNextStep(third)).toBeNull()
   expect(await askNextStep(third)).toBeNull()
-  expect(down).toHaveBeenCalledTimes(1)
+  expect(down).toHaveBeenCalledTimes(2)
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Promise.reject(new Error('offline'))),
+  )
+  expect(await askNextStep(third)).toBeNull()
+  expect(localStorage.getItem('next-step-ai')).toBe(saved)
+  // A server answer with no valid pick is remembered
+  const fourth = requestBody(offered, { role: ROLE, more: 3 })
+  const none = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ id: 'made-up', reason: 'Why.' }),
+  }))
+  vi.stubGlobal('fetch', none)
+  expect(await askNextStep(fourth)).toBeNull()
+  expect(await askNextStep(fourth)).toBeNull()
+  expect(none).toHaveBeenCalledTimes(1)
 })
 
 test('corrupt or future-dated cached picks are rejected instead of bypassing response checks', async () => {

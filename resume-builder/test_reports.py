@@ -295,6 +295,14 @@ class SqliteStoreTests(unittest.TestCase):
         status, headers, _ = call(server, '/api/owner/sign-out')
         self.assertEqual((status, 'Max-Age=0' in headers['Set-Cookie']), (200, True))
 
+    def test_sign_out_ends_the_session_for_a_copied_cookie(self):
+        server = self.serve()
+        self.assertEqual(get(server, '/api/reports', self.owner)[0], 200)
+        self.assertEqual(call(server, '/api/owner/sign-out', b'{}', self.owner)[0], 200)
+        self.assertEqual(get(server, '/api/reports', self.owner)[0], 403)
+        self.owner = {'Cookie': sign_in(server)[1].split(';')[0]}  # Signing in again opens a new session.
+        self.assertEqual(get(server, '/api/reports', self.owner)[0], 200)
+
     def test_wrong_passwords_are_refused_then_slowed(self):
         server = self.serve()  # Its own sign-in was the first try from this address.
         self.assertEqual([sign_in(server, 'wrong')[0] for _ in range(4)], [401] * 4)
