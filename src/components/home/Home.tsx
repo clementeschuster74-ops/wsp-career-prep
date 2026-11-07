@@ -233,6 +233,10 @@ function Overview() {
   )
 }
 
+// Opens a page from Home, marking its history entry so a page's back button (Breadcrumb) returns
+// here rather than to its own section.
+const leaveHome = (to: string) => navigate(to, { state: { fromHome: true } })
+
 // Phones and tablets, where the sidebar is a menu under the app's top bar (index.css).
 const PHONE = '(max-width: 900px)'
 const onPhoneChange = (changed: () => void) => {
@@ -463,7 +467,7 @@ function NextStep({
         </p>
         <button
           type="button"
-          onClick={() => navigate(to)}
+          onClick={() => leaveHome(to)}
           // Where the stage stands is in the name; Path draws it
           aria-label={`Start mock interview: ${title}${stage ? `, ${stage.status}` : ''}`}
           className="button-3d group mt-4 inline-flex min-h-12 items-center gap-2 rounded-2xl px-6 text-[19px] font-extrabold whitespace-nowrap"
@@ -645,7 +649,7 @@ function StatCell({
   return (
     <button
       type="button"
-      onClick={() => navigate(to)}
+      onClick={() => leaveHome(to)}
       aria-label={name}
       className="group relative flex min-h-11 items-baseline gap-x-1.5 rounded-lg px-3 py-1.5 text-left whitespace-nowrap transition-colors hover:bg-row @4xl:px-5 @4xl:before:absolute @4xl:before:inset-y-2 @4xl:before:left-0 @4xl:before:w-px @4xl:before:bg-card-border"
     >
@@ -917,7 +921,7 @@ function HomeRow({
   return (
     <button
       type="button"
-      onClick={() => navigate(to)}
+      onClick={() => leaveHome(to)}
       className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
     >
       <span aria-hidden="true" className="flex w-8 shrink-0 justify-center">
@@ -1051,7 +1055,7 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
     <li>
       <button
         type="button"
-        onClick={() => navigate(to)}
+        onClick={() => leaveHome(to)}
         // Shaky in a study session alone can make it weak, with no question missed
         aria-label={`${action}: ${w.concept.title}, ${CHAPTER_SHORT[w.concept.topic]}${n > 0 ? `, ${n} missed` : ''}${w.shaky ? ', Shaky in study' : ''}`}
         className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
@@ -1122,7 +1126,7 @@ function MockRow({ mock: m, role }: { mock: MockInterview; role: Role }) {
     <li>
       <button
         type="button"
-        onClick={() => navigate(`${PAGE_PATH['mock-interviews']}/${m.id}`)}
+        onClick={() => leaveHome(`${PAGE_PATH['mock-interviews']}/${m.id}`)}
         className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-row"
       >
         <span className="min-w-0 flex-1">
