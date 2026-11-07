@@ -307,9 +307,7 @@ function ApplicationRow({
           )}
         </td>
         {/* The notes' first line; the details hold the rest. */}
-        <td className={cn(cell, 'min-w-[180px] text-left')}>
-          {app?.notes.split('\n')[0]}
-        </td>
+        <td className={cn(cell, 'min-w-[180px] text-left')}>{app?.notes.split('\n')[0]}</td>
       </tr>
       {/* The firm's other postings, one row each: name, opening date, locations. */}
       {expanded &&
