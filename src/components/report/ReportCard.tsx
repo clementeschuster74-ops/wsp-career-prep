@@ -27,8 +27,8 @@ export function ByTopic({ topics, className }: { topics: TopicGrade[]; className
       >
         <span>Topic</span>
         <span>Level</span>
-        <span>Avg</span>
-        <span>To goal</span>
+        <span>Score</span>
+        <span>Goal</span>
         <span className="text-right">Next step</span>
       </div>
       <ul className="-mb-2 divide-y divide-card-border">
