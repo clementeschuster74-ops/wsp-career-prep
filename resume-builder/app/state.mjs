@@ -23,6 +23,8 @@ const PRESENTATION_VALUES = {
 };
 
 export const PRESENTATION_DEFAULTS = Object.freeze({ preset: "classic", accent: "ink" });
+// The Resume score judges against good resumes in one of these fields (target.field; Finance when unset).
+export const RESUME_FIELDS = new Map([["finance", "Finance"], ["marketing", "Marketing"], ["design", "Design"], ["software", "Software engineering"]]);
 
 export function deepClone(value) {
   return typeof structuredClone === "function"
@@ -69,6 +71,25 @@ export function findNode(resume, nodeId) {
   return walk(resume.sections);
 }
 
+// Parts the importer couldn't read (source.unread): "contact" or a section id, each with a reason. Editing a
+// part or saying it's fixed clears it; an entry for a deleted section is dropped (the server prunes alike).
+export function unreadParts(resume) {
+  const parts = new Set(["contact", ...resume.sections.map(section => section.id)]);
+  return (resume.source.unread || []).filter(item => parts.has(item.part));
+}
+
+function clearUnread(resume, part) {
+  if (!resume.source.unread) return;
+  const unread = unreadParts(resume).filter(item => item.part !== part);
+  if (unread.length) resume.source.unread = unread;
+  else delete resume.source.unread;
+}
+
+const unreadPartOf = (resume, nodeId) => {
+  const section = resume.sections.find(item => item.id !== nodeId && findNode({ sections: [item] }, nodeId)); // Renaming isn't fixing.
+  return section?.type === "personal" ? "contact" : section?.id;
+};
+
 export function editorItemHidden(node) {
   return node.hidden || (node.type === "personal" && Array.isArray(node.entries) && node.entries.length > 0 && node.entries.every(entry => entry.hidden));
 }
@@ -107,13 +128,13 @@ function repairLegacyTransactionOwner(resume) {
 }
 
 // All move surfaces use the same destinations; structured activities stay intact.
-export function moveDestination(resume, nodeId, parentId) {
+export function moveDestination(resume, nodeId, parentId, { toJob = false } = {}) {
   const source = childCollection(resume, nodeId);
   const parent = findNode(resume, parentId)?.node;
   if (!source?.parent || !parent || nodeId === parentId) return null;
   const node = source.list[source.index];
-  // A bullet's claims belong to its item; move the complete item instead.
-  if (node.type === "bullet" && source.parent.id !== parentId) return null;
+  // A bullet's claims belong to its item; only the explicit "Move to another job" action moves one to another job.
+  if (node.type === "bullet" && source.parent.id !== parentId && !(toJob && parent.type === "experience")) return null;
   if (node.type === "transaction" && Array.isArray(source.parent.bullets) && source.parent.id !== parentId) return null;
   if (Array.isArray(parent.entries)) {
     if (parent.type === "experience" && ["experience", "transaction"].includes(node.type)) return { list: parent.entries, type: node.type };
@@ -129,6 +150,9 @@ export function moveDestination(resume, nodeId, parentId) {
   }
   return null;
 }
+
+// The contact header stays first on the page.
+export const contactPinned = (resume, list, from, to) => list === resume.sections && list[0]?.type === "personal" && from !== to && (from === 0 || to === 0);
 
 function snapshot(resume) {
   return deepClone(resume);
@@ -187,15 +211,18 @@ function validCandidateShape(resume, { allowImportSourceProvenance = false, allo
     || !isText(resume.createdAt, true)
     || !isText(resume.updatedAt, true)
     || !Number.isInteger(resume.revision) || resume.revision < 0
-    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes"])
+    || !hasKeys(resume.source, ["kind", "label", "needsReview"], ["sha256", "sizeBytes", "unread"])
+    || (Object.hasOwn(resume.source, "unread") && !(Array.isArray(resume.source.unread) && resume.source.unread.length <= 20
+      && resume.source.unread.every(item => hasKeys(item, ["part", "reason"]) && isText(item.part, true) && isText(item.reason, true, 200))))
     || !isText(resume.source.kind, true) || !isText(resume.source.label)
     || typeof resume.source.needsReview !== "boolean"
     || ((allowImportSourceProvenance || Object.hasOwn(resume.source, "sha256") || Object.hasOwn(resume.source, "sizeBytes")) && (!hex64(resume.source.sha256)
       || !Number.isInteger(resume.source.sizeBytes)
       || resume.source.sizeBytes < 1
       || resume.source.sizeBytes > limits.maxImportSourceBytes))
-    || !hasKeys(resume.target, ["role", "company", "jobText"])
+    || !hasKeys(resume.target, ["role", "company", "jobText"], ["field"])
     || (![resume.target.role, resume.target.company].every((value) => isText(value)) || !isText(resume.target.jobText, false, limits.maxJobTextChars))
+    || (Object.hasOwn(resume.target, "field") && !RESUME_FIELDS.has(resume.target.field))
     || !hasKeys(resume.presentation, ["preset", "accent"], ["format"])
     || (Object.hasOwn(resume.presentation, "format") && !validFormatting(resume.presentation.format))
     || !PRESENTATION_VALUES.preset.has(resume.presentation.preset)
@@ -368,6 +395,7 @@ export class ResumeStore {
   }
 
   touch(resume = this.current()) {
+    clearUnread(resume, null);
     resume.revision = Number(resume.revision || 0) + 1;
     resume.updatedAt = now();
     this.generation += 1;
@@ -529,7 +557,10 @@ export class ResumeStore {
     if (asNewResume) {
       next.id = uid("resume");
       next.kind = "base";
-      next.title = title.trim() || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
+      // Like a paste: the person's name when one was read (all-caps headers in title case), else the file name.
+      const name = String(next.sections?.find(section => section.type === "personal")?.entries?.[0]?.name || "").trim();
+      const personName = name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, letter => letter.toUpperCase()) : name;
+      next.title = title.trim() || personName || (next.source.label || "Imported resume").replace(/\.(pdf|docx)$/i, "") || "Imported resume";
       next.target = { role: "", company: "", jobText: "" };
       next.baseResumeId = null;
       next.createdAt = now();
@@ -576,6 +607,7 @@ export class ResumeStore {
     if (found.node[field] === value) return;
     found.node[field] = value;
     if (found.node.type === "bullet" && field === "text") delete found.node.formatting;
+    clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
     this.touch();
   }
 
@@ -592,6 +624,7 @@ export class ResumeStore {
       node.text = text;
       if (normalized) node.formatting = normalized;
       else delete node.formatting;
+      clearUnread(this.current(), unreadPartOf(this.current(), nodeId));
     };
     if (textEdit) {
       this.beginTextEdit();
@@ -611,6 +644,11 @@ export class ResumeStore {
   }
 
   setTarget(field, value) {
+    if (field === "field") { // The kind of role the Resume score judges against; Finance when unset.
+      if (!RESUME_FIELDS.has(value)) throw new Error("Unknown resume field.");
+      if ((this.current().target.field || "finance") !== value) this.mutate(resume => { resume.target.field = value; }, { versionLabel: "Changed resume field" });
+      return;
+    }
     if (!["role", "company", "jobText"].includes(field)) throw new Error("Unknown target field.");
     if (!isText(value, false, field === "jobText" ? limits.maxJobTextChars : limits.maxFieldChars)) throw stateError("limit-exceeded", "Target text is invalid or too long.");
     this.beginTextEdit();
@@ -901,6 +939,7 @@ export class ResumeStore {
       targetIndex = position ? target.index + (position === "after" ? 1 : 0) - (source.index < target.index ? 1 : 0) : target.index;
     }
     if (targetIndex < 0 || targetIndex >= source.list.length || targetIndex === source.index) return false;
+    if (contactPinned(this.current(), source.list, source.index, targetIndex)) throw new Error("Contact information stays at the top of the resume.");
     this.mutate(() => {
       const [item] = source.list.splice(source.index, 1);
       source.list.splice(targetIndex, 0, item);
@@ -908,10 +947,10 @@ export class ResumeStore {
     return true;
   }
 
-  transferNode(nodeId, parentId, targetId = "", position = "after") {
+  transferNode(nodeId, parentId, targetId = "", position = "after", { toJob = false } = {}) {
     const resume = this.current();
     const source = childCollection(resume, nodeId);
-    const destination = moveDestination(resume, nodeId, parentId);
+    const destination = moveDestination(resume, nodeId, parentId, { toJob });
     if (!destination) throw new Error(["bullet", "transaction"].includes(source?.list[source.index]?.type)
       ? "Bullets and transaction groups stay with their item. Move the whole item instead."
       : "Choose a compatible section or activity for this item.");
@@ -934,6 +973,10 @@ export class ResumeStore {
       destination.list.splice(targetIndex + (targetId && position === "after" ? 1 : 0), 0, moved);
     }, { versionLabel: "Moved content" });
     return true;
+  }
+
+  dismissUnread(part) {
+    this.mutate(resume => clearUnread(resume, part));
   }
 
   clearReviewFlag(flagId) {
@@ -1076,7 +1119,17 @@ export class ResumeStore {
     if (this.recovery && !reset) throw stateError("recovery-required", this.loadError);
     if (!this.storage || !this.locks?.request) throw stateError("storage-unavailable", "Exclusive browser storage locking is unavailable. Download your draft.");
     const token = replace ? canonicalJson(this.data) : null;
-    return this.locks.request(`${STORAGE_KEY}:write`, {mode: "exclusive"}, () => {
+    return this.locks.request(`${STORAGE_KEY}:write`, {mode: "exclusive"}, () => this.write(next, { replace, reset, token }));
+  }
+
+  // A hiding page cannot wait for the cross-tab lock, so it runs the same synchronous merge and write directly.
+  saveNowSync() {
+    if (this.recovery) throw stateError("recovery-required", this.loadError);
+    if (!this.storage) throw stateError("storage-unavailable", "Browser storage is unavailable. Download your draft.");
+    return this.write();
+  }
+
+  write(next, { replace = false, reset = false, token = null } = {}) {
       const saved = this.storage.getItem(STORAGE_KEY);
       const external = saved !== this.loadedText;
       if (external && replace) {
@@ -1096,7 +1149,6 @@ export class ResumeStore {
       else if (external) this.acceptSync(staged, raw);
       else { this.data.libraryRevision = staged.libraryRevision; this.loadedText = raw; this.dirty = false; this.conflict = false; }
       return true;
-    });
   }
 
   async restoreBackup(backup) {
@@ -1109,18 +1161,25 @@ export class ResumeStore {
   async saveNow() { return this.persist(); }
 }
 
-// ponytail: whole-library validation is bounded by bootstrap size; use incremental validation only if typing latency warrants it.
 // One rollback boundary also covers existing operations whose callbacks capture live nodes.
+// Typing only changes the active resume and the text checkpoint, so a keystroke snapshots and
+// validates that resume alone; persist() still validates the whole library before every write.
+const typing = (method, args) => ["setField", "setResumeField", "setTarget"].includes(method) || (method === "setBulletContent" && args[2]?.textEdit === true);
 for (const method of ["mutate", "setField", "setBulletContent", "setResumeField", "setTarget", "undo", "redo", "activate", "addResume", "deleteCurrent", "saveVersion", "restoreVersion", "setDefaultResume", "addNote", "resolveNote", "acceptDocumentProjection", "commitDocumentRef"]) {
   const operation = ResumeStore.prototype[method];
   ResumeStore.prototype[method] = function (...args) {
-    const before = deepClone({data: this.data, undoStack: this.undoStack, redoStack: this.redoStack, textCheckpoint: this.textCheckpoint, generation: this.generation, dirty: this.dirty});
+    const state = {undoStack: this.undoStack, redoStack: this.redoStack, textCheckpoint: this.textCheckpoint, generation: this.generation, dirty: this.dirty};
+    const index = typing(method, args) ? this.data.resumes.indexOf(this.current()) : -1;
+    const before = index < 0 ? deepClone({data: this.data, ...state}) : {...state, undoStack: [...state.undoStack], redoStack: [...state.redoStack], resume: deepClone(this.data.resumes[index])};
     try {
       const result = operation.apply(this, args);
-      migrateLibrary(this.data);
+      if (index < 0) migrateLibrary(this.data);
+      else if (!safeJson(this.data.resumes[index]) || !validCandidateShape(this.data.resumes[index], {allowMetadata: true})) throw stateError("invalid-library", "Resume content is invalid.");
       return result;
     } catch (error) {
-      Object.assign(this, before);
+      const {resume, ...rest} = before;
+      if (resume) this.data.resumes[index] = resume;
+      Object.assign(this, rest);
       throw error;
     }
   };

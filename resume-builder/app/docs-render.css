@@ -4,3 +4,5 @@
 @font-face { font-family: Garamond; src: url('/fonts/garamond-bold-italic.ttf'); font-weight: 700; font-style: italic; }
 html, body { margin: 0; padding: 0; background: white; }
 #document-toolbar { display: none !important; }
+/* SuperDoc prints each link URL after its text; a resume shows the link text only. */
+@media print { .superdoc-link::after { content: none !important; } }

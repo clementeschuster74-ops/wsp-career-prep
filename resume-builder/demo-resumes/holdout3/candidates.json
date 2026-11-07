@@ -1,0 +1,1297 @@
+[
+  {
+    "slug": "lucas-fairbanks",
+    "grade": 10,
+    "financeRole": "Investment Banking Summer Analyst (rising senior)",
+    "template": "Wall Street Oasis-style one-page Word template: Times New Roman 10, contact items between bullets, firm names in bold capitals with the city at a right tab, italic titles with dates at a right tab",
+    "layout": "wso-docx",
+    "pageCount": 1,
+    "intentionalIssues": [],
+    "expectedAtsRisks": [
+      "Firm and school names typed in capitals",
+      "Contact items separated by bullets, not pipes",
+      "Combined 'Skills, Activities & Interests' heading"
+    ],
+    "expectedReadBack": {
+      "name": "Lucas Fairbanks",
+      "email": "lucas.fairbanks@example.com",
+      "phone": "(847) 555-0129",
+      "location": "Evanston, IL",
+      "link": "linkedin.com/in/example-lucas-fairbanks",
+      "entries": [
+        {
+          "section": "Education",
+          "org": "Lakeshore University",
+          "role": "Bachelor of Arts in Economics; Minor in Accounting",
+          "date": "June 2027"
+        },
+        {
+          "section": "Experience",
+          "org": "Brightwater Lane Partners",
+          "role": "Investment Banking Summer Analyst",
+          "date": "June 2026 – August 2026"
+        },
+        {
+          "section": "Experience",
+          "org": "Corliss Ridge Capital",
+          "role": "Private Equity Analyst Intern",
+          "date": "January 2026 – May 2026"
+        },
+        {
+          "section": "Experience",
+          "org": "Marrow & Finch Wealth Partners",
+          "role": "Summer Analyst",
+          "date": "June 2025 – August 2025"
+        },
+        {
+          "section": "Leadership & Activities",
+          "org": "Lakeshore Undergraduate Investment Club",
+          "role": "Portfolio Manager, Industrials Sector",
+          "date": "September 2024 – Present"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Lucas Fairbanks",
+      "location": "Evanston, IL",
+      "phone": "(847) 555-0129",
+      "email": "lucas.fairbanks@example.com",
+      "link": "linkedin.com/in/example-lucas-fairbanks"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Lakeshore University",
+            "location": "Evanston, IL",
+            "date": "June 2027",
+            "degree": "Bachelor of Arts in Economics; Minor in Accounting",
+            "gpa": "3.87/4.00",
+            "details": [
+              [
+                "Honors",
+                "Dean's List (6 of 6 quarters); Lakeshore Finance Fellows (14 selected from 260 applicants)"
+              ],
+              [
+                "Coursework",
+                "Corporate Finance, Financial Accounting, Econometrics, Mergers & Acquisitions Seminar"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Brightwater Lane Partners",
+            "location": "Chicago, IL",
+            "date": "June 2026 – August 2026",
+            "role": "Investment Banking Summer Analyst",
+            "bullets": [
+              "Built a three-statement model and DCF for a $420 million sell-side mandate for an industrial packaging company; the client signed an LOI at 10.8x EBITDA",
+              "Screened 85 strategic and sponsor buyers and drafted 30 outreach profiles, producing 11 signed NDAs in the first round",
+              "Prepared trading comparables and precedent transactions for four pitches, two of which became signed sell-side mandates",
+              "Rebuilt the group's comps template with automated FactSet pulls, cutting refresh time from 3 hours to 40 minutes"
+            ]
+          },
+          {
+            "org": "Corliss Ridge Capital",
+            "location": "Chicago, IL",
+            "date": "January 2026 – May 2026",
+            "role": "Private Equity Analyst Intern",
+            "bullets": [
+              "Modeled a $160 million LBO of a specialty chemicals distributor, testing leverage from 4.0x to 5.5x and returns of 19–26% IRR",
+              "Summarized quality-of-earnings findings for the investment committee memo, isolating $3.2 million of non-recurring add-backs"
+            ]
+          },
+          {
+            "org": "Marrow & Finch Wealth Partners",
+            "location": "Milwaukee, WI",
+            "date": "June 2025 – August 2025",
+            "role": "Summer Analyst",
+            "bullets": [
+              "Analyzed fixed income allocations for 42 client portfolios ($310 million AUM) and flagged $18 million of duration mismatches for rebalancing",
+              "Automated the quarterly performance report with Power Query, saving advisors 12 hours per quarter"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership & Activities",
+        "entries": [
+          {
+            "org": "Lakeshore Undergraduate Investment Club",
+            "location": "Evanston, IL",
+            "date": "September 2024 – Present",
+            "role": "Portfolio Manager, Industrials Sector",
+            "bullets": [
+              "Lead six analysts covering a $185,000 student-managed portfolio; the industrials sleeve returned 14.2% against an 11.6% benchmark in 2025",
+              "Pitched a long position in a rail equipment maker that the fund adopted; the position gained 22% over nine months"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills, Activities & Interests",
+        "rows": [
+          [
+            "Technical Skills",
+            "Excel (financial modeling, VBA), PowerPoint, FactSet, Capital IQ, PitchBook"
+          ],
+          [
+            "Certifications",
+            "Bloomberg Market Concepts"
+          ],
+          [
+            "Activities",
+            "Club rowing (2023 – 2025); peer tutor for Intermediate Accounting"
+          ],
+          [
+            "Interests",
+            "Long-distance cycling, Chicago architecture history, Japanese home cooking"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "margot-ellery",
+    "grade": 9,
+    "financeRole": "Equity Research Summer Analyst (junior)",
+    "template": "Harvard OCS-style Word template: centered name, one contact line ordered address, email, phone with no LinkedIn, centered small-caps section headings without rules, organizations in bold capitals",
+    "layout": "harvard-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "One externship bullet describes a task without a result"
+    ],
+    "expectedAtsRisks": [
+      "Section headings use Word small caps: the stored text is mixed case",
+      "Contact line ordered address, email, phone; no LinkedIn",
+      "Organization names typed in capitals"
+    ],
+    "expectedReadBack": {
+      "name": "Margot Ellery",
+      "email": "margot.ellery@example.com",
+      "phone": "(617) 555-0138",
+      "location": "Cambridge, MA",
+      "link": null,
+      "entries": [
+        {
+          "section": "Education",
+          "org": "Ashgrove College",
+          "role": "A.B. Honors Candidate in Economics, Secondary in Statistics",
+          "date": "May 2028"
+        },
+        {
+          "section": "Experience",
+          "org": "Thornfield Ames Capital Management",
+          "role": "Equity Research Summer Analyst",
+          "date": "June 2026 – August 2026"
+        },
+        {
+          "section": "Experience",
+          "org": "Halcyon Ridge Advisors",
+          "role": "Investment Analyst Extern",
+          "date": "January 2026 – March 2026"
+        },
+        {
+          "section": "Leadership & Activities",
+          "org": "Ashgrove Undergraduate Equity Research Group",
+          "role": "Co-Head of Consumer Coverage",
+          "date": "September 2025 – Present"
+        },
+        {
+          "section": "Leadership & Activities",
+          "org": "Ashgrove Women in Finance",
+          "role": "Mentorship Chair",
+          "date": "September 2024 – Present"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Margot Ellery",
+      "location": "Cambridge, MA",
+      "phone": "(617) 555-0138",
+      "email": "margot.ellery@example.com",
+      "link": ""
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Ashgrove College",
+            "location": "Cambridge, MA",
+            "date": "May 2028",
+            "degree": "A.B. Honors Candidate in Economics, Secondary in Statistics",
+            "gpa": "3.81/4.00",
+            "details": [
+              [
+                "Coursework",
+                "Investment Management, Financial Statement Analysis, Probability, Econometrics"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Thornfield Ames Capital Management",
+            "location": "Boston, MA",
+            "date": "June 2026 – August 2026",
+            "role": "Equity Research Summer Analyst",
+            "bullets": [
+              "Built a 40-company consumer staples comp set and revenue builds for two coverage names, supporting a downgrade published a week before a 9% share decline",
+              "Drafted four earnings previews for 200+ institutional clients, each delivered within 24 hours of the company's release",
+              "Tracked weekly scanner data for 18 brands in a Python dashboard, replacing a manual Excel process that took a full day each week"
+            ]
+          },
+          {
+            "org": "Halcyon Ridge Advisors",
+            "location": "New York, NY",
+            "date": "January 2026 – March 2026",
+            "role": "Investment Analyst Extern",
+            "bullets": [
+              "Screened 120 small-cap industrial companies on return on capital and leverage, narrowing the list to 8 for partner review",
+              "Helped with the quarterly investor letter by preparing performance attribution tables"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership & Activities",
+        "entries": [
+          {
+            "org": "Ashgrove Undergraduate Equity Research Group",
+            "location": "Cambridge, MA",
+            "date": "September 2025 – Present",
+            "role": "Co-Head of Consumer Coverage",
+            "bullets": [
+              "Recruit and train 12 analysts per semester; led a long thesis on a regional grocery chain that placed 2nd of 31 teams at the Northeast Stock Pitch Challenge"
+            ]
+          },
+          {
+            "org": "Ashgrove Women in Finance",
+            "location": "Cambridge, MA",
+            "date": "September 2024 – Present",
+            "role": "Mentorship Chair",
+            "bullets": [
+              "Paired 45 first-year students with upperclass mentors; 70% of mentees secured finance internships for summer 2026"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills & Interests",
+        "rows": [
+          [
+            "Technical",
+            "Excel, PowerPoint, Python (pandas), FactSet, Bloomberg Terminal"
+          ],
+          [
+            "Language",
+            "Dutch (fluent), French (conversational)"
+          ],
+          [
+            "Interests",
+            "Competitive dinghy sailing, Dutch golden-age painting, sourdough baking"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "gregory-halvorsen",
+    "grade": 8,
+    "financeRole": "Vice President, Investment Banking (lateral, industrials M&A)",
+    "template": "Two-page experienced-hire Word resume: three firms and a promotion, 'Firm, City' once per firm with each title and its dates at a right tab, deal sub-bullets, a separate Selected Transactions list, and a name-and-page header from page 2",
+    "layout": "vp-two-page-docx",
+    "pageCount": 2,
+    "intentionalIssues": [
+      "Education has no graduation year",
+      "Two pages: appropriate at VP level but long"
+    ],
+    "expectedAtsRisks": [
+      "Page 2 repeats the name and page number in the Word header",
+      "Employer and city on one line above the first title; later titles at the same firm have no employer line",
+      "Deal names as bold-italic lines with sub-bullets",
+      "Selected Transactions lists deals, not employers",
+      "Education with no date"
+    ],
+    "expectedReadBack": {
+      "name": "Gregory Halvorsen",
+      "email": "g.halvorsen@example.com",
+      "phone": "(212) 555-0186",
+      "location": "New York, NY",
+      "link": "linkedin.com/in/example-gregory-halvorsen",
+      "entries": [
+        {
+          "section": "Professional Experience",
+          "org": "Ashcombe Ridley & Co.",
+          "role": "Vice President, Industrials M&A",
+          "date": "January 2023 – Present"
+        },
+        {
+          "section": "Professional Experience",
+          "org": "Ashcombe Ridley & Co.",
+          "role": "Associate, Industrials M&A",
+          "date": "July 2020 – December 2022"
+        },
+        {
+          "section": "Professional Experience",
+          "org": "Norwell Hart Securities",
+          "role": "Associate, Leveraged Finance",
+          "date": "August 2018 – June 2020"
+        },
+        {
+          "section": "Professional Experience",
+          "org": "Penrose Strand Advisors",
+          "role": "Analyst, Mergers & Acquisitions",
+          "date": "July 2015 – July 2018"
+        },
+        {
+          "section": "Education",
+          "org": "Calloway College",
+          "role": "B.A. in Economics, cum laude",
+          "date": null
+        },
+        {
+          "section": "Board & Community Leadership",
+          "org": "Harlow Youth Rowing Foundation",
+          "role": "Board Treasurer",
+          "date": "March 2021 – Present"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Gregory Halvorsen",
+      "location": "New York, NY",
+      "phone": "(212) 555-0186",
+      "email": "g.halvorsen@example.com",
+      "link": "linkedin.com/in/example-gregory-halvorsen"
+    },
+    "sections": [
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Ashcombe Ridley & Co.",
+            "location": "New York, NY",
+            "date": "January 2023 – Present",
+            "role": "Vice President, Industrials M&A",
+            "bullets": [
+              {
+                "deal": "Sale of Corvane Fluid Systems to Hesketh Industrial Group ($1.4 billion)",
+                "bullets": [
+                  "Led day-to-day execution of a two-round auction with 46 buyers contacted; final price of 13.2x EBITDA, 1.6 turns above the initial range",
+                  "Negotiated working capital and earn-out mechanics in the purchase agreement alongside company counsel"
+                ]
+              },
+              {
+                "deal": "Carve-out of Tallis Motion Controls from Varden Group ($615 million)",
+                "bullets": [
+                  "Built the standalone cost model and transition services schedule; separated $42 million of shared costs ahead of buyer diligence",
+                  "Coordinated five workstreams across the seller's finance, tax and legal teams through signing in 19 weeks"
+                ]
+              },
+              "Originated three sell-side mandates from founder-owned industrial technology companies through a coverage list of 60 relationships",
+              "Supervise two associates and four analysts; introduced a model-review checklist that cut senior review turns from four to two per deliverable",
+              "Advised the board of a $2 billion public industrial on a strategic review; the company sold two non-core divisions for a combined $340 million",
+              "Co-lead the group's analyst recruiting at two target schools, interviewing 80 candidates a year"
+            ]
+          },
+          {
+            "org": "Ashcombe Ridley & Co.",
+            "location": "New York, NY",
+            "date": "July 2020 – December 2022",
+            "role": "Associate, Industrials M&A",
+            "bullets": [
+              "Ran execution on six closed transactions totaling $3.1 billion, including two cross-border carve-outs",
+              "Built the operating and LBO models for a $780 million take-private of a precision components maker, including a 36-month synergy case",
+              "Prepared board materials and fairness opinion support for three public-company clients",
+              "Promoted to Vice President one year ahead of the standard track"
+            ]
+          },
+          {
+            "org": "Norwell Hart Securities",
+            "location": "New York, NY",
+            "date": "August 2018 – June 2020",
+            "role": "Associate, Leveraged Finance",
+            "bullets": [
+              "Structured $2.6 billion of term loans and high-yield bonds for sponsor-backed buyouts across 11 financings",
+              "Prepared rating agency presentations for four first-time issuers; all four were rated within one notch of target",
+              "Built the group's covenant comparison database covering 140 recent deals, now used on every new mandate"
+            ]
+          },
+          {
+            "org": "Penrose Strand Advisors",
+            "location": "Boston, MA",
+            "date": "July 2015 – July 2018",
+            "role": "Analyst, Mergers & Acquisitions",
+            "bullets": [
+              "Executed nine sell-side and buy-side transactions for middle-market industrial and business services clients, ranging from $50 million to $400 million",
+              "Promoted to third-year analyst ahead of class; trained 14 incoming analysts on the firm's modeling standards",
+              "Built valuation and buyer-capacity analyses for 25 pitches; seven converted into mandates"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "transactions",
+        "title": "Selected Transactions",
+        "rows": [
+          [
+            "",
+            "$1.4 billion sale of Corvane Fluid Systems to Hesketh Industrial Group (sell-side, 2025)"
+          ],
+          [
+            "",
+            "$615 million carve-out of Tallis Motion Controls from Varden Group (sell-side, 2024)"
+          ],
+          [
+            "",
+            "$780 million take-private of Brennick Precision by Oldmoor Capital (buy-side, 2022)"
+          ],
+          [
+            "",
+            "$430 million merger of Quarry Lane Instruments and Sefton Gauge (target advisor, 2021)"
+          ],
+          [
+            "",
+            "$1.1 billion term loan B and senior notes backing Kerrigan Partners' acquisition of Ostrander Holdings (lead left arranger, 2019)"
+          ],
+          [
+            "",
+            "$520 million dividend recapitalization for Lowther Packaging (joint bookrunner, 2019)"
+          ],
+          [
+            "",
+            "$240 million sale of Whitmere Coatings to Arlo Chemical (sell-side, 2017)"
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Calloway College",
+            "location": "Hartford, CT",
+            "date": "",
+            "degree": "B.A. in Economics, cum laude",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Board & Community Leadership",
+        "entries": [
+          {
+            "org": "Harlow Youth Rowing Foundation",
+            "location": "New York, NY",
+            "date": "March 2021 – Present",
+            "role": "Board Treasurer",
+            "bullets": [
+              "Oversee a $1.8 million annual budget and led the foundation's first endowment campaign, which raised $650,000 from 120 donors"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Certifications & Skills",
+        "rows": [
+          [
+            "Certifications",
+            "CFA charterholder; FINRA Series 79 and 63"
+          ],
+          [
+            "Skills",
+            "Excel and PowerPoint, Capital IQ, PitchBook, FactSet, Dealogic"
+          ],
+          [
+            "Affiliations",
+            "Industrial Dealmakers Forum, New York chapter (programming committee)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "callum-arkwright",
+    "grade": 7,
+    "financeRole": "Corporate Development Associate (career switcher from management consulting and mechanical engineering)",
+    "template": "Google Docs template downloaded as PDF: name over a stacked contact block, colored capital headings, 'Employer, City — Title' on one line with dates in small grey capitals beneath, ● bullets",
+    "layout": "gdocs-template-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Opens with a summary",
+      "One 'Responsible for' bullet and one process bullet without an outcome"
+    ],
+    "expectedAtsRisks": [
+      "Contact items stacked one per line under the name",
+      "Employer, city and title on one line separated by an em dash",
+      "Dates on their own line in capitals",
+      "● bullet glyphs in the text layer"
+    ],
+    "expectedReadBack": {
+      "name": "Callum Arkwright",
+      "email": "callum.arkwright@example.com",
+      "phone": "(617) 555-0163",
+      "location": "Boston, MA",
+      "link": "linkedin.com/in/example-callum-arkwright",
+      "entries": [
+        {
+          "section": "Experience",
+          "org": "Larkspur Strategy Partners",
+          "role": "Senior Consultant",
+          "date": "January 2024 – Present"
+        },
+        {
+          "section": "Experience",
+          "org": "Larkspur Strategy Partners",
+          "role": "Consultant",
+          "date": "August 2021 – December 2023"
+        },
+        {
+          "section": "Experience",
+          "org": "Tidewell Pump Systems",
+          "role": "Mechanical Engineer",
+          "date": "July 2019 – July 2021"
+        },
+        {
+          "section": "Education",
+          "org": "Halbrook University",
+          "role": "B.S. in Mechanical Engineering, Minor in Economics",
+          "date": "May 2019"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Callum Arkwright",
+      "location": "Boston, MA",
+      "phone": "(617) 555-0163",
+      "email": "callum.arkwright@example.com",
+      "link": "linkedin.com/in/example-callum-arkwright"
+    },
+    "sections": [
+      {
+        "key": "summary",
+        "title": "Summary",
+        "rows": [
+          [
+            "",
+            "Management consultant with five years of commercial due diligence and operations work for private equity clients, after two years as a mechanical engineer. Moving into corporate development; CFA Level II candidate."
+          ]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Larkspur Strategy Partners",
+            "location": "Boston, MA",
+            "date": "January 2024 – Present",
+            "role": "Senior Consultant",
+            "bullets": [
+              "Led workstreams on seven commercial due diligence projects for private equity buyers evaluating $150–$900 million industrial targets; four resulted in signed deals",
+              "Built bottom-up market sizing and customer cohort models that lowered a client's revenue case by $22 million before its bid",
+              "Supported post-merger integration planning for a $310 million add-on acquisition, tracking 40 synergy initiatives"
+            ]
+          },
+          {
+            "org": "Larkspur Strategy Partners",
+            "location": "Boston, MA",
+            "date": "August 2021 – December 2023",
+            "role": "Consultant",
+            "bullets": [
+              "Conducted 60+ customer and supplier interviews per project and synthesized the findings into investment committee materials",
+              "Responsible for weekly client status decks"
+            ]
+          },
+          {
+            "org": "Tidewell Pump Systems",
+            "location": "Worcester, MA",
+            "date": "July 2019 – July 2021",
+            "role": "Mechanical Engineer",
+            "bullets": [
+              "Redesigned an impeller assembly that cut unit cost 11% ($1.9 million in annual savings) across a 14,000-unit product line",
+              "Built the capital request model for a $4.5 million test-cell expansion approved by plant leadership"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Halbrook University",
+            "location": "Pittsburgh, PA",
+            "date": "May 2019",
+            "degree": "B.S. in Mechanical Engineering, Minor in Economics",
+            "gpa": "3.62/4.00",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills & Certifications",
+        "rows": [
+          [
+            "Certifications",
+            "CFA Level II Candidate (exam May 2027); Level I passed"
+          ],
+          [
+            "Technical",
+            "Excel financial modeling, PowerPoint, Capital IQ, Tableau, SQL"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "devin-marchetti",
+    "grade": 6,
+    "financeRole": "Investment Banking Analyst (lateral from corporate FP&A)",
+    "template": "Word resume built in one borderless table: section headings in merged full-width rows, employer, title and bullets in a wide left cell, city and dates in a narrow right cell",
+    "layout": "table-grid-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Several 'Responsible for' bullets",
+      "Mixed bullet quality and an unrelated campus job"
+    ],
+    "expectedAtsRisks": [
+      "Whole body inside a borderless table",
+      "City and dates sit in the right cell, after the bullets in reading order",
+      "Section headings in merged table rows"
+    ],
+    "expectedReadBack": {
+      "name": "Devin Marchetti",
+      "email": "devin.marchetti@example.com",
+      "phone": "(214) 555-0154",
+      "location": "Dallas, TX",
+      "link": "linkedin.com/in/example-devin-marchetti",
+      "entries": [
+        {
+          "section": "Education",
+          "org": "Trinity Plains University",
+          "role": "Bachelor of Business Administration in Finance",
+          "date": "May 2024"
+        },
+        {
+          "section": "Professional Experience",
+          "org": "Saltgrass Energy Services",
+          "role": "Financial Analyst, FP&A",
+          "date": "July 2024 – Present"
+        },
+        {
+          "section": "Professional Experience",
+          "org": "Pinecrest Valuation Group",
+          "role": "Valuation Intern",
+          "date": "May 2023 – August 2023"
+        },
+        {
+          "section": "Professional Experience",
+          "org": "Trinity Plains University Athletics",
+          "role": "Ticket Office Assistant",
+          "date": "September 2021 – May 2023"
+        },
+        {
+          "section": "Leadership",
+          "org": "Trinity Plains Finance Association",
+          "role": "Treasurer",
+          "date": "August 2022 – May 2024"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Devin Marchetti",
+      "location": "Dallas, TX",
+      "phone": "(214) 555-0154",
+      "email": "devin.marchetti@example.com",
+      "link": "linkedin.com/in/example-devin-marchetti"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Trinity Plains University",
+            "location": "Fort Worth, TX",
+            "date": "May 2024",
+            "degree": "Bachelor of Business Administration in Finance",
+            "gpa": "3.48/4.00",
+            "details": [
+              [
+                "Honors",
+                "Finance Department Scholar"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Saltgrass Energy Services",
+            "location": "Dallas, TX",
+            "date": "July 2024 – Present",
+            "role": "Financial Analyst, FP&A",
+            "bullets": [
+              "Responsible for monthly variance analysis for the $640 million oilfield services segment",
+              "Built a driver-based forecast model that improved quarterly EBITDA forecast accuracy from ±9% to ±3%",
+              "Responsible for preparing board slides",
+              "Worked with the corporate development team on two bolt-on acquisitions"
+            ]
+          },
+          {
+            "org": "Pinecrest Valuation Group",
+            "location": "Dallas, TX",
+            "date": "May 2023 – August 2023",
+            "role": "Valuation Intern",
+            "bullets": [
+              "Assisted with 409A and purchase price allocation valuations for 15 private companies",
+              "Responsible for gathering comparable company data"
+            ]
+          },
+          {
+            "org": "Trinity Plains University Athletics",
+            "location": "Fort Worth, TX",
+            "date": "September 2021 – May 2023",
+            "role": "Ticket Office Assistant",
+            "bullets": [
+              "Handled customer questions and processed ticket sales"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Trinity Plains Finance Association",
+            "location": "Fort Worth, TX",
+            "date": "August 2022 – May 2024",
+            "role": "Treasurer",
+            "bullets": [
+              "Managed a $12,000 annual budget and organized six speaker events"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          [
+            "Technical",
+            "Excel, PowerPoint, Hyperion, SAP, Power BI"
+          ],
+          [
+            "Interests",
+            "Golf, barbecue, college football"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "marisol-quintero",
+    "grade": 4,
+    "financeRole": "Financial Analyst / Wealth Management (entry level)",
+    "template": "Canva-style single-column PDF: circular photo, letter-spaced name and headings, drawn contact icons in a two-by-two grid beside the photo, title then 'Employer | years' lines, skill-rating dots",
+    "layout": "canva-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Profile paragraph of adjectives",
+      "Task-only bullets with no numbers",
+      "Years-only dates and no locations",
+      "Photo"
+    ],
+    "expectedAtsRisks": [
+      "Letter-spaced name and headings (character spacing in the text layer)",
+      "Contact items in a two-by-two grid beside a photo, with drawn icons",
+      "Title on its own line, then 'Employer | years'",
+      "Skill ratings drawn as dots"
+    ],
+    "expectedReadBack": {
+      "name": "Marisol Quintero",
+      "email": "marisol.quintero@example.com",
+      "phone": "(305) 555-0119",
+      "location": "Miami, FL",
+      "link": "linkedin.com/in/example-marisol-quintero",
+      "entries": [
+        {
+          "section": "Work Experience",
+          "org": "Coral Gate Wealth Advisors",
+          "role": "Client Service Associate",
+          "date": "2024 – Present"
+        },
+        {
+          "section": "Work Experience",
+          "org": "Baylight Federal Credit Union",
+          "role": "Teller",
+          "date": "2022 – 2024"
+        },
+        {
+          "section": "Education",
+          "org": "Biscayne State University",
+          "role": "Bachelor of Science in Finance",
+          "date": "2020 – 2024"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Marisol Quintero",
+      "headline": "Financial Analyst",
+      "location": "Miami, FL",
+      "phone": "(305) 555-0119",
+      "email": "marisol.quintero@example.com",
+      "link": "linkedin.com/in/example-marisol-quintero"
+    },
+    "sections": [
+      {
+        "key": "summary",
+        "title": "Profile",
+        "rows": [
+          [
+            "",
+            "Detail-oriented and passionate finance graduate with strong analytical skills and a love for numbers. Eager to grow in a fast-paced environment and make an impact."
+          ]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Work Experience",
+        "entries": [
+          {
+            "org": "Coral Gate Wealth Advisors",
+            "location": "",
+            "date": "2024 – Present",
+            "role": "Client Service Associate",
+            "bullets": [
+              "Assisted advisors with client onboarding and paperwork",
+              "Prepared meeting materials and portfolio reports",
+              "Answered client calls and emails"
+            ]
+          },
+          {
+            "org": "Baylight Federal Credit Union",
+            "location": "",
+            "date": "2022 – 2024",
+            "role": "Teller",
+            "bullets": [
+              "Processed deposits and withdrawals",
+              "Provided excellent customer service"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Biscayne State University",
+            "location": "",
+            "date": "2020 – 2024",
+            "degree": "Bachelor of Science in Finance",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          [
+            "Technical",
+            "Excel, PowerPoint, QuickBooks, Canva"
+          ],
+          [
+            "Soft Skills",
+            "Communication, Teamwork, Time Management, Problem Solving"
+          ]
+        ]
+      },
+      {
+        "key": "languages",
+        "title": "Languages",
+        "rows": [
+          [
+            "",
+            "English (native), Spanish (native)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "dana-pellegrino",
+    "grade": 3,
+    "financeRole": "Corporate Banking Associate (LinkedIn profile sent as a resume)",
+    "template": "LinkedIn 'Save to PDF' profile export: Contact, Top Skills, Languages and Certifications in a shaded left column on page 1, headline and location under the name, company then title, 'Month Year - Present (duration)' and location on separate lines, paragraph descriptions, 'Page 1 of 2' footers",
+    "layout": "linkedin-pdf",
+    "pageCount": 2,
+    "intentionalIssues": [
+      "A profile export, not a resume: first-person summary and paragraph descriptions with no numbers",
+      "No phone number",
+      "Unrelated part-time job kept in",
+      "Two pages"
+    ],
+    "expectedAtsRisks": [
+      "Contact and skills in a left column printed beside the name",
+      "LinkedIn URL broken after a hyphen and followed by '(LinkedIn)'",
+      "Duration in parentheses after each date range; full country names after each city",
+      "Company listed once above two titles, with total tenure",
+      "Degree and years on one line after a middle dot",
+      "Page footers"
+    ],
+    "expectedReadBack": {
+      "name": "Dana Pellegrino",
+      "email": "dana.pellegrino@example.com",
+      "phone": null,
+      "location": "Charlotte, North Carolina, United States",
+      "link": "linkedin.com/in/example-dana-pellegrino",
+      "entries": [
+        {
+          "section": "Experience",
+          "org": "Harrowgate Bank",
+          "role": "Corporate Banking Associate",
+          "date": "January 2025 - Present"
+        },
+        {
+          "section": "Experience",
+          "org": "Harrowgate Bank",
+          "role": "Credit Analyst",
+          "date": "June 2023 - December 2024"
+        },
+        {
+          "section": "Experience",
+          "org": "Carver Pointe Credit Union",
+          "role": "Loan Operations Intern",
+          "date": "May 2022 - August 2022"
+        },
+        {
+          "section": "Experience",
+          "org": "Bramble & Oak Coffee",
+          "role": "Shift Lead",
+          "date": "August 2019 - May 2022"
+        },
+        {
+          "section": "Education",
+          "org": "Piedmont State University",
+          "role": "Bachelor of Science - BS, Finance",
+          "date": "2019 - 2023"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Dana Pellegrino",
+      "headline": "Corporate Banking Associate at Harrowgate Bank",
+      "location": "Charlotte, North Carolina, United States",
+      "phone": "",
+      "email": "dana.pellegrino@example.com",
+      "link": "linkedin.com/in/example-dana-pellegrino"
+    },
+    "sections": [
+      {
+        "key": "skills",
+        "title": "Top Skills",
+        "sidebar": true,
+        "rows": [
+          [
+            "",
+            "Credit Analysis"
+          ],
+          [
+            "",
+            "Financial Modeling"
+          ],
+          [
+            "",
+            "Commercial Lending"
+          ]
+        ]
+      },
+      {
+        "key": "languages",
+        "title": "Languages",
+        "sidebar": true,
+        "rows": [
+          [
+            "",
+            "Spanish (Professional Working)"
+          ]
+        ]
+      },
+      {
+        "key": "certifications",
+        "title": "Certifications",
+        "sidebar": true,
+        "rows": [
+          [
+            "",
+            "Commercial Lending Fundamentals"
+          ],
+          [
+            "",
+            "Excel for Financial Analysis"
+          ]
+        ]
+      },
+      {
+        "key": "summary",
+        "title": "Summary",
+        "rows": [
+          [
+            "",
+            "Corporate banker with three years of experience in credit and relationship banking. I enjoy working with business owners and helping them grow their companies. Passionate about finance, teamwork and continuous learning. Open to new opportunities in investment banking and private credit."
+          ]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Harrowgate Bank",
+            "location": "Charlotte, North Carolina, United States",
+            "date": "January 2025 - Present",
+            "duration": "1 year 10 months",
+            "tenure": "3 years 5 months",
+            "role": "Corporate Banking Associate",
+            "bullets": [
+              "Working with a team of relationship managers covering middle market companies across the Carolinas. Helping with credit memos, annual reviews, pricing requests and client meetings. Supporting new loan requests and renewals from start to finish.",
+              "Part of the team that onboarded several new commercial clients this year."
+            ]
+          },
+          {
+            "org": "Harrowgate Bank",
+            "location": "Charlotte, North Carolina, United States",
+            "date": "June 2023 - December 2024",
+            "duration": "1 year 7 months",
+            "role": "Credit Analyst",
+            "bullets": [
+              "Spread financial statements and wrote credit analyses for commercial borrowers in manufacturing, distribution and healthcare. Completed the bank's credit training program and covenant monitoring rotation."
+            ]
+          },
+          {
+            "org": "Carver Pointe Credit Union",
+            "location": "Raleigh, North Carolina, United States",
+            "date": "May 2022 - August 2022",
+            "duration": "4 months",
+            "role": "Loan Operations Intern",
+            "bullets": [
+              "Helped the loan operations team with document review, data entry and closing packages."
+            ]
+          },
+          {
+            "org": "Bramble & Oak Coffee",
+            "location": "Raleigh, North Carolina, United States",
+            "date": "August 2019 - May 2022",
+            "duration": "2 years 10 months",
+            "role": "Shift Lead",
+            "bullets": [
+              "Opened and closed the store, trained new baristas and handled cash deposits."
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Piedmont State University",
+            "location": "",
+            "date": "2019 - 2023",
+            "degree": "Bachelor of Science - BS, Finance",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "tanner-ivey",
+    "grade": 2,
+    "financeRole": "Finance Internship (resume pasted into Word as plain text)",
+    "template": "Resume pasted into Word as plain text: no styles, capitalized headings after blank lines, entry lines typed in four different patterns, bullets typed as '-', '*', '•' and 'o', an objective broken by hard line breaks",
+    "layout": "pasted-text-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Buzzword objective",
+      "Duty and trait bullets with no numbers",
+      "One job with no dates and one with a season-only date",
+      "No phone or LinkedIn",
+      "Inconsistent entry patterns and bullet characters"
+    ],
+    "expectedAtsRisks": [
+      "No paragraph styles: headings are only capitalized lines",
+      "Bullets typed as '-', '*', '•' and 'o', some indented with a tab",
+      "Four entry-line patterns, including tab-separated lines with no tab stops",
+      "Objective split across hard line breaks"
+    ],
+    "expectedReadBack": {
+      "name": "Tanner Ivey",
+      "email": "tanner.ivey@example.com",
+      "phone": null,
+      "location": "Tampa, FL",
+      "link": null,
+      "entries": [
+        {
+          "section": "Education",
+          "org": "Gulf Coast State University",
+          "role": "Bachelor of Science in Finance",
+          "date": "May 2027"
+        },
+        {
+          "section": "Experience",
+          "org": "Bayfront Grill",
+          "role": "Server",
+          "date": "2023-present"
+        },
+        {
+          "section": "Experience",
+          "org": "Sunvale Insurance Agency",
+          "role": "Intern",
+          "date": null
+        },
+        {
+          "section": "Experience",
+          "org": "Harbor Point Storage",
+          "role": "Front Desk",
+          "date": "Summer 2022"
+        },
+        {
+          "section": "Activities",
+          "org": "Gulf Coast State Investment Club",
+          "role": "Member",
+          "date": "2024"
+        }
+      ]
+    },
+    "contact": {
+      "name": "Tanner Ivey",
+      "location": "Tampa, FL",
+      "phone": "",
+      "email": "tanner.ivey@example.com",
+      "link": ""
+    },
+    "sections": [
+      {
+        "key": "summary",
+        "title": "Objective",
+        "rows": [
+          [
+            "",
+            "Hardworking and motivated self-starter seeking a finance internship where I can leverage my people skills, synergy mindset and passion for the stock market to add value to a dynamic organization."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Gulf Coast State University",
+            "location": "Tampa, FL",
+            "date": "May 2027",
+            "degree": "Bachelor of Science in Finance",
+            "gpa": "3.1",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Bayfront Grill",
+            "location": "Tampa, FL",
+            "date": "2023-present",
+            "role": "Server",
+            "bullets": [
+              "Took orders and served customers in a fast paced environment",
+              "Responsible for closing duties",
+              "Team player"
+            ]
+          },
+          {
+            "org": "Sunvale Insurance Agency",
+            "location": "",
+            "date": "",
+            "role": "Intern",
+            "bullets": [
+              "Did data entry",
+              "Helped with filing and answering phones",
+              "Learned about insurance"
+            ]
+          },
+          {
+            "org": "Harbor Point Storage",
+            "location": "Brandon, FL",
+            "date": "Summer 2022",
+            "role": "Front Desk",
+            "bullets": [
+              "Helped customers",
+              "Kept the office clean and organized"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Activities",
+        "entries": [
+          {
+            "org": "Gulf Coast State Investment Club",
+            "location": "Tampa, FL",
+            "date": "2024",
+            "role": "Member",
+            "bullets": [
+              "Attended meetings",
+              "Learned about stocks and the market"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          [
+            "Skills",
+            "Microsoft Office, Excel, Word, Powerpoint, Leadership, Communication, Synergy, Hard Worker, Detail Oriented"
+          ]
+        ]
+      }
+    ]
+  }
+]

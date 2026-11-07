@@ -1,0 +1,475 @@
+{
+  "note": "Held-out calibration set: fictional candidates in layouts the 20 demo resumes do not use, never used to tune the parser or score. Grades follow the demo manifest's rubric and, with expectedReadBack, were fixed before the first scoring run.",
+  "resumes": [
+    {
+      "id": "holdout-01-priya-raman",
+      "filename": "01-priya-raman.pdf",
+      "person": "Priya Raman",
+      "financeRole": "Investment Banking Analyst (lateral to private equity)",
+      "template": "LaTeX-style one-page resume (Jake's-resume look, emulated without TeX)",
+      "layout": "latex-pdf",
+      "format": "pdf",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "One summer bullet describes process without a result"
+      ],
+      "expectedReadBack": {
+        "name": "Priya Raman",
+        "email": "priya.raman@example.com",
+        "phone": "(312) 555-0172",
+        "location": "Chicago, IL",
+        "link": "linkedin.com/in/example-priya-raman",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Linwood University",
+            "role": "B.A. in Economics, Minor in Mathematics",
+            "date": "Sep 2019 – Jun 2023"
+          },
+          {
+            "section": "Experience",
+            "org": "Castellane & Rowe",
+            "role": "Investment Banking Analyst, Consumer & Retail",
+            "date": "Jul 2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Northgate Advisory Partners",
+            "role": "Summer Analyst, Restructuring",
+            "date": "Jun 2022 – Aug 2022"
+          },
+          {
+            "section": "Leadership",
+            "org": "Linwood Undergraduate Finance Club",
+            "role": "President",
+            "date": "Sep 2020 – Jun 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Words are placed one by one with no space characters, as pdfTeX writes them",
+        "Small-caps section headings mix two type sizes inside each word"
+      ]
+    },
+    {
+      "id": "holdout-02-marcus-hale",
+      "filename": "02-marcus-hale.pdf",
+      "person": "Marcus Hale",
+      "financeRole": "Investment Banking Senior Associate, Healthcare",
+      "template": "Two-page senior associate resume; selected transactions continue onto page 2 under a running header",
+      "layout": "two-page-pdf",
+      "format": "pdf",
+      "qualityScore": 8,
+      "pageCount": 2,
+      "intentionalIssues": [
+        "Runs to two pages; the analyst-era deal list could be cut to fit one"
+      ],
+      "expectedReadBack": {
+        "name": "Marcus Hale",
+        "email": "marcus.hale@example.com",
+        "phone": "(617) 555-0193",
+        "location": "Boston, MA",
+        "link": "linkedin.com/in/example-marcus-hale",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Penhallow School of Management",
+            "role": "Master of Business Administration, Finance and Health Care Management",
+            "date": "Aug 2019 – May 2021"
+          },
+          {
+            "section": "Education",
+            "org": "Easterly College",
+            "role": "B.S. in Biology, Minor in Economics",
+            "date": "May 2016"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Larkspur Securities",
+            "role": "Senior Associate, Healthcare Investment Banking (Associate 2021 – 2023)",
+            "date": "Jul 2021 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Ashby Mercer & Co.",
+            "role": "Investment Banking Analyst, Healthcare",
+            "date": "Jul 2016 – Jun 2019"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Page 2 repeats the name with a page number above the body",
+        "An employer's transactions split across the page break"
+      ]
+    },
+    {
+      "id": "holdout-03-daniel-okafor",
+      "filename": "03-daniel-okafor.docx",
+      "person": "Daniel Okafor",
+      "financeRole": "Private Equity Associate (on-cycle recruiting)",
+      "template": "Word resume with each entry heading in its own borderless two-cell table row",
+      "layout": "entry-table-docx",
+      "format": "docx",
+      "qualityScore": 7,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No GPA",
+        "One 'Responsible for' bullet without an outcome"
+      ],
+      "expectedReadBack": {
+        "name": "Daniel Okafor",
+        "email": "daniel.okafor@example.com",
+        "phone": "(713) 555-0126",
+        "location": "Houston, TX",
+        "link": "linkedin.com/in/example-daniel-okafor",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Brazos State University, Wexley College of Business",
+            "role": "Bachelor of Business Administration in Finance",
+            "date": "May 2023"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Redfern Energy Partners",
+            "role": "Investment Banking Analyst, Energy Transition",
+            "date": "Jul 2023 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Calloway Midstream",
+            "role": "Corporate Development Intern",
+            "date": "Jun 2022 – Aug 2022"
+          },
+          {
+            "section": "Leadership",
+            "org": "Brazos State Energy Finance Club",
+            "role": "Treasurer",
+            "date": "Aug 2020 – May 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Employer and title sit in the left cell; location and dates in the right cell of a separate table per entry"
+      ]
+    },
+    {
+      "id": "holdout-04-chloe-ashworth",
+      "filename": "04-chloe-ashworth.pdf",
+      "person": "Chloe Ashworth",
+      "financeRole": "Investment Banking Analyst (London)",
+      "template": "UK curriculum vitae on A4 with a labelled contact block and UK/EU date styles",
+      "layout": "uk-cv-pdf",
+      "format": "pdf",
+      "qualityScore": 7,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Personal profile paragraph at the top",
+        "Three different date styles in one CV"
+      ],
+      "expectedReadBack": {
+        "name": "Chloe Ashworth",
+        "email": "chloe.ashworth@example.com",
+        "phone": "+44 7700 900417",
+        "location": "London, UK",
+        "link": "linkedin.com/in/example-chloe-ashworth",
+        "entries": [
+          {
+            "section": "Work Experience",
+            "org": "Ashcombe Fenwick",
+            "role": "Analyst, Leveraged Finance",
+            "date": "Sept 2022 – Present"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Brightwater & Lisle",
+            "role": "Graduate Analyst, Transaction Services",
+            "date": "03/2021 – 08/2022"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Stellmann Privatbank",
+            "role": "Summer Intern, Corporate Finance",
+            "date": "07.2020 – 09.2020"
+          },
+          {
+            "section": "Education",
+            "org": "Hartsmere University",
+            "role": "BSc (Hons) Economics, First Class",
+            "date": "2018 – 2021"
+          },
+          {
+            "section": "Education",
+            "org": "Kingsbrook Grammar School",
+            "role": "A Levels: Mathematics (A*), Economics (A*), Physics (A)",
+            "date": "2011 – 2018"
+          },
+          {
+            "section": "Positions of Responsibility",
+            "org": "Hartsmere University Investment Society",
+            "role": "Head of Equity Research",
+            "date": "Oct 2019 – Jun 2021"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "'Curriculum Vitae' title above the name",
+        "Contact details carry labels (Address, Mobile, Email, LinkedIn)",
+        "Dates written as 'Sept 2022', '03/2021' and '07.2020'"
+      ]
+    },
+    {
+      "id": "holdout-05-elena-marsh",
+      "filename": "05-elena-marsh.docx",
+      "person": "Elena Marsh",
+      "financeRole": "Corporate Finance Associate (career changer from chemical engineering)",
+      "template": "Career-changer Word resume: summary and skills first, Relevant and Additional Experience, education last, title-first entry lines",
+      "layout": "title-line-docx",
+      "format": "docx",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Summary at the top",
+        "Engineering bullets read as duties, not results",
+        "Education placed last"
+      ],
+      "expectedReadBack": {
+        "name": "Elena Marsh",
+        "email": "elena.marsh@example.com",
+        "phone": "(720) 555-0154",
+        "location": "Denver, CO",
+        "link": "linkedin.com/in/example-elena-marsh",
+        "entries": [
+          {
+            "section": "Relevant Experience",
+            "org": "Front Range Equity Research Fellowship",
+            "role": "Research Fellow (part-time)",
+            "date": "Jan 2025 – Present"
+          },
+          {
+            "section": "Relevant Experience",
+            "org": "Granite Ridge Chemicals",
+            "role": "Senior Process Engineer, Capital Projects",
+            "date": "Mar 2023 – Dec 2024"
+          },
+          {
+            "section": "Additional Experience",
+            "org": "Halvard Polymers",
+            "role": "Process Engineer",
+            "date": "Jun 2018 – Feb 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Westmark University",
+            "role": "B.S. in Chemical Engineering",
+            "date": "May 2018"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Title, employer, place and dates on one line ('Title | Employer, City<tab>Dates')",
+        "Experience split under 'Relevant Experience' and 'Additional Experience'"
+      ]
+    },
+    {
+      "id": "holdout-06-nina-volkova",
+      "filename": "06-nina-volkova.docx",
+      "person": "Nina Volkova",
+      "financeRole": "Corporate Banking Analyst (Frankfurt)",
+      "template": "Default Word template on A4: Title and Heading 1/2 styles, 'Role, Employer' headings with ISO dates on the line below",
+      "layout": "word-styles-docx",
+      "format": "docx",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Generic profile",
+        "Vague bullets with few numbers"
+      ],
+      "expectedReadBack": {
+        "name": "Nina Volkova",
+        "email": "nina.volkova@example.com",
+        "phone": "+49 69 555 01937",
+        "location": "Frankfurt am Main, Germany",
+        "link": "linkedin.com/in/example-nina-volkova",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Rheinfeld Landesbank",
+            "role": "Corporate Banking Analyst",
+            "date": "2022-09 – present"
+          },
+          {
+            "section": "Experience",
+            "org": "Maasbrook Consulting",
+            "role": "Junior Analyst",
+            "date": "2021-03 – 2022-08"
+          },
+          {
+            "section": "Education",
+            "org": "Taunus School of Finance",
+            "role": "B.Sc. Business Administration",
+            "date": "2017-10 – 2021-02"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Each entry heading is 'Role, Employer' in one Heading 2 paragraph",
+        "ISO year-month dates ('2022-09 – present') on a separate line with the place"
+      ]
+    },
+    {
+      "id": "holdout-07-jordan-castillo",
+      "filename": "07-jordan-castillo.pdf",
+      "person": "Jordan Castillo",
+      "financeRole": "Investment Banking Summer Analyst (sophomore)",
+      "template": "Google Docs-style PDF (Arial 11, Title and heading styles, ● bullets; generated locally, not by Google Docs)",
+      "layout": "gdocs-pdf",
+      "format": "pdf",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Objective statement",
+        "Restaurant job given as much space as finance work",
+        "Vague bullets"
+      ],
+      "expectedReadBack": {
+        "name": "Jordan Castillo",
+        "email": "jordan.castillo@example.com",
+        "phone": "(520) 555-0187",
+        "location": "Tucson, AZ",
+        "link": "linkedin.com/in/example-jordan-castillo",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Saguaro State University, Marlow Business School",
+            "role": "B.S. in Business Administration, Finance",
+            "date": "Expected May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Desert Bloom Wealth Advisors",
+            "role": "Wealth Management Intern",
+            "date": "May 2025 – Aug 2025"
+          },
+          {
+            "section": "Experience",
+            "org": "Copper Canyon Grill",
+            "role": "Server",
+            "date": "Sep 2023 – Present"
+          },
+          {
+            "section": "Activities",
+            "org": "Saguaro State Finance Association",
+            "role": "Member, Analyst Program",
+            "date": "Sep 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Large Title-style name and unruled 14pt headings",
+        "Bullets are '●' text characters in Arial"
+      ]
+    },
+    {
+      "id": "holdout-08-sam-whitaker",
+      "filename": "08-sam-whitaker.pdf",
+      "person": "Sam Whitaker",
+      "financeRole": "Equity Research Associate",
+      "template": "Symmetric two-column PDF: equal columns under a full-width header",
+      "layout": "twocol-pdf",
+      "format": "pdf",
+      "qualityScore": 4,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Duty bullets with few numbers",
+        "Year-only and seasonal dates",
+        "Education, leadership and skills beside experience rather than above it"
+      ],
+      "expectedReadBack": {
+        "name": "Sam Whitaker",
+        "email": "sam.whitaker@example.com",
+        "phone": "(704) 555-0139",
+        "location": "Charlotte, NC",
+        "link": "linkedin.com/in/example-sam-whitaker",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Piedmont Ridge University",
+            "role": "B.A. in Economics",
+            "date": "May 2024"
+          },
+          {
+            "section": "Leadership",
+            "org": "Piedmont Ridge Investment Club",
+            "role": "Member",
+            "date": "2021 – 2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Catawba Valley Securities",
+            "role": "Research Associate",
+            "date": "Jul 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Mint Hill Financial Group",
+            "role": "Intern",
+            "date": "Summer 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Two equal text columns share every line, so a left-to-right reader interleaves them"
+      ]
+    },
+    {
+      "id": "holdout-09-tyrese-coleman",
+      "filename": "09-tyrese-coleman.pdf",
+      "person": "Tyrese Coleman",
+      "financeRole": "Financial Analyst (functional resume)",
+      "template": "Functional resume: skill-area summaries first, one-line employment history with no bullets",
+      "layout": "functional-pdf",
+      "format": "pdf",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No location or LinkedIn",
+        "Functional format hides what was done where",
+        "One job has no dates",
+        "Buzzword summary"
+      ],
+      "expectedReadBack": {
+        "name": "Tyrese Coleman",
+        "email": "tyrese.coleman@example.com",
+        "phone": "(404) 555-0110",
+        "location": null,
+        "link": null,
+        "entries": [
+          {
+            "section": "Employment History",
+            "org": "Peachtree Office Supply",
+            "role": "Accounting Clerk",
+            "date": "2021 – 2024"
+          },
+          {
+            "section": "Employment History",
+            "org": "Brookhaven Auto Group",
+            "role": "Sales Associate",
+            "date": null
+          },
+          {
+            "section": "Education",
+            "org": "Fulton Ridge Community College",
+            "role": "A.A.S. in Accounting",
+            "date": "2020"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Jobs are one line each ('Title, Employer — City' with dates at the right) and carry no bullets",
+        "Missing location, link and one date"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // Render only this app in an isolated browser; never attach to a user's browser.
-import { chromium } from 'playwright';
+import { openRenderer } from './chromium-renderer.mjs';
 import { STORAGE_KEY } from './state.mjs';
 
 const chunks = [];
@@ -7,23 +7,24 @@ for await (const chunk of process.stdin) chunks.push(chunk);
 const { resume, port } = JSON.parse(Buffer.concat(chunks).toString());
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid local port');
 const origin = `http://127.0.0.1:${port}`;
-const browser = await chromium.launch({ headless: true });
+const page = await openRenderer(origin, { width: 1400, height: 1400 }, { timeout: 15000 });
 try {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 1400 }, deviceScaleFactor: 1 });
-  page.setDefaultTimeout(15000);
-  await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-  await page.addInitScript(({ key, resume }) => localStorage.setItem(key, JSON.stringify({
+  await page.initScript(({ key, resume }) => localStorage.setItem(key, JSON.stringify({
     schemaVersion: 1, activeResumeId: resume.id, resumes: [resume], revisions: { [resume.id]: [] },
   })), { key: STORAGE_KEY, resume });
-  await page.goto(origin);
-  await page.locator('#resume-library-dialog[open]').press('Escape');
-  await page.locator('#workspace-tab-preview').click();
-  await page.locator('#preview-zoom').selectOption('1');
+  await page.goto(origin + '/');
+  await page.waitFor(() => document.querySelector('#resume-library-dialog[open]'));
+  await page.pressEscape();
+  await page.evaluate(() => {
+    document.querySelector('#workspace-tab-preview').click();
+    const zoom = document.querySelector('#preview-zoom'); zoom.value = '1'; zoom.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => document.querySelector('#save-state').textContent === 'Saved');
+  await page.waitFor(() => document.querySelector('#save-state')?.textContent === 'Saved');
   // Strip editor diagnostics only. Paper geometry, fonts and content stay in the app CSS.
-  await page.addStyleTag({ content: '#preview,#preview *{outline:none!important;box-shadow:none!important}#preview .is-overflowing{background:transparent!important}' });
-  const result = await page.locator('#preview').evaluate(async el => {
+  await page.addStyle('#preview,#preview *{outline:none!important;box-shadow:none!important}#preview .is-overflowing{background:transparent!important}');
+  const result = await page.evaluate(async () => {
+    const el = document.querySelector('#preview');
     const { measureBulletLayout } = await import("/bullet-layout.mjs");
     const boundary = el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom);
     const blocks = [...el.querySelectorAll('[data-block-id]')];
@@ -40,9 +41,9 @@ try {
       }])),
     };
   });
-  const bytes = await page.locator('#preview').screenshot({ type: 'png', animations: 'disabled' });
+  const bytes = await page.screenshot('#preview');
   if (bytes.length > 3_000_000) throw new Error('Preview exceeds image limit');
   process.stdout.write(JSON.stringify({ ...result, image: 'data:image/png;base64,' + bytes.toString('base64') }));
 } finally {
-  await browser.close();
+  await page.close();
 }

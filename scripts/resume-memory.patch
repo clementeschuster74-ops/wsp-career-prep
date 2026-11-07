@@ -1,0 +1,208 @@
+diff --git a/docs_service.py b/docs_service.py
+index 91809c1..013ae3f 100644
+--- a/docs_service.py
++++ b/docs_service.py
+@@ -12,6 +12,7 @@ import re
+ import shutil
+ import subprocess
+ from resume_vision import _RENDER_SLOTS as SLOTS
++from render_process import run_renderer
+ from zipfile import BadZipFile, ZipFile
+ 
+ from resume_core import validate_resume, find_node
+@@ -145,5 +146,5 @@
+ def render_document(document, *, pdf=False, image=False, edits=None):
+-    _, digest = document_bytes(document)
++    digest = document_bytes(document)[1]
+     node = os.environ.get('RESUME_NODE') or shutil.which('node')
+     if not node:
+         raise ValueError('The existing Node.js renderer is unavailable.')
+@@ -151,11 +152,11 @@ def render_document(document, *, pdf=False, image=False, edits=None):
+         raise ValueError('The renderer is busy. Keep your draft and retry.')
+     try:
+         environment = {key: value for key, value in os.environ.items() if key not in {'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'}}
+-        process = subprocess.run([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
++        process = run_renderer([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
+                                  input=json.dumps({'data': document['data'], 'revision': document['revision'],
+                                                   'port': app_port(),
+                                                   'pdf': pdf, 'image': image, 'edits': edits or []}),
+-                                 capture_output=True, text=True, timeout=80, check=False, env=environment, cwd=ROOT)
++                                 timeout=80, env=environment, cwd=ROOT)
+         if process.returncode:
+             # Do not return worker logs or document text through an exception.
+             raise ValueError('The complete document could not be rendered. Keep your draft and retry; no content was truncated.')
+@@ -293,7 +294,7 @@ def validate_proposal(data):
+     from coach_edits import permission_mode
+     if permission_mode(data) == 'read-only':
+         raise ValueError('Read-only Coach cannot apply changes.')
+-    _, digest = document_bytes(data.get('document'))
++    digest = document_bytes(data.get('document'))[1]
+     proposal = data.get('proposal')
+     if not isinstance(proposal, dict) or proposal.get('schemaVersion') != 'docs-coach-1' or not ai._verify_intake_proposal_attestation(proposal):
+         raise ValueError('The proposal expired or changed. Ask Coach for a fresh proposal.')
+diff --git a/resume_vision.py b/resume_vision.py
+index ab40765..4b3c8d5 100644
+--- a/resume_vision.py
++++ b/resume_vision.py
+@@ -5,19 +5,36 @@ import os
+ from pathlib import Path
+ import shutil
+ import subprocess
+-from threading import BoundedSemaphore
++from threading import BoundedSemaphore, Lock
+ from deployment import app_port
++from render_process import run_renderer
+ 
+ # ponytail: one browser for the 512 MB instance; increase only with measured headroom.
+ _RENDER_SLOTS = BoundedSemaphore(1)
++_STATUS_LOCK = Lock()
++_renderer_ready = None
+ 
+ 
+ def renderer_status() -> dict:
++    global _renderer_ready
++    # Dependencies do not change inside a deployed image. Do not import all of
++    # Playwright in a second Node process every time a rendered preview bootstraps.
++    # Failed probes are not cached: local installation can recover without restart.
++    with _STATUS_LOCK:
++        if _renderer_ready is None:
++            result = _probe_renderer()
++            if not result['available']:
++                return result
++            _renderer_ready = result
++        return dict(_renderer_ready)
++
++
++def _probe_renderer() -> dict:
+     node = os.environ.get('RESUME_NODE') or shutil.which('node')
+     if not node:
+         return {"available": False, "code": "RENDERER_NODE_MISSING", "message": "Install Node.js or set RESUME_NODE."}
+     try:
+-        result = subprocess.run([node, '--input-type=module', '-e',
++        result = subprocess.run([node, '--max-old-space-size=64', '--max-semi-space-size=4', '--input-type=module', '-e',
+             "import { chromium } from 'playwright'; import { existsSync } from 'node:fs'; process.exit(existsSync(chromium.executablePath()) ? 0 : 2)"],
+             cwd=Path(__file__).parent, capture_output=True, timeout=5, check=False)
+         if result.returncode == 0:
+@@ -36,11 +53,12 @@ def capture_resume(resume: dict) -> dict:
+     if not _RENDER_SLOTS.acquire(timeout=5):
+         raise ValueError('Coach is rendering another resume. Try again shortly.')
+     try:
+-        result = subprocess.run(
++        result = run_renderer(
+             [node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))],
+             input=json.dumps({'resume': resume, 'port': app_port()}),
+-            capture_output=True, text=True, timeout=30, check=True, env=environment,
++            timeout=30, env=environment,
+         )
++        result.check_returncode()
+         image = json.loads(result.stdout)
+         if not image.get('image', '').startswith('data:image/png;base64,') or len(image['image']) > 4_000_000:
+             raise ValueError('Invalid preview image')
+diff --git a/server.py b/server.py
+index 98e9e15..a46e123 100644
+--- a/server.py
++++ b/server.py
+@@ -17,6 +17,7 @@ from ai_service import AIError, provider_status, check_connection, coach_reply,
+ from coach_edits import validate as validate_coach_edits
+ import coach_run
+ import docs_service
++from render_process import CANCELLED, disconnected
+ from document_io import (
+     available_fonts,
+     available_contact_delimiters,
+@@ -347,6 +348,23 @@ class Handler(BaseHTTPRequestHandler):
+             return "http://" + host
+         raise PermissionError("This host is not configured for Resume Builder.")
+ 
++    def _send_file(self, path: Path, content_type: str, *, cache: str) -> None:
++        # SuperDoc's engine/worker assets are large. Reading each into a Python
++        # bytes object retains tens of MB across HTTP worker allocator arenas.
++        with path.open('rb') as source:
++            try:
++                self.send_response(200)
++                self.send_header('Content-Type', content_type)
++                self.send_header('Content-Length', str(os.fstat(source.fileno()).st_size))
++                self.send_header('Cache-Control', cache)
++                self._security_headers()
++                self.end_headers()
++                if self.command != 'HEAD':
++                    while chunk := source.read(65536):
++                        self.wfile.write(chunk)
++            except (BrokenPipeError, ConnectionResetError):
++                self.close_connection = True
++
+     def _check_local_request(self) -> None:
+         expected = self._request_origin()
+         if self.headers.get("Origin") and self.headers["Origin"] != expected:
+@@ -409,7 +427,10 @@ class Handler(BaseHTTPRequestHandler):
+                 elif target.suffix == ".woff2":
+                     content_type = "font/woff2"
+                 cache = "no-cache" if path.startswith("/assets/") else "no-store"
+-                self._send_bytes(static_asset_bytes(relative), content_type, cache=cache)
++                if relative in {'index.html', 'styles.css', 'app.js', 'bullet-editor.mjs'}:
++                    self._send_bytes(static_asset_bytes(relative), content_type, cache=cache)
++                else:
++                    self._send_file(target, content_type, cache=cache)
+                 return
+             self._send_json({"error": {"code": "NOT_FOUND", "message": "Resource not found."}}, 404)
+         except PermissionError as exc:
+@@ -418,6 +439,13 @@ class Handler(BaseHTTPRequestHandler):
+             self._send_json({"error": {"code": "NOT_FOUND", "message": "Resource not found."}}, 404)
+ 
+     def do_POST(self) -> None:
++        token = CANCELLED.set(lambda: disconnected(self.connection))
++        try:
++            self._handle_post()
++        finally:
++            CANCELLED.reset(token)
++
++    def _handle_post(self) -> None:
+         try:
+             data = self._read_json()
+             path = urlparse(self.path).path
+diff --git a/job_catalog.py b/job_catalog.py
+index b33faf2..4d23f0a 100644
+--- a/job_catalog.py
++++ b/job_catalog.py
+@@ -8,6 +8,7 @@ import json
+ from pathlib import Path
+ import re
+ import sqlite3
++import ssl
+ from threading import Lock
+ import time
+ from urllib.error import HTTPError, URLError
+@@ -105,12 +106,13 @@ WORKDAY_SEARCH = {"citi": "investment banking", "bofa": "investment banking", "g
+ TTL = 6 * 60 * 60
+ RETRY_AFTER = 60
+ MAX_RESPONSE = 4_000_000
++_TLS_CONTEXT = ssl.create_default_context()
+ 
+ 
+ def fetch_json(url, payload=None):
+     data = json.dumps(payload).encode() if payload is not None else None
+     request = Request(url, data=data, headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+-    with urlopen(request, timeout=8) as response:
++    with urlopen(request, timeout=8, context=_TLS_CONTEXT) as response:
+         # Workday should not redirect an API request outside its own host.
+         if not response.url.startswith("https://") or response.url.split("/")[2] != url.split("/")[2]:
+             raise ValueError("Unexpected job feed redirect.")
+@@ -201,7 +203,7 @@ class JobCatalog:
+         # Every page must succeed before refresh_source replaces the saved snapshot.
+         offsets = range(20, expected, 20)
+         if expected > 200:
+-            with ThreadPoolExecutor(max_workers=4) as workers:
++            with ThreadPoolExecutor(max_workers=2) as workers:
+                 pages = [first, *workers.map(page, offsets)]
+         else:
+             pages = [first, *(page(offset) for offset in offsets)]
+@@ -246,7 +248,8 @@ class JobCatalog:
+             now = time.time()
+             due = [source for source in SOURCES if (now - states.get(source[0], {}).get("success", 0) >= TTL or refresh) and now - states.get(source[0], {}).get("attempt", 0) >= RETRY_AFTER]
+             if due:
+-                with ThreadPoolExecutor(max_workers=len(SOURCES)) as workers:
++                # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
++                with ThreadPoolExecutor(max_workers=2) as workers:
+                     list(workers.map(self.refresh_source, due))
+         with closing(self.connect()) as db:
+             states = {row["id"]: dict(row) for row in db.execute("SELECT * FROM sources")}

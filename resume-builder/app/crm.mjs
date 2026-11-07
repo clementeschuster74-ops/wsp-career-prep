@@ -1,5 +1,5 @@
-import { CRM_KEY, CRM_LIMIT_BYTES, CrmStore, CONTACT_STATUSES, FIRM_TYPES, ACTIVITY_TYPES, CSV_FIELDS, localDay, parseBackup, parseCsv, previewContacts, contactsCsv, safeWebLink } from './crm-state.mjs';
-import { readSavedJobs } from './saved-jobs.mjs';
+import { CRM_KEY, CRM_LIMIT_BYTES, CrmStore, CONTACT_STATUSES, FIRM_TYPES, ACTIVITY_TYPES, CSV_FIELDS, DRAFT_LIMITS, localDay, parseBackup, parseCsv, previewContacts, contactsCsv, readDrafts, safeWebLink, writeDraft } from './crm-state.mjs';
+import { jobStage, readJobStages, readSavedJobs } from './saved-jobs.mjs';
 
 const icons = {
   person: '<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
@@ -104,6 +104,32 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
     $('#crm-reload').hidden = !error;
   }
   function jobs() { try { return readSavedJobs(storage); } catch { return []; } }
+  function stages() { try { return readJobStages(storage); } catch { return null; } }
+  function drafts() { try { return readDrafts(storage); } catch { return new Map(); } }
+  const taskDue = task => !task.completedAt && task.dueDate <= localDay();
+  const draftButton = (contact, { disabled = false, context = '' } = {}) => {
+    const label = drafts().has(contact.id) ? 'Edit draft' : 'Draft email';
+    return button('draft-email', label, `${attrs('contact', contact.id)}${disabled ? ' disabled aria-describedby="crm-draft-hint"' : ''}${context ? ` aria-label="${label} ${esc(context)}"` : ''}`, 'quiet');
+  };
+  // A plain template from stored facts only; anything unknown stays a bracketed blank for the user.
+  function draftTemplate(contact) {
+    const resume = getResumes().find(item => item.id === contact.resumeId), job = jobs().find(item => item.id === contact.jobId);
+    const entries = type => (resume?.sections || []).filter(section => section.type === type && !section.hidden).flatMap(section => section.entries || []).filter(entry => !entry.hidden);
+    const me = entries('personal')[0]?.name?.trim() || '[Your name]', school = entries('education')[0]?.organization?.trim() || '[Your school]';
+    const firm = contact.firmId ? firmName(contact.firmId) : '';
+    const last = store.data.activities.filter(item => item.contactId === contact.id && !item.archived && item.kind !== 'Note').sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))[0];
+    const kind = { Email: 'email', LinkedIn: 'LinkedIn conversation', Call: 'call', Meeting: 'meeting' }[last?.kind];
+    const sentences = [
+      last ? `I’m following up on our ${kind} from ${dayLabel(last.date)}.` : '',
+      `This is ${me} from ${school}.`,
+      `I’m interested in ${job ? `the ${job.role} role at ${job.company}` : firm ? `opportunities at ${firm}` : 'your work'} and would value your perspective${contact.role ? ` as ${contact.role}` : ''}.`,
+      'Would you have 15 minutes for a short call in the coming weeks?',
+    ].filter(Boolean);
+    return {
+      subject: (job ? `Following up: ${job.role} at ${job.company}` : 'Following up').slice(0, DRAFT_LIMITS.subject),
+      body: `Hi ${contact.name.trim().split(/\s+/)[0]},\n\n${sentences.join(' ')}\n\nThank you,\n${me}`.slice(0, DRAFT_LIMITS.body),
+    };
+  }
   function setView(next) {
     view = next; selected = ''; query = ''; sort = 'default'; page = 0; filter = next === 'tasks' ? 'open' : 'active';
     $('#crm-search').value = '';
@@ -210,18 +236,18 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
     pane.innerHTML = `<header class="crm-detail-header">${button('close-detail', `${icon('back')}<span>Back to list</span>`, '', 'quiet')}<div>${button('edit', 'Edit', editAttrs, 'quiet')}${button('archive', row.archived ? 'Restore' : 'Archive', editAttrs, 'quiet')}</div></header><div class="crm-detail-body"><h3 id="crm-detail-title" tabindex="-1">${esc(view === 'tasks' ? row.title : row.name)}</h3><p class="crm-detail-subtitle">${esc(view === 'contacts' ? [row.role, row.firmId && firmName(row.firmId)].filter(Boolean).join(' · ') || 'Contact' : view === 'firms' ? row.type : contactName(row.contactId))}</p><div id="crm-detail-content"></div></div>`;
     const link = (url, label) => `<a href="${esc(safeWebLink(url))}" target="_blank" rel="noopener noreferrer">${esc(label)}<span class="visually-hidden"> (opens in a new tab)</span></a>`;
     if (view === 'contacts') {
-      const resume = getResumes().find(item => item.id === row.resumeId), job = jobs().find(item => item.id === row.jobId);
+      const resume = getResumes().find(item => item.id === row.resumeId), job = jobs().find(item => item.id === row.jobId), stageMap = job && stages();
       const activities = store.data.activities.filter(item => item.contactId === row.id && !item.archived).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-      $('#crm-detail-content').innerHTML = `<span class="crm-relationship">${esc(row.status)}${row.archived ? ' · Archived' : ''}</span><dl class="crm-contact-info">${row.email ? `<dt>Email</dt><dd><a href="mailto:${esc(encodeURIComponent(row.email))}">${esc(row.email)}</a></dd>` : ''}${row.phone ? `<dt>Phone</dt><dd>${esc(row.phone)}</dd>` : ''}${row.linkedin ? `<dt>Profile</dt><dd>${link(row.linkedin, 'Open profile')}</dd>` : ''}</dl>${row.notes ? `<section class="crm-detail-section"><h4>Notes</h4><p class="crm-note">${esc(row.notes)}</p></section>` : ''}<section class="crm-detail-section"><header><h4>Follow-ups</h4>${!row.archived ? button('new-task', 'Add', attrs('contact', row.id), 'quiet') : ''}</header>${tasksFor(row.id).length ? tasksFor(row.id).slice(0, taskLimit).map(taskMarkup).join('') + (tasksFor(row.id).length > taskLimit ? button('more-tasks', 'Show more follow-ups', '', 'quiet') : '') : '<p class="crm-secondary">No next step scheduled.</p>'}</section><section class="crm-detail-section"><header><h4>Conversation history</h4>${!row.archived ? button('new-activity', 'Log activity', attrs('contact', row.id), 'quiet') : ''}</header>${!row.archived && row.email ? button('gmail-preview', 'Import Gmail history', attrs('contact', row.id), 'quiet crm-text-action') : ''}${activities.length ? `<ol class="crm-timeline">${activities.slice(0, historyLimit).map(item => `<li><div><strong>${esc(item.kind)}</strong><time datetime="${esc(item.date)}">${esc(dayLabel(item.date))}</time>${button('edit', 'Edit', `${attrs('kind', 'activities')} ${attrs('id', item.id)} aria-label="Edit ${esc(item.kind)} from ${esc(dayLabel(item.date))}"`, 'quiet')}</div><p>${esc(item.note)}</p>${item.gmail ? link(`https://mail.google.com/mail/?authuser=${encodeURIComponent(item.gmail.account)}#all/${item.gmail.threadId}`, "Open in Gmail") : ""}</li>`).join('')}</ol>` : '<p class="crm-secondary">Log a message, meeting, or note to keep the context.</p>'}${activities.length > historyLimit ? button('more-history', 'Show older activity', '', 'quiet') : ''}</section><section class="crm-detail-section"><header><h4>Recruiting links</h4>${button('edit', 'Edit links', editAttrs, 'quiet')}</header><p>${resume ? button('resume', esc(resume.title), attrs('id', resume.id), 'quiet crm-text-action') : row.resumeId ? 'Linked resume is no longer available.' : 'No resume linked.'}</p><p>${job ? `<strong>${esc(job.role)}</strong><br>${esc(job.company)} ${button('tailor', 'Tailor a resume', `${attrs('job', job.id)} ${attrs('resume', resume?.id || '')}`, 'quiet crm-text-action')}` : row.jobId ? 'Linked job is no longer available.' : 'No saved job linked.'}</p></section>`;
+      $('#crm-detail-content').innerHTML = `<span class="crm-relationship">${esc(row.status)}${row.archived ? ' · Archived' : ''}</span><dl class="crm-contact-info">${row.email ? `<dt>Email</dt><dd><a href="mailto:${esc(encodeURIComponent(row.email))}">${esc(row.email)}</a></dd>` : ''}${row.phone ? `<dt>Phone</dt><dd>${esc(row.phone)}</dd>` : ''}${row.linkedin ? `<dt>Profile</dt><dd>${link(row.linkedin, 'Open profile')}</dd>` : ''}</dl>${row.notes ? `<section class="crm-detail-section"><h4>Notes</h4><p class="crm-note">${esc(row.notes)}</p></section>` : ''}<section class="crm-detail-section"><header><h4>Follow-ups</h4>${!row.archived ? button('new-task', 'Add', attrs('contact', row.id), 'quiet') : ''}</header>${tasksFor(row.id).length ? tasksFor(row.id).slice(0, taskLimit).map(taskMarkup).join('') + (tasksFor(row.id).length > taskLimit ? button('more-tasks', 'Show more follow-ups', '', 'quiet') : '') : '<p class="crm-secondary">No next step scheduled.</p>'}</section><section class="crm-detail-section"><header><h4>Conversation history</h4>${!row.archived ? `<div>${draftButton(row, { disabled: !row.email })}${button('new-activity', 'Log activity', attrs('contact', row.id), 'quiet')}</div>` : ''}</header>${!row.archived && !row.email ? '<p id="crm-draft-hint" class="crm-secondary">Add an email address to draft an email.</p>' : ''}${!row.archived && row.email ? button('gmail-preview', 'Import Gmail history', attrs('contact', row.id), 'quiet crm-text-action') : ''}${activities.length ? `<ol class="crm-timeline">${activities.slice(0, historyLimit).map(item => `<li><div><strong>${esc(item.kind)}</strong><time datetime="${esc(item.date)}">${esc(dayLabel(item.date))}</time>${button('edit', 'Edit', `${attrs('kind', 'activities')} ${attrs('id', item.id)} aria-label="Edit ${esc(item.kind)} from ${esc(dayLabel(item.date))}"`, 'quiet')}</div><p>${esc(item.note)}</p>${item.gmail ? link(`https://mail.google.com/mail/?authuser=${encodeURIComponent(item.gmail.account)}#all/${item.gmail.threadId}`, "Open in Gmail") : ""}</li>`).join('')}</ol>` : '<p class="crm-secondary">Log a message, meeting, or note to keep the context.</p>'}${activities.length > historyLimit ? button('more-history', 'Show older activity', '', 'quiet') : ''}</section><section class="crm-detail-section"><header><h4>Recruiting links</h4>${button('edit', 'Edit links', editAttrs, 'quiet')}</header><p>${resume ? button('resume', esc(resume.title), attrs('id', resume.id), 'quiet crm-text-action') : row.resumeId ? 'Linked resume is no longer available.' : 'No resume linked.'}</p><p>${job ? `<strong>${esc(job.role)}</strong>${stageMap ? ` <span class="crm-relationship">${esc(jobStage(stageMap, job.id))}</span>` : ''}<br>${esc(job.company)} ${button('tailor', 'Tailor a resume', `${attrs('job', job.id)} ${attrs('resume', resume?.id || '')}`, 'quiet crm-text-action')}` : row.jobId ? 'Linked job is no longer available.' : 'No saved job linked.'}</p></section>`;
     } else if (view === 'firms') {
       const contacts = store.data.contacts.filter(item => item.firmId === row.id && !item.archived);
       $('#crm-detail-content').innerHTML = `${row.website ? `<p>${link(row.website, 'Visit website')}</p>` : ''}${row.notes ? `<p class="crm-note">${esc(row.notes)}</p>` : ''}<section class="crm-detail-section"><header><h4>People at this firm</h4>${!row.archived ? button('new-contact', 'Add contact', attrs('firm', row.id), 'quiet') : ''}</header>${contacts.length ? contacts.map(item => `<div class="crm-firm-contact">${button('contact', esc(item.name), attrs('id', item.id), 'quiet crm-text-action')}<span>${esc(item.role || item.status)}</span></div>`).join('') : '<p class="crm-secondary">Add your first connection at this firm.</p>'}</section>`;
     } else {
-      $('#crm-detail-content').innerHTML = `<p class="crm-task-date${dateState(row) === 'Overdue' ? ' is-overdue' : ''}">${esc(dateState(row))} · ${esc(dayLabel(row.dueDate))}</p><p>${button('contact', `Open ${esc(contactName(row.contactId))}`, attrs('id', row.contactId), 'quiet crm-text-action')}</p>${!row.archived ? button('complete', row.completedAt ? 'Reopen follow-up' : `${icon('check')}Mark complete`, attrs('id', row.id), 'primary') : '<p>Archived follow-up</p>'}<p class="crm-secondary">Completing this reminder does not send a message. Log outreach in the contact’s conversation history.</p>`;
+      $('#crm-detail-content').innerHTML = `<p class="crm-task-date${dateState(row) === 'Overdue' ? ' is-overdue' : ''}">${esc(dateState(row))} · ${esc(dayLabel(row.dueDate))}</p><p>${button('contact', `Open ${esc(contactName(row.contactId))}`, attrs('id', row.contactId), 'quiet crm-text-action')}</p>${taskActive(row) && taskDue(row) && record('contacts', row.contactId)?.email ? `<p>${draftButton(record('contacts', row.contactId))}</p>` : ''}${!row.archived ? button('complete', row.completedAt ? 'Reopen follow-up' : `${icon('check')}Mark complete`, attrs('id', row.id), 'primary') : '<p>Archived follow-up</p>'}<p class="crm-secondary">Completing this reminder does not send a message. Log outreach in the contact’s conversation history.</p>`;
     }
   }
   function taskMarkup(row) {
-    return `<div class="crm-task"><div><strong>${esc(row.title)}</strong><small class="${dateState(row) === 'Overdue' ? 'is-overdue' : ''}">${esc(dateState(row))}</small></div><div>${button('edit', 'Edit', `${attrs('kind', 'tasks')} ${attrs('id', row.id)} aria-label="Edit follow-up: ${esc(row.title)}"`, 'quiet')}${button('complete', row.completedAt ? 'Reopen' : icon('check'), `${attrs('id', row.id)} aria-label="${row.completedAt ? 'Reopen' : 'Complete'} follow-up: ${esc(row.title)}"`, 'quiet')}</div></div>`;
+    return `<div class="crm-task"><div><strong>${esc(row.title)}</strong><small class="${dateState(row) === 'Overdue' ? 'is-overdue' : ''}">${esc(dateState(row))}</small></div><div>${taskActive(row) && taskDue(row) && record('contacts', row.contactId)?.email ? draftButton(record('contacts', row.contactId), { context: `for follow-up: ${row.title}` }) : ''}${button('edit', 'Edit', `${attrs('kind', 'tasks')} ${attrs('id', row.id)} aria-label="Edit follow-up: ${esc(row.title)}"`, 'quiet')}${button('complete', row.completedAt ? 'Reopen' : icon('check'), `${attrs('id', row.id)} aria-label="${row.completedAt ? 'Reopen' : 'Complete'} follow-up: ${esc(row.title)}"`, 'quiet')}</div></div>`;
   }
   function field(name, label, value = '', { type = 'text', required = false, max = 200, values = null, wide = false } = {}) {
     const id = `crm-field-${name}`, properties = `name="${name}" id="${id}"${required ? ' required' : ''}`;
@@ -280,6 +306,49 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
     }
     const label = { contacts: 'contact', firms: 'firm', activities: 'activity', tasks: 'follow-up' }[kind];
     openDialog(`${id ? 'Edit' : kind === 'activities' ? 'Log' : 'Add'} ${label}`, formMarkup('crm-record-form', `<p class="crm-form-hint">${kind === 'activities' ? 'Record outreach you completed. Nothing is sent from this form.' : 'Required fields are marked *.'}</p><div class="crm-form-grid">${controls}</div>`, `${button('close-dialog', 'Cancel')}<button type="submit" class="primary">Save ${label}</button>`), { type: 'record', kind, id, completedAt: row.completedAt || '' });
+  }
+  function draftDialog(contactId) {
+    if (store.error) { announce(store.error, true); return; }
+    const contact = record('contacts', contactId);
+    if (!contact?.email) { announce('Add an email address to this contact before drafting an email.', true); return; }
+    let draft;
+    try { draft = readDrafts(storage).get(contactId) || draftTemplate(contact); } catch (error) { announce(error.message, true); return; }
+    openDialog(`Email ${contact.name}`, formMarkup('crm-draft-form', `<p class="crm-form-hint">Nothing is sent from here. Copy the message or open it in your mail app, then log it as sent.</p><div class="crm-form-grid"><label class="crm-wide" for="crm-draft-to"><span>To</span><input id="crm-draft-to" type="email" value="${esc(contact.email)}" readonly></label>${field('subject', 'Subject', draft.subject, { required: true, max: DRAFT_LIMITS.subject, wide: true })}${field('body', 'Message', draft.body, { type: 'textarea', required: true, max: DRAFT_LIMITS.body, wide: true })}</div><p id="crm-draft-status" class="crm-secondary" role="status"></p>`, `${button('draft-discard', 'Discard')}${button('draft-copy', 'Copy')}${button('draft-mail', 'Open in mail app')}${button('draft-sent', 'Log as sent')}<button type="submit" class="primary">Save draft</button>`), { type: 'draft', contactId });
+    $('#crm-field-body').rows = 10;
+    $('#crm-field-subject').focus();
+  }
+  // Copying or opening keeps the draft; only Log as sent records outreach.
+  async function draftAction(name, node) {
+    const form = $('#crm-draft-form'), { contactId, expected } = dialogState, contact = record('contacts', contactId);
+    const value = { subject: form.elements.subject.value, body: form.elements.body.value };
+    const contactIds = new Set(store.data.contacts.map(row => row.id));
+    // A failed save (storage full) must not block copying or opening; closing still warns about unsaved changes.
+    const keep = () => writeDraft(storage, contactId, value, { contactIds }).then(() => { dialogSnapshot = snapshotForm(); }, () => {});
+    if (name === 'draft-discard') {
+      if (!confirm('Discard this email draft? Your contact and conversation history stay unchanged.')) return;
+      await writeDraft(storage, contactId, null, { contactIds });
+      closeDialog(true); renderDetail(); announce('Draft discarded.');
+    } else if (name === 'draft-copy') {
+      await keep();
+      try { await navigator.clipboard.writeText(value.body); $('#crm-draft-status').textContent = 'Message copied. Paste it into your email.'; }
+      catch { form.elements.body.focus(); form.elements.body.select(); $('#crm-draft-status').textContent = 'Select and copy the message below.'; }
+    } else if (name === 'draft-mail') {
+      await keep();
+      const link = document.createElement('a');
+      link.href = `mailto:${encodeURIComponent(contact.email)}?subject=${encodeURIComponent(value.subject)}&body=${encodeURIComponent(value.body)}`;
+      link.click();
+      $('#crm-draft-status').textContent = 'Opening your mail app. After you send the email, choose Log as sent.';
+    } else if (name === 'draft-sent') {
+      if (!form.elements.subject.reportValidity()) return;
+      busy = true; node.disabled = true;
+      await store.save('activities', { contactId, kind: 'Email', date: localDay(), note: `Sent: ${value.subject.trim()}` }, '', expected);
+      busy = false; closeDialog(true);
+      let cleared = true;
+      try { await writeDraft(storage, contactId, null, { contactIds }); } catch { cleared = false; }
+      view = 'contacts'; selected = contactId; render();
+      announce(cleared ? 'Email logged in conversation history. The draft was cleared.' : 'Email logged in conversation history. The draft could not be cleared; discard it from the contact.', !cleared);
+      $('#crm-detail-title')?.focus({ preventScroll: true });
+    }
   }
   function download(content, filename, type) {
     const url = URL.createObjectURL(new Blob([content], { type }));
@@ -384,6 +453,14 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
       finally { busy = false; save.disabled = false; }
       return;
     }
+    if (event.target.id === 'crm-draft-form') {
+      const contactId = dialogState.contactId;
+      try {
+        await writeDraft(storage, contactId, { subject: event.target.elements.subject.value, body: event.target.elements.body.value }, { contactIds: new Set(store.data.contacts.map(row => row.id)) });
+        closeDialog(true); renderDetail(); announce('Draft saved. Open it again from the contact.');
+      } catch (error) { $('#crm-dialog-error').textContent = error.message; }
+      return;
+    }
     if (event.target.id !== 'crm-record-form') return;
     const { kind, id, expected, completedAt } = dialogState;
     const value = Object.fromEntries(new FormData(event.target));
@@ -446,6 +523,8 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
         clearTimeout(gmailTimer); const contactId = dialogState.contactId; await gmailRequest('disconnect'); await gmailDirect(contactId); return;
       }
       if (name === 'close-dialog') { closeDialog(); return; }
+      if (name === 'draft-email') { draftDialog(contact); return; }
+      if (name.startsWith('draft-')) { await draftAction(name, node); return; }
       if (name === 'map-again') { mappingForm(); return; }
       if (name === 'reload') { store.reload(); render(); announce(store.error || 'Records reloaded.', Boolean(store.error)); return; }
       if (name === 'backup') {

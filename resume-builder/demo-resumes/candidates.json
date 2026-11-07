@@ -1,0 +1,2101 @@
+[
+  {
+    "slug": "avery-lin",
+    "grade": 10,
+    "financeRole": "Investment Banking Summer Analyst",
+    "template": "WSP banking template",
+    "layout": "wsp-docx",
+    "pageCount": 1,
+    "intentionalIssues": [],
+    "expectedAtsRisks": [],
+    "contact": {
+      "name": "Avery Lin",
+      "location": "New York, NY",
+      "phone": "(212) 555-0148",
+      "email": "avery.lin@example.com",
+      "link": "linkedin.com/in/example-avery-lin"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Halbrook University, Calder School of Business",
+            "location": "Boston, MA",
+            "date": "May 2027",
+            "degree": "Bachelor of Science in Finance and Accounting",
+            "gpa": "3.86/4.00",
+            "details": [
+              ["Honors", "Dean's List (all semesters); Calder Merit Scholarship"],
+              [
+                "Relevant Coursework",
+                "Corporate Finance, Financial Statement Analysis, Valuation, Mergers and Acquisitions, Econometrics"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Harrowgate Partners",
+            "location": "New York, NY",
+            "date": "Jun 2026 – Aug 2026",
+            "role": "Investment Banking Summer Analyst, Industrials Group",
+            "bullets": [
+              "Built a three-statement model and DCF for a $340 million sell-side process for a specialty packaging manufacturer, testing margin and capex cases used in the management presentation",
+              "Screened 120 strategic and financial buyers by acquisition history, leverage capacity and end-market fit; 14 of the buyers contacted submitted first-round bids",
+              "Prepared trading comparables and precedent transactions across 18 peers to support the valuation range presented to the client's board",
+              "Drafted 25 pages of the confidential information memorandum and reconciled segment financials to the audited statements"
+            ]
+          },
+          {
+            "org": "Pell Ridge Capital",
+            "location": "Boston, MA",
+            "date": "Jan 2026 – Apr 2026",
+            "role": "Private Equity Intern (part-time)",
+            "bullets": [
+              "Built an LBO model for a $95 million add-on acquisition in route-based business services, sizing a 4.5x senior debt package and a 24% base-case IRR",
+              "Summarized 30 inbound teasers per month into one-page screening memos; three companies advanced to management meetings"
+            ]
+          },
+          {
+            "org": "Merriden Savings Bank",
+            "location": "Quincy, MA",
+            "date": "Jun 2025 – Aug 2025",
+            "role": "Commercial Credit Intern",
+            "bullets": [
+              "Spread financial statements for 22 middle-market borrowers and calculated leverage, coverage and covenant headroom for annual reviews",
+              "Wrote the credit memo for a $12 million revolving line renewal that the loan committee approved without changes"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership and Extracurriculars",
+        "entries": [
+          {
+            "org": "Halbrook Investment Banking Society",
+            "location": "Boston, MA",
+            "date": "Sep 2024 – Present",
+            "role": "Vice President, Technical Training",
+            "bullets": [
+              "Lead weekly accounting and valuation sessions for 60 members; 11 members received 2026 summer analyst offers"
+            ]
+          },
+          {
+            "org": "Calder Student Managed Fund",
+            "location": "Boston, MA",
+            "date": "Jan 2025 – Present",
+            "role": "Senior Analyst, Industrials Sector",
+            "bullets": [
+              "Pitched two long positions with DCF and comparables support; the $1.2 million fund added both at a combined 6% weight"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          [
+            "Technical",
+            "Excel (financial modeling), PowerPoint, Capital IQ, FactSet, PitchBook, Bloomberg"
+          ],
+          ["Certifications", "Bloomberg Market Concepts"],
+          ["Languages", "Mandarin (fluent), Spanish (conversational)"],
+          [
+            "Interests",
+            "Distance running (two marathons), restoring film cameras, basketball analytics"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "mei-tanaka",
+    "grade": 6,
+    "financeRole": "Investment Banking Summer Analyst",
+    "template": "Two-column sidebar resume",
+    "layout": "sidebar-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Two-column sidebar layout puts contact, education and skills beside the experience",
+      "Summary paragraph with generic claims ('detail-oriented', 'passion for finance')",
+      "Three bullets start with 'Responsible for' or 'Assisted' and give no result",
+      "Skills shown as self-rated bars in the file"
+    ],
+    "expectedAtsRisks": [
+      "Two-column layout: a parser reading left to right can interleave sidebar and experience lines",
+      "Contact details sit in the sidebar, not on a header line",
+      "Skill ratings are drawn as bars, which carry no readable text"
+    ],
+    "contact": {
+      "name": "Mei Tanaka",
+      "location": "Columbus, OH",
+      "phone": "(614) 555-0127",
+      "email": "mei.tanaka@example.com",
+      "link": "linkedin.com/in/example-mei-tanaka"
+    },
+    "sections": [
+      {
+        "title": "Summary",
+        "rows": [
+          [
+            "",
+            "Detail-oriented accounting student with a passion for finance and strong analytical skills, seeking a 2027 investment banking summer analyst position where I can apply my modeling skills and contribute to a high-performing team."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "sidebar": true,
+        "entries": [
+          {
+            "org": "Dunmore State University",
+            "location": "Columbus, OH",
+            "date": "May 2028",
+            "degree": "BBA in Accounting, Minor in Economics",
+            "gpa": "3.62/4.00",
+            "details": [
+              [
+                "Coursework",
+                "Intermediate Accounting I and II, Corporate Finance, Business Statistics"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Kessler & Wray CPAs",
+            "location": "Columbus, OH",
+            "date": "May 2026 – Aug 2026",
+            "role": "Audit Intern",
+            "bullets": [
+              "Responsible for testing accounts receivable and revenue samples for three manufacturing clients",
+              "Prepared workpapers and tie-outs for the year-end inventory count",
+              "Assisted senior associates with various client requests",
+              "Found a $48,000 cut-off error during revenue testing that the client corrected before issuing its statements"
+            ]
+          },
+          {
+            "org": "Dunmore State University Business Office",
+            "location": "Columbus, OH",
+            "date": "Sep 2025 – Present",
+            "role": "Student Accounts Assistant",
+            "bullets": [
+              "Responsible for processing student payments and answering billing questions",
+              "Reconcile about $15,000 of daily cash receipts against the student ledger"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership & Activities",
+        "entries": [
+          {
+            "org": "Dunmore Finance & Investment Club",
+            "location": "Columbus, OH",
+            "date": "Sep 2024 – Present",
+            "role": "Treasurer",
+            "bullets": [
+              "Manage the club's $6,500 annual budget and event reimbursements",
+              "Organized a networking trip to Chicago for 18 members"
+            ]
+          },
+          {
+            "org": "Campus Tax Help Clinic",
+            "location": "Columbus, OH",
+            "date": "Jan 2026 – Apr 2026",
+            "role": "Volunteer Preparer",
+            "bullets": ["Prepared 35 individual tax returns for low-income households"]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "sidebar": true,
+        "rows": [
+          ["Technical", "Excel (advanced), QuickBooks, Tableau, PowerPoint"],
+          ["Languages", "Japanese (fluent)"],
+          ["Interests", "Pottery, college football, baking"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "brandon-mills",
+    "grade": 2,
+    "financeRole": "Finance Internship",
+    "template": "Two-page paragraph resume",
+    "layout": "paragraph-pdf",
+    "pageCount": 2,
+    "intentionalIssues": [
+      "Two pages for a sophomore with little experience",
+      "Objective paragraph instead of a focused header",
+      "Jobs written as first-person paragraphs, no bullets",
+      "Missing or vague dates ('Summers', 'Fall 2025 – now', none for the restaurant job)",
+      "High school entry and fantasy football listed",
+      "Soft-skill list ('Hard working', 'Team player') as skills",
+      "'References available upon request' line",
+      "Full street address, no LinkedIn, casual email handle"
+    ],
+    "expectedAtsRisks": [
+      "No dates on the restaurant job; vague dates elsewhere",
+      "Paragraph experience: a parser cannot split duties into bullets",
+      "Content runs onto a second page"
+    ],
+    "contact": {
+      "name": "Brandon Mills",
+      "location": "4417 Linden Ridge Rd, Cleveland, OH 44109",
+      "phone": "(216) 555-0163",
+      "email": "bmills.money@example.com",
+      "link": ""
+    },
+    "sections": [
+      {
+        "title": "Objective",
+        "rows": [
+          [
+            "",
+            "To obtain an internship in finance or investment banking at a prestigious firm where I can use my skills, learn from experienced professionals, and grow as a person while helping the company succeed."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Lakemont University",
+            "location": "Cleveland, OH",
+            "date": "2025 – 2029",
+            "degree": "Business major (concentration undecided)",
+            "gpa": "",
+            "details": []
+          },
+          {
+            "org": "St. Brendan High School",
+            "location": "Parma, OH",
+            "date": "Graduated 2025",
+            "degree": "High school diploma",
+            "gpa": "",
+            "details": [["Activities", "Varsity basketball, honor roll, yearbook"]]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Work Experience",
+        "entries": [
+          {
+            "org": "Gianni's Pizzeria",
+            "location": "Cleveland, OH",
+            "date": "",
+            "role": "Server / Cashier",
+            "bullets": [
+              "I worked as a server and cashier where I took orders, handled cash, and made sure customers were happy. I was trusted to close the restaurant on weekends and train new employees, which showed my leadership and responsibility."
+            ]
+          },
+          {
+            "org": "Mills Lawn Care",
+            "location": "Parma, OH",
+            "date": "Summers",
+            "role": "Owner",
+            "bullets": [
+              "I started my own lawn care business mowing lawns for neighbors. I handled the scheduling, the pricing and collecting payments, and I made over $3,000 one summer, which taught me a lot about business and money."
+            ]
+          },
+          {
+            "org": "Lakemont University Recreation Center",
+            "location": "Cleveland, OH",
+            "date": "Fall 2025 – now",
+            "role": "Front Desk Attendant",
+            "bullets": [
+              "I check students in, answer the phone, and keep the front desk organized. I also help with setting up equipment for intramural games when they need extra help."
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Activities",
+        "entries": [
+          {
+            "org": "Lakemont Investment Club",
+            "location": "",
+            "date": "",
+            "role": "Member",
+            "bullets": [
+              "I attend the weekly meetings and learn about stocks and how the market works."
+            ]
+          },
+          {
+            "org": "Fantasy football league",
+            "location": "",
+            "date": "",
+            "role": "Commissioner",
+            "bullets": [
+              "I run a 12-team league with my friends and handle the rules, the money and the trades, and I have done it for four years."
+            ]
+          },
+          {
+            "org": "Intramural basketball",
+            "location": "",
+            "date": "",
+            "role": "Player",
+            "bullets": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          [
+            "",
+            "Microsoft Word, Excel, PowerPoint, Social Media, Hard working, Fast learner, Team player, Good communicator, Leadership"
+          ]
+        ]
+      },
+      {
+        "title": "Interests",
+        "rows": [["", "The stock market, sports, video games, working out"]]
+      },
+      { "title": "References", "rows": [["", "Available upon request"]] }
+    ]
+  },
+  {
+    "slug": "ethan-park",
+    "grade": 9,
+    "financeRole": "Investment Banking Associate",
+    "template": "Single-column finance resume in Arial",
+    "layout": "arial-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Arial body font and a left-aligned header instead of the serif finance template (cosmetic)",
+      "Current-role bullets mix present and past tense"
+    ],
+    "expectedAtsRisks": [
+      "Promotion shown as two roles under one firm: a parser must keep both titles and both date ranges"
+    ],
+    "contact": {
+      "name": "Ethan Park",
+      "location": "Chicago, IL",
+      "phone": "(312) 555-0119",
+      "email": "ethan.park@example.com",
+      "link": "linkedin.com/in/example-ethan-park"
+    },
+    "sections": [
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Wexley Moore LLP",
+            "location": "Chicago, IL",
+            "date": "Sep 2024 – Present",
+            "role": "Senior Associate, Transaction Advisory Services",
+            "bullets": [
+              "Led financial due diligence on 9 buy-side transactions for private equity clients with enterprise values from $60 million to $700 million",
+              "Built quality-of-earnings adjustments that reduced a target's adjusted EBITDA by $4.2 million, which the client used to renegotiate the purchase price",
+              "Analyze net working capital trends and propose pegs; the client adopted our peg in two purchase agreements",
+              "Supervise three associates per engagement and present findings to deal teams and lenders"
+            ]
+          },
+          {
+            "org": "Wexley Moore LLP",
+            "location": "Chicago, IL",
+            "date": "Sep 2022 – Aug 2024",
+            "role": "Associate, Transaction Advisory Services",
+            "bullets": [
+              "Performed revenue, margin and customer-concentration analyses on 14 engagements in healthcare services, software and consumer products",
+              "Prepared databooks and diligence report sections reviewed by partners and delivered to clients on deadline"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Carroway University",
+            "location": "Milwaukee, WI",
+            "date": "May 2022",
+            "degree": "Bachelor of Business Administration in Accounting",
+            "gpa": "3.71/4.00",
+            "details": [
+              [
+                "Honors",
+                "University Honors Program; Accounting Department Outstanding Senior Award"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Wexley Moore Campus Recruiting",
+            "location": "Chicago, IL",
+            "date": "Jan 2023 – Present",
+            "role": "Recruiting Lead, Carroway University",
+            "bullets": [
+              "Interview about 40 candidates a year and run on-campus events for the transaction advisory practice"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          ["Technical", "Excel (advanced modeling), PowerPoint, Alteryx, Power BI, Capital IQ"],
+          ["Certifications", "Certified Public Accountant (Illinois)"],
+          ["Interests", "Architecture walking tours, cycling, chess"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "brianna-cole",
+    "grade": 4,
+    "financeRole": "Investment Banking Internship",
+    "template": "Decorative bullets and nonstandard headings",
+    "layout": "dingbat-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Objective statement with no specifics",
+      "Nonstandard headings ('Work History', 'What I Bring')",
+      "Decorative arrow and check-mark bullets",
+      "Bullets start with 'Responsible for' and 'Helped' and show no results",
+      "Leadership entries have no dates",
+      "Skills section mixes soft skills with tools",
+      "Date shown as 'Summer 2026'"
+    ],
+    "expectedAtsRisks": [
+      "Dingbat bullet glyphs can come through as stray symbols or letters",
+      "Leadership entries have no dates",
+      "'What I Bring' is not a standard skills heading",
+      "'Summer 2026' has no month range"
+    ],
+    "contact": {
+      "name": "Brianna Cole",
+      "location": "Atlanta, GA",
+      "phone": "(404) 555-0131",
+      "email": "brianna.cole@example.com",
+      "link": "linkedin.com/in/example-brianna-cole"
+    },
+    "sections": [
+      {
+        "title": "Objective",
+        "rows": [
+          [
+            "",
+            "Motivated finance student seeking a summer internship in investment banking to gain hands-on experience and develop my financial skills."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Brightwater University",
+            "location": "Atlanta, GA",
+            "date": "Expected 2029",
+            "degree": "Bachelor of Business Administration, Finance",
+            "gpa": "3.45",
+            "details": [
+              ["Coursework", "Principles of Accounting, Microeconomics, Introduction to Finance"]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Work History",
+        "entries": [
+          {
+            "org": "Magnolia Row Wealth Advisors",
+            "location": "Atlanta, GA",
+            "date": "Summer 2026",
+            "role": "Intern",
+            "bullets": [
+              "Responsible for updating client information in the CRM system",
+              "Helped prepare meeting packets for financial advisors",
+              "Researched mutual funds and ETFs for client portfolios",
+              "Sat in on client meetings and took notes"
+            ]
+          },
+          {
+            "org": "Hollis Department Store",
+            "location": "Atlanta, GA",
+            "date": "2024 – 2026",
+            "role": "Sales Associate",
+            "bullets": [
+              "Helped customers find products and processed transactions",
+              "Responsible for opening and closing the register"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Brightwater Women in Finance",
+            "location": "Atlanta, GA",
+            "date": "",
+            "role": "Member",
+            "bullets": ["Attend speaker events and resume workshops"]
+          },
+          {
+            "org": "Delta Rho Sorority",
+            "location": "Atlanta, GA",
+            "date": "",
+            "role": "Philanthropy Chair",
+            "bullets": ["Planned a charity 5K that raised money for a local food bank"]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "What I Bring",
+        "rows": [
+          ["", "Strong communication skills"],
+          ["", "Hard working and dependable"],
+          ["", "Microsoft Excel and PowerPoint"],
+          ["", "Team player"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "grace-holloway",
+    "grade": 7,
+    "financeRole": "Private Equity Associate",
+    "template": "Contact details in a table",
+    "layout": "table-contact-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Professional summary at the top restates the job target",
+      "Several consulting-process bullets without financial outcomes ('Worked closely with client teams')",
+      "Contact details placed in a three-cell Word table"
+    ],
+    "expectedAtsRisks": [
+      "Contact details inside a Word table: some parsers skip table cells or join them into one line"
+    ],
+    "contact": {
+      "name": "Grace Holloway",
+      "location": "Washington, DC",
+      "phone": "(202) 555-0174",
+      "email": "grace.holloway@example.com",
+      "link": "linkedin.com/in/example-grace-holloway"
+    },
+    "sections": [
+      {
+        "title": "Professional Summary",
+        "rows": [
+          [
+            "",
+            "Management consultant with three years of experience advising private equity clients and corporates on commercial due diligence, pricing and operational improvement. Seeking a private equity associate role focused on business services."
+          ]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Ashby Quinn Consulting",
+            "location": "Washington, DC",
+            "date": "Aug 2025 – Present",
+            "role": "Consultant",
+            "bullets": [
+              "Lead the market sizing and customer survey workstream on commercial due diligence projects for private equity clients",
+              "Built a bottom-up market model for a $400 million facilities-services target that the client used in its investment committee memo",
+              "Interviewed over 60 customers and industry experts and synthesized the findings for partners",
+              "Worked closely with client teams to develop pricing recommendations"
+            ]
+          },
+          {
+            "org": "Ashby Quinn Consulting",
+            "location": "Washington, DC",
+            "date": "Aug 2023 – Jul 2025",
+            "role": "Business Analyst",
+            "bullets": [
+              "Supported 8 due diligence and strategy projects across healthcare, industrials and software",
+              "Created PowerPoint slides and Excel analyses for client deliverables"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Westmere College",
+            "location": "Providence, RI",
+            "date": "May 2023",
+            "degree": "Bachelor of Arts in Economics and Mathematics",
+            "gpa": "3.78/4.00",
+            "details": [["Honors", "Magna Cum Laude"]]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Westmere Consulting Group",
+            "location": "Providence, RI",
+            "date": "Sep 2020 – May 2023",
+            "role": "President",
+            "bullets": [
+              "Led a 30-member student group delivering pro bono projects for six local nonprofits a year"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Alteryx, Tableau, SQL (basic)"],
+          ["Interests", "Rowing, Korean cooking, history podcasts"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "cody-harmon",
+    "grade": 1,
+    "financeRole": "Finance Internship",
+    "template": "Typewriter-style plain text, two pages",
+    "layout": "plain-text-pdf",
+    "pageCount": 2,
+    "intentionalIssues": [
+      "Two pages with almost no finance content",
+      "No phone number, no location, no LinkedIn",
+      "No dates on any entry",
+      "Headings 'About Me', 'Stuff I've Done' and 'Other'",
+      "Everything written as paragraphs",
+      "Personal investing described with no detail",
+      "Driver's license, typing speed and a family reference listed"
+    ],
+    "expectedAtsRisks": [
+      "No phone number or location to read",
+      "No dates on any entry",
+      "'Stuff I've Done' is not a recognizable experience heading",
+      "Monospaced text with manual spacing; job titles and employers share one line"
+    ],
+    "contact": {
+      "name": "Cody Harmon",
+      "location": "",
+      "phone": "",
+      "email": "cody.harmon@example.com",
+      "link": ""
+    },
+    "sections": [
+      {
+        "title": "About Me",
+        "rows": [
+          [
+            "",
+            "I am a hard working and motivated person who is very interested in finance and the stock market. I have been investing my own money since I was sixteen and I think I would be a great fit for investment banking because I am good with numbers and I like to work hard. In my free time I like to read about the economy, play basketball and spend time with friends and family. I am looking for any opportunity in finance that will let me learn and grow and show what I can do."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Coldwater Community College",
+            "location": "",
+            "date": "",
+            "degree": "Business Administration (currently attending)",
+            "gpa": "",
+            "details": []
+          },
+          {
+            "org": "Pinecrest High School",
+            "location": "",
+            "date": "",
+            "degree": "Diploma",
+            "gpa": "3.1",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Stuff I've Done",
+        "entries": [
+          {
+            "org": "Brennan Logistics",
+            "location": "",
+            "date": "",
+            "role": "Warehouse Associate",
+            "bullets": [
+              "Loaded and unloaded trucks, scanned packages and kept the warehouse clean. Worked a lot of overtime during the holidays when it got really busy and was employee of the month one time. My manager said I was one of the most reliable people on the team."
+            ]
+          },
+          {
+            "org": "The Copper Kettle",
+            "location": "",
+            "date": "",
+            "role": "Dishwasher",
+            "bullets": [
+              "Washed dishes and helped the cooks prep food. Learned how to work fast under pressure and keep a good attitude even on busy nights."
+            ]
+          },
+          {
+            "org": "Personal investing",
+            "location": "",
+            "date": "",
+            "role": "Self-directed",
+            "bullets": [
+              "Manage my own brokerage account and research technology and energy stocks. I read financial news every day and follow a lot of investing channels to learn more about the market."
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Other",
+        "rows": [
+          [
+            "",
+            "I know Microsoft Word, Excel and PowerPoint. I can type 60 words per minute. I have my driver's license and my own car."
+          ],
+          ["", "I like basketball, video games and working on cars with my uncle."]
+        ]
+      },
+      { "title": "References", "rows": [["", "Dale Harmon (uncle), available on request"]] }
+    ]
+  },
+  {
+    "slug": "sofia-delgado",
+    "grade": 9,
+    "financeRole": "Investment Banking Summer Analyst",
+    "template": "WSP banking template",
+    "layout": "wsp-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "One summer analyst bullet ('Assisted with drafting...') has no result",
+      "Interests line is generic ('Travel, music, reading')"
+    ],
+    "expectedAtsRisks": [],
+    "contact": {
+      "name": "Sofia Delgado",
+      "location": "Miami, FL",
+      "phone": "(305) 555-0152",
+      "email": "sofia.delgado@example.com",
+      "link": "linkedin.com/in/example-sofia-delgado"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Kingsbridge University",
+            "location": "Miami, FL",
+            "date": "May 2028",
+            "degree": "Bachelor of Science in Business Administration, Finance",
+            "gpa": "3.81/4.00",
+            "details": [
+              ["Honors", "President's Scholar; Kingsbridge Women in Finance Fellow"],
+              [
+                "Relevant Coursework",
+                "Financial Accounting, Corporate Finance, Investments, Financial Modeling"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Sablewood Capital",
+            "location": "Miami, FL",
+            "date": "Jun 2026 – Aug 2026",
+            "role": "Investment Banking Summer Analyst, Real Estate and Lodging",
+            "bullets": [
+              "Built a sum-of-the-parts valuation for a $210 million marina and hospitality portfolio sale, reconciling property-level NOI to the seller's financial statements",
+              "Prepared buyer outreach materials and tracked responses from 65 potential investors in the process log",
+              "Ran cap rate and occupancy sensitivity tables for a pitch book used in a client meeting",
+              "Assisted with drafting industry overview pages for the CIM"
+            ]
+          },
+          {
+            "org": "Delgado & Sons Hardware",
+            "location": "Hialeah, FL",
+            "date": "May 2025 – Aug 2025",
+            "role": "Finance and Operations Intern",
+            "bullets": [
+              "Rebuilt the store's inventory reorder model in Excel, cutting stock-outs on the top 50 items by 30% over the summer",
+              "Prepared a monthly cash-flow forecast the owner used to time a $150,000 equipment loan"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership and Extracurriculars",
+        "entries": [
+          {
+            "org": "Kingsbridge Undergraduate Finance Association",
+            "location": "Miami, FL",
+            "date": "Sep 2024 – Present",
+            "role": "Director of Mentorship",
+            "bullets": [
+              "Matched 80 first- and second-year students with upperclass mentors and ran 6 technical workshops on accounting and valuation"
+            ]
+          },
+          {
+            "org": "Miami Youth Financial Literacy Program",
+            "location": "Miami, FL",
+            "date": "Jan 2025 – Present",
+            "role": "Volunteer Instructor",
+            "bullets": [
+              "Teach budgeting and credit basics to 25 high school students each semester"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Capital IQ, Argus Enterprise, Python (basic)"],
+          ["Languages", "Spanish (native), Portuguese (conversational)"],
+          ["Interests", "Travel, music, reading"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "kevin-osei",
+    "grade": 5,
+    "financeRole": "Investment Banking Internship",
+    "template": "One-line entries with centered headings",
+    "layout": "inline-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Employer, title and dates squeezed onto one line separated by dashes",
+      "Generic bullets with few numbers ('Worked on financial models', 'Helped the team')",
+      "Date styles mixed ('June 2026–August 2026', '2025-2026', '2024-Present')",
+      "Separate coursework section repeats the education entry",
+      "Mixed tense in the ticket office role"
+    ],
+    "expectedAtsRisks": [
+      "Employer, title, dates and location on one dash-separated line: a parser can assign the wrong part to each field",
+      "Graduation date given as a year only"
+    ],
+    "contact": {
+      "name": "Kevin Osei",
+      "location": "Houston, TX",
+      "phone": "(713) 555-0136",
+      "email": "kevin.osei@example.com",
+      "link": "linkedin.com/in/example-kevin-osei"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Rivermark State University",
+            "location": "Houston, TX",
+            "date": "2028",
+            "degree": "B.A. Economics",
+            "gpa": "3.38",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Larchmere Energy Partners",
+            "location": "Houston, TX",
+            "date": "June 2026–August 2026",
+            "role": "Finance Intern",
+            "bullets": [
+              "Worked on financial models for oil and gas assets",
+              "Helped the team with research on midstream companies",
+              "Created charts and tables for presentations",
+              "Attended meetings with management and took notes"
+            ]
+          },
+          {
+            "org": "Rivermark State University Athletics",
+            "location": "Houston, TX",
+            "date": "2025-2026",
+            "role": "Ticket Office Assistant",
+            "bullets": [
+              "Sold tickets and handled customer questions",
+              "Reconcile the cash drawer at the end of each shift"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "African Students Association",
+            "location": "Houston, TX",
+            "date": "2025-Present",
+            "role": "Treasurer",
+            "bullets": ["In charge of the budget and paying vendors for events"]
+          },
+          {
+            "org": "Rivermark Investment Club",
+            "location": "Houston, TX",
+            "date": "2024-Present",
+            "role": "Member",
+            "bullets": ["Pitched a stock to the club"]
+          }
+        ]
+      },
+      {
+        "title": "Relevant Coursework",
+        "rows": [["", "Econometrics, Money and Banking, Intermediate Microeconomics, Accounting I"]]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Stata, Bloomberg Terminal"],
+          ["Languages", "Twi (fluent), French (intermediate)"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "derek-lawson",
+    "grade": 3,
+    "financeRole": "Corporate Finance Analyst",
+    "template": "Scanned printout (image-only PDF)",
+    "layout": "scan-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Uploaded as a scan of a printed page: the PDF has no selectable text",
+      "Objective statement with no target firm or role",
+      "Vague bullets with no numbers ('Helped members with accounts and loans')",
+      "Dates are years only; no GPA",
+      "Activities listed without roles or dates"
+    ],
+    "expectedAtsRisks": [
+      "Image-only PDF: a text-based parser reads nothing; only OCR recovers the content",
+      "Year-only dates"
+    ],
+    "contact": {
+      "name": "Derek Lawson",
+      "location": "Phoenix, AZ",
+      "phone": "(602) 555-0181",
+      "email": "derek.lawson@example.com",
+      "link": ""
+    },
+    "sections": [
+      {
+        "title": "Objective",
+        "rows": [["", "Seeking an entry-level analyst position in banking or corporate finance."]]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Ellison State University",
+            "location": "Tempe, AZ",
+            "date": "2027",
+            "degree": "Bachelor of Science in Finance",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Desert Sun Credit Union",
+            "location": "Phoenix, AZ",
+            "date": "2025 – 2026",
+            "role": "Member Services Representative",
+            "bullets": [
+              "Helped members with accounts and loans",
+              "Opened new accounts",
+              "Cross-sold credit cards and other products"
+            ]
+          },
+          {
+            "org": "Lawson Mobile Detailing",
+            "location": "Phoenix, AZ",
+            "date": "2023 – 2025",
+            "role": "Owner",
+            "bullets": [
+              "Ran a small mobile car detailing business",
+              "Did marketing on social media"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Activities and Skills",
+        "rows": [
+          ["Activities", "Finance Club, intramural softball"],
+          ["Skills", "Excel, Word, customer service, sales"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "jonah-whitfield",
+    "grade": 10,
+    "financeRole": "Private Equity Associate",
+    "template": "WSP banking template with selected transactions",
+    "layout": "wsp-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [],
+    "expectedAtsRisks": [
+      "Summer analyst and full-time analyst roles at the same bank: a parser must keep both"
+    ],
+    "contact": {
+      "name": "Jonah Whitfield",
+      "location": "New York, NY",
+      "phone": "(917) 555-0104",
+      "email": "jonah.whitfield@example.com",
+      "link": "linkedin.com/in/example-jonah-whitfield"
+    },
+    "sections": [
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Ostrander Lyle & Co.",
+            "location": "New York, NY",
+            "date": "Jul 2024 – Present",
+            "role": "Investment Banking Analyst, Healthcare Group",
+            "bullets": [
+              "Executed 4 closed M&A and financing transactions with combined value of $2.1 billion; currently staffed on 3 live sell-side processes",
+              "Build operating models, DCF, LBO and accretion/dilution analyses for board materials and fairness-opinion support",
+              "Run diligence for buyer groups of up to 40 parties, coordinating data room access, Q&A and management meetings",
+              {
+                "deal": "Sale of a multi-site physical therapy platform to a financial sponsor ($480 million)",
+                "bullets": [
+                  "Built the LBO and buyer affordability analysis that set price guidance; the winning bid cleared the top of the range by 6%"
+                ]
+              },
+              {
+                "deal": "Acquisition of a specialty pharmacy by a strategic buyer ($650 million)",
+                "bullets": [
+                  "Prepared the accretion/dilution and synergy model showing 8% EPS accretion in year two for the acquirer's board"
+                ]
+              },
+              {
+                "deal": "Refinancing of a behavioral health provider ($300 million term loan)",
+                "bullets": [
+                  "Ran leverage and covenant cases for 3 lender proposals and summarized terms for the CFO"
+                ]
+              }
+            ]
+          },
+          {
+            "org": "Ostrander Lyle & Co.",
+            "location": "New York, NY",
+            "date": "Jun 2023 – Aug 2023",
+            "role": "Investment Banking Summer Analyst",
+            "bullets": [
+              "Built trading comparables for 25 healthcare services companies used in two pitch books; received a full-time offer"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Pemberton University",
+            "location": "Philadelphia, PA",
+            "date": "May 2024",
+            "degree": "Bachelor of Science in Economics, Finance and Statistics",
+            "gpa": "3.84/4.00",
+            "details": [["Honors", "Summa Cum Laude; Pemberton Scholars Program"]]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership and Extracurriculars",
+        "entries": [
+          {
+            "org": "Pemberton Investment Partners",
+            "location": "Philadelphia, PA",
+            "date": "Sep 2021 – May 2024",
+            "role": "Portfolio Manager, Healthcare",
+            "bullets": [
+              "Managed a $400,000 sector allocation of the student-run fund and beat the sector benchmark by 3.1% over two years"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Capital IQ, FactSet, PitchBook, Python (pandas)"],
+          ["Interests", "Squash, sourdough baking, Civil War history"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "nathan-pierce",
+    "grade": 4,
+    "financeRole": "Investment Banking Analyst",
+    "template": "Whole resume inside a two-column table",
+    "layout": "table-body-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Whole resume laid out in a Word table with dates in the left column",
+      "Long buzzword summary ('Results-driven', 'drive value')",
+      "Sales bullets with little finance relevance",
+      "Dates inconsistent ('2021 – Now', 'Summer 2018')",
+      "No locations on any role",
+      "Skills mix tools, soft skills and 'Financial modeling (learning)'"
+    ],
+    "expectedAtsRisks": [
+      "Body inside a table: dates in the left column can attach to the wrong role",
+      "Roles have no location",
+      "'2021 – Now' is not a standard end date"
+    ],
+    "contact": {
+      "name": "Nathan Pierce",
+      "location": "Denver, CO",
+      "phone": "(720) 555-0145",
+      "email": "nathan.pierce@example.com",
+      "link": "linkedin.com/in/example-nathan-pierce"
+    },
+    "sections": [
+      {
+        "title": "Summary",
+        "rows": [
+          [
+            "",
+            "Results-driven sales professional with 5+ years of experience exceeding quotas and building client relationships. Recently completed an online certificate in corporate finance and now pursuing a career in investment banking, where I can leverage my communication skills, work ethic and passion for financial markets to drive value."
+          ]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Summit Ridge Office Systems",
+            "location": "",
+            "date": "2021 – Now",
+            "role": "Senior Account Executive",
+            "bullets": [
+              "Exceeded annual sales quota every year, including 132% of quota in 2025",
+              "Managed a territory of 85 small and mid-sized business accounts",
+              "Responsible for forecasting the monthly pipeline in the CRM",
+              "Trained new hires on the sales process"
+            ]
+          },
+          {
+            "org": "Summit Ridge Office Systems",
+            "location": "",
+            "date": "2019 – 2021",
+            "role": "Account Executive",
+            "bullets": ["Generated new business through cold calling and networking events"]
+          },
+          {
+            "org": "Front Range Brewing Co.",
+            "location": "",
+            "date": "Summer 2018",
+            "role": "Taproom Shift Lead",
+            "bullets": ["Managed staff schedules and inventory"]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Front Range State University",
+            "location": "Fort Collins, CO",
+            "date": "2019",
+            "degree": "B.S. Marketing",
+            "gpa": "",
+            "details": [
+              ["Additional", "Online Certificate in Corporate Finance (self-paced), 2025"]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          [
+            "",
+            "Salesforce, Excel, Negotiation, Public speaking, Financial modeling (learning), Leadership, CRM, Prospecting"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "hannah-weiss",
+    "grade": 8,
+    "financeRole": "Investment Banking Summer Analyst",
+    "template": "Contact details in the Word page header",
+    "layout": "header-contact-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Name and contact details live in the Word page header",
+      "GPA omitted",
+      "One vague bullet ('Assisted with various projects for the deal team')",
+      "Relevant coursework line lists eight courses"
+    ],
+    "expectedAtsRisks": [
+      "Contact details in the page header: many parsers skip headers and footers, losing the name, email and phone"
+    ],
+    "contact": {
+      "name": "Hannah Weiss",
+      "location": "Pittsburgh, PA",
+      "phone": "(412) 555-0129",
+      "email": "hannah.weiss@example.com",
+      "link": "linkedin.com/in/example-hannah-weiss"
+    },
+    "sections": [
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Northvale University",
+            "location": "Pittsburgh, PA",
+            "date": "May 2028",
+            "degree": "Bachelor of Science in Economics, Minor in Computer Science",
+            "gpa": "",
+            "details": [
+              [
+                "Relevant Coursework",
+                "Corporate Finance, Accounting for Decision Making, Econometrics, Data Structures, Probability, Game Theory, Public Finance, Business Law"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Ironmere Capital Advisors",
+            "location": "Pittsburgh, PA",
+            "date": "Jun 2026 – Aug 2026",
+            "role": "Investment Banking Summer Analyst",
+            "bullets": [
+              "Built comparable company and precedent transaction analyses for a $150 million sale of an industrial distribution business",
+              "Created an Excel tool that pulls weekly buyer activity into the process tracker, saving the deal team about 3 hours a week",
+              "Assisted with various projects for the deal team",
+              "Drafted 12 company profiles for a pitch to a family-owned manufacturer"
+            ]
+          },
+          {
+            "org": "Northvale University Department of Economics",
+            "location": "Pittsburgh, PA",
+            "date": "Jan 2026 – May 2026",
+            "role": "Research Assistant",
+            "bullets": [
+              "Cleaned and merged 15 years of county-level employment data in Python for a study of regional bank lending"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership and Extracurriculars",
+        "entries": [
+          {
+            "org": "Northvale Women in Business",
+            "location": "Pittsburgh, PA",
+            "date": "Sep 2025 – Present",
+            "role": "Corporate Relations Chair",
+            "bullets": [
+              "Secured 7 firm sponsors and $9,000 in funding for the annual finance conference"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Python, R, Capital IQ"],
+          ["Languages", "German (conversational)"],
+          ["Interests", "Field hockey, crossword puzzles, food trucks"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "riley-novak",
+    "grade": 1,
+    "financeRole": "Financial Analyst",
+    "template": "Unformatted two-page Word document",
+    "layout": "plain-docx",
+    "pageCount": 2,
+    "intentionalIssues": [
+      "No email address",
+      "Two pages of retail duties unrelated to finance",
+      "Headings are plain lines with no formatting",
+      "Durations ('7 years') instead of dates",
+      "Every bullet starts with 'Duties included'",
+      "Objective asks for any position",
+      "Education lists 'Some college' and high school"
+    ],
+    "expectedAtsRisks": [
+      "No email address to read",
+      "No dates: durations only",
+      "Unformatted headings are hard to tell apart from body lines",
+      "Content runs onto a second page"
+    ],
+    "contact": {
+      "name": "Riley Novak",
+      "location": "Portland, OR",
+      "phone": "(503) 555-0177",
+      "email": "",
+      "link": ""
+    },
+    "sections": [
+      {
+        "title": "Objective",
+        "rows": [
+          [
+            "",
+            "To find a position in the finance industry that will allow me to use my experience in retail management. I am a quick learner and I am willing to start at the bottom and work my way up."
+          ]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Work History",
+        "entries": [
+          {
+            "org": "Evergreen Outdoor Supply",
+            "location": "Portland, OR",
+            "date": "7 years",
+            "role": "Assistant Store Manager",
+            "bullets": [
+              "Duties included opening and closing the store",
+              "Duties included counting the safe and making bank deposits",
+              "Duties included scheduling 25 employees",
+              "Duties included ordering merchandise from the warehouse",
+              "Duties included handling customer complaints and returns",
+              "Duties included the weekly sales report for the district manager",
+              "Duties included training new cashiers",
+              "Duties included loss prevention walks",
+              "Duties included setting up seasonal displays",
+              "Duties included covering shifts when people called out"
+            ]
+          },
+          {
+            "org": "Rose City Grocery",
+            "location": "Portland, OR",
+            "date": "3 years",
+            "role": "Cashier / Stock Clerk",
+            "bullets": [
+              "Duties included running the register",
+              "Duties included stocking shelves and facing products",
+              "Duties included checking expiration dates",
+              "Duties included helping customers find items",
+              "Duties included cleaning the store at closing"
+            ]
+          },
+          {
+            "org": "Portland Parks Summer Camp",
+            "location": "Portland, OR",
+            "date": "2 summers",
+            "role": "Counselor",
+            "bullets": [
+              "Duties included supervising groups of 12 children",
+              "Duties included leading games and crafts",
+              "Duties included first aid when needed"
+            ]
+          },
+          {
+            "org": "Cascade Cinemas",
+            "location": "Portland, OR",
+            "date": "2 years",
+            "role": "Concessions Lead",
+            "bullets": [
+              "Duties included opening the concession stand and counting the drawers",
+              "Duties included ordering popcorn, candy and drink supplies",
+              "Duties included training new concession staff",
+              "Duties included cleaning theaters between showings",
+              "Duties included handling customer complaints about orders",
+              "Duties included closing out the registers at the end of the night"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Volunteer Work",
+        "entries": [
+          {
+            "org": "Portland Animal Rescue",
+            "location": "Portland, OR",
+            "date": "Weekends",
+            "role": "Volunteer",
+            "bullets": [
+              "Duties included walking and feeding dogs",
+              "Duties included cleaning kennels",
+              "Duties included helping at adoption events",
+              "Duties included answering phones at the front desk"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Cascade Valley Community College",
+            "location": "Portland, OR",
+            "date": "",
+            "degree": "Some college, general studies (2 years)",
+            "gpa": "",
+            "details": []
+          },
+          {
+            "org": "Lincoln Park High School",
+            "location": "Portland, OR",
+            "date": "",
+            "degree": "Diploma",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          [
+            "",
+            "Cash handling, Customer service, Scheduling, Microsoft Office, Inventory, Opening and closing, Training, Loss prevention, Visual merchandising, Point of sale systems"
+          ]
+        ]
+      },
+      { "title": "Interests", "rows": [["", "Hiking, fishing, spending time with my two dogs"]] },
+      { "title": "References", "rows": [["", "Available upon request"]] }
+    ]
+  },
+  {
+    "slug": "carlos-rivera",
+    "grade": 6,
+    "financeRole": "Investment Banking Analyst",
+    "template": "Inconsistent fonts and styles",
+    "layout": "mixed-format-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Fonts, bold and italic used differently on each entry",
+      "Dates padded with spaces instead of a right tab",
+      "GPA omitted",
+      "Finance intern role dated with a year only",
+      "Two 'Responsible for' bullets"
+    ],
+    "expectedAtsRisks": [
+      "Dates pushed right with spaces: a parser can glue them to the location",
+      "Year-only date on the internship"
+    ],
+    "contact": {
+      "name": "Carlos Rivera",
+      "location": "Dallas, TX",
+      "phone": "(214) 555-0158",
+      "email": "carlos.rivera@example.com",
+      "link": "linkedin.com/in/example-carlos-rivera"
+    },
+    "sections": [
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Brackwell Bank",
+            "location": "Dallas, TX",
+            "date": "Jul 2024 – Present",
+            "role": "Credit Analyst, Commercial Banking",
+            "bullets": [
+              "Underwrote 30 commercial loans and lines of credit from $2 million to $25 million for middle-market borrowers",
+              "Built cash-flow and debt-service models and wrote credit memos presented to the loan committee",
+              "Responsible for annual reviews and covenant compliance for a portfolio of 45 borrowers",
+              "Flagged a covenant breach at a distribution client two quarters early, letting the bank restructure terms before a default"
+            ]
+          },
+          {
+            "org": "Trinity Freight Solutions",
+            "location": "Fort Worth, TX",
+            "date": "2023",
+            "role": "Finance Intern",
+            "bullets": [
+              "Responsible for preparing monthly variance reports",
+              "Built a fuel-cost analysis that helped management renegotiate a supplier contract"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Bramwell University",
+            "location": "Austin, TX",
+            "date": "May 2024",
+            "degree": "Bachelor of Business Administration, Finance",
+            "gpa": "",
+            "details": [["Honors", "Bramwell Banking Scholars"]]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Latino Business Society",
+            "location": "Austin, TX",
+            "date": "Aug 2021 – May 2024",
+            "role": "Vice President of Finance",
+            "bullets": ["Raised $12,000 in sponsorships for the annual career fair"]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Capital IQ, SQL (basic)"],
+          ["Training", "Commercial lending training program, Brackwell Bank (2024)"],
+          ["Languages", "Spanish (native)"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "kayla-simmons",
+    "grade": 2,
+    "financeRole": "Financial Analyst",
+    "template": "Keyword-stuffed skills table",
+    "layout": "keyword-table-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Buzzword summary claiming expertise in M&A, LBO, private equity and more",
+      "Skills table stuffed with 30 keywords the experience does not support",
+      "Bullets restate buzzwords instead of results",
+      "Summer internship still dated 'Present' after it ended",
+      "Barista role ends before it starts (Aug 2025 – Jan 2025)",
+      "GPA omitted; graduation year only"
+    ],
+    "expectedAtsRisks": [
+      "Skills in a four-column table: cells can be read out of order",
+      "Impossible date range (end before start)",
+      "Keyword list without supporting evidence"
+    ],
+    "contact": {
+      "name": "Kayla Simmons",
+      "location": "Nashville, TN",
+      "phone": "(615) 555-0193",
+      "email": "kayla.simmons@example.com",
+      "link": "linkedin.com/in/example-kayla-simmons"
+    },
+    "sections": [
+      {
+        "title": "Professional Summary",
+        "rows": [
+          [
+            "",
+            "Dynamic, results-oriented, detail-driven finance professional and strategic thinker with proven expertise in financial modeling, valuation, M&A, LBO, DCF, private equity, venture capital, investment banking, equity research and wealth management. Passionate self-starter who thrives in fast-paced environments and leverages synergies to deliver value-added solutions."
+          ]
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Harpeth Marketing Group",
+            "location": "Nashville, TN",
+            "date": "May 2026 – Present",
+            "role": "Marketing Intern",
+            "bullets": [
+              "Utilized financial modeling, valuation and Excel skills to support marketing campaigns",
+              "Leveraged data analytics and strategic thinking to drive results",
+              "Collaborated cross-functionally with stakeholders in a fast-paced environment"
+            ]
+          },
+          {
+            "org": "Cumberland Coffee Roasters",
+            "location": "Nashville, TN",
+            "date": "Aug 2025 – Jan 2025",
+            "role": "Barista",
+            "bullets": ["Provided excellent customer service in a fast-paced environment"]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Easton Hill College",
+            "location": "Nashville, TN",
+            "date": "2027",
+            "degree": "BBA in Marketing, Minor in Finance",
+            "gpa": "",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Activities",
+        "entries": [
+          {
+            "org": "Easton Hill Marketing Club",
+            "location": "Nashville, TN",
+            "date": "2024 – 2025",
+            "role": "Member",
+            "bullets": []
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Core Competencies",
+        "rows": [
+          [
+            "",
+            "Financial Modeling, Valuation, DCF, LBO, M&A, Private Equity, Venture Capital, Investment Banking, Equity Research, Wealth Management, Excel, PowerPoint, Word, Bloomberg, Capital IQ, FactSet, PitchBook, Python, SQL, Tableau, Power BI, Accounting, Budgeting, Forecasting, Due Diligence, Leadership, Communication, Teamwork, Strategic Thinking, Problem Solving"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "rahul-mehta",
+    "grade": 8,
+    "financeRole": "Investment Banking Analyst",
+    "template": "Dates in a left-hand column",
+    "layout": "dates-left-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Dates set in a left-hand column beside each entry",
+      "Date formats mixed ('07/2024 – Present' and 'Jun 2023 – Aug 2023')",
+      "'Other' skills line lists soft skills"
+    ],
+    "expectedAtsRisks": [
+      "Dates in a separate left column: reading order can put each date before the wrong employer",
+      "Numeric '07/2024' date style mixed with month names"
+    ],
+    "contact": {
+      "name": "Rahul Mehta",
+      "location": "Charlotte, NC",
+      "phone": "(704) 555-0112",
+      "email": "rahul.mehta@example.com",
+      "link": "linkedin.com/in/example-rahul-mehta"
+    },
+    "sections": [
+      {
+        "key": "professional",
+        "title": "Professional Experience",
+        "entries": [
+          {
+            "org": "Halverton Bank",
+            "location": "Charlotte, NC",
+            "date": "07/2024 – Present",
+            "role": "Corporate Banking Analyst, Diversified Industries",
+            "bullets": [
+              "Built credit and returns models for 18 relationship lending requests totaling $1.4 billion in commitments",
+              "Prepared pitch materials for 6 acquisition financings, including a $275 million term loan the bank led",
+              "Analyzed client capital structures and recommended a refinancing that extended a borrower's maturity by 3 years",
+              "Coordinate with capital markets and risk teams to deliver term sheets within 48 hours of client requests"
+            ]
+          },
+          {
+            "org": "Halverton Bank",
+            "location": "Charlotte, NC",
+            "date": "Jun 2023 – Aug 2023",
+            "role": "Corporate Banking Summer Analyst",
+            "bullets": [
+              "Spread financials and drafted 5 annual review memos; received a full-time offer"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Marlow University",
+            "location": "Durham, NC",
+            "date": "May 2024",
+            "degree": "Bachelor of Science in Business Administration, Finance",
+            "gpa": "3.67/4.00",
+            "details": [["Honors", "Dean's List (6 of 8 semesters)"]]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Marlow South Asian Students Association",
+            "location": "Durham, NC",
+            "date": "Aug 2022 – May 2024",
+            "role": "Treasurer",
+            "bullets": ["Managed a $40,000 budget across 12 cultural events"]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Capital IQ, Bloomberg"],
+          ["Other", "Strong communicator, team player"],
+          ["Interests", "Cricket, chess, cooking"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "olivia-bennett",
+    "grade": 5,
+    "financeRole": "Wealth Management Analyst",
+    "template": "Word two-column section layout",
+    "layout": "two-column-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Body set in Word's two-column page layout",
+      "Profile made of adjectives ('Ambitious and hardworking')",
+      "Generic internship bullets ('Assisted advisors with portfolio reviews.')",
+      "Bullet punctuation inconsistent (some end with periods)",
+      "Leadership bullet gives no scale"
+    ],
+    "expectedAtsRisks": [
+      "Two text columns: a parser reading across the page can merge lines from both columns"
+    ],
+    "contact": {
+      "name": "Olivia Bennett",
+      "location": "San Diego, CA",
+      "phone": "(619) 555-0166",
+      "email": "olivia.bennett@example.com",
+      "link": "linkedin.com/in/example-olivia-bennett"
+    },
+    "sections": [
+      {
+        "title": "Profile",
+        "rows": [
+          [
+            "",
+            "Ambitious and hardworking economics student with strong leadership, communication and analytical skills. Passionate about private equity and wealth management."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Pacific Crest University",
+            "location": "San Diego, CA",
+            "date": "May 2027",
+            "degree": "Bachelor of Arts in Economics",
+            "gpa": "3.52/4.00",
+            "details": [["Relevant Coursework", "Financial Markets, Accounting, Statistics"]]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Experience",
+        "entries": [
+          {
+            "org": "Coastline Private Wealth",
+            "location": "La Jolla, CA",
+            "date": "Jun 2026 – Aug 2026",
+            "role": "Wealth Management Intern",
+            "bullets": [
+              "Assisted advisors with portfolio reviews.",
+              "Prepared client reports and updated spreadsheets",
+              "Researched investment opportunities for clients.",
+              "Shadowed client meetings"
+            ]
+          },
+          {
+            "org": "Pacific Crest University Admissions",
+            "location": "San Diego, CA",
+            "date": "Sep 2024 – May 2026",
+            "role": "Campus Tour Guide",
+            "bullets": ["Led campus tours for prospective students and families"]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Pacific Crest Women in Economics",
+            "location": "San Diego, CA",
+            "date": "Sep 2025 – Present",
+            "role": "Events Coordinator",
+            "bullets": ["Organized speaker events for the club"]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Word, Canva"],
+          ["Languages", "French (intermediate)"],
+          ["Interests", "Surfing, yoga, travel"]
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "ashley-nguyen",
+    "grade": 3,
+    "financeRole": "Investment Banking Internship",
+    "template": "Casual headings and paragraph bullets",
+    "layout": "plain-docx",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Headings 'About Me', 'Stuff I've Done' and 'Things I'm Good At'",
+      "No phone number",
+      "No dates on two entries",
+      "First-person paragraph bullets",
+      "Skills mix tools, a language and 'working with people'",
+      "'References available upon request' line"
+    ],
+    "expectedAtsRisks": [
+      "No phone number to read",
+      "Two entries have no dates",
+      "'Stuff I've Done' and 'Things I'm Good At' are not recognizable section headings"
+    ],
+    "contact": {
+      "name": "Ashley Nguyen",
+      "location": "San Jose, CA",
+      "phone": "",
+      "email": "ashley.nguyen@example.com",
+      "link": "linkedin.com/in/example-ashley-nguyen"
+    },
+    "sections": [
+      {
+        "title": "About Me",
+        "rows": [
+          [
+            "",
+            "Accounting student who loves numbers and is looking for an internship in investment banking or anything in finance."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Bayview State University",
+            "location": "San Jose, CA",
+            "date": "2028",
+            "degree": "B.S. Accounting",
+            "gpa": "3.3",
+            "details": []
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Stuff I've Done",
+        "entries": [
+          {
+            "org": "Nguyen Family Nail Salon",
+            "location": "San Jose, CA",
+            "date": "",
+            "role": "Bookkeeper",
+            "bullets": [
+              "I keep track of the salon's sales and expenses in QuickBooks every week and help my parents run payroll for eight employees and pay the bills on time."
+            ]
+          },
+          {
+            "org": "Bayview State Accounting Society",
+            "location": "San Jose, CA",
+            "date": "",
+            "role": "Member",
+            "bullets": ["I go to the meetings and the networking nights with accounting firms."]
+          },
+          {
+            "org": "Self-employed",
+            "location": "San Jose, CA",
+            "date": "2024 – Present",
+            "role": "Math Tutor",
+            "bullets": ["I tutor high school students in algebra and statistics."]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Things I'm Good At",
+        "rows": [["", "QuickBooks, Excel, bookkeeping, Vietnamese, working with people"]]
+      },
+      { "title": "References", "rows": [["", "Available upon request"]] }
+    ]
+  },
+  {
+    "slug": "tyler-brooks",
+    "grade": 7,
+    "financeRole": "Investment Banking Analyst",
+    "template": "Modern sans-serif with contact in the footer",
+    "layout": "footer-contact-pdf",
+    "pageCount": 1,
+    "intentionalIssues": [
+      "Phone, email and LinkedIn placed in the page footer",
+      "Objective statement at the top",
+      "Experience heading reads 'Work History'",
+      "One role has no location",
+      "'Helped draft the management presentation' gives no result"
+    ],
+    "expectedAtsRisks": [
+      "Contact details at the bottom of the page: some parsers expect them under the name",
+      "One role has no location"
+    ],
+    "contact": {
+      "name": "Tyler Brooks",
+      "location": "St. Louis, MO",
+      "phone": "(314) 555-0138",
+      "email": "tyler.brooks@example.com",
+      "link": "linkedin.com/in/example-tyler-brooks"
+    },
+    "sections": [
+      {
+        "title": "Objective",
+        "rows": [
+          [
+            "",
+            "Finance senior seeking a full-time investment banking analyst position beginning summer 2027."
+          ]
+        ]
+      },
+      {
+        "key": "education",
+        "title": "Education",
+        "entries": [
+          {
+            "org": "Ashcombe University",
+            "location": "St. Louis, MO",
+            "date": "May 2027",
+            "degree": "Bachelor of Science in Business Administration, Finance and Economics",
+            "gpa": "3.58/4.00",
+            "details": [
+              ["Honors", "Dean's List"],
+              ["Coursework", "Advanced Corporate Finance, Valuation, Fixed Income"]
+            ]
+          }
+        ]
+      },
+      {
+        "key": "professional",
+        "title": "Work History",
+        "entries": [
+          {
+            "org": "Corvane Group",
+            "location": "St. Louis, MO",
+            "date": "Jun 2026 – Aug 2026",
+            "role": "Investment Banking Summer Analyst, Middle Market M&A",
+            "bullets": [
+              "Built a DCF and comparable companies analysis for a $120 million sale of a regional HVAC services company",
+              "Prepared a list of 70 strategic and sponsor buyers and tracked NDAs and first-round bids",
+              "Helped draft the management presentation"
+            ]
+          },
+          {
+            "org": "Brickline Property Management",
+            "location": "",
+            "date": "May 2025 – Aug 2025",
+            "role": "Financial Analyst Intern",
+            "bullets": [
+              "Built a rent roll and lease expiration analysis for 14 multifamily properties with 1,100 units",
+              "Created a monthly budget-versus-actual report used by property managers"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "leadership",
+        "title": "Leadership",
+        "entries": [
+          {
+            "org": "Ashcombe Investment Banking Club",
+            "location": "St. Louis, MO",
+            "date": "Sep 2024 – Present",
+            "role": "President",
+            "bullets": [
+              "Grew membership from 35 to 90 and launched a mock superday program with 12 alumni"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "title": "Skills and Interests",
+        "rows": [
+          ["Technical", "Excel, PowerPoint, Capital IQ, PitchBook"],
+          ["Interests", "Golf, fantasy baseball, grilling"]
+        ]
+      }
+    ]
+  }
+]

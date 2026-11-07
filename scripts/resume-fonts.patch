@@ -1,0 +1,14 @@
+diff --git a/document_io.py b/document_io.py
+index 9e3d353..dfdc045 100644
+--- a/document_io.py
++++ b/document_io.py
+@@ -79,2 +79,4 @@ FONT_FAMILIES = {"garamond": "Garamond", "times": "Times New Roman", "georgia":
+ SYSTEM_FONTS = Path("/System/Library/Fonts/Supplemental")
++# Linux has no Arial; Liberation Sans has its metrics (fonts-liberation, which playwright install --with-deps adds).
++LIBERATION_SANS = Path("/usr/share/fonts/truetype/liberation")
+ FONT_SUFFIXES = {"regular": "", "bold": " Bold", "italic": " Italic", "bold-italic": " Bold Italic"}
+@@ -126,2 +128,4 @@ def font_bytes(face: str, font_id: str = "garamond") -> bytes:
+         path = SYSTEM_FONTS / f"{FONT_FAMILIES[font_id]}{FONT_SUFFIXES[face]}.ttf"
++        if font_id == "arial" and not path.is_file():
++            path = LIBERATION_SANS / f"LiberationSans-{FONT_SUFFIXES[face].replace(' ', '') or 'Regular'}.ttf"
+         if not path.is_file():
