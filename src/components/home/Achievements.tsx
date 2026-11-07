@@ -1,6 +1,6 @@
 import { ChevronLeft, Info } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Bar, Panel } from '@/components/report/Dashboard'
+import { Panel } from '@/components/report/Dashboard'
 import { quietButton } from '@/components/shared/buttons'
 import { badgeStatus, type BadgeKind } from '@/data/badges'
 import { useProgress } from '@/data/progress'
@@ -75,36 +75,6 @@ export function AchievementsCard({ className }: { className?: string }) {
             </li>
           ))}
         </ul>
-      )}
-      {first && (
-        <p className="mt-3 flex items-center gap-2.5 border-t border-card-border pt-3 text-[13.5px] text-ink">
-          <BadgeEmblem id={first.id} kind={first.kind} earned={false} size={22} />
-          <span className="sr-only">Next: </span>
-          <span className="min-w-0 break-words">
-            {first.name}
-            <span className="sr-only">: {first.detail}</span>
-          </span>
-        </p>
-      )}
-      {next && (
-        <div className="mt-3 border-t border-card-border pt-3">
-          {/* The badge you're nearest, greyed, with how far along it is */}
-          <div className="flex items-center gap-2.5 text-[13.5px]">
-            <BadgeEmblem id={next.id} kind={next.kind} earned={false} size={22} />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 break-words text-ink">
-                  <span className="sr-only">Next: </span>
-                  {next.name}
-                </span>
-                <span className="shrink-0 text-muted tabular-nums">
-                  {next.have}/{next.need}
-                </span>
-              </span>
-              <Bar value={next.part} className="mt-1.5 h-1.5" />
-            </span>
-          </div>
-        </div>
       )}
     </Panel>
   )

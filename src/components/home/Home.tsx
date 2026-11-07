@@ -148,8 +148,8 @@ function useTitleFocus() {
   return title
 }
 
-// Every card takes its content's height, so Home looks the same at any window height and simply
-// scrolls: nothing stretches to fill the screen, and nothing fades or is cut off at its edge.
+// Every card takes its content's height, sized so the first screen fits a laptop window; nothing
+// stretches to fill the screen, and nothing fades or is cut off at its edge.
 
 function Overview() {
   const { progress, role, r, here, items } = usePath()
@@ -165,14 +165,16 @@ function Overview() {
   const streak = <PracticeStreak progress={progress} next={nextItem} />
 
   return (
-    <div className="home @container mx-auto pt-8 pb-16">
-      <div>
+    <div className="home @container mx-auto pt-5 pb-16">
+      {/* At least the window's height (zoom divided back out), so Your progress starts just below
+          the first screen rather than peeking in, cut off, at its bottom edge */}
+      <div className="@2xl:min-h-[calc((100dvh-var(--app-nav-height,0px))/var(--home-zoom)-1.25rem)]">
         {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1
             ref={title}
             tabIndex={-1}
-            className="page-greeting min-w-0 text-[clamp(28px,4vw,40px)] leading-tight tracking-tight text-ink-strong outline-none"
+            className="page-greeting min-w-0 text-[clamp(28px,3.4vw,36px)] leading-tight tracking-tight text-ink-strong outline-none"
           >
             <Sparkle left />
             {returning ? 'Welcome back' : 'Welcome'}, {first}
@@ -187,11 +189,11 @@ function Overview() {
           </div>
         </div>
 
-        <StatStrip progress={progress} role={role} r={r} className="mt-4" />
+        <StatStrip progress={progress} role={role} r={r} className="mt-3" />
 
         {/* Two rows of three: Your next step, Quick actions and Upcoming; then Study, Achievements
             and the weekly goal. Narrower, two columns, then one. */}
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.25fr_1.1fr_1fr]">
           <NextStep
             stage={here}
             items={here ? items[here.id] : []}
@@ -200,8 +202,7 @@ function Overview() {
             className="@xl:col-span-2 @2xl:col-span-1"
           />
           <QuickActions role={role} progress={progress} />
-          {/* The row's height is the others': Upcoming's list or form scrolls in its card */}
-          <Upcoming progress={progress} className="@2xl:contain-size" />
+          <Upcoming progress={progress} />
         </div>
         <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.3fr_1fr_0.9fr]">
           <Study role={role} progress={progress} className="@xl:col-span-2 @2xl:col-span-1" />
@@ -510,7 +511,7 @@ function Study({
   return (
     <Panel id="study-title" title="Study" className={className}>
       {others.length > 0 ? (
-        <ul aria-label="Or instead" className="-mx-2 flex flex-col gap-1">
+        <ul aria-label="Or instead" className="-mx-2 flex flex-col">
           {others.map(({ id, kind, title, detail, action }) => {
             const [Icon, color] = TOPIC[kind]
             return (
@@ -569,7 +570,7 @@ function StatStrip({
       className={cn(
         // On a phone the level takes a row, then the counts two by two; from 576px the counts in a
         // row under it; from 896px, where every count has room for its unit, one row.
-        'grid grid-cols-2 items-center gap-x-2 gap-y-1 rounded-2xl border border-card-border bg-surface px-4 py-3 @xl:grid-cols-4 @4xl:grid-cols-[minmax(0,2.3fr)_repeat(4,auto)]',
+        'grid grid-cols-2 items-center gap-x-2 gap-y-1 rounded-2xl border border-card-border bg-surface px-4 py-2.5 @xl:grid-cols-4 @4xl:grid-cols-[minmax(0,2.3fr)_repeat(4,auto)]',
         className,
       )}
     >
@@ -917,7 +918,7 @@ function HomeRow({
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-row"
+      className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
     >
       <span aria-hidden="true" className="flex w-8 shrink-0 justify-center">
         {icon}
@@ -927,7 +928,9 @@ function HomeRow({
           {title}
         </span>
         {detail && (
-          <span className="block text-[13px] leading-5 break-words text-card-body">{detail}</span>
+          <span className="block text-[13px] leading-[18px] break-words text-card-body">
+            {detail}
+          </span>
         )}
       </span>
       <MoveRight
@@ -995,7 +998,7 @@ function QuickActions({
   ]
   return (
     <Panel id="quick-title" title="Quick actions" className={className}>
-      <ul className="-mx-2 flex flex-col gap-1">
+      <ul className="-mx-2 flex flex-col">
         {rows.map((row, i) => (
           <li key={row.title}>
             <HomeRow {...row} icon={QUICK_ICONS[i]} />
@@ -1051,7 +1054,7 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
         onClick={() => navigate(to)}
         // Shaky in a study session alone can make it weak, with no question missed
         aria-label={`${action}: ${w.concept.title}, ${CHAPTER_SHORT[w.concept.topic]}${n > 0 ? `, ${n} missed` : ''}${w.shaky ? ', Shaky in study' : ''}`}
-        className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-row"
+        className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[13.5px] font-medium break-words text-ink-strong">
@@ -1145,11 +1148,6 @@ function MockRow({ mock: m, role }: { mock: MockInterview; role: Role }) {
             {result}
           </span>
         )}
-        <MoveRight
-          aria-hidden="true"
-          className="size-4 shrink-0 text-icon-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink-strong"
-          strokeWidth={1.75}
-        />
       </button>
     </li>
   )

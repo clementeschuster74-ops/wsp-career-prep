@@ -42,7 +42,7 @@ const day = (date: string, weekday = false) => {
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
 // A row of the list: its words (the interview's with an icon), the whole row the button
 const ROW =
-  'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row'
 const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
 // A row in the scrolling list: its focus ring inside, where the list's edge would cut it off
 const LIST_ROW = `${ROW} focus-visible:-outline-offset-2!`
@@ -270,7 +270,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                         {(b.interviewing || b.next || b.open) && (
                           <span
                             className={cn(
-                              'block text-[13px]',
+                              'block text-[13px] leading-[18px]',
                               b.interviewing ? 'font-medium text-brand' : 'text-card-body',
                             )}
                           >

@@ -289,11 +289,16 @@ select {
 .home :is(section > h2, section > div > h2) {
   font-size: 19px;
 }
+/* The section over the cards leads them: a size up from their titles */
+.home #progress-title {
+  font-size: 24px;
+}
 .home .next-hero-title {
   font-weight: 900;
 }
 .home section.rounded-xl {
   border-radius: 16px;
+  padding-bottom: 16px;
 }
 /* On the navy, cards get a faint top light and a soft drop so they sit above the page */
 .dark .home section.rounded-xl {

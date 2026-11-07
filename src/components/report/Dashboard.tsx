@@ -1,6 +1,6 @@
 import { Check, Minus, Pencil, Plus } from 'lucide-react'
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import { practiceThisWeek, weekByDay } from '@/data/activity'
+import { practiceThisWeek } from '@/data/activity'
 import { saveGoals } from '@/data/plan'
 import type { Progress } from '@/data/progress'
 import { useGoals, WEEKLY_GOALS } from '@/lib/goals'
@@ -106,13 +106,10 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
           lowest={at <= 0}
           highest={at >= WEEKLY_GOALS.length - 1}
         />
-        <WeekDots progress={progress} />
       </div>
     </Panel>
   )
 }
-
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 // The goal as a ring that fills as the week adds up (easing to each new length), the count in its
 // middle. It takes the card's spare height, up to 160px across. While the goal is being changed, a
@@ -201,39 +198,6 @@ function GoalRing({
 
 // This week day by day, Sunday to Saturday: a filled dot for each day with practice, today's letter
 // in bold.
-function WeekDots({ progress }: { progress: Progress }) {
-  const week = weekByDay(progress)
-  // As of when Home opened
-  const [today] = useState(() => new Date().getDay())
-  return (
-    <ol aria-label="This week, day by day" className="mt-2 grid grid-cols-7">
-      {week.map((n, i) => (
-        <li
-          key={DAY_NAMES[i]}
-          aria-label={`${DAY_NAMES[i]}: ${n}`}
-          className="flex flex-col items-center gap-1.5"
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              'size-2 rounded-full',
-              n ? 'bg-meter' : i === today ? 'ring-[1.5px] ring-brand' : 'bg-ink/15',
-            )}
-          />
-          <span
-            aria-hidden="true"
-            className={cn(
-              'text-[12px] leading-none',
-              i === today ? 'font-semibold text-ink-strong' : 'text-muted',
-            )}
-          >
-            {DAY_NAMES[i][0]}
-          </span>
-        </li>
-      ))}
-    </ol>
-  )
-}
 
 const FIELD =
   'block min-h-11 w-full min-w-0 rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink-strong placeholder:text-muted-faint hover:border-card-border-hover'

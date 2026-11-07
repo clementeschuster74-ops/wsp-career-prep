@@ -451,16 +451,13 @@ test('Score trend: no subtitle, band marks on the gridlines, and one short line 
   ).toBeInTheDocument()
 })
 
-test('Achievements names the badge you are nearest to, without how it is earned', () => {
+test('Achievements is the count and the badges, with no progress row under them', () => {
   resetProgress()
   setRole(IB)
   render(<Home />)
   const card = screen.getByRole('region', { name: 'Achievements' })
-  const next = within(card).getByText(/^Next:$/).parentElement!
-  const copy = next.cloneNode(true) as Element
-  copy.querySelectorAll('.sr-only').forEach((n) => n.remove())
-  expect(copy.textContent).not.toContain('·')
-  expect(copy.textContent).toMatch(/^\S.*\S$/)
+  expect(within(card).getByRole('list', { name: 'First to earn' })).toBeInTheDocument()
+  expect(within(card).queryByText(/^Next:/)).not.toBeInTheDocument()
 })
 
 test('Path goes from its title (the role beside it) straight to the map', () => {
