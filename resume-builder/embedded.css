@@ -975,6 +975,31 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
 .primary:not(:disabled) .figma-icon {
   filter: brightness(0) invert(1);
 }
+/* The Coach's permission menu marks its chosen mode as every menu here does: bold Prep Cyan on the
+   Brand Soft tint, no check. It stays inside the Coach panel, clear of its collapse handle. */
+#coach-permission-menu {
+  width: min(330px, calc(100vw - 24px));
+}
+#coach-permission-menu button {
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+#coach-permission-menu .permission-check {
+  display: none;
+}
+#coach-permission-menu button[aria-checked='true'] {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+#coach-permission-menu button[aria-checked='true'] strong {
+  font-weight: 700;
+}
+/* Whole words: the Coach's focus line and the open resume's title wrap rather than end in "…". */
+#coach-selection-description,
+.resume-library-trigger-copy strong {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
 /* Upstream's refresh artwork ends its arcs in square stubs, which read as broken; a plain
    two-arrow refresh instead, tinted like every icon. */
 #clone-refresh-jobs > img {
