@@ -246,12 +246,12 @@
   font-size: 13px;
   color: var(--color-ink);
 }
+/* Long names (a resume's title) wrap rather than cut off. */
 .wsp-composer-chip > span {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
 }
 .wsp-composer-chip b {
   margin-right: 6px;

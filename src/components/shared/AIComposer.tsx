@@ -22,9 +22,16 @@ import {
   type Ref,
   type RefObject,
 } from 'react'
-import { addCoachFiles, COACH_FILE_ACCEPT, type CoachFile } from '@/lib/coachBridge'
+import {
+  addCoachFiles,
+  COACH_FILE_ACCEPT,
+  MAX_FILE_BYTES,
+  TOO_LARGE,
+  type CoachFile,
+} from '@/lib/coachBridge'
 import { VOICE_UNAVAILABLE } from '@/lib/liveVoice'
 import { exit } from '@/lib/motion'
+import { resumeText, type Resume } from '@/lib/resumes'
 import { speechSupported, useSpeech, useVoice, voiceSupported } from '@/lib/speech'
 import { startWaveform } from '@/lib/waveform'
 import './AIComposer.css'
@@ -43,8 +50,9 @@ export const attachQuestion = (onClick: () => void): Action => ({
 })
 
 // Text files staged for the next message, as Chat stages them (the rules are in coachBridge): the
-// + menu's Add files row, the hidden file input it opens, and the removable chips. `notify` shows
-// why a pick was refused ('' clears it); `field` gets focus back after a pick or a removal.
+// + menu's Add files row, the hidden file input it opens, and the removable chips; `attachResume`
+// stages a Resume Builder resume as one more text file. `notify` shows why a pick was refused
+// ('' clears it); `field` gets focus back after a pick or a removal.
 // oxlint-disable-next-line react/only-export-components -- the composer's file staging, kept beside it for CoachStart and SessionView; a move gains nothing but fast refresh
 export function useComposerFiles(
   text: string,
@@ -61,6 +69,14 @@ export function useComposerFiles(
   return {
     files,
     clear: () => setFiles([]),
+    attachResume: async (resume: Resume) => {
+      const file = new File([resumeText(resume)], `${resume.title || 'Resume'}.txt`, {
+        type: 'text/plain',
+      })
+      const next = file.size > MAX_FILE_BYTES ? TOO_LARGE : await addCoachFiles(files, [file], text)
+      if (typeof next === 'string') notify(next)
+      else done(next)
+    },
     action: {
       icon: Paperclip,
       label: 'Add files',
