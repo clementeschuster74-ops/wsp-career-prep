@@ -554,17 +554,18 @@ private struct RowAnswer: View {
 }
 
 /// The row's mark symbols, drawn the same on the row and in its peek: a tag in its mark colour
-/// when on (the crown filled), else Ink; the star gold when on (`StarMark`); the chevron in Icon
-/// Muted.
+/// when on (the crown filled), else Icon Muted, as the bank's own filter toggles, so three idle
+/// marks on every row don't outweigh the question; the star gold when on (`StarMark`); the chevron
+/// in Icon Muted.
 @MainActor private enum RowMarks {
     static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
         return ui.icon.image(filled: on && ui.filled)
-            .foregroundStyle(on ? Color(ui.mark) : .ink)
+            .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
     }
 
     static func star(on: Bool) -> some View {
-        StarMark(on: on).foregroundStyle(.ink)
+        StarMark(on: on, offStyle: AnyShapeStyle(Color.iconMuted))
     }
 
     /// lucide ChevronRight at a 1.75 stroke (regular), 22 pt beside the 28 pt marks.
