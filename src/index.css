@@ -332,6 +332,25 @@ select {
   background: linear-gradient(90deg, #0b3350 0%, rgb(11 51 80 / 0.7) 38%, transparent 62%);
   pointer-events: none;
 }
+/* Upcoming dates' countdown: a soft sky pill, amber within a week */
+.date-pill {
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: rgb(14 165 233 / 0.12);
+  color: #0369a1;
+}
+.date-pill-soon {
+  background: rgb(245 158 11 / 0.16);
+  color: #b45309;
+}
+.dark .date-pill {
+  color: #7dd3fc;
+}
+.dark .date-pill-soon {
+  color: #fbbf24;
+}
 /* A pressable 3D button: bright cyan on a darker lip that it sinks into when pressed */
 .button-3d {
   background: #2ee3f0;

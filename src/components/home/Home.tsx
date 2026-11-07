@@ -943,10 +943,11 @@ function HomeRow({
 }
 
 // Quick actions' icons, by row: go back in, a mock, the resume score
+// Two-tone and bright like Study's topic icons, in the same colors in either theme
 const QUICK_ICONS = [
-  <PlayCircleIcon key="play" size={28} weight="fill" className="text-brand" />,
-  <LightningIcon key="mock" size={26} weight="fill" className="text-shaky" />,
-  <ChartBarIcon key="resume" size={26} weight="fill" className="text-brand" />,
+  <PlayCircleIcon key="play" size={30} weight="duotone" color="#06b6d4" />,
+  <LightningIcon key="mock" size={30} weight="duotone" color="#f59e0b" />,
+  <ChartBarIcon key="resume" size={30} weight="duotone" color="#8b5cf6" />,
 ]
 
 function QuickActions({

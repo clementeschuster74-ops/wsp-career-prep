@@ -1,4 +1,5 @@
-import { Landmark, Plus } from 'lucide-react'
+import { CalendarStarIcon } from '@phosphor-icons/react'
+import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Field, Input, Panel, Select } from '@/components/report/Dashboard'
@@ -141,10 +142,12 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 onClick={(e) => edit(interview, e.currentTarget)}
                 className="flex min-h-11 w-full items-center gap-3 rounded-t-[11px] px-4 py-3 text-left transition-colors hover:bg-row"
               >
-                <Landmark
+                <CalendarStarIcon
                   aria-hidden="true"
-                  className="size-5.5 shrink-0 text-icon-muted"
-                  strokeWidth={1.75}
+                  size={28}
+                  weight="duotone"
+                  color="#3b82f6"
+                  className="shrink-0"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] leading-snug font-semibold tracking-tight break-words text-ink-strong">
@@ -187,10 +190,12 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 }
                 className={ROW}
               >
-                <Landmark
+                <CalendarStarIcon
                   aria-hidden="true"
-                  className="size-5.5 shrink-0 text-icon-muted"
-                  strokeWidth={1.75}
+                  size={28}
+                  weight="duotone"
+                  color="#3b82f6"
+                  className="shrink-0"
                 />
                 {days === null ? (
                   <span className="text-[14px] font-medium text-brand">Add your interview</span>
@@ -287,10 +292,8 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                       {!b.interviewing && b.next && (
                         <span
                           className={cn(
-                            'shrink-0 text-[13px] whitespace-nowrap tabular-nums',
-                            daysUntil(b.next.date) <= 7
-                              ? 'font-semibold text-ink-strong'
-                              : 'text-card-body',
+                            'date-pill shrink-0 whitespace-nowrap tabular-nums',
+                            daysUntil(b.next.date) <= 7 && 'date-pill-soon',
                           )}
                         >
                           {countdown(daysUntil(b.next.date))}
