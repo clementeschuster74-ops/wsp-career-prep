@@ -130,6 +130,9 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual([call(server, headers=one)[0] for _ in range(2)], [200, 200])
             self.assertEqual(call(server, headers={**one, 'X-Forwarded-For': '198.51.100.9'})[0], 429)
             self.assertEqual(call(server, headers={'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            # Addresses in one IPv6 /64 are one visitor.
+            six = [call(server, headers={'CF-Connecting-IP': f'2001:db8::{n}'})[0] for n in range(1, 4)]
+            self.assertEqual(six, [200, 200, 429])
             # Without Cloudflare's address everyone shares the proxy's, so no per-visitor cap applies.
             self.assertEqual([call(server)[0] for _ in range(3)], [200] * 3)
         with listener({'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:  # Off Render the header is anyone's.
