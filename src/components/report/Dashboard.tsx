@@ -215,7 +215,10 @@ function WeekDots({ progress }: { progress: Progress }) {
         >
           <span
             aria-hidden="true"
-            className={cn('size-2 rounded-full', n ? 'bg-meter' : 'bg-ink/15')}
+            className={cn(
+              'size-2 rounded-full',
+              n ? 'bg-meter' : i === today ? 'ring-[1.5px] ring-brand' : 'bg-ink/15',
+            )}
           />
           <span
             aria-hidden="true"

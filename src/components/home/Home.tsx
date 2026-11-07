@@ -174,6 +174,7 @@ function Overview() {
             tabIndex={-1}
             className="page-greeting min-w-0 text-[clamp(28px,4vw,40px)] leading-tight tracking-tight text-ink-strong outline-none"
           >
+            <Sparkle left />
             {returning ? 'Welcome back' : 'Welcome'}, {first}
             <Sparkle />
           </h1>
@@ -241,13 +242,16 @@ const onPhoneChange = (changed: () => void) => {
 const usePhone = () =>
   useSyncExternalStore(onPhoneChange, () => window.matchMedia?.(PHONE).matches ?? false)
 
-// The greeting's accent: three short cyan strokes, as the design draws them
-function Sparkle() {
+// The greeting's accent: three short cyan strokes either side of it, mirrored on the left
+function Sparkle({ left }: { left?: boolean }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 32"
-      className="ml-2 inline-block h-[0.8em] w-auto -translate-y-[0.35em] text-brand"
+      className={cn(
+        'inline-block h-[0.8em] w-auto -translate-y-[0.35em] text-brand',
+        left ? 'mr-2 -scale-x-100' : 'ml-2',
+      )}
       fill="none"
       stroke="currentColor"
       strokeWidth="3.5"
