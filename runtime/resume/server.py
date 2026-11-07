@@ -13,10 +13,16 @@ from urllib.parse import urlparse
 from deployment import app_port, bind_address, public_origin
 
 import ai_service
+import provider_guard
 from ai_service import AIError, provider_status, check_connection, coach_reply, coach_title, generate_intake_proposals, organize_pasted_resume, propose_rewrites, validate_intake_proposal, validate_proposal
 from coach_edits import validate as validate_coach_edits
 import coach_run
+from keyword_gaps import keyword_gaps
+import quality_review
 import docs_service
+from render_process import CANCELLED, disconnected
+from ats_score import ats_block
+from banker_score import banker_block
 from document_io import (
     available_fonts,
     available_contact_delimiters,
@@ -36,7 +42,7 @@ from tailor_service import tailor_resume
 from job_catalog import CATALOG, firm_directory
 from watch_jobs import WATCH
 from gmail_service import GMAIL
-from voice_service import voice_status, configure_voice, transcribe_audio, live_token
+from voice_service import voice_status, configure_voice, transcribe_audio
 from resume_core import (
     SCHEMA_VERSION,
     LIMITS,
@@ -55,6 +61,8 @@ ROOT = Path(__file__).resolve().parent
 MAX_BODY_BYTES = LIMITS["maxRequestBytes"]
 STATIC_FILES = {
     "/wsp-navigation.mjs": "wsp-navigation.mjs",
+    "/wsp-ats-score.mjs": "wsp-ats-score.mjs",
+    "/wsp-voice.mjs": "wsp-voice.mjs",
     "/embedded.mjs": "embedded.mjs",
     "/embedded.css": "embedded.css",
     "/": "index.html",
@@ -268,8 +276,18 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "ResumeBuilder/1"
 
     def log_message(self, format: str, *args) -> None:
-        # Never log request bodies, authorization values, or provider responses.
-        super().log_message(format, *args)
+        # BaseHTTPRequestHandler includes raw URLs (and malformed request text).
+        # Only fixed fields and a validated correlation ID may reach the log.
+        status = str(args[1]) if format == '"%s" %s %s' and len(args) == 3 else ""
+        try:
+            provider_guard.LOGGER.info(json.dumps({
+                "requestId": provider_guard.request_id(provider_guard.REQUEST_ID.get() or getattr(self, "headers", {}).get("X-Request-Id")),
+                "surface": "resume_http",
+                "method": self.command if getattr(self, "command", None) in {"GET", "HEAD", "POST", "OPTIONS"} else "OTHER",
+                "status": int(status) if re.fullmatch(r"[1-5]\d{2}", status) else None,
+            }))
+        except Exception:
+            pass  # Logging must not affect the response.
 
     def _security_headers(self) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -347,6 +365,23 @@ class Handler(BaseHTTPRequestHandler):
             return "http://" + host
         raise PermissionError("This host is not configured for Resume Builder.")
 
+    def _send_file(self, path: Path, content_type: str, *, cache: str) -> None:
+        # SuperDoc's engine/worker assets are large. Reading each into a Python
+        # bytes object retains tens of MB across HTTP worker allocator arenas.
+        with path.open('rb') as source:
+            try:
+                self.send_response(200)
+                self.send_header('Content-Type', content_type)
+                self.send_header('Content-Length', str(os.fstat(source.fileno()).st_size))
+                self.send_header('Cache-Control', cache)
+                self._security_headers()
+                self.end_headers()
+                if self.command != 'HEAD':
+                    while chunk := source.read(65536):
+                        self.wfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                self.close_connection = True
+
     def _check_local_request(self) -> None:
         expected = self._request_origin()
         if self.headers.get("Origin") and self.headers["Origin"] != expected:
@@ -409,7 +444,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif target.suffix == ".woff2":
                     content_type = "font/woff2"
                 cache = "no-cache" if path.startswith("/assets/") else "no-store"
-                self._send_bytes(static_asset_bytes(relative), content_type, cache=cache)
+                if relative in {'index.html', 'styles.css', 'app.js', 'bullet-editor.mjs'}:
+                    self._send_bytes(static_asset_bytes(relative), content_type, cache=cache)
+                else:
+                    self._send_file(target, content_type, cache=cache)
                 return
             self._send_json({"error": {"code": "NOT_FOUND", "message": "Resource not found."}}, 404)
         except PermissionError as exc:
@@ -418,6 +456,15 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": {"code": "NOT_FOUND", "message": "Resource not found."}}, 404)
 
     def do_POST(self) -> None:
+        request_token = provider_guard.REQUEST_ID.set(provider_guard.request_id(self.headers.get("X-Request-Id")))
+        token = CANCELLED.set(lambda: disconnected(self.connection))
+        try:
+            self._handle_post()
+        finally:
+            CANCELLED.reset(token)
+            provider_guard.REQUEST_ID.reset(request_token)
+
+    def _handle_post(self) -> None:
         try:
             data = self._read_json()
             path = urlparse(self.path).path
@@ -440,8 +487,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/voice/"):
                 if self.headers.get("Origin") != self._request_origin():
                     raise PermissionError("Voice requests must come from this app.")
-                actions = {"/api/voice/configure": configure_voice,
-                           "/api/voice/transcribe": transcribe_audio, "/api/voice/live": live_token}
+                actions = {"/api/voice/configure": configure_voice, "/api/voice/transcribe": transcribe_audio}
                 if path not in actions:
                     raise ValueError("Unknown voice action.")
                 self._send_json(actions[path](data))
@@ -463,12 +509,16 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(source_text, str):
                     raise ValueError("Audit source text must be text.")
                 assessment = ai_service.assessment_context(resume)
-                audit = audit_with_page_fit(resume, source_text)
-                self._send_json({**analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
-                                                 as_of=assessment["asOfDate"]),
-                                 "assessmentContext": assessment, "audit": audit})
+                audit = audit_with_page_fit(resume, source_text, keep_pdf=True)
+                pdf = audit.pop("pdf", None)
+                analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
+                                          as_of=assessment["asOfDate"])
+                ats = ats_block(resume, pdf, analysis["score"], audit["pageFit"], analysis["asOfDate"])
+                self._send_json({**analysis, "ats": ats, "banker": banker_block(resume, analysis, ats), "assessmentContext": assessment, "audit": audit})
+            elif path == "/api/quality-review":
+                self._send_json(quality_review.review(validate_resume(data.get("resume"))))
             elif path == "/api/job-match":
-                self._send_json(match_job(data.get("resume"), data.get("jobText", "")))
+                self._send_json(keyword_gaps(match_job(data.get("resume"), data.get("jobText", "")), data.get("resume"), data.get("baseResume")))
             elif path == "/api/tailor":
                 self._send_json(tailor_resume(data))
             elif path == "/api/jobs":

@@ -1,0 +1,476 @@
+{
+  "note": "Third held-out calibration set: fictional candidates in layouts finance candidates commonly send that the demo resumes, holdout/ and holdout2/ do not use, never used to tune the parser or score. Grades and expectedReadBack were committed in candidates.json before the first scoring run.",
+  "resumes": [
+    {
+      "id": "holdout3-01-lucas-fairbanks",
+      "filename": "01-lucas-fairbanks.docx",
+      "person": "Lucas Fairbanks",
+      "financeRole": "Investment Banking Summer Analyst (rising senior)",
+      "template": "Wall Street Oasis-style one-page Word template: Times New Roman 10, contact items between bullets, firm names in bold capitals with the city at a right tab, italic titles with dates at a right tab",
+      "layout": "wso-docx",
+      "format": "docx",
+      "qualityScore": 10,
+      "pageCount": 1,
+      "intentionalIssues": [],
+      "expectedReadBack": {
+        "name": "Lucas Fairbanks",
+        "email": "lucas.fairbanks@example.com",
+        "phone": "(847) 555-0129",
+        "location": "Evanston, IL",
+        "link": "linkedin.com/in/example-lucas-fairbanks",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Lakeshore University",
+            "role": "Bachelor of Arts in Economics; Minor in Accounting",
+            "date": "June 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Brightwater Lane Partners",
+            "role": "Investment Banking Summer Analyst",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Corliss Ridge Capital",
+            "role": "Private Equity Analyst Intern",
+            "date": "January 2026 – May 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Marrow & Finch Wealth Partners",
+            "role": "Summer Analyst",
+            "date": "June 2025 – August 2025"
+          },
+          {
+            "section": "Leadership & Activities",
+            "org": "Lakeshore Undergraduate Investment Club",
+            "role": "Portfolio Manager, Industrials Sector",
+            "date": "September 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Firm and school names typed in capitals",
+        "Contact items separated by bullets, not pipes",
+        "Combined 'Skills, Activities & Interests' heading"
+      ]
+    },
+    {
+      "id": "holdout3-02-margot-ellery",
+      "filename": "02-margot-ellery.docx",
+      "person": "Margot Ellery",
+      "financeRole": "Equity Research Summer Analyst (junior)",
+      "template": "Harvard OCS-style Word template: centered name, one contact line ordered address, email, phone with no LinkedIn, centered small-caps section headings without rules, organizations in bold capitals",
+      "layout": "harvard-docx",
+      "format": "docx",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "One externship bullet describes a task without a result"
+      ],
+      "expectedReadBack": {
+        "name": "Margot Ellery",
+        "email": "margot.ellery@example.com",
+        "phone": "(617) 555-0138",
+        "location": "Cambridge, MA",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Ashgrove College",
+            "role": "A.B. Honors Candidate in Economics, Secondary in Statistics",
+            "date": "May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Thornfield Ames Capital Management",
+            "role": "Equity Research Summer Analyst",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Halcyon Ridge Advisors",
+            "role": "Investment Analyst Extern",
+            "date": "January 2026 – March 2026"
+          },
+          {
+            "section": "Leadership & Activities",
+            "org": "Ashgrove Undergraduate Equity Research Group",
+            "role": "Co-Head of Consumer Coverage",
+            "date": "September 2025 – Present"
+          },
+          {
+            "section": "Leadership & Activities",
+            "org": "Ashgrove Women in Finance",
+            "role": "Mentorship Chair",
+            "date": "September 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Section headings use Word small caps: the stored text is mixed case",
+        "Contact line ordered address, email, phone; no LinkedIn",
+        "Organization names typed in capitals"
+      ]
+    },
+    {
+      "id": "holdout3-03-gregory-halvorsen",
+      "filename": "03-gregory-halvorsen.docx",
+      "person": "Gregory Halvorsen",
+      "financeRole": "Vice President, Investment Banking (lateral, industrials M&A)",
+      "template": "Two-page experienced-hire Word resume: three firms and a promotion, 'Firm, City' once per firm with each title and its dates at a right tab, deal sub-bullets, a separate Selected Transactions list, and a name-and-page header from page 2",
+      "layout": "vp-two-page-docx",
+      "format": "docx",
+      "qualityScore": 8,
+      "pageCount": 2,
+      "intentionalIssues": [
+        "Education has no graduation year",
+        "Two pages: appropriate at VP level but long"
+      ],
+      "expectedReadBack": {
+        "name": "Gregory Halvorsen",
+        "email": "g.halvorsen@example.com",
+        "phone": "(212) 555-0186",
+        "location": "New York, NY",
+        "link": "linkedin.com/in/example-gregory-halvorsen",
+        "entries": [
+          {
+            "section": "Professional Experience",
+            "org": "Ashcombe Ridley & Co.",
+            "role": "Vice President, Industrials M&A",
+            "date": "January 2023 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Ashcombe Ridley & Co.",
+            "role": "Associate, Industrials M&A",
+            "date": "July 2020 – December 2022"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Norwell Hart Securities",
+            "role": "Associate, Leveraged Finance",
+            "date": "August 2018 – June 2020"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Penrose Strand Advisors",
+            "role": "Analyst, Mergers & Acquisitions",
+            "date": "July 2015 – July 2018"
+          },
+          {
+            "section": "Education",
+            "org": "Calloway College",
+            "role": "B.A. in Economics, cum laude",
+            "date": null
+          },
+          {
+            "section": "Board & Community Leadership",
+            "org": "Harlow Youth Rowing Foundation",
+            "role": "Board Treasurer",
+            "date": "March 2021 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Page 2 repeats the name and page number in the Word header",
+        "Employer and city on one line above the first title; later titles at the same firm have no employer line",
+        "Deal names as bold-italic lines with sub-bullets",
+        "Selected Transactions lists deals, not employers",
+        "Education with no date"
+      ]
+    },
+    {
+      "id": "holdout3-04-callum-arkwright",
+      "filename": "04-callum-arkwright.pdf",
+      "person": "Callum Arkwright",
+      "financeRole": "Corporate Development Associate (career switcher from management consulting and mechanical engineering)",
+      "template": "Google Docs template downloaded as PDF: name over a stacked contact block, colored capital headings, 'Employer, City — Title' on one line with dates in small grey capitals beneath, ● bullets",
+      "layout": "gdocs-template-pdf",
+      "format": "pdf",
+      "qualityScore": 7,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Opens with a summary",
+        "One 'Responsible for' bullet and one process bullet without an outcome"
+      ],
+      "expectedReadBack": {
+        "name": "Callum Arkwright",
+        "email": "callum.arkwright@example.com",
+        "phone": "(617) 555-0163",
+        "location": "Boston, MA",
+        "link": "linkedin.com/in/example-callum-arkwright",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Larkspur Strategy Partners",
+            "role": "Senior Consultant",
+            "date": "January 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Larkspur Strategy Partners",
+            "role": "Consultant",
+            "date": "August 2021 – December 2023"
+          },
+          {
+            "section": "Experience",
+            "org": "Tidewell Pump Systems",
+            "role": "Mechanical Engineer",
+            "date": "July 2019 – July 2021"
+          },
+          {
+            "section": "Education",
+            "org": "Halbrook University",
+            "role": "B.S. in Mechanical Engineering, Minor in Economics",
+            "date": "May 2019"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact items stacked one per line under the name",
+        "Employer, city and title on one line separated by an em dash",
+        "Dates on their own line in capitals",
+        "● bullet glyphs in the text layer"
+      ]
+    },
+    {
+      "id": "holdout3-05-devin-marchetti",
+      "filename": "05-devin-marchetti.docx",
+      "person": "Devin Marchetti",
+      "financeRole": "Investment Banking Analyst (lateral from corporate FP&A)",
+      "template": "Word resume built in one borderless table: section headings in merged full-width rows, employer, title and bullets in a wide left cell, city and dates in a narrow right cell",
+      "layout": "table-grid-docx",
+      "format": "docx",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Several 'Responsible for' bullets",
+        "Mixed bullet quality and an unrelated campus job"
+      ],
+      "expectedReadBack": {
+        "name": "Devin Marchetti",
+        "email": "devin.marchetti@example.com",
+        "phone": "(214) 555-0154",
+        "location": "Dallas, TX",
+        "link": "linkedin.com/in/example-devin-marchetti",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Trinity Plains University",
+            "role": "Bachelor of Business Administration in Finance",
+            "date": "May 2024"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Saltgrass Energy Services",
+            "role": "Financial Analyst, FP&A",
+            "date": "July 2024 – Present"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Pinecrest Valuation Group",
+            "role": "Valuation Intern",
+            "date": "May 2023 – August 2023"
+          },
+          {
+            "section": "Professional Experience",
+            "org": "Trinity Plains University Athletics",
+            "role": "Ticket Office Assistant",
+            "date": "September 2021 – May 2023"
+          },
+          {
+            "section": "Leadership",
+            "org": "Trinity Plains Finance Association",
+            "role": "Treasurer",
+            "date": "August 2022 – May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Whole body inside a borderless table",
+        "City and dates sit in the right cell, after the bullets in reading order",
+        "Section headings in merged table rows"
+      ]
+    },
+    {
+      "id": "holdout3-06-marisol-quintero",
+      "filename": "06-marisol-quintero.pdf",
+      "person": "Marisol Quintero",
+      "financeRole": "Financial Analyst / Wealth Management (entry level)",
+      "template": "Canva-style single-column PDF: circular photo, letter-spaced name and headings, drawn contact icons in a two-by-two grid beside the photo, title then 'Employer | years' lines, skill-rating dots",
+      "layout": "canva-pdf",
+      "format": "pdf",
+      "qualityScore": 4,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Profile paragraph of adjectives",
+        "Task-only bullets with no numbers",
+        "Years-only dates and no locations",
+        "Photo"
+      ],
+      "expectedReadBack": {
+        "name": "Marisol Quintero",
+        "email": "marisol.quintero@example.com",
+        "phone": "(305) 555-0119",
+        "location": "Miami, FL",
+        "link": "linkedin.com/in/example-marisol-quintero",
+        "entries": [
+          {
+            "section": "Work Experience",
+            "org": "Coral Gate Wealth Advisors",
+            "role": "Client Service Associate",
+            "date": "2024 – Present"
+          },
+          {
+            "section": "Work Experience",
+            "org": "Baylight Federal Credit Union",
+            "role": "Teller",
+            "date": "2022 – 2024"
+          },
+          {
+            "section": "Education",
+            "org": "Biscayne State University",
+            "role": "Bachelor of Science in Finance",
+            "date": "2020 – 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Letter-spaced name and headings (character spacing in the text layer)",
+        "Contact items in a two-by-two grid beside a photo, with drawn icons",
+        "Title on its own line, then 'Employer | years'",
+        "Skill ratings drawn as dots"
+      ]
+    },
+    {
+      "id": "holdout3-07-dana-pellegrino",
+      "filename": "07-dana-pellegrino.pdf",
+      "person": "Dana Pellegrino",
+      "financeRole": "Corporate Banking Associate (LinkedIn profile sent as a resume)",
+      "template": "LinkedIn 'Save to PDF' profile export: Contact, Top Skills, Languages and Certifications in a shaded left column on page 1, headline and location under the name, company then title, 'Month Year - Present (duration)' and location on separate lines, paragraph descriptions, 'Page 1 of 2' footers",
+      "layout": "linkedin-pdf",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 2,
+      "intentionalIssues": [
+        "A profile export, not a resume: first-person summary and paragraph descriptions with no numbers",
+        "No phone number",
+        "Unrelated part-time job kept in",
+        "Two pages"
+      ],
+      "expectedReadBack": {
+        "name": "Dana Pellegrino",
+        "email": "dana.pellegrino@example.com",
+        "phone": null,
+        "location": "Charlotte, North Carolina, United States",
+        "link": "linkedin.com/in/example-dana-pellegrino",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Harrowgate Bank",
+            "role": "Corporate Banking Associate",
+            "date": "January 2025 - Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Harrowgate Bank",
+            "role": "Credit Analyst",
+            "date": "June 2023 - December 2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Carver Pointe Credit Union",
+            "role": "Loan Operations Intern",
+            "date": "May 2022 - August 2022"
+          },
+          {
+            "section": "Experience",
+            "org": "Bramble & Oak Coffee",
+            "role": "Shift Lead",
+            "date": "August 2019 - May 2022"
+          },
+          {
+            "section": "Education",
+            "org": "Piedmont State University",
+            "role": "Bachelor of Science - BS, Finance",
+            "date": "2019 - 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact and skills in a left column printed beside the name",
+        "LinkedIn URL broken after a hyphen and followed by '(LinkedIn)'",
+        "Duration in parentheses after each date range; full country names after each city",
+        "Company listed once above two titles, with total tenure",
+        "Degree and years on one line after a middle dot",
+        "Page footers"
+      ]
+    },
+    {
+      "id": "holdout3-08-tanner-ivey",
+      "filename": "08-tanner-ivey.docx",
+      "person": "Tanner Ivey",
+      "financeRole": "Finance Internship (resume pasted into Word as plain text)",
+      "template": "Resume pasted into Word as plain text: no styles, capitalized headings after blank lines, entry lines typed in four different patterns, bullets typed as '-', '*', '•' and 'o', an objective broken by hard line breaks",
+      "layout": "pasted-text-docx",
+      "format": "docx",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Buzzword objective",
+        "Duty and trait bullets with no numbers",
+        "One job with no dates and one with a season-only date",
+        "No phone or LinkedIn",
+        "Inconsistent entry patterns and bullet characters"
+      ],
+      "expectedReadBack": {
+        "name": "Tanner Ivey",
+        "email": "tanner.ivey@example.com",
+        "phone": null,
+        "location": "Tampa, FL",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Gulf Coast State University",
+            "role": "Bachelor of Science in Finance",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Bayfront Grill",
+            "role": "Server",
+            "date": "2023-present"
+          },
+          {
+            "section": "Experience",
+            "org": "Sunvale Insurance Agency",
+            "role": "Intern",
+            "date": null
+          },
+          {
+            "section": "Experience",
+            "org": "Harbor Point Storage",
+            "role": "Front Desk",
+            "date": "Summer 2022"
+          },
+          {
+            "section": "Activities",
+            "org": "Gulf Coast State Investment Club",
+            "role": "Member",
+            "date": "2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "No paragraph styles: headings are only capitalized lines",
+        "Bullets typed as '-', '*', '•' and 'o', some indented with a tab",
+        "Four entry-line patterns, including tab-separated lines with no tab stops",
+        "Objective split across hard line breaks"
+      ]
+    }
+  ]
+}

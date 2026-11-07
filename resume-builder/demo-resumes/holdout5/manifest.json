@@ -1,0 +1,774 @@
+{
+  "note": "Fifth held-out calibration set, never used to tune the parser or score: content quality, not layout or parsing, drives the rank. Four ordinary layouts (layoutGroup A-D, two PDF and two DOCX) each hold a strong, a mid and a weak resume for different candidates at the same career stage; group D is a new-grad software engineer judged as software engineering. Mid resumes have exactly one planted typo, weak ones three or four, strong ones none (plannedTypos). The rubric and grades were written in candidates.json before the first scoring run.",
+  "rubric": {
+    "basis": "Holistic 1-10 grade from a recruiter's first screen for the role in financeRole, judged against candidates at the same career stage: an investment banking / private equity / corporate finance recruiter for field \"finance\", a software engineering recruiter for field \"software engineering\" (judged against good new-grad SWE resumes, with relevance meaning software engineering work). Layout is held constant inside each layoutGroup (A, B, C, D), so it plays no part in the grade: each group has a strong, a mid and a weak resume for different candidates at a similar stage. Grades were fixed before any scoring run.",
+    "criteria": {
+      "relevance": "How directly the experience prepares the candidate for the target role: IB/PE deal work, then adjacent finance (credit, audit, valuation, FP&A, research), then unrelated jobs.",
+      "impact": "Results the candidate owned: deal sizes, outcomes, what changed because of their work. Duties and attendance count for little.",
+      "clarity": "Specific, concrete bullets a banker could probe in an interview; no vague claims, buzzwords or self-praise.",
+      "progression": "Increasing responsibility and a coherent path toward the target role.",
+      "polish": "Consistent dates and formatting, concise wording, no typos or grammar errors, a professional email address.",
+      "structure": "A sensible finance order (education first for students, experience first for experienced hires), no padded objective, keyword filler, references line or high-school items."
+    },
+    "weighting": "Relevance and impact weigh most, then clarity and polish, then progression and structure. Numbers only help when they show the candidate's impact on relevant work: an irrelevant or vanity metric is not evidence.",
+    "anchors": {
+      "10": "Exceptional for stage: directly relevant deal experience with sizes and outcomes, clear ownership and promotion, flawless.",
+      "9": "Excellent: directly relevant, quantified outcomes throughout; at most a minor gap.",
+      "8": "Strong: relevant experience and real outcomes, with one or two vague or weaker items.",
+      "7": "Good: relevant experience but several bullets describe work rather than results.",
+      "6": "Above average: adjacent finance experience, mostly process bullets with one or two real results; clean.",
+      "5": "Average: adjacent or light finance experience, duty-heavy bullets, passive involvement, little ownership; clean.",
+      "4": "Below average: polished but off-target, or relevant but poorly evidenced.",
+      "3": "Weak: a relevant title described only by vague duties, filler sections, errors and inconsistent formatting.",
+      "2": "Very weak: little relevant experience, duty lists, vague claims, typos, padded objective, poor structure.",
+      "1": "Unusable: almost no content, missing contact details and dates."
+    }
+  },
+  "resumes": [
+    {
+      "id": "holdout5-01-mateo-quiroga",
+      "filename": "01-mateo-quiroga.docx",
+      "person": "Mateo Quiroga",
+      "financeRole": "Investment Banking Summer Analyst, summer 2027 (junior, class of 2028; a rising senior that summer)",
+      "field": "finance",
+      "template": "Banking-style Word template: centered name and contact line, ruled capital headings, employer in bold with the city at a right tab, title in italics with dates at a right tab",
+      "layout": "banker-docx",
+      "layoutGroup": "A",
+      "qualityLevel": "strong",
+      "format": "docx",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Private equity internship bullets are lighter on owned outcomes than the banking ones (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Mateo Quiroga",
+        "email": "mateo.quiroga@example.com",
+        "phone": "(617) 555-0162",
+        "location": "Boston, MA",
+        "link": "linkedin.com/in/example-mateo-quiroga",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Hollisford University",
+            "role": "Bachelor of Science in Business Administration, Concentrations in Finance and Accounting",
+            "date": "May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Bramwell Hart & Co.",
+            "role": "Investment Banking Summer Analyst, Industrials M&A",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Ashgrove Valley Partners",
+            "role": "Private Equity Intern (part-time)",
+            "date": "January 2026 – May 2026"
+          },
+          {
+            "section": "Leadership",
+            "org": "Hollisford Student Investment Fund",
+            "role": "Industrials Sector Lead (previously Analyst)",
+            "date": "September 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-02-hannah-brekke",
+      "filename": "02-hannah-brekke.docx",
+      "person": "Hannah Brekke",
+      "financeRole": "Investment Banking Summer Analyst, summer 2027 (junior, class of 2028; a rising senior that summer)",
+      "field": "finance",
+      "template": "Banking-style Word template: centered name and contact line, ruled capital headings, employer in bold with the city at a right tab, title in italics with dates at a right tab",
+      "layout": "banker-docx",
+      "layoutGroup": "A",
+      "qualityLevel": "mid",
+      "format": "docx",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'renewels' (should be 'renewals')",
+        "Adjacent experience (commercial banking internship) rather than deal work",
+        "Duty-heavy bullets ('Spread financial statements', 'Assisted relationship managers', 'Attended client meetings') with passive involvement",
+        "Vague item: 'Helped with a project analyzing the loan portfolio by industry'",
+        "Financial aid office job is off-target"
+      ],
+      "plannedTypos": [
+        {
+          "word": "renewels",
+          "correction": "renewals"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Hannah Brekke",
+        "email": "hannah.brekke@example.com",
+        "phone": "(614) 555-0127",
+        "location": "Columbus, OH",
+        "link": "linkedin.com/in/example-hannah-brekke",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Calder State University",
+            "role": "Bachelor of Business Administration in Finance",
+            "date": "May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Ridgeline Commercial Bank",
+            "role": "Commercial Banking Summer Intern",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Calder State University Office of Financial Aid",
+            "role": "Student Assistant",
+            "date": "September 2025 – May 2026"
+          },
+          {
+            "section": "Leadership",
+            "org": "Calder Finance Society",
+            "role": "Treasurer (previously Member)",
+            "date": "September 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-03-brody-kessler",
+      "filename": "03-brody-kessler.docx",
+      "person": "Brody Kessler",
+      "financeRole": "Investment Banking Summer Analyst, summer 2027 (junior, class of 2028; a rising senior that summer)",
+      "field": "finance",
+      "template": "Banking-style Word template: centered name and contact line, ruled capital headings, employer in bold with the city at a right tab, title in italics with dates at a right tab",
+      "layout": "banker-docx",
+      "layoutGroup": "A",
+      "qualityLevel": "weak",
+      "format": "docx",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'Acheived' (should be 'Achieved')",
+        "Typo: 'Recieved' (should be 'Received')",
+        "Typo: 'buisness' (should be 'business')",
+        "Typo: 'Managment' (should be 'Management')",
+        "Padded buzzword objective ('highly motivated, results-driven team player')",
+        "Off-target experience (retail sales, social media) with vanity metrics (118% of an accessory sales target, 2,400 social media followers)",
+        "Investment club described only as attendance",
+        "Stuffed soft-skill keyword list and a references line"
+      ],
+      "plannedTypos": [
+        {
+          "word": "Acheived",
+          "correction": "Achieved"
+        },
+        {
+          "word": "Recieved",
+          "correction": "Received"
+        },
+        {
+          "word": "buisness",
+          "correction": "business"
+        },
+        {
+          "word": "Managment",
+          "correction": "Management"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Brody Kessler",
+        "email": "brody.kessler@example.com",
+        "phone": "(860) 555-0184",
+        "location": "Hartford, CT",
+        "link": "linkedin.com/in/example-brody-kessler",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Westmarch College",
+            "role": "Bachelor of Arts in Economics",
+            "date": "May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Summit Trail Outfitters",
+            "role": "Sales Associate",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Westmarch College Marketing Office",
+            "role": "Social Media Intern",
+            "date": "January 2026 – May 2026"
+          },
+          {
+            "section": "Leadership & Activities",
+            "org": "Westmarch Investment Club",
+            "role": "Member",
+            "date": "September 2025 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-04-julian-ashby",
+      "filename": "04-julian-ashby.pdf",
+      "person": "Julian Ashby",
+      "financeRole": "Private Equity Associate (second-year investment banking analyst)",
+      "field": "finance",
+      "template": "One-page PDF exported from Word: centered header, ruled capital headings, employer in bold with the city at the right margin, title in italics with dates at the right margin",
+      "layout": "banker-pdf",
+      "layoutGroup": "B",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Summer internship bullets are thinner than the analyst role (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Julian Ashby",
+        "email": "julian.ashby@example.com",
+        "phone": "(212) 555-0119",
+        "location": "New York, NY",
+        "link": "linkedin.com/in/example-julian-ashby",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Calloway Brandt & Co.",
+            "role": "Investment Banking Analyst, Healthcare Group",
+            "date": "July 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Fennimore Capital Advisors",
+            "role": "Investment Banking Summer Analyst",
+            "date": "June 2023 – August 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Thornbury University",
+            "role": "Bachelor of Science in Economics, Minor in Statistics",
+            "date": "May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-05-clara-weatherby",
+      "filename": "05-clara-weatherby.pdf",
+      "person": "Clara Weatherby",
+      "financeRole": "Private Equity Associate (third-year management consultant)",
+      "field": "finance",
+      "template": "One-page PDF exported from Word: centered header, ruled capital headings, employer in bold with the city at the right margin, title in italics with dates at the right margin",
+      "layout": "banker-pdf",
+      "layoutGroup": "B",
+      "qualityLevel": "mid",
+      "format": "pdf",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'commitee' (should be 'committee')",
+        "Consulting and diligence support rather than deal execution; mostly process bullets",
+        "Vague items: 'Worked on a cost reduction engagement for a manufacturing client', 'Supported various internal initiatives'",
+        "Only one owned outcome (survey analysis behind a $300M acquisition decision)"
+      ],
+      "plannedTypos": [
+        {
+          "word": "commitee",
+          "correction": "committee"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Clara Weatherby",
+        "email": "clara.weatherby@example.com",
+        "phone": "(312) 555-0146",
+        "location": "Chicago, IL",
+        "link": "linkedin.com/in/example-clara-weatherby",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Harlow Lane Consulting",
+            "role": "Senior Associate",
+            "date": "January 2025 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Harlow Lane Consulting",
+            "role": "Associate",
+            "date": "August 2023 – December 2024"
+          },
+          {
+            "section": "Education",
+            "org": "Lakemoor University",
+            "role": "Bachelor of Arts in Economics",
+            "date": "May 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-06-derek-manfredi",
+      "filename": "06-derek-manfredi.pdf",
+      "person": "Derek Manfredi",
+      "financeRole": "Private Equity Associate (third-year bank operations analyst)",
+      "field": "finance",
+      "template": "One-page PDF exported from Word: centered header, ruled capital headings, employer in bold with the city at the right margin, title in italics with dates at the right margin",
+      "layout": "banker-pdf",
+      "layoutGroup": "B",
+      "qualityLevel": "weak",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'enviroment' (should be 'environment')",
+        "Typo: 'seperate' (should be 'separate')",
+        "Typo: 'independant' (should be 'independent')",
+        "Buzzword summary ('dynamic, detail-oriented finance professional with a proven track record')",
+        "Back-office operations work described by duties ('Responsible for data entry and reporting', 'Worked closely with various departments')",
+        "Vanity metric on irrelevant work (3,000 loan payments a month at 99% accuracy)",
+        "Leasing assistant job as filler, stuffed skills list and a references line"
+      ],
+      "plannedTypos": [
+        {
+          "word": "enviroment",
+          "correction": "environment"
+        },
+        {
+          "word": "seperate",
+          "correction": "separate"
+        },
+        {
+          "word": "independant",
+          "correction": "independent"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Derek Manfredi",
+        "email": "derek.manfredi@example.com",
+        "phone": "(412) 555-0173",
+        "location": "Pittsburgh, PA",
+        "link": "linkedin.com/in/example-derek-manfredi",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Kestrel Point Bank",
+            "role": "Analyst, Loan Operations",
+            "date": "July 2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Brightwater Realty",
+            "role": "Leasing Assistant",
+            "date": "June 2022 – June 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Dunmore State University",
+            "role": "Bachelor of Science in Finance",
+            "date": "May 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-07-leona-marchbanks",
+      "filename": "07-leona-marchbanks.docx",
+      "person": "Leona Marchbanks",
+      "financeRole": "Corporate Finance / Equity Research Associate (lateral from audit and FP&A, five years' experience)",
+      "field": "finance",
+      "template": "Experienced-hire Word layout: left-aligned name and contact line, ruled capital headings, 'Employer, City' in bold once per firm, each title in italics with dates at a right tab",
+      "layout": "firm-docx",
+      "layoutGroup": "C",
+      "qualityLevel": "strong",
+      "format": "docx",
+      "qualityScore": 8,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "First FP&A analyst role is described more by work than results (minor)",
+        "Audit bullets are partly duties (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Leona Marchbanks",
+        "email": "leona.marchbanks@example.com",
+        "phone": "(512) 555-0158",
+        "location": "Austin, TX",
+        "link": "linkedin.com/in/example-leona-marchbanks",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Tessaline Systems",
+            "role": "Senior Financial Analyst, FP&A",
+            "date": "March 2025 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Tessaline Systems",
+            "role": "Financial Analyst, FP&A",
+            "date": "August 2023 – February 2025"
+          },
+          {
+            "section": "Experience",
+            "org": "Brennock Whitley LLP",
+            "role": "Audit Associate",
+            "date": "September 2021 – July 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Larchmont University",
+            "role": "Bachelor of Business Administration in Accounting",
+            "date": "May 2021"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-08-gavin-prescott",
+      "filename": "08-gavin-prescott.docx",
+      "person": "Gavin Prescott",
+      "financeRole": "Corporate Finance / Equity Research Associate (lateral from corporate accounting, five years' experience)",
+      "field": "finance",
+      "template": "Experienced-hire Word layout: left-aligned name and contact line, ruled capital headings, 'Employer, City' in bold once per firm, each title in italics with dates at a right tab",
+      "layout": "firm-docx",
+      "layoutGroup": "C",
+      "qualityLevel": "mid",
+      "format": "docx",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'reconcilations' (should be 'reconciliations')",
+        "Accounting duties (journal entries, audit schedules, fixed assets) rather than analysis or valuation",
+        "Vague items: 'Helped with the annual budgeting process', 'Supported the implementation of a new ERP system'",
+        "One real result (close cut from 10 to 7 business days)"
+      ],
+      "plannedTypos": [
+        {
+          "word": "reconcilations",
+          "correction": "reconciliations"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Gavin Prescott",
+        "email": "gavin.prescott@example.com",
+        "phone": "(414) 555-0131",
+        "location": "Milwaukee, WI",
+        "link": "linkedin.com/in/example-gavin-prescott",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Orrin Fabrication Co.",
+            "role": "Senior Accountant",
+            "date": "April 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Orrin Fabrication Co.",
+            "role": "Staff Accountant",
+            "date": "June 2022 – March 2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Hadley & Crane CPAs",
+            "role": "Tax Associate",
+            "date": "July 2021 – May 2022"
+          },
+          {
+            "section": "Education",
+            "org": "Kinsley State University",
+            "role": "Bachelor of Science in Accounting",
+            "date": "May 2021"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-09-shane-vukovich",
+      "filename": "09-shane-vukovich.docx",
+      "person": "Shane Vukovich",
+      "financeRole": "Corporate Finance / Equity Research Associate (lateral from accounts receivable and bookkeeping, five years' experience)",
+      "field": "finance",
+      "template": "Experienced-hire Word layout: left-aligned name and contact line, ruled capital headings, 'Employer, City' in bold once per firm, each title in italics with dates at a right tab",
+      "layout": "firm-docx",
+      "layoutGroup": "C",
+      "qualityLevel": "weak",
+      "format": "docx",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'comunication' (should be 'communication')",
+        "Typo: 'analyis' (should be 'analysis')",
+        "Typo: 'occured' (should be 'occurred')",
+        "Buzzword summary ('hardworking and dedicated professional', 'think outside the box')",
+        "Accounts receivable and bookkeeping work described only as duties ('Responsible for collections', 'Handled customer accounts')",
+        "Vanity metric on irrelevant work (diner Yelp rating, 4.8 stars) and a diner management job as filler",
+        "Stuffed skills list and a references line"
+      ],
+      "plannedTypos": [
+        {
+          "word": "comunication",
+          "correction": "communication"
+        },
+        {
+          "word": "analyis",
+          "correction": "analysis"
+        },
+        {
+          "word": "occured",
+          "correction": "occurred"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Shane Vukovich",
+        "email": "shane.vukovich@example.com",
+        "phone": "(216) 555-0108",
+        "location": "Cleveland, OH",
+        "link": "linkedin.com/in/example-shane-vukovich",
+        "entries": [
+          {
+            "section": "Experience",
+            "org": "Northgate Supply Co.",
+            "role": "Accounts Receivable Specialist",
+            "date": "March 2022 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Copper Kettle Diner",
+            "role": "Assistant Manager",
+            "date": "June 2019 – February 2022"
+          },
+          {
+            "section": "Experience",
+            "org": "Self-employed",
+            "role": "Bookkeeper (part-time)",
+            "date": "January 2020 – Present"
+          },
+          {
+            "section": "Education",
+            "org": "Erie Shore University",
+            "role": "Bachelor of Science in Business Administration",
+            "date": "May 2021"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-10-owen-takahara",
+      "filename": "10-owen-takahara.pdf",
+      "person": "Owen Takahara",
+      "financeRole": "Software Engineer, new grad (B.S. Computer Science, May 2027)",
+      "field": "software engineering",
+      "template": "Single-column engineering PDF in the style of a common LaTeX template: centered header, ruled capital headings, employer in bold with dates at the right margin, title in italics with the city at the right margin",
+      "layout": "jake-pdf",
+      "layoutGroup": "D",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Teaching assistant role is less relevant than the rest (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Owen Takahara",
+        "email": "owen.takahara@example.com",
+        "phone": "(206) 555-0195",
+        "location": "Seattle, WA",
+        "link": "linkedin.com/in/example-owen-takahara",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Easton Polytechnic University",
+            "role": "Bachelor of Science in Computer Science",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Larkspur Data",
+            "role": "Software Engineering Intern, Data Platform",
+            "date": "May 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Easton Polytechnic Systems Lab",
+            "role": "Undergraduate Researcher",
+            "date": "January 2025 – May 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Easton Polytechnic University",
+            "role": "Teaching Assistant, Data Structures",
+            "date": "August 2024 – December 2025"
+          },
+          {
+            "section": "Projects",
+            "org": "Tidepool",
+            "role": "Distributed rate limiter in Go with Raft replication",
+            "date": "2025"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-11-lena-hartwell",
+      "filename": "11-lena-hartwell.pdf",
+      "person": "Lena Hartwell",
+      "financeRole": "Software Engineer, new grad (B.S. Computer Science, May 2027)",
+      "field": "software engineering",
+      "template": "Single-column engineering PDF in the style of a common LaTeX template: centered header, ruled capital headings, employer in bold with dates at the right margin, title in italics with the city at the right margin",
+      "layout": "jake-pdf",
+      "layoutGroup": "D",
+      "qualityLevel": "mid",
+      "format": "pdf",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'Particpated' (should be 'Participated')",
+        "Internship bullets describe tasks ('Worked on the frontend', 'Fixed bugs and wrote unit tests') more than results",
+        "Vague item: 'Gained experience with agile development'",
+        "Tutorial-level projects (to-do list, weather app)",
+        "IT help desk job is only loosely relevant; one real result (CSV export used by about 30 customer accounts)"
+      ],
+      "plannedTypos": [
+        {
+          "word": "Particpated",
+          "correction": "Participated"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Lena Hartwell",
+        "email": "lena.hartwell@example.com",
+        "phone": "(916) 555-0122",
+        "location": "Sacramento, CA",
+        "link": "linkedin.com/in/example-lena-hartwell",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Saltmarsh State University",
+            "role": "Bachelor of Science in Computer Science",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Pinecrest Software",
+            "role": "Software Developer Intern",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Saltmarsh State University IT Services",
+            "role": "Help Desk Technician",
+            "date": "September 2024 – May 2026"
+          },
+          {
+            "section": "Projects",
+            "org": "Task Tracker",
+            "role": "React, Node.js, MongoDB",
+            "date": "2025"
+          },
+          {
+            "section": "Projects",
+            "org": "Weather Dashboard",
+            "role": "JavaScript, public weather API",
+            "date": "2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "holdout5-12-cody-brannigan",
+      "filename": "12-cody-brannigan.pdf",
+      "person": "Cody Brannigan",
+      "financeRole": "Software Engineer, new grad (B.S. Information Technology, May 2027)",
+      "field": "software engineering",
+      "template": "Single-column engineering PDF in the style of a common LaTeX template: centered header, ruled capital headings, employer in bold with dates at the right margin, title in italics with the city at the right margin",
+      "layout": "jake-pdf",
+      "layoutGroup": "D",
+      "qualityLevel": "weak",
+      "format": "pdf",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Typo: 'proffesional' (should be 'professional')",
+        "Typo: 'knowlege' (should be 'knowledge')",
+        "Typo: 'sucessfully' (should be 'successfully')",
+        "Typo: 'developement' (should be 'development')",
+        "Padded buzzword objective ('passionate, self-motivated tech enthusiast')",
+        "No software engineering experience: grocery cashier with a vanity metric (500 items an hour) and vague freelance web design",
+        "Trivial projects (calculator, personal website) with a vanity visitor count",
+        "Keyword-stuffed skills list (about 30 technologies, including AI and blockchain) and a references line"
+      ],
+      "plannedTypos": [
+        {
+          "word": "proffesional",
+          "correction": "professional"
+        },
+        {
+          "word": "knowlege",
+          "correction": "knowledge"
+        },
+        {
+          "word": "sucessfully",
+          "correction": "successfully"
+        },
+        {
+          "word": "developement",
+          "correction": "development"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Cody Brannigan",
+        "email": "cody.brannigan@example.com",
+        "phone": "(520) 555-0167",
+        "location": "Tucson, AZ",
+        "link": "linkedin.com/in/example-cody-brannigan",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Desert Vista University",
+            "role": "Bachelor of Science in Information Technology",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Sunridge Grocery",
+            "role": "Cashier",
+            "date": "May 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Self-employed",
+            "role": "Freelance Web Designer",
+            "date": "January 2025 – Present"
+          },
+          {
+            "section": "Projects",
+            "org": "Calculator App",
+            "role": "Java",
+            "date": "2025"
+          },
+          {
+            "section": "Projects",
+            "org": "Personal Website",
+            "role": "HTML, CSS",
+            "date": "2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    }
+  ]
+}

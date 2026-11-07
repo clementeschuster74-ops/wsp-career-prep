@@ -6,12 +6,8 @@
   },
   "type": "module",
   "scripts": {
-    "build:coach": "node scripts/build-coach-rich-text.mjs",
-    "build:voice": "node scripts/build-voice-orb.mjs",
     "test": "npm run test:offline",
-    "test:offline": "python3 test_render_deployment.py",
-    "test:browser": "node test_render_browser.mjs",
-    "build:docs": "node scripts/build-docs-editor.mjs"
+    "test:offline": "for c in check-*.py; do python3 \"$c\" || exit 1; done && python3 -m unittest test_provider_guards"
   },
   "dependencies": {
     "@paper-design/shaders-react": "0.0.76",

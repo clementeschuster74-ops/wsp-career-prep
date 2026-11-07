@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+from collections import OrderedDict
 from copy import deepcopy
 import hashlib
 import io
@@ -11,14 +12,15 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-from threading import BoundedSemaphore
+from threading import Lock
+from resume_vision import _RENDER_SLOTS as SLOTS
+from render_process import run_renderer
 from zipfile import BadZipFile, ZipFile
 
 from resume_core import validate_resume, find_node
 from deployment import app_port
 
 ROOT = Path(__file__).resolve().parent
-SLOTS = BoundedSemaphore(2)
 MAX_DOCX_BYTES = 15 * 1024 * 1024
 
 
@@ -144,7 +146,7 @@ def finish_text_edit(data):
 
 
 def render_document(document, *, pdf=False, image=False, edits=None):
-    _, digest = document_bytes(document)
+    digest = document_bytes(document)[1]
     node = os.environ.get('RESUME_NODE') or shutil.which('node')
     if not node:
         raise ValueError('The existing Node.js renderer is unavailable.')
@@ -152,11 +154,11 @@ def render_document(document, *, pdf=False, image=False, edits=None):
         raise ValueError('The renderer is busy. Keep your draft and retry.')
     try:
         environment = {key: value for key, value in os.environ.items() if key not in {'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'}}
-        process = subprocess.run([node, str(ROOT / 'snapshot_document.mjs')],
+        process = run_renderer([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
                                  input=json.dumps({'data': document['data'], 'revision': document['revision'],
                                                   'port': app_port(),
                                                   'pdf': pdf, 'image': image, 'edits': edits or []}),
-                                 capture_output=True, text=True, timeout=80, check=False, env=environment, cwd=ROOT)
+                                 timeout=80, env=environment, cwd=ROOT)
         if process.returncode:
             # Do not return worker logs or document text through an exception.
             raise ValueError('The complete document could not be rendered. Keep your draft and retry; no content was truncated.')
@@ -170,9 +172,26 @@ def render_document(document, *, pdf=False, image=False, edits=None):
         SLOTS.release()
 
 
+# ponytail: in-process LRU of finished renders (library thumbnails), bounded by count and bytes.
+_RENDERS = OrderedDict()
+_RENDERS_LOCK = Lock()
+RENDER_CACHE_ITEMS, RENDER_CACHE_BYTES = 32, 12 * 1024 * 1024
+
+
 def render_request(data):
-    result = render_document(data.get('document'), image=bool(data.get('image')))
+    """A document revision renders once: repeat library visits reuse it instead of a Chromium run."""
+    document, image = data.get('document'), bool(data.get('image'))
+    key = (document_bytes(document)[1], document['revision'], image)  # Validated before it is trusted as a key.
+    with _RENDERS_LOCK:
+        if key in _RENDERS:
+            _RENDERS.move_to_end(key)
+            return _RENDERS[key]
+    result = render_document(document, image=image)
     result.pop('inspection', None)
+    with _RENDERS_LOCK:
+        _RENDERS[key] = result
+        while len(_RENDERS) > RENDER_CACHE_ITEMS or sum(len(item.get('image', '')) for item in _RENDERS.values()) > RENDER_CACHE_BYTES:
+            _RENDERS.popitem(last=False)
     return result
 
 
@@ -238,6 +257,12 @@ def change_plan(resume, changes, allowed):
 
 
 def coach(data):
+    import ai_privacy
+    with ai_privacy.scope(data.get('resume') if isinstance(data, dict) else None):
+        return _coach(data)
+
+
+def _coach(data):
     import ai_service as ai
     from coach_edits import permission_mode, conversation_notes, coach_completion, public_prose, reply_limit, POLICY
     permission = permission_mode(data)
@@ -249,8 +274,11 @@ def coach(data):
             raise ValueError('Coach messages must contain valid text.')
     if raw_messages[-1]['role'] != 'user':
         raise ValueError('Send a user message to Coach.')
-    visual = render_document(data.get('document'), image=True)
+    # No page image: a DOCX page shows contact details, which never reach the AI.
+    visual = render_document(data.get('document'))
     resume, allowed = mapped_context(data, visual)
+    allowed = {identity: field for identity, field in allowed.items()
+               if find_node(resume, identity[0])[0].get('type') != 'personal'}
     notes, _ = conversation_notes(raw_messages)
     allowed_ids = {identity[0] for identity in allowed}
     evidence_ids = {f'resume:{node_id}:{field}' for node_id, field in allowed}
@@ -265,8 +293,8 @@ def coach(data):
                'preview': {key: visual[key] for key in ('documentHash', 'revision', 'pageCount', 'width', 'height')}}
     request['reply_length_target'] = reply_limit(request['latest_user_request'])
     result = coach_completion(schema, request, name='complete_document_coach',
-                               instructions=POLICY + '\nThis is the complete-document editor. Only replace_field operations on allowed_fields are supported. Structure, formatting, hidden or unmapped content cannot be edited by AI. Explain this limitation if relevant. Analysis is incomplete; do not claim comprehensive coverage or a complete resume score. In read-only permission return changes: []. Never claim edits were applied.',
-                               image=visual['image'], max_output_tokens=6000, request_attempts=1, timeout_seconds=30)
+                               instructions=POLICY + '\nThis is the complete-document editor. No page image is attached: judge wording only, never the visual layout. Only replace_field operations on allowed_fields are supported. Structure, formatting, hidden or unmapped content cannot be edited by AI. Explain this limitation if relevant. Analysis is incomplete; do not claim comprehensive coverage or a complete resume score. In read-only permission return changes: []. Never claim edits were applied.',
+                               max_output_tokens=6000, request_attempts=1, timeout_seconds=30)
     if not isinstance(result, dict) or not isinstance(result.get('reply'), str) or not 0 < len(result['reply'].strip()) <= 6000 or not isinstance(result.get('changes'), list) or len(result['changes']) > 24:
         raise ValueError('Coach returned an invalid response. Your message is retained.')
     public_prose(result['reply'])
@@ -294,7 +322,7 @@ def validate_proposal(data):
     from coach_edits import permission_mode
     if permission_mode(data) == 'read-only':
         raise ValueError('Read-only Coach cannot apply changes.')
-    _, digest = document_bytes(data.get('document'))
+    digest = document_bytes(data.get('document'))[1]
     proposal = data.get('proposal')
     if not isinstance(proposal, dict) or proposal.get('schemaVersion') != 'docs-coach-1' or not ai._verify_intake_proposal_attestation(proposal):
         raise ValueError('The proposal expired or changed. Ask Coach for a fresh proposal.')

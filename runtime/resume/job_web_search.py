@@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import os
+import provider_guard
 import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, urlunsplit
@@ -132,23 +134,58 @@ class _NoRedirects(HTTPRedirectHandler):
         raise ValueError("Unexpected Google API redirect.")
 
 
-def _request(payload):
+def _background_admission():
+    token = os.environ.get("WSP_INTERNAL_AI_TOKEN", "")
+    origin = os.environ.get("WSP_INTERNAL_GATEWAY_ORIGIN", "")
+    if not token and not origin and not any(os.environ.get(key) for key in ("RENDER", "RENDER_EXTERNAL_URL", "RESUME_PUBLIC_ORIGIN")):
+        return  # Standalone local development has no shared hosted budget.
+    try:
+        parsed = urlsplit(origin)
+        if (not token or parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
+                or not parsed.port or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment):
+            raise ValueError()
+        request = Request(origin + "/_internal/ai-admission", data=b'{"operation":"job-search"}',
+                          headers={"Content-Type": "application/json", "Origin": origin, "X-WSP-Internal": token})
+        with build_opener(_NoRedirects()).open(request, timeout=provider_guard.remaining(3)) as response:
+            result = json.loads(provider_guard.read(response, 4096))
+        if not isinstance(result, dict) or result.get("ok") is not True:
+            raise ValueError()
+    except HTTPError as exc:
+        exc.close()
+        raise ValueError("Google job search is unavailable. Try again later.") from None
+    except (ValueError, OSError, URLError):
+        raise ValueError("Google job search is unavailable. Try again later.") from None
+
+
+def _request(payload, *, background=False):
+    from ai_service import AIError
+    try:
+        return _bounded_request(payload, background=background)
+    except AIError as error:
+        raise ValueError("Google job search is unavailable. Try again later.") from error
+
+
+@provider_guard.bounded(45)
+def _bounded_request(payload, *, background=False):
     from voice_service import _voice_key
     key = _voice_key()
     if not key:
-        raise ValueError("Google job search is not configured. Connect Gemini in app settings.")
+        raise ValueError("Web job search is off on this workspace. You can still paste a job description.")
+    if background:
+        _background_admission()
+    provider_guard.check()
     request = Request("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent",
                       data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key})
     try:
-        with build_opener(_NoRedirects()).open(request, timeout=45) as response:
-            raw = response.read(MAX_RESPONSE + 1)
-        if len(raw) > MAX_RESPONSE:
-            raise ValueError("oversized response")
+        with build_opener(_NoRedirects()).open(request, timeout=provider_guard.remaining(45)) as response:
+            raw = provider_guard.read(response, MAX_RESPONSE)
         result = json.loads(raw)
         if not isinstance(result, dict):
             raise ValueError("invalid response")
+        provider_guard.usage(result)
         return result
     except HTTPError as exc:
+        exc.close()
         if exc.code == 429:
             raise ValueError("Google job search quota reached. Try again later.") from None
         if exc.code in {400, 401, 403}:
@@ -171,7 +208,7 @@ def search_firm(name, careers_url):
         "contents": [{"role": "user", "parts": [{"text": f"Search for current openings as of {today} at {name}. Official recruiting page: {careers_url}. Search the firm's official career and ATS sites; current open applications may be for future start dates."}]}],
         "tools": [{"google_search": {}}],
         "generationConfig": {"temperature": 0, "maxOutputTokens": 4096},
-    })
+    }, background=True)
     candidates = response.get("candidates")
     candidate = candidates[0] if isinstance(candidates, list) and candidates and isinstance(candidates[0], dict) else {}
     grounding = candidate.get("groundingMetadata")

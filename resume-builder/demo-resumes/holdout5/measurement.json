@@ -1,0 +1,303 @@
+{
+ "note": "One scoring run of the AI quality review (quality-review-1, deepseek-flash) after two blind graders (Claude Opus, Claude Sonnet) graded the shuffled resume text 1-10 against the manifest rubric without seeing the planned grades. Nothing was tuned afterwards.",
+ "summary": {
+  "spearmanVsGraders": 0.93,
+  "spearmanVsPlanned": 0.95,
+  "graderAgreement": 0.97,
+  "strongAboveMidAboveWeakInEveryGroup": true,
+  "plannedTyposFound": "18/18",
+  "falseTypoFlags": 0
+ },
+ "resumes": [
+  {
+   "id": "holdout5-01-mateo-quiroga",
+   "plannedGrade": 9,
+   "graderA": {
+    "grade": 10,
+    "reason": "Exceptional for a junior: an IB summer on a $240M sell-side with buyer and pitch outcomes, a PE internship with a diligence finding, a sector-lead promotion, and flawless writing."
+   },
+   "graderB": {
+    "grade": 9,
+    "reason": "Junior with IB summer analyst and PE internship, deal sizes, outcomes and clean formatting; near flawless for stage."
+   },
+   "quality": 100,
+   "resumeScore": 100,
+   "ratings": {
+    "relevance": 5,
+    "impact": 5,
+    "clarity": 5,
+    "structure": 5,
+    "polish": 5
+   },
+   "typos": []
+  },
+  {
+   "id": "holdout5-02-hannah-brekke",
+   "plannedGrade": 6,
+   "graderA": {
+    "grade": 5,
+    "reason": "Commercial banking credit internship is adjacent finance with a couple of real results (covenant tracker, event growth), but most bullets are duties and 'renewels' is a typo."
+   },
+   "graderB": {
+    "grade": 5,
+    "reason": "Adjacent commercial-banking internship with one real result (covenant tracker) but duty-heavy bullets and a typo ('renewels')."
+   },
+   "quality": 58,
+   "resumeScore": 58,
+   "ratings": {
+    "relevance": 4,
+    "impact": 3,
+    "clarity": 3,
+    "structure": 4,
+    "polish": 4
+   },
+   "typos": [
+    "renewels"
+   ]
+  },
+  {
+   "id": "holdout5-03-brody-kessler",
+   "plannedGrade": 2,
+   "graderA": {
+    "grade": 2,
+    "reason": "Retail and social-media jobs with only vanity metrics, a passive investment club membership, a padded objective, filler skills, a references line and several typos."
+   },
+   "graderB": {
+    "grade": 2,
+    "reason": "Retail and social media jobs with no finance work, padded objective, passive club role, skill buzzword dump and multiple typos."
+   },
+   "quality": 9,
+   "resumeScore": 9,
+   "ratings": {
+    "relevance": 2,
+    "impact": 2,
+    "clarity": 2,
+    "structure": 2,
+    "polish": 2
+   },
+   "typos": [
+    "Acheived",
+    "Recieved",
+    "buisness",
+    "Managment"
+   ]
+  },
+  {
+   "id": "holdout5-04-julian-ashby",
+   "plannedGrade": 9,
+   "graderA": {
+    "grade": 10,
+    "reason": "Ideal PE candidate: healthcare IB analyst on three sized deals with clear outcomes, LBO behind a winning bid, top-bucket ranking and training juniors, flawless."
+   },
+   "graderB": {
+    "grade": 10,
+    "reason": "Second-year IB analyst with named deal sizes, owned outcomes across sell-side, LBO and debt work, promotion signals, clean."
+   },
+   "quality": 95,
+   "resumeScore": 95,
+   "ratings": {
+    "relevance": 5,
+    "impact": 5,
+    "clarity": 4,
+    "structure": 5,
+    "polish": 5
+   },
+   "typos": []
+  },
+  {
+   "id": "holdout5-05-clara-weatherby",
+   "plannedGrade": 6,
+   "graderA": {
+    "grade": 5,
+    "reason": "Commercial due diligence for PE clients is adjacent, but bullets are mostly process with one real result ($300M acquisition survey), and 'commitee' is a typo."
+   },
+   "graderB": {
+    "grade": 5,
+    "reason": "Relevant PE-diligence consulting but mostly duty bullets with one real result, a typo ('commitee'), and a thin associate section."
+   },
+   "quality": 51,
+   "resumeScore": 51,
+   "ratings": {
+    "relevance": 4,
+    "impact": 3,
+    "clarity": 2,
+    "structure": 4,
+    "polish": 3
+   },
+   "typos": [
+    "commitee"
+   ]
+  },
+  {
+   "id": "holdout5-06-derek-manfredi",
+   "plannedGrade": 3,
+   "graderA": {
+    "grade": 3,
+    "reason": "Loan operations analyst title is light finance described by vague duties, with a buzzword summary, PE keyword filler, a references line and typos (enviroment, seperate, independant)."
+   },
+   "graderB": {
+    "grade": 2,
+    "reason": "Loan operations data-entry duties with no deal exposure, buzzword summary, keyword-stuffed skills, typos and a references line."
+   },
+   "quality": 16,
+   "resumeScore": 16,
+   "ratings": {
+    "relevance": 2,
+    "impact": 2,
+    "clarity": 2,
+    "structure": 2,
+    "polish": 3
+   },
+   "typos": [
+    "enviroment",
+    "seperate",
+    "independant"
+   ]
+  },
+  {
+   "id": "holdout5-07-leona-marchbanks",
+   "plannedGrade": 8,
+   "graderA": {
+    "grade": 9,
+    "reason": "Strong lateral: owned FP&A forecasts and a $62M acquisition model presented to the CFO, quantified audit and pricing results, promotion and CPA; slightly less deal-heavy than a top banker profile."
+   },
+   "graderB": {
+    "grade": 9,
+    "reason": "FP&A and audit lateral with strong quantified results including an acquisition model, CPA and clear progression; clean."
+   },
+   "quality": 90,
+   "resumeScore": 90,
+   "ratings": {
+    "relevance": 4,
+    "impact": 5,
+    "clarity": 5,
+    "structure": 4,
+    "polish": 5
+   },
+   "typos": []
+  },
+  {
+   "id": "holdout5-08-gavin-prescott",
+   "plannedGrade": 5,
+   "graderA": {
+    "grade": 5,
+    "reason": "Solid accounting progression is adjacent to corporate finance, but bullets are duty-heavy with one result (close cut to 7 days) and 'reconcilations' is a typo."
+   },
+   "graderB": {
+    "grade": 4,
+    "reason": "Accounting experience is off-target for equity research with one real result, duty-heavy bullets and a typo ('reconcilations')."
+   },
+   "quality": 51,
+   "resumeScore": 51,
+   "ratings": {
+    "relevance": 3,
+    "impact": 3,
+    "clarity": 3,
+    "structure": 4,
+    "polish": 4
+   },
+   "typos": [
+    "reconcilations"
+   ]
+  },
+  {
+   "id": "holdout5-09-shane-vukovich",
+   "plannedGrade": 3,
+   "graderA": {
+    "grade": 2,
+    "reason": "AR and bookkeeping duties with no analysis evidence, a buzzword summary, keyword-stuffed skills, references line and several typos (comunication, analyis, occured)."
+   },
+   "graderB": {
+    "grade": 2,
+    "reason": "Collections and bookkeeping role with vague duties, padded summary, typos, skill-word dump, low GPA and a references line."
+   },
+   "quality": 3,
+   "resumeScore": 3,
+   "ratings": {
+    "relevance": 2,
+    "impact": 1,
+    "clarity": 2,
+    "structure": 1,
+    "polish": 2
+   },
+   "typos": [
+    "comunication",
+    "analyis",
+    "occured"
+   ]
+  },
+  {
+   "id": "holdout5-10-owen-takahara",
+   "plannedGrade": 9,
+   "graderA": {
+    "grade": 10,
+    "reason": "Outstanding new-grad SWE: a data-platform internship with measured dedup and reliability impact, systems research with a paper, a TA autograder win and a 1,100-star distributed project, all crisp."
+   },
+   "graderB": {
+    "grade": 10,
+    "reason": "Exceptional new-grad SWE: quantified systems internship, research with a paper, strong OSS project, flawless."
+   },
+   "quality": 100,
+   "resumeScore": 100,
+   "ratings": {
+    "relevance": 5,
+    "impact": 5,
+    "clarity": 5,
+    "structure": 5,
+    "polish": 5
+   },
+   "typos": []
+  },
+  {
+   "id": "holdout5-11-lena-hartwell",
+   "plannedGrade": 6,
+   "graderA": {
+    "grade": 4,
+    "reason": "Has a real React internship with one used feature, but most bullets are vague duties, projects are trivial for a new-grad SWE, and 'Particpated' is a typo."
+   },
+   "graderB": {
+    "grade": 4,
+    "reason": "Typical intern with one quantified feature but process bullets, thin generic projects, filler line and a typo ('Particpated')."
+   },
+   "quality": 66,
+   "resumeScore": 66,
+   "ratings": {
+    "relevance": 5,
+    "impact": 3,
+    "clarity": 3,
+    "structure": 4,
+    "polish": 4
+   },
+   "typos": [
+    "Particpated"
+   ]
+  },
+  {
+   "id": "holdout5-12-cody-brannigan",
+   "plannedGrade": 2,
+   "graderA": {
+    "grade": 2,
+    "reason": "No relevant software experience, trivial projects, a padded objective, an absurd keyword list, a references line and multiple typos (proffesional, knowlege, sucessfully, developement)."
+   },
+   "graderB": {
+    "grade": 2,
+    "reason": "Cashier job, trivial projects, padded objective, keyword-dump skills, low GPA, references line and several typos."
+   },
+   "quality": 14,
+   "resumeScore": 14,
+   "ratings": {
+    "relevance": 3,
+    "impact": 2,
+    "clarity": 2,
+    "structure": 1,
+    "polish": 2
+   },
+   "typos": [
+    "proffesional",
+    "knowlege",
+    "sucessfully",
+    "developement"
+   ]
+  }
+ ]
+}

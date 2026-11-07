@@ -1,7 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { workspaceOrigin } from '@/lib/workspace'
+import { loadedModule, workspaceOrigin } from '@/lib/workspace'
+import { currentGoals, daysUntil, MAX_BANK, type Goals } from '@/lib/goals'
+import { currentRole } from '@/lib/role'
+import { currentProgress } from '@/data/progress'
+import { cn } from '@/lib/utils'
+import { primaryButton } from '@/components/shared/buttons'
 import { FileText, RefreshCw } from 'lucide-react'
+
+// A saved job moved to Interviewing in the Resume Builder sets the Progress interview date and bank:
+// a real calendar date, today or later, and the job's company.
+function interviewGoals({ date, company }: { date?: unknown; company?: unknown }): Goals | null {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null
+  if (typeof company !== 'string' || !company.trim()) return null
+  const [y, m, d] = date.split('-').map(Number)
+  const day = new Date(y, m - 1, d)
+  if (day.getFullYear() !== y || day.getMonth() !== m - 1 || day.getDate() !== d) return null
+  if (daysUntil(date) < 0) return null
+  return { ...currentGoals(), interviewDate: date, bank: company.trim().slice(0, MAX_BANK) }
+}
 
 export function ResumeBuilder({
   active,
@@ -11,8 +28,14 @@ export function ResumeBuilder({
   view?: 'resume' | 'networking'
 }) {
   const origin = workspaceOrigin(window.location)
-  const resumeUrl = origin ? `${origin}/resume-builder/` : null
+  const hosted = window.location.protocol === 'https:'
   const frame = useRef<HTMLIFrameElement>(null)
+  // The opening theme rides in the URL so the editor paints in it; later changes are posted.
+  const [resumeUrl] = useState(() =>
+    origin
+      ? `${origin}/resume-builder/?theme=${document.documentElement.classList.contains('dark') ? 'dark' : 'light'}`
+      : null,
+  )
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>(() =>
     origin ? 'loading' : 'unavailable',
   )
@@ -41,6 +64,7 @@ export function ResumeBuilder({
     viewRef.current = view
     sendView()
     sendActive()
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the senders only read refs; as deps they would re-post on every render
   }, [active, view])
   const sendTheme = () =>
     origin &&
@@ -66,6 +90,23 @@ export function ResumeBuilder({
         sendTheme()
         sendActive()
         sendView()
+      } else if (event.data?.type === 'wsp-resume-interview-date') {
+        // The planner loads with the Progress page; saving the goals rebuilds the plan to this date.
+        // Goals are read after the import so a save made meanwhile isn't overwritten.
+        import('@/data/plan')
+          .then(({ saveGoals }) => {
+            const next = interviewGoals(event.data)
+            if (!next) return
+            saveGoals(currentGoals(), next, currentRole(), currentProgress())
+            frame.current?.contentWindow?.postMessage(
+              { type: 'wsp-interview-date-saved', date: next.interviewDate },
+              origin,
+            )
+          })
+          .catch(() => {})
+      } else if (event.data?.type === 'wsp-resume-failed') {
+        window.clearTimeout(timer)
+        setStatus('unavailable')
       } else if (
         event.data?.type === 'wsp-resume-view' &&
         activeRef.current &&
@@ -75,6 +116,8 @@ export function ResumeBuilder({
         if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current)
           return
         pendingRequest.current = null
+        window.clearTimeout(timer)
+        setStatus('ready')
         if (event.data.view !== viewRef.current)
           navigate(event.data.view === 'networking' ? '/networking' : '/resume-builder', {
             replace: true,
@@ -89,15 +132,11 @@ export function ResumeBuilder({
       window.removeEventListener('message', ready)
       observer.disconnect()
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders would re-add the listener and restart the 15s timer on every render
   }, [attempt, origin])
 
   return (
-    <section
-      hidden={!active}
-      aria-label={title}
-      className="resume-workspace"
-      style={{ height: '100vh', position: 'relative' }}
-    >
+    <section hidden={!active} aria-label={title} className="resume-workspace">
       {status !== 'ready' && (
         <div
           className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-page px-10 text-center"
@@ -105,12 +144,21 @@ export function ResumeBuilder({
         >
           <FileText className="size-8 text-muted" aria-hidden="true" />
           <h1 className="text-2xl font-semibold">
-            {status === 'loading' ? `Opening ${title}…` : `${title} is not connected`}
+            {status === 'loading'
+              ? `Opening ${title}…`
+              : hosted
+                ? `${title} couldn’t finish opening`
+                : `${title} is not connected`}
           </h1>
           {status === 'unavailable' && (
             <>
               <p className="max-w-md text-sm leading-6 text-muted">
-                {origin ? (
+                {hosted ? (
+                  <>
+                    The editor did not finish opening. Retry, or open it directly. Your saved work
+                    is unchanged.
+                  </>
+                ) : origin ? (
                   <>
                     Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your
                     saved resumes remain on this computer.
@@ -126,7 +174,7 @@ export function ResumeBuilder({
               {origin && (
                 <>
                   <button
-                    className="flex h-10 items-center gap-2 rounded-lg bg-ink-strong px-4 text-sm font-medium text-page"
+                    className={cn(primaryButton, 'min-h-11 gap-2 px-4 text-sm')}
                     onClick={() => {
                       setStatus('loading')
                       setAttempt((n) => n + 1)
@@ -136,10 +184,14 @@ export function ResumeBuilder({
                     Reconnect
                   </button>
                   <a
-                    className="text-sm text-ink underline underline-offset-4"
-                    href={`${origin}/WSP%20Interview%20Prep.html#/${view === 'networking' ? 'networking' : 'resume-builder'}`}
+                    className="inline-flex min-h-11 items-center text-sm text-ink underline underline-offset-4"
+                    href={
+                      hosted
+                        ? `${origin}/resume-builder/`
+                        : `${origin}/WSP%20Interview%20Prep.html#/${view === 'networking' ? 'networking' : 'resume-builder'}`
+                    }
                   >
-                    Open the full local workspace
+                    {hosted ? 'Open editor directly' : 'Open the full local workspace'}
                   </a>
                 </>
               )}
@@ -155,6 +207,8 @@ export function ResumeBuilder({
           title="Resume Builder workspace"
           allow="microphone"
           onLoad={() => {
+            if (!loadedModule(frame.current, 'embedded.mjs'))
+              setStatus((s) => (s === 'loading' ? 'unavailable' : s))
             sendTheme()
             sendActive()
             sendView()

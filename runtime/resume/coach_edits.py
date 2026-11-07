@@ -7,7 +7,7 @@ from time import monotonic
 import ai_service as ai
 from document_io import LayoutOverflow, build_pdf, bullet_line_count, bullet_pdf_layout
 from resume_core import DESIGN_FIELDS, MAX_FIELD_CHARS, activity_owner, find_node, iter_nodes, resolve_design, validate_formatting, validate_resume
-from resume_vision import capture_resume
+from ai_privacy import capture_resume
 from line_refine import rewrite_node, fits_margin
 
 RENAME_SCHEMA = ai.strict_object({
@@ -218,9 +218,9 @@ wording or the selected item; ask if ambiguous. Never remove personal details
 or a whole section with this operation.
 set_visibility shows or hides an existing section or item only when explicitly
 requested. Keep hidden content intact. Never hide a fact to solve page fit.
-For personal contact fields and skills rows, replace_field may set an exact
-value supplied in the latest request. Cite source-notes; never infer a new
-name, contact detail, credential or skill. For a partial addition to a skills
+For skills rows, replace_field may set an exact value supplied in the latest
+request. Cite source-notes; never infer a new credential or skill. Contact
+details are masked and protected: never target personal fields. For a partial addition to a skills
 row, preserve the existing items and use only the exact new term supplied.
 set_formatting changes an existing Design control in presentation.format. Use it
 when the user requests a formatting change, including a general request to fix
@@ -505,12 +505,15 @@ def rename_section(resume: dict, raw: dict, notes: str, used: set[str]) -> dict:
             "value": title, "rationale": ai._intake_rationale(raw["rationale"])}
 
 
-def delete_section(resume: dict, raw: dict, used: set[str]) -> dict:
+def delete_section(resume: dict, raw: dict, used: set[str], named: set[str] | None = None) -> dict:
+    """named: on a Fix request, the items its finding says to remove; it may delete only a section holding just those."""
     if set(raw) != {"kind", "target_id", "rationale"} or raw.get("kind") != "delete_section" or not isinstance(raw["target_id"], str):
         raise ValueError("Choose a section to delete.")
     section = next((s for s in resume["sections"] if s["id"] == raw["target_id"]), None)
     if section is None:
         raise ValueError("Only a whole resume section can be deleted.")
+    if named is not None and not (section.get("entries") and {entry["id"] for entry in section["entries"]} <= named):
+        raise ValueError("A fix removes only the item its finding says to remove.")
     return {"id": ai._intake_change_id(used), "kind": "delete-section", "targetId": section["id"],
             "sectionTitle": section["title"], "hidden": bool(section.get("hidden")),
             "removedItemCount": sum(1 for _ in iter_nodes({"sections": [section]})) - 1,
@@ -525,7 +528,9 @@ def exact_user_field(resume: dict, raw: dict, request: str, selected_id: str | N
     field, value = raw["field"], raw["value"]
     requested = lambda part: bool(re.search(r"(?<!\w)" + re.escape(part) + r"(?!\w)", request, re.I))
     clearing = value == "" and bool(re.search(r"\b(?:clear|remove|delete)\b", request, re.I))
-    if (node.get("type") not in {"personal", "labeled"} or field not in ai.EDITABLE_FIELDS[node["type"]]
+    if node.get("type") == "personal":
+        raise ai.AIError("AI_CONTACT_PROTECTED", "Edit contact details in Personal information. Coach never sees or changes them.", 422)
+    if (node.get("type") != "labeled" or field not in ai.EDITABLE_FIELDS[node["type"]]
             or parent is None or node["id"] not in ai.visible_node_ids(resume)
             or raw["evidence_ids"] != ["source-notes"] or not isinstance(value, str)
             or (not value and not clearing) or value != value.strip() or len(value) > 500
@@ -590,7 +595,16 @@ def add_entry(resume: dict, raw: dict, request: str, selected_id: str | None, us
             "rationale": ai._intake_rationale(raw["rationale"])}
 
 
-def remove_item(resume: dict, raw: dict, request: str, selected_id: str | None, used: set[str]) -> dict:
+def removal_findings(envelope: dict) -> set[str] | None:
+    """Items a flagged finding says to remove, when the latest request asks to fix what the resume checks flagged
+    (Fix with AI): the student named them by asking, as selecting one does. None when it is not such a request."""
+    if "flagged in my resume checks" not in envelope["recent_messages"][-1]["content"].lower():
+        return None
+    return {item["nodeId"] for item in envelope.get("resume_findings", ())
+            if item.get("nodeId") and re.search(r"\b(?:remove|delete|cut|drop)\b", item["problem"], re.I)}
+
+
+def remove_item(resume: dict, raw: dict, request: str, selected_id: str | None, used: set[str], named: set[str] = frozenset()) -> dict:
     if set(raw) != {"kind", "target_id", "rationale"} or raw.get("kind") != "remove_item":
         raise ValueError("Choose one item to remove.")
     node, parent = find_node(resume, raw["target_id"])
@@ -598,7 +612,7 @@ def remove_item(resume: dict, raw: dict, request: str, selected_id: str | None, 
     if (parent is None or node["type"] not in {"bullet", "experience", "transaction", "education", "detail", "labeled"}
             or node["id"] not in ai.visible_node_ids(resume)
             or not re.search(r"\b(?:remove|delete)\b", request, re.I)
-            or selected_id != node["id"] and (not label or ai._normal(label) not in ai._normal(request))):
+            or selected_id != node["id"] and node["id"] not in named and (not label or ai._normal(label) not in ai._normal(request))):
         raise ValueError("Select or name the exact item to remove.")
     return {"id": ai._intake_change_id(used), "kind": "remove-item", "targetId": node["id"],
             "itemTitle": label[:160] or node["type"],
@@ -1006,7 +1020,7 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
             payload = coach_completion(
                 SCHEMA, request, model_call=model_call, name="resume_coach_edits", instructions=POLICY,
                 max_output_tokens=8192, image=visual["image"], request_attempts=1,
-                reasoning_effort="none", timeout_seconds=min(20, remaining))
+                reasoning_effort="none", timeout_seconds=remaining)
         response_too_long = False
         try:
             if not isinstance(payload, dict) or set(payload) != {"reply", "changes"} or not isinstance(payload["reply"], str) or not payload["reply"].strip() or not isinstance(payload["changes"], list) or len(payload["changes"]) > 24:
@@ -1036,9 +1050,9 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
                                   "targetId": raw["target_id"], "field": raw["field"], "value": raw["value"],
                                   "rationale": raw["rationale"], "evidenceIds": ["applied-history"]}
                     elif raw.get("kind") == "delete_section":
-                        change = delete_section(resume, raw, used)
+                        change = delete_section(resume, raw, used, removal_findings(envelope))
                     elif raw.get("kind") == "remove_item":
-                        change = remove_item(resume, raw, notes, selected_id, used)
+                        change = remove_item(resume, raw, notes, selected_id, used, removal_findings(envelope) or set())
                     elif raw.get("kind") == "add_section":
                         change = add_section(resume, raw, notes, used)
                     elif raw.get("kind") in {"add_skill_row", "add_education", "add_role"}:

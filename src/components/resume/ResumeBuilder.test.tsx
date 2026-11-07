@@ -2,13 +2,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ResumeBuilder } from './ResumeBuilder'
 
+vi.mock('@/data/plan', () => ({ saveGoals: vi.fn() }))
+
 afterEach(() => vi.useRealTimers())
 
 it('keeps the editor mounted between sections, trusts only its own ready message, and offers recovery', () => {
   vi.useFakeTimers()
   const view = render(<ResumeBuilder active />)
   const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
-  expect(frame).toHaveAttribute('src', `${window.location.origin}/resume-builder/`)
+  expect(frame).toHaveAttribute('src', `${window.location.origin}/resume-builder/?theme=light`)
   fireEvent(
     window,
     new MessageEvent('message', {
@@ -42,6 +44,20 @@ it('keeps the editor mounted between sections, trusts only its own ready message
   view.rerender(<ResumeBuilder active />)
   expect(screen.getByTitle('Resume Builder workspace')).toBe(reconnected)
   expect(reconnected.closest('section')).not.toHaveAttribute('hidden')
+})
+
+it('shows recovery as soon as the editor reports a startup failure', () => {
+  render(<ResumeBuilder active />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      source: frame.contentWindow,
+      data: { type: 'wsp-resume-failed' },
+    }),
+  )
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
 })
 
 it('explains direct-file mode immediately instead of mounting an unreachable frame', () => {
@@ -83,6 +99,78 @@ it('switches the retained editor to Networking and ignores an old navigation rep
     )
   reply(request.requestId - 1)
   expect(window.location.pathname).toBe('/')
+  expect(screen.getByText('Opening Networking…')).toBeInTheDocument()
   reply(request.requestId)
   expect(window.location.pathname).toBe('/resume-builder')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+it('offers hosted recovery without local-launcher instructions', () => {
+  vi.useFakeTimers()
+  const realWindow = window
+  vi.stubGlobal(
+    'window',
+    new Proxy(realWindow, {
+      get(target, property) {
+        if (property === 'location') return { protocol: 'https:', origin: 'https://career.example' }
+        return Reflect.get(target, property, target)
+      },
+    }),
+  )
+  let root: ReturnType<typeof render> | undefined
+  try {
+    root = render(<ResumeBuilder active />)
+    act(() => vi.advanceTimersByTime(15000))
+    expect(screen.queryByText(/Start WSP Workspace\.command/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open editor directly' })).toHaveAttribute(
+      'href',
+      'https://career.example/resume-builder/',
+    )
+    expect(screen.getByText(/saved work is unchanged/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+  } finally {
+    root?.unmount()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('sets the Progress interview date only from its own editor, for a real date not in the past', async () => {
+  const { saveGoals } = await import('@/data/plan')
+  render(<ResumeBuilder active />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  const post = vi.spyOn(frame.contentWindow!, 'postMessage')
+  const day = (offset: number) => {
+    const date = new Date()
+    date.setDate(date.getDate() + offset)
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  }
+  const send = (
+    data: object,
+    source: MessageEventSource | null = frame.contentWindow,
+    origin = window.location.origin,
+  ) =>
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        origin,
+        source,
+        data: { type: 'wsp-resume-interview-date', company: 'Example Bank', ...data },
+      }),
+    )
+  send({ date: day(10) }, window)
+  send({ date: day(10) }, frame.contentWindow, 'https://foreign.test')
+  send({ date: '2027-02-30' })
+  send({ date: day(-1) })
+  send({ date: day(10), company: '  ' })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(saveGoals).not.toHaveBeenCalled()
+
+  send({ date: day(0), company: `  ${'B'.repeat(80)}  ` })
+  await vi.waitFor(() => expect(saveGoals).toHaveBeenCalledTimes(1))
+  const [before, next] = vi.mocked(saveGoals).mock.calls[0]
+  expect(next).toEqual({ ...before, interviewDate: day(0), bank: 'B'.repeat(60) })
+  expect(post).toHaveBeenCalledWith(
+    { type: 'wsp-interview-date-saved', date: day(0) },
+    window.location.origin,
+  )
 })

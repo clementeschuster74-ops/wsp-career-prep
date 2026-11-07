@@ -1,5 +1,6 @@
 """Start missing local services without replacing any running process."""
 from pathlib import Path
+from shutil import copyfile, copytree, ignore_patterns, which
 from urllib.request import urlopen
 import json
 import os
@@ -13,9 +14,90 @@ from server import WORKSPACE_ID
 
 ROOT = Path(__file__).resolve().parent
 PORT_FILE = ROOT.parent / '.workspace-port'
-SOURCE = Path(os.environ.get('WSP_RESUME_SOURCE', str(Path.home() / 'Desktop/render-deploy-wsp')))
-COACH_SOURCE = Path(os.environ.get('WSP_COACH_SOURCE', str(Path.home() / '.codex/worktrees/4ae7/WSP - HTML')))
-RUNTIME = Path(os.environ.get('RESUME_PYTHON', str(Path.home() / '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3.12')))
+COACH_SOURCE = ROOT.parent / 'runtime/coach'
+COACH_PORT = 4195  # Keep the original, Books-enabled 4194 app independent.
+# Ignored local copy of the bundled Resume engine plus its installed dependencies.
+STAGE = ROOT.parent / '.workspace-runtime'
+RESUME = STAGE / 'resume'
+PYTHON = STAGE / 'python/bin/python'
+
+
+def tool(name):
+    path = which(name)
+    if not path:
+        raise RuntimeError(f'{name} was not found on PATH; install it to run the local workspace.')
+    return path
+
+
+def install_once(stamp, inputs, commands, cwd):
+    # The stamp is written only after success, so an interrupted install retries.
+    if stamp.is_file() and stamp.read_bytes() == inputs:
+        return
+    print(f'Installing {cwd.name} dependencies (first run, or after they change)...', flush=True)
+    for command in commands:
+        subprocess.run(command, cwd=cwd, check=True)
+    stamp.write_bytes(inputs)
+
+
+def prepare_resume():
+    """Assemble the bundled engine and packaged frontend exactly as the Dockerfile does."""
+    source = ROOT.parent / 'runtime/resume'
+    copytree(source, RESUME, dirs_exist_ok=True, ignore=ignore_patterns('__pycache__', 'tmp'))
+    copytree(ROOT / 'app', RESUME, dirs_exist_ok=True)
+    for name in ('embedded.css', 'embedded.mjs'):
+        copyfile(ROOT / name, RESUME / name)
+    uv = tool('uv')
+    install_once(STAGE / 'python.ready', (source / 'requirements.txt').read_bytes(), [
+        [uv, 'venv', '--allow-existing', '--python', '3.12', str(STAGE / 'python')],
+        [uv, 'pip', 'install', '--python', str(PYTHON), '-r', 'requirements.txt'],
+    ], RESUME)
+    install_once(STAGE / 'node.ready', (source / 'package-lock.json').read_bytes(), [
+        [tool('npm'), 'ci', '--include=dev'],
+        [tool('npx'), 'playwright', 'install', 'chromium'],
+    ], RESUME)
+
+
+def coach_environment(environment):
+    result = dict(environment)
+    result.pop('OPENAI_API_KEY', None)  # The gateway alone holds the voice key.
+    for name, service in [('DEEPSEEK_API_KEY', 'DeepSeek API Key (WSP - HTML)'),
+                          ('BRAVE_SEARCH_API_KEY', 'Brave Search API Key (WSP - HTML)')]:
+        if result.get(name) or sys.platform != 'darwin':
+            continue
+        try:
+            key = subprocess.check_output(
+                ['/usr/bin/security', 'find-generic-password', '-w', '-s', service, '-a', 'codex-wsp-html'],
+                text=True, stderr=subprocess.DEVNULL, timeout=10,
+            ).strip()
+            if key:
+                result[name] = key
+        except (OSError, subprocess.SubprocessError):
+            pass  # Keep the existing unconfigured/offline state; never log credentials.
+    return result
+
+
+def resume_environment(environment):
+    """The Resume engine gets the Coach's DeepSeek key (environment, else Keychain); never logged."""
+    result = dict(environment, RESUME_APP_PORT='18895')
+    result.pop('PORT', None)
+    key = coach_environment(environment).get('DEEPSEEK_API_KEY')
+    if key:
+        result['DEEPSEEK_API_KEY'] = key
+    return result
+
+
+def gateway_environment(environment):
+    """GPT-Live voice needs OPENAI_API_KEY in the gateway only: the environment, else the local .env."""
+    result = dict(environment)
+    if not result.get('OPENAI_API_KEY'):
+        try:
+            for line in (ROOT.parent / '.env').read_text().splitlines():
+                name, _, value = line.partition('=')
+                if name.strip() == 'OPENAI_API_KEY' and value.strip():
+                    result['OPENAI_API_KEY'] = value.strip().strip('"\'')
+        except OSError:
+            pass  # Voice then reports that it isn't set up; never log credentials.
+    return result
 
 
 def healthy(port, path, key, expected=None):
@@ -77,33 +159,37 @@ def start_if_missing(port, path, key, command, cwd, environment=None, expected=N
 
 if __name__ == '__main__':
     try:
-        environment = dict(os.environ, RESUME_APP_PORT='18895')
-        environment.pop('PORT', None)
-        node = RUNTIME.parents[2] / 'node/bin/node'
-        if node.is_file():
-            environment.setdefault('RESUME_NODE', str(node))
-        # Resume credentials stay in its environment; Coach's supported launcher owns Keychain access.
-        # Neither path copies credentials into files, browser code, or logs.
-        start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(RUNTIME), str(SOURCE / 'server.py')], SOURCE, environment)
+        # The Keychain DeepSeek key serves Resume AI, the Coach and the study planner (README); keys
+        # come from the environment or Keychain, never client files or logs.
+        keyed = coach_environment(os.environ)
+        node = tool('node')
+        if not healthy(18895, '/api/bootstrap', 'canonicalResume'):
+            prepare_resume()
+        start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME,
+                         resume_environment(keyed))
         if (ROOT.parent / 'coach/index.html').is_file():
-            try:
-                start_if_missing(4194, '/coach-config.js', 'X-WSP-Release', [str(node), 'scripts/serve-with-deepseek.mjs', '--standalone', '--host', '127.0.0.1', '--port', '4194'], COACH_SOURCE)
-            except RuntimeError:
-                # If Keychain access is unavailable, preserve the original app's honest offline state.
-                start_if_missing(4194, '/coach-config.js', 'X-WSP-Release', [str(node), 'scripts/serve-dist.mjs', '--standalone', '--host', '127.0.0.1', '--port', '4194'], COACH_SOURCE)
+            if not (COACH_SOURCE / 'dist/index.html').is_file():
+                (COACH_SOURCE / 'dist').mkdir(exist_ok=True)
+                copyfile(ROOT.parent / 'coach/index.html', COACH_SOURCE / 'dist/index.html')
+            start_if_missing(COACH_PORT, '/api/books', 'books',
+                             [node, '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs',
+                              '--host', '127.0.0.1', '--port', str(COACH_PORT)],
+                             COACH_SOURCE, keyed, expected=[])
         if (ROOT.parent / 'dist-api/server.mjs').is_file():
-            start_if_missing(18896, '/healthz', 'service', [str(node), 'dist-api/server.mjs'], ROOT.parent,
-                             dict(os.environ, PORT='18896'), expected='wsp-interview-api')
+            start_if_missing(18896, '/healthz', 'service', [node, 'dist-api/server.mjs'], ROOT.parent,
+                             dict(keyed, PORT='18896'), expected='wsp-interview-api')
         workspace_port = choose_workspace_port()
         start_if_missing(
             workspace_port,
             '/healthz',
-            'workspace',
-            [sys.executable, str(ROOT / 'server.py'), '--port', str(workspace_port)],
+            'coachPort',
+            [sys.executable, str(ROOT / 'server.py'), '--port', str(workspace_port), '--backend-port', '18895',
+             '--coach-port', str(COACH_PORT), '--interview-port', '18896'],
             ROOT.parent,
-            expected=WORKSPACE_ID,
+            gateway_environment(os.environ),
+            expected=COACH_PORT,
         )
-        subprocess.run(['open', f'http://127.0.0.1:{workspace_port}/questions?topic=accounting'], check=True)
-    except (OSError, RuntimeError) as error:
+        subprocess.run(['open', f'http://127.0.0.1:{workspace_port}/home'], check=True)
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

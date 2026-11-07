@@ -7,7 +7,6 @@
     <title>Resume Builder | Wall Street Prep</title>
     <link rel="icon" href="assets/brand/wsp-favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="modulepreload" href="voice-orb.bundle.js" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="crm.css" />
     <link rel="stylesheet" href="docs-workspace.css" />
@@ -22,7 +21,6 @@
         <p id="startup-message" hidden></p>
         <details id="startup-recovery">
           <summary>Having trouble opening?</summary>
-          <p id="startup-help">Check your connection and try again. Your saved resumes have not been cleared.</p>
           <form method="get"><button id="startup-retry" type="submit" class="primary">Try again</button></form>
         </details>
         <noscript>Enable JavaScript to open Resume Builder. Your saved resumes remain in this browser.</noscript>
@@ -72,6 +70,7 @@
             <button id="download-pdf" type="button" class="quiet header-menu-action" aria-label="Download PDF"><img class="figma-icon" src="assets/figma/export-pdf.svg" width="20" height="20" alt="" /><span>Download PDF</span></button>
             <button id="download-docx" type="button" class="quiet header-menu-action" aria-label="Download DOCX"><img class="figma-icon" src="assets/figma/export-docx.svg" width="20" height="20" alt="" /><span>Download DOCX</span></button>
             <p id="download-state" role="status" aria-live="polite"></p>
+            <button id="download-review" type="button" class="secondary" hidden>Show Text to review</button>
           </div>
         </div>
         <div id="header-tools-menu" class="header-tools-menu" popover="manual" role="region" tabindex="-1" aria-label="Resume actions" hidden>
@@ -83,7 +82,7 @@
             <button id="docs-mode-ai" type="button" class="quiet header-menu-action" aria-pressed="true"><span class="workspace-coach-icon" aria-hidden="true"></span>Coach</button>
             <button id="edit-resume-fields" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-fields.svg" width="20" height="20" alt="" />Resume fields</button>
             <button id="open-page-settings" type="button" class="quiet header-menu-action"><img class="figma-icon" src="assets/figma/menu-page-setup.svg" width="20" height="20" alt="" />Page setup</button>
-            <button id="standardize-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="standardize-dialog"><img class="figma-icon" src="assets/figma/menu-upload.svg" width="20" height="20" alt="" />Upload resume</button>
+            <button id="standardize-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="new-dialog"><img class="figma-icon" src="assets/figma/menu-upload.svg" width="20" height="20" alt="" />Paste or upload resume</button>
             <button id="new-resume" type="button" class="quiet header-menu-action" aria-haspopup="dialog" aria-controls="new-dialog"><img class="figma-icon" src="assets/figma/menu-new.svg" width="20" height="20" alt="" />New resume</button>
           </div>
           <div class="header-menu-section" role="group" aria-label="Versions">
@@ -238,7 +237,7 @@
                     </button>
                   </div>
                 </div>
-                <p id="ai-configuration" class="configuration-note visually-hidden" role="status" hidden></p>
+                <p id="ai-configuration" class="configuration-note" role="status" hidden></p>
                 <p id="coach-input-help" class="visually-hidden">Enter to send. Shift+Enter for a new line. Coach receives the current resume, its rendered page image, and your selected block when you send. Coach can draft bullets, delete sections, and change organization or formatting according to your permission setting. Ask before changes requires Apply; Full control opens app views and applies new validated drafts; Read only prevents edits. Undo restores applied changes.</p>
               </div>
             </section>
@@ -247,7 +246,7 @@
       </section>
 
       <button id="sidebar-toggle" type="button" aria-label="Collapse editor panel" title="Click to collapse. Drag to resize." aria-description="Drag left or right to resize the editor. Arrow keys adjust width; Enter or Space collapses or expands. Escape cancels a drag." aria-expanded="true" aria-controls="workspace-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg></button>
-      <div id="editor-resizer" class="pane-resizer pane-resizer-editor" role="separator" aria-orientation="vertical" aria-label="Resize Resume workspace" aria-controls="workspace-editor" aria-valuemin="300" aria-valuemax="560" aria-valuenow="360" aria-valuetext="Resume workspace 360 pixels wide" tabindex="0" title="Drag to resize. Use arrow keys for precise control; double-click to reset.">
+      <div id="editor-resizer" class="pane-resizer pane-resizer-editor" role="separator" aria-orientation="vertical" aria-label="Resize Resume workspace" aria-controls="workspace-editor" aria-valuemin="300" aria-valuemax="960" aria-valuenow="360" aria-valuetext="Resume workspace 360 pixels wide" tabindex="0" title="Drag to resize. Use arrow keys for precise control; double-click to reset.">
         <span class="resize-grip" aria-hidden="true"></span>
       </div>
 
@@ -259,7 +258,7 @@
             <label class="preview-zoom" for="preview-zoom"><span>Zoom</span><select id="preview-zoom" aria-label="Resume zoom"><option value="fit">Fit page</option><option value="width">Fit width</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
           </div>
           <aside class="preview-quick-actions" aria-label="Resume review shortcut">
-            <button id="preview-score" type="button" class="secondary preview-score" aria-controls="panel-score" aria-label="Open resume checks"><span class="score-gauge" aria-hidden="true">…</span><span>Resume checks</span></button>
+            <button id="preview-score" type="button" class="secondary preview-score" aria-controls="panel-score" aria-label="Open resume checks"><span class="score-gauge" aria-hidden="true">…</span><span>ATS score</span></button>
           </aside>
         </header>
         <div id="page-toolbar" class="page-toolbar" role="group" aria-label="Document editing" hidden>
@@ -344,11 +343,15 @@
           <section id="panel-score" class="inspector-panel" role="tabpanel" aria-labelledby="tab-score">
             <h2 class="review-report-heading visually-hidden">Resume review</h2>
             <div class="review-score-card">
-              <div id="score-summary" class="score-summary" aria-live="polite"></div>
+              <div id="score-summary" class="score-summary" role="group" aria-label="Scores">
+                <button id="score-view-resume" type="button" class="score-view" aria-pressed="true"><span class="review-score-ring" aria-hidden="true"></span><span>ATS score</span></button>
+                <button id="score-view-job" type="button" class="score-view" aria-pressed="false"><span class="review-score-ring" aria-hidden="true"></span><span>Skill match</span></button>
+              </div>
               <div class="review-score-copy">
                 <h3 id="review-assessment-title" class="visually-hidden">Resume checks</h3>
                 <label class="review-selector" for="review-source"><span class="visually-hidden">Checklist view</span><select id="review-source"><option value="checks">Format &amp; structure</option><option value="ai">AI content &amp; layout</option></select></label>
                 <p id="review-score-caption" class="score-count" aria-live="polite"></p>
+                <label class="review-field" for="resume-field">Judged as <select id="resume-field"></select></label>
               </div>
               <div class="review-fix-action">
                 <button id="review-assess" type="button" class="primary" aria-describedby="review-assess-help">Assess resume with AI</button>
@@ -363,6 +366,14 @@
               <button id="tab-consistency" type="button" role="tab" aria-selected="false" aria-controls="panel-consistency" tabindex="-1" data-review-detail="consistency">Consistency</button>
             </div>
             <div id="review-detail-scroll">
+            <section id="panel-job" aria-label="Skill match">
+              <p>Skill match compares a job description with your resume wording. Your resume stays unchanged.</p>
+              <label for="target-role">Target role<input id="target-role" placeholder="Investment Banking Summer Analyst" /></label>
+              <label for="target-company">Target company<input id="target-company" placeholder="Company name" /></label>
+              <label for="job-text">Job description<textarea id="job-text" rows="8" placeholder="Paste the full job description"></textarea></label>
+              <div id="job-summary" class="job-summary" aria-live="polite"></div>
+              <ul id="job-results" class="job-results"></ul>
+            </section>
             <div role="tabpanel" aria-labelledby="review-analysis-tab" tabindex="0" id="issue-list" class="issue-list"></div>
             <section id="panel-consistency" class="review-consistency" role="tabpanel" aria-labelledby="tab-consistency" tabindex="0" hidden>
               <div class="panel-heading-row">
@@ -385,11 +396,11 @@
                 <div id="review-flags" class="review-flags" aria-live="polite"></div>
               </details>
               <details class="score-rubric"><summary>About these assessments</summary>
-                <p>No overall score is shown until the current writing, structure and finished page have been assessed. Format and structure checks list specific deductions; passing them alone never earns a resume 100.</p>
-                <p>WSP conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. The bullet-end target reuses Refine’s 0.25–3 pt gap; short endings do not prove poor writing. Never invent details or add filler to satisfy a check.</p>
-                <p>Missing essentials can cap the score at 59. Import or page-overflow problems can cap it at 39.</p>
-                <p>The AI checklist reviews the writing, supporting evidence and rendered page. Every check is shown with its status and available evidence. Uncertain checks prevent a complete score. Job fit is not applicable without a job description.</p>
-                <p>Saved assessments apply to the resume, rubric and settings that were checked. Changes require a new assessment. The AI result cannot exceed the format and structure limit; neither is an employer ATS score or a prediction of hiring success.</p>
+                <p>The resume score needs no AI. Four parts come from exporting your resume to PDF and reading it back with this app’s resume parser: contact details, section headings, roles, schools and dates, and readable text. Each field it reads differently from what you wrote is listed with the likely cause; usually the file’s layout, not you. The fifth part is content checks against WSP conventions.</p>
+                <p>WSP conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. Bullet-end length is advice and costs no points. Never invent details or add filler to satisfy a check.</p>
+                <p>Skill match compares your resume wording with the job description you paste. Required items count three times as much as others, and a partial match counts half. A skill named only in your Skills section counts as partial.</p>
+                <p>The AI assessment, under AI content &amp; layout, reviews your writing, evidence and finished page. It is separate from the resume score and never replaces it.</p>
+                <p>This app’s parser is not an employer’s applicant tracking system; real systems differ. No score predicts hiring success.</p>
               </details>
               <button id="reanalyze" type="button" class="quiet compact">Check again</button>
             </div>
@@ -453,8 +464,8 @@
           <div class="resume-library-create">
             <button id="resume-library-jobs" type="button" class="secondary" aria-controls="clone-dialog" aria-haspopup="dialog"><img class="figma-icon" src="assets/figma/library-jobs.svg" width="18" height="18" alt=""><span>Find jobs</span></button>
             <button id="resume-library-new" type="button" class="primary"><img class="figma-icon" src="assets/figma/library-add.svg" width="18" height="18" alt=""><span>New resume</span></button>
-            <button id="resume-library-dropzone" type="button" class="resume-library-dropzone secondary" aria-controls="resume-library-file" aria-describedby="resume-library-upload-description resume-library-state">
-              <img class="figma-icon" src="assets/figma/library-upload.svg" width="18" height="18" alt=""><span>Upload</span>
+            <button id="resume-library-dropzone" type="button" class="resume-library-dropzone secondary" aria-haspopup="dialog" aria-controls="new-dialog" aria-describedby="resume-library-upload-description resume-library-state">
+              <img class="figma-icon" src="assets/figma/library-upload.svg" width="18" height="18" alt=""><span>Paste or upload</span>
             </button>
           </div>
         </header>
@@ -470,8 +481,7 @@
             <input id="resume-library-search" type="search" placeholder="Search resumes" autocomplete="off" />
           </label>
         </div>
-        <p id="resume-library-upload-description" class="visually-hidden">Choose a PDF or DOCX, or drop it in this window.</p>
-        <input id="resume-library-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
+        <p id="resume-library-upload-description" class="visually-hidden">Paste your resume text or choose a PDF or DOCX. You can also drop a file in this window.</p>
         <p id="resume-library-state" class="inline-status" role="status" aria-live="polite"></p>
 
         <section id="resume-library-panel" class="resume-library-panel" role="tabpanel" aria-labelledby="resume-library-tab-base">
@@ -552,16 +562,20 @@
           <button id="new-resume-close" type="button" value="cancel" class="quiet icon-button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </header>
         <section id="new-resume-import" aria-label="Resume content">
+          <div class="new-resume-paste-label">
+            <label id="paste-resume-label" for="paste-resume">Paste resume text</label>
+            <span id="paste-resume-count" data-state="idle"></span>
+          </div>
+          <p id="paste-resume-help">Copy everything from your resume and paste it here. We sort it into sections and open it in the editor.</p>
           <div id="new-resume-composer" class="new-resume-composer">
-            <label id="paste-resume-label" class="visually-hidden" for="paste-resume">Paste your resume text or drop a PDF or DOCX</label>
-            <textarea id="paste-resume" rows="5" placeholder="Paste your resume text here, or drop a PDF or DOCX." autofocus></textarea>
+            <textarea id="paste-resume" rows="5" aria-describedby="paste-resume-help paste-resume-count" autofocus></textarea>
             <div id="new-resume-attachment" class="new-resume-attachment" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8Zm0 0v5h5M8 12h8m-8 4h8"/></svg>
               <div><strong id="new-resume-filename" aria-live="polite"></strong><span>Ready to import</span></div>
               <button id="import-remove" type="button" class="quiet icon-button" aria-label="Remove file" title="Remove file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
             </div>
-            <button id="import-upload" type="button" class="quiet" aria-label="Upload file, PDF or DOCX" title="Upload a PDF or DOCX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg></button>
           </div>
+          <button id="import-upload" type="button" class="secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg><span>Upload PDF or DOCX</span></button>
           <input id="import-file" type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden />
         </section>
         <label class="new-resume-name-label" for="new-resume-name">Resume name <span>(optional)</span><input id="new-resume-name" autocomplete="off" placeholder="Untitled resume" /></label>
@@ -595,6 +609,7 @@
           </div>
           <p id="standardize-state" class="inline-status" role="status" aria-live="polite" data-state="idle"></p>
           <button id="standardize-retry" type="button" class="secondary" hidden>Try again</button>
+          <button id="standardize-paste" type="button" class="quiet" aria-haspopup="dialog" aria-controls="new-dialog" hidden>Paste text instead</button>
         </section>
         <section id="standardize-audit" class="standardize-source" aria-labelledby="standardize-readiness" hidden>
           <h3 id="standardize-readiness" tabindex="-1">Original file</h3>
@@ -631,22 +646,6 @@
       </form>
     </dialog>
 
-    <dialog id="job-match-dialog" class="resume-dialog" aria-labelledby="job-match-title">
-      <div class="dialog-shell">
-        <header><h2 id="job-match-title">Check job match</h2><button id="job-match-close" type="button" class="quiet icon-button" aria-label="Close job match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
-        <p>Compare this resume with a job description. Your resume wording stays unchanged.</p>
-          <section id="panel-job" aria-label="Job match">
-            <label for="target-role">Target role<input id="target-role" placeholder="Investment Banking Summer Analyst" /></label>
-            <label for="target-company">Target company<input id="target-company" placeholder="Company name" /></label>
-            <label for="job-text">Job description<textarea id="job-text" rows="10" placeholder="Paste the full job description"></textarea></label>
-            <button id="analyze-job" type="button" class="secondary full">Check match</button>
-            <div id="job-summary" class="job-summary" aria-live="polite"></div>
-            <div id="job-results" class="job-results"></div>
-          </section>
-
-      </div>
-    </dialog>
-
     <dialog id="clone-dialog" class="resume-dialog" aria-labelledby="clone-dialog-title">
       <form id="clone-form" class="dialog-shell tailor-shell">
         <header>
@@ -663,7 +662,7 @@
           <div class="tailor-job-filters">
             <label class="tailor-job-company-filter"><span class="visually-hidden">Filter by company</span><select id="clone-job-filter" aria-label="Filter by company"><option value="">All companies</option></select></label>
             <label class="tailor-job-search"><img class="figma-icon" src="assets/figma/job-search.svg" width="20" height="20" alt="" aria-hidden="true" /><span class="visually-hidden">Search jobs</span><input id="clone-job-search" type="search" placeholder="Search jobs" autocomplete="off" /></label>
-            <button id="clone-refresh-jobs" type="button" class="quiet icon-button" aria-label="Refresh openings" title="Refresh openings"><img class="figma-icon job-refresh-image" src="assets/figma/job-refresh-generated.png" width="28" height="28" alt="" aria-hidden="true" /></button>
+            <button id="clone-refresh-jobs" type="button" class="quiet icon-button" aria-label="Refresh openings" title="Refresh openings"><img class="figma-icon" src="assets/figma/job-refresh.svg" width="20" height="20" alt="" aria-hidden="true" /></button>
           </div>
           <div class="tailor-job-filters tailor-job-detail-filters">
             <label for="clone-job-location">Location<select id="clone-job-location" aria-label="Location"><option value="">All cities</option></select></label>

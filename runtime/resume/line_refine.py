@@ -4,7 +4,7 @@ import math
 
 from document_io import bullet_pdf_layout, build_pdf, LayoutOverflow
 from resume_core import find_node, normalize_bullet_formatting, visible_node_ids
-from resume_vision import capture_resume
+from ai_privacy import capture_resume
 
 POLICY = {"minGapPt": .25, "maxGapPt": 3, "epsilonPt": .01}
 
