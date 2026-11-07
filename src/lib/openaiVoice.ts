@@ -65,9 +65,10 @@ export const recordingSupported = () =>
   !!navigator.mediaDevices?.getUserMedia
 export const dictationSupported = () => recordingSupported() || !!native()
 
-// Once OpenAI can't transcribe here (not set up, or a failure), the tab uses the browser's recognizer.
-let failed = false
-export const transcriptionFailed = () => failed
+// After OpenAI fails to transcribe, the tab uses the browser's recognizer for a minute, then tries
+// again: one timeout must not turn dictation off (Firefox has no recognizer) until a reload.
+let failedUntil = 0
+export const transcriptionFailed = () => Date.now() < failedUntil
 
 function base64(bytes: Uint8Array) {
   let text = ''
@@ -121,7 +122,7 @@ export class OpenAIRecognition extends EventTarget {
     if (this.state !== 'idle') return
     this.state = 'starting'
     void (async () => {
-      const openai = !failed && recordingSupported() && (await voiceReady())
+      const openai = !transcriptionFailed() && recordingSupported() && (await voiceReady())
       if (this.state !== 'starting') return
       if (openai) return this.open()
       const Browser = native()
@@ -260,7 +261,7 @@ export class OpenAIRecognition extends EventTarget {
       this.emit('result', { resultIndex: this.results.length - 1, results: this.results })
     } catch {
       if (this.abortion.signal.aborted) return
-      failed = true
+      failedUntil = Date.now() + 60_000
       this.abortion.abort()
       this.release()
       this.emit('error', { error: 'transcription' })

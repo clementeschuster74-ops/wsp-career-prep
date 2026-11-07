@@ -26,7 +26,10 @@ export function questionCatalog<T extends QuestionInfo>(sections: Record<string,
   return {
     questionsIn,
     TOPIC_QUESTIONS,
-    questionByNumber: (n: string) => byNumber[n.toLowerCase()],
-    questionById: (id: string) => byId[id],
+    // Own keys only: a URL value like "constructor" must not find Object.prototype's. The type stays
+    // T as before; callers already treat a miss as possible.
+    questionByNumber: (n: string) =>
+      (Object.hasOwn(byNumber, n.toLowerCase()) ? byNumber[n.toLowerCase()] : undefined) as T,
+    questionById: (id: string) => (Object.hasOwn(byId, id) ? byId[id] : undefined) as T,
   }
 }

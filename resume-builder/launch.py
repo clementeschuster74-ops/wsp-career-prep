@@ -59,6 +59,7 @@ def prepare_resume():
 
 def coach_environment(environment):
     result = dict(environment)
+    result.pop('OPENAI_API_KEY', None)  # The gateway alone holds the voice key.
     for name, service in [('DEEPSEEK_API_KEY', 'DeepSeek API Key (WSP - HTML)'),
                           ('BRAVE_SEARCH_API_KEY', 'Brave Search API Key (WSP - HTML)')]:
         if result.get(name) or sys.platform != 'darwin':
@@ -176,13 +177,14 @@ if __name__ == '__main__':
                              COACH_SOURCE, keyed, expected=[])
         if (ROOT.parent / 'dist-api/server.mjs').is_file():
             start_if_missing(18896, '/healthz', 'service', [node, 'dist-api/server.mjs'], ROOT.parent,
-                             dict(os.environ, PORT='18896', DEEPSEEK_API_KEY=keyed.get('DEEPSEEK_API_KEY', '')), expected='wsp-interview-api')
+                             dict(keyed, PORT='18896'), expected='wsp-interview-api')
         workspace_port = choose_workspace_port()
         start_if_missing(
             workspace_port,
             '/healthz',
             'coachPort',
-            [sys.executable, str(ROOT / 'server.py'), '--port', str(workspace_port), '--coach-port', str(COACH_PORT)],
+            [sys.executable, str(ROOT / 'server.py'), '--port', str(workspace_port), '--backend-port', '18895',
+             '--coach-port', str(COACH_PORT), '--interview-port', '18896'],
             ROOT.parent,
             gateway_environment(os.environ),
             expected=COACH_PORT,
