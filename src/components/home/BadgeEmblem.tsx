@@ -16,6 +16,7 @@ import {
   HandshakeIcon,
   LightningIcon,
   LockKeyIcon,
+  LockSimpleIcon,
   MicrophoneStageIcon,
   PuzzlePieceIcon,
   RocketIcon,
@@ -30,9 +31,11 @@ import {
 } from '@phosphor-icons/react'
 import { createElement, useId } from 'react'
 import type { BadgeKind } from '@/data/badges'
+import { cn } from '@/lib/utils'
 
 // A badge's emblem: a rounded hexagon with a silver frame and a dark inside, its icon in the middle
-// in a blue to lime gradient, a few sparkles around it. Not earned yet: only its grey outline.
+// in a blue to lime gradient, a few sparkles around it. Not earned yet: a soft grey silhouette with a
+// lock in it.
 
 // Each badge's own icon where it has one, else its kind's.
 const BY_ID: [RegExp, PhosphorIcon][] = [
@@ -142,11 +145,14 @@ export function BadgeEmblem({
   id,
   kind,
   earned,
+  next = false,
   size = 72,
 }: {
   id: string
   kind: BadgeKind
   earned: boolean
+  // The next one to earn: ringed in cyan, its icon showing
+  next?: boolean
   size?: number
 }) {
   // Safe inside url(#…) whatever form React gives the id
@@ -213,15 +219,27 @@ export function BadgeEmblem({
             )}
           </>
         ) : (
+          // A soft silhouette; the next to earn ringed in cyan
           <path
             d={d}
-            fill="none"
-            className="stroke-card-border-hover"
+            className={cn('fill-row', next ? 'stroke-brand' : 'stroke-card-border-hover')}
             strokeWidth="4"
             strokeLinejoin="round"
           />
         )}
       </svg>
+      {/* Locked, big enough to read: a lock in it (the next to earn shows its own icon) */}
+      {!earned && size >= 36 && (
+        <span
+          className={cn('absolute flex', next ? 'text-brand' : 'text-icon-faint')}
+          style={{ top: `${(cy / 112) * 100}%`, transform: 'translateY(-50%)' }}
+        >
+          {createElement(next ? iconFor(id, kind) : LockSimpleIcon, {
+            size: size * 0.34,
+            weight: next ? 'duotone' : 'fill',
+          })}
+        </span>
+      )}
       {earned && (
         <span
           className="absolute flex"

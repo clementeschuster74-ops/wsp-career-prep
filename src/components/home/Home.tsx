@@ -1,7 +1,22 @@
-import { FlameIcon } from '@phosphor-icons/react'
-import { ArrowRight, Check, MoveRight, Snowflake } from 'lucide-react'
 import {
-  Fragment,
+  BankIcon,
+  ChartBarIcon,
+  ChartLineUpIcon,
+  ChatsCircleIcon,
+  FactoryIcon,
+  FlameIcon,
+  HandshakeIcon,
+  IdentificationCardIcon,
+  LightningIcon,
+  PlayCircleIcon,
+  PuzzlePieceIcon,
+  ReceiptIcon,
+  ScalesIcon,
+  TableIcon,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react'
+import { ArrowRight, MoveRight, Snowflake } from 'lucide-react'
+import {
   useEffect,
   useId,
   useLayoutEffect,
@@ -23,7 +38,13 @@ import { ScoreTrend } from '@/components/report/ScoreTrend'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { dayKey, practiceDays, streakState } from '@/data/activity'
 import { MOCKS, mockKindOf, mockKindOfSetup, mockResult } from '@/data/behavioral'
-import { CHAPTER_SHORT, CURRICULA, chaptersFor, type Role } from '@/data/curriculum'
+import {
+  CHAPTER_SHORT,
+  CURRICULA,
+  chaptersFor,
+  type Chapter,
+  type Role,
+} from '@/data/curriculum'
 import {
   drillSetQuestions,
   drillSetUrl,
@@ -46,7 +67,6 @@ import {
   STAGE_IDS,
   stageItems,
   stages,
-  standing,
   type Item,
   type Stage,
   type StageId,
@@ -70,9 +90,11 @@ import { mockListUrl, PAGE_PATH, PATH_PATH, questionsUrl, subpath } from '@/lib/
 import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
 import { useWeakLessons } from '@/lib/weakLessons'
+import gradCap from '@/assets/home/grad-cap.webp'
+import student from '@/assets/home/next-step-student.webp'
 import { AchievementsCard, AllAchievements } from './Achievements'
 import { PathMap } from './PathMap'
-import { itemName, STAGE_ICON } from './stages'
+import { itemName } from './stages'
 import { Upcoming } from './Upcoming'
 
 // Home, the landing page (docs/unified-version-plan.md, M5): a dense dashboard, as designed in
@@ -132,17 +154,12 @@ function useTitleFocus() {
   return title
 }
 
-// Home's three columns, once the page is wide (672px): Your next step; Quick actions and Achievements;
-// Upcoming and the weekly goal. From 576px, two: Your next step beside Quick actions and Upcoming, then the
-// weekly goal beside Achievements. Narrower, one column: Your next step, Quick actions, Upcoming, the weekly
-// goal, Achievements.
 // In three columns the first screen fills the window down to Your progress, which starts just
-// below it: the tiles share the height to spare (lists keep their rows tight, the week chart grows), so there's
-// neither a gap above Your progress nor a card cut off at the bottom.
-const COLUMN = 'contents @2xl:flex @2xl:min-w-0 @2xl:flex-col @2xl:gap-3'
+// below it: the second row of tiles takes the height to spare (lists keep their rows tight, the
+// weekly goal's ring grows), so there's neither a gap above Your progress nor a card cut off.
 
 function Overview() {
-  const { progress, role, r, path, here, items } = usePath()
+  const { progress, role, r, here, items } = usePath()
   const nextItem = here ? items[here.id].find((x) => !x.done) : undefined
   const returning = (['drills', 'sessions', 'conversations', 'mocks'] as const).some(
     (k) => Object.keys(progress[k]).length > 0,
@@ -162,12 +179,13 @@ function Overview() {
           <h1
             ref={title}
             tabIndex={-1}
-            className="page-greeting min-w-0 text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
+            className="page-greeting min-w-0 text-[clamp(28px,4vw,40px)] leading-tight tracking-tight text-ink-strong outline-none"
           >
             {returning ? 'Welcome back' : 'Welcome'}, {first}
+            <Sparkle />
           </h1>
-          <div className="flex items-center gap-1 max-[700px]:w-full">
-            {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
+          <div className="flex items-center gap-2 max-[700px]:w-full">
+            {bar ? createPortal(streak, bar) : <div className="streak-pill">{streak}</div>}
             <div className="min-w-0 max-[700px]:flex-1">
               <RolePicker />
             </div>
@@ -175,33 +193,26 @@ function Overview() {
           </div>
         </div>
 
-        <StatStrip role={role} progress={progress} r={r} path={path} here={here} className="mt-5" />
+        <StatStrip progress={progress} role={role} r={r} className="mt-4" />
 
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:flex-1 @2xl:grid-cols-3">
-          <div className={COLUMN}>
-            <NextStep
-              stage={here}
-              items={here ? items[here.id] : []}
-              progress={progress}
-              role={role}
-              className="order-1 @xl:row-span-2 @2xl:order-none @2xl:row-span-1 @2xl:flex-1"
-            />
-          </div>
-          <div className={COLUMN}>
-            {/* Quick actions up top, beside Your next step, where it's seen first */}
-            <QuickActions
-              role={role}
-              progress={progress}
-              className="order-2 @2xl:order-none @2xl:grow"
-            />
-            <AchievementsCard className="order-5 @2xl:order-none @2xl:grow" />
-          </div>
-          {/* The row's height, whatever the cards hold: Upcoming's list or form scrolls in its card
-              (see Upcoming) and Weekly goal's form fits its own, so the first screen never grows. */}
-          <div className={cn(COLUMN, '@2xl:contain-size')}>
-            <Upcoming progress={progress} className="order-3 @2xl:order-none" />
-            <WeeklyGoal progress={progress} className="order-4 @2xl:order-none @2xl:flex-1" />
-          </div>
+        {/* Two rows of three: Your next step, Quick actions and Upcoming; then Study, Achievements
+            and the weekly goal, taking the height to spare. Narrower, two columns, then one. */}
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.5fr_1fr_1fr]">
+          <NextStep
+            stage={here}
+            items={here ? items[here.id] : []}
+            progress={progress}
+            role={role}
+            className="@xl:col-span-2 @2xl:col-span-1"
+          />
+          <QuickActions role={role} progress={progress} />
+          {/* The row's height is the others': Upcoming's list or form scrolls in its card */}
+          <Upcoming progress={progress} className="@2xl:contain-size" />
+        </div>
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:flex-1 @2xl:grid-cols-[1.3fr_1fr_0.9fr]">
+          <Study role={role} progress={progress} className="@xl:col-span-2 @2xl:col-span-1" />
+          <AchievementsCard />
+          <WeeklyGoal progress={progress} />
         </div>
       </div>
 
@@ -240,6 +251,23 @@ const usePhone = () =>
 
 // The page fades into the window's bottom edge while there's more below, so a card is never
 // sliced there; at the end it rests in the page's bottom padding, over nothing.
+// The greeting's accent: three short cyan strokes, as the design draws them
+function Sparkle() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 32"
+      className="ml-2 inline-block h-[0.8em] w-auto -translate-y-[0.35em] text-brand"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+    >
+      <path d="M8 3l6-1M4 15l12-1M8 27l7 3" />
+    </svg>
+  )
+}
+
 function PageFade() {
   return (
     <div
@@ -338,11 +366,10 @@ function useNextStep(stage: Stage | null, items: Item[], progress: Progress, rol
 // Your next step, one big action: a mock interview in AI Coach on what's left of the stage you're
 // on, feedback at the end. A stage of single questions (Your Story, Behavioral Stories) takes them
 // all at once; a stage of topics takes the AI's pick among them (useNextStep), up to ten of its
-// questions not yet right; Mock Interviews opens the one to pass. Ringed in Prep Cyan, the first
-// thing seen. Under it the stage's checklist, spread evenly down the card, where each part stands,
-// each part opening on its own.
+// questions not yet right; Mock Interviews opens the one to pass. The first thing seen: a teal
+// card with the name large and a pressable cyan button, the student illustration at the right.
 const MOCK_MAX = 10
-// Under Your next step, what else you could do: study sessions you haven't started (those
+// Study, beside Your next step: what else you could do: study sessions you haven't started (those
 // teaching your weak spots first; one you're partway through is Quick actions' Jump back in) and
 // the mock interviews AI Coach suggests, taken by turns, study first since the step above is a
 // mock. Until a study session is done, only one mock. The AI picks the one to lead (its own cache).
@@ -353,8 +380,9 @@ function useOtherSteps(role: Role, progress: Progress) {
   const { drills, starred } = progress
   const studies = forYouSessions(role, progress, weak, 8)
     .filter(({ lesson }) => sessionStatus(lesson, progress) === 'not-started')
-    .map(({ lesson }) => ({
+    .map(({ lesson, chapter }) => ({
       id: `study:${lesson.id}`,
+      kind: chapter as Chapter | 'mock',
       title: lesson.title,
       detail: weak[lesson.id]?.length ? 'Study session · a weak spot' : 'Study session',
       action: { label: 'Study', to: `${PAGE_PATH.coaching}/${lesson.id}` },
@@ -370,17 +398,19 @@ function useOtherSteps(role: Role, progress: Progress) {
     .slice(0, studied ? 2 : 1)
     .map((s) => ({
       id: `mock:${s.id}`,
+      kind: 'mock' as const,
       title: s.title,
       detail: `Mock interview · ${s.time}`,
       action: { label: 'Start', to: `${PAGE_PATH['mock-interviews']}/new?start=${s.id}` },
     }))
-  const mixed: Step[] = []
+  const mixed: (Step & { kind: Chapter | 'mock' })[] = []
   for (let i = 0; mixed.length < OTHERS && (i < studies.length || i < mocks.length); i++)
     mixed.push(...[studies[i], mocks[i]].filter((x) => x !== undefined))
   const steps = mixed.slice(0, OTHERS)
   const learner = useMemo(() => learnerModel(role, progress, goals), [role, progress, goals])
-  const lead = useRecommendedStep(steps, learner, 'others') as (typeof steps)[number] | undefined
-  return lead ? [lead, ...steps.filter((x) => x.id !== lead.id)] : []
+  const lead = useRecommendedStep(steps, learner, 'others')
+  const first = steps.find((x) => x.id === lead?.id)
+  return first ? [first, ...steps.filter((x) => x !== first)] : []
 }
 
 function NextStep({
@@ -410,63 +440,113 @@ function NextStep({
       ? mockListUrl(name, numbers)
       : (picked?.to ?? PATH_PATH)
   const title = !stage ? 'Every stage is done' : numbers.length ? name : (picked?.title ?? name)
+  return (
+    <section
+      aria-labelledby="next-title"
+      className={cn(
+        'next-hero relative isolate flex min-h-52 min-w-0 flex-col justify-center overflow-hidden rounded-2xl px-6 py-5',
+        className,
+      )}
+    >
+      <img
+        src={student}
+        alt=""
+        width={240}
+        height={218}
+        className="next-hero-art pointer-events-none absolute right-0 bottom-0 -z-10 h-full max-h-60 w-auto max-w-[48%] object-cover object-left max-[420px]:opacity-40"
+      />
+      <div className="max-w-[58%] max-[420px]:max-w-none">
+        <h2 id="next-title" className="text-[17px] font-bold text-white">
+          Your next step
+        </h2>
+        <p className="next-hero-title mt-1 text-[clamp(26px,3vw,38px)] leading-[1.1] text-balance break-words text-white">
+          {title}
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate(to)}
+          // Where the stage stands is in the name; Path draws it
+          aria-label={`Start mock interview: ${title}${stage ? `, ${stage.status}` : ''}`}
+          className="button-3d group mt-4 inline-flex min-h-12 items-center gap-2 rounded-2xl px-6 text-[19px] font-extrabold whitespace-nowrap"
+        >
+          Start mock
+          <ArrowRight
+            aria-hidden="true"
+            className="size-5 transition-transform group-hover:translate-x-0.5"
+            strokeWidth={2.75}
+          />
+        </button>
+      </div>
+    </section>
+  )
+}
+
+// Each Study row's topic, as a small colourful icon (no box behind it): its chapter's, or chat
+// bubbles for a mock interview.
+const TOPIC: Record<Chapter | 'mock', [PhosphorIcon, string]> = {
+  Accounting: [ReceiptIcon, '#8b7cf6'],
+  'EV / Equity Value / Capital Structure': [ScalesIcon, '#14b8a6'],
+  Valuation: [ChartBarIcon, '#f5a524'],
+  'M&A': [HandshakeIcon, '#ec4899'],
+  'LBO / Sponsors': [BankIcon, '#3b82f6'],
+  'Financial Modeling / Excel Logic': [TableIcon, '#10b981'],
+  'Corporate Finance / Markets': [ChartLineUpIcon, '#22c55e'],
+  Brainteasers: [PuzzlePieceIcon, '#d946ef'],
+  'Industry / Deal Judgment': [FactoryIcon, '#f97316'],
+  'Behavioral / Practical Judgment': [IdentificationCardIcon, '#6c8cff'],
+  mock: [ChatsCircleIcon, '#a855f7'],
+}
+
+// Study, under Your next step: what else you could do, study sessions and mock interviews mixed,
+// the line under each saying which.
+function Study({
+  role,
+  progress,
+  className,
+}: {
+  role: Role
+  progress: Progress
+  className?: string
+}) {
   const others = useOtherSteps(role, progress)
   return (
-    <Panel id="next-title" title="Your next step" className={className}>
-      <button
-        type="button"
-        onClick={() => navigate(to)}
-        // Where the stage stands is in the name; the strip's trail draws it
-        aria-label={`Start mock interview: ${title}${stage ? `, ${stage.status}` : ''}`}
-        // One line: the name at the left, the call to action in cyan at the right, centred on it
-        className="group flex w-full items-center gap-4 rounded-xl border-[1.5px] border-brand bg-brand-soft/60 px-4 py-4 text-left transition-colors hover:bg-brand-soft"
-      >
-        <span className="min-w-0 flex-1 text-[20px] leading-snug font-semibold tracking-tight text-balance text-ink-strong">
-          {title}
-        </span>
-        <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold whitespace-nowrap text-brand">
-          Start mock
-          <MoveRight
-            aria-hidden="true"
-            className="size-4 transition-transform group-hover:translate-x-0.5"
-            strokeWidth={2}
-          />
-        </span>
-      </button>
-      {/* What else you could do: study sessions and mock interviews, mixed, the line under each
-          saying which; set apart from the step above by space alone. Under 576px the card stands
-          alone */}
-      {others.length > 0 && (
-        <ul aria-label="Or instead" className="-mx-2 mt-5 flex flex-col gap-1 @max-xl:hidden">
-          {others.map(({ id, title, detail, action }) => (
-            <li key={id}>
-              <HomeRow title={title} detail={detail} to={action.to} />
-            </li>
-          ))}
+    <Panel id="study-title" title="Study" className={className}>
+      {others.length > 0 ? (
+        <ul aria-label="Or instead" className="-mx-2 flex flex-col gap-1">
+          {others.map(({ id, kind, title, detail, action }) => {
+            const [Icon, color] = TOPIC[kind]
+            return (
+              <li key={id}>
+                <HomeRow
+                  title={title}
+                  detail={detail}
+                  to={action.to}
+                  icon={<Icon size={30} weight="duotone" color={color} />}
+                />
+              </li>
+            )
+          })}
         </ul>
+      ) : (
+        <p className="text-[13px] text-card-body">None right now.</p>
       )}
     </Panel>
   )
 }
 
-// Where you stand, in one bar under the greeting: the stage you're on as a track (its name under),
-// your level (Intern to Managing Director, from your technical drills) with what the next one takes
-// and how it's worked out, then four counts on quality and habit, not volume. Each cell has an icon
-// over its value, split by hairlines; each opens where it's worked on. The words for the icons are
-// in each cell's name, for screen readers.
+// Where you stand, in one bar under the greeting: your level (Intern to Managing Director, from
+// your technical drills) with a thick meter toward the next one, what it takes and how it's worked
+// out, then four counts on quality and habit, not volume, split by short hairlines; each count opens
+// where it's worked on. The stages have their own place, Path.
 function StatStrip({
   role,
   progress,
   r,
-  path,
-  here,
   className,
 }: {
   role: Role
   progress: Progress
   r: Readiness
-  path: Stage[]
-  here: Stage | null
   className?: string
 }) {
   const records = Object.values(progress.drills)
@@ -489,38 +569,37 @@ function StatStrip({
     <section
       aria-label="Your stats at a glance"
       className={cn(
-        // Hairlines are the gaps between cells over the border colour. On a phone the stage and
-        // the level each take a row, then the counts two by two; wider, the stage beside the level
-        // over the four counts; from 896px, where every count has room for its unit, one row.
-        'grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-card-border bg-card-border @xl:grid-cols-4 @4xl:grid-cols-[1.4fr_1.5fr_repeat(4,1fr)]',
+        // On a phone the level takes a row, then the counts two by two; from 576px the counts in a
+        // row under it; from 896px, where every count has room for its unit, one row.
+        'grid grid-cols-2 items-center gap-x-2 gap-y-1 rounded-2xl border border-card-border bg-surface px-4 py-3 @xl:grid-cols-4 @4xl:grid-cols-[minmax(0,2.3fr)_repeat(4,auto)]',
         className,
       )}
     >
-      <StatCell
-        to={here ? `${PATH_PATH}#${here.id}` : PATH_PATH}
-        name={
-          here
-            ? `${here.name}, stage ${path.indexOf(here) + 1} of ${path.length}, ${standing(path).toLowerCase()}`
-            : standing(path)
-        }
-        icon={<StageTrail path={path} here={here} />}
-        value={here ? here.name : standing(path)}
-        className="col-span-2 @4xl:col-span-1"
-      />
       <div
-        className="col-span-2 flex min-h-11 flex-col justify-end bg-surface px-3 py-2.5 @4xl:col-span-1"
+        className="col-span-2 flex min-w-0 items-center gap-3 @xl:col-span-4 @4xl:col-span-1 @4xl:pr-4"
         aria-label={`${technical.level}, ${technical.done ? 'the top level' : more ? `${more} ${more === 1 ? 'question' : 'questions'} to ${nextLevel}` : toNext}`}
       >
-        <span className="flex items-center gap-1 text-[13px] leading-7 text-card-body">
-          <span>
-            <span className={VALUE}>{technical.level}</span>
-            {` · ${toNext}`}
+        <img src={gradCap} alt="" width={56} height={44} className="h-11 w-14 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <span className="flex items-center gap-1 text-[14px] leading-6 text-card-body">
+            <span>
+              <span className="text-[17px] font-bold text-ink-strong">{technical.level}</span>
+              {` · ${toNext}`}
+            </span>
+            {/* The (i) is taller than the line: it hangs into the bar's padding */}
+            <span className="-my-1 flex">
+              <HowItWorks role={role} />
+            </span>
           </span>
-          {/* The (i) is taller than the line: it hangs into the cell's padding */}
-          <span className="-my-1 flex">
-            <HowItWorks role={role} />
+          <span className="mt-1 flex items-center gap-3">
+            <Bar value={technical.progress} className="xp-bar h-2.5 flex-1" />
+            {nextLevel && (
+              <span className="shrink-0 rounded-full border border-brand px-2.5 text-[12.5px] leading-5 font-semibold text-brand">
+                {nextLevel}
+              </span>
+            )}
           </span>
-        </span>
+        </div>
       </div>
       <StatCell
         to={questionsUrl({ ...ALL, scores: ['shaky', 'almost', 'nailed'] })}
@@ -550,99 +629,37 @@ function StatStrip({
   )
 }
 
-// The stage's track (22px) over its name; every cell's value line (28px) sits at the cell's foot,
-// so names and numbers share one baseline across the bar.
-const ICON_SLOT = 'flex min-h-5.5 items-center'
-const VALUE = 'text-[17px] font-semibold text-ink-strong'
-
-// A cell of the bar, the whole cell opening where it's worked on: a count (it has a `unit`) is a
-// 24px number and a quiet 13px unit (the words say what it counts, so no icon), faint at 0; the
-// stage has its track over its name. `name` is what a screen reader says ("25 drilled").
+// A count in the bar, the whole cell opening where it's worked on: a big bold number and a quiet
+// unit (the words say what it counts, so no icon), faint at 0; a short hairline before it in one
+// row. `name` is what a screen reader says ("25 drilled").
 function StatCell({
   to,
   name,
-  icon,
   value,
   unit,
-  className,
 }: {
   to: string
-  name?: string
-  icon?: ReactNode
-  value: ReactNode
-  unit?: string
-  className?: string
+  name: string
+  value: number
+  unit: string
 }) {
-  const zero = value === 0
   return (
     <button
       type="button"
       onClick={() => navigate(to)}
       aria-label={name}
-      className={cn(
-        'group flex min-h-11 flex-col justify-end gap-1 bg-surface px-3 py-2.5 text-left transition-colors hover:bg-row',
-        className,
-      )}
+      className="group relative flex min-h-11 items-baseline gap-x-1.5 rounded-lg px-3 py-1.5 text-left whitespace-nowrap transition-colors hover:bg-row @4xl:px-5 @4xl:before:absolute @4xl:before:inset-y-2 @4xl:before:left-0 @4xl:before:w-px @4xl:before:bg-card-border"
     >
-      {icon && (
-        <span aria-hidden="true" className={cn(ICON_SLOT, 'text-icon-muted')}>
-          {icon}
-        </span>
-      )}
-      <span className="flex flex-wrap items-baseline gap-x-1.5 leading-7">
-        <span
-          className={cn(
-            unit ? 'text-[24px] font-semibold tracking-tight tabular-nums' : VALUE,
-            zero ? 'text-muted' : 'text-ink-strong',
-            'group-hover:text-brand',
-          )}
-        >
-          {typeof value === 'number' ? value.toLocaleString() : value}
-        </span>
-        {unit && <span className="text-[13px] text-card-body">{unit}</span>}
+      <span
+        className={cn(
+          'stat-number text-[26px] leading-8 tabular-nums group-hover:text-brand',
+          value === 0 ? 'text-muted' : 'text-ink-strong',
+        )}
+      >
+        {value.toLocaleString()}
       </span>
+      <span className="text-[14px] text-card-body">{unit}</span>
     </button>
-  )
-}
-
-// The five stages as a track: a green check once done, the one you're on larger and in Prep Cyan
-// (the track fills toward the next as far as the stage has come), the rest muted, the line green
-// as far as the stages done.
-function StageTrail({ path, here }: { path: Stage[]; here: Stage | null }) {
-  return (
-    <span className="flex w-full items-center justify-between">
-      {path.map((s, i) => {
-        const Icon = STAGE_ICON[s.id]
-        const current = s.id === here?.id
-        const before = path[i - 1]
-        return (
-          <Fragment key={s.id}>
-            {before &&
-              (before.id === here?.id ? (
-                <Bar value={here.fill} className="h-0.5 flex-1" />
-              ) : (
-                <span
-                  className={cn(
-                    'h-0.5 flex-1 rounded-full',
-                    before.done ? 'bg-progress' : 'bg-ink/10',
-                  )}
-                />
-              ))}
-            {s.done ? (
-              <span className="flex size-4.5 shrink-0 items-center justify-center rounded-full bg-progress text-on-ink">
-                <Check className="size-3" strokeWidth={3.5} />
-              </span>
-            ) : (
-              <Icon
-                size={current ? 22 : 18}
-                weight={current ? 'fill' : 'duotone'}
-                className={cn('shrink-0', current ? 'text-brand' : 'text-icon-muted')}
-              />
-            )}
-          </Fragment>
-        )
-      })}
-    </span>
   )
 }
 
@@ -884,18 +901,31 @@ function lastUnfinished(role: Role, progress: Progress) {
 // Quick actions, one row each with what it opens: back into what you left unfinished (your starred
 // questions, or a topic to drill, before anything's started), a mock interview (yours in progress,
 // if any), and your resume.
-// A row of Your next step or Quick actions: its name, and a quiet line under it that says what
-// kind of thing it is or only what changes (the words carry it, so no icon). The whole row opens it;
-// on hover or focus a cyan arrow slides in at the right, the invitation to go.
-function HomeRow({ title, detail, to }: { title: string; detail?: string; to: string }) {
+// A row of Study or Quick actions: a small colourful icon (no box), its name, and a quiet line under
+// it that says what kind of thing it is or only what changes. The whole row opens it; on hover or
+// focus a cyan arrow slides in at the right, the invitation to go.
+function HomeRow({
+  title,
+  detail,
+  to,
+  icon,
+}: {
+  title: string
+  detail?: string
+  to: string
+  icon: ReactNode
+}) {
   return (
     <button
       type="button"
       onClick={() => navigate(to)}
       className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-row"
     >
+      <span aria-hidden="true" className="flex w-8 shrink-0 justify-center">
+        {icon}
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] leading-5 font-medium break-words text-ink-strong">
+        <span className="block text-[15px] leading-5 font-semibold break-words text-ink-strong">
           {title}
         </span>
         {detail && (
@@ -910,6 +940,13 @@ function HomeRow({ title, detail, to }: { title: string; detail?: string; to: st
     </button>
   )
 }
+
+// Quick actions' icons, by row: go back in, a mock, the resume score
+const QUICK_ICONS = [
+  <PlayCircleIcon key="play" size={28} weight="fill" className="text-brand" />,
+  <LightningIcon key="mock" size={26} weight="fill" className="text-shaky" />,
+  <ChartBarIcon key="resume" size={26} weight="fill" className="text-brand" />,
+]
 
 function QuickActions({
   role,
@@ -961,9 +998,9 @@ function QuickActions({
   return (
     <Panel id="quick-title" title="Quick actions" className={className}>
       <ul className="-mx-2 flex flex-col gap-1">
-        {rows.map((row) => (
+        {rows.map((row, i) => (
           <li key={row.title}>
-            <HomeRow {...row} />
+            <HomeRow {...row} icon={QUICK_ICONS[i]} />
           </li>
         ))}
       </ul>

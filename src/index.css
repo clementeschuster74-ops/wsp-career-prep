@@ -6,6 +6,7 @@
    darkened for contrast) and green kept for progress only. */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Nunito', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   --color-page: #f6f8f9;
   --color-surface: #ffffff;
@@ -273,6 +274,86 @@ select {
 @media (min-width: 1880px) and (min-height: 1040px) {
   .home {
     --home-zoom: 1.25;
+  }
+}
+/* Home's playful look (preview): a deep blue navy while Home is open, slightly lighter cards, a
+   brighter cyan, and bold rounded Nunito for the greeting, card titles and big numbers. Light mode
+   keeps its own tokens with the same shapes and type. */
+.dark:has(.home) {
+  --color-page: #0b1424;
+  --color-sidebar: #0d1729;
+  --color-sidebar-border: #1a2740;
+  --color-surface: #101c31;
+  --color-card: #101c31;
+  --color-card-border: #1e2c46;
+  --color-card-border-hover: #31425f;
+  --color-row: #172741;
+  --color-tab: #23324d;
+  --color-brand: #3fdcf2;
+  --color-brand-soft: #0e3550;
+  --color-meter: #2fd6ee;
+}
+.home :is(.page-greeting, .next-hero-title, .stat-number),
+.home :is(section > h2, section > div > h2) {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.home .page-greeting {
+  font-weight: 900;
+}
+.home :is(section > h2, section > div > h2) {
+  font-size: 19px;
+}
+.home .next-hero-title {
+  font-weight: 900;
+}
+.home section.rounded-xl {
+  border-radius: 16px;
+}
+.streak-pill {
+  border: 1px solid var(--color-card-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0 6px;
+}
+.xp-bar .meter-fill {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-meter) 70%, transparent);
+}
+/* Your next step: teal into navy in either theme, the student fading in from its left edge */
+.next-hero {
+  background: linear-gradient(115deg, #0f5266 0%, #0d3550 50%, #123e66 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.next-hero-art {
+  mask-image:
+    linear-gradient(to right, transparent, #000 28%), linear-gradient(transparent, #000 18%);
+  mask-composite: intersect;
+}
+/* A pressable 3D button: bright cyan on a darker lip that it sinks into when pressed */
+.button-3d {
+  background: #2ee3f0;
+  color: #04222b;
+  box-shadow:
+    0 5px 0 #0a93a8,
+    0 8px 18px rgb(46 227 240 / 0.25);
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    background-color 150ms;
+}
+.button-3d:hover {
+  background: #5aeaf5;
+}
+.button-3d:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #0a93a8,
+    0 3px 8px rgb(46 227 240 / 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-3d {
+    transition: none;
   }
 }
 .app-workspace > .page-wide {

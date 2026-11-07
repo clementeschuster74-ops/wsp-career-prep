@@ -28,10 +28,10 @@ const date = (t: number) =>
 export function AchievementsCard({ className }: { className?: string }) {
   const badges = useBadges()
   const earned = badges.filter((b) => b.earned)
-  const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 3)
+  const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 4)
   // Before any is earned, the first ones to earn, greyed
   const firsts = badges.filter((b) => b.kind === 'first' && !b.earned)
-  const shown = latest.length ? latest : firsts.slice(0, 3)
+  const shown = latest.length ? latest : firsts.slice(0, 4)
   // The count badge you're nearest to, once you've started on one; else the next first to earn
   const next = badges
     .flatMap((b) => (!b.earned && b.have && b.need ? [{ ...b, part: b.have / b.need }] : []))
@@ -52,28 +52,30 @@ export function AchievementsCard({ className }: { className?: string }) {
         </button>
       }
     >
-      {/* The emblems take the height to spare, centered in it */}
-      <div className="flex flex-1 items-center gap-4">
-        <p className="shrink-0 text-[13.5px] text-card-body tabular-nums">
-          <span className="block text-[26px] leading-8 font-bold text-ink-strong">
-            {earned.length}
-          </span>
-          {`of ${badges.length}`}
-        </p>
-        {shown.length > 0 && (
-          <ul
-            aria-label={latest.length ? 'Latest earned' : 'First to earn'}
-            className="grid min-w-0 flex-1 grid-cols-3 gap-2"
-          >
-            {shown.map((b) => (
-              // The emblem alone; its name is its label and tooltip
-              <li key={b.id} title={b.name} aria-label={b.name} className="flex justify-center">
-                <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} size={44} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <p className="text-[16px] text-card-body tabular-nums">
+        <span className="stat-number text-[30px] leading-9 text-ink-strong">{earned.length}</span>
+        {` of ${badges.length}`}
+      </p>
+      {/* The emblems take the height to spare, centered in it; the next to earn ringed in cyan */}
+      {shown.length > 0 && (
+        <ul
+          aria-label={latest.length ? 'Latest earned' : 'First to earn'}
+          className="grid flex-1 grid-cols-4 place-items-center gap-2 py-3"
+        >
+          {shown.map((b) => (
+            // The emblem alone; its name is its label and tooltip
+            <li key={b.id} title={b.name} aria-label={b.name} className="flex justify-center">
+              <BadgeEmblem
+                id={b.id}
+                kind={b.kind}
+                earned={b.earned}
+                next={b.id === (first ?? next)?.id}
+                size={52}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
       {first && (
         <p className="mt-3 flex items-center gap-2.5 border-t border-card-border pt-3 text-[13.5px] text-ink">
           <BadgeEmblem id={first.id} kind={first.kind} earned={false} size={22} />
