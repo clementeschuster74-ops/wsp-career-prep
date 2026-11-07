@@ -10,7 +10,7 @@ import { Bar, Panel } from './Dashboard'
 import { LEVELS, type TopicGrade } from '@/data/readiness'
 import { bandLabel, bandOf } from '@/data/questionMeta'
 import { ScoreDot, Tooltip } from '@/components/questions/MetaIcons'
-import { navigate } from '@/lib/router'
+import { navigateFromHome } from '@/lib/router'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -80,7 +80,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
         <button
           type="button"
           onClick={() =>
-            navigate(questionsUrl({ ...ALL, tiers: ['always', 'usually'], topic: t.topic }))
+            navigateFromHome(questionsUrl({ ...ALL, tiers: ['always', 'usually'], topic: t.topic }))
           }
           className="min-w-0 text-left text-[14px] font-medium break-words text-ink-strong after:absolute after:inset-0"
         >
@@ -155,7 +155,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
             <button
               type="button"
               aria-label={`${action.label}: ${t.topic}`}
-              onClick={() => navigate(action.to)}
+              onClick={() => navigateFromHome(action.to)}
               className="group flex min-h-9 items-center gap-1 text-[13px] font-medium whitespace-nowrap text-brand hover:underline"
             >
               {action.label}

@@ -291,8 +291,8 @@ test('Upcoming follows the tracker: interview stages first, then openings, then 
     'Centerview PartnersFace-to-face Interview',
     expect.stringMatching(/^LazardOpens \w{3} \d{1,2}27 days$/),
     expect.stringMatching(/^Moelis & CompanyCloses \w{3} \d{1,2}5 days$/),
-    'Evercore',
-    'JefferiesOpen',
+    // The first three; the rest (Evercore, Jefferies) are a row away, in Applications
+    '2 more in Applications',
   ])
   // The banks' rows are words only: the interview above keeps the one icon
   expect(list.getByRole('button', { name: /^Lazard/ }).querySelector('svg')).toBeNull()

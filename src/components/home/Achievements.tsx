@@ -62,18 +62,20 @@ export function AchievementsCard({ className }: { className?: string }) {
           aria-label={latest.length ? 'Latest earned' : 'First to earn'}
           className="grid flex-1 grid-cols-4 place-items-center gap-2 py-3"
         >
-          {shown.map((b) => (
-            // The emblem alone; its name is its label and tooltip
-            <li key={b.id} title={b.name} aria-label={b.name} className="flex justify-center">
-              <BadgeEmblem
-                id={b.id}
-                kind={b.kind}
-                earned={b.earned}
-                next={b.id === (first ?? next)?.id}
-                size={52}
-              />
-            </li>
-          ))}
+          {shown.map((b) => {
+            const isNext = b.id === (first ?? next)?.id
+            return (
+              // The emblem alone; its name is its label and tooltip, the next to earn said as such
+              <li
+                key={b.id}
+                title={b.name}
+                aria-label={isNext ? `Next: ${b.name}` : b.name}
+                className="flex justify-center"
+              >
+                <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} next={isNext} size={52} />
+              </li>
+            )
+          })}
         </ul>
       )}
     </Panel>

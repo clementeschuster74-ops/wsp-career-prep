@@ -46,6 +46,8 @@ const ROW =
 const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
 // A row in the scrolling list: its focus ring inside, where the list's edge would cut it off
 const LIST_ROW = `${ROW} focus-visible:-outline-offset-2!`
+// Dates listed on Home; the rest are in Applications
+const SHOWN = 3
 
 // What the date form holds: the interview (id INTERVIEW), a tracker date (its id), or a new one.
 type Kind = 'interview' | Application['kind']
@@ -99,9 +101,9 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
     <Panel
       id="upcoming-title"
       title="Upcoming dates"
-      // Three columns: the card takes what the weekly goal leaves, so many banks scroll in their
-      // list (and the form, on a very short window) instead of pushing the first screen past the
-      // window. The scroller reaches 4px past the fields, so their focus rings aren't cut.
+      // Three columns: the list shows the first few dates (the rest are a row away, in Applications),
+      // so the card keeps the first screen's height; the form scrolls on a very short window. The
+      // scroller reaches 4px past the fields, so their focus rings aren't cut.
       className={cn(
         '@2xl:min-h-0 @2xl:[&>:last-child]:-m-1 @2xl:[&>:last-child]:mt-1 @2xl:[&>:last-child]:min-h-0 @2xl:[&>:last-child]:overflow-y-auto @2xl:[&>:last-child]:p-1',
         className,
@@ -235,7 +237,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
             />
           ) : (
             <ul aria-label="Application dates" className="-mx-2 min-h-0 overflow-y-auto">
-              {listed.map((b) => {
+              {listed.slice(0, SHOWN).map((b) => {
                 // The program only tells two entries of one bank apart
                 const twice = banks.filter((x) => firmKey(x.firm) === firmKey(b.firm)).length > 1
                 return (
@@ -298,6 +300,19 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                   </li>
                 )
               })}
+              {listed.length > SHOWN && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate(PAGE_PATH.applications)}
+                    className={LIST_ROW}
+                  >
+                    <span className="text-[14px] font-medium text-brand">
+                      {listed.length - SHOWN} more in Applications
+                    </span>
+                  </button>
+                </li>
+              )}
               {listed.length === 0 && (
                 <li>
                   <button
