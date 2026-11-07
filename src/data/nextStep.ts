@@ -124,6 +124,7 @@ export async function askNextStep(body: string, cache = CACHE): Promise<Pick> {
   const hit = cachedPick(body, cache)
   if (hit) return hit.pick
   let pick: Pick = null
+  let answered = false
   try {
     const res = await ownerFetch('/api/plan/next', {
       method: 'POST',
@@ -132,6 +133,7 @@ export async function askNextStep(body: string, cache = CACHE): Promise<Pick> {
       signal: AbortSignal.timeout(30_000),
     })
     const reply = res.ok ? ((await res.json()) as { id?: unknown; reason?: unknown }) : null
+    answered = reply !== null
     const reason = typeof reply?.reason === 'string' ? reply.reason.trim().slice(0, 300) : ''
     const offered = (JSON.parse(body) as { candidates: { id: string }[] }).candidates
     if (reason && offered.some((c) => c.id === reply?.id))
@@ -139,6 +141,8 @@ export async function askNextStep(body: string, cache = CACHE): Promise<Pick> {
   } catch {
     // No server, no key, offline or too slow: the rule-based step stays.
   }
+  // Only an answer is remembered (even one with no valid pick); a failure is asked again next time
+  if (!answered) return pick
   try {
     localStorage.setItem(cache, JSON.stringify({ key: hash(body), at: Date.now(), pick }))
   } catch {

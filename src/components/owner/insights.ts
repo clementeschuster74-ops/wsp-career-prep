@@ -245,6 +245,9 @@ export function download(name: string, text: string, type: string) {
   const a = document.createElement('a')
   a.href = url
   a.download = name
+  // Attached while clicked and revoked later: Safari and some Firefox builds lose the file otherwise
+  document.body.appendChild(a)
   a.click()
-  URL.revokeObjectURL(url)
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

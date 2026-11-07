@@ -312,6 +312,8 @@ enum JobFeeds {
     private static let RETRY_BASE: Duration = .seconds(10)
     private static let RETRY_MAX: Duration = .seconds(300)
     private static let WARMING: Duration = .seconds(20)
+    /// Warming answers in a row before the feed counts as unavailable.
+    private static let WARMING_TRIES = 5
     private static let TIMEOUT: Duration = .seconds(30)
     private static let logger = Logger(subsystem: "com.wallstreetprep.interviewprep", category: "JobFeeds")
 
@@ -322,6 +324,7 @@ enum JobFeeds {
     private var retryDelay: Duration = .zero
     private var retry: Task<Void, Never>?
     private var active = true
+    private var warmingTries = 0
 
     init(defaults: UserDefaults?, client: APIClient = .shared) {
         self.defaults = defaults
@@ -384,9 +387,17 @@ enum JobFeeds {
             // Just after a deploy the gateway hasn't read any board yet: keep what's shown and ask
             // again shortly, rather than show nothing.
             if !sources.isEmpty, sources.allSatisfy({ ($0["updatedAt"]?.numberValue ?? 0) == 0 }) {
-                schedule(after: Self.WARMING)
+                warmingTries += 1
+                if warmingTries < Self.WARMING_TRIES {
+                    if active { schedule(after: Self.WARMING) }
+                } else {
+                    // Boards never filled in: stop polling; coming back to the app asks again.
+                    if status == .loading { status = .unavailable }
+                    refreshError = "The job boards are not ready yet."
+                }
                 return
             }
+            warmingTries = 0
             let fresh = JobFeeds.readFeeds(data)
             retryDelay = .zero
             feeds = fresh
