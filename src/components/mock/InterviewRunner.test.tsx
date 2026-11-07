@@ -375,3 +375,19 @@ test('follow-ups are allowed past the easy questions, never at Standard, and alw
   expect(await screen.findByText('Why that firm?')).toBeInTheDocument()
   expect(bodies[0]).toMatchObject({ followUps: true, format: 'resume-story' })
 })
+
+test('a Superday breaks between rounds instead of ending after the first', async () => {
+  const user = userEvent.setup()
+  const m = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', length: 'superday' },
+    'Investment Banking',
+    { drills: {}, starred: {} },
+  )
+  saveMock(m)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
+  for (let i = 0; i < 6; i++)
+    await user.type(screen.getByRole('textbox', { name: 'Your answer' }), `Answer ${i + 1}{Enter}`)
+  expect(await screen.findByRole('region', { name: 'Between rounds' })).toBeInTheDocument()
+  expect(mockById(m.id)?.done).toBeFalsy()
+  expect(kinds).not.toContain('summary')
+})

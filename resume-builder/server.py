@@ -9,6 +9,7 @@ from http.cookies import CookieError, SimpleCookie
 import argparse
 import base64
 import binascii
+import http.client
 import hmac
 import json
 import ipaddress
@@ -33,6 +34,7 @@ ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
 WORKSPACE_ID = sha256(str(PROJECT.resolve()).encode()).hexdigest()[:16]
 MAX_BODY = 32 * 1024 * 1024
+BODY_GRACE = 30  # seconds a request body may take beyond its size at 16 KiB/s
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 # The exact pre-paint theme script in index.html; test_delivery verifies the built bytes.
@@ -391,22 +393,29 @@ class Handler(BaseHTTPRequestHandler):
                 return False
             self.upload_admitted = True
         # Large binary/backup envelopes stream through a disposable file, not a 160 MiB byte copy.
-        if length > 1024 * 1024 and path != '/api/import':
-            self.request_body = tempfile.TemporaryFile()
-            remaining = length
-            while remaining:
-                chunk = self.rfile.read(min(65536, remaining))
-                if not chunk:
-                    self.error(400, 'Request body is incomplete.')
-                    return False
-                self.request_body.write(chunk)
-                remaining -= len(chunk)
-            self.request_body.seek(0)
-        else:
-            self.request_body = self.rfile.read(length)
-            if len(self.request_body) != length:
+        spooled = length > 1024 * 1024 and path != '/api/import'
+        sink = tempfile.TemporaryFile() if spooled else bytearray()
+        # The socket timeout only bounds each read, so a trickled body could hold its slot forever:
+        # the whole body must arrive at no less than about 16 KiB/s after a 30 s grace.
+        deadline = time.monotonic() + BODY_GRACE + length / (16 * 1024)
+        remaining = length
+        while remaining:
+            if time.monotonic() > deadline:
+                self.close_connection = True
+                self.error(408, 'Request body arrived too slowly.')
+                return False
+            chunk = self.rfile.read1(min(65536, remaining))
+            if not chunk:
                 self.error(400, 'Request body is incomplete.')
                 return False
+            if spooled:
+                sink.write(chunk)
+            else:
+                sink += chunk
+            remaining -= len(chunk)
+        if spooled:
+            sink.seek(0)
+        self.request_body = sink if spooled else bytes(sink)
         self.body_length = length
         return True
 
@@ -536,7 +545,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'same-origin')
         if authenticate:
-            self.send_header('WWW-Authenticate', 'Basic realm="WSP Career Prep", charset="UTF-8"')
+            self.send_header('WWW-Authenticate', 'Basic realm="Wall Street Prep Career Prep", charset="UTF-8"')
         if cookie is not None:
             self.send_header('Set-Cookie', cookie)
         if embedded:
@@ -691,7 +700,7 @@ class Handler(BaseHTTPRequestHandler):
                 while chunk := response.read1(65536):
                     self.wfile.write(chunk)
                     self.wfile.flush()  # Preserve Coach's event stream.
-        except (OSError, TimeoutError):
+        except (OSError, TimeoutError, http.client.HTTPException):  # IncompleteRead is not an OSError.
             if not started:
                 service = 'Coach' if port == self.server.coach_port else 'Interview' if port == self.server.interview_port else 'Resume Builder'
                 self.error(503, f'{service} service is unavailable. Start the workspace and retry. Saved browser data is unchanged.')
@@ -928,7 +937,7 @@ class Handler(BaseHTTPRequestHandler):
         if not target.is_file():
             if path.startswith('/assets/'):  # A stale chunk is a plain miss, not a service error.
                 return self.respond(404, b'Not found\n', 'text/plain; charset=utf-8')
-            return self.error(404, 'Build the WSP app and Resume Builder assets before opening this page.')
+            return self.error(404, 'Build the Wall Street Prep app and Resume Builder assets before opening this page.')
         mime = 'text/javascript' if target.suffix in {'.js', '.mjs'} else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
         with target.open('rb') as source:
             self.respond(200, None, mime, embedded=embedded, coach=coach, source=source, cache=file_cache(path, mime))

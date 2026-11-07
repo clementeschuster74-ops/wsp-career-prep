@@ -575,8 +575,9 @@ function unavailable() {
 }
 function load(): Store | undefined {
   if (typeof window === 'undefined') return { progress: EMPTY, sync: freshSync() }
+  let raw: string | null = null
   try {
-    const raw = localStorage.getItem(KEY)
+    raw = localStorage.getItem(KEY)
     if (!raw) return { progress: EMPTY, sync: freshSync() }
     const saved = record(JSON.parse(raw)),
       meta = record(saved._sync)
@@ -589,6 +590,13 @@ function load(): Store | undefined {
       },
     }
   } catch {
+    // Text that won't parse is set aside before the next write replaces it, as applications.ts does.
+    if (raw)
+      try {
+        localStorage.setItem(`${KEY}-unreadable`, raw)
+      } catch {
+        // Nowhere to keep it.
+      }
     unavailable()
     return undefined
   }

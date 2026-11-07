@@ -85,8 +85,14 @@ export function pageOf(path: string): Page {
 }
 
 // The part of the path after a page's own, e.g. "ACC-12" in /questions/ACC-12.
-export const subpath = (path: string, page: Page) =>
-  decodeURIComponent(path.slice(PAGE_PATH[page].length + 1)) || null
+export const subpath = (path: string, page: Page) => {
+  const part = path.slice(PAGE_PATH[page].length + 1)
+  try {
+    return decodeURIComponent(part) || null
+  } catch {
+    return part || null // A malformed % escape (a truncated pasted link) isn't worth a crash.
+  }
+}
 
 // Short, readable topic names for URLs.
 const TOPIC_SLUG: Record<Chapter, string> = {

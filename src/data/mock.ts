@@ -74,7 +74,7 @@ export const answerSeconds = (s: Pick<MockSetup, 'format'>) =>
 
 // How many rounds, and questions per round, an interview runs.
 export const shapeOf = (s: Pick<MockSetup, 'length' | 'count'>) =>
-  s.count ? { rounds: 1, perRound: s.count } : LENGTHS[s.length]
+  s.count ? { rounds: 1, perRound: s.count } : lengthOf(s.length)
 // A list longer than this is capped (most important questions first).
 export const MAX_COUNT = 40
 // The length of an interview, in words: its usual length, or "All 23 questions".
@@ -84,7 +84,7 @@ export const lengthLabel = (s: MockSetup) =>
         label: s.whole ? `All ${s.count}` : `${s.count} questions`,
         detail: `${s.count} questions, ~${Math.round(s.count * 2.5)} min`,
       }
-    : { label: LENGTHS[s.length].label, detail: LENGTHS[s.length].detail }
+    : { label: lengthOf(s.length).label, detail: lengthOf(s.length).detail }
 
 export const DEFAULT_SETUP: MockSetup = {
   mix: 'full',
@@ -130,6 +130,10 @@ export const DIFFICULTIES: Record<Difficulty, { label: string; detail: string }>
   advanced: { label: 'Advanced', detail: 'Tougher questions, with follow-ups' },
   adaptive: { label: 'Adaptive', detail: 'Adjusts to how you’re doing' },
 }
+// Saved mocks keep legacy setup strings (difficulty 'mixed'); reading one falls back to the default
+// instead of crashing the page that shows it.
+export const difficultyOf = (d: string) => DIFFICULTIES[d as Difficulty] ?? DIFFICULTIES.standard
+const lengthOf = (l: string) => LENGTHS[l as Length] ?? LENGTHS.interview
 export const SOURCES: Record<Source, { label: string; detail: string; empty: string }> = {
   all: {
     label: 'Your list',
@@ -285,7 +289,7 @@ export const setupLine = (s: MockSetup) =>
             ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}`
             : MIXES[s.mix].label,
         s.source !== 'all' && SOURCES[s.source].label,
-        DIFFICULTIES[s.difficulty].label,
+        difficultyOf(s.difficulty).label,
         lengthLabel(s).label,
       ]
         .filter(Boolean)
@@ -302,7 +306,7 @@ export function setupSentence(s: MockSetup, role: Role) {
     const size = s.whole
       ? `all ${n} ${n === 1 ? 'question' : 'questions'}`
       : `${s.count} of its ${n} questions`
-    return `“${s.list.name}” for ${role}, ${size}, ${DIFFICULTIES[s.difficulty].label.toLowerCase()} difficulty`
+    return `“${s.list.name}” for ${role}, ${size}, ${difficultyOf(s.difficulty).label.toLowerCase()} difficulty`
   }
   const kind = { full: 'full', technical: 'technical-heavy', behavioral: 'behavioral-heavy' }[s.mix]
   const what = s.length === 'superday' && !s.count ? 'Superday' : 'interview'
@@ -320,7 +324,7 @@ export function setupSentence(s: MockSetup, role: Role) {
     starred: ' from your starred questions',
     'not-tried': ' you haven’t tried yet',
   }
-  return `a ${kind} ${role} ${what}${on}, ${size}${from[s.source]}, ${DIFFICULTIES[s.difficulty].label.toLowerCase()} difficulty`
+  return `a ${kind} ${role} ${what}${on}, ${size}${from[s.source]}, ${difficultyOf(s.difficulty).label.toLowerCase()} difficulty`
 }
 
 // Each round of a Superday is a different interviewer, more senior as the day goes on.
