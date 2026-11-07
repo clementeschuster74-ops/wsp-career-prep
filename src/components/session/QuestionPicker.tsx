@@ -48,8 +48,26 @@ export default function QuestionPicker({ title = 'Attach a question', ...props }
 // moved it elsewhere. `onClose` gets the question picked, after the panel's exit.
 export function QuestionPopover({ title = 'Attach question', ...props }: PickerProps) {
   const picked = useRef<Question>(undefined)
+  return (
+    <ComposerPanel title={title} onClose={() => props.onClose(picked.current)}>
+      <Chooser {...props} title={title} onPick={(x) => (picked.current = x)} />
+    </ComposerPanel>
+  )
+}
+
+// The panel itself, for any picker the composer opens (the AI Coach's resume picker too): its
+// contents mark the × and each choice `data-close`.
+export function ComposerPanel({
+  title,
+  onClose,
+  children,
+}: {
+  title: string
+  onClose: () => void
+  children: ReactNode
+}) {
   const ref = useRef<HTMLDivElement>(null)
-  const close = () => exit(ref.current, () => props.onClose(picked.current))
+  const close = () => exit(ref.current, onClose)
   const outside = useEffectEvent((event: MouseEvent) => {
     if (!ref.current?.contains(event.target as Node)) close()
   })
@@ -95,7 +113,7 @@ export function QuestionPopover({ title = 'Attach question', ...props }: PickerP
         if ((event.target as Element).closest('[data-close]')) close()
       }}
     >
-      <Chooser {...props} title={title} onPick={(x) => (picked.current = x)} />
+      {children}
     </div>
   )
 }
