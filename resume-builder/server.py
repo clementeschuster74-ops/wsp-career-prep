@@ -749,9 +749,12 @@ class Handler(BaseHTTPRequestHandler):
             values = self.headers.get_all('CF-Connecting-IP', [])
             if len(values) == 1:
                 try:
-                    return trusted_ip(values[0], '', ())
+                    ip = ipaddress.ip_address(trusted_ip(values[0], '', ()))
                 except ValueError:
                     pass
+                else:
+                    # One IPv6 visitor usually holds a whole /64 and could take a fresh address per request.
+                    return str(ipaddress.ip_network(f'{ip}/64', strict=False)) if ip.version == 6 else str(ip)
         forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
         return trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
 
@@ -939,8 +942,8 @@ class Handler(BaseHTTPRequestHandler):
         # Proxied requests and every other body read take a slot, so at most WSP_MAX_REQUESTS bodies sit in memory;
         # static GETs never wait for one.
         if self.command == 'POST' or path == '/version' or path.startswith(('/api/', '/coach-api/', '/fonts/')):
-            key = self.client_key()
-            if key:  # One visitor can't hold every slot, for instance by sending bodies slowly.
+            key = self.client_key() if self.command == 'POST' else None
+            if key:  # One visitor can't hold every slot by sending bodies slowly; page loads (fonts, GETs) stay free.
                 if not self.server.controls.hold(key):
                     return self.admission_error(503, 1)
                 self.client_held = key
@@ -977,7 +980,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
             return self.proxy(self.server.interview_port)
-        if path in DOC_RENDERS and (self.limited('render', 'all', 600, 600) or self.address_limited('render-ip', 30)):
+        if path in DOC_RENDERS and (self.limited('render', 'all', 600, 600) or self.address_limited('render-ip', 60)):
             return self.admission_error(429, 60)
         if path.startswith(('/api/', '/fonts/')):
             return self.proxy()
