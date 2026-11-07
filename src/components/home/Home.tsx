@@ -38,13 +38,7 @@ import { ScoreTrend } from '@/components/report/ScoreTrend'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { dayKey, practiceDays, streakState } from '@/data/activity'
 import { MOCKS, mockKindOf, mockKindOfSetup, mockResult } from '@/data/behavioral'
-import {
-  CHAPTER_SHORT,
-  CURRICULA,
-  chaptersFor,
-  type Chapter,
-  type Role,
-} from '@/data/curriculum'
+import { CHAPTER_SHORT, CURRICULA, chaptersFor, type Chapter, type Role } from '@/data/curriculum'
 import {
   drillSetQuestions,
   drillSetUrl,
@@ -91,7 +85,7 @@ import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
 import { useWeakLessons } from '@/lib/weakLessons'
 import gradCap from '@/assets/home/grad-cap.webp'
-import student from '@/assets/home/next-step-student.webp'
+import heroArt from '@/assets/home/next-step-hero.webp'
 import { AchievementsCard, AllAchievements } from './Achievements'
 import { PathMap } from './PathMap'
 import { itemName } from './stages'
@@ -154,9 +148,8 @@ function useTitleFocus() {
   return title
 }
 
-// In three columns the first screen fills the window down to Your progress, which starts just
-// below it: the second row of tiles takes the height to spare (lists keep their rows tight, the
-// weekly goal's ring grows), so there's neither a gap above Your progress nor a card cut off.
+// Every card takes its content's height, so Home looks the same at any window height and simply
+// scrolls: nothing stretches to fill the screen, and nothing fades or is cut off at its edge.
 
 function Overview() {
   const { progress, role, r, here, items } = usePath()
@@ -173,7 +166,7 @@ function Overview() {
 
   return (
     <div className="home @container mx-auto pt-8 pb-16">
-      <div className="@2xl:flex @2xl:min-h-[calc((100dvh-var(--app-nav-height,0px)-2.5rem)/var(--home-zoom)-2rem)] @2xl:flex-col">
+      <div>
         {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1
@@ -196,7 +189,7 @@ function Overview() {
         <StatStrip progress={progress} role={role} r={r} className="mt-4" />
 
         {/* Two rows of three: Your next step, Quick actions and Upcoming; then Study, Achievements
-            and the weekly goal, taking the height to spare. Narrower, two columns, then one. */}
+            and the weekly goal. Narrower, two columns, then one. */}
         <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.5fr_1fr_1fr]">
           <NextStep
             stage={here}
@@ -209,7 +202,7 @@ function Overview() {
           {/* The row's height is the others': Upcoming's list or form scrolls in its card */}
           <Upcoming progress={progress} className="@2xl:contain-size" />
         </div>
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:flex-1 @2xl:grid-cols-[1.3fr_1fr_0.9fr]">
+        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.3fr_1fr_0.9fr]">
           <Study role={role} progress={progress} className="@xl:col-span-2 @2xl:col-span-1" />
           <AchievementsCard />
           <WeeklyGoal progress={progress} />
@@ -234,7 +227,6 @@ function Overview() {
           <ByTopic topics={r.card.topics} className="@4xl:col-span-2" />
         </div>
       </section>
-      <PageFade />
     </div>
   )
 }
@@ -249,8 +241,6 @@ const onPhoneChange = (changed: () => void) => {
 const usePhone = () =>
   useSyncExternalStore(onPhoneChange, () => window.matchMedia?.(PHONE).matches ?? false)
 
-// The page fades into the window's bottom edge while there's more below, so a card is never
-// sliced there; at the end it rests in the page's bottom padding, over nothing.
 // The greeting's accent: three short cyan strokes, as the design draws them
 function Sparkle() {
   return (
@@ -268,6 +258,8 @@ function Sparkle() {
   )
 }
 
+// The page fades into the window's bottom edge while there's more below, so a card is never
+// sliced there; at the end it rests in the page's bottom padding, over nothing.
 function PageFade() {
   return (
     <div
@@ -449,11 +441,13 @@ function NextStep({
       )}
     >
       <img
-        src={student}
+        src={heroArt}
         alt=""
-        width={240}
-        height={218}
-        className="next-hero-art pointer-events-none absolute right-0 bottom-0 -z-10 h-full max-h-60 w-auto max-w-[48%] object-cover object-left max-[420px]:opacity-40"
+        width={1200}
+        height={600}
+        decoding="async"
+        fetchPriority="high"
+        className="next-hero-art pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[right_top]"
       />
       <div className="max-w-[58%] max-[420px]:max-w-none">
         <h2 id="next-title" className="text-[17px] font-bold text-white">
