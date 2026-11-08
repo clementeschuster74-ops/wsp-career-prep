@@ -4115,6 +4115,8 @@ async function runQualityReview() {
   } finally {
     if (qualityController === controller) qualityController = null;
   }
+  // The resume changed while this review ran: review the new version once editing stops.
+  if (!stateIsCurrent(stateToken)) scheduleQualityReview(store.stateToken());
   renderAnalysis();
 }
 

@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
 WORKSPACE_ID = sha256(str(PROJECT.resolve()).encode()).hexdigest()[:16]
 MAX_BODY = 32 * 1024 * 1024
+VISITOR_KEY = os.urandom(32)  # Keys the visitor hash sent to the Resume engine, so it can't be reversed to an address.
 BODY_GRACE = 30  # seconds a request body may take beyond its size at 16 KiB/s
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
@@ -177,8 +178,8 @@ def owner_store(environment):
 def body_limit(path):
     if path == '/_internal/ai-admission':
         return 1024
-    if path == '/api/job-watch':
-        return 4096
+    if path in {'/api/job-watch', '/api/jobs'}:
+        return 4096  # Small JSON the gateway reads itself, so it is never spooled to a file.
     if path == '/api/tracker':
         return 0  # A read: nothing is sent to it.
     if path == '/api/voice/transcribe':
@@ -706,7 +707,7 @@ class Handler(BaseHTTPRequestHandler):
         headers['X-Request-Id'] = self.request_id
         key = self.client_key()
         if key:  # Per-visitor caps in the Resume engine (coach_run); a hash, so it never sees the address.
-            headers['X-WSP-Visitor'] = sha256(key.encode()).hexdigest()[:32]
+            headers['X-WSP-Visitor'] = hmac.new(VISITOR_KEY, key.encode(), sha256).hexdigest()[:32]
         if body is not None:
             headers['Content-Length'] = str(self.body_length)
         headers['Origin'] = f'http://127.0.0.1:{port}'
@@ -964,6 +965,10 @@ class Handler(BaseHTTPRequestHandler):
             self.slot_admitted = True
         if self.command == 'POST' and not self.read_body(path):
             return
+        # One openings watch serves everyone: hosted visitors read it; only the owner turns it off or clears "New".
+        if (path == '/api/job-watch' and self.command == 'POST' and self.server.public_origin and not self.signed_in()
+                and body_field(self.request_body, 'action') != 'status'):
+            return self.error(403, 'Only the workspace owner can change the openings watch.')
         if self.command == 'POST':
             paid = paid_route(path, self.request_body)
             if paid:
@@ -996,12 +1001,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.admission_error(429, 60)
         # A refresh fetches every firm's job board, so visitors share a small allowance of them.
         if (path == '/api/jobs' and self.command == 'POST' and body_field(self.request_body, 'refresh') is True
-                and (self.limited('jobs-refresh', 'all', 60, 60) or self.address_limited('jobs-refresh-ip', 6))):
+                and (self.address_limited('jobs-refresh-ip', 6) or self.limited('jobs-refresh', 'all', 60, 60))):
             return self.admission_error(429, 60)
-        # One openings watch serves everyone: hosted visitors read it; only the owner turns it off or clears "New".
-        if (path == '/api/job-watch' and self.command == 'POST' and self.server.public_origin and not self.signed_in()
-                and body_field(self.request_body, 'action') != 'status'):
-            return self.error(403, 'Only the workspace owner can change the openings watch.')
         if path.startswith(('/api/', '/fonts/')):
             return self.proxy()
         if self.command not in {'GET', 'HEAD'}:
