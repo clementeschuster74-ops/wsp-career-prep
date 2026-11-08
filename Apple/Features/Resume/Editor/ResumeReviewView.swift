@@ -262,7 +262,7 @@ struct ResumeReviewView: View {
     }
 
     /// `ATS_CAPTION`.
-    static let atsCaption = "ATS score: how an applicant tracking system reads and ranks your PDF"
+    static let atsCaption = "Resume score: your content, layout and how an ATS reads your PDF"
     static let bankerCaption = "Resume score: how a first-round banker reads your resume"
 
     /// The caption's first words: the banker's, with why it is held down, else the ATS's.
@@ -572,7 +572,7 @@ struct ResumeReviewView: View {
         if let ratings = quality["ratings"], ratings.fields != nil {
             Section {
                 cardTitle("AI quality review")
-                Text("Rated against good \(field) resumes at your stage. This grade is separate from your ATS score.")
+                Text("Rated against good \(field) resumes at your stage. This grade is separate from your Resume score.")
                     .font(Self.secondary)
                     .foregroundStyle(.cardBody)
                 part("Quality grade", earned: quality["quality"].flatMap(ResumeReview.number), maximum: 100, summary: "")
@@ -674,7 +674,7 @@ struct ResumeReviewView: View {
     @ViewBuilder private func scoreParts(_ ats: JSONValue) -> some View {
         Section {
             // Beside the Resume score, this one is the PDF read-back alone, so it is named for it.
-            cardTitle(review.banker == nil ? "How your score adds up" : "How your ATS score adds up")
+            cardTitle("How your score adds up")
             ForEach(Array(Self.partsByPointsLost(ats["components"]?.items ?? []).enumerated()), id: \.offset) { _, component in
                 part(component.text("label"),
                      earned: component["earned"].flatMap(ResumeReview.number),
@@ -1245,7 +1245,7 @@ private struct ResumeCheckGroup: View {
     /// points (results are bands, never numbers).
     static func pointCopy(_ check: JSONValue) -> String {
         let effect = check["pointEffect"].flatMap(ResumeReview.number) ?? 0
-        if check["scored"]?.flagValue == true { return effect < 0 ? "Lowers your ATS score" : "Counts toward your ATS score" }
+        if check["scored"]?.flagValue == true { return effect < 0 ? "Lowers your Resume score" : "Counts toward your Resume score" }
         return check.text("evaluator") == "heuristic" ? "Advice · doesn’t change your score" : "Unscored"
     }
 }

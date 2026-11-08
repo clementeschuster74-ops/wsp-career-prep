@@ -57,7 +57,7 @@ let marginRefine = false;
 let saveTimer;
 let storageError;
 let analysisStateToken;
-// The AI quality review beside the ATS score (/api/quality-review): once per resume version, after a pause in editing.
+// The AI quality review beside the Resume score (/api/quality-review): once per resume version, after a pause in editing.
 let qualityReview = null;
 let fixAllRun = null;
 let qualityStateToken;
@@ -3618,9 +3618,9 @@ function jobMatchScore() {
   return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
 }
 
-// The number shown is the ATS score (the PDF read-back plus the rule checks), with AI on or off. The AI
+// The number shown is the Resume score (content, layout and the ATS read of the PDF), with AI on or off. The AI
 // quality grade is shown beside it and never changes it.
-const ATS_CAPTION = "ATS score: how an applicant tracking system reads and ranks your PDF";
+const ATS_CAPTION = "Resume score: your content, layout and how an ATS reads your PDF";
 function displayedScore() {
   return analysis?.ats?.score ?? null;
 }
@@ -3705,8 +3705,8 @@ function renderScoreShortcut({ failed = false } = {}) {
   const updating = score !== null && scoreUpdating();
   const match = jobMatchScore();
   const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
-  const spoken = `ATS score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
-  button.lastElementChild.innerHTML = `ATS score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
+  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
+  button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
   button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
   // Phones hide the preview shortcut; the Review tab carries the number instead.
@@ -3826,7 +3826,7 @@ function renderScoreHeader() {
   const match = jobMatchScore();
   const jobText = resume.target.jobText?.trim();
   const rings = {
-    resume: [score, `ATS score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
+    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
     job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
   };
   for (const [view, [value, name]] of Object.entries(rings)) {

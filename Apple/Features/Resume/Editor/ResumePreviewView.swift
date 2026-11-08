@@ -15,7 +15,7 @@ import SwiftUI
 // and Retry), since SwiftUI has no inline banner.
 //
 // Beside Zoom, the web's score shortcut (`renderScoreShortcut`) as a pill: the Review glyph and
-// "Resume score" (the "ATS score" without a banker block) and its band, no ring (clemente, 2026-10-16), which opens the Review tab.
+// "Resume score" and its band, no ring (clemente, 2026-10-16), which opens the Review tab.
 
 struct ResumePreviewView: View {
     let review: ResumeReview

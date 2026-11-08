@@ -1,4 +1,4 @@
-// ATS score breakdown, quality review and skill match markup (installed as app/wsp-ats-score.mjs).
+// Resume score breakdown, quality review and skill match markup (installed as app/wsp-ats-score.mjs).
 // Pure functions: app.js passes its own escapeHtml and the existing "Edit field" action.
 
 const MATCH_ORDER = ['missing', 'partial', 'matched', 'unsupported']
@@ -10,7 +10,7 @@ const MATCH_LABELS = {
 }
 const IMPORTANCE = { required: 'Required', preferred: 'Preferred' }
 
-// The ATS score's named parts under the score ring, one compact row each, the ones that lost the most points first
+// The Resume score's named parts under the score ring, one compact row each, the ones that lost the most points first
 // (data-full once every point is earned). The scoring method stays one tap away.
 export function scorePartsMarkup(ats, { escapeHtml }) {
   const parts = Array.isArray(ats?.components) ? ats.components : []
@@ -345,13 +345,13 @@ const CRITERIA = {
   polish: 'Polish',
 }
 
-// The AI quality review, beside the ATS score and not part of it: its grade and five ratings, shown on Whole page.
+// The AI quality review, beside the Resume score and not part of it: its grade and five ratings, shown on Whole page.
 // Its findings and spelling mistakes are rows in the sections they name (sectionChecks).
 export function qualityMarkup(review, { escapeHtml, fieldName }) {
   if (!review?.ratings) return ''
   return `<section class="ats-section" aria-labelledby="quality-title">
     <h4 id="quality-title">AI quality review</h4>
-    <p class="ats-note">Rated against good ${escapeHtml(fieldName || 'Finance')} resumes at your stage. This grade is separate from your ATS score.</p>
+    <p class="ats-note">Rated against good ${escapeHtml(fieldName || 'Finance')} resumes at your stage. This grade is separate from your Resume score.</p>
     <dl class="ats-parts"><div><dt>Quality grade</dt><dd class="ats-points">${Number(review.quality)} / 100</dd></div>${Object.entries(
       CRITERIA,
     )

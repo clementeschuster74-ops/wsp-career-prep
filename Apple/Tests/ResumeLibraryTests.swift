@@ -403,7 +403,7 @@ struct ResumeReviewRulesTests {
         #expect(ResumeReviewView.caption(review, scorable, kind: .resume, aiOn: false, generation: 0) == "Checking your resume…")
         #expect(ResumeReviewView.caption(review, scorable, kind: .job, aiOn: false, generation: 0)
             == "Paste a job description below to see your skill match.")
-        #expect(ResumeReviewView.spoken(review, scorable, generation: 0) == "ATS score unavailable")
+        #expect(ResumeReviewView.spoken(review, scorable, generation: 0) == "Resume score unavailable")
     }
 
     @Test func countsAndRanksTheSkillMatchAsTheWeb() {

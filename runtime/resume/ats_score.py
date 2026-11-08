@@ -485,7 +485,7 @@ def ats_block(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str
 
 
 READ_SHARE = 0.2  # of the ring's score; the banker's read of content and layout is the rest
-RING_EXPLANATION = ("A fifth of the score is what an applicant tracking system reads: the parse check and keywords, scored the way "
+RING_EXPLANATION = ("A fifth of the Resume score is what an applicant tracking system reads: the parse check and keywords, scored the way "
                     "the open-source Resume-Matcher scores a resume. Four fifths is a banker's read of the page: experience, education, "
                     "structure (white space at the bottom, roles with uneven bullets), polish (typos, bullets that stop partway along a "
                     "line), skills, and how cleanly it reads back. A resume can't score high on keywords alone. Each part shows its "
