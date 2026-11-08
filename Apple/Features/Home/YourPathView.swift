@@ -213,7 +213,7 @@ private struct PathStageSteps: View {
             Circle().fill(f.lip).offset(y: 7)
             Circle().fill(f.face)
             Image(icon: "lucide.trophy")
-                .font(.system(size: 36, weight: .medium))
+                .font(.system(size: 36, weight: .semibold))
                 .foregroundStyle(f.icon)
         }
         .frame(width: 80, height: 80)

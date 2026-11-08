@@ -220,7 +220,7 @@ struct MockQuestionCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if lit && multi == nil {
                     Image(icon: "lucide.corner-down-left")
-                        .font(.system(.footnote, weight: .medium))
+                        .font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(.iconMuted)
                         .accessibilityHidden(true)
                 }

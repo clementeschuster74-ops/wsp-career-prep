@@ -497,7 +497,7 @@ struct SearchRowLabel: View {
         HStack(alignment: wide ? .center : .top, spacing: wide ? 12 : 14) {
             // The web's 16 px icon at stroke 1.75 (SearchDialog.tsx:257-259); on iPhone Row v2's
             // 22 pt plain glyph in Muted.
-            MetaSymbol(row.kind.symbol, size: wide ? 16 : 22, weight: .regular)
+            MetaSymbol(row.kind.symbol, size: wide ? 16 : 22, weight: .semibold)
                 .foregroundStyle(style(wide ? .iconMuted : .muted, .secondary))
                 .frame(minWidth: wide ? 0 : 22, minHeight: wide ? 0 : 24)
             VStack(alignment: .leading, spacing: 2) {
@@ -622,7 +622,7 @@ private struct SearchEmptyView: View {
         let copy = SearchResults.empty(query)
         VStack(spacing: Space.snug) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 48, weight: .regular))
+                .font(.system(size: 48, weight: .medium))
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
             Text(copy.title)

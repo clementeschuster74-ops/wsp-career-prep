@@ -709,7 +709,7 @@ struct ActionRow: View {
             HStack(spacing: 14) {
                 // Lucide at stroke 2 is SF medium.
                 Image(icon: icon)
-                    .font(.system(size: iconSize, weight: .medium))
+                    .font(.system(size: iconSize, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .frame(width: iconSize)
                     .accessibilityHidden(true)

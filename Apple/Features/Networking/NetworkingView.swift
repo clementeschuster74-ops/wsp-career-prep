@@ -245,7 +245,7 @@ struct NetworkingView: View {
         // title is for VoiceOver only.
         return EmptyState(copy.title) {
             Image(icon: screen.section == .tasks ? "lucide.calendar-days" : "lucide.users-round")
-                .font(.system(size: 48, weight: .light))
+                .font(.system(size: 48, weight: .regular))
                 .foregroundStyle(.muted)
         } detail: {
             Color.clear.frame(width: 1, height: 1)

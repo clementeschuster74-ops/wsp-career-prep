@@ -420,7 +420,7 @@ private struct ResumeBulletRow: View {
     /// has Move up and Move down on the row instead.
     private var handle: some View {
         Image(systemName: "line.3.horizontal")
-            .font(.system(size: 20, weight: .regular))
+            .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(.iconMuted)
             .frame(width: 44, height: 44)
             .contentShape(.rect)

@@ -1317,7 +1317,7 @@ private struct DrillHeader: View {
             if let onOpenInCoach {
                 Button(action: onOpenInCoach) {
                     // ArrowUpRight alone, 18 px at a 2 stroke; its words are the tooltip and name.
-                    MetaSymbol("lucide.arrow-up-right", size: 18, weight: .medium)
+                    MetaSymbol("lucide.arrow-up-right", size: 18, weight: .semibold)
                         .foregroundStyle(.brand)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
@@ -1328,7 +1328,7 @@ private struct DrillHeader: View {
             }
             Button(action: onClose) {
                 // The web's X, 18 px at a 2 stroke.
-                MetaSymbol("lucide.x", size: 18, weight: .medium)
+                MetaSymbol("lucide.x", size: 18, weight: .semibold)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
@@ -1446,7 +1446,7 @@ struct DrillResultCard: View {
                         act(option.label)
                     } label: {
                         VStack(spacing: 6) {
-                            MetaSymbol(option.icon, size: 16, weight: .medium)
+                            MetaSymbol(option.icon, size: 16, weight: .semibold)
                             Text(option.label)
                                 .font(.inter(.medium, size: 13, relativeTo: .footnote))
                                 .multilineTextAlignment(.center)
@@ -1529,7 +1529,7 @@ struct DrillResultCard: View {
             // the web).
             if let cap = Self.capped(score) {
                 Button { showsCap = true } label: {
-                    MetaSymbol("lucide.lightbulb", size: 16, weight: .medium)
+                    MetaSymbol("lucide.lightbulb", size: 16, weight: .semibold)
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)

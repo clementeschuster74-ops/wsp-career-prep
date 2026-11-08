@@ -936,7 +936,7 @@ struct ComposerFileChips: View {
                 } label: {
                     // Lucide X at 16 px.
                     Image(icon: "lucide.x")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.inkStrong)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(.capsule)

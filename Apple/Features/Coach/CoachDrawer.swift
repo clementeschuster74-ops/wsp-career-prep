@@ -266,7 +266,7 @@ struct CoachDrawer: View {
     private func headerButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(icon: symbol)
-                .font(.system(size: icon, weight: .regular))
+                .font(.system(size: icon, weight: .semibold))
                 .foregroundStyle(.inkStrong)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
@@ -286,7 +286,7 @@ struct CoachDrawer: View {
         } label: {
             HStack(spacing: 14) {
                 Image(icon: symbol)
-                    .font(.system(size: icon, weight: .regular))
+                    .font(.system(size: icon, weight: .semibold))
                     .foregroundStyle(.inkStrong)
                     .frame(width: icon)
                     .accessibilityHidden(true)
@@ -363,7 +363,7 @@ struct CoachDrawer: View {
 
     private func rowIcon(_ symbol: String, color: Color) -> some View {
         Image(icon: symbol)
-            .font(.system(size: 18, weight: .regular))
+            .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: 44, height: 44)
             .contentShape(.rect)

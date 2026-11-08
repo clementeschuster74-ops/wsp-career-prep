@@ -574,7 +574,7 @@ private struct ProfileDetails: View {
     private func detail(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 8) {
             Image(icon: symbol)
-                .font(.system(size: 13, weight: .regular))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.iconMuted)
                 .frame(width: 16)
                 .accessibilityHidden(true)

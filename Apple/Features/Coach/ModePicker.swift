@@ -28,7 +28,7 @@ private func pickerMode(_ type: CoachMode.SessionType) -> CoachMode {
 /// The session type's icon at the design's 18 px (3d10cb7), stroke 2: its own glyph at 18 pt
 /// medium, or an SF symbol at 17 (SF draws a size larger than Lucide).
 private func modeIconFont(_ mode: CoachMode) -> Font {
-    .system(size: Image.isWebGlyph(mode.symbol) ? 18 : 17, weight: .medium)
+    .system(size: Image.isWebGlyph(mode.symbol) ? 18 : 17, weight: .semibold)
 }
 
 /// The web's 13.5 px label text, at the same size on every device and scaling with Dynamic Type.

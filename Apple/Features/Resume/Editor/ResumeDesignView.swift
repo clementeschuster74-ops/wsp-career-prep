@@ -122,7 +122,7 @@ struct ResumeDesignView: View {
                     .foregroundStyle(.inkStrong)
                 Spacer(minLength: 12)
                 Image(icon: expanded ? "lucide.minus" : "lucide.plus")
-                    .font(.system(size: 17, weight: .medium))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .accessibilityHidden(true)
             }

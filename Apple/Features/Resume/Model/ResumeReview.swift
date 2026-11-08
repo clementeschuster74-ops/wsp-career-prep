@@ -213,7 +213,7 @@ import Foundation
     }
 
     /// `scoreFindings`: every ATS field not read as written (contact details are checked locally and
-    /// never an AI target), then the quality review's findings and spelling mistakes. Plain strings
+    /// never an AI target, and a role with no written date has no fact for the Coach to use), then the quality review's findings and spelling mistakes. Plain strings
     /// only, the shape `/api/coach-run` accepts as `findings`; `id` is for the Fix buttons and stays
     /// out of the request (`withoutID`).
     static func findings(ats: JSONValue?, quality: JSONValue?) -> [JSONValue] {
@@ -225,7 +225,8 @@ import Foundation
             }
             found.append(.object(fields))
         }
-        for (index, field) in (ats?["fields"]?.items ?? []).enumerated() where field["ok"] == .bool(false) && field.text("group") != "contact" {
+        for (index, field) in (ats?["fields"]?.items ?? []).enumerated() where field["ok"] == .bool(false) && field.text("group") != "contact"
+            && (!field.text("expected").isEmpty || field.text("group") != "entry") {
             add("ats-\(index)", [("source", "ats"), ("label", field["label"]?.textValue), ("wrote", field["expected"]?.textValue),
                                   ("read", field["read"]?.textValue), ("problem", field["cause"]?.textValue),
                                   ("nodeId", field["nodeId"]?.textValue), ("field", field["field"]?.textValue)])

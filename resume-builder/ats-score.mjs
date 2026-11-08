@@ -10,6 +10,19 @@ const MATCH_LABELS = {
 }
 const IMPORTANCE = { required: 'Required', preferred: 'Preferred' }
 
+// A field you left empty is missing, not misread: say so plainly, and keep "not read as you wrote them" for text
+// that was written and came back different.
+function missingNote(misses, total) {
+  const missing = misses.filter((field) => !field.expected).length
+  const misread = misses.length - missing
+  return [
+    missing ? `${missing} of ${total} fields ${missing === 1 ? 'is' : 'are'} missing.` : '',
+    misread ? `${misread} of ${total} fields were not read as you wrote them.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
 // The ATS score's parts and what the parser read back from the exported PDF. fixAction(id) returns the
 // "Fix with AI" button for a miss (or nothing); ids come from scoreFindings, so a click finds the same miss.
 export function atsMarkup(ats, { escapeHtml, fieldAction, fixAction = () => '' }) {
@@ -39,22 +52,23 @@ export function atsMarkup(ats, { escapeHtml, fieldAction, fixAction = () => '' }
   const note = unchecked.length
     ? `We couldn’t read ${new Intl.ListFormat('en').format(parts)} from the file, so ${unchecked.length === 1 ? 'it wasn’t' : 'these weren’t'} checked.${checked ? ` ${read.length} of ${checked} checked fields were read as you wrote them.` : ''}`
     : misses.length
-      ? `${misses.length} of ${fields.length} fields were not read as you wrote them.`
+      ? missingNote(misses, fields.length)
       : `All ${fields.length} fields were read as you wrote them.`
-  // What to fix comes first; the scoring method stays one tap away.
-  return `${
-    fields.length
-      ? `<section class="ats-section" aria-labelledby="ats-read-title">
+  // What to fix comes first: fields not read as written, else the parts that lost the most points. The scoring
+  // method stays one tap away.
+  const readSection = fields.length
+    ? `<section class="ats-section" aria-labelledby="ats-read-title">
     <h4 id="ats-read-title">What an ATS reads from your PDF</h4>
     <p class="ats-note">${note}</p>
     ${misses.length + unchecked.length ? `<ul class="ats-fields">${[...misses, ...unchecked].map(row).join('')}</ul>` : ''}
     ${read.length ? `<details class="ats-read"><summary>Read as written (${read.length})</summary><ul class="ats-fields">${read.map(row).join('')}</ul></details>` : ''}
   </section>`
-      : ''
-  }
-  <section class="ats-section" aria-labelledby="ats-parts-title">
+    : ''
+  const lost = (part) => Number(part.max) - Number(part.earned)
+  const partsSection = `<section class="ats-section" aria-labelledby="ats-parts-title">
     <h4 id="ats-parts-title">How your score adds up</h4>
-    <dl class="ats-parts">${(ats.components || [])
+    <dl class="ats-parts">${[...(ats.components || [])]
+      .sort((a, b) => lost(b) - lost(a))
       .map((part) => {
         // A thin bar under the name and points, full once every point is earned
         const earned = Number(part.earned)
@@ -68,6 +82,7 @@ export function atsMarkup(ats, { escapeHtml, fieldAction, fixAction = () => '' }
       .join('')}</dl>
     ${ats.explanation ? `<details class="ats-read"><summary>How it’s scored</summary><p class="ats-note">${escapeHtml(ats.explanation)}</p></details>` : ''}
   </section>`
+  return misses.length + unchecked.length ? readSection + partsSection : partsSection + readSection
 }
 
 // "Required 4/6 · Preferred 2/3"; groups without requirements are left out.
@@ -98,7 +113,7 @@ export function jobMatchMarkup(match, { escapeHtml }) {
       return `<li class="requirement" data-status="${escapeHtml(requirement.status)}">
       <p class="requirement-text">${escapeHtml(requirement.text)}</p>
       <p class="requirement-meta"><strong>${MATCH_LABELS[requirement.status] || escapeHtml(requirement.status)}</strong>${notes.map((note) => ` · ${note}`).join('')}</p>
-      ${evidence.length ? `<details class="requirement-evidence"><summary>Where it appears (${evidence.length})</summary><ul>${evidence.map((item) => `<li><button type="button" class="text-button" data-issue-node="${escapeHtml(item.nodeId)}" data-issue-field="${escapeHtml(item.field)}">${escapeHtml(item.text.slice(0, 140))}</button></li>`).join('')}</ul></details>` : ''}
+      ${evidence.length ? `<details class="requirement-evidence"><summary>Where it appears (${evidence.length})</summary><ul>${evidence.map((item) => `<li><button type="button" class="text-button" data-issue-node="${escapeHtml(item.nodeId)}" data-issue-field="${escapeHtml(item.field)}">${escapeHtml(item.text)}</button></li>`).join('')}</ul></details>` : ''}
     </li>`
     })
     .join('')
@@ -117,7 +132,12 @@ export function scoreFindings(ats, review) {
       ),
     })
   ;(ats?.fields || []).forEach((field, index) => {
-    if (field.ok === false && field.group !== 'contact')
+    // A date that isn't on the resume has no fact for the Coach to use, like a missing contact detail.
+    if (
+      field.ok === false &&
+      field.group !== 'contact' &&
+      (field.expected || field.group !== 'entry')
+    )
       add(`ats-${index}`, {
         source: 'ats',
         label: field.label,

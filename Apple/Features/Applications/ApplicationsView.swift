@@ -43,7 +43,7 @@ struct ApplicationsView: View {
             programs($router.applicationsView.program)
             if shown.isEmpty {
                 EmptyState(ApplicationsLogic.empty(view)) {
-                    Image(icon: "lucide.search").font(.system(size: 40, weight: .light)).foregroundStyle(.muted)
+                    Image(icon: "lucide.search").font(.system(size: 40, weight: .regular)).foregroundStyle(.muted)
                 }
             } else if regular {
                 ApplicationsTable(groups: shown, program: view.program, folds: $folds)
