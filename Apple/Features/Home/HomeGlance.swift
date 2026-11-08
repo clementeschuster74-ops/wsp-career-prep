@@ -288,8 +288,9 @@ struct LevelBarItem: View {
                 ProgressView(value: share)
                     .progressViewStyle(MeterStyle(track: .progressSoft, height: 10, fill: .progress))
                     .frame(width: 44)
-                DuotoneIcon("crown", fill: report.technical.done ? Color.tierAlways : Color.tab,
-                            outline: report.technical.done ? .inkStrong : .iconFaint, size: 22, scales: false)
+                // The crown in the app's duotone: Prep Cyan over its soft tint, gold once it's won.
+                DuotoneIcon("crown", fill: report.technical.done ? Color.tierAlways : Color.brandSoft,
+                            outline: report.technical.done ? .inkStrong : .brand, size: 22, scales: false)
             }
             .fixedSize()
             .frame(minWidth: 44, minHeight: 44, alignment: .leading)
