@@ -53,6 +53,8 @@ titled["target"] = dict(titled.get("target", {}), role=section(titled, "experien
 parts = {c["id"]: c for c in read_back(titled)["components"]}
 assert list(parts) == ["parse", "keywords", "skills", "title", "sections", "dates"] and sum(c["max"] for c in parts.values()) == 100, parts
 assert parts["title"]["earned"] == parts["title"]["max"] and 0 < parts["skills"]["earned"] < parts["skills"]["max"], parts
+titled["target"]["role"] = "2027 " + titled["target"]["role"].split(",")[0] + " – Healthcare"  # class year and group aren't searched
+assert earned(read_back(titled), "title") == top(read_back(titled), "title"), read_back(titled)["components"]
 titled["target"]["role"] = "Equity Research Associate"
 assert earned(read_back(titled), "title") < top(read_back(titled), "title") / 2
 # Dates in two formats lose part of the date-format points.
@@ -71,6 +73,7 @@ assert len(rows) == 1 and "has no dates" in rows[0]["cause"] and earned(read_bac
 
 hostile = deepcopy(demo)
 section(hostile, "experience")["title"] = "Stuff I Did"
+assert read_back(hostile)["checks"][0]["status"] == "fail"  # Experience itself unrecognized fails, whatever it's called
 section(hostile, "experience")["entries"][0]["date"] = "August 2024 – July 2024"
 worse = read_back(hostile)
 misses = {row["label"]: row for row in worse["fields"] if not row["ok"]}

@@ -195,6 +195,20 @@ assert.deepEqual(
 )
 assert.equal(page.issues[1].issue, null, 'a finding without a field has no Resolve')
 assert.deepEqual(page.passed, ['An ATS reads all of your text', 'One page'])
+const garbled = {
+  ...analysis,
+  ats: {
+    ...analysis.ats,
+    fields: [
+      ...analysis.ats.fields,
+      { group: 'text', label: 'Unreadable characters', ok: false, cause: 'x' },
+    ],
+  },
+}
+assert.ok(
+  !sectionChecks(resume, garbled, review).at(-1).passed.includes('An ATS reads all of your text'),
+  'a text miss on the page never also passes as all text read',
+)
 const resolveAction = (issue) =>
   `<button data-issue-node="${issue.nodeId}" data-issue-field="${issue.field}">Resolve</button>`
 const step = sectionStepMarkup(steps, 1, {

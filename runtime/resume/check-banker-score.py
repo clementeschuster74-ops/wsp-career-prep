@@ -120,7 +120,8 @@ assert "gpa" not in {f["rule"] for f in detail_gpa["findings"]}, detail_gpa["fin
 flags(set_field(EDU, "degree", "Business (undecided)"), "degree", "education", node_id=EDU)
 for short in ("BBA in Accounting, Minor in Economics", "B.S. in Finance", "BA, Economics"):
     flags(set_field(EDU, "degree", short), "degree-abbreviation", "education", node_id=EDU)
-assert "degree-abbreviation" not in {f["rule"] for f in edited(set_field(EDU, "degree", "Bachelor of Science in Finance (BS)"))["findings"]}
+for written in ("Bachelor of Science in Finance (BS)", "Bachelor of Arts in Economics, BA"):  # already spelled out
+    assert "degree-abbreviation" not in {f["rule"] for f in edited(set_field(EDU, "degree", written))["findings"]}, written
 assert finding(edited(set_field(EDU, "date", "2027")), "graduation-date")["points"] == 1
 assert finding(edited(set_field(EDU, "date", "")), "graduation-date")["points"] == 2
 flags(lambda r: node(r, EDU)["details"].pop(0), "honors", "education")
@@ -269,4 +270,12 @@ assert len(spelled) == 1 and "“finacial”" in spelled[0]["problem"] and "“b
 # Finance concepts listed under their own heading with no bullet behind them read as padding; shown in a bullet, they don't.
 deal_skills = lambda resume: resume["sections"].append(skills_section("Deal Skills", "DCF, LBO, M&A"))
 assert "LBO" in finding(edited(deal_skills, DEMOS["demo-03-brandon-mills"]), "unbacked-skills")["problem"]
-assert "unbacked-skills" not in {f["rule"] for f in edited(deal_skills)["findings"]}  # Avery's bullets show her models
+backed_skills = lambda resume: resume["sections"].append(skills_section("Deal Skills", "DCF, LBO"))
+assert "unbacked-skills" not in {f["rule"] for f in edited(backed_skills)["findings"]}  # Avery's bullets show her DCF and LBO
+assert "M&A" in finding(edited(deal_skills), "unbacked-skills")["problem"]  # but no M&A work
+# Each listed concept needs its own bullet: one "valuation" bullet doesn't back DCF and LBO.
+first_bullet = lambda r: next(b for s in r["sections"] if s["type"] == "experience" for e in s["entries"] for b in e.get("bullets", []))
+valued = lambda r: (r["sections"].append(skills_section("Deal Skills", "Valuation, DCF, LBO")),
+                    first_bullet(r).update(text="Supported valuation work for two sell-side clients"))
+hit = finding(edited(valued, DEMOS["demo-03-brandon-mills"]), "unbacked-skills")
+assert "DCF" in hit["problem"] and "LBO" in hit["problem"] and "Valuation" not in hit["problem"], hit

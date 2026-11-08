@@ -34,6 +34,7 @@ STALE = 2 * REFRESH
 KEEP_CLOSED_DAYS = 400
 MAX_JOBS = 5000  # About 1.5 MB of JSON.
 WORKERS = 4
+EMPTY_READS = 3  # an empty board is believed (its postings closed) only after this many empty reads in a row
 ERROR = "Could not refresh this firm's openings."
 SOURCES_FILE = Path(__file__).resolve().parent / 'tracker_sources.json'
 
@@ -772,7 +773,10 @@ class Tracker:
             jobs = collect(src, self.client(time.monotonic() + BUDGET))
             with self.lock:
                 listed = any(src['id'] in job['src'] and not job['closed'] for job in self.state['jobs'].values())
-            if not jobs and listed:  # An empty reply is unknown, not every posting at the bank closing at once.
+                st = self.source_state(src['id'])
+                st['empty'] = st.get('empty', 0) + 1 if not jobs and listed else 0
+                doubted = 0 < st['empty'] < EMPTY_READS
+            if doubted:  # One empty reply is more likely an outage than every posting closing at once; repeated, it's real.
                 raise FeedError('The board listed no postings.')
         except Exception as error:  # A board that fails keeps its last good postings.
             with self.lock:

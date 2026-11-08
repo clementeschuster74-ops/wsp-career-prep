@@ -353,12 +353,16 @@ def _match(resume: dict, text: str, fmt: dict) -> dict:
     unread = unread_parts(resume)  # a section the importer couldn't read is never charged as missing
     sections = [s for s in resume["sections"] if s["id"] in visible and s["type"] != "personal" and (_has_text(s) or s["id"] in unread)]
     role = target.get("role", "").strip() if target.get("jobText", "").strip() else ""
-    if role:  # a recruiter's title search: the job's exact title anywhere a parser read, else words shared with your role titles
+    # A recruiter's title search: the posting's title without its class year or group ("2027 Investment Banking Summer
+    # Analyst – Industrials" searches "Investment Banking Summer Analyst") anywhere a parser read, else the share of its
+    # words in your role titles, at most half.
+    core = re.sub(r"\b(?:19|20)\d{2}\b", "", re.split(r"\s[–—-]\s|[,|(:]", role)[0]).strip() if role else ""
+    if core:
         titles = " ".join(e.get("role", "") for s in sections for e in s.get("entries", []) if e["id"] in visible)
         words = lambda value: set(re.findall(r"[\w&]+", value.lower())) - TITLE_STOPWORDS
-        exact = _job_phrase_present(_norm(role), text)
-        share = 100.0 if exact else 50 * len(words(role) & words(titles)) / max(1, len(words(role)))
-        parts["title"] = (share, f"The job title “{role}” " + ("appears on your resume" if exact else
+        exact = _job_phrase_present(_norm(core), text)
+        share = 100.0 if exact else 50 * len(words(core) & words(titles)) / max(1, len(words(core)))
+        parts["title"] = (share, f"The job title “{core}” " + ("appears on your resume" if exact else
                           "doesn't appear as written; recruiters search titles word for word"))
     kinds = {heading_kind(s.get("title", ""), typos=False) for s in sections}
     personal = _personal(resume) or {}
@@ -381,7 +385,7 @@ def _match(resume: dict, text: str, fmt: dict) -> dict:
     return parts
 
 
-def _parse_checks(rows: list, text: str) -> list[dict]:
+def _parse_checks(rows: list, text: str, experience_id: str | None) -> list[dict]:
     """Resume-Matcher's parse checks, read from the read-back rows: failed and warned checks, each with its severity."""
     bad = lambda group: [row for row in rows if row["group"] == group and row["ok"] is False]
     checks = [("high", "fail", "Almost no text reads back from your PDF")] if len(text.strip()) < 50 else []
@@ -397,7 +401,7 @@ def _parse_checks(rows: list, text: str) -> list[dict]:
         checks.append(("high", "fail", "Much of the PDF's text can't be turned back into characters"))
     headings = bad("section")
     if headings:
-        checks.append(("medium", "fail" if len(headings) > 1 or any("xperience" in row["label"] for row in headings) else "warn",
+        checks.append(("medium", "fail" if len(headings) > 1 or any(row["nodeId"] == experience_id for row in headings) else "warn",
                        f"{_plural(len(headings), 'heading')} not recognized"))
     entries = [row for row in rows if row["group"] == "entry"]
     misses = bad("entry")
@@ -431,7 +435,9 @@ def ats_read(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str)
         parse, summary = 0, cause
     else:
         details = [_contact(resume, parsed, rows), _sections(resume, text, rows), _entries(resume, parsed, today, rows), _text(resume, text, rows)]
-        checks = _parse_checks(rows, text)
+        # Resume-Matcher fails the headings check when Experience itself isn't recognized: the first experience section.
+        experience_id = next((s["id"] for s in resume["sections"] if s["type"] == "experience" and not s.get("hidden")), None)
+        checks = _parse_checks(rows, text, experience_id)
         parse = max(0, 100 - sum(PENALTY[c["severity"]] / (1 if c["status"] == "fail" else 2) for c in checks))
         details = [d for d in details if d]
         summary = "; ".join(c["problem"] for c in checks) or "; ".join([details[0]] + [d[0].lower() + d[1:] for d in details[1:]])

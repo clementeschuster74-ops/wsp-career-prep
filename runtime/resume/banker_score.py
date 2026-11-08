@@ -114,6 +114,10 @@ HIGH_SCHOOL = re.compile(r"high school|secondary school|\bdiploma\b|\bged\b|\bpr
 VAGUE_DEGREE = re.compile(r"undecided|undeclared|some college|currently attending|general studies", re.I)
 DEGREE_NAMES = {"BBA": "Bachelor of Business Administration", "BS": "Bachelor of Science", "BSBA": "Bachelor of Science in Business Administration",
                 "BA": "Bachelor of Arts", "BCOM": "Bachelor of Commerce", "BCOMM": "Bachelor of Commerce"}
+# One name per finance concept, so "DCF" in Skills is backed by a bullet about a "discounted cash flow" model.
+CONCEPT_KEYS = (("dcf", r"dcf|discounted"), ("lbo", r"lbo|leveraged"), ("m&a", r"m&a|acquisitions"), ("comps", r"comps|comparable"),
+                ("precedents", r"precedent"), ("merger model", r"accretion|merger model"), ("three-statement", r"three|3-"),
+                ("valuation", r"valuation"), ("financial modeling", r"financial model"))
 DEGREE_SHORT = re.compile(r"\b(?:B\.?B\.?A|B\.?S\.?B\.?A|B\.?S|B\.?A|B\.?Com{1,2})\b\.?(?=\s|,|$)")
 HONORS = re.compile(r"honou?rs|dean['’]?s list|scholar|cum laude|award|fellow|merit|prize|valedictorian|phi beta kappa", re.I)
 GPA = re.compile(r"(?<![\d.])([0-4]\.\d{1,3})(?:\s*/\s*(\d(?:\.\d+)?))?")
@@ -328,7 +332,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         elif VAGUE_DEGREE.search(degree):
             add("degree", f"“{degree}” doesn't name a degree and major. Write the degree you're working toward, such as Bachelor of Science in Finance.",
                 main["id"], "degree", 1, "minor")
-        elif short := DEGREE_SHORT.search(degree):
+        elif not re.search(r"bachelor|master", degree, re.I) and (short := DEGREE_SHORT.search(degree)):
             add("degree-abbreviation", f"Spell out “{short.group(0)}”: write {DEGREE_NAMES[short.group(0).replace('.', '').upper()]}, as banks' resume books do.",
                 main["id"], "degree")
         shown = display_entry_date(main, fmt) if main.get("date", "").strip() else ""
@@ -545,15 +549,20 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         add("soft-skills", f"Cut soft skills such as “{soft[1][0]}” from Skills: a banker looks for tools and languages there and judges the rest from your experience.",
             soft[0]["id"], "value")
     # Finance concepts belong in the experience that used them; listed alone (say under "Deal Skills") they read as padding.
-    listed = sorted({m.group(0) for m in FIN_CONCEPT.finditer(text)}, key=str.lower)
+    concept = lambda found: next(key for key, pattern in CONCEPT_KEYS if re.search(pattern, found, re.I))
     shown = " ".join(b.get("text", "") for _, b in bullets)
-    if listed and not FIN_CONCEPT.search(shown):
-        add("unbacked-skills", f"Your skills list names {', '.join(listed[:3])}, but no experience bullet shows that work. Put each in the bullet "
-            "about the deal, model or project where you did it, or cut it.", skills[0][1]["id"], "value")
+    backed = {concept(m.group(0)) for m in FIN_CONCEPT.finditer(shown)} | ({"financial modeling"} if re.search(r"\bmodel", shown, re.I) else set())
+    listed = {}  # each concept the skills list names that no bullet shows, as first written
+    for m in FIN_CONCEPT.finditer(text):
+        if concept(m.group(0)) not in backed:
+            listed.setdefault(concept(m.group(0)), m.group(0))
+    if listed:
+        add("unbacked-skills", f"Your skills list names {', '.join(list(listed.values())[:3])}, but no experience bullet shows that work. Put each "
+            "in the bullet about the deal, model or project where you did it, or cut it.", skills[0][1]["id"], "value")
     for issue in issues.get("skills-stuffing", [])[:1]:
         add("skills-stuffing", "Trim the skills list to the tools your experience shows, each once; a long keyword list reads as padding.", issue["nodeId"], issue["field"])
 
-    # Readable by ATS (10): the read-back parts of the ATS score only; its content checks are already counted above.
+    # Readable by ATS (10): the fields the ATS parse check couldn't read back from the exported PDF.
     fields = ats["fields"]
     checked = [row for row in fields if row["ok"] is not None and row["expected"]]
     unread = any(row["label"] == "Exported PDF" for row in fields) or not checked
