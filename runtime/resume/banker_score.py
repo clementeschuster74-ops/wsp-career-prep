@@ -36,7 +36,7 @@ RULES = {
     "no-education": ("education", "critical", 15, 15), "school": ("education", "major", 2, 2), "degree": ("education", "major", 2, 2),
     "graduation-date": ("education", "major", 2, 2), "gpa": ("education", "major", None, 6), "honors": ("education", "minor", 1, 1),
     "coursework": ("education", "minor", 1, 1), "education-first": ("education", "major", 3, 3), "high-school": ("education", "minor", 2, 2),
-    "summary-section": ("structure", "major", None, 7), "references": ("structure", "major", 3, 3), "personal-details": ("structure", "major", 3, 3),
+    "summary-section": ("structure", "major", None, 10), "references": ("structure", "major", 3, 3), "personal-details": ("structure", "major", 3, 3),
     "casual-heading": ("structure", "major", 3, 6), "nonstandard-heading": ("structure", "minor", 1, 2), "interests-section": ("structure", "minor", 2, 2),
     "coursework-section": ("structure", "minor", 2, 2), "long-coursework": ("structure", "minor", 1, 1), "section-order": ("structure", "minor", 2, 2),
     "empty-section": ("structure", "major", 2, 4), "one-page": ("structure", "major", 5, 5), "unplaced-text": ("structure", "major", 5, 5),
@@ -51,7 +51,7 @@ RULES = {
     "location-format": ("polish", "minor", 1, 1), "role-location": ("polish", "minor", 1, 1), "tense": ("polish", "minor", 1, 1),
     "technical-skills": ("skills", "major", None, 2), "credentials": ("skills", "minor", 1, 1), "interests": ("skills", "minor", 1, 1),
     "soft-skills": ("skills", "minor", 1, 1), "skills-stuffing": ("skills", "major", 2, 2), "unbacked-skills": ("structure", "major", 4, 4),
-    "half-line": ("polish", None, None, 10), "uneven-roles": ("structure", "major", 4, 4), "page-fill": ("structure", None, None, 6),
+    "half-line": ("polish", None, None, 10), "uneven-roles": ("structure", "major", 4, 4), "page-fill": ("structure", None, None, 10), "degree-abbreviation": ("education", "major", 3, 3),
     "read-back": ("ats", "major", None, 10),
 }
 
@@ -112,6 +112,9 @@ SLANG_HANDLE = re.compile(r"(?:^|[._+-])(?:money|cash|rich|baller|boss|king|quee
                           r"|party|lover|crazy|killer|ninja|thug|stud|beast|legend|savage|yolo|420|69)(?:$|[._+-]|\d)", re.I)
 HIGH_SCHOOL = re.compile(r"high school|secondary school|\bdiploma\b|\bged\b|\bprep(?:aratory)? school", re.I)
 VAGUE_DEGREE = re.compile(r"undecided|undeclared|some college|currently attending|general studies", re.I)
+DEGREE_NAMES = {"BBA": "Bachelor of Business Administration", "BS": "Bachelor of Science", "BSBA": "Bachelor of Science in Business Administration",
+                "BA": "Bachelor of Arts", "BCOM": "Bachelor of Commerce", "BCOMM": "Bachelor of Commerce"}
+DEGREE_SHORT = re.compile(r"\b(?:B\.?B\.?A|B\.?S\.?B\.?A|B\.?S|B\.?A|B\.?Com{1,2})\b\.?(?=\s|,|$)")
 HONORS = re.compile(r"honou?rs|dean['’]?s list|scholar|cum laude|award|fellow|merit|prize|valedictorian|phi beta kappa", re.I)
 GPA = re.compile(r"(?<![\d.])([0-4]\.\d{1,3})(?:\s*/\s*(\d(?:\.\d+)?))?")
 PRESENT_WORD = re.compile(r"present|current|now|today|ongoing")
@@ -325,6 +328,9 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         elif VAGUE_DEGREE.search(degree):
             add("degree", f"“{degree}” doesn't name a degree and major. Write the degree you're working toward, such as Bachelor of Science in Finance.",
                 main["id"], "degree", 1, "minor")
+        elif short := DEGREE_SHORT.search(degree):
+            add("degree-abbreviation", f"Spell out “{short.group(0)}”: write {DEGREE_NAMES[short.group(0).replace('.', '').upper()]}, as banks' resume books do.",
+                main["id"], "degree")
         shown = display_entry_date(main, fmt) if main.get("date", "").strip() else ""
         span = _span(shown, today) if shown else None
         if not shown:
@@ -369,7 +375,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
             fluff = any(i["nodeId"] in {e["id"] for e in s.get("entries", [])} for i in issues.get("summary-fluff", []))
             add("summary-section", (f"Remove the {heading} section: a banker skips it, and it takes the space your experience needs."
                                     if student else f"Cut the {heading} section{' and its stock phrases' if fluff else ''}: a banker skips it and reads your experience, which already says it."),
-                s["id"], "title", 7 if student else 6 if fluff else 4, "major" if student or fluff else "minor")
+                s["id"], "title", 10 if student else 6 if fluff else 4, "major" if student or fluff else "minor")
             kinds.append("summary")
         elif REFERENCES.fullmatch(heading):
             kinds.append("references")
@@ -578,7 +584,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
     empty = _empty_bottom(layout.get("pdf"), resolve_design(_presentation(resume))["page"])
     if empty is not None and empty >= 0.1:
         add("page-fill", f"About {round(empty * 100)}% of the page is empty at the bottom. Add a real detail, project or skills line so the "
-            "page looks complete.", None, None, 2 if empty < 0.15 else 4 if empty < 0.25 else 6)
+            "page looks complete.", None, None, 2 if empty < 0.15 else 4 if empty < 0.25 else 7 if empty < 0.4 else 10)
 
     # One finding per id (the first), before any points are charged; then caps per rule, then per component:
     # every lost point is one finding's, and the findings add up to what's lost.

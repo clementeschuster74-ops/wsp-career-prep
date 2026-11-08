@@ -350,9 +350,12 @@ turn carries.
   so it defaults to `deepseek-flash` (`DEEPSEEK_MODEL`, read only by Resume, overrides it), not
   the text-only `deepseek-v4-*` chat-completions names the Interview API and Coach share.
 - **Resume score.** The number is the ATS score (`ats_block` in `runtime/resume/ats_score.py`), with
-  AI on or off: the exported PDF is read back by the app's own parser and compared field by field
-  (contact 10, headings 10, roles and dates 15, readable text 10), plus keywords (30: the saved job's hard
-  skills, else the field's core skills) and 25% of the rule checks. Benchmarked on 50 resumes against a reference
+  AI on or off, scored the way the open-source Resume-Matcher (srbhr/Resume-Matcher, Apache-2.0) does. Parse
+  check (40): the exported PDF is read back by the app's own parser and compared field by field; from 100, a failed
+  check costs 30/12/4 by severity (no name or email, unreadable text / headings, roles and dates / minor) and a
+  warning half. Match (60): keywords 40%, the saved job's required skills 20% and title 15%, standard sections
+  (contact, Experience, Education, Skills; no summary required) 15%, one date format 10%; a part with nothing to
+  compare is left out and the rest reweighted. Writing quality is not in it. Benchmarked on 50 resumes against a reference
   ATS: `resume-builder/demo-resumes/benchmark/REPORT.md`. The AI quality
   review (`runtime/resume/quality_review.py`, `/api/quality-review`) is shown beside it as its own
   quality grade (the holistic grade: relevance 25, impact 25, clarity 15, structure 15, polish 20, minus 6
