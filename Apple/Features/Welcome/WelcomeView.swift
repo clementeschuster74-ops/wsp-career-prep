@@ -857,7 +857,7 @@ private struct StageArt: View {
                     Circle().fill(PathFace.done.lip).offset(y: 12)
                     Circle().fill(PathFace.done.face)
                     Image(icon: "lucide.trophy")
-                        .font(.system(size: 44, weight: .medium))
+                        .font(.system(size: 44, weight: .semibold))
                         .foregroundStyle(PathFace.done.icon)
                 }
                 .frame(width: 96, height: 96)
@@ -1212,7 +1212,7 @@ private struct TermRow: View {
     @ViewBuilder private var chevronMark: some View {
         if chevron {
             Image(icon: "lucide.chevron-right")
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.iconMuted)
                 .accessibilityHidden(true)
         }
@@ -1361,7 +1361,7 @@ private struct WelcomeNav<Trailing: View>: View {
             if let back {
                 Button(action: back) {
                     Image(icon: "lucide.arrow-left")
-                        .font(.system(size: 20, weight: .medium))
+                        .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(.inkStrong)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)

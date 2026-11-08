@@ -268,7 +268,7 @@ struct PlanLine: View {
         let words = StudyPlanRules.label(line)
         let content = HStack(spacing: 8) {
             Image(icon: "lucide.list-checks")
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.iconMuted)
                 .accessibilityHidden(true)
             switch line {
@@ -323,7 +323,7 @@ struct PlanLine: View {
 
     private func arrow(_ color: Color) -> some View {
         Image(icon: "lucide.arrow-right")
-            .font(.system(size: 15, weight: .regular))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(color)
             .accessibilityHidden(true)
     }

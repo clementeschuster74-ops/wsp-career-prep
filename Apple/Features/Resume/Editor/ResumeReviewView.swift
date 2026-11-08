@@ -262,7 +262,7 @@ struct ResumeReviewView: View {
     }
 
     /// `ATS_CAPTION`.
-    static let atsCaption = "ATS score: how a resume parser reads your file"
+    static let atsCaption = "ATS score: how an applicant tracking system reads and ranks your PDF"
     static let bankerCaption = "Resume score: how a first-round banker reads your resume"
 
     /// The caption's first words: the banker's, with why it is held down, else the ATS's.
@@ -428,8 +428,14 @@ struct ResumeReviewView: View {
             checksSection(analysis["checks"]?.items ?? [], title: "Content checks", resume: resume, aiOn: aiOn)
             if ResumeReview.scorable(resume) {
                 if let ats = analysis["ats"] {
-                    atsSection(ats, resume: resume, fixable: fixable)
-                    scoreParts(ats)
+                    // What to fix comes first: fields not read as written, else the parts that lost the most points.
+                    if Self.partsFirst(ats) {
+                        scoreParts(ats)
+                        atsSection(ats, resume: resume, fixable: fixable)
+                    } else {
+                        atsSection(ats, resume: resume, fixable: fixable)
+                        scoreParts(ats)
+                    }
                 }
                 if aiOn, review.reviewed == generation, let quality = review.quality {
                     qualitySections(quality, resume, fixable: fixable)
@@ -651,12 +657,25 @@ struct ResumeReviewView: View {
         .listRowBackground(Color.card)
     }
 
+    /// `atsMarkup`'s order: the parts list leads when no field is misread or unchecked.
+    static func partsFirst(_ ats: JSONValue) -> Bool {
+        !(ats["fields"]?.items ?? []).contains { $0["ok"] != .bool(true) }
+    }
+
+    /// `atsMarkup`'s order: the parts that lost the most points first, ties in their given order.
+    static func partsByPointsLost(_ parts: [JSONValue]) -> [JSONValue] {
+        func lost(_ part: JSONValue) -> Double {
+            (part["max"].flatMap(ResumeReview.number) ?? 0) - (part["earned"].flatMap(ResumeReview.number) ?? 0)
+        }
+        return parts.enumerated().sorted { lost($0.element) != lost($1.element) ? lost($0.element) > lost($1.element) : $0.offset < $1.offset }.map(\.element)
+    }
+
     /// How your score adds up: each part with its points and its own meter.
     @ViewBuilder private func scoreParts(_ ats: JSONValue) -> some View {
         Section {
             // Beside the Resume score, this one is the PDF read-back alone, so it is named for it.
             cardTitle(review.banker == nil ? "How your score adds up" : "How your ATS score adds up")
-            ForEach(Array((ats["components"]?.items ?? []).enumerated()), id: \.offset) { _, component in
+            ForEach(Array(Self.partsByPointsLost(ats["components"]?.items ?? []).enumerated()), id: \.offset) { _, component in
                 part(component.text("label"),
                      earned: component["earned"].flatMap(ResumeReview.number),
                      maximum: component["max"].flatMap(ResumeReview.number),
@@ -680,7 +699,7 @@ struct ResumeReviewView: View {
         if !all.isEmpty {
             Section {
                 cardTitle("What an ATS reads from your PDF")
-                Text(Self.atsNote(misses: misses.count, unchecked: unchecked.map(\.element), read: read.count, total: all.count))
+                Text(Self.atsNote(misses: misses.map(\.element), unchecked: unchecked.map(\.element), read: read.count, total: all.count))
                 ForEach(misses + unchecked, id: \.offset) { index, field in atsRow(field, index: index, resume: resume, fixable: fixable) }
                 if !read.isEmpty {
                     DisclosureGroup("Read as written (\(read.count))") {
@@ -693,9 +712,14 @@ struct ResumeReviewView: View {
     }
 
     /// `atsMarkup`'s note.
-    static func atsNote(misses: Int, unchecked: [JSONValue], read: Int, total: Int) -> String {
+    static func atsNote(misses: [JSONValue], unchecked: [JSONValue], read: Int, total: Int) -> String {
         guard !unchecked.isEmpty else {
-            return misses > 0 ? "\(misses) of \(total) fields were not read as you wrote them." : "All \(total) fields were read as you wrote them."
+            // `missingNote`: a field left empty is missing, not misread.
+            let missing = misses.filter { $0.text("expected").isEmpty }.count
+            let misread = misses.count - missing
+            let note = [missing > 0 ? "\(missing) of \(total) fields \(missing == 1 ? "is" : "are") missing." : "",
+                        misread > 0 ? "\(misread) of \(total) fields were not read as you wrote them." : ""].filter { !$0.isEmpty }.joined(separator: " ")
+            return note.isEmpty ? "All \(total) fields were read as you wrote them." : note
         }
         var parts: [String] = []
         for field in unchecked {
@@ -703,7 +727,7 @@ struct ResumeReviewView: View {
                 : "your \(field.text("label").replacingOccurrences(of: " heading", with: "", options: [.anchored, .backwards])) section"
             if !parts.contains(part) { parts.append(part) }
         }
-        let checked = misses + read
+        let checked = misses.count + read
         return "We couldn’t read \(parts.formatted(.list(type: .and).locale(Locale(identifier: "en_US")))) from the file, so \(unchecked.count == 1 ? "it wasn’t" : "these weren’t") checked."
             + (checked > 0 ? " \(read) of \(checked) checked fields were read as you wrote them." : "")
     }
@@ -1084,7 +1108,7 @@ struct ResumeReviewView: View {
 
     /// The web's "About these assessments".
     static let about = [
-        "The resume score needs no AI. Four parts come from exporting your resume to PDF and reading it back with this app’s resume parser: contact details, section headings, roles, schools and dates, and readable text. Each field it reads differently from what you wrote is listed with the likely cause; usually the file’s layout, not you. The fifth part is content checks against Wall Street Prep conventions.",
+        "The resume score needs no AI. Four parts come from exporting your resume to PDF and reading it back with this app’s resume parser: contact details, section headings, roles, schools and dates, and readable text. Each field it reads differently from what you wrote is listed with the likely cause; usually the file’s layout, not you. Keywords count the hard skills an applicant tracking system searches for: your saved job’s, or the core skills for your field. The last part is content checks against Wall Street Prep conventions.",
         "Wall Street Prep conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. Bullet-end length is advice and costs no points. Never invent details or add filler to satisfy a check.",
         "Skill match compares your resume wording with the job description you paste. Required items count three times as much as others, and a partial match counts half. A skill named only in your Skills section counts as partial.",
         "The AI assessment, under AI content & layout, reviews your writing, evidence and finished page. It is separate from the resume score and never replaces it.",
@@ -1401,7 +1425,7 @@ private struct ResumeScoreRing: View {
                 .stroke(tone, style: StrokeStyle(lineWidth: width, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Image(icon: icon)
-                .font(.system(size: 24, weight: .medium))
+                .font(.system(size: 24, weight: .semibold))
                 .foregroundStyle(score == nil ? Color.iconMuted : tone)
         }
         .padding(width / 2)

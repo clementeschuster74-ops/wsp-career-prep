@@ -58,7 +58,7 @@ struct ResumeAddLabel: View {
     var body: some View {
         HStack(spacing: Space.base) {
             Image(systemName: "plus")
-                .font(.system(size: 20, weight: .regular))
+                .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(.iconMuted)
                 .frame(width: 22)
                 .accessibilityHidden(true)

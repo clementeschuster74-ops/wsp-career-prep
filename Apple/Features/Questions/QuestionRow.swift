@@ -285,6 +285,7 @@ struct QuestionRow: View {
             }
         }
         .font(stacked ? RowType.markPhone : RowType.mark)
+        .fontWeight(RowType.markWeight)
         // Icon-only controls stop growing here; VoiceOver and the Large Content Viewer name them.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { actionsWidth = $0 }
@@ -419,7 +420,10 @@ private enum RowType {
     /// The marks at 28 pt, scaling with Title 2 (owner, 2026-10-22: bigger than the web's 26 px).
     static let mark = Font.custom(TextStyle.Weight.regular.postScriptName, size: 28, relativeTo: .title2)
     /// The redesign's 22 pt marks on iPhone (Figma 10), each in a 44 pt target.
-    static let markPhone = Font.custom(TextStyle.Weight.regular.postScriptName, size: 22, relativeTo: .title3)
+    static let markPhone = Font.custom(TextStyle.Weight.regular.postScriptName, size: 24, relativeTo: .title3)
+    /// The marks' stroke: semibold, a step above lucide's 2 px, so the outlines hold up beside the question's text
+    /// (owner, 2026-11-07: "a little stronger").
+    static let markWeight = Font.Weight.semibold
     /// `text-[15px] leading-relaxed`: the answer and the note.
     static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
     static let answerLineSpacing: CGFloat = 6
@@ -479,7 +483,7 @@ private struct RowMeta: View {
             if let score { RowScore(score: score, band: band) }
             if hasNote {
                 // lucide NotebookPen, 16 px at a 1.75 stroke.
-                MetaSymbol("lucide.notebook-pen", size: 16, weight: .regular)
+                MetaSymbol("lucide.notebook-pen", size: 16, weight: .semibold)
                     .foregroundStyle(.iconMuted)
                     .frame(minHeight: 28)
                     .help("Your note")
@@ -494,7 +498,7 @@ private struct RowMeta: View {
 private struct NoteGlyph: View {
     var body: some View {
         // lucide NotebookPen, 16 px at a 1.75 stroke.
-        MetaSymbol("lucide.notebook-pen", size: 16, weight: .regular)
+        MetaSymbol("lucide.notebook-pen", size: 16, weight: .semibold)
             .foregroundStyle(.iconMuted)
             .frame(minHeight: 28)
             .help("Your note")
@@ -535,7 +539,7 @@ private struct RowAnswer: View {
                 .foregroundStyle(.ink)
             if let note {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    MetaSymbol("lucide.notebook-pen", size: 16, weight: .regular)
+                    MetaSymbol("lucide.notebook-pen", size: 16, weight: .semibold)
                         .foregroundStyle(.iconMuted)
                     Text(verbatim: note)
                         .font(compact ? TextStyle.body.font : RowType.answer)
@@ -570,7 +574,7 @@ private struct RowAnswer: View {
     /// lucide ChevronRight at a 1.75 stroke (regular), 22 pt beside the 28 pt marks.
     static var open: some View {
         // Icon Muted, as the web's `text-icon-muted`.
-        MetaSymbol("lucide.chevron-right", size: 22, weight: .medium)
+        MetaSymbol("lucide.chevron-right", size: 22, weight: .semibold)
             .foregroundStyle(.iconMuted)
     }
 }

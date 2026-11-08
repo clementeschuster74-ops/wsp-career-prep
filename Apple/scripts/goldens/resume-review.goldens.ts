@@ -87,7 +87,13 @@ const variants = (resume: any) => {
 
 const ats = {
   score: 82,
-  components: [{ id: 'contact', label: 'Contact', earned: 12, max: 15, summary: 'Phone not read from your PDF' }],
+  components: [
+    { id: 'contact', label: 'Contact', earned: 9, max: 10, summary: 'Phone not read from your PDF' },
+    { id: 'keywords', label: 'Keywords', earned: 12, max: 30, summary: '' },
+    { id: 'headings', label: 'Headings', earned: 10, max: 10, summary: '' },
+    { id: 'content', label: 'Content', earned: 10, max: 25, summary: '' },
+    { id: 'roles', label: 'Roles and dates', earned: 14, max: 15, summary: '' },
+  ],
   fields: [
     { group: 'contact', label: 'Email', expected: 'a@b.co', read: 'a@b.co', ok: true, cause: null, nodeId: 'p1', field: 'email' },
     { group: 'contact', label: 'Phone', expected: '555', read: null, ok: false, cause: 'Shares a line with the city.', nodeId: 'p1', field: 'phone' },
@@ -95,6 +101,8 @@ const ats = {
     { group: 'headings', label: 'Leadership heading', expected: '', read: null, ok: false, cause: 'No heading was read.', nodeId: 's3', field: 'title' },
     { group: 'entries', label: 'Education heading', expected: 'Education', read: null, ok: null, cause: null, nodeId: 's1', field: 'title' },
     { group: 'contact', label: 'Name', expected: 'Avery Lin', read: null, ok: null, cause: null, nodeId: 'p1', field: 'name' },
+    { group: 'entry', label: 'Analyst date', expected: '', read: null, ok: false, cause: 'No date was read.', nodeId: 'e1', field: 'dates' },
+    { group: 'entry', label: 'Associate date', expected: 'Jun 2022', read: null, ok: false, cause: 'The date is on its own line.', nodeId: 'e2', field: 'dates' },
     { group: 'entries', label: 'Summary', expected: 'x'.repeat(300), read: 'x', ok: false, cause: 'y'.repeat(300), nodeId: 'b1', field: 'text' },
   ],
   explanation: 'Read back from the exported PDF.',
@@ -153,9 +161,10 @@ test('resume review goldens', () => {
     })),
   )
 
-  const atsCases = [ats, { ...ats, fields: ats.fields.filter((f) => f.ok !== null) }, { ...ats, fields: ats.fields.filter((f) => f.ok === true) }, { ...ats, fields: [] }].map((value) => {
+  const atsCases = [ats, { ...ats, fields: ats.fields.filter((f) => f.ok !== null) }, { ...ats, fields: ats.fields.filter((f) => f.ok === true) }, { ...ats, fields: ats.fields.filter((f) => f.ok === false && !f.expected) }, { ...ats, fields: ats.fields.filter((f) => f.ok === false && f.group === 'headings') }, { ...ats, fields: [] }].map((value) => {
     const html = atsMarkup(value, { escapeHtml, fieldAction: () => '' })
-    const read = (html.match(/<p class="ats-note">[\s\S]*?<\/p>/) || [''])[0]
+    // The note under "What an ATS reads", not the parts' explanation, which can come first now.
+    const read = (html.split('id="ats-read-title"')[1]?.match(/<p class="ats-note">[\s\S]*?<\/p>/) || [''])[0]
     return {
       ats: value,
       note: text(read),
@@ -163,6 +172,9 @@ test('resume review goldens', () => {
         label: text(m[1]),
         status: text(m[2]),
       })),
+      // The parts list: its order by points lost, and whether it leads the fields not read as written.
+      parts: [...html.split('<dl class="ats-parts">')[1].split('</dl>')[0].matchAll(/<dt>([\s\S]*?)<\/dt>/g)].map((m) => text(m[1])),
+      partsFirst: html.includes('ats-read-title') ? html.indexOf('ats-parts-title') < html.indexOf('ats-read-title') : null,
       readCount: (html.match(/<summary>Read as written \((\d+)\)<\/summary>/) || [])[1] ?? null,
     }
   })

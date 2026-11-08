@@ -385,7 +385,7 @@ struct LessonIcon: View {
             }
             Image(icon: symbol.name).foregroundStyle(.inkStrong)
         }
-        .font(.system(size: Image.isWebGlyph(symbol.name) ? webGlyph : glyph, weight: .regular))
+        .font(.system(size: Image.isWebGlyph(symbol.name) ? webGlyph : glyph, weight: .semibold))
         .frame(width: box, height: box)
         .accessibilityHidden(true)
     }

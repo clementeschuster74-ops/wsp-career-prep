@@ -291,7 +291,7 @@ struct StreakDetail: View {
                 .foregroundStyle(tile.isToday ? Color.inkStrong : Color.muted)
             if tile.state == .frozen {
                 Image(icon: "lucide.snowflake")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.brand)
             } else {
                 Text(String(tile.day))
@@ -328,7 +328,7 @@ struct StreakDetail: View {
         return layout {
             HStack(spacing: 14) {
                 Image(icon: "lucide.snowflake")
-                    .font(.system(size: 22, weight: .regular))
+                    .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(streak.freezes > 0 ? Color.brand : Color.muted)
                     .frame(width: 22)
                     .accessibilityHidden(true)

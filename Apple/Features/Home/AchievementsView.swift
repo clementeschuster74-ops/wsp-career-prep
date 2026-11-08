@@ -102,7 +102,7 @@ private struct AchievementTile: View {
                 info.toggle()
             } label: {
                 Image(icon: "lucide.info")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)

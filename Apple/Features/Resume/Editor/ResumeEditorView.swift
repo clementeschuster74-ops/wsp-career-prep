@@ -297,7 +297,7 @@ struct ResumeEditorView: View {
     /// A bar glyph in a 44 pt target.
     private static func barGlyph(_ icon: String, color: Color = .ink) -> some View {
         Image(icon: icon)
-            .font(.system(size: 19, weight: .medium))
+            .font(.system(size: 19, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: 44, height: 44)
             .contentShape(.rect)

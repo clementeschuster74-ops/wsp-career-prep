@@ -255,7 +255,7 @@ struct TagIcon: View {
 
     var body: some View {
         let ui = TagUI.of(tag)
-        MarkIcon(ui.icon, size: size, filled: on && ui.filled, weight: .medium)
+        MarkIcon(ui.icon, size: size, filled: on && ui.filled, weight: .semibold)
             .foregroundStyle(Color(ui.mark))
     }
 }
@@ -271,7 +271,7 @@ struct MetaSymbol: View {
     let weight: Font.Weight
     @ScaledMetric private var box: CGFloat
 
-    init(_ name: String, size: CGFloat = 14, weight: Font.Weight = .medium) {
+    init(_ name: String, size: CGFloat = 14, weight: Font.Weight = .semibold) {
         self.name = name
         self.weight = weight
         _box = ScaledMetric(wrappedValue: size, relativeTo: .footnote)
@@ -322,7 +322,7 @@ struct TierIcon: View {
 
     var body: some View {
         let style = MetaIcons.tierStyle(tier)
-        MetaSymbol(style.symbol, size: size).foregroundStyle(Color(style.color))
+        MetaSymbol(style.symbol, size: size, weight: .semibold).foregroundStyle(Color(style.color))
     }
 }
 

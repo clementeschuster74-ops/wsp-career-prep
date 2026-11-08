@@ -322,7 +322,7 @@ private struct RailContent: View {
                             .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     } icon: {
                         Image(icon: "lucide.message-square-plus")
-                            .font(.system(size: 16, weight: .regular))
+                            .font(.system(size: 16, weight: .semibold))
                     }
                     .labelStyle(.titleAndIcon)
                     .foregroundStyle(.inkStrong)
