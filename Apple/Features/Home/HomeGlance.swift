@@ -286,12 +286,13 @@ struct LevelBarItem: View {
                     .font(.inter(.bold, size: 17, relativeTo: .headline))
                     .foregroundStyle(.inkStrong)
                     .fixedSize()
+                // The bar leads straight to the crown, the finish line.
                 ProgressView(value: share)
-                    .progressViewStyle(MeterStyle(track: .progressSoft, height: 10, fill: .progress))
-                    .frame(width: 44)
-                // The crown in the app's duotone: Prep Cyan over its soft tint, gold once it's won.
-                DuotoneIcon("crown", fill: report.technical.done ? Color.tierAlways : Color.brandSoft,
-                            outline: report.technical.done ? .inkStrong : .brand, size: 22, scales: false)
+                    .progressViewStyle(MeterStyle(track: Color.progress.opacity(0.18), height: 12, fill: .progress))
+                    .frame(width: 48)
+                // The crown in the app's duotone: Prep Cyan over a cyan tint, gold once it's won.
+                DuotoneIcon("crown", fill: report.technical.done ? Color.tierAlways : Color.brand.opacity(0.28),
+                            outline: report.technical.done ? .inkStrong : .brand, size: 26, scales: false)
             }
             .fixedSize()
             .frame(minWidth: 44, minHeight: 44, alignment: .leading)

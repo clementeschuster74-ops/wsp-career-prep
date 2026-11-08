@@ -292,7 +292,8 @@ private struct HomePage: View {
                     slot(.hero) { hero }
                     if let jump { slot(.jump) { JumpBackButton(quick: jump) } }
                     slot(.glance) { glance }
-                    if !tiles.others.isEmpty { slot(.upNext) { upNext } }
+                    // Up next a little lower, closing the gap above the tab bar (owner, 2026-11-08).
+                    if !tiles.others.isEmpty { slot(.upNext) { upNext.padding(.top, Space.snug) } }
                     slot(.pickUp) { pickUp }
                     slot(.upcoming) { UpcomingSection(progress: data.progress) }
                     slot(.progress) { progress }
