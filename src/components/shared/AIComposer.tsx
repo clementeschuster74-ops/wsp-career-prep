@@ -22,13 +22,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react'
-import {
-  addCoachFiles,
-  COACH_FILE_ACCEPT,
-  MAX_FILE_BYTES,
-  TOO_LARGE,
-  type CoachFile,
-} from '@/lib/coachBridge'
+import { addCoachFiles, COACH_FILE_ACCEPT, MAX_FILE_BYTES, type CoachFile } from '@/lib/coachBridge'
 import { VOICE_UNAVAILABLE } from '@/lib/liveVoice'
 import { exit } from '@/lib/motion'
 import { resumeText, type Resume } from '@/lib/resumes'
@@ -73,7 +67,11 @@ export function useComposerFiles(
       const file = new File([resumeText(resume)], `${resume.title || 'Resume'}.txt`, {
         type: 'text/plain',
       })
-      const next = file.size > MAX_FILE_BYTES ? TOO_LARGE : await addCoachFiles(files, [file], text)
+      const next = files.some((f) => f.name === file.name)
+        ? 'That resume is already attached.'
+        : file.size > MAX_FILE_BYTES
+          ? 'This resume is too long to attach. Paste the part you want reviewed instead.'
+          : await addCoachFiles(files, [file], text)
       if (typeof next === 'string') notify(next)
       else done(next)
     },

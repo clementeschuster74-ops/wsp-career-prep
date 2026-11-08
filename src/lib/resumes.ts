@@ -70,7 +70,8 @@ export function resumeSummary(resume: Resume) {
 export function resumeText(resume: Resume) {
   const shown = (parts: Part[] = []) => parts.filter((part) => !part.hidden)
   const join = (...values: (string | undefined)[]) => values.filter(Boolean).join(' | ')
-  const labeled = (part: Part) => (part.label ? `${part.label}: ${part.value}` : part.value)
+  const labeled = (part: Part) =>
+    part.label && part.value ? `${part.label}: ${part.value}` : part.value || part.label
   const bullets = (parts?: Part[]): (string | undefined)[] =>
     shown(parts).flatMap((part) =>
       part.type === 'transaction'

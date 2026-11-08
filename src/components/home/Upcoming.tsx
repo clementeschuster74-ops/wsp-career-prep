@@ -146,8 +146,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                   aria-hidden="true"
                   size={28}
                   weight="duotone"
-                  color="#3b82f6"
-                  className="shrink-0"
+                  className="shrink-0 text-accent-blue"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] leading-snug font-semibold tracking-tight break-words text-ink-strong">
@@ -194,8 +193,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                   aria-hidden="true"
                   size={28}
                   weight="duotone"
-                  color="#3b82f6"
-                  className="shrink-0"
+                  className="shrink-0 text-accent-blue"
                 />
                 {days === null ? (
                   <span className="text-[14px] font-medium text-brand">Add your interview</span>

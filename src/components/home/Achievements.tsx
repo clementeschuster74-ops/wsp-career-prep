@@ -28,15 +28,17 @@ const date = (t: number) =>
 export function AchievementsCard({ className }: { className?: string }) {
   const badges = useBadges()
   const earned = badges.filter((b) => b.earned)
-  const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 4)
+  const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
   // Before any is earned, the first ones to earn, greyed
   const firsts = badges.filter((b) => b.kind === 'first' && !b.earned)
-  const shown = latest.length ? latest : firsts.slice(0, 4)
   // The count badge you're nearest to, once you've started on one; else the next first to earn
   const next = badges
     .flatMap((b) => (!b.earned && b.have && b.need ? [{ ...b, part: b.have / b.need }] : []))
     .sort((a, b) => b.part - a.part)[0]
-  const first = !next ? firsts[0] : undefined
+  const target = next ?? firsts[0]
+  // The latest earned (before any is, the first ones to earn), then the next to earn, ringed
+  const lead = latest.length ? latest : firsts.filter((b) => b.id !== target?.id)
+  const shown = [...lead.slice(0, target ? 3 : 4), ...(target ? [target] : [])]
   return (
     <Panel
       id="achievements-title"
@@ -59,19 +61,20 @@ export function AchievementsCard({ className }: { className?: string }) {
       {/* The emblems take the height to spare, centered in it; the next to earn ringed in cyan */}
       {shown.length > 0 && (
         <ul
-          aria-label={latest.length ? 'Latest earned' : 'First to earn'}
+          aria-label={
+            latest.length ? (target ? 'Latest earned and next' : 'Latest earned') : 'First to earn'
+          }
           className="grid flex-1 grid-cols-4 place-items-center gap-2 py-3"
         >
           {shown.map((b) => {
-            const isNext = b.id === (first ?? next)?.id
+            const isNext = b.id === target?.id
+            // The next to earn says so, with how far along it is
+            const label = isNext
+              ? `Next: ${b.name}${b.need ? `, ${Math.min(b.have ?? 0, b.need)} of ${b.need}` : ''}`
+              : b.name
             return (
-              // The emblem alone; its name is its label and tooltip, the next to earn said as such
-              <li
-                key={b.id}
-                title={b.name}
-                aria-label={isNext ? `Next: ${b.name}` : b.name}
-                className="flex justify-center"
-              >
+              // The emblem alone; its name is its label and tooltip
+              <li key={b.id} title={label} aria-label={label} className="flex justify-center">
                 <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} next={isNext} size={52} />
               </li>
             )

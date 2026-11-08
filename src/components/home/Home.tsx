@@ -430,12 +430,12 @@ function NextStep({
   const numbers = whole
     ? left.flatMap((x) => x.numbers)
     : (picked?.numbers.slice(0, MOCK_MAX) ?? [])
-  const name = !stage || !picked ? '' : whole ? stage.name : itemName(stage.id, picked)
+  const name = !stage ? '' : whole || !picked ? stage.name : itemName(stage.id, picked)
   const to = !stage
     ? PAGE_PATH['mock-interviews']
     : numbers.length
       ? mockListUrl(name, numbers)
-      : (picked?.to ?? PATH_PATH)
+      : (picked?.to ?? PAGE_PATH['mock-interviews'])
   const title = !stage ? 'Every stage is done' : numbers.length ? name : (picked?.title ?? name)
   return (
     <section
@@ -483,17 +483,17 @@ function NextStep({
 // Each Study row's topic, as a small colourful icon (no box behind it): its chapter's, or chat
 // bubbles for a mock interview.
 const TOPIC: Record<Chapter | 'mock', [PhosphorIcon, string]> = {
-  Accounting: [ReceiptIcon, '#8b7cf6'],
-  'EV / Equity Value / Capital Structure': [ScalesIcon, '#14b8a6'],
-  Valuation: [ChartBarIcon, '#f5a524'],
-  'M&A': [HandshakeIcon, '#ec4899'],
-  'LBO / Sponsors': [BankIcon, '#3b82f6'],
-  'Financial Modeling / Excel Logic': [TableIcon, '#10b981'],
-  'Corporate Finance / Markets': [ChartLineUpIcon, '#22c55e'],
-  Brainteasers: [PuzzlePieceIcon, '#d946ef'],
-  'Industry / Deal Judgment': [FactoryIcon, '#f97316'],
-  'Behavioral / Practical Judgment': [IdentificationCardIcon, '#6c8cff'],
-  mock: [ChatsCircleIcon, '#a855f7'],
+  Accounting: [ReceiptIcon, 'text-accent-violet'],
+  'EV / Equity Value / Capital Structure': [ScalesIcon, 'text-accent-teal'],
+  Valuation: [ChartBarIcon, 'text-accent-amber'],
+  'M&A': [HandshakeIcon, 'text-accent-pink'],
+  'LBO / Sponsors': [BankIcon, 'text-accent-blue'],
+  'Financial Modeling / Excel Logic': [TableIcon, 'text-accent-emerald'],
+  'Corporate Finance / Markets': [ChartLineUpIcon, 'text-accent-green'],
+  Brainteasers: [PuzzlePieceIcon, 'text-accent-fuchsia'],
+  'Industry / Deal Judgment': [FactoryIcon, 'text-accent-orange'],
+  'Behavioral / Practical Judgment': [IdentificationCardIcon, 'text-accent-indigo'],
+  mock: [ChatsCircleIcon, 'text-accent-purple'],
 }
 
 // Study, under Your next step: what else you could do, study sessions and mock interviews mixed,
@@ -511,16 +511,16 @@ function Study({
   return (
     <Panel id="study-title" title="Study" className={className}>
       {others.length > 0 ? (
-        <ul aria-label="Or instead" className="-mx-2 flex flex-col">
+        <ul className="study-list -mx-2 flex flex-col">
           {others.map(({ id, kind, title, detail, action }) => {
-            const [Icon, color] = TOPIC[kind]
+            const [Icon, tint] = TOPIC[kind]
             return (
               <li key={id}>
                 <HomeRow
                   title={title}
                   detail={detail}
                   to={action.to}
-                  icon={<Icon size={30} weight="duotone" color={color} />}
+                  icon={<Icon size={30} weight="duotone" className={tint} />}
                 />
               </li>
             )
@@ -647,7 +647,7 @@ function StatCell({
       type="button"
       onClick={() => navigateFromHome(to)}
       aria-label={name}
-      className="group relative flex min-h-11 items-baseline gap-x-1.5 rounded-lg px-3 py-1.5 text-left whitespace-nowrap transition-colors hover:bg-row @4xl:px-5 @4xl:before:absolute @4xl:before:inset-y-2 @4xl:before:left-0 @4xl:before:w-px @4xl:before:bg-card-border"
+      className="group relative flex min-h-11 flex-wrap items-baseline gap-x-1.5 rounded-lg px-3 py-1.5 text-left transition-colors hover:bg-row @4xl:flex-nowrap @4xl:px-5 @4xl:before:absolute @4xl:before:inset-y-2 @4xl:before:left-0 @4xl:before:w-px @4xl:before:bg-card-border"
     >
       <span
         className={cn(
@@ -945,9 +945,9 @@ function HomeRow({
 // Quick actions' icons, by row: go back in, a mock, the resume score
 // Two-tone and bright like Study's topic icons, in the same colors in either theme
 const QUICK_ICONS = [
-  <PlayCircleIcon key="play" size={30} weight="duotone" color="#06b6d4" />,
-  <LightningIcon key="mock" size={30} weight="duotone" color="#f59e0b" />,
-  <ChartBarIcon key="resume" size={30} weight="duotone" color="#8b5cf6" />,
+  <PlayCircleIcon key="play" size={30} weight="duotone" className="text-accent-cyan" />,
+  <LightningIcon key="mock" size={30} weight="duotone" className="text-accent-amber" />,
+  <ChartBarIcon key="resume" size={30} weight="duotone" className="text-accent-violet" />,
 ]
 
 function QuickActions({
