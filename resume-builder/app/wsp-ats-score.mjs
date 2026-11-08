@@ -145,6 +145,7 @@ export function sectionChecks(resume, analysis, review) {
     for (const step of targets.length ? targets : [page]) step.passed.push(inFull(check.title))
   }
   for (const [step, fields] of read) {
+    if (step === page && missed.has(page)) continue // a text miss on the page: never also "reads all of your text"
     step.passed.unshift(
       step.type === 'personal'
         ? `An ATS reads your ${new Intl.ListFormat('en').format(fields.map((field) => field.label.toLowerCase()))}`

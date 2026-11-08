@@ -460,6 +460,16 @@ class TrackerTests(unittest.TestCase):
         self.assertFalse(any(j['closed'] for j in self.jobs(tracker).values()))
         self.assertEqual(tracker.state['sources']['raine-jobs']['fails'], 1)
 
+    def test_a_board_empty_on_three_reads_in_a_row_closes_its_postings(self):
+        tracker = self.tracker()
+        tracker.refresh()
+        self.posts = []
+        for _ in range(3):
+            self.now += 4 * 3600
+            tracker.refresh()
+        self.assertTrue(all(j['closed'] for j in self.jobs(tracker).values()))
+        self.assertEqual(tracker.state['sources']['raine-jobs']['fails'], 0)
+
     def test_a_failing_board_keeps_its_postings_reports_the_error_and_backs_off(self):
         tracker = self.tracker()
         tracker.refresh()
