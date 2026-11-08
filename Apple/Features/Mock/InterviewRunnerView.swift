@@ -1109,9 +1109,7 @@ private struct ResultRow: View {
         HStack(spacing: Space.tight) {
             Text(verbatim: answer.number)
                 .textStyle(.label)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .accessibilityHidden(true)
+            HomeChevron()
         }
         .foregroundStyle(.muted)
         .fixedSize()
