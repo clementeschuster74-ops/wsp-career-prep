@@ -239,5 +239,18 @@
   "typos": [],
   "reason": "Strong finance experience with quantified deal results, but minor tense mixing and heavier bullet weight in the current role keep it from a perfect score."
  },
- "quality:07018bd59e73c60323c4": 81
+ "quality:07018bd59e73c60323c4": 81,
+ "7d1ee6f4457068604d59": {
+  "score": 49,
+  "parts": {
+   "relevance": 5,
+   "impact": 9,
+   "clarity": 5,
+   "structure": 6,
+   "polish": 24
+  },
+  "typos": [],
+  "reason": "The resume is dominated by unrelated sales roles with minimal finance relevance, includes an unnecessary summary and uneven bullet distribution, and has formatting inconsistencies, though no typos."
+ },
+ "quality:2bf8e355bbd70580aad5": 34
 }

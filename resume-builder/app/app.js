@@ -1,5 +1,5 @@
 import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
-import { atsMarkup, fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreFindings } from "./wsp-ats-score.mjs";
+import { fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreFindings, scorePartsMarkup, sectionChecks, sectionGuidanceMarkup, sectionStepMarkup } from "./wsp-ats-score.mjs";
 import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
 import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
@@ -49,6 +49,9 @@ let consistencyError = "";
 let jobMatch;
 let jobMatchError = "";
 let scoreView = "resume";
+// Resume checks, one section at a time: the steps from the last current analysis and the section on screen.
+let checkSteps = [];
+let checkStep = "";
 let proposalBundle;
 let marginRefine = false;
 let saveTimer;
@@ -497,6 +500,19 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
   </div>`;
 }
 
+// The section's Resume checks count on its editor card, the same number the checks panel shows.
+function sectionCountMarkup(sectionId) {
+  const step = checkSteps.find(item => item.id === sectionId);
+  if (!step) return "";
+  const count = step.issues.length;
+  return `<span class="section-check-count"${count ? "" : " data-passed"}>${count ? `${count} to fix` : "Passed"}</span>`;
+}
+
+function paintSectionCounts() {
+  for (const count of $$(".section-check-count", els.editorSections)) count.remove();
+  for (const step of checkSteps) $(`.section-editor-row[data-selection-node="${selectorValue(step.id)}"] > .editor-disclosure > summary > strong`)?.insertAdjacentHTML("beforeend", sectionCountMarkup(step.id));
+}
+
 function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "", notice = "" } = {}) {
   const section = Array.isArray(node.entries);
   const bulletIndex = node.type === "bullet" ? childCollection(store.current(), node.id)?.list.filter(item => item.type === "bullet").findIndex(item => item.id === node.id) : -1;
@@ -504,7 +520,7 @@ function editorDisclosure(node, content, { className = "entry-editor", label = e
   return `<article class="${className} draggable ${editorItemHidden(node) ? "is-hidden" : ""}"${section && label.length > 24 ? ' data-long-title' : ''} data-draggable-node="${escapeHtml(node.id)}" data-selection-node="${escapeHtml(node.id)}" data-surface="editor">
     <details class="editor-disclosure ${section ? "section-editor" : "entry-disclosure"}" data-draggable-node="${escapeHtml(node.id)}"${openNodes().has(node.id) ? " open" : ""}>
       <summary class="editor-disclosure-summary ${section ? "section-disclosure-summary" : ""}" aria-description="${node.type === "bullet" ? "Drag to reorder within this job, or hold then drag on touch. Shift plus Up or Down moves this bullet. To move it to another job, use its Actions menu." : "Drag to move, or hold then drag on touch. Shift plus Up or Down moves this item. The Actions menu offers more destinations."}">
-        <strong${section ? ` title="${escapeHtml(label)}"` : ""}>${node.type === "bullet" ? `<span class="bullet-heading-label">Bullet ${bulletIndex + 1}</span><span class="bullet-heading-preview">${escapeHtml(label)}</span>` : escapeHtml(label)}</strong>
+        <strong${section ? ` title="${escapeHtml(label)}"` : ""}>${node.type === "bullet" ? `<span class="bullet-heading-label">Bullet ${bulletIndex + 1}</span><span class="bullet-heading-preview">${escapeHtml(label)}</span>` : escapeHtml(label)}${section ? sectionCountMarkup(node.id) : ""}</strong>
         <span class="disclosure-chevron" aria-hidden="true"></span>
       </summary>
       <div class="editor-disclosure-content">${content}</div>
@@ -3559,13 +3575,18 @@ function updateInput(target, mutation) {
   } catch (error) { fieldError(target, error); return false; }
 }
 
-function issueAction(issue, { askAi = true } = {}) {
+function issueAction(issue, { askAi = true, resolve = false } = {}) {
+  // resolve: the Resume checks row link, "Resolve" for every action.
+  const look = resolve ? "text-button" : "secondary compact";
+  const name = issue.title || issue.label;
+  const named = resolve && name ? ` aria-label="Resolve: ${escapeHtml(name)}"` : "";
   if (["add-section", "add-entry"].includes(issue.action) && ["personal", "education", "experience", "skills"].includes(issue.sectionType)) {
-    return `<button type="button" class="secondary compact" data-check-add="${issue.action}" data-node-id="${escapeHtml(issue.nodeId || "")}" data-section-type="${issue.sectionType}">${issue.action === "add-section" ? "Add section" : "Add details"}</button>`;
+    return `<button type="button" class="${look}" data-check-add="${issue.action}" data-node-id="${escapeHtml(issue.nodeId || "")}" data-section-type="${issue.sectionType}"${named}>${resolve ? "Resolve" : issue.action === "add-section" ? "Add section" : "Add details"}</button>`;
   }
   if (issue.rule === "missing-experience-bullets") {
-    return `<button type="button" class="secondary compact" data-add-issue-bullet="${escapeHtml(issue.nodeId)}">Add bullet</button>`;
+    return `<button type="button" class="${look}" data-add-issue-bullet="${escapeHtml(issue.nodeId)}"${named}>${resolve ? "Resolve" : "Add bullet"}</button>`;
   }
+  if (resolve) return `<button type="button" class="text-button" data-issue-node="${escapeHtml(issue.nodeId)}" data-issue-field="${escapeHtml(issue.field)}"${named}>Resolve</button>`;
   const found = findNode(store.current(), issue.nodeId);
   const ai = askAi && bootstrap.ai.configured && found?.node.type === "bullet" && issue.field === "text"
     ? `<button type="button" class="secondary compact" data-issue-ai="${escapeHtml(issue.nodeId)}">Ask AI</button>`
@@ -3834,6 +3855,9 @@ function renderScoreHeader() {
     : qualityController ? `${ATS_CAPTION}. Reviewing quality…`
     : qualityStateToken !== store.stateToken() ? `${ATS_CAPTION}. AI quality review not run yet.`
     : `${ATS_CAPTION} · AI quality grade ${qualityReview.quality}`;
+  const parts = $("#review-score-parts");
+  parts.innerHTML = scoreView === "resume" && !documentMode && !reason && current && score !== null ? scorePartsMarkup(analysis.ats, { escapeHtml }) : "";
+  parts.hidden = !parts.innerHTML;
   const fieldPicker = $("#resume-field");
   fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
   fieldPicker.value = resume.target.field || "finance";
@@ -3867,22 +3891,20 @@ function renderAnalysis() {
   const current = analysis && analysisStateToken === store.stateToken();
   const gradeCurrent = current && reviewGradeIsCurrent(grade);
   const ai = $("#review-source").value === "ai";
+  if (current) {
+    // The AI review's findings join their sections only while the review matches this version.
+    const review = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityReview : null;
+    checkSteps = sectionChecks(store.current(), { ...analysis, ats: scorable(store.current()) ? analysis.ats : null }, review);
+    paintSectionCounts();
+  }
   if (consistency) return;
   els.issueList.setAttribute("aria-labelledby", `review-${reviewDetail}-tab`);
+  const found = checkSteps.findIndex(step => step.id === checkStep);
+  const index = found >= 0 ? found : Math.max(0, checkSteps.findIndex(step => step.issues.length));
+  checkStep = checkSteps[index]?.id || "";
+  const checking = '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
   if (reviewDetail === "guidance") {
-    els.issueList.innerHTML = `<div class="review-guidance">
-      <section><h4>Make your contribution clear</h4><p><strong>Action + work + purpose or result.</strong> Say exactly what you did, how you did it, and why it mattered. Separate your contribution from the team’s work.</p></section>
-      <section><h4>Choose an accurate action verb</h4><ul class="review-verb-list">
-        <li><strong>Analysis:</strong> Analyzed, modeled, evaluated, researched.</li>
-        <li><strong>Deliverables:</strong> Built, developed, prepared, implemented.</li>
-        <li><strong>Communication:</strong> Presented, translated.</li>
-        <li><strong>Leadership, when supported:</strong> Led, managed, executed, negotiated.</li>
-      </ul><p>For supporting work, keep “supported” and specify your part.</p></section>
-      <section><h4>Make every point add something</h4><p>Cut repeated phrases. If two bullets describe the same work, trim the overlap or replace one with a distinct contribution you can support. Keep useful two-line bullets; don’t pad them.</p></section>
-      <section><h4>Make the evidence count</h4><p>Add verified scope, scale or outcomes where they make the work clearer. Name specific tools and methods you used. If a detail is missing, check your records; never invent a metric or expand your responsibilities.</p></section>
-      <section><h4>Check the finished page</h4><p>Scan headings, dates and locations for a consistent rhythm. Check awkward line breaks and dense bullets in the preview. Prioritize relevant experience while keeping every claim accurate.</p></section>
-      <section><h4>Make it easy to reach you</h4><p>Keep contact details together beneath your name. Use a professional email and a current <strong>LinkedIn or portfolio link</strong> that adds relevant evidence of your work. City and region are usually enough for location.</p></section>
-    </div>`;
+    els.issueList.innerHTML = checkSteps.length ? sectionGuidanceMarkup(checkSteps, index, { escapeHtml }) : checking;
     return;
   }
   if (ai) {
@@ -3891,13 +3913,12 @@ function renderAnalysis() {
     return;
   }
   const fixable = new Set(bootstrap.ai.configured ? currentFindings().map(finding => finding.id) : []);
-  const fixAction = id => fixable.has(id) ? `<button type="button" class="secondary compact" data-finding-fix="${id}">Fix with AI</button>` : "";
-  const fieldAction = issue => issueAction(issue, { askAi: false });  // Fix with AI is the one AI action on a flagged item
-  const quality = !bootstrap.ai.configured ? ""
-    : qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldAction, fixAction, fieldName: RESUME_FIELDS.get(qualityReview.field) })
+  const fixAction = id => fixable.has(id) ? `<button type="button" class="text-button" data-finding-fix="${id}">Fix with AI</button>` : "";
+  // Whole page carries the AI quality grade and ratings (or its Run button until it has run); their findings sit in the sections they name.
+  const quality = checkStep !== "page" || !bootstrap.ai.configured || !scorable(store.current()) ? ""
+    : qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldName: RESUME_FIELDS.get(qualityReview.field) })
     : `<section class="ats-section" aria-labelledby="quality-title"><h4 id="quality-title">AI quality review</h4><p class="ats-note">Rates the writing, evidence and layout against good resumes at your stage. It uses AI and runs a few seconds after you stop editing.</p><button type="button" class="secondary compact" data-quality-run${qualityController ? " disabled" : ""}>${qualityController ? "Reviewing quality…" : "Run AI quality review"}</button></section>`;
-  els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction, fixAction }) + quality : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
-    : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
+  els.issueList.innerHTML = current ? sectionStepMarkup(checkSteps, index, { escapeHtml, resolveAction: issue => issueAction(issue, { askAi: false, resolve: true }), fixAction, extra: quality }) : checking;
 }
 
 function currentConsistencyFindings() {
@@ -7694,6 +7715,18 @@ function bindStaticEvents() {
     else focusField(finding.nodeId, finding.field);
   });
   els.issueList.addEventListener("click", (event) => {
+    const step = event.target.closest("[data-check-step]");
+    if (step) {
+      const next = Number(step.dataset.checkStep) > checkSteps.findIndex(item => item.id === checkStep);
+      checkStep = checkSteps[Number(step.dataset.checkStep)]?.id || checkStep;
+      renderAnalysis();
+      // Keep focus on the same arrow (or the other one at either end) and the new section's top in view.
+      const [prev, following] = $$(".check-steps button", els.issueList);
+      const target = next ? following : prev;
+      (target?.disabled ? next ? prev : following : target)?.focus({ preventScroll: true });
+      $(".check-steps", els.issueList)?.scrollIntoView({ block: "nearest" });
+      return;
+    }
     const addDetails = event.target.closest("[data-check-add]");
     if (addDetails) {
       const type = addDetails.dataset.sectionType;
