@@ -359,7 +359,7 @@ private struct ActionMenuRowLabel: View {
         HStack(alignment: item.detail == nil ? .center : .firstTextBaseline, spacing: 10) {
             if let icon = item.icon {
                 Image(icon: icon)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(item.selected ? .brand : item.destructive ? .weak : .iconMuted)
                     .frame(width: 18)
                     .accessibilityHidden(true)

@@ -501,7 +501,7 @@ struct ChatListRow: View {
             #if os(macOS)
             if row.pinned && !showsMore {
                 Image(icon: "lucide.pin")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .accessibilityHidden(true)
             }
@@ -511,7 +511,7 @@ struct ChatListRow: View {
                 ActionMenuItem(label: row.pinned ? "Unpin" : "Pin", icon: row.pinned ? "lucide.pin-off" : "lucide.pin", action: pin),
             ]) {
                 Image(icon: "lucide.ellipsis")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(.muted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect(cornerRadius: 8))

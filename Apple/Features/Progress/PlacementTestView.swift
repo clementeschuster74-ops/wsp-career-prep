@@ -181,7 +181,7 @@ private struct PlacementTitle: View {
         HStack(alignment: .center, spacing: 12) {
             // Lucide's ClipboardCheck at stroke 1.75, the web's own glyph filling its box.
             Image(icon: "lucide.clipboard-check")
-                .font(.system(size: 25, weight: .regular))
+                .font(.system(size: 25, weight: .semibold))
                 .foregroundStyle(Color.brand)
                 .frame(width: 25, height: 25)
                 .accessibilityHidden(true)

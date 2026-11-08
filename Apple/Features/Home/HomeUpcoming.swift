@@ -62,7 +62,7 @@ struct UpcomingSection: View {
                     } label: {
                         HStack(spacing: 14) {
                             Image(icon: "web.star")
-                                .font(.system(size: 22, weight: .regular))
+                                .font(.system(size: 22, weight: .semibold))
                                 .foregroundStyle(.iconMuted)
                                 .frame(width: 22)
                                 .accessibilityHidden(true)
@@ -125,7 +125,7 @@ struct UpcomingSection: View {
             } label: {
                 HStack(spacing: 14) {
                     Image(icon: "lucide.calendar-days")
-                        .font(.system(size: 22, weight: .regular))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.iconMuted)
                         .frame(width: 22)
                         .accessibilityHidden(true)
@@ -250,7 +250,7 @@ private struct DateRow: View {
                 }
             case .glyph(let name):
                 Image(icon: name)
-                    .font(.system(size: 20, weight: .regular))
+                    .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .accessibilityHidden(true)
             }

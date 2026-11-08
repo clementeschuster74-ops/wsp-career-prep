@@ -99,7 +99,7 @@ private struct ToastView: View {
                 BadgeEmblem(id: badge.id, kind: badge.kind, earned: true, size: 24)
             } else {
                 Image(icon: "lucide.award")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 16, weight: .semibold))
                     .accessibilityHidden(true)
             }
             Button(action: open) {
@@ -112,7 +112,7 @@ private struct ToastView: View {
             .buttonStyle(.plain)
             Button(action: dismiss) {
                 Image(icon: "lucide.x")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 14, weight: .semibold))
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
             }

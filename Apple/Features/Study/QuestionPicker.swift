@@ -487,7 +487,7 @@ struct AttachedQuestion: View {
             headButton(open ? "Hide answer" : "Show answer", action: onToggle) {
                 // The web's own glyph at its size-4, 16 pt (headButton's 15 is for SF's xmark).
                 Image(icon: "lucide.chevron-down")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 16, weight: .semibold))
                     .rotationEffect(.degrees(open ? 180 : 0))
                     .motion(Motion.feedback, value: open)
             }
@@ -510,7 +510,7 @@ struct AttachedQuestion: View {
             // The web's size-4 icons at stroke 2: SF symbols at 15 medium (SF draws a size larger
             // than Lucide); a web glyph sets its own 16 inside, which wins.
             icon()
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Color.iconMuted)
                 .frame(width: 44, height: 44)
                 .contentShape(.circle)

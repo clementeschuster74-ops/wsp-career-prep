@@ -159,7 +159,7 @@ struct StudySetsView<Header: View>: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.trailing, 8)
-                MetaSymbol("lucide.chevron-right", size: 18, weight: .regular)
+                MetaSymbol("lucide.chevron-right", size: 18, weight: .semibold)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
             }
@@ -270,7 +270,7 @@ private struct SetsEmpty<Actions: View>: View {
             if let icon {
                 // The empty state's 48 pt glyph (Figma 11, 12).
                 Image(icon: icon)
-                    .font(.system(size: 44, weight: .light))
+                    .font(.system(size: 44, weight: .regular))
                     .foregroundStyle(.iconMuted)
                     .padding(.bottom, 4)
                     .accessibilityHidden(true)

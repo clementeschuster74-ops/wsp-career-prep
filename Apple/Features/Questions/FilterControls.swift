@@ -214,7 +214,7 @@ struct FilterMenu: View {
 
     /// The Filters glyph with its "something is on" dot, on the iPhone's tile or the Mac's box.
     private func filtersGlyph(on: Int) -> some View {
-        let glyph = MetaSymbol("lucide.sliders-horizontal", size: 16, weight: .medium)
+        let glyph = MetaSymbol("lucide.sliders-horizontal", size: 18, weight: .semibold)
             .foregroundStyle(open ? Color.onInk : .ink)
             .overlay(alignment: .topTrailing) {
                 if on > 0 {
@@ -456,15 +456,15 @@ private struct FilterControlsPreview: View {
     private var facets: [FilterControls.Facet] {
         [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("lucide.flame", size: 16, weight: .regular)),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("lucide.flame", size: 16, weight: .semibold)),
                 options: QuestionMeta.LIST_TIERS.map { t in Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id))) },
                 selected: view.tiers.map { $0.rawValue }),
             FilterControls.Facet(
-                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .regular)),
+                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .semibold)),
                 options: QuestionMeta.DIFFICULTIES.map { d in Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id))) },
                 selected: view.difficulties.map { $0.rawValue }),
             FilterControls.Facet(
-                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .regular)),
+                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .semibold)),
                 options: QuestionMeta.SCORE_BANDS.map { b in Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id))) },
                 selected: view.scores.map { $0.rawValue }),
         ]

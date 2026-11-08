@@ -21,6 +21,8 @@ struct ResumeReviewGoldenTests {
             let ats: JSONValue
             let note: String
             let rows: [Row]
+            let parts: [String]
+            let partsFirst: Bool?
             let readCount: String?
         }
         struct Findings: Decodable { let ats: JSONValue?; let quality: JSONValue?; let findings: [JSONValue] }
@@ -56,9 +58,11 @@ struct ResumeReviewGoldenTests {
             let unchecked = fields.filter { $0["ok"] == nil || $0["ok"] == .null }
             let read = fields.filter { $0["ok"] == .bool(true) }
             guard !fields.isEmpty else { continue }
-            #expect(ResumeReviewView.atsNote(misses: misses.count, unchecked: unchecked, read: read.count, total: fields.count) == c.note)
+            #expect(ResumeReviewView.atsNote(misses: misses, unchecked: unchecked, read: read.count, total: fields.count) == c.note)
             let shown = misses + unchecked + read
             #expect(shown.map { "\($0.text("label"))|\(ResumeReviewView.atsStatus($0))" } == c.rows.map { "\($0.label)|\($0.status)" })
+            #expect(ResumeReviewView.partsByPointsLost(c.ats["components"]?.items ?? []).map { $0.text("label") } == c.parts)
+            if let first = c.partsFirst { #expect(ResumeReviewView.partsFirst(c.ats) == first) }
             #expect((c.readCount.map { Int($0) } ?? nil) == (read.isEmpty ? nil : read.count))
         }
     }

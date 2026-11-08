@@ -60,7 +60,7 @@ struct ExploreView: View {
             } icon: {
                 // Row v2: a plain 22 pt glyph in Muted, 16 before the title.
                 page.icon
-                    .font(.system(size: 22, weight: .regular))
+                    .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .frame(width: 28)
             }
