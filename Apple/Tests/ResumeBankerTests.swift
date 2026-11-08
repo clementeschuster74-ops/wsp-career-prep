@@ -57,8 +57,8 @@ struct ResumeBankerTests {
     @Test func fallsBackToTheAtsScoreWithoutTheBlock() {
         let review = ResumeReview(analysis: Self.analysis(banker: nil), analyzed: 3)
         #expect(review.banker == nil && review.ceilingReason == nil)
-        #expect(review.headline == 90 && review.scoreName == "ATS score")
-        #expect(ResumeReviewView.spoken(review, Self.resume, generation: 3) == "ATS score: Nailed It")
+        #expect(review.headline == 90 && review.scoreName == "Resume score")
+        #expect(ResumeReviewView.spoken(review, Self.resume, generation: 3) == "Resume score: Nailed It")
         #expect(ResumeReviewView.caption(review, Self.resume, kind: .resume, aiOn: false, generation: 3)
             == "\(ResumeReviewView.atsCaption). AI review is off.")
     }

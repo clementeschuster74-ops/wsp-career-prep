@@ -60,7 +60,7 @@ assert.match(parts, /Contact<\/dt><dd class="ats-points">12 \/ 15/)
 assert.match(parts, /<div data-full><dt>Readable text/, 'a part with every point earned is marked')
 assert.equal(scorePartsMarkup(undefined, { escapeHtml }), '')
 
-// The AI quality grade is its own labeled line, beside the ATS score and not inside it.
+// The AI quality grade is its own labeled line, beside the Resume score and not inside it.
 const review = {
   quality: 78,
   field: 'finance',
@@ -308,7 +308,7 @@ console.log('ats-score markup: ok')
 
 const quality = qualityMarkup(review, { escapeHtml, fieldName: 'Finance' })
 assert.match(quality, /<dt>Quality grade<\/dt><dd class="ats-points">78 \/ 100/)
-assert.match(quality, /separate from your ATS score/)
+assert.match(quality, /separate from your Resume score/)
 assert.match(quality, /clarity &#60;ok&#62;/, 'AI text is escaped')
 assert.doesNotMatch(
   quality,

@@ -349,7 +349,7 @@ turn carries.
   and runs only on a model `supports_vision` accepts (`runtime/resume/ai_service.py:1129-1130`),
   so it defaults to `deepseek-flash` (`DEEPSEEK_MODEL`, read only by Resume, overrides it), not
   the text-only `deepseek-v4-*` chat-completions names the Interview API and Coach share.
-- **Resume score.** The ring's number (`ring_score` in `runtime/resume/ats_score.py`, with AI on or off) is a
+- **Resume score.** The ring, labeled "Resume score" (`ring_score` in `runtime/resume/ats_score.py`, with AI on or off) is a
   fifth ATS read and four fifths the banker's read of content and layout (`runtime/resume/banker_score.py`: page
   fill, bullet-length consistency, bullets ending on a full line, typos, unbacked skills), so a resume can't score
   high on keywords alone; a critical banker finding caps it and says why. The ATS read (`ats_block`) is scored the

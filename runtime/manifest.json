@@ -300,8 +300,8 @@
     },
     {
       "path": "resume/ats_score.py",
-      "sourceSha256": "dd0c65b56ff91ec2c40054a31b48da33617bad3f9b36bb97252d9c13bfa6f4b0",
-      "packagedSha256": "dd0c65b56ff91ec2c40054a31b48da33617bad3f9b36bb97252d9c13bfa6f4b0"
+      "sourceSha256": "e6de9f157d1d00d5bae52c9b3ca134ab1e84322d1473f7a04a68f35b1c7998bc",
+      "packagedSha256": "e6de9f157d1d00d5bae52c9b3ca134ab1e84322d1473f7a04a68f35b1c7998bc"
     },
     {
       "path": "resume/resume_import.py",

@@ -146,7 +146,7 @@ import Foundation
     }
 
     /// What the headline score is called.
-    var scoreName: String { banker == nil ? "ATS score" : "Resume score" }
+    var scoreName: String { "Resume score" }
 
     /// Why the banker's score is held down, in one plain line, or nil when nothing holds it
     /// (`ceiling`: a critical error is never Nailed It; no finance role is never above Shaky).
