@@ -2420,12 +2420,10 @@ diff --git a/app.js b/app.js
  let proposalBundle;
  let marginRefine = false;
  let saveTimer;
-@@ -495,6 +498,19 @@
-       ${allowDelete ? `<button type="button" class="quiet compact danger" data-action="remove" data-node-id="${id}" aria-label="Delete ${escapedTarget}">${node.type === "bullet" ? '<img class="figma-icon" src="assets/figma/menu-delete.svg" width="20" height="20" alt="" aria-hidden="true" />' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>'}${Array.isArray(node.entries) ? "Delete section" : node.type === "bullet" ? "Delete bullet" : "Delete item"}</button>` : ""}
-     </div>
+@@ -497,6 +500,19 @@
    </div>`;
-+}
-+
+ }
+ 
 +// The section's Resume checks count on its editor card, the same number the checks panel shows.
 +function sectionCountMarkup(sectionId) {
 +  const step = checkSteps.find(item => item.id === sectionId);
@@ -2437,9 +2435,11 @@ diff --git a/app.js b/app.js
 +function paintSectionCounts() {
 +  for (const count of $$(".section-check-count", els.editorSections)) count.remove();
 +  for (const step of checkSteps) $(`.section-editor-row[data-selection-node="${selectorValue(step.id)}"] > .editor-disclosure > summary > strong`)?.insertAdjacentHTML("beforeend", sectionCountMarkup(step.id));
- }
- 
++}
++
  function editorDisclosure(node, content, { className = "entry-editor", label = editorNodeLabel(node), quickActions = "", notice = "" } = {}) {
+   const section = Array.isArray(node.entries);
+   const bulletIndex = node.type === "bullet" ? childCollection(store.current(), node.id)?.list.filter(item => item.type === "bullet").findIndex(item => item.id === node.id) : -1;
 @@ -504,7 +520,7 @@
    return `<article class="${className} draggable ${editorItemHidden(node) ? "is-hidden" : ""}"${section && label.length > 24 ? ' data-long-title' : ''} data-draggable-node="${escapeHtml(node.id)}" data-selection-node="${escapeHtml(node.id)}" data-surface="editor">
      <details class="editor-disclosure ${section ? "section-editor" : "entry-disclosure"}" data-draggable-node="${escapeHtml(node.id)}"${openNodes().has(node.id) ? " open" : ""}>
@@ -2535,7 +2535,16 @@ diff --git a/app.js b/app.js
  }
  
  function currentConsistencyFindings() {
-@@ -7694,6 +7715,18 @@
+@@ -4094,6 +4115,8 @@
+   } finally {
+     if (qualityController === controller) qualityController = null;
+   }
++  // The resume changed while this review ran: review the new version once editing stops.
++  if (!stateIsCurrent(stateToken)) scheduleQualityReview(store.stateToken());
+   renderAnalysis();
+ }
+ 
+@@ -7694,6 +7717,18 @@
      else focusField(finding.nodeId, finding.field);
    });
    els.issueList.addEventListener("click", (event) => {
