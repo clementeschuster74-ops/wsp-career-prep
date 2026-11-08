@@ -1822,8 +1822,6 @@ private struct QuestionCard: View {
                     .foregroundStyle(.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
-                    .padding(.leading, 14)
-                    .overlay(alignment: .leading) { Rectangle().fill(.brand).frame(width: 2) }
                     .padding(.top, hasKeyPoints ? 20 : 0)
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: "Coaching tip"))

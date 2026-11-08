@@ -68,8 +68,6 @@ struct ResumeRewriteSheet: View {
                     Text(verbatim: node?.text("text") ?? "")
                         .font(.inter(.regular, size: 16, relativeTo: .body))
                         .foregroundStyle(.cardBody)
-                        .padding(.leading, 12)
-                        .overlay(alignment: .leading) { Rectangle().fill(Color.cardBorder).frame(width: 3) }
                 }
                 if working != nil || status != nil || (options.isEmpty && stopped) {
                     Section { statusRow }
@@ -152,7 +150,7 @@ struct ResumeRewriteSheet: View {
 
     @ViewBuilder private var actions: some View {
         Button(checking != nil ? "Checking…" : "Replace bullet") { replace() }
-            .pillButton(.brand)
+            .pillButton(.primary)
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(busy || stale || Utils.trim(text).isEmpty)
         Button("Try another") { tryAnother() }

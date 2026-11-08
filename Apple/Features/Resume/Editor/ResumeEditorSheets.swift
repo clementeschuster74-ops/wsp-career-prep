@@ -97,11 +97,7 @@ struct ResumeAddSectionSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close add section", systemImage: "xmark") { dismiss() }
-                        .labelStyle(.iconOnly)
-                }
-                .sharedBackgroundVisibility(.hidden)
+                SheetClose(label: "Close add section") { dismiss() }
             }
             .safeAreaInset(edge: .bottom) {
                 Button { add() } label: { Text("Add section").frame(maxWidth: .infinity) }
@@ -180,11 +176,7 @@ struct ResumeMoveSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close move", systemImage: "xmark") { dismiss() }
-                        .labelStyle(.iconOnly)
-                }
-                .sharedBackgroundVisibility(.hidden)
+                SheetClose(label: "Close move") { dismiss() }
             }
             .safeAreaInset(edge: .bottom) {
                 Button { move(toJob: toJob) } label: { Text(Self.action(node)).frame(maxWidth: .infinity) }

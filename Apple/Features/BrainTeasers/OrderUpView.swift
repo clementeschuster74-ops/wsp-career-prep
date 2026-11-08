@@ -61,6 +61,7 @@ struct OrderUpView: View {
         let off = run.misplaced
         return VStack(alignment: .leading, spacing: 0) {
             Text("Question \(run.round + 1) of \(run.rounds.count)")
+                .monospacedDigit()
                 .textStyle(.callout).foregroundStyle(.cardBody).padding(.top, Space.base)
             Text("“\(r.question.q)”").textStyle(.title1).foregroundStyle(.inkStrong).padding(.top, Space.snug)
 
@@ -138,7 +139,7 @@ struct OrderUpView: View {
                     if run.isChecked {
                         Image(icon: bad ? "lucide.x" : "lucide.check")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(bad ? Color.levelHard : .levelEasy)
+                            .foregroundStyle(bad ? Color.weak : .progress)
                             .frame(height: 20)
                     }
                     VStack(alignment: .leading, spacing: 4) {
@@ -164,12 +165,12 @@ struct OrderUpView: View {
 
     private func slotBorder(step: String?, bad: Bool) -> Color {
         guard step != nil else { return .clear }
-        return run.isChecked ? (bad ? .levelHard : .levelEasy) : .inkStrong
+        return run.isChecked ? (bad ? .weak : .progress) : .inkStrong
     }
 
     private func slotFill(step: String?, bad: Bool) -> Color {
         guard step != nil, run.isChecked else { return step == nil ? .row : .surface }
-        return (bad ? Color.levelHard : .levelEasy).opacity(0.1)
+        return (bad ? Color.weak : .progress).opacity(0.1)
     }
 
     private func slotLabel(_ slot: Int, step: String?, bad: Bool, correct: String) -> String {
