@@ -106,8 +106,8 @@ const COLUMNS = [
 
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
 const cell = 'border-t border-l border-card-border px-2.5 py-0.5 text-center whitespace-nowrap'
-// Text columns (latest stage, locations, notes). A row stays one line, like Trackr's, so every row
-// is the same height; long text widens its column and the table scrolls sideways.
+// Text columns (latest stage, locations). A row stays one line, like Trackr's; long text widens its
+// column. Notes alone wrap, so one long note doesn't push the table wider than the window.
 const text = cn(cell, 'min-w-[100px]')
 // Date cells: green while open, blue when it opened in the last week (bold, it's news).
 const fill = {
@@ -307,7 +307,9 @@ function ApplicationRow({
           )}
         </td>
         {/* The notes' first line; the details hold the rest. */}
-        <td className={cn(cell, 'min-w-[180px] text-left')}>{app?.notes.split('\n')[0]}</td>
+        <td className={cn(cell, 'max-w-[240px] min-w-[180px] text-left whitespace-normal')}>
+          {app?.notes.split('\n')[0]}
+        </td>
       </tr>
       {/* The firm's other postings, one row each: name, opening date, locations. */}
       {expanded &&

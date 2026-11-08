@@ -458,6 +458,17 @@ test('Achievements is the count and the badges, with no progress row under them'
   expect(within(card).queryByText(/^Next:/)).not.toBeInTheDocument()
 })
 
+test('Achievements names the next badge with how far along it is, once one is earned', () => {
+  resetProgress()
+  setRole(IB)
+  recordDrill(questionByNumber('ACC-5')!.id, { verdict: 'ready', points: ['hit', 'hit', 'hit'] })
+  render(<Home />)
+  const list = within(screen.getByRole('region', { name: 'Achievements' })).getByRole('list', {
+    name: 'Latest earned and next',
+  })
+  expect(within(list).getByLabelText(/^Next: .+, \d+ of \d+$/)).toBeInTheDocument()
+})
+
 test('Path goes from its title (the role beside it) straight to the map', () => {
   setRole(IB)
   window.history.replaceState(null, '', '/path')
