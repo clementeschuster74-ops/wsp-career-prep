@@ -121,7 +121,7 @@ struct GatewaySettingsView: View {
                     .onSubmit(save)
                     .frame(minHeight: 44)
             } header: {
-                heading("Sign-in")
+                heading("Gateway account")
             } footer: {
                 footnote(model.loginProblem, otherwise: "Only for a gateway that asks for one. Kept in this device's Keychain and sent only to this gateway, never after a redirect. Clear both fields to remove it.")
             }

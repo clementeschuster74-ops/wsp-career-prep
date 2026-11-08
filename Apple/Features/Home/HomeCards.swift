@@ -9,9 +9,19 @@ import SwiftUI
 // system meters, Dynamic Type that stacks the rows.
 
 extension Router {
-    /// The web's `navigate(to)` for an in-app address a step, row or action carries.
+    /// The web's `navigate(to)` for an in-app address a step, row or action carries. A screen opens
+    /// on top of the page you tapped it on, so Back returns there (owner, 2026-11-08); an address
+    /// that is a whole page (no screen on it) or the study plan still goes to that page.
     func openAddress(_ to: String, in catalog: Catalog) {
-        openLink(DeepLinks.Location(to), in: catalog)
+        let location = DeepLinks.Location(to)
+        let target = Routes.target(of: location, in: catalog)
+        guard !target.path.isEmpty, !target.plan, target.page != page else {
+            openLink(location, in: catalog)
+            return
+        }
+        if let view = target.questionView { questionView = view }
+        if let view = target.applicationsView { applicationsView = view }
+        paths[page, default: []] += target.path
     }
 }
 

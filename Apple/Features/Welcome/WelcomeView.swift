@@ -79,6 +79,9 @@ struct WelcomeView: View {
             guard firstRun == nil else { return }
             firstRun = Welcome.isNew(name: learner.learner.name, declined: learner.learner.declined, saved: saved)
             asksRole = !roles.roleChosen
+            // Logged in (SignInView), a returning student goes straight to Home: only first-run
+            // setup, or a missing role, still shows here.
+            if firstRun == false && !asksRole { onEnter() }
         }
     }
 
@@ -112,7 +115,7 @@ enum Welcome {
 
     /// The questions' headings and explainers (W-23).
     static let NAME = "What should we call you?"
-    static let NAME_LINE = "Saved on this device only. You can change it here on the welcome screen next time."
+    static let NAME_LINE = "It greets you each time you open the app. Saved on this device only."
     static let ROLE = "What are you preparing for?"
     static let ROLE_LINE = "It shapes your question list and your level. You can change it any time."
     static let DATE = "When is your interview?"
@@ -917,6 +920,8 @@ private struct NameField: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Corner.tile, style: .continuous)
         let active = focus.wrappedValue == .name
+        let name = Welcome.limitName(draft.trimmingCharacters(in: .whitespaces))
+        VStack(alignment: .leading, spacing: Space.loose) {
         // Vertical, so a long name wraps instead of scrolling sideways; Return is caught below.
         TextField("", text: $draft, prompt: Text(verbatim: "Your name").foregroundStyle(Color.placeholder), axis: .vertical)
             .textStyle(.largeTitle)
@@ -933,7 +938,7 @@ private struct NameField: View {
             .padding(.vertical, Space.snug)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .background(Color.surface, in: shape)
-            .overlay(shape.strokeBorder(active ? Color.brand : .cardBorder, lineWidth: 2))
+            .overlay(shape.strokeBorder(active ? Color.brand : .controlBorder, lineWidth: active ? 2 : 1))
             // The whole field is the target, not only the text.
             .contentShape(shape)
             .onTapGesture { focus.wrappedValue = .name }
@@ -945,6 +950,22 @@ private struct NameField: View {
                 if cut != next { draft = cut }
                 if next.last?.isNewline == true { submit() }
             }
+            // What the name is for: the greeting it makes, live as it's typed.
+            if !name.isEmpty {
+                VStack(alignment: .leading, spacing: Space.tight) {
+                    Text(verbatim: "Your welcome screen")
+                        .textStyle(.label)
+                        .foregroundStyle(.muted)
+                    Text(verbatim: Welcome.greeting(lead: "Welcome back", name: name).text)
+                        .textStyle(.title1)
+                        .foregroundStyle(.inkStrong)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                .transition(.opacity)
+            }
+        }
+        .animation(Motion.crossfade, value: name.isEmpty)
     }
 }
 

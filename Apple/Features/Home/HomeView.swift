@@ -170,6 +170,14 @@ struct HomeView: View {
             // The streak; on iPhone the profile's initials follow, a fixed space apart, without
             // glass of their own.
             .toolbar {
+                #if os(iOS)
+                if !isRegularWidth {
+                    ToolbarItem(placement: .topBarLeading) {
+                        LevelBarItem(report: data.report)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
+                #endif
                 // The weekly goal, then the streak (owner, 2026-11-01: the goal beside the flame).
                 ToolbarItem(placement: .primaryAction) {
                     WeeklyGoalBarItem(progress: progress)
@@ -214,7 +222,7 @@ private struct HomePage: View {
     /// tiles and By topic make the main column; the shortcuts and the level, Upcoming dates and
     /// Achievements the rail.
     private enum Slot: Int, CaseIterable {
-        case hero, glance, upNext, pickUp, upcoming, progress, topics, achievements
+        case hero, jump, glance, upNext, pickUp, upcoming, progress, topics, achievements
     }
 
     private struct Span: Equatable {
@@ -240,7 +248,7 @@ private struct HomePage: View {
     private func column(_ slot: Slot) -> Int {
         guard wide else { return 0 }
         switch slot {
-        case .hero, .upNext, .pickUp, .progress, .topics: return 0
+        case .hero, .upNext, .jump, .pickUp, .progress, .topics: return 0
         case .glance, .upcoming, .achievements: return 1
         }
     }
@@ -279,9 +287,13 @@ private struct HomePage: View {
                         .frame(width: 340)
                     }
                 } else {
+                    // iPhone (owner, 2026-11-07): the next step, Jump back in under it, the two
+                    // shortcuts, then Up next.
                     slot(.hero) { hero }
+                    if let jump { slot(.jump) { JumpBackButton(quick: jump) } }
                     slot(.glance) { glance }
-                    if !tiles.others.isEmpty { slot(.upNext) { upNext } }
+                    // Up next a little lower, closing the gap above the tab bar (owner, 2026-11-08).
+                    if !tiles.others.isEmpty { slot(.upNext) { upNext.padding(.top, Space.snug) } }
                     slot(.pickUp) { pickUp }
                     slot(.upcoming) { UpcomingSection(progress: data.progress) }
                     slot(.progress) { progress }
@@ -319,15 +331,21 @@ private struct HomePage: View {
 
     /// Ask your coach and Practice questions, then the level.
     private var glance: some View {
-        HomeShortcuts(report: data.report, spacing: tileGap)
+        HomeShortcuts(report: data.report, spacing: tileGap, showsLevel: isRegularWidth)
     }
 
     private var upNext: some View {
         UpNextSection(data: data, others: tiles.others)
     }
 
+    /// iPhone: Jump back in as a thick button under Up next (owner, 2026-11-07), ending the first
+    /// screen; Pick up then leaves that row out. The wide layout keeps it a row.
+    private var jump: HomeRules.Quick? {
+        wide ? nil : tiles.quick.first { $0.title == HomeRules.JUMP_BACK }
+    }
+
     private var pickUp: some View {
-        PickUpSection(data: data, quick: tiles.quick, others: tiles.others)
+        PickUpSection(data: data, quick: tiles.quick.filter { $0 != jump }, others: tiles.others)
     }
 
     private var progress: some View {

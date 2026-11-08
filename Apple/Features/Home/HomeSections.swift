@@ -193,7 +193,8 @@ struct UpNextSection: View {
                     // Decoration: none at accessibility sizes, where it would take a line of its own.
                     if !typeSize.isAccessibilitySize { picture }
                 }
-                HomeChevron()
+                HomeChevron(prominent: true)
+                    .padding(.leading, Space.snug)
             }
             .multilineTextAlignment(.leading)
             // The chevron 12 pt from the edge, as the shortcut tiles'.
@@ -292,6 +293,36 @@ struct PickUpSection: View {
             guard !Task.isCancelled else { return }
             asked = Asked(body: request, pickId: reply?.id)
         }
+    }
+}
+
+/// Jump back in as a thick, friendly chunky button: a rocket, the words in Prep Cyan on Brand Soft,
+/// and what it continues under them.
+struct JumpBackButton: View {
+    let quick: HomeRules.Quick
+
+    @Environment(Router.self) private var router
+    @Environment(\.content) private var catalog
+
+    var body: some View {
+        Button {
+            router.openAddress(quick.to, in: catalog)
+        } label: {
+            HStack(spacing: Space.snug) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: quick.title)
+                    if let detail = quick.detail {
+                        Text(verbatim: detail)
+                            .textStyle(.callout)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                DuotoneIcon("rocket-launch", fill: .surface, outline: .brand, size: 36)
+            }
+            .padding(.vertical, Space.tight)
+        }
+        .buttonStyle(ChunkyButtonStyle(height: 72, secondary: true))
     }
 }
 
