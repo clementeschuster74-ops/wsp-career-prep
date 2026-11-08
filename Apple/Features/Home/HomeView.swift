@@ -222,7 +222,7 @@ private struct HomePage: View {
     /// tiles and By topic make the main column; the shortcuts and the level, Upcoming dates and
     /// Achievements the rail.
     private enum Slot: Int, CaseIterable {
-        case hero, glance, upNext, jump, pickUp, upcoming, progress, topics, achievements
+        case hero, jump, glance, upNext, pickUp, upcoming, progress, topics, achievements
     }
 
     private struct Span: Equatable {
@@ -287,10 +287,12 @@ private struct HomePage: View {
                         .frame(width: 340)
                     }
                 } else {
+                    // iPhone (owner, 2026-11-07): the next step, Jump back in under it, the two
+                    // shortcuts, then Up next.
                     slot(.hero) { hero }
+                    if let jump { slot(.jump) { JumpBackButton(quick: jump) } }
                     slot(.glance) { glance }
                     if !tiles.others.isEmpty { slot(.upNext) { upNext } }
-                    if let jump { slot(.jump) { JumpBackButton(quick: jump) } }
                     slot(.pickUp) { pickUp }
                     slot(.upcoming) { UpcomingSection(progress: data.progress) }
                     slot(.progress) { progress }

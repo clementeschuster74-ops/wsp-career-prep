@@ -58,8 +58,8 @@ struct HomeHero: View {
         }
         // 16 pt inside the 1.5 pt ring, as every tile.
         .padding(17.5)
-        .background(Color.brandSoft, in: .rect(cornerRadius: Corner.question, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Corner.question, style: .continuous).strokeBorder(Color.brand, lineWidth: 1.5))
+        .background(Color.brandSoft, in: .rect(cornerRadius: Corner.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.brand, lineWidth: 1.5))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Your next step")
         .task(id: request) {

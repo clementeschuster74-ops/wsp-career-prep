@@ -309,7 +309,6 @@ struct JumpBackButton: View {
             router.openAddress(quick.to, in: catalog)
         } label: {
             HStack(spacing: Space.snug) {
-                DuotoneIcon("rocket-launch", fill: .surface, outline: .brand, size: 34)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: quick.title)
                     if let detail = quick.detail {
@@ -320,6 +319,7 @@ struct JumpBackButton: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                DuotoneIcon("rocket-launch", fill: .surface, outline: .brand, size: 36)
             }
             .padding(.vertical, Space.tight)
         }
