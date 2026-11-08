@@ -2939,7 +2939,7 @@ diff --git a/server.py b/server.py
 +                pdf = audit.pop("pdf", None)
 +                analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
 +                                          as_of=assessment["asOfDate"])
-+                ats = ats_block(resume, pdf, analysis["score"], audit["pageFit"], analysis["asOfDate"])
++                ats = ats_block(resume, pdf, audit["pageFit"], analysis["asOfDate"])
 +                self._send_json({**analysis, "ats": ats, "assessmentContext": assessment, "audit": audit})
 +            elif path == "/api/quality-review":
 +                self._send_json(quality_review.review(validate_resume(data.get("resume"))))

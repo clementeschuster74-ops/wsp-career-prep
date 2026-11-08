@@ -23,7 +23,7 @@ def run(resume, layout=False):
     audit = audit_with_page_fit(resume, "", keep_pdf=True)
     pdf = audit.pop("pdf", None)
     analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"], as_of=TODAY)
-    result = banker_block(resume, analysis, ats_block(resume, pdf, analysis["score"], audit["pageFit"], TODAY), {"bullets": audit["bulletLayouts"], "pdf": pdf} if layout else None)
+    result = banker_block(resume, analysis, ats_block(resume, pdf, audit["pageFit"], TODAY), {"bullets": audit["bulletLayouts"], "pdf": pdf} if layout else None)
     assert [c["max"] for c in result["components"]] == [35, 15, 15, 20, 5, 10]
     for c in result["components"]:  # every lost point is one finding's
         assert c["max"] - c["earned"] == sum(f["points"] for f in result["findings"] if f["component"] == c["id"]), (c, result["findings"])
@@ -118,6 +118,9 @@ assert "gpa" not in {f["rule"] for f in edited(set_field(EDU, "gpa", "3.6"))["fi
 detail_gpa = edited(lambda r: (node(r, EDU).__setitem__("gpa", ""), node(r, EDU)["details"].append({"id": "detail-gpa", "type": "detail", "label": "GPA", "value": "3.9/4.0", "hidden": False})))
 assert "gpa" not in {f["rule"] for f in detail_gpa["findings"]}, detail_gpa["findings"]
 flags(set_field(EDU, "degree", "Business (undecided)"), "degree", "education", node_id=EDU)
+for short in ("BBA in Accounting, Minor in Economics", "B.S. in Finance", "BA, Economics"):
+    flags(set_field(EDU, "degree", short), "degree-abbreviation", "education", node_id=EDU)
+assert "degree-abbreviation" not in {f["rule"] for f in edited(set_field(EDU, "degree", "Bachelor of Science in Finance (BS)"))["findings"]}
 assert finding(edited(set_field(EDU, "date", "2027")), "graduation-date")["points"] == 1
 assert finding(edited(set_field(EDU, "date", "")), "graduation-date")["points"] == 2
 flags(lambda r: node(r, EDU)["details"].pop(0), "honors", "education")
@@ -132,7 +135,7 @@ assert finding(edited(lambda r: r.__setitem__("sections", [s for s in r["section
 
 # Structure and sections: no weird sections.
 objective = lambda r: r["sections"].insert(1, skills_section("Objective", "Seeking an investment banking summer analyst position."))
-assert flags(objective, "summary-section", "structure", node_id="sec-extra")[1]["points"] == 7  # a student's objective
+assert flags(objective, "summary-section", "structure", node_id="sec-extra")[1]["points"] == 10  # a student's objective
 analyst_summary = finding(edited(objective, DEMOS["demo-11-jonah-whitfield"]), "summary-section")
 assert analyst_summary["points"] == 4 and analyst_summary["severity"] == "minor"  # lighter for an experienced analyst
 flags(lambda r: r["sections"].append(skills_section("References", "Available upon request")), "references", "structure")
@@ -214,10 +217,11 @@ print(f"{'resume':26} grade score band          top findings")
 for resume_id, grade, result in rows:
     print(f"{resume_id:26} {grade:>5} {result['score']:>5} {band(result['score']):13} " + " | ".join(f["rule"] for f in result["findings"][:3]))
 # The graders' grades predate the layout rules (half-line bullets, uneven roles, an empty page bottom), which cost
-# most resumes a few points, so only the ends are held to a band; the rank correlation below holds the order.
+# most resumes several points (the owner reads the top demo as an 8, not a 10), so a 9 or 10 may land high in
+# Almost There; the bottom stays Shaky and the rank correlation below holds the order.
 for resume_id, grade, result in rows:
-    allowed = {"Nailed It"} if grade >= 9 else {"Shaky"} if grade <= 4 else {"Almost There", "Nailed It"} if grade >= 7 else {"Shaky", "Almost There"}
-    assert band(result["score"]) in allowed, (resume_id, grade, result["score"])
+    allowed = {"Shaky"} if grade <= 4 else {"Almost There", "Nailed It"} if grade >= 7 else {"Shaky", "Almost There"}
+    assert band(result["score"]) in allowed and (grade < 9 or result["score"] >= 75), (resume_id, grade, result["score"])
 scores = {resume_id: result["score"] for resume_id, _, result in rows}
 assert scores["demo-01-avery-lin"] > scores["demo-02-mei-tanaka"] > scores["demo-03-brandon-mills"]
 assert scores["demo-01-avery-lin"] >= NAILED > scores["demo-02-mei-tanaka"] >= ALMOST > scores["demo-03-brandon-mills"]

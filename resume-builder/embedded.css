@@ -747,6 +747,16 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
     flex-basis: 36px;
     font-size: 12px;
   }
+  /* "Updating…" or the skill match under the label fits inside the same 44px, so the bar never grows and the page
+     below it never jumps or re-fits while the score refreshes. */
+  .preview-score {
+    height: 44px;
+  }
+  .preview-score .score-scope {
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 1.2;
+  }
 }
 /* Printed document tokens are independent of interface theme, including measurement fixtures. */
 .paper,
