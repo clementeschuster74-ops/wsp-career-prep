@@ -80,16 +80,20 @@ struct ProfileButton: View {
                     : AnyLayout(HStackLayout(spacing: 10))
                 stack {
                     // A hairline ring: the avatar's Tab fill alone vanishes on the sidebar's gray.
-                    ProfileAvatar(name: name, large: true)
+                    ProfileAvatar(name: name)
                         .overlay(Circle().strokeBorder(Color.cardBorder))
-                    // The name alone, as the web's footer since 2026-10-29; VoiceOver still hears
-                    // the role.
-                    Text(verbatim: name)
-                        .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(.inkStrong)
-                        .multilineTextAlignment(.leading)
+                    // Name over role, as ChatGPT's foot (name over plan).
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: name)
+                            .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(.inkStrong)
+                        Text(verbatim: roleStore.role)
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                            .foregroundStyle(.muted)
+                    }
+                    .multilineTextAlignment(.leading)
                 }
-                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                 .contentShape(.rect)
             } else {
                 // A bar item doesn't grow with the text size (the system clamps it, and the long
