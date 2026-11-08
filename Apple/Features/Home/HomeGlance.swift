@@ -29,10 +29,10 @@ struct HomeShortcuts: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: Space.tight))
         VStack(spacing: spacing) {
             pair {
-                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Ask a question or rehearse an answer", tinted: true) {
+                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Ask a question or rehearse an answer") {
                     router.goToPage(.coach)
                 }
-                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Drill \(roles.role) questions", tinted: false) {
+                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Drill \(roles.role) questions") {
                     router.goToPage(.questions)
                 }
             }
@@ -44,13 +44,12 @@ struct HomeShortcuts: View {
     }
 }
 
-/// A picture, the tile's name in Title, and its line in Callout with the chevron beside it. The
-/// coach's tile is a lighter Brand Soft than the hero's, as the mockup draws it.
+/// A picture, the tile's name in Title, and its line in Callout with the chevron beside it, on
+/// Brand Soft like every Home tile.
 private struct ShortcutTile: View {
     let art: String
     let title: String
     let line: String
-    let tinted: Bool
     let action: () -> Void
 
     var body: some View {
@@ -74,12 +73,12 @@ private struct ShortcutTile: View {
                     .padding(.top, Space.hair)
             }
             .multilineTextAlignment(.leading)
-            // 12 pt at the sides, so "Practice questions" keeps one line beside its neighbour.
-            .padding(.horizontal, Space.snug)
-            .padding(.vertical, Space.base)
+            // 16 pt inside like every tile, so its words line up with the tiles above and below;
+            // 10 at the ragged right, so "Practice questions" keeps one line beside its neighbour.
+            .padding([.leading, .vertical], Space.base)
+            .padding(.trailing, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(tinted ? Color.brandSoft.opacity(0.55) : Color.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
+            .homeGroupCard()
             .contentShape(.rect(cornerRadius: Corner.card, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -174,48 +173,42 @@ private struct LevelCell: View {
     }
 }
 
-/// "Your level" (Figma 03): the level in Large Title over its ladder, what's left to the goal in
-/// Body, and "How your level is worked out" as a disclosure row that, opened, becomes a Title 1
-/// section with the web's copy under it (the web's (i) popover, ReportCard.tsx `HowItWorks`). The
-/// sheet is as tall as the closed page and opens to the large detent with the explanation.
+/// "Your level", full height (owner, 2026-11-08: the half sheet felt weak): the level in Large Title
+/// over its ladder and what's left to the goal, in a deep blue tile like Jump back in; under it,
+/// "How your level is worked out" as an open Title 1 section with the web's copy (ReportCard.tsx
+/// `HowItWorks`).
 private struct LevelSheet: View {
     let report: Readiness.Report
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var expanded = false
-    @State private var detent = PresentationDetent.height(520)
-    /// The header's and the closed page's heights.
-    @State private var header: CGFloat = 62
-    @State private var closed: CGFloat = 460
 
     var body: some View {
         let technical = report.technical
-        let fitted = PresentationDetent.height(header + closed)
         VStack(spacing: 0) {
             SheetHeader("Your level") { dismiss() }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { header = $0 }
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: Space.loose) {
+                    VStack(alignment: .leading, spacing: Space.base) {
                         Text(verbatim: HomeRules.levelTitle(report))
                             .textStyle(.largeTitle)
                             .foregroundStyle(.inkStrong)
                             .fixedSize(horizontal: false, vertical: true)
                         Ladder(index: technical.levelIndex, progress: technical.progress)
-                            .padding(.top, Space.base)
                         Text("\(Text("Goal: \(HomeRules.goal).").font(TextStyle.bodyMedium.font).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
                             .textStyle(.body)
                             .foregroundStyle(.muted)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, Space.base)
-                        disclosure
-                            .padding(.top, Space.loose)
                     }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if !expanded { closed = $0 + Space.loose * 2 } }
-                    if expanded {
+                    .padding(Space.base)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .homeGroupCard(.deep)
+                    VStack(alignment: .leading, spacing: Space.snug) {
+                        Text("How your level is worked out")
+                            .textStyle(.title1)
+                            .foregroundStyle(.inkStrong)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                         LevelExplanation(role: report.role)
-                            .padding(.top, Space.snug)
                     }
                 }
                 .padding(.horizontal, Space.gutter)
@@ -224,42 +217,8 @@ private struct LevelSheet: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .background(.page)
-        .presentationDetents([fitted, .large], selection: $detent)
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .onChange(of: fitted) { _, now in if !expanded { detent = now } }
-        .onAppear { detent = fitted }
-    }
-
-    /// Closed, a card row (Title 2, a chevron); opened, the section's Title 1 heading, which closes it.
-    private var disclosure: some View {
-        Button {
-            withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { expanded.toggle() }
-            detent = expanded ? .large : .height(header + closed)
-        } label: {
-            HStack(spacing: Space.tight) {
-                Text("How your level is worked out")
-                    .textStyle(expanded ? .title1 : .title)
-                    .foregroundStyle(.inkStrong)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if !expanded {
-                    Image(icon: "lucide.chevron-down")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.muted)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, expanded ? 0 : Space.base)
-            .frame(maxWidth: .infinity, minHeight: expanded ? 44 : 60, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .background {
-            if !expanded { Color.clear.homeGroupCard() }
-        }
-        .accessibilityValue(expanded ? "Expanded" : "Collapsed")
-        .accessibilityHint(expanded ? "Hides how your level is worked out" : "Shows how your level is worked out")
     }
 }
 
@@ -278,21 +237,25 @@ struct LevelBarItem: View {
         Button {
             open = true
         } label: {
-            // The level as a race to a crown: its name, the bar to the next level, and the crown
-            // waiting at the end (gold once the top level is reached).
-            let share = LevelCell.share(report.technical)
-            HStack(spacing: Space.hair) {
+            // The level as a run from this title to the next (owner, 2026-11-08): "Intern ▬▬
+            // Analyst", the next level's name in Muted; at the top level the bar alone, full.
+            let t = report.technical
+            let share = LevelCell.share(t)
+            let next = t.done || t.levelIndex + 1 >= Readiness.LEVELS.count ? nil : Readiness.LEVELS[t.levelIndex + 1].rawValue
+            HStack(spacing: 5) {
                 Text(verbatim: line.level)
-                    .font(.inter(.bold, size: 17, relativeTo: .headline))
+                    .font(.inter(.bold, size: 15, relativeTo: .subheadline))
                     .foregroundStyle(.inkStrong)
                     .fixedSize()
-                // The bar leads straight to the crown, the finish line.
                 ProgressView(value: share)
-                    .progressViewStyle(MeterStyle(track: Color.progress.opacity(0.18), height: 12, fill: .progress))
-                    .frame(width: 48)
-                // The crown in the app's duotone: Prep Cyan over a cyan tint, gold once it's won.
-                DuotoneIcon("crown", fill: report.technical.done ? Color.tierAlways : Color.brand.opacity(0.28),
-                            outline: report.technical.done ? .inkStrong : .brand, size: 26, scales: false)
+                    .progressViewStyle(MeterStyle(track: Color.progress.opacity(0.18), height: 8, fill: .progress))
+                    .frame(width: 32)
+                if let next {
+                    Text(verbatim: next)
+                        .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                        .foregroundStyle(.muted)
+                        .fixedSize()
+                }
             }
             .fixedSize()
             .frame(minWidth: 44, minHeight: 44, alignment: .leading)
@@ -546,7 +509,6 @@ struct CountsGrid: View {
         }
         .background(Color.cardBorder)
         .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Your stats at a glance")
@@ -571,7 +533,7 @@ struct CountsGrid: View {
             .padding(.horizontal, Space.snug)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.surface)
+            .background(Color.brandSoft)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

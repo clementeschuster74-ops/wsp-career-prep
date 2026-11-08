@@ -517,10 +517,10 @@ struct LevelExplanation: View {
             Text("Your level rests on the \(strong("always- and often-asked questions")) for \(Text(verbatim: role)), the same list Questions opens on.")
             Text("\(strong("Coverage")) is how many of them you’ve practiced. \(strong("Strength")) is how your latest drills on those went, on average.")
             Text("The levels:")
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Analyst: a quarter covered, at the top of Shaky on average")
-                Text("Associate: 60% covered, Almost There on average")
-                Text("Managing Director: every always-asked question practiced with none Shaky, 90% of the often-asked ones, and close to Nailed It on average")
+            VStack(alignment: .leading, spacing: Space.tight) {
+                Text("\(strong("Analyst:")) a quarter covered, at the top of Shaky on average")
+                Text("\(strong("Associate:")) 60% covered, Almost There on average")
+                Text("\(strong("Managing Director:")) every always-asked question practiced with none Shaky, 90% of the often-asked ones, and close to Nailed It on average")
             }
             Text("Managing Director is the goal; the others are milestones on the way. Each topic’s next step gets you closer to it: practice its questions, then raise your average.")
             Text("Each topic gets its level the same way, from its own questions.")

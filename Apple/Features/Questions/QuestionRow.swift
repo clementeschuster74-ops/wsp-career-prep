@@ -135,12 +135,9 @@ struct QuestionRow: View {
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
 
         #if os(iOS)
+        // No swipe actions: a sideways swipe changes tabs (owner, 2026-11-08); the marks are the
+        // row's buttons and its long-press menu.
         content
-            .swipeActions(edge: .leading) { starAction }
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                tagAction(.mastered)
-                tagAction(.weak)
-            }
             .contextMenu { menu } preview: {
                 QuickOpenPeek(
                     question: x, tier: tier, starred: starred, tag: tag,
@@ -400,12 +397,13 @@ struct QuestionRow: View {
 // MARK: - Pieces
 
 extension StudyMark {
-    /// The web's drawing of the mark, sized and coloured as a symbol: its outline, over its fill
-    /// twin in the same colour when filled (the triangle stays an outline, as `fills` says).
+    /// The web's drawing of the mark, sized and coloured as a symbol: its outline over its fill
+    /// twin, a light tint of the same colour, so an on crown reads two-tone like the gold star
+    /// (owner, 2026-11-08: polish the marks). The triangle stays an outline, as `fills` says.
     func image(filled: Bool) -> some View {
         Image(icon: symbol)
             .background {
-                if filled && fills { Image(icon: symbol + ".fill") }
+                if filled && fills { Image(icon: symbol + ".fill").opacity(0.3) }
             }
     }
 }
@@ -437,9 +435,9 @@ private struct RowNumber: View {
     let number: String
 
     var body: some View {
+        // Proportional figures: Inter's tabular set widens the hyphen ("ACC - 1").
         Text(verbatim: number)
             .font(RowType.label)
-            .monospacedDigit()
             .foregroundStyle(.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
