@@ -180,11 +180,7 @@ struct StudySetsView<Header: View>: View {
         .listRowSeparatorTint(.cardBorder)
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
-        // No `.destructive` role: it animates the row away before the confirm answers.
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button { askDelete(s) } label: { Label("Delete…", icon: "lucide.trash") }
-                .tint(.weak)
-        }
+        // Delete from the long-press menu only: a sideways swipe changes tabs (owner, 2026-11-08).
         .contextMenu {
             Button { dialog = .rename(s.id) } label: { Label("Rename…", icon: "lucide.pencil") }
             Button(role: .destructive) { askDelete(s) } label: { Label("Delete…", icon: "lucide.trash") }

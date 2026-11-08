@@ -201,7 +201,8 @@ struct MarkIcon: View {
         ZStack {
             if filled && mark.fills {
                 let fill = Image(icon: mark.symbol + ".fill")
-                if let fillColor { fill.foregroundStyle(fillColor) } else { fill }
+                // Without its own colour, a light tint of the outline's: two-tone, like the star.
+                if let fillColor { fill.foregroundStyle(fillColor) } else { fill.opacity(0.3) }
             }
             Image(icon: mark.symbol)
         }

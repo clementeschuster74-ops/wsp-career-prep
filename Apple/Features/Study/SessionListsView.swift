@@ -8,7 +8,7 @@ import SwiftUI
 //   JumpBackIn (C-07): three rows, as Chat's starters, each a different kind of step where there
 //   are enough (the newest session to pick up, a session that teaches a weak spot, one new from
 //   your list; for Mock, its suggestions with their length), each with its own icon. Where each
-//   stands is said to VoiceOver only. See all sits at the last row's end, in Brand. While Study has
+//   stands is said to VoiceOver only. See all sits at the first row's end, in Brand. While Study has
 //   a search, the three sessions that match best; with none, nothing is drawn.
 //   SessionsOverview (C-08): In progress (kind icon, title, next step, meter, when; three, then
 //   Show all N / Show fewer), For you (the lesson's duotone icon and title), Finished (kind icon,
@@ -214,8 +214,8 @@ private struct JumpBackInList: View, Equatable {
                         ActionRow(icon: row.icon.symbol, title: row.title, time: row.time, hidden: row.hidden) {
                             open(row.target)
                         }
-                        // See all at the last row's end, so the list keeps Chat's three lines.
-                        if row == list.rows.last, let seeAll = list.seeAll {
+                        // See all at the first row's end (owner, 2026-11-08: "at the top"), so the list keeps Chat's three lines.
+                        if row == list.rows.first, let seeAll = list.seeAll {
                             SeeAllButton { router.open(seeAll) }
                         }
                     }

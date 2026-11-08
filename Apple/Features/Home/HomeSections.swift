@@ -78,12 +78,25 @@ struct SectionLink: View {
     }
 }
 
+/// Home's two blues (owner, 2026-11-08: "a very light blue, some of them, and then some of them a
+/// darker blue, like the jump back in"; every corner the same, no outlines).
+enum HomeTone {
+    /// Brand Soft: every tile.
+    case soft
+    /// Jump back in's face, Prep Cyan at 16% over Surface: the next step and Jump back in.
+    case deep
+}
+
 extension View {
-    /// A tile's card (Figma "Card group"): Surface fill (Home.tsx `bg-surface`), a hairline, 20 pt
-    /// continuous corners.
-    func homeGroupCard() -> some View {
-        background(Color.surface, in: .rect(cornerRadius: Corner.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(Color.cardBorder))
+    /// A Home tile: one of the two blues, 20 pt continuous corners, no hairline.
+    func homeGroupCard(_ tone: HomeTone = .soft) -> some View {
+        background {
+            let shape = RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
+            switch tone {
+            case .soft: shape.fill(Color.brandSoft)
+            case .deep: shape.fill(Color.brand.opacity(0.16)).background(shape.fill(Color.surface))
+            }
+        }
     }
 }
 

@@ -621,8 +621,10 @@ struct AIComposer: View {
 
         // While a reply comes in, Stop takes Send's place; ⌘↩ sends, Esc stops.
         sendButton(stopping: stopping)
-            // Send, the one solid Prep Cyan control; with nothing to send, its hairline only.
-            .roundControl(fill: .brand, border: stopping || ready ? .brand : .cardBorderHover, foreground: .onInk)
+            // Send, the one solid Prep Cyan control; with nothing to send, a quiet Row circle with no
+            // outline, as no other control has one (owner, 2026-11-08: consistent icons).
+            .roundControl(
+                fill: stopping || ready ? .brand : .row, foreground: stopping || ready ? .onInk : .muted, compact: true)
             .disabled(!stopping && !ready)
     }
 

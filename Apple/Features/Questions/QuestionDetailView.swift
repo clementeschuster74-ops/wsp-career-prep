@@ -348,6 +348,7 @@ struct QuestionDetailView: View {
                 onDialog: { dialog = $0 },
                 onDelete: { askDelete(walk) },
                 onPullUp: { flickStar(walk.open) },
+                onPullDown: { flickWeak(walk.open) },
                 deckNote: deckNote
             )
         }
@@ -546,6 +547,13 @@ struct QuestionDetailView: View {
     private func flickStar(_ x: Question) {
         withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
         show(.star(progress.state.starred[x.id] == true))
+    }
+
+    /// A pull down past the card's top marks or unmarks it Weak (owner, 2026-11-08: "swipe up to
+    /// star and swipe down to weak"), with the note.
+    private func flickWeak(_ x: Question) {
+        withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleTag(x.id, .weak) }
+        show(.weak(progress.state.tags[x.id] == .weak))
     }
 
     /// The deck's note for a moment, spoken to VoiceOver.
@@ -1294,7 +1302,7 @@ private struct NeighborPage: View {
                 walk: walk, revealed: false, open: AnswerOpen(), waysOpen: false, drilling: false,
                 titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
                 onReveal: { _ in }, onPart: { _ in }, onWays: {}, onCoach: {}, onTopic: {},
-                onStep: { _ in }, onFinish: nil, onDialog: { _ in }, onDelete: {}, onPullUp: {}, deckNote: nil
+                onStep: { _ in }, onFinish: nil, onDialog: { _ in }, onDelete: {}, onPullUp: {}, onPullDown: {}, deckNote: nil
             )
         }
         .allowsHitTesting(false)
@@ -1308,11 +1316,12 @@ private struct NeighborPage: View {
 /// iPhone: the deck's short note at the foot of the card's question and answer: "Starred" or "Unstarred" after a pull-up star, or
 /// that a swipe went past the first or last question.
 enum DeckNote: Equatable {
-    case star(Bool), first, last
+    case star(Bool), weak(Bool), first, last
 
     var text: String {
         switch self {
         case .star(let on): on ? "Starred" : "Unstarred"
+        case .weak(let on): on ? "Marked weak" : "Unmarked weak"
         case .first: "First question in this list"
         case .last: "Last question in this list"
         }
@@ -1333,6 +1342,9 @@ private struct DeckNoteView: View {
             if case .star(let on) = note {
                 StudyMark.star.image(filled: on)
                     .foregroundStyle(on ? Color.markStar : .iconMuted)
+            } else if case .weak(let on) = note {
+                StudyMark.weak.image(filled: false)
+                    .foregroundStyle(on ? Color.markWeak : .iconMuted)
             }
             Text(verbatim: note.text)
         }
@@ -1435,6 +1447,8 @@ private struct QuestionCard: View {
     let onDelete: () -> Void
     /// iPhone: pulled up past the card's end, which stars or unstars the question.
     let onPullUp: () -> Void
+    /// iPhone: pulled down past the card's top, which marks or unmarks it Weak.
+    let onPullDown: () -> Void
     /// iPhone: the deck's short note, shown at the foot of the question and answer, over the
     /// reveal button and the icon row whatever their height.
     let deckNote: DeckNote?
@@ -1454,6 +1468,8 @@ private struct QuestionCard: View {
     @State private var middleHeight: CGFloat = 0
     /// iPhone: the drag began with the question and answer already scrolled to their end.
     @State private var pullFromEnd = false
+    /// iPhone: the drag began with the question and answer at their top.
+    @State private var pullFromTop = false
     /// iPhone: the card's turn about its vertical axis while it flips, in degrees (`flip`).
     @State private var turn: Double = 0
     /// iPhone: VoiceOver's place on the answer side (its first label), as the question gives way.
@@ -1754,14 +1770,26 @@ private struct QuestionCard: View {
             .onScrollPhaseChange { old, new, context in
                 guard !regular else { return }
                 let past = Self.pastEnd(context.geometry)
+                let above = Self.pastTop(context.geometry)
                 if new == .interacting, old != .interacting {
                     pullFromEnd = StarPull.atEnd(past)
+                    pullFromTop = StarPull.atEnd(above)
                 } else if old == .interacting, new != .interacting {
-                    if StarPull.stars(fromEnd: pullFromEnd, released: past) { onPullUp() }
+                    if StarPull.stars(fromEnd: pullFromEnd, released: past) {
+                        onPullUp()
+                    } else if StarPull.stars(fromEnd: pullFromTop, released: above) {
+                        onPullDown()
+                    }
                     pullFromEnd = false
+                    pullFromTop = false
                 }
             }
         }
+    }
+
+    /// How far the scroll view is pulled down past the top of its content (negative below it).
+    private static func pastTop(_ g: ScrollGeometry) -> CGFloat {
+        -(g.contentOffset.y + g.contentInsets.top)
     }
 
     /// How far the scroll view is pulled past the end of its content (negative short of it).
@@ -2807,7 +2835,7 @@ enum StarPull {
     static func atEnd(_ past: CGFloat) -> Bool { past >= -1 }
 
     /// Released 64 pt past the end, from a drag that began there: a drag that only scrolled to
-    /// the end never stars.
+    /// the end never stars. The top works the same way for Weak (pulled down past it).
     static func stars(fromEnd: Bool, released past: CGFloat) -> Bool { fromEnd && past > 64 }
 }
 
