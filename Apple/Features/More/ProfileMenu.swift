@@ -314,6 +314,7 @@ struct ProfileSections: View {
 }
 
 private struct ProfileSignOut: View {
+    @AppStorage(SignIn.signedInKey) private var signedIn = false
     @AppStorage(SignIn.emailKey) private var signedInEmail = ""
     @Environment(\.dismiss) private var dismiss
     @State private var confirming = false
@@ -323,7 +324,7 @@ private struct ProfileSignOut: View {
             confirming = true
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Sign out")
+                Text("Log out")
                     .textStyle(.title)
                     .foregroundStyle(.inkStrong)
                 if !signedInEmail.isEmpty {
@@ -335,10 +336,11 @@ private struct ProfileSignOut: View {
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
-        .confirmationDialog("Sign out of Wall Street Prep?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive) {
+        .confirmationDialog("Log out of Wall Street Prep?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Log out", role: .destructive) {
                 dismiss()
                 signedInEmail = ""
+                signedIn = false
             }
         } message: {
             Text("Your progress stays on this device.")

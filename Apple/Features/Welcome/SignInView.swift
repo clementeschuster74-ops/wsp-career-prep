@@ -1,16 +1,10 @@
 import SwiftUI
 
-// Mock sign-in: no server. Any valid-looking email and a password of at least six characters
-// stays signed in on this device until Sign out; only the email is saved.
+// Mock log-in: no server and no checks. Log in or Sign up always lets the student in, and they stay
+// in on this device until Sign out. Only the email (if typed) is kept, to show in the profile.
 enum SignIn {
+    static let signedInKey = "mock-signed-in"
     static let emailKey = "mock-signed-in-email"
-
-    static func validEmail(_ email: String) -> Bool {
-        let clean = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        return clean.range(of: #"^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$"#, options: .regularExpression) != nil
-    }
-
-    static func validPassword(_ password: String) -> Bool { password.count >= 6 }
 }
 
 struct BrandSplash: View {
@@ -33,11 +27,11 @@ struct BrandSplash: View {
 }
 
 struct SignInView: View {
+    @AppStorage(SignIn.signedInKey) private var signedIn = false
     @AppStorage(SignIn.emailKey) private var signedInEmail = ""
     @State private var email = ""
     @State private var password = ""
     @State private var creating = false
-    @State private var submitted = false
     @FocusState private var focus: Field?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -58,12 +52,12 @@ struct SignInView: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: Space.tight) {
-                    Text(creating ? "Create your account" : "Sign in")
+                    Text(creating ? "Sign up" : "Log in")
                         .textStyle(.display)
                         .foregroundStyle(.inkStrong)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Text(creating ? "Your progress is saved on this device." : "Sign in to pick up your interview preparation.")
+                    Text(creating ? "Create your account to start your interview preparation." : "Log in to pick up your interview preparation.")
                         .textStyle(.body)
                         .foregroundStyle(.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -82,14 +76,11 @@ struct SignInView: View {
                             .focused($focus, equals: .email)
                             .onSubmit { focus = .password }
                             .modifier(SignInFieldStyle(active: focus == .email))
-                        if submitted && !SignIn.validEmail(email) {
-                            error("Enter a valid email address.")
-                        }
                     }
                     .id(Field.email)
                     VStack(alignment: .leading, spacing: Space.tight) {
                         Text("Password").textStyle(.title).foregroundStyle(.inkStrong)
-                        SecureField("Password", text: $password, prompt: Text("At least 6 characters"))
+                        SecureField("Password", text: $password, prompt: Text("Password"))
                             #if os(iOS)
                             .textContentType(creating ? .newPassword : .password)
                             #endif
@@ -97,9 +88,6 @@ struct SignInView: View {
                             .focused($focus, equals: .password)
                             .onSubmit(submit)
                             .modifier(SignInFieldStyle(active: focus == .password))
-                        if submitted && !SignIn.validPassword(password) {
-                            error("Enter a password of at least 6 characters.")
-                        }
                     }
                     .id(Field.password)
                 }
@@ -132,14 +120,13 @@ struct SignInView: View {
         .safeAreaBar(edge: .bottom, spacing: 0) {
             VStack(spacing: Space.tight) {
                 Button(action: submit) {
-                    Text(creating ? "Create account" : "Sign in").frame(maxWidth: .infinity)
+                    Text(creating ? "Sign up" : "Log in").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(ChunkyButtonStyle(height: 52))
                 Button {
                     creating.toggle()
-                    submitted = false
                 } label: {
-                    Text(creating ? "Back to sign in" : "Create an account")
+                    Text(creating ? "Have an account? Log in" : "New here? Sign up")
                 }
                 .pillButton(.tertiary)
             }
@@ -153,26 +140,11 @@ struct SignInView: View {
         .accessibilityAddTraits(.isModal)
     }
 
-    private func error(_ message: String) -> some View {
-        Text(message)
-            .textStyle(.body)
-            .foregroundStyle(.weak)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
     private func submit() {
-        submitted = true
-        let emailOK = SignIn.validEmail(email), passwordOK = SignIn.validPassword(password)
-        guard emailOK, passwordOK else {
-            // Send the student, and VoiceOver, to the first field to fix.
-            focus = emailOK ? .password : .email
-            AccessibilityNotification.Announcement(
-                emailOK ? "Enter a password of at least 6 characters." : "Enter a valid email address."
-            ).post()
-            return
-        }
+        focus = nil
         signedInEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         password = ""
+        signedIn = true
     }
 }
 

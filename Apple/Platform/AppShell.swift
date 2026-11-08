@@ -91,10 +91,10 @@ struct AppShell: View {
     @State private var width: CGFloat = 0
     /// The welcome over the app: nil until this window's first place is known.
     @State private var welcome: Bool?
-    @AppStorage(SignIn.emailKey) private var signedInEmail = ""
+    @AppStorage(SignIn.signedInKey) private var signedIn = false
     @State private var showingSplash = true
 
-    private var revealed: Bool { !showingSplash && !signedInEmail.isEmpty && welcome == false }
+    private var revealed: Bool { !showingSplash && signedIn && welcome == false }
 
     var body: some View {
         ZStack {
@@ -124,7 +124,7 @@ struct AppShell: View {
                 BrandSplash()
                     .transition(.opacity)
                     .zIndex(1)
-            } else if signedInEmail.isEmpty {
+            } else if !signedIn {
                 SignInView()
                     .transition(.opacity)
                     .zIndex(1)
