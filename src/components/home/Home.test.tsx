@@ -41,9 +41,7 @@ test('Your next step is one mock interview on what’s left of the stage, study 
   expect(card).not.toHaveTextContent(reason)
   // Beside it, other things to do (no single questions): study sessions and mock interviews, mixed,
   // the line under each saying which; a mock opens at its own setup
-  const others = within(
-    within(screen.getByRole('region', { name: 'Study' })).getByRole('list', { name: 'Or instead' }),
-  )
+  const others = within(within(screen.getByRole('region', { name: 'Study' })).getByRole('list'))
   expect(others.queryByRole('button', { name: nameOf(story[1]) })).not.toBeInTheDocument()
   expect(others.getAllByRole('button', { name: /Study session/ }).length).toBeGreaterThan(0)
   await user.click(others.getAllByRole('button', { name: /Mock interview · \d+ min$/ })[0])

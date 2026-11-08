@@ -123,7 +123,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
           >
             <span className="sr-only">Average score </span>
             <span aria-hidden="true" className="hidden text-muted">
-              Avg
+              Score
             </span>
             {avg === null ? (
               <span className="sr-only">none yet</span>

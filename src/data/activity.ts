@@ -124,19 +124,6 @@ export function practiceThisWeek(p: Progress, now = Date.now()) {
   return events(p).filter((e) => e.at >= from).length
 }
 
-// This week's practice a day at a time, Sunday to Saturday (days still ahead are 0).
-export function weekByDay(p: Progress, now = Date.now()) {
-  const days = activityByDay(p)
-  const sunday = new Date(startOfWeek(now))
-  return Array.from({ length: 7 }, (_, i) =>
-    total(
-      days.get(
-        dayKey(new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i).getTime()),
-      ),
-    ),
-  )
-}
-
 // Average drill score (out of 10) for each of the last `weeks` weeks, oldest first, with how many
 // scored answers it rests on; null for a week without any. Mock interview answers count too.
 export function scoreByWeek(p: Progress, weeks = 12, now = Date.now()) {
