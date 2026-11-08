@@ -47,12 +47,16 @@ struct SignInView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: Space.loose) {
-                Image("path-your-story")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: 220, maxHeight: 150)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityHidden(true)
+                // Decorative; it steps aside while typing so the fields and errors stay in view.
+                if focus == nil {
+                    Image("path-your-story")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 220, maxHeight: 150)
+                        .frame(maxWidth: .infinity)
+                        .transition(.opacity)
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: Space.tight) {
                     Text(creating ? "Create your account" : "Sign in")
                         .textStyle(.display)
@@ -87,7 +91,7 @@ struct SignInView: View {
                         Text("Password").textStyle(.title).foregroundStyle(.inkStrong)
                         SecureField("Password", text: $password, prompt: Text("At least 6 characters"))
                             #if os(iOS)
-                            .textContentType(.password)
+                            .textContentType(creating ? .newPassword : .password)
                             #endif
                             .submitLabel(.go)
                             .focused($focus, equals: .password)
@@ -102,11 +106,11 @@ struct SignInView: View {
             }
             .padding(.horizontal, Space.gutter)
             .padding(.vertical, Space.loose)
+            .animation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion), value: focus == nil)
             .frame(maxWidth: 560, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .scrollEdgeEffectStyle(.hard, for: .top)
         .scrollDismissesKeyboard(.interactively)
         // Keep the field being typed in above the keyboard and the pinned button.
         .onChange(of: focus) { _, field in
@@ -158,7 +162,15 @@ struct SignInView: View {
 
     private func submit() {
         submitted = true
-        guard SignIn.validEmail(email), SignIn.validPassword(password) else { return }
+        let emailOK = SignIn.validEmail(email), passwordOK = SignIn.validPassword(password)
+        guard emailOK, passwordOK else {
+            // Send the student, and VoiceOver, to the first field to fix.
+            focus = emailOK ? .password : .email
+            AccessibilityNotification.Announcement(
+                emailOK ? "Enter a password of at least 6 characters." : "Enter a valid email address."
+            ).post()
+            return
+        }
         signedInEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         password = ""
     }
