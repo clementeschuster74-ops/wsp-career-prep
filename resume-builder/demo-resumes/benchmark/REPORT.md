@@ -21,7 +21,7 @@ tool half; full against a saved job). The ATS read below is what the benchmark g
 |---|---|---|---|
 | Rank agreement with the reference (Spearman) | 0.83 | 0.89 | ≥ 0.80 |
 | Rank agreement with the recruiter grades | 0.84 | 0.88 | (reported) |
-| Mean gap to the reference | 12.3 | 6.9 | ≤ 10 |
+| Mean gap to the reference | 12.3 | 6.8 | ≤ 10 |
 | Resumes within 15 points | 69% | 96% | ≥ 90% |
 | Gates failed | meanAbsDiff, within15 | none | |
 | Ring vs recruiter grades (49 scored) | | 0.95 | (reported) |
@@ -37,6 +37,26 @@ tool half; full against a saved job). The ATS read below is what the benchmark g
 
 No resume graded 3 or lower scores above 60 on the ring. `check-banker-score.py` holds the demo set to rank agreement
 0.95 or better (0.977 now), Avery 78-85, Kayla under 50 and Riley under 35.
+
+## Held-out check (2026-11-08)
+
+`calibrate.py --set` on holdout … holdout5 (47 resumes the ring was never tuned on), before and after three fixes:
+no GPA ask after full-time finance work (associate level or above, or 3+ years out; for an MBA only the MBA line);
+a Jake's Resume project ("Tidepool  2025" over a one-line description) imports with its description as the title, so
+Projects no longer withholds the score; and two false charges on top resumes (a group name such as "Consumer &
+Retail" read as a retail job, deal-led bullets read as weak openers).
+
+| | Before | After |
+|---|---|---|
+| Scored | 46 of 47 | 47 of 47 |
+| Spearman, ring vs grade (scored) | 0.93 | 0.87 (0.91 without Owen Takahara) |
+| Spearman, not-scored ranked lowest | 0.83 | 0.87 |
+| Grade 2/3/4/5/6/7/8/9/10 average | 43/51/60/65/64/68/74/75/78 | 43/52/62/66/64/71/75/74/81 |
+| Graded 3 or lower at 60+ | none | none |
+
+Owen Takahara is a software engineering resume (grade 9 in that field); now scored, the finance read puts him at 60.
+The grade 9-10 originals all leave 30-50% of the page empty, which the ring charges, so none passes 82; the same
+Avery page full with full-line bullets scores 90+ (`check-banker-score.py`).
 
 ## Earlier fix (2026-11-07)
 
@@ -119,7 +139,7 @@ DEEPSEEK_API_KEY=... python3 resume-builder/demo-resumes/judge_benchmark.py <bac
 | demo-09-kevin-osei | 5 | 72 | 57 | 64 | 58 | 58 | low: keywords 4/30 |
 | demo-10-derek-lawson | 3 | not scored | not scored | not scored | — | 0 | Not scored: import failed: EMPTY_FILE |
 | demo-11-jonah-whitfield | 10 | 97 | 82 | 86 | 77 | 77 | no weak part |
-| demo-12-nathan-pierce | 4 | 72 | 56 | 66 | 66 | 67 | low: keywords 3/30 |
+| demo-12-nathan-pierce | 4 | 72 | 52 | 66 | 66 | 67 | low: keywords 3/30 |
 | demo-13-hannah-weiss | 8 | 81 | 70 | 76 | 71 | 57 | low: keywords 13/30; original file reads 14 points worse in an ATS (layout trap the Builder's PDF fixes) |
 | demo-14-riley-novak | 1 | 42 | 27 | 38 | — | 42 | low: keywords 0/30 |
 | demo-15-carlos-rivera | 6 | 70 | 64 | 65 | 76 | 76 | low: keywords 4/30 |
@@ -129,7 +149,7 @@ DEEPSEEK_API_KEY=... python3 resume-builder/demo-resumes/judge_benchmark.py <bac
 | demo-19-ashley-nguyen | 3 | 52 | 38 | 47 | 31 | 31 | low: keywords 4/30; reference is stricter on bullet results, first person and month-less dates |
 | demo-20-tyler-brooks | 7 | 91 | 76 | 80 | 78 | 78 | low: keywords 17/30 |
 | bench-a-01-elena-marchetti | 9 | 100 | 78 | 95 | 81 | 80 | no weak part |
-| bench-a-02-daniel-brandt | 8 | 94 | 75 | 83 | 71 | 71 | no weak part |
+| bench-a-02-daniel-brandt | 8 | 94 | 77 | 83 | 71 | 71 | no weak part |
 | bench-a-03-sophie-lindqvist | 9 | 94 | 75 | 80 | 75 | 74 | low: keywords 17/30 |
 | bench-a-04-marcus-webb | 8 | 98 | 78 | 87 | 84 | 82 | no weak part |
 | bench-a-05-aisha-rahman | 10 | 100 | 76 | 90 | 79 | 78 | no weak part |
@@ -145,12 +165,12 @@ DEEPSEEK_API_KEY=... python3 resume-builder/demo-resumes/judge_benchmark.py <bac
 | bench-a-15-trevor-gaines | 3 | 58 | 41 | 53 | 50 | 51 | low: keywords 2/30 |
 | bench-b-01-leila-haddad | 9 | 100 | 81 | 99 | 82 | 81 | no weak part; reference is stricter on bullet results, first person and month-less dates |
 | bench-b-02-caleb-strand | 10 | 100 | 83 | 90 | 89 | 88 | no weak part |
-| bench-b-03-imran-qureshi | 9 | 100 | 79 | 89 | 82 | 80 | no weak part |
+| bench-b-03-imran-qureshi | 9 | 100 | 81 | 89 | 82 | 80 | no weak part |
 | bench-b-04-sienna-aldridge | 8 | 95 | 80 | 79 | 73 | 72 | low: keywords 18/30 |
 | bench-b-05-tomas-brandvold | 8 | 94 | 78 | 83 | 76 | 75 | no weak part |
 | bench-b-06-mei-lin-zhao | 5 | 75 | 65 | 69 | 72 | 71 | low: keywords 6/30 |
 | bench-b-07-rafael-ostrander | 7 | 81 | 67 | 73 | 82 | 81 | low: keywords 10/30 |
-| bench-b-08-kwame-boateng | 6 | 92 | 67 | 84 | — | 86 | no weak part |
+| bench-b-08-kwame-boateng | 6 | 92 | 73 | 86 | — | 86 | no weak part |
 | bench-b-09-brianna-foxworth | 5 | 69 | 69 | 67 | 73 | 66 | low: keywords 4/30 |
 | bench-b-10-andrew-pellerin | 6 | 91 | 65 | 75 | 77 | 76 | low: keywords 12/30 |
 | bench-b-11-dylan-mckee | 3 | 63 | 41 | 60 | 45 | 37 | low: keywords 3/30; original file reads 8 points worse in an ATS (layout trap the Builder's PDF fixes) |
@@ -172,8 +192,8 @@ DEEPSEEK_API_KEY=... python3 resume-builder/demo-resumes/judge_benchmark.py <bac
   "ref": 0.86,
   "refOriginal": 0.82
  },
- "spearmanWithoutKeywords": 0.75,
- "meanAbsDiff": 6.9,
+ "spearmanWithoutKeywords": 0.78,
+ "meanAbsDiff": 6.8,
  "maxAbsDiff": 17,
  "within15": 0.96,
  "gates": {

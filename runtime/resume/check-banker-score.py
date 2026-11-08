@@ -87,15 +87,24 @@ assert "deterministic" in clean["explanation"] and "guarantee" in clean["explana
 laid_out = run(deepcopy(AVERY), layout=True)
 assert {f["rule"]: f["points"] for f in laid_out["findings"]} == {"half-line": 12, "uneven-roles": 4, "page-fill": 6}, laid_out["findings"]
 assert laid_out["score"] == 78 and "Harrowgate" in finding(laid_out, "uneven-roles")["problem"]
+# The same page full, with full-line bullets, reaches the 90s; the layout rules keep that rare.
+assert ring_score(run.ats, clean)["score"] >= 90 and 78 <= ring_score(run.ats, laid_out)["score"] <= 85
 
 # Experience: relevance, results, action verbs, first person, bullet shape and count.
 flags(set_field(MERRIDEN, "role", "Server"), "relevance", "experience", node_id=MERRIDEN)
+# A group name is not the job: 'Analyst, Consumer & Retail' is banking work.
+assert "relevance" not in {f["rule"] for f in edited(set_field(MERRIDEN, "role", "Investment Banking Analyst, Consumer & Retail"))["findings"]}
 one_bare = edited(set_field(FIRST_BULLET, "text", "Built the model for the sell-side process"))
 assert finding(one_bare, "results")["nodeId"] == FIRST_BULLET
 three_bare = edited(lambda r: [node(r, b["id"]).__setitem__("text", "Built the model for the sell-side process") for b in node(r, HARROW)["bullets"][:3]])
 assert finding(three_bare, "results")["points"] > finding(one_bare, "results")["points"]
 duty = finding(edited(set_field(FIRST_BULLET, "text", "Responsible for the DCF model for a $340 million sale")), "action-verbs")
 noun = finding(edited(set_field(FIRST_BULLET, "text", "DCF model for a $340 million sale")), "action-verbs")
+# A deal-led bullet opens with its action after the colon; a line that only names the deal has no opener to judge.
+for deal in ("Sell-side, $1.1B sale of a practice management platform (closed March 2026): built the merger model",
+             "$2.3 billion sale of Larkspur Home Brands to a strategic acquirer (closed March 2026)"):
+    assert "action-verbs" not in {f["rule"] for f in edited(set_field(FIRST_BULLET, "text", deal))["findings"]}, deal
+assert finding(edited(set_field(FIRST_BULLET, "text", "Sell-side, $1.1B sale of a platform: helped with the model")), "action-verbs")
 assert "Responsible for" in duty["problem"] and duty["points"] > noun["points"], (duty, noun)  # a duty opener counts twice
 flags(set_field(FIRST_BULLET, "text", "I built a DCF for a $340 million sale"), "first-person", "experience", node_id=FIRST_BULLET)
 flags(set_field(FIRST_BULLET, "text", "Built a DCF for a $340 million sale. Then presented it to the client team."), "bullet-shape", "experience")
@@ -118,6 +127,10 @@ assert missing_gpa["points"] == 6 and missing_gpa["severity"] == "major" and mid
 assert "gpa" not in {f["rule"] for f in edited(set_field(EDU, "gpa", "3.6"))["findings"]}
 detail_gpa = edited(lambda r: (node(r, EDU).__setitem__("gpa", ""), node(r, EDU)["details"].append({"id": "detail-gpa", "type": "detail", "label": "GPA", "value": "3.9/4.0", "hidden": False})))
 assert "gpa" not in {f["rule"] for f in detail_gpa["findings"]}, detail_gpa["findings"]
+# After full-time finance work (associate level or above, or 3+ years out) a banker no longer asks for the GPA; a club
+# title such as Avery's "Vice President" of a student society doesn't count.
+vp = edited(lambda r: (node(r, EDU).__setitem__("gpa", ""), node(r, MERRIDEN).__setitem__("role", "Vice President, Credit")))
+assert "gpa" not in {f["rule"] for f in vp["findings"]}, vp["findings"]
 flags(set_field(EDU, "degree", "Business (undecided)"), "degree", "education", node_id=EDU)
 for short in ("BBA in Accounting, Minor in Economics", "B.S. in Finance", "BA, Economics"):
     flags(set_field(EDU, "degree", short), "degree-abbreviation", "education", node_id=EDU)

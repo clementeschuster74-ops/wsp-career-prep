@@ -396,6 +396,12 @@ assert resume["source"]["unread"] == [{"part": experience["id"], "reason": "We c
 resume = import_text(head + "\nEXPERIENCE\n• Built a merger model\n• Ran the budget\n• Led a sale\nMarlow Street Capital\tNew York, NY\nAnalyst\tJun 2026 – Aug 2026", preserve_unmapped=True)
 experience = next(section for section in resume["sections"] if section["type"] == "experience")
 assert resume["source"]["unread"] == [{"part": experience["id"], "reason": "We couldn't read most of the lines under “Experience” from this file."}], resume["source"]["unread"]
+# Jake's Resume projects: 'Name<tab>2025' over a one-line description, then bullets; the description is the title.
+resume = import_text(head + "\nPROJECTS\nTidepool\t2025\nDistributed rate limiter in Go with Raft replication\n• Designed a token-bucket limiter across three nodes"
+                     "\n• Wrote a fault-injection harness that found two leader-election bugs\n\nSKILLS\nGo, Python")
+project = next(entry for section in resume["sections"] if section["title"] == "Projects" for entry in section["entries"])
+assert (project["organization"], project["role"], project["date"], len(project["bullets"])) == ("Tidepool", "Distributed rate limiter in Go with Raft replication", "2025", 2), project
+assert resume["source"]["unread"] == [], resume["source"]["unread"]
 from resume_core import validate_resume
 for bad in ([{"part": "contact"}], [{"part": "contact", "reason": "x", "extra": 1}], {"part": "contact"}):
     try:

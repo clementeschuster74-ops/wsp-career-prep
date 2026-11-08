@@ -11,8 +11,8 @@
    "ref": 0.86,
    "refOriginal": 0.82
   },
-  "spearmanWithoutKeywords": 0.75,
-  "meanAbsDiff": 6.9,
+  "spearmanWithoutKeywords": 0.78,
+  "meanAbsDiff": 6.8,
   "maxAbsDiff": 17,
   "within15": 0.96,
   "gates": {
@@ -507,7 +507,7 @@
    "layout": "table-body-docx",
    "format": "docx",
    "ours": 66,
-   "ring": 56,
+   "ring": 52,
    "notScored": null,
    "components": {
     "parse": 40,
@@ -948,7 +948,7 @@
    "layout": "jake-pdf",
    "format": "pdf",
    "ours": 83,
-   "ring": 75,
+   "ring": 77,
    "notScored": null,
    "components": {
     "parse": 40,
@@ -1647,7 +1647,7 @@
    "layout": "ligature-pdf",
    "format": "pdf",
    "ours": 89,
-   "ring": 79,
+   "ring": 81,
    "notScored": null,
    "components": {
     "parse": 40,
@@ -1874,11 +1874,11 @@
    "grade": 6,
    "layout": "crammed-pdf",
    "format": "pdf",
-   "ours": 84,
-   "ring": 67,
+   "ours": 86,
+   "ring": 73,
    "notScored": null,
    "components": {
-    "parse": 38,
+    "parse": 40,
     "keywords": 23,
     "sections": 14,
     "dates": 9
