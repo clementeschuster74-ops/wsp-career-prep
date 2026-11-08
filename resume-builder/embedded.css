@@ -1079,7 +1079,7 @@ summary::marker {
   content: '−';
 }
 /* Row icons stay on the title line at every editor width. Upstream drops them under a long title
-   (over 24 characters) in an editor under 336px; here that title takes two lines and an ellipsis. */
+   (over 24 characters) in an editor under 336px; here that title wraps beside them. */
 @container editor-fields (max-width: 335px) {
   :root
     .section-editor-row[data-long-title]:has(> .item-actions > .section-rename)
@@ -1635,14 +1635,11 @@ button.secondary,
   padding: 24px 0;
   border-bottom: 1px solid var(--color-divider);
 }
-#panel-score :is(.ats-section h4, .ats-content-title) {
+#panel-score .ats-section h4 {
   margin: 0 0 12px;
   font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.4;
-}
-#panel-score .ats-content-title {
-  margin-top: 16px;
 }
 #panel-score .ats-note {
   margin: 0 0 12px;
@@ -1659,23 +1656,6 @@ button.secondary,
   gap: 8px 12px;
   padding: 16px 0;
   border-top: 1px solid var(--color-divider);
-}
-/* Each part's share as a thin bar under its name and points: cyan, green once every point is earned */
-#panel-score .ats-bar {
-  grid-column: 1 / -1;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
-}
-#panel-score .ats-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-brand);
-}
-#panel-score .ats-bar[data-full] > span {
-  background: var(--color-progress);
 }
 #panel-score .ats-parts dt {
   font-weight: 600;
@@ -1696,56 +1676,6 @@ button.secondary,
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-#panel-score .ats-fields {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-#panel-score .ats-field {
-  padding: 12px 0;
-  border-top: 1px solid var(--color-divider);
-}
-#panel-score .ats-field p {
-  margin: 0 0 6px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-#panel-score .ats-field-label {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-#panel-score .ats-field-label span {
-  color: var(--color-muted-foreground);
-  font-size: 0.875rem;
-}
-#panel-score .ats-field[data-ok='false'] .ats-field-label span {
-  color: var(--color-danger);
-}
-#panel-score .ats-field dl {
-  display: grid;
-  gap: 4px;
-  margin: 0 0 6px;
-}
-#panel-score .ats-field dl > div {
-  display: grid;
-  grid-template-columns: 6.5em minmax(0, 1fr);
-  gap: 8px;
-}
-#panel-score .ats-field dt {
-  color: var(--color-muted-foreground);
-}
-#panel-score .ats-field dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-#panel-score .ats-field dd em {
-  color: var(--color-muted-foreground);
-}
-#panel-score .ats-field-cause {
-  color: var(--color-foreground);
-}
 #panel-score .ats-read > summary {
   min-height: 44px;
   padding-block: 12px;
@@ -1757,6 +1687,153 @@ button.secondary,
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: 6px;
+}
+/* The score's named parts under the ring: compact rows, each with its thin bar. */
+#panel-score .review-score-parts {
+  margin-top: 8px;
+}
+#panel-score .review-score-parts .ats-parts > div {
+  gap: 12px;
+  padding: 3px 0;
+  border-top: 0;
+  font-size: 0.875rem;
+}
+#panel-score .review-score-parts .ats-parts dt {
+  font-weight: 400;
+  color: var(--color-foreground);
+}
+#panel-score .review-score-parts .ats-parts > [data-full] .ats-points {
+  color: var(--color-success);
+}
+#panel-score .review-score-parts .ats-read > summary {
+  min-height: 44px;
+  padding-block: 12px;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+}
+/* Resume checks, one section at a time: Prev / section / Next, then issue rows, then passed rows. */
+#panel-score .check-steps {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+#panel-score .check-steps p {
+  margin: 0;
+  text-align: center;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#panel-score .check-steps strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-strong-foreground);
+}
+#panel-score .check-steps span {
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+}
+#panel-score .check-steps button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 4px;
+}
+#panel-score .check-steps button:disabled {
+  background: none;
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  opacity: 0.5;
+}
+#panel-score .check-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#panel-score .check-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+#panel-score .check-row > :not(.check-icon) {
+  grid-column: 2;
+}
+#panel-score .check-icon {
+  grid-row: 1;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--check-tone);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#panel-score .check-icon .check-dot {
+  fill: var(--check-tone);
+  stroke: none;
+}
+#panel-score .check-row {
+  --check-tone: var(--color-warning);
+}
+#panel-score .check-row[data-tone='needs-review'] {
+  --check-tone: var(--color-muted-foreground);
+}
+#panel-score .check-row[data-tone='pass'] {
+  --check-tone: var(--color-success);
+}
+#panel-score .check-row p {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#panel-score .check-title strong {
+  font-weight: 600;
+  color: var(--color-strong-foreground);
+}
+#panel-score .check-title span,
+#panel-score .check-why {
+  color: var(--color-muted-foreground);
+}
+#panel-score .check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+#panel-score .check-actions:empty {
+  display: none;
+}
+#panel-score .check-actions button {
+  min-height: 44px;
+  padding-inline: 0;
+  font-weight: 600;
+}
+#panel-score .check-heading {
+  margin: 20px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+/* The same count on each section's editor card, under its name. The name wraps in full (upstream clamps it to
+   two lines), so the count line always shows. */
+:root .section-disclosure-summary > strong {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.section-check-count {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-warning);
+}
+.section-check-count[data-passed] {
+  color: var(--color-success);
 }
 /* Phones: the whole review panel scrolls, and the Review tab shows the resume score where its icon was. */
 @media (max-width: 700px) {
