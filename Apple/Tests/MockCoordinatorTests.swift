@@ -348,6 +348,8 @@ struct MockCoordinatorTests {
         #expect(s.title == "Coffee chat")
         #expect(s.meta == "4 questions · about 10 min · 90 s an answer")
         #expect(s.lines == ["Feedback comes at the end."])
+        #expect(s.facts.map(\.value) == ["4", "10", "90 s"])
+        #expect(s.facts.map(\.unit) == ["questions", "min", "per answer"])
     }
 
     @Test func aCustomConfirmationKeepsTheWholeSetupAndWhatTheCoordinatorSaid() {

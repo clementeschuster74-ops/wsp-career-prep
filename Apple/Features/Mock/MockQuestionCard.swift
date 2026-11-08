@@ -176,14 +176,10 @@ struct MockQuestionCard: View {
         }
     }
 
-    /// The confirmation: "Ready to begin?" over the actions, Start interview first.
+    /// The confirmation's actions, Start interview first.
     private var actionList: some View {
+        // The summary above already asks; the question stays as the card's accessibility label.
         VStack(spacing: Space.snug) {
-            Text(title)
-                .textStyle(.title)
-                .foregroundStyle(.inkStrong)
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
             ForEach(Array(options.enumerated()), id: \.element.id) { i, option in
                 Button { choose(i) } label: { Text(option.label).frame(maxWidth: .infinity) }
                     .pillButton(i == 0 ? .primary : .secondary, size: .large)

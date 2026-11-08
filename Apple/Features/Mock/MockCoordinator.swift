@@ -215,8 +215,15 @@ struct MockCoordinator: View {
     /// the lines that came with it. The conversation keeps its one sentence (`confirmation`,
     /// `pickedLine`); this is the same facts laid out, not a second copy of them.
     struct Summary: Equatable, Sendable {
+        /// One number with its unit, drawn big in the confirmation's row ("5" over "questions").
+        struct Fact: Equatable, Sendable {
+            let value: String
+            let unit: String
+        }
+        let role: String
         let title: String
         let meta: String
+        let facts: [Fact]
         let lines: [String]
     }
 
@@ -236,14 +243,26 @@ struct MockCoordinator: View {
         let pace = s.format.map { "\(Mock.FORMATS[$0]!.seconds) s an answer" }
             ?? "\(Mock.DIFFICULTIES[s.difficulty]!.label.lowercased()) difficulty"
         let whole = Mock.setupSentence(s, role)
+        // A list's sentence only repeats its name, size and difficulty, which the facts already show.
         let lines = [
             line,
-            sentence ? "\(whole.prefix(1).uppercased())\(whole.dropFirst())." : "",
+            sentence && s.list == nil ? "\(whole.prefix(1).uppercased())\(whole.dropFirst())." : "",
             topUp(s, role, available).trimmingCharacters(in: .whitespaces),
             note ?? "",
             FEEDBACK,
         ]
-        return Summary(title: name, meta: "\(size) · \(pace)", lines: lines.filter { !$0.isEmpty })
+        var facts: [Summary.Fact] = []
+        if let count = s.count, count != 0 {
+            let time = MockSuggestions.timeOf(s).split(separator: " ", maxSplits: 1).map(String.init)
+            facts = [
+                .init(value: "\(count)", unit: count == 1 ? "question" : "questions"),
+                .init(value: time[0], unit: time.count > 1 ? time[1] : ""),
+                s.format.map { .init(value: "\(Mock.FORMATS[$0]!.seconds) s", unit: "per answer") }
+                    ?? .init(value: Mock.DIFFICULTIES[s.difficulty]!.label, unit: "difficulty"),
+            ]
+        }
+        return Summary(
+            role: role, title: name, meta: "\(size) · \(pace)", facts: facts, lines: lines.filter { !$0.isEmpty })
     }
 
     /// What a coordinator turn says aloud and to the coordinator: its line, question and note.
@@ -1014,33 +1033,69 @@ struct SetupThread: View {
     }
 }
 
-/// The open confirmation (Figma 61): the interview's name at Large Title, how big it is in one
-/// Callout line, then what came with it in Body, on a Card.
+/// The open confirmation: the role, the interview's name as the page's hero, its size as a row of
+/// big numbers, then what came with it. It sits on the page, not in a card: the actions below are
+/// the only thing it groups with.
 private struct SetupSummaryCard: View {
     let summary: MockCoordinatorModel.Summary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.snug) {
-            Text(verbatim: summary.title)
-                .textStyle(.largeTitle)
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-            Text(verbatim: summary.meta)
-                .textStyle(.callout)
-                .foregroundStyle(.muted)
-            ForEach(Array(summary.lines.enumerated()), id: \.offset) { _, line in
-                Text(verbatim: line)
-                    .textStyle(.body)
-                    .foregroundStyle(.ink)
-                    .textSelection(.enabled)
+        VStack(alignment: .leading, spacing: Space.loose) {
+            VStack(alignment: .leading, spacing: Space.tight) {
+                Text(verbatim: summary.role)
+                    .textStyle(.label)
+                    .foregroundStyle(.brand)
+                Text(verbatim: summary.title)
+                    .textStyle(.display)
+                    .foregroundStyle(.inkStrong)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if summary.facts.isEmpty {
+                Text(verbatim: summary.meta)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
+            } else {
+                facts
+            }
+            VStack(alignment: .leading, spacing: Space.snug) {
+                ForEach(Array(summary.lines.enumerated()), id: \.offset) { i, line in
+                    Text(verbatim: line)
+                        .textStyle(i == summary.lines.count - 1 ? .callout : .body)
+                        .foregroundStyle(i == summary.lines.count - 1 ? .muted : .ink)
+                        .textSelection(.enabled)
+                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(Space.gutter)
+        .padding(.top, Space.base)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.card, in: .rect(cornerRadius: Corner.card, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: Corner.card, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1) }
         .accessibilityElement(children: .contain)
+    }
+
+    private var facts: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(Array(summary.facts.enumerated()), id: \.offset) { i, fact in
+                if i > 0 {
+                    Rectangle().fill(.cardBorder).frame(width: 1).padding(.horizontal, Space.base)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: Space.hair) {
+                    Text(verbatim: fact.value)
+                        .textStyle(.title1)
+                        .monospacedDigit()
+                        .foregroundStyle(.inkStrong)
+                    Text(verbatim: fact.unit)
+                        .textStyle(.caption)
+                        .foregroundStyle(.muted)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, Space.base)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(.cardBorder).frame(height: 1) }
     }
 }
 
