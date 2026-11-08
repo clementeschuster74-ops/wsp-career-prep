@@ -276,7 +276,7 @@ private struct ActionMenuPanel: View {
         .ignoresSafeArea()
         .accessibilityAction(.escape) { close(nil) }
         .onKeyPress(.escape) { close(nil); return .handled }
-        .onAppear { withAnimation(.easeOut(duration: 0.15)) { shown = true } }
+        .onAppear { withAnimation(Motion.crossfade) { shown = true } }
     }
 
     /// Rows with a second line wrap at this width instead of running as wide as their words.
@@ -393,7 +393,7 @@ private struct ActionMenuRow: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(selected ? Color.brandSoft : configuration.isPressed ? Color.row : .clear,
-                        in: .rect(cornerRadius: 8, style: .continuous))
+                        in: .rect(cornerRadius: 6, style: .continuous))
             .opacity(enabled ? 1 : 0.4)
     }
 }
