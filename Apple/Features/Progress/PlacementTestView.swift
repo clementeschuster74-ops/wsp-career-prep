@@ -315,12 +315,9 @@ private struct PlacementStart: View {
     }
 
     private func factRow(_ fact: PlacementCopy.Fact) -> some View {
-        HStack(alignment: .center, spacing: 14) {
-            // The web's glyph in Prep Cyan on a 42 pt Brand Soft chip.
+        HStack(alignment: .center, spacing: Space.base) {
             MetaSymbol(fact.icon, size: 22)
                 .foregroundStyle(Color.brand)
-                .frame(width: 42, height: 42)
-                .background(Color.brandSoft, in: RoundedRectangle(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: fact.title)
                     .font(.inter(.semibold, size: 17, relativeTo: .headline))
