@@ -1,12 +1,15 @@
 // Checks the score card markup against the score API contract. Usage: node resume-builder/check-ats-score.mjs
 import assert from 'node:assert/strict'
 import {
-  atsMarkup,
   fixPrompt,
   jobMatchCounts,
   jobMatchMarkup,
   qualityMarkup,
   scoreFindings,
+  scorePartsMarkup,
+  sectionChecks,
+  sectionGuidanceMarkup,
+  sectionStepMarkup,
 } from './ats-score.mjs'
 
 const escapeHtml = (value) =>
@@ -48,51 +51,168 @@ const ats = {
   ],
   explanation: 'Read back from the exported PDF.',
 }
-const html = atsMarkup(ats, { escapeHtml, fieldAction })
-assert.match(html, /Contact<\/dt><dd class="ats-points">12 \/ 15/)
-assert.ok(html.indexOf('Phone &#60;b&#62;') < html.indexOf('Email'), 'misses come first, escaped')
-assert.equal(html.match(/Edit field/g).length, 1, 'only misses get the field jump')
-assert.match(html, /<em>Nothing<\/em>/)
-assert.match(html, /1 of 2 fields were not read/)
-assert.ok(
-  html.indexOf('ats-read-title') < html.indexOf('ats-parts-title'),
-  'what to fix comes before the scoring method',
+const parts = scorePartsMarkup(
+  { ...ats, components: [...ats.components, { label: 'Readable text', earned: 15, max: 15 }] },
+  { escapeHtml },
 )
-assert.equal(atsMarkup(undefined, { escapeHtml, fieldAction }), '')
-// Parts the importer couldn't read (ok null) are not checked: neutral, editable, and left out of the read-back count.
-const unread = atsMarkup(
-  {
+assert.ok(parts.indexOf('Contact') < parts.indexOf('Readable text'), 'most points lost first')
+assert.match(parts, /Contact<\/dt><dd class="ats-points">12 \/ 15/)
+assert.match(parts, /<div data-full><dt>Readable text/, 'a part with every point earned is marked')
+assert.equal(scorePartsMarkup(undefined, { escapeHtml }), '')
+
+// The AI quality grade is its own labeled line, beside the ATS score and not inside it.
+const review = {
+  quality: 78,
+  field: 'finance',
+  ratings: Object.fromEntries(
+    ['relevance', 'impact', 'clarity', 'structure', 'polish'].map((id) => [
+      id,
+      { rating: 4, reason: `${id} <ok>` },
+    ]),
+  ),
+  spelling: [{ nodeId: 'b1', field: 'text', word: 'modle', correction: 'model' }],
+  findings: [
+    { criterion: 'clarity', nodeId: 'b1', field: 'text', problem: 'Opens with a duty.' },
+    { criterion: 'structure', nodeId: '', field: '', problem: 'Dates read back out of order.' },
+  ],
+}
+// Section by section: each issue in the section that holds its field, one row per rule, passed checks beside them.
+const resume = {
+  sections: [
+    {
+      id: 's-p',
+      type: 'personal',
+      title: 'Personal information',
+      entries: [{ id: 'p1', type: 'personal' }],
+    },
+    {
+      id: 's-x',
+      type: 'experience',
+      title: 'Experience',
+      entries: [
+        {
+          id: 'e1',
+          type: 'experience',
+          bullets: [
+            { id: 'b1', type: 'bullet' },
+            { id: 'b2', type: 'bullet' },
+          ],
+        },
+      ],
+    },
+    { id: 's-h', type: 'skills', title: 'Hidden', hidden: true, entries: [] },
+  ],
+}
+const analysis = {
+  ats: {
     ...ats,
     fields: [
       ...ats.fields,
       {
-        group: 'contact',
-        label: 'Name',
-        expected: 'Jordan Example',
+        group: 'section',
+        label: 'Experience heading',
+        expected: 'Stuff',
         read: null,
-        ok: null,
-        cause: "Couldn't read from your file",
-        nodeId: 'p1',
-        field: 'name',
+        ok: false,
+        cause: 'Not a standard heading.',
+        nodeId: 's-x',
+        field: 'title',
       },
+      { group: 'text', label: 'Text recovered', ok: true, nodeId: null, field: null },
     ],
   },
-  { escapeHtml, fieldAction },
+  issues: [
+    {
+      rule: 'first-person',
+      status: 'needs-work',
+      nodeId: 'b1',
+      field: 'text',
+      title: 'Remove first-person wording',
+      message: 'Bullets omit pronouns.',
+    },
+    {
+      rule: 'first-person',
+      status: 'needs-work',
+      nodeId: 'b2',
+      field: 'text',
+      title: 'Remove first-person wording',
+      message: 'Bullets omit pronouns.',
+    },
+    {
+      rule: 'missing-phone',
+      status: 'needs-work',
+      nodeId: 'p1',
+      field: 'phone',
+      title: 'Missing phone',
+      message: 'Recruiters need a phone.',
+    },
+    {
+      rule: 'page-overflow',
+      status: 'needs-work',
+      nodeId: '',
+      field: '',
+      title: 'Fits one page',
+      message: 'Runs over a page.',
+    },
+  ],
+  checks: [
+    { id: 'missing-email', category: 'contact', status: 'pass', title: 'Email provided' },
+    {
+      id: 'weak-opener',
+      category: 'language',
+      status: 'pass',
+      title: 'Strong openers (WSP convention)',
+    },
+    { id: 'two-page-resume', category: 'presentation', status: 'pass', title: 'One page' },
+    { id: 'missing-name', category: 'contact', status: 'needs-work', title: 'Name provided' },
+  ],
+}
+const steps = sectionChecks(resume, analysis, review)
+assert.deepEqual(
+  steps.map((step) => step.title),
+  ['Personal information', 'Experience', 'Whole page'],
+  'hidden sections are left out',
 )
-assert.match(
-  unread,
-  /data-ok="null">\s*<p class="ats-field-label"><strong>Name<\/strong><span>Not checked<\/span>/,
+const [contact, experience, page] = steps
+assert.deepEqual(
+  contact.issues.map((row) => row.title),
+  ['Missing phone'],
+  'an ATS miss already flagged by a rule is shown once',
 )
-assert.match(
-  unread,
-  /<dd>Jordan Example<\/dd><\/div><\/dl>/,
-  'shows what the resume holds, no read-back line',
+assert.deepEqual(contact.passed, ['An ATS reads your email', 'Email provided'])
+assert.equal(experience.issues[0].count, 2)
+assert.equal(experience.issues[0].noun, 'bullets')
+assert.equal(experience.issues[1].title, 'An ATS won’t recognize this heading')
+assert.equal(experience.issues[1].fixId, 'ats-2')
+assert.ok(
+  experience.issues.some((row) => row.title === 'Clarity (AI review)' && row.fixId === 'quality-0'),
 )
-assert.match(
-  unread,
-  /We couldn’t read your contact details from the file, so it wasn’t checked\. 1 of 2 checked fields were read as you wrote them\./,
+assert.ok(experience.issues.some((row) => row.fixId === 'spelling-0'))
+assert.deepEqual(experience.passed, ['Strong openers (Wall Street Prep convention)'])
+assert.deepEqual(
+  page.issues.map((row) => row.title),
+  ['Fits one page', 'Structure (AI review)'],
 )
-assert.equal(unread.match(/Edit field/g).length, 2)
+assert.equal(page.issues[1].issue, null, 'a finding without a field has no Resolve')
+assert.deepEqual(page.passed, ['An ATS reads all of your text', 'One page'])
+const resolveAction = (issue) =>
+  `<button data-issue-node="${issue.nodeId}" data-issue-field="${issue.field}">Resolve</button>`
+const step = sectionStepMarkup(steps, 1, {
+  escapeHtml,
+  resolveAction,
+  fixAction: (id) => `<button data-finding-fix="${id}">Fix with AI</button>`,
+})
+assert.match(step, /<strong>Experience<\/strong><span>2 of 3 · 4 to fix<\/span>/)
+assert.match(step, /data-check-step="0">Prev/)
+assert.match(step, /Remove first-person wording<\/strong> <span>· 2 bullets/)
+assert.match(step, /data-issue-node="b1" data-issue-field="text">Resolve/)
+assert.match(step, /data-tone="pass">.*Strong openers/s)
+const last = sectionStepMarkup(steps, 2, { escapeHtml, resolveAction })
+assert.match(last, /data-check-step="3" disabled>Next/)
+assert.doesNotMatch(last, /data-issue-node=""/)
+assert.match(sectionGuidanceMarkup(steps, 0, { escapeHtml }), /Make it easy to reach you/)
+assert.match(sectionGuidanceMarkup(steps, 1, { escapeHtml }), /Choose an accurate action verb/)
+assert.match(sectionGuidanceMarkup(steps, 2, { escapeHtml }), /Check the finished page/)
 
 const match = {
   score: 60,
@@ -152,45 +272,17 @@ assert.doesNotMatch(
 assert.match(rows, /data-issue-node="b1" data-issue-field="text"/)
 console.log('ats-score markup: ok')
 
-// The AI quality grade is its own labeled line, beside the ATS score and not inside it.
-const review = {
-  quality: 78,
-  field: 'finance',
-  ratings: Object.fromEntries(
-    ['relevance', 'impact', 'clarity', 'structure', 'polish'].map((id) => [
-      id,
-      { rating: 4, reason: `${id} <ok>` },
-    ]),
-  ),
-  spelling: [{ nodeId: 'b1', field: 'text', word: 'modle', correction: 'model' }],
-  findings: [
-    { criterion: 'clarity', nodeId: 'b1', field: 'text', problem: 'Opens with a duty.' },
-    { criterion: 'structure', nodeId: '', field: '', problem: 'Dates read back out of order.' },
-  ],
-}
-const fixable = new Set(scoreFindings(ats, review).map((finding) => finding.id))
-const fixAction = (id) =>
-  fixable.has(id) ? `<button data-finding-fix="${id}">Fix with AI</button>` : ''
-const quality = qualityMarkup(review, { escapeHtml, fieldAction, fixAction, fieldName: 'Finance' })
+const quality = qualityMarkup(review, { escapeHtml, fieldName: 'Finance' })
 assert.match(quality, /<dt>Quality grade<\/dt><dd class="ats-points">78 \/ 100/)
 assert.match(quality, /separate from your ATS score/)
-assert.match(quality, /data-finding-fix="quality-0"/)
-assert.match(quality, /data-finding-fix="spelling-0"/)
-assert.doesNotMatch(quality, /data-issue-node=""/, 'a whole-resume finding has no field jump')
-assert.equal(
-  quality.match(/Edit field/g).length,
-  2,
-  'findings and spelling with a field keep the field jump',
-)
 assert.match(quality, /clarity &#60;ok&#62;/, 'AI text is escaped')
-assert.equal(
-  qualityMarkup({ ...review, findings: [] }, { escapeHtml, fieldAction }).includes('What to fix'),
-  false,
+assert.doesNotMatch(
+  quality,
+  /modle|Opens with a duty/,
+  'findings and spelling live in their sections',
 )
 
-// Fix buttons: a miss gets one only when it can be fixed; contact details never can.
-const missMarkup = atsMarkup(ats, { escapeHtml, fieldAction, fixAction })
-assert.doesNotMatch(missMarkup, /data-finding-fix="ats-1"/, 'the contact miss is edited by hand')
+// Fix with AI: a miss gets one only when it can be fixed; contact details never can.
 const withDate = {
   ...ats,
   fields: [
