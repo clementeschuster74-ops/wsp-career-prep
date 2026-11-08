@@ -608,7 +608,7 @@ body {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72M14 7l3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9'/%3E%3C/svg%3E")
     center / 18px no-repeat;
 }
-/* Tailor for job, Duplicate and "…" spaced evenly, as wide as their labels (which truncate before
+/* Tailor for job, Duplicate and "…" spaced evenly, as wide as their labels (which wrap before
    they would crowd), the outer two lined up with the card's text: the "…" glyph sits 16px inside
    its 44px target, a label's icon 6px inside its button, so "…" reaches 8px out each side. */
 .library-card-actions {
@@ -627,9 +627,9 @@ body {
   justify-items: initial;
 }
 .library-card-actions > button > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+  white-space: normal;
 }
 /* Hover is a Hairline Hover border and a Row Tint body; the brand tint stays for selected and current. */
 .resume-library-card:has(.resume-library-card-open:hover) {
@@ -1627,6 +1627,9 @@ button.secondary,
 #panel-score .requirement-evidence ul {
   margin: 0;
   padding-inline-start: 18px;
+}
+#panel-score .requirement-evidence .text-button {
+  overflow-wrap: anywhere;
 }
 #panel-score .ats-section {
   padding: 24px 0;
@@ -3240,7 +3243,8 @@ button.secondary,
   gap: 16px;
 }
 .copilot-toast button {
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 4px;
   border: 0;
   background: transparent;

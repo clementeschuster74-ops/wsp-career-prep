@@ -118,6 +118,15 @@ PAID_ROUTES = {
 }
 
 
+def body_field(body, name):
+    """One top-level field of a JSON request body, or None when the body isn't a JSON object."""
+    try:
+        data = json.loads(body)
+    except (ValueError, UnicodeError, RecursionError):
+        return None
+    return data.get(name) if isinstance(data, dict) else None
+
+
 def paid_route(path, body):
     if path in {'/api/import', '/api/job-watch'}:
         try:
@@ -695,6 +704,9 @@ class Handler(BaseHTTPRequestHandler):
         upstream = HTTPConnection('127.0.0.1', port, timeout=600)
         headers = {key: self.headers[key] for key in ['Content-Type', 'Accept', 'X-CRM-Request', 'X-WSP-Deep-Think', 'X-WSP-Web-Search', 'Idempotency-Key'] if key in self.headers}
         headers['X-Request-Id'] = self.request_id
+        key = self.client_key()
+        if key:  # Per-visitor caps in the Resume engine (coach_run); a hash, so it never sees the address.
+            headers['X-WSP-Visitor'] = sha256(key.encode()).hexdigest()[:32]
         if body is not None:
             headers['Content-Length'] = str(self.body_length)
         headers['Origin'] = f'http://127.0.0.1:{port}'
@@ -982,6 +994,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.proxy(self.server.interview_port)
         if path in DOC_RENDERS and (self.limited('render', 'all', 600, 600) or self.address_limited('render-ip', 60)):
             return self.admission_error(429, 60)
+        # A refresh fetches every firm's job board, so visitors share a small allowance of them.
+        if (path == '/api/jobs' and self.command == 'POST' and body_field(self.request_body, 'refresh') is True
+                and (self.limited('jobs-refresh', 'all', 60, 60) or self.address_limited('jobs-refresh-ip', 6))):
+            return self.admission_error(429, 60)
+        # One openings watch serves everyone: hosted visitors read it; only the owner turns it off or clears "New".
+        if (path == '/api/job-watch' and self.command == 'POST' and self.server.public_origin and not self.signed_in()
+                and body_field(self.request_body, 'action') != 'status'):
+            return self.error(403, 'Only the workspace owner can change the openings watch.')
         if path.startswith(('/api/', '/fonts/')):
             return self.proxy()
         if self.command not in {'GET', 'HEAD'}:

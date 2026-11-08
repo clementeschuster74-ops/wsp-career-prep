@@ -1,5 +1,5 @@
 diff --git a/ai_service.py b/ai_service.py
-index c80754f..f023bbe 100644
+index c80754f..e9ab2a3 100644
 --- a/ai_service.py
 +++ b/ai_service.py
 @@ -24,16 +24,21 @@ import urllib.error
@@ -499,6 +499,24 @@ index c80754f..f023bbe 100644
      "documentChecks": {"type": "array", "minItems": 3, "maxItems": 3, "items": strict_object({
          "id": {"type": "string", "enum": ["content", "presentation", "role_fit"]},
          **GRADE_JUDGMENT_SCHEMA["properties"],
+@@ -632,7 +617,7 @@ each passing section. Missing evidence is needs-review, never an automatic pass.
+ Content passes only if the visible document has usable relevant sections,
+ identifiable contact/education/role details and coherent chronology. Missing
+ optional GPA is not a failure. Overlapping dates alone are not a contradiction.
+-Use the WSP finance-resume conventions in objective_findings. A leadership list
++Use the Wall Street Prep finance-resume conventions in objective_findings. A leadership list
+ that runs organizations and roles together without attributable dates or evidence
+ does not pass content. A standalone modeling/tool list that merely repeats Skills
+ or experience is not a distinct activity. A generic Profile/Objective needs work
+@@ -646,7 +631,7 @@ aligned dates and bullets, consistent spacing and no clipping; a clean template
+ alone does not establish content or writing quality. Use needs-work for a concrete
+ failure and needs-review if the evidence or image is insufficient to decide.
+ Inspect bullet density, actual right-edge gaps, line wrapping and heading hierarchy.
+-The WSP main-bullet target is at most five per role. Short last lines are a format
++The Wall Street Prep main-bullet target is at most five per role. Short last lines are a format
+ review signal, not proof of weak writing or inconsistent physical page margins.
+ Do not propose filler, fake numbers, fabricated LinkedIn profiles or guessed dates.
+ Role fit is not-applicable with role_fit_no_context and no evidence when no job
 @@ -683,7 +668,7 @@ cite up to three exact current visible content fields or meaningful contiguous
  excerpts. Never cite metadata, hidden fields, instructions, a job description or a
  past conversation. Presentation may have no text citation because its evidence is
@@ -930,7 +948,6 @@ index 0a93d92..9dcf02d 100644
          try:
              if not isinstance(payload, dict) or set(payload) != {"reply", "changes"} or not isinstance(payload["reply"], str) or not payload["reply"].strip() or not isinstance(payload["changes"], list) or len(payload["changes"]) > 24:
 diff --git a/coach_run.py b/coach_run.py
-index f011ada..90a13f4 100644
 --- a/coach_run.py
 +++ b/coach_run.py
 @@ -4,6 +4,7 @@ from threading import Lock
@@ -941,7 +958,11 @@ index f011ada..90a13f4 100644
  import ai_service as ai
  import coach_edits as edits
  from resume_core import validate_resume, text_fragments
-@@ -15,7 +16,8 @@ MAX_RUNS = 12
+@@ -12,10 +13,12 @@ _LOCK = Lock()
+ # ponytail: process-local, 12-run ceiling; shared storage only if this becomes a multi-worker service.
+ _RUNS = {}
+ MAX_RUNS = 12
++MAX_RUNS_PER_VISITOR = 3  # so one hosted visitor can't hold every run slot
  MAX_CALLS = 6
  MAX_REVIEW_CALLS = 2
  MAX_VERSIONS = 3
@@ -951,7 +972,38 @@ index f011ada..90a13f4 100644
  REVIEW_SECONDS = 90
  TTL_SECONDS = 900
  
-@@ -138,7 +140,7 @@ def _model_call(run):
+@@ -97,7 +100,7 @@ def _public(run):
+             **deepcopy(run.get("result", {}))}
+ 
+ 
+-def create(data):
++def create(data, visitor=""):
+     permission = edits.permission_mode(data)
+     resume = validate_resume(data.get("resume"))
+     if data.get("proposal") is not None and permission == "read-only":
+@@ -107,8 +110,10 @@ def create(data):
+         for key, run in list(_RUNS.items()):
+             if not run["busy"] and (now - run["created"] > TTL_SECONDS or (run["state"] in {"editing", "checking", "reviewing"} and now > run["deadline"])):
+                 del _RUNS[key]
+-        if len(_RUNS) >= MAX_RUNS:
+-            removable = [key for key, run in _RUNS.items() if not run["busy"] and run["state"] in {"ready", "complete", "cancelled", "failed"}]
++        mine = [key for key, run in _RUNS.items() if visitor and run.get("visitor") == visitor]
++        if len(mine) >= MAX_RUNS_PER_VISITOR or len(_RUNS) >= MAX_RUNS:
++            pool = mine if len(mine) >= MAX_RUNS_PER_VISITOR else list(_RUNS)
++            removable = [key for key in pool if not _RUNS[key]["busy"] and _RUNS[key]["state"] in {"ready", "complete", "cancelled", "failed"}]
+             if removable:
+                 del _RUNS[removable[0]]
+             else:
+@@ -117,7 +122,7 @@ def create(data):
+         run = {"id": run_id, "created": now, "deadline": now + (REVIEW_SECONDS if data.get("proposal") else RUN_SECONDS),
+                "state": "checking" if data.get("proposal") else "editing", "sequence": 0,
+                "busy": False, "versions": 0, "calls": 0, "data": deepcopy({**data, "resume": resume}),
+-               "reviewedDrafts": {}, "feedback": None, "lastSequence": None, "lastResponse": None}
++               "reviewedDrafts": {}, "feedback": None, "lastSequence": None, "lastResponse": None, "visitor": visitor}
+         _RUNS[run_id] = run
+         return _public(run)
+ 
+@@ -138,7 +143,7 @@ def _model_call(run):
          if run["calls"] >= (MAX_REVIEW_CALLS if run["data"].get("proposal") else MAX_CALLS):
              raise _error("Coach reached its checking limit. Nothing was applied. Try a smaller change.")
          run["calls"] += 1
@@ -960,7 +1012,7 @@ index f011ada..90a13f4 100644
  
  
  def cancel(data):
-@@ -169,7 +171,8 @@ def step(data):
+@@ -169,7 +174,8 @@ def step(data):
          run["busy"] = True
      try:
          _remaining(run)
@@ -970,7 +1022,7 @@ index f011ada..90a13f4 100644
          if result.get("state") in {"ready", "complete"} and ai.public_reply_stream_active():
              result = _final_reply(run, result)
          _remaining(run)
-@@ -233,7 +236,7 @@ def _advance(run):
+@@ -233,7 +239,7 @@ def _advance(run):
                  return {"state": "complete", "reply": reversal["reply"], "context": context}
              if mode == "grade" or envelope["permission"] == "read-only":
                  # Keep the existing advice/grade routes outside the edit loop.
@@ -979,7 +1031,7 @@ index f011ada..90a13f4 100644
                  return {"state": "complete", **response}
          if run["versions"] >= MAX_VERSIONS:
              raise _error("Coach could not finish within three drafts. Nothing was applied. Try a more specific request.")
-@@ -265,12 +268,15 @@ def _advance(run):
+@@ -265,12 +271,15 @@ def _advance(run):
              run["feedback"] = {"validation": str(error), "instruction": "Return a complete replacement batch against the original resume."}
              return {"state": "editing"}
          if not result.get("proposal"):
@@ -1966,7 +2018,6 @@ index be081d0..b3ae35c 100644
                        data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key})
      try:
 diff --git a/line_refine.py b/line_refine.py
-index acfdf5f..6f0b5bd 100644
 --- a/line_refine.py
 +++ b/line_refine.py
 @@ -4,7 +4,7 @@ import math
@@ -1978,8 +2029,17 @@ index acfdf5f..6f0b5bd 100644
  
  POLICY = {"minGapPt": .25, "maxGapPt": 3, "epsilonPt": .01}
  
+@@ -52,7 +52,7 @@ def rewrite_node(node, text):
+                 start = text.index(phrase)
+                 end = start + len(phrase)
+             else:
+-                raise ValueError("Keep the exact formatted or linked phrase when rewriting: " + phrase)
++                raise ValueError(f"Keep the exact formatted or linked phrase when rewriting: “{phrase}”.")
+             runs.append({**run, 'start': start, 'end': end})
+         mapped = normalize_bullet_formatting(text, {**formatting, 'text': text, 'runs': sorted(runs, key=lambda run: run['start'])})
+         if mapped is None:
 diff --git a/resume_core.py b/resume_core.py
-index f261e43..51dc702 100644
+index f261e43..7440c07 100644
 --- a/resume_core.py
 +++ b/resume_core.py
 @@ -13,6 +13,8 @@ from typing import Any, Iterable
@@ -2102,6 +2162,17 @@ index f261e43..51dc702 100644
  }
  # This catalog accounts for the existing rules; it does not introduce a second score.
  CHECKLIST_RULES = (
+@@ -867,8 +888,8 @@ CHECKLIST_RULES = (
+     ("invalid-phone", "contact", "Phone digit count", "phone"),
+     ("invalid-name-content", "contact", "Name field contains a name", "name"),
+     ("missing-location", "contact", "City or region provided", "personal"),
+-    ("missing-linkedin", "contact", "LinkedIn profile provided (WSP convention)", "personal"),
+-    ("experience-bullet-count", "structure", "At most five main bullets per role (WSP convention)", "experience"),
++    ("missing-linkedin", "contact", "LinkedIn profile provided (Wall Street Prep convention)", "personal"),
++    ("experience-bullet-count", "structure", "At most five main bullets per role (Wall Street Prep convention)", "experience"),
+     ("leadership-structure", "structure", "Leadership has roles, dates and evidence bullets", "leadership"),
+     ("empty-transaction", "structure", "Transaction entries contain evidence", "transactions"),
+     ("transaction-context", "review", "Transactions are attributed to the relevant role", "transactions"),
 @@ -883,14 +904,27 @@ CHECKLIST_RULES = (
      ("missing-experience-organization", "structure", "Experience organizations provided", "experience"),
      ("missing-experience-role", "structure", "Experience roles provided", "experience"),
@@ -2117,7 +2188,8 @@ index f261e43..51dc702 100644
      ("page-overflow", "presentation", "Page fit", "page"),
 +    ("two-page-resume", "presentation", "Length fits your experience", "page"),
      ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
-     ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
+-    ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
++    ("bullet-right-edge", "presentation", "Measured bullet endings meet the Wall Street Prep fit target", "bullet-layouts"),
      ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
 +    ("weak-opener", "language", "Bullets open with your own action", "bullets"),
 +    ("vague-wording", "language", "Bullets name the work", "bullets"),
@@ -2158,7 +2230,12 @@ index f261e43..51dc702 100644
  def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bullet_lines: dict[str, int] | None = None, bullet_layouts: dict | None = None, as_of: date | str | None = None) -> dict[str, Any]:
      validate_resume(resume)
      today = date.fromisoformat(as_of) if isinstance(as_of, str) else as_of or date.today()
-@@ -1054,7 +1100,8 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1050,11 +1096,12 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+         except ValueError:
+             linkedin = False
+         if not linkedin:
+-            issues.append(_issue("missing-linkedin", "major", personal["id"], "website", "Add your LinkedIn profile", "The visible contact line has no HTTPS LinkedIn /in/ profile. This is a WSP recruiting convention, not a claim about candidate ability or profile ownership.", "Add your own current LinkedIn URL. Do not invent a profile or replace a useful portfolio without reviewing it.", 5))
++            issues.append(_issue("missing-linkedin", "major", personal["id"], "website", "Add your LinkedIn profile", "The visible contact line has no HTTPS LinkedIn /in/ profile. This is a Wall Street Prep recruiting convention, not a claim about candidate ability or profile ownership.", "Add your own current LinkedIn URL. Do not invent a profile or replace a useful portfolio without reviewing it.", 5))
  
      for section in sections:
          entries = [entry for entry in section.get("entries", []) if not entry.get("hidden")]
@@ -2168,8 +2245,12 @@ index f261e43..51dc702 100644
              malformed = not entries or any(entry.get("type") != "experience" for entry in entries)
              incomplete = any(not all(entry.get(field, "").strip() for field in ("organization", "role", "date"))
                               or not any(bullet.get("text", "").strip() for bullet in visible_bullets(entry))
-@@ -1065,9 +1112,27 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
-             issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the WSP finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
+@@ -1062,12 +1109,30 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+             if malformed or incomplete:
+                 issues.append(_issue("leadership-structure", "major", section["id"], "title", "Leadership needs dated, evidenced activities", "Individual activities need an organization, role, actual dates and contribution bullets. A paragraph or skills list cannot establish those details.", "Rebuild each activity with its organization, role, actual dates and evidence bullets. Preserve the source facts; do not guess missing dates.", 6 if malformed else 0))
+         if re.fullmatch(r"profile|summary|professional summary|objective", section.get("title", "").strip(), re.I):
+-            issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the WSP finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
++            issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the Wall Street Prep finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
          if re.search(r"selected modeling|modeling and execution", section.get("title", ""), re.I):
              issues.append(_issue("redundant-modeling-section", "major", section["id"], "title", "Review the separate modeling list", "This section may repeat tools and modeling already described in skills and experience. A separate list is not evidence of a separate activity.", "Combine repeated tools into Skills; retain distinct, supported contributions under the role where they happened.", 0))
 -        if section.get("title", "").strip().lower() == "text to review" and any(entry.get("value", "").strip() for entry in section.get("entries", []) if not entry.get("hidden")):
@@ -2216,7 +2297,8 @@ index f261e43..51dc702 100644
 +                bullets =[bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
                  main_bullets = [bullet for bullet in entry.get("bullets", []) if not bullet.get("hidden") and bullet.get("type") == "bullet" and bullet.get("text", "").strip()]
                  if len(main_bullets) > 5:
-                     issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the WSP checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
+-                    issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the WSP checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
++                    issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the Wall Street Prep checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
                  if not bullets and not experience_starts_in_future(entry, today):
                      issues.append(_issue("missing-experience-bullets", "major", entry["id"], "role", "Experience has no evidence bullets", "The role is listed without responsibilities, output, or impact.", "Add one or two evidence-backed bullets.", 6))
              evidence_bullets.extend(bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip())
@@ -2233,6 +2315,15 @@ index f261e43..51dc702 100644
  
      visible_ids = visible_node_ids(resume)
      for node, parent in iter_nodes(resume):
+@@ -1113,7 +1197,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+         lines = (bullet_lines or {}).get(bullet["id"])
+         layout = bullet_layouts.get(bullet["id"])
+         if layout and (not .24 <= layout["rightEdgeGapPt"] <= 3.01 or not .24 <= layout["lastLineGapPt"] <= 3.01 or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
+-            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text", "Review this bullet's right-edge fit", f"The measured last-line gap is {layout['rightEdgeGapPt']:.1f} pt. The existing WSP Refine target is 0.25–3 pt. This measures line endings, not a change in the page margins or the quality of the contribution.", "Review one- or two-line fit in preview and export. Use only supported detail; never pad with filler, justify the last line, or invent metrics to reach the margin.", 1))
++            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text", "Review this bullet's right-edge fit", f"The measured last-line gap is {layout['rightEdgeGapPt']:.1f} pt. The existing Wall Street Prep Refine target is 0.25–3 pt. This measures line endings, not a change in the page margins or the quality of the contribution.", "Review one- or two-line fit in preview and export. Use only supported detail; never pad with filler, justify the last line, or invent metrics to reach the margin.", 1))
+         limit = bullet.get("targetLines", 2) if bullet.get("fitMode") == "lines" else 2
+         if lines is not None and lines > limit:
+             issues.append(_issue("long-bullet", "major", bullet["id"], "text", f"Bullet exceeds {limit} line{'s' if limit != 1 else ''}", f"This bullet renders across {lines} lines with the current font, margins and formatting; its limit is {limit}.", f"This point takes {lines} lines. Tighten it to {limit} without losing the action, scope or result.", 2))
 @@ -1124,15 +1208,9 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          phrase = next((item for item in WEAK_PHRASES if re.search(rf"\b{re.escape(item)}\b", text, re.I)), "")
          if phrase:
@@ -2786,7 +2877,6 @@ index f261e43..51dc702 100644
                          if weighted_total else "No scorable requirements were found. Include specific skills, qualifications or responsibilities; non-resume conditions are not scored."),
      }
 diff --git a/server.py b/server.py
-index 4dd0552..c12ae4c 100644
 --- a/server.py
 +++ b/server.py
 @@ -16,8 +16,11 @@ import ai_service
@@ -2801,6 +2891,15 @@ index 4dd0552..c12ae4c 100644
  from document_io import (
      available_fonts,
      available_contact_delimiters,
+@@ -34,7 +37,7 @@ from document_io import (
+ )
+ from line_refine import POLICY as MARGIN_POLICY
+ from tailor_service import tailor_resume
+-from job_catalog import CATALOG, firm_directory
++from job_catalog import CATALOG, JobGone, firm_directory
+ from watch_jobs import WATCH
+ from gmail_service import GMAIL
+ from voice_service import voice_status, configure_voice, transcribe_audio
 @@ -56,6 +59,8 @@ ROOT = Path(__file__).resolve().parent
  MAX_BODY_BYTES = LIMITS["maxRequestBytes"]
  STATIC_FILES = {
@@ -2810,7 +2909,25 @@ index 4dd0552..c12ae4c 100644
      "/embedded.mjs": "embedded.mjs",
      "/embedded.css": "embedded.css",
      "/": "index.html",
-@@ -490,12 +495,16 @@ class Handler(BaseHTTPRequestHandler):
+@@ -337,6 +342,17 @@ class Handler(BaseHTTPRequestHandler):
+             # Do not attempt a second HTTP error response on that connection.
+             self.close_connection = True
+ 
++    def _request_error(self, exc: Exception) -> str:
++        """Our own ValueErrors are sentences written for the student. Anything else (a KeyError, a TypeError, a
++        library's ValueError) could expose internals, so it gets a plain message and only its type reaches the log."""
++        text = str(exc) if type(exc) is ValueError else ""
++        if re.fullmatch(r"[^\n]{0,299}[.?!]", text):
++            return text
++        provider_guard.LOGGER.info(json.dumps({
++            "requestId": provider_guard.request_id(provider_guard.REQUEST_ID.get() or self.headers.get("X-Request-Id")),
++            "event": "invalid_request", "error": type(exc).__name__}))
++        return "This request couldn't be read. Reload the page and try again."
++
+     def _request_origin(self) -> str:
+         host = self.headers.get("Host", "").lower()
+         hosted = public_origin()
+@@ -490,12 +506,16 @@ class Handler(BaseHTTPRequestHandler):
                  if not isinstance(source_text, str):
                      raise ValueError("Audit source text must be text.")
                  assessment = ai_service.assessment_context(resume)
@@ -2832,6 +2949,30 @@ index 4dd0552..c12ae4c 100644
              elif path == "/api/tailor":
                  self._send_json(tailor_resume(data))
              elif path == "/api/jobs":
+@@ -531,7 +551,10 @@ class Handler(BaseHTTPRequestHandler):
+                 if self.headers.get("Origin") != self._request_origin():
+                     raise PermissionError("Coach runs must come from this app.")
+                 action = path.rsplit("/", 1)[-1]
+-                perform = {"start": coach_run.create, "step": coach_run.step, "cancel": coach_run.cancel}[action]
++                # The gateway names a hosted visitor by a hash of their address; anything else is no visitor.
++                visitor = self.headers.get("X-WSP-Visitor", "")
++                visitor = visitor if re.fullmatch(r"[0-9a-f]{32}", visitor) else ""
++                perform = {"start": lambda body: coach_run.create(body, visitor), "step": coach_run.step, "cancel": coach_run.cancel}[action]
+                 accepts_stream = any(value.split(";", 1)[0].strip().lower() == "text/event-stream" for value in self.headers.get("Accept", "").split(","))
+                 if action != "cancel" and accepts_stream:
+                     self._start_coach_stream()
+@@ -588,8 +611,10 @@ class Handler(BaseHTTPRequestHandler):
+             )
+         except PermissionError as exc:
+             self._send_json({"error": {"code": "LOCAL_ONLY", "message": str(exc)}}, 403)
++        except JobGone as exc:
++            self._send_json({"error": {"code": "NOT_FOUND", "message": str(exc)}}, 404)
+         except (ValueError, KeyError, TypeError) as exc:
+-            self._send_json({"error": {"code": "INVALID_REQUEST", "message": str(exc)}}, 400)
++            self._send_json({"error": {"code": "INVALID_REQUEST", "message": self._request_error(exc)}}, 400)
+         except Exception:
+             self._send_json({"error": {"code": "SERVER_ERROR", "message": "The local server could not complete this request."}}, 500)
+ 
 diff --git a/tailor_service.py b/tailor_service.py
 index 893429b..ed63d10 100644
 --- a/tailor_service.py
@@ -3003,3 +3144,100 @@ index 893429b..ed63d10 100644
 +    reordered = sum(item["kind"] == "reorder" for item in items)
 +    return {"resume": candidate, "target": target, "warnings": warnings,
 +            "changes": {"reorderedGroups": reordered, "rewrittenBullets": len(items) - reordered, "items": items}}
+diff --git a/job_catalog.py b/job_catalog.py
+--- a/job_catalog.py
++++ b/job_catalog.py
+@@ -12,7 +12,8 @@ import ssl
+ from threading import Lock
+ import time
+ from urllib.error import HTTPError, URLError
+-from urllib.request import Request, urlopen
++from urllib.parse import urlsplit
++from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
+ 
+ import public_job_feeds
+ import bb_job_feeds
+@@ -109,13 +110,26 @@ MAX_RESPONSE = 4_000_000
+ _TLS_CONTEXT = ssl.create_default_context()
+ 
+ 
++class SameHostRedirect(HTTPRedirectHandler):
++    """Check every redirect before it's followed: a job feed never leaves its own HTTPS host."""
++
++    def redirect_request(self, req, fp, code, msg, headers, newurl):
++        if urlsplit(newurl).scheme != "https" or urlsplit(newurl).hostname != urlsplit(req.full_url).hostname:
++            raise ValueError("Unexpected job feed redirect.")
++        return super().redirect_request(req, fp, code, msg, headers, newurl)
++
++
++_OPENER = build_opener(SameHostRedirect, HTTPSHandler(context=_TLS_CONTEXT))
++
++
++class JobGone(ValueError):
++    """The opening, or the firm's whole feed, is no longer in the list (the server answers 404)."""
++
++
+ def fetch_json(url, payload=None):
+     data = json.dumps(payload).encode() if payload is not None else None
+     request = Request(url, data=data, headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+-    with urlopen(request, timeout=8, context=_TLS_CONTEXT) as response:
+-        # Workday should not redirect an API request outside its own host.
+-        if not response.url.startswith("https://") or response.url.split("/")[2] != url.split("/")[2]:
+-            raise ValueError("Unexpected job feed redirect.")
++    with _OPENER.open(request, timeout=8) as response:
+         body = response.read(MAX_RESPONSE + 1)
+     if len(body) > MAX_RESPONSE:
+         raise ValueError("Job feed response is too large.")
+@@ -242,15 +256,18 @@ class JobCatalog:
+                 db.execute("INSERT INTO sources (id, attempt, error) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt, error=excluded.error", (source[0], now, "Could not refresh this firm's openings."))
+ 
+     def listing(self, refresh=False):
++        # The lock only claims due sources (their attempt time), so a slow feed never blocks other requests:
++        # they read the cache while this request refreshes.
+         with self.refresh_lock:
+-            with closing(self.connect()) as db:
++            with closing(self.connect()) as db, db:
+                 states = {row["id"]: dict(row) for row in db.execute("SELECT * FROM sources")}
+-            now = time.time()
+-            due = [source for source in SOURCES if (now - states.get(source[0], {}).get("success", 0) >= TTL or refresh) and now - states.get(source[0], {}).get("attempt", 0) >= RETRY_AFTER]
+-            if due:
+-                # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
+-                with ThreadPoolExecutor(max_workers=2) as workers:
+-                    list(workers.map(self.refresh_source, due))
++                now = time.time()
++                due = [source for source in SOURCES if (now - states.get(source[0], {}).get("success", 0) >= TTL or refresh) and now - states.get(source[0], {}).get("attempt", 0) >= RETRY_AFTER]
++                db.executemany("INSERT INTO sources (id, attempt) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt", [(source[0], now) for source in due])
++        if due:
++            # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
++            with ThreadPoolExecutor(max_workers=2) as workers:
++                list(workers.map(self.refresh_source, due))
+         with closing(self.connect()) as db:
+             states = {row["id"]: dict(row) for row in db.execute("SELECT * FROM sources")}
+             jobs = [json.loads(row[0]) for row in db.execute("SELECT payload FROM jobs ORDER BY source, id")]
+@@ -271,9 +288,9 @@ class JobCatalog:
+             raise ValueError("Choose a job from the list.")
+         with closing(self.connect()) as db:
+             row = db.execute("SELECT source, payload FROM jobs WHERE id = ?", (job_id,)).fetchone()
+-        if row is None:
+-            raise ValueError("This opening is no longer in the job list. Refresh and choose another role.")
+-        source = next(item for item in SOURCES if item[0] == row["source"])
++        source = row and next((item for item in SOURCES if item[0] == row["source"]), None)
++        if source is None:  # closed, or its firm's feed was removed in a release
++            raise JobGone("This opening is no longer in the job list. Refresh and choose another role.")
+         job = json.loads(row["payload"])
+         if source[0] in EXTERNAL_FEEDS:
+             return {"job": EXTERNAL_FEEDS[source[0]].detail(source[0], job, self.fetch)}
+diff --git a/watch_jobs.py b/watch_jobs.py
+--- a/watch_jobs.py
++++ b/watch_jobs.py
+@@ -78,7 +78,9 @@ class JobWatch:
+                     "progress": self.state.get("progress", ""),
+                     "newIds": [job["id"] for job in self.state.get("newJobs", [])],
+                     "webJobs": [job for value in fresh for job in value.get("jobs", [])],
+-                    "searchSources": [{"company": name, **value, "jobs": None} for name, value in results.items()]}
++                    # Polled every 10 s: the search page's suggestion markup (up to 200 KB a firm) isn't shown, so it stays here.
++                    "searchSources": [{"company": name, **{key: item for key, item in value.items() if key != "suggestionsHtml"}, "jobs": None}
++                                      for name, value in results.items()]}
+ 
+     def configure(self, enabled):
+         if type(enabled) is not bool:

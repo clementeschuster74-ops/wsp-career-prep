@@ -444,11 +444,21 @@ class TrackerTests(unittest.TestCase):
             tracker.state['jobs'][next(iter(tracker.state['jobs']))]['deadline'] = '2026-12-01'
             tracker.body = None
         self.assertEqual(self.jobs(tracker)['2028 Summer Analyst (New York)']['closes'], '2026-12-01')
-        self.posts = []
+        self.posts = [lever_post('b', '2027 Full Time Analyst (Chicago)')]
         self.now += 4 * 3600
         tracker.refresh()
         job = self.jobs(tracker)['2028 Summer Analyst (New York)']
         self.assertEqual((job['closed'], job['closes']), (True, '2026-10-29'))
+
+    def test_an_empty_board_reply_keeps_its_postings(self):
+        tracker = self.tracker()
+        tracker.refresh()
+        self.posts = []
+        self.now += 4 * 3600
+        tracker.refresh()
+        self.assertEqual(len(self.jobs(tracker)), 2)
+        self.assertFalse(any(j['closed'] for j in self.jobs(tracker).values()))
+        self.assertEqual(tracker.state['sources']['raine-jobs']['fails'], 1)
 
     def test_a_failing_board_keeps_its_postings_reports_the_error_and_backs_off(self):
         tracker = self.tracker()
@@ -490,7 +500,7 @@ class TrackerTests(unittest.TestCase):
         self.now += 4 * 3600
         tracker.refresh()
         self.assertFalse(self.jobs(tracker)['2028 Summer Analyst (New York)']['closed'])
-        fake.routes['/postings/raine2'] = []
+        fake.routes['/postings/raine2'] = [lever_post('y', '2029 Summer Analyst (Boston)')]  # (an empty reply closes nothing)
         self.now += 4 * 3600
         tracker.refresh()
         self.assertTrue(self.jobs(tracker)['2028 Summer Analyst (New York)']['closed'])
@@ -521,15 +531,15 @@ class TrackerTests(unittest.TestCase):
     def test_closed_postings_are_kept_400_days(self):
         tracker = self.tracker()
         tracker.refresh()
-        self.posts = []
+        self.posts = [lever_post('c', '2029 Summer Analyst (Boston)')]
         self.now += 4 * 3600
         tracker.refresh()
         self.now += 399 * DAY
         tracker.refresh()
-        self.assertEqual(len(self.jobs(tracker)), 2)
+        self.assertEqual(len(self.jobs(tracker)), 3)
         self.now += 2 * DAY
         tracker.refresh()
-        self.assertEqual(self.jobs(tracker), {})
+        self.assertEqual(set(self.jobs(tracker)), {'2029 Summer Analyst (Boston)'})
 
     def test_the_history_survives_a_restart_and_serves_at_once(self):
         tracker = self.tracker()

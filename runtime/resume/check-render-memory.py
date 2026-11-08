@@ -11,15 +11,15 @@ import ssl
 from threading import Lock
 import time
 
-with patch.object(job_catalog, 'urlopen') as request:
-    response = request.return_value.__enter__.return_value
-    response.url = 'https://feeds.example/jobs'
-    response.read.return_value = b'{}'
+with patch.object(job_catalog._OPENER, 'open') as request:
+    request.return_value.__enter__.return_value.read.return_value = b'{}'
     for _ in range(2):
-        job_catalog.fetch_json(response.url)
-    contexts = [call.kwargs.get('context') for call in request.call_args_list]
-    assert contexts[0] is not None and contexts[0] is contexts[1], 'Concurrent feeds must reuse verified TLS trust data'
-    assert contexts[0].check_hostname and contexts[0].verify_mode == ssl.CERT_REQUIRED
+        job_catalog.fetch_json('https://feeds.example/jobs')
+    assert request.call_count == 2  # one opener, built once, for every feed
+https = next(handler for handler in job_catalog._OPENER.handlers if isinstance(handler, job_catalog.HTTPSHandler))
+context = https._context
+assert context is job_catalog._TLS_CONTEXT, 'Concurrent feeds must reuse verified TLS trust data'
+assert context.check_hostname and context.verify_mode == ssl.CERT_REQUIRED
 
 with tempfile.TemporaryDirectory() as directory:
     catalog = job_catalog.JobCatalog(Path(directory) / 'jobs.sqlite3')

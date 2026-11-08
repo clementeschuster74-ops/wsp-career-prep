@@ -107,14 +107,14 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
             <p className="max-w-md text-sm leading-6 text-muted">
               {origin ? (
                 <>
-                  Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your
-                  saved work stays on this computer.
+                  Open the Wall Street Prep workspace launcher in the interview folder, then
+                  reconnect. Your saved work stays on this computer.
                 </>
               ) : (
                 <>
                   This HTML was opened directly as a file, so its protected module cannot load.
-                  Double-click “Start WSP Workspace.command” in this folder and use the workspace
-                  tab it opens. Your saved work stays on this computer.
+                  Double-click the Wall Street Prep workspace launcher in this folder and use the
+                  workspace tab it opens. Your saved work stays on this computer.
                 </>
               )}
             </p>

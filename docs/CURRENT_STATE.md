@@ -351,9 +351,14 @@ turn carries.
   the text-only `deepseek-v4-*` chat-completions names the Interview API and Coach share.
 - **Resume score.** The number is the ATS score (`ats_block` in `runtime/resume/ats_score.py`), with
   AI on or off: the exported PDF is read back by the app's own parser and compared field by field
-  (contact, headings, roles and dates, readable text) plus 30% of the rule checks. The AI quality
+  (contact 10, headings 10, roles and dates 15, readable text 10), plus keywords (30: the saved job's hard
+  skills, else the field's core skills) and 25% of the rule checks. Benchmarked on 50 resumes against a reference
+  ATS: `resume-builder/demo-resumes/benchmark/REPORT.md`. The AI quality
   review (`runtime/resume/quality_review.py`, `/api/quality-review`) is shown beside it as its own
-  quality grade and never changes the number. It sees the resume text and the parser's read-back
+  quality grade (the holistic grade: relevance 25, impact 25, clarity 15, structure 15, polish 20, minus 6
+  per misspelling up to 24) and never changes the fixed ATS number. It runs once per resume version, 6 s after
+  the student stops editing (the server reuses the result for the same text); "Run AI quality review" runs it now.
+  Benchmarked against a DeepSeek judge with its own fixed rubric: `resume-builder/demo-resumes/judge_benchmark.py`. It sees the resume text and the parser's read-back
   (the parsed text and every miss, contact details masked like every Resume AI request) and returns
   ratings, spelling and up to eight findings tied to a field (moved to the field whose text they
   quote when the model names the wrong one). "Fix with AI" on a miss or finding sends it to the
@@ -365,7 +370,7 @@ turn carries.
   AI" (`fixAllWithAi` in `resume-builder/app/app.js`) runs the first eight findings one at a time
   through that same Fix, applies each change the check passes (one Undo each), skips the rest and a
   finding on a field it already changed, shows "Fixing 2 of 6…", ends with one summary (changed,
-  needs your facts) and refreshes the score and quality review once; Stop ends it early.
+  needs your facts) and refreshes the score once; Stop ends it early.
 - **QA agents** (`npm run qa`): a simulated student and a judge, both on the expert model, run real
   drills and study sessions; check mock interviews by hand. Compare a model change with
   `DRILL_MODEL=<candidate>`.

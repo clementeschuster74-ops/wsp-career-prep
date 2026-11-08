@@ -153,7 +153,7 @@ it('explains direct-file mode instead of mounting a cross-origin Coach frame', (
     }),
   )
   const root = render(<CoachWorkspace />)
-  expect(screen.getByText(/Start WSP Workspace\.command/)).toBeInTheDocument()
+  expect(screen.getByText(/Wall Street Prep workspace launcher/)).toBeInTheDocument()
   expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
   root.unmount()
 })

@@ -12,7 +12,8 @@ import ssl
 from threading import Lock
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 import public_job_feeds
 import bb_job_feeds
@@ -109,13 +110,26 @@ MAX_RESPONSE = 4_000_000
 _TLS_CONTEXT = ssl.create_default_context()
 
 
+class SameHostRedirect(HTTPRedirectHandler):
+    """Check every redirect before it's followed: a job feed never leaves its own HTTPS host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlsplit(newurl).scheme != "https" or urlsplit(newurl).hostname != urlsplit(req.full_url).hostname:
+            raise ValueError("Unexpected job feed redirect.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = build_opener(SameHostRedirect, HTTPSHandler(context=_TLS_CONTEXT))
+
+
+class JobGone(ValueError):
+    """The opening, or the firm's whole feed, is no longer in the list (the server answers 404)."""
+
+
 def fetch_json(url, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
     request = Request(url, data=data, headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0"})
-    with urlopen(request, timeout=8, context=_TLS_CONTEXT) as response:
-        # Workday should not redirect an API request outside its own host.
-        if not response.url.startswith("https://") or response.url.split("/")[2] != url.split("/")[2]:
-            raise ValueError("Unexpected job feed redirect.")
+    with _OPENER.open(request, timeout=8) as response:
         body = response.read(MAX_RESPONSE + 1)
     if len(body) > MAX_RESPONSE:
         raise ValueError("Job feed response is too large.")
@@ -242,15 +256,18 @@ class JobCatalog:
                 db.execute("INSERT INTO sources (id, attempt, error) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt, error=excluded.error", (source[0], now, "Could not refresh this firm's openings."))
 
     def listing(self, refresh=False):
+        # The lock only claims due sources (their attempt time), so a slow feed never blocks other requests:
+        # they read the cache while this request refreshes.
         with self.refresh_lock:
-            with closing(self.connect()) as db:
+            with closing(self.connect()) as db, db:
                 states = {row["id"]: dict(row) for row in db.execute("SELECT * FROM sources")}
-            now = time.time()
-            due = [source for source in SOURCES if (now - states.get(source[0], {}).get("success", 0) >= TTL or refresh) and now - states.get(source[0], {}).get("attempt", 0) >= RETRY_AFTER]
-            if due:
-                # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
-                with ThreadPoolExecutor(max_workers=2) as workers:
-                    list(workers.map(self.refresh_source, due))
+                now = time.time()
+                due = [source for source in SOURCES if (now - states.get(source[0], {}).get("success", 0) >= TTL or refresh) and now - states.get(source[0], {}).get("attempt", 0) >= RETRY_AFTER]
+                db.executemany("INSERT INTO sources (id, attempt) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt", [(source[0], now) for source in due])
+        if due:
+            # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                list(workers.map(self.refresh_source, due))
         with closing(self.connect()) as db:
             states = {row["id"]: dict(row) for row in db.execute("SELECT * FROM sources")}
             jobs = [json.loads(row[0]) for row in db.execute("SELECT payload FROM jobs ORDER BY source, id")]
@@ -271,9 +288,9 @@ class JobCatalog:
             raise ValueError("Choose a job from the list.")
         with closing(self.connect()) as db:
             row = db.execute("SELECT source, payload FROM jobs WHERE id = ?", (job_id,)).fetchone()
-        if row is None:
-            raise ValueError("This opening is no longer in the job list. Refresh and choose another role.")
-        source = next(item for item in SOURCES if item[0] == row["source"])
+        source = row and next((item for item in SOURCES if item[0] == row["source"]), None)
+        if source is None:  # closed, or its firm's feed was removed in a release
+            raise JobGone("This opening is no longer in the job list. Refresh and choose another role.")
         job = json.loads(row["payload"])
         if source[0] in EXTERNAL_FEEDS:
             return {"job": EXTERNAL_FEEDS[source[0]].detail(source[0], job, self.fetch)}

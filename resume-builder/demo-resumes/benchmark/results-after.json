@@ -1,0 +1,2267 @@
+{
+ "summary": {
+  "resumes": 50,
+  "scored": 49,
+  "notScored": [
+   "demo-10-derek-lawson"
+  ],
+  "spearman": 0.85,
+  "spearmanGrade": {
+   "ours": 0.89,
+   "ref": 0.86,
+   "refOriginal": 0.82
+  },
+  "spearmanWithoutKeywords": 0.89,
+  "meanAbsDiff": 10.6,
+  "maxAbsDiff": 26,
+  "within15": 0.73,
+  "gates": {
+   "spearman": 0.8,
+   "meanAbsDiff": 10,
+   "within15": 0.9
+  },
+  "failed": [
+   "meanAbsDiff",
+   "within15"
+  ]
+ },
+ "rows": [
+  {
+   "id": "demo-01-avery-lin",
+   "set": "test-resumes",
+   "grade": 10,
+   "layout": "wsp-docx",
+   "format": "docx",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 25
+   },
+   "refOriginal": 86,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 23,
+    "recruiter": 18
+   },
+   "refExport": 88,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 23,
+    "recruiter": 20
+   },
+   "ref": 88,
+   "keywords": [
+    "debt",
+    "presentations",
+    "client relationships",
+    "financial models",
+    "transactions",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 100
+  },
+  {
+   "id": "demo-02-mei-tanaka",
+   "set": "test-resumes",
+   "grade": 6,
+   "layout": "sidebar-pdf",
+   "format": "pdf",
+   "ours": 74,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 10,
+    "content": 19
+   },
+   "refOriginal": 67,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 10
+   },
+   "refExport": 68,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 11
+   },
+   "ref": 68,
+   "keywords": [
+    "client relationships",
+    "investments",
+    "economic trends",
+    "Excel",
+    "PowerPoint",
+    "Tableau"
+   ],
+   "before": 93
+  },
+  {
+   "id": "demo-03-brandon-mills",
+   "set": "test-resumes",
+   "grade": 2,
+   "layout": "paragraph-pdf",
+   "format": "pdf",
+   "ours": 55,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 12,
+    "text": 10,
+    "keywords": 8,
+    "content": 6
+   },
+   "refOriginal": 57,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 15,
+    "recruiter": 7
+   },
+   "refExport": 57,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 15,
+    "recruiter": 7
+   },
+   "ref": 57,
+   "keywords": [
+    "market conditions",
+    "investments",
+    "valuation",
+    "mentoring",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": 75
+  },
+  {
+   "id": "demo-04-ethan-park",
+   "set": "test-resumes",
+   "grade": 9,
+   "layout": "arial-docx",
+   "format": "docx",
+   "ours": 87,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 18,
+    "content": 24
+   },
+   "refOriginal": 71,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 14
+   },
+   "refExport": 73,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 16
+   },
+   "ref": 73,
+   "keywords": [
+    "client relationships",
+    "transactions",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "Power BI"
+   ],
+   "before": 99
+  },
+  {
+   "id": "demo-05-brianna-cole",
+   "set": "test-resumes",
+   "grade": 4,
+   "layout": "dingbat-pdf",
+   "format": "pdf",
+   "ours": 64,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 8,
+    "entries": 13,
+    "text": 10,
+    "keywords": 10,
+    "content": 13
+   },
+   "refOriginal": 48,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 10,
+    "recruiter": 3
+   },
+   "refExport": 48,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 10,
+    "recruiter": 3
+   },
+   "ref": 48,
+   "keywords": [
+    "client relationships",
+    "transactions",
+    "investments",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 82
+  },
+  {
+   "id": "demo-06-grace-holloway",
+   "set": "test-resumes",
+   "grade": 7,
+   "layout": "table-contact-docx",
+   "format": "docx",
+   "ours": 76,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 10,
+    "content": 21
+   },
+   "refOriginal": 81,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 21,
+    "recruiter": 15
+   },
+   "refExport": 82,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 21,
+    "recruiter": 16
+   },
+   "ref": 82,
+   "keywords": [
+    "client relationships",
+    "industry analysis",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "Excel",
+    "PowerPoint",
+    "SQL",
+    "Tableau"
+   ],
+   "before": 95
+  },
+  {
+   "id": "demo-07-cody-harmon",
+   "set": "test-resumes",
+   "grade": 1,
+   "layout": "plain-text-pdf",
+   "format": "pdf",
+   "ours": 46,
+   "notScored": null,
+   "components": {
+    "contact": 6,
+    "sections": 8,
+    "entries": 10,
+    "text": 10,
+    "keywords": 8,
+    "content": 4
+   },
+   "refOriginal": 39,
+   "refOriginalParts": {
+    "contact": 8,
+    "sections": 4,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 12,
+    "recruiter": 5
+   },
+   "refExport": 38,
+   "refExportParts": {
+    "contact": 8,
+    "sections": 4,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 12,
+    "recruiter": 4
+   },
+   "ref": 38,
+   "keywords": [
+    "market conditions",
+    "investments",
+    "economic trends",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": 64
+  },
+  {
+   "id": "demo-08-sofia-delgado",
+   "set": "test-resumes",
+   "grade": 9,
+   "layout": "wsp-pdf",
+   "format": "pdf",
+   "ours": 91,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 22,
+    "content": 24
+   },
+   "refOriginal": 82,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 18
+   },
+   "refExport": 83,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 19
+   },
+   "ref": 83,
+   "keywords": [
+    "client relationships",
+    "financial models",
+    "industry analysis",
+    "forecasting",
+    "investments",
+    "valuation",
+    "mentoring",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 98
+  },
+  {
+   "id": "demo-09-kevin-osei",
+   "set": "test-resumes",
+   "grade": 5,
+   "layout": "inline-pdf",
+   "format": "pdf",
+   "ours": 73,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 10,
+    "content": 18
+   },
+   "refOriginal": 58,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 6,
+    "keywords": 15,
+    "recruiter": 2
+   },
+   "refExport": 58,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 6,
+    "keywords": 15,
+    "recruiter": 2
+   },
+   "ref": 58,
+   "keywords": [
+    "presentations",
+    "charts",
+    "financial models",
+    "investments",
+    "economic trends",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 92
+  },
+  {
+   "id": "demo-10-derek-lawson",
+   "set": "test-resumes",
+   "grade": 3,
+   "layout": "scan-pdf",
+   "format": "pdf",
+   "ours": null,
+   "notScored": "import failed: EMPTY_FILE",
+   "components": {},
+   "refOriginal": 0,
+   "refOriginalParts": {
+    "contact": 0,
+    "sections": 0,
+    "entries": 0,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 0
+   },
+   "refExport": null,
+   "refExportParts": {},
+   "ref": 0,
+   "keywords": [],
+   "before": null
+  },
+  {
+   "id": "demo-11-jonah-whitfield",
+   "set": "test-resumes",
+   "grade": 10,
+   "layout": "wsp-pdf",
+   "format": "pdf",
+   "ours": 97,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 28,
+    "content": 24
+   },
+   "refOriginal": 77,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 20
+   },
+   "refExport": 77,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 20
+   },
+   "ref": 77,
+   "keywords": [
+    "debt",
+    "transactions",
+    "investments",
+    "economic trends",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 99
+  },
+  {
+   "id": "demo-12-nathan-pierce",
+   "set": "test-resumes",
+   "grade": 4,
+   "layout": "table-body-docx",
+   "format": "docx",
+   "ours": 67,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 8,
+    "content": 14
+   },
+   "refOriginal": 67,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 17,
+    "recruiter": 10
+   },
+   "refExport": 66,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 17,
+    "recruiter": 9
+   },
+   "ref": 66,
+   "keywords": [
+    "client relationships",
+    "financial models",
+    "market conditions",
+    "forecasting",
+    "investments",
+    "mentoring",
+    "Excel",
+    "Salesforce"
+   ],
+   "before": 87
+  },
+  {
+   "id": "demo-13-hannah-weiss",
+   "set": "test-resumes",
+   "grade": 8,
+   "layout": "header-contact-docx",
+   "format": "docx",
+   "ours": 83,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 15,
+    "content": 23
+   },
+   "refOriginal": 57,
+   "refOriginalParts": {
+    "contact": 2,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 10,
+    "recruiter": 15
+   },
+   "refExport": 71,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 10,
+    "recruiter": 16
+   },
+   "ref": 71,
+   "keywords": [
+    "transactions",
+    "investments",
+    "economic trends",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 98
+  },
+  {
+   "id": "demo-14-riley-novak",
+   "set": "test-resumes",
+   "grade": 1,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 42,
+   "notScored": null,
+   "components": {
+    "contact": 6,
+    "sections": 10,
+    "entries": 9,
+    "text": 10,
+    "keywords": 0,
+    "content": 7
+   },
+   "refOriginal": 42,
+   "refOriginalParts": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 8,
+    "recruiter": 5
+   },
+   "refExport": null,
+   "refExportParts": {},
+   "ref": 42,
+   "keywords": [
+    "industry analysis",
+    "reports",
+    "mentoring",
+    "Microsoft Office"
+   ],
+   "before": 63
+  },
+  {
+   "id": "demo-15-carlos-rivera",
+   "set": "test-resumes",
+   "grade": 6,
+   "layout": "mixed-format-docx",
+   "format": "docx",
+   "ours": 75,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 8,
+    "content": 22
+   },
+   "refOriginal": 76,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 17,
+    "recruiter": 15
+   },
+   "refExport": 76,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 17,
+    "recruiter": 15
+   },
+   "ref": 76,
+   "keywords": [
+    "restructuring",
+    "debt",
+    "client relationships",
+    "market conditions",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "SQL"
+   ],
+   "before": 96
+  },
+  {
+   "id": "demo-16-kayla-simmons",
+   "set": "test-resumes",
+   "grade": 2,
+   "layout": "keyword-table-docx",
+   "format": "docx",
+   "ours": 84,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 14,
+    "text": 10,
+    "keywords": 30,
+    "content": 10
+   },
+   "refOriginal": 64,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 19,
+    "recruiter": 7
+   },
+   "refExport": 61,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 19,
+    "recruiter": 4
+   },
+   "ref": 61,
+   "keywords": [
+    "financial models",
+    "forecasting",
+    "investments",
+    "valuation",
+    "Excel",
+    "PowerPoint",
+    "Power BI",
+    "SQL",
+    "Tableau"
+   ],
+   "before": 81
+  },
+  {
+   "id": "demo-17-rahul-mehta",
+   "set": "test-resumes",
+   "grade": 8,
+   "layout": "dates-left-pdf",
+   "format": "pdf",
+   "ours": 84,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 15,
+    "content": 24
+   },
+   "refOriginal": 76,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 16
+   },
+   "refExport": 76,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 16
+   },
+   "ref": 76,
+   "keywords": [
+    "capitalization",
+    "debt",
+    "client relationships",
+    "industry analysis",
+    "market conditions",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 98
+  },
+  {
+   "id": "demo-18-olivia-bennett",
+   "set": "test-resumes",
+   "grade": 5,
+   "layout": "two-column-docx",
+   "format": "docx",
+   "ours": 71,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 10,
+    "content": 16
+   },
+   "refOriginal": 75,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 13
+   },
+   "refExport": 70,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 8
+   },
+   "ref": 70,
+   "keywords": [
+    "client relationships",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": 89
+  },
+  {
+   "id": "demo-19-ashley-nguyen",
+   "set": "test-resumes",
+   "grade": 3,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 57,
+   "notScored": null,
+   "components": {
+    "contact": 8,
+    "sections": 5,
+    "entries": 12,
+    "text": 10,
+    "keywords": 8,
+    "content": 14
+   },
+   "refOriginal": 31,
+   "refOriginalParts": {
+    "contact": 11,
+    "sections": 4,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 4,
+    "recruiter": 0
+   },
+   "refExport": 31,
+   "refExportParts": {
+    "contact": 11,
+    "sections": 4,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 4,
+    "recruiter": 0
+   },
+   "ref": 31,
+   "keywords": [
+    "investments",
+    "Excel"
+   ],
+   "before": 76
+  },
+  {
+   "id": "demo-20-tyler-brooks",
+   "set": "test-resumes",
+   "grade": 7,
+   "layout": "footer-contact-pdf",
+   "format": "pdf",
+   "ours": 91,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 22,
+    "content": 24
+   },
+   "refOriginal": 78,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 16
+   },
+   "refExport": 78,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 16
+   },
+   "ref": 78,
+   "keywords": [
+    "presentations",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "reports",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 98
+  },
+  {
+   "id": "bench-a-01-elena-marchetti",
+   "set": "set-a",
+   "grade": 9,
+   "layout": "banker-pdf",
+   "format": "pdf",
+   "ours": 99,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 24
+   },
+   "refOriginal": 80,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 21,
+    "recruiter": 14
+   },
+   "refExport": 81,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 21,
+    "recruiter": 15
+   },
+   "ref": 81,
+   "keywords": [
+    "presentations",
+    "client relationships",
+    "transactions",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "reports",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 99
+  },
+  {
+   "id": "bench-a-02-daniel-brandt",
+   "set": "set-a",
+   "grade": 8,
+   "layout": "jake-pdf",
+   "format": "pdf",
+   "ours": 95,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 25,
+    "content": 25
+   },
+   "refOriginal": 71,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 10,
+    "recruiter": 16
+   },
+   "refExport": 71,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 10,
+    "recruiter": 16
+   },
+   "ref": 71,
+   "keywords": [
+    "presentations",
+    "market conditions",
+    "investments",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 100
+  },
+  {
+   "id": "bench-a-03-sophie-lindqvist",
+   "set": "set-a",
+   "grade": 9,
+   "layout": "firm-docx",
+   "format": "docx",
+   "ours": 94,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 25,
+    "content": 24
+   },
+   "refOriginal": 74,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 14
+   },
+   "refExport": 75,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 15
+   },
+   "ref": 75,
+   "keywords": [
+    "capitalization",
+    "debt",
+    "transactions",
+    "investments",
+    "mentoring",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 99
+  },
+  {
+   "id": "bench-a-04-marcus-webb",
+   "set": "set-a",
+   "grade": 8,
+   "layout": "twocol-pdf",
+   "format": "pdf",
+   "ours": 97,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 8,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 24
+   },
+   "refOriginal": 82,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 18
+   },
+   "refExport": 84,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 20
+   },
+   "ref": 84,
+   "keywords": [
+    "securities",
+    "client relationships",
+    "transactions",
+    "market conditions",
+    "investments",
+    "valuation",
+    "mentoring",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 95
+  },
+  {
+   "id": "bench-a-05-aisha-rahman",
+   "set": "set-a",
+   "grade": 10,
+   "layout": "banker-docx",
+   "format": "docx",
+   "ours": 99,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 24
+   },
+   "refOriginal": 78,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 18
+   },
+   "refExport": 79,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 19
+   },
+   "ref": 79,
+   "keywords": [
+    "presentations",
+    "transactions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 99
+  },
+  {
+   "id": "bench-a-06-tyler-hanrahan",
+   "set": "set-a",
+   "grade": 6,
+   "layout": "table-contact-docx",
+   "format": "docx",
+   "ours": 72,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 12,
+    "content": 16
+   },
+   "refOriginal": 68,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 8,
+    "keywords": 10,
+    "recruiter": 16
+   },
+   "refExport": 67,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 9,
+    "dates": 8,
+    "keywords": 10,
+    "recruiter": 16
+   },
+   "ref": 67,
+   "keywords": [
+    "market conditions",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": 88
+  },
+  {
+   "id": "bench-a-07-grace-odom",
+   "set": "set-a",
+   "grade": 5,
+   "layout": "header-contact-docx",
+   "format": "docx",
+   "ours": 72,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 8,
+    "content": 20
+   },
+   "refOriginal": 52,
+   "refOriginalParts": {
+    "contact": 2,
+    "sections": 6,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 12
+   },
+   "refExport": 64,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 6,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 12
+   },
+   "ref": 64,
+   "keywords": [
+    "industry analysis",
+    "forecasting",
+    "investments",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": 91
+  },
+  {
+   "id": "bench-a-08-jordan-castellano",
+   "set": "set-a",
+   "grade": 6,
+   "layout": "table-body-docx",
+   "format": "docx",
+   "ours": 74,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 10,
+    "content": 20
+   },
+   "refOriginal": 64,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 8,
+    "recruiter": 13
+   },
+   "refExport": 64,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 8,
+    "recruiter": 13
+   },
+   "ref": 64,
+   "keywords": [
+    "client relationships",
+    "reports",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 92
+  },
+  {
+   "id": "bench-a-09-megan-flaherty",
+   "set": "set-a",
+   "grade": 5,
+   "layout": "dates-left-pdf",
+   "format": "pdf",
+   "ours": 73,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 14,
+    "text": 10,
+    "keywords": 8,
+    "content": 22
+   },
+   "refOriginal": 61,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 4,
+    "keywords": 12,
+    "recruiter": 11
+   },
+   "refExport": 60,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 4,
+    "keywords": 12,
+    "recruiter": 10
+   },
+   "ref": 60,
+   "keywords": [
+    "client relationships",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 92
+  },
+  {
+   "id": "bench-a-10-ryan-takahashi",
+   "set": "set-a",
+   "grade": 6,
+   "layout": "two-page-pdf",
+   "format": "pdf",
+   "ours": 80,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 8,
+    "entries": 15,
+    "text": 10,
+    "keywords": 18,
+    "content": 19
+   },
+   "refOriginal": 82,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 23,
+    "recruiter": 15
+   },
+   "refExport": 82,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 23,
+    "recruiter": 15
+   },
+   "ref": 82,
+   "keywords": [
+    "client relationships",
+    "financial models",
+    "transactions",
+    "forecasting",
+    "investments",
+    "valuation",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "SQL",
+    "Tableau"
+   ],
+   "before": 89
+  },
+  {
+   "id": "bench-a-11-chad-burroughs",
+   "set": "set-a",
+   "grade": 3,
+   "layout": "keyword-table-docx",
+   "format": "docx",
+   "ours": 91,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 16
+   },
+   "refOriginal": 68,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 8,
+    "keywords": 15,
+    "recruiter": 12
+   },
+   "refExport": 65,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 8,
+    "keywords": 15,
+    "recruiter": 9
+   },
+   "ref": 65,
+   "keywords": [
+    "financial models",
+    "market conditions",
+    "investments",
+    "valuation",
+    "Excel",
+    "SQL",
+    "Tableau"
+   ],
+   "before": 89
+  },
+  {
+   "id": "bench-a-12-brianna-kowalczyk",
+   "set": "set-a",
+   "grade": 2,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 41,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 3,
+    "entries": 12,
+    "text": 9,
+    "keywords": 2,
+    "content": 6
+   },
+   "refOriginal": 35,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 0,
+    "entries": 10,
+    "dates": 3,
+    "keywords": 4,
+    "recruiter": 4
+   },
+   "refExport": 35,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 0,
+    "entries": 10,
+    "dates": 3,
+    "keywords": 4,
+    "recruiter": 4
+   },
+   "ref": 35,
+   "keywords": [
+    "Excel",
+    "Word"
+   ],
+   "before": 61
+  },
+  {
+   "id": "bench-a-13-dylan-pruitt",
+   "set": "set-a",
+   "grade": 2,
+   "layout": "plain-text-pdf",
+   "format": "pdf",
+   "ours": 46,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 8,
+    "text": 7,
+    "keywords": 0,
+    "content": 11
+   },
+   "refOriginal": 42,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 2,
+    "recruiter": 7
+   },
+   "refExport": 41,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 2,
+    "recruiter": 4
+   },
+   "ref": 41,
+   "keywords": [
+    "market conditions"
+   ],
+   "before": 71
+  },
+  {
+   "id": "bench-a-14-hailey-moreno",
+   "set": "set-a",
+   "grade": 1,
+   "layout": "paragraph-pdf",
+   "format": "pdf",
+   "ours": 39,
+   "notScored": null,
+   "components": {
+    "contact": 8,
+    "sections": 7,
+    "entries": 8,
+    "text": 2,
+    "keywords": 0,
+    "content": 14
+   },
+   "refOriginal": 34,
+   "refOriginalParts": {
+    "contact": 12,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 4
+   },
+   "refExport": 38,
+   "refExportParts": {
+    "contact": 12,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 8
+   },
+   "ref": 38,
+   "keywords": [],
+   "before": 53
+  },
+  {
+   "id": "bench-a-15-trevor-gaines",
+   "set": "set-a",
+   "grade": 3,
+   "layout": "mixed-format-docx",
+   "format": "docx",
+   "ours": 47,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 8,
+    "entries": 10,
+    "text": 10,
+    "keywords": 5,
+    "content": 4
+   },
+   "refOriginal": 51,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 8,
+    "recruiter": 7
+   },
+   "refExport": 50,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 8,
+    "recruiter": 6
+   },
+   "ref": 50,
+   "keywords": [
+    "investments",
+    "valuation",
+    "Excel",
+    "Microsoft Office"
+   ],
+   "before": 70
+  },
+  {
+   "id": "bench-b-01-leila-haddad",
+   "set": "set-b",
+   "grade": 9,
+   "layout": "banker-docx",
+   "format": "docx",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 25
+   },
+   "refOriginal": 81,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 19
+   },
+   "refExport": 82,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 20
+   },
+   "ref": 82,
+   "keywords": [
+    "presentations",
+    "transactions",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 100
+  },
+  {
+   "id": "bench-b-02-caleb-strand",
+   "set": "set-b",
+   "grade": 10,
+   "layout": "jake-pdf",
+   "format": "pdf",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 25
+   },
+   "refOriginal": 88,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 25,
+    "recruiter": 18
+   },
+   "refExport": 89,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 25,
+    "recruiter": 19
+   },
+   "ref": 89,
+   "keywords": [
+    "debt",
+    "presentations",
+    "securities",
+    "client relationships",
+    "transactions",
+    "industry analysis",
+    "market conditions",
+    "investments",
+    "valuation",
+    "mentoring",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 100
+  },
+  {
+   "id": "bench-b-03-imran-qureshi",
+   "set": "set-b",
+   "grade": 9,
+   "layout": "ligature-pdf",
+   "format": "pdf",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 30,
+    "content": 25
+   },
+   "refOriginal": 80,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 18
+   },
+   "refExport": 82,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 17,
+    "recruiter": 20
+   },
+   "ref": 82,
+   "keywords": [
+    "presentations",
+    "client relationships",
+    "transactions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 100
+  },
+  {
+   "id": "bench-b-04-sienna-aldridge",
+   "set": "set-b",
+   "grade": 8,
+   "layout": "dates-left-pdf",
+   "format": "pdf",
+   "ours": 96,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 8,
+    "entries": 15,
+    "text": 10,
+    "keywords": 28,
+    "content": 25
+   },
+   "refOriginal": 72,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 15
+   },
+   "refExport": 73,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 16
+   },
+   "ref": 73,
+   "keywords": [
+    "presentations",
+    "industry analysis",
+    "market conditions",
+    "valuation",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 97
+  },
+  {
+   "id": "bench-b-05-tomas-brandvold",
+   "set": "set-b",
+   "grade": 8,
+   "layout": "textbox-header-docx",
+   "format": "docx",
+   "ours": 95,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 25,
+    "content": 25
+   },
+   "refOriginal": 75,
+   "refOriginalParts": {
+    "contact": 12,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 18
+   },
+   "refExport": 76,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 15,
+    "recruiter": 16
+   },
+   "ref": 76,
+   "keywords": [
+    "transactions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "Excel",
+    "PowerPoint",
+    "SQL"
+   ],
+   "before": 100
+  },
+  {
+   "id": "bench-b-06-mei-lin-zhao",
+   "set": "set-b",
+   "grade": 5,
+   "layout": "icons-pdf",
+   "format": "pdf",
+   "ours": 76,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 10,
+    "content": 21
+   },
+   "refOriginal": 71,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 14
+   },
+   "refExport": 72,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 15
+   },
+   "ref": 72,
+   "keywords": [
+    "client relationships",
+    "market conditions",
+    "investments",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": 95
+  },
+  {
+   "id": "bench-b-07-rafael-ostrander",
+   "set": "set-b",
+   "grade": 7,
+   "layout": "sidebar-color-pdf",
+   "format": "pdf",
+   "ours": 79,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 15,
+    "content": 20
+   },
+   "refOriginal": 81,
+   "refOriginalParts": {
+    "contact": 11,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 23,
+    "recruiter": 17
+   },
+   "refExport": 82,
+   "refExportParts": {
+    "contact": 11,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 23,
+    "recruiter": 18
+   },
+   "ref": 82,
+   "keywords": [
+    "capitalization",
+    "presentations",
+    "securities",
+    "client relationships",
+    "industry analysis",
+    "market conditions",
+    "valuation",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "Outlook"
+   ],
+   "before": 92
+  },
+  {
+   "id": "bench-b-08-kwame-boateng",
+   "set": "set-b",
+   "grade": 6,
+   "layout": "crammed-pdf",
+   "format": "pdf",
+   "ours": 89,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 14,
+    "text": 10,
+    "keywords": 25,
+    "content": 20
+   },
+   "refOriginal": 86,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 21,
+    "recruiter": 20
+   },
+   "refExport": null,
+   "refExportParts": {},
+   "ref": 86,
+   "keywords": [
+    "debt",
+    "presentations",
+    "client relationships",
+    "financial models",
+    "market conditions",
+    "valuation",
+    "reports",
+    "mentoring",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": 93
+  },
+  {
+   "id": "bench-b-09-brianna-foxworth",
+   "set": "set-b",
+   "grade": 5,
+   "layout": "image-headings-docx",
+   "format": "docx",
+   "ours": 71,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 5,
+    "content": 21
+   },
+   "refOriginal": 66,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 0,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 12
+   },
+   "refExport": 73,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 9
+   },
+   "ref": 73,
+   "keywords": [
+    "charts",
+    "forecasting",
+    "valuation",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "SQL",
+    "SAP",
+    "Tableau"
+   ],
+   "before": 95
+  },
+  {
+   "id": "bench-b-10-andrew-pellerin",
+   "set": "set-b",
+   "grade": 6,
+   "layout": "banker-pdf",
+   "format": "pdf",
+   "ours": 90,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 22,
+    "content": 23
+   },
+   "refOriginal": 76,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 21,
+    "recruiter": 15
+   },
+   "refExport": 77,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 21,
+    "recruiter": 16
+   },
+   "ref": 77,
+   "keywords": [
+    "presentations",
+    "client relationships",
+    "financial models",
+    "transactions",
+    "market conditions",
+    "investments",
+    "valuation",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": 97
+  },
+  {
+   "id": "bench-b-11-dylan-mckee",
+   "set": "set-b",
+   "grade": 3,
+   "layout": "no-headings-pdf",
+   "format": "pdf",
+   "ours": 59,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 5,
+    "content": 10
+   },
+   "refOriginal": 37,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 0,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 8,
+    "recruiter": 0
+   },
+   "refExport": 45,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 8,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 8,
+    "recruiter": 0
+   },
+   "ref": 45,
+   "keywords": [
+    "market conditions",
+    "investments",
+    "Excel",
+    "Microsoft Office"
+   ],
+   "before": 80
+  },
+  {
+   "id": "bench-b-12-shelby-truong",
+   "set": "set-b",
+   "grade": 3,
+   "layout": "bullets-only-pdf",
+   "format": "pdf",
+   "ours": 52,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 8,
+    "text": 10,
+    "keywords": 0,
+    "content": 15
+   },
+   "refOriginal": 55,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 6,
+    "recruiter": 5
+   },
+   "refExport": 55,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 6,
+    "recruiter": 5
+   },
+   "ref": 55,
+   "keywords": [
+    "economic trends",
+    "mentoring",
+    "Microsoft Office"
+   ],
+   "before": 73
+  },
+  {
+   "id": "bench-b-13-marvin-gaudet",
+   "set": "set-b",
+   "grade": 2,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 45,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 10,
+    "text": 8,
+    "keywords": 2,
+    "content": 6
+   },
+   "refOriginal": 39,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 4,
+    "recruiter": 3
+   },
+   "refExport": 39,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 4,
+    "recruiter": 3
+   },
+   "ref": 39,
+   "keywords": [
+    "market conditions",
+    "investments"
+   ],
+   "before": 72
+  },
+  {
+   "id": "bench-b-14-gabriel-ferreira",
+   "set": "set-b",
+   "grade": 4,
+   "layout": "wso-docx",
+   "format": "docx",
+   "ours": 77,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 15,
+    "text": 10,
+    "keywords": 12,
+    "content": 20
+   },
+   "refOriginal": 65,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 6,
+    "recruiter": 14
+   },
+   "refExport": 66,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 6,
+    "recruiter": 15
+   },
+   "ref": 66,
+   "keywords": [
+    "financial models",
+    "investments",
+    "Excel"
+   ],
+   "before": 95
+  },
+  {
+   "id": "bench-b-15-tyler-binks",
+   "set": "set-b",
+   "grade": 1,
+   "layout": "plain-text-pdf",
+   "format": "pdf",
+   "ours": 42,
+   "notScored": null,
+   "components": {
+    "contact": 7,
+    "sections": 10,
+    "entries": 8,
+    "text": 5,
+    "keywords": 2,
+    "content": 10
+   },
+   "refOriginal": 34,
+   "refOriginalParts": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 4,
+    "recruiter": 0
+   },
+   "refExport": 34,
+   "refExportParts": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 4,
+    "recruiter": 0
+   },
+   "ref": 34,
+   "keywords": [
+    "investments",
+    "Word"
+   ],
+   "before": 57
+  }
+ ]
+}

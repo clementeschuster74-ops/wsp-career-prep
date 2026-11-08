@@ -635,7 +635,7 @@ each passing section. Missing evidence is needs-review, never an automatic pass.
 Content passes only if the visible document has usable relevant sections,
 identifiable contact/education/role details and coherent chronology. Missing
 optional GPA is not a failure. Overlapping dates alone are not a contradiction.
-Use the WSP finance-resume conventions in objective_findings. A leadership list
+Use the Wall Street Prep finance-resume conventions in objective_findings. A leadership list
 that runs organizations and roles together without attributable dates or evidence
 does not pass content. A standalone modeling/tool list that merely repeats Skills
 or experience is not a distinct activity. A generic Profile/Objective needs work
@@ -649,7 +649,7 @@ aligned dates and bullets, consistent spacing and no clipping; a clean template
 alone does not establish content or writing quality. Use needs-work for a concrete
 failure and needs-review if the evidence or image is insufficient to decide.
 Inspect bullet density, actual right-edge gaps, line wrapping and heading hierarchy.
-The WSP main-bullet target is at most five per role. Short last lines are a format
+The Wall Street Prep main-bullet target is at most five per role. Short last lines are a format
 review signal, not proof of weak writing or inconsistent physical page margins.
 Do not propose filler, fake numbers, fabricated LinkedIn profiles or guessed dates.
 Role fit is not-applicable with role_fit_no_context and no evidence when no job

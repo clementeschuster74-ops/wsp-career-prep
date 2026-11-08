@@ -1,0 +1,889 @@
+{
+  "note": "Benchmark set B: 15 synthetic investment banking resumes (5 strong, 5 average, 5 weak) for the resume-scorer benchmark, spanning career stages and parsing difficulty (colored sidebar, dates column, icons, picture headings, text box, 8pt crammed, ligatures, ISO and MM/YYYY dates, no headings, comma-blob skills, bullets-only experience). Grades were written in candidates.json before any scoring run. All people, firms and schools are fictional.",
+  "rubric": {
+    "basis": "Holistic 1-10 grade from an investment banking recruiter's first screen for the role in financeRole, judged against candidates at the same career stage (holdout5's criteria and anchors). Grades were fixed here before any scoring run. Layout and parsing difficulty play no part in the grade except where a recruiter would also lose information (a crammed 8pt page, no section headings, no employer or title lines); the parsing traps are listed per resume so the benchmark can separate content quality from parseability.",
+    "criteria": {
+      "relevance": "How directly the experience prepares the candidate for the target role: IB/PE deal work, then adjacent finance (credit, audit, valuation, FP&A, research), then unrelated jobs.",
+      "impact": "Results the candidate owned: deal sizes, outcomes, what changed because of their work. Duties and attendance count for little.",
+      "clarity": "Specific, concrete bullets a banker could probe in an interview; no vague claims, buzzwords or self-praise.",
+      "progression": "Increasing responsibility and a coherent path toward the target role.",
+      "polish": "Consistent dates and formatting, concise wording, no typos or grammar errors, a professional email address.",
+      "structure": "A sensible finance order (education first for students, experience first for experienced hires), no padded objective, keyword filler, references line or high-school items."
+    },
+    "weighting": "Relevance and impact weigh most, then clarity and polish, then progression and structure. Numbers only help when they show the candidate's impact on relevant work: an irrelevant or vanity metric is not evidence.",
+    "anchors": {
+      "10": "Exceptional for stage: directly relevant deal experience with sizes and outcomes, clear ownership and promotion, flawless.",
+      "9": "Excellent: directly relevant, quantified outcomes throughout; at most a minor gap.",
+      "8": "Strong: relevant experience and real outcomes, with one or two vague or weaker items.",
+      "7": "Good: relevant experience but several bullets describe work rather than results.",
+      "6": "Above average: adjacent finance experience, mostly process bullets with one or two real results; clean.",
+      "5": "Average: adjacent or light finance experience, duty-heavy bullets, passive involvement, little ownership; clean.",
+      "4": "Below average: polished but off-target, or relevant but poorly evidenced.",
+      "3": "Weak: a relevant title described only by vague duties, filler sections, errors and inconsistent formatting.",
+      "2": "Very weak: little relevant experience, duty lists, vague claims, typos, padded objective, poor structure.",
+      "1": "Unusable: almost no content, missing contact details and dates."
+    }
+  },
+  "resumes": [
+    {
+      "id": "bench-b-01-leila-haddad",
+      "filename": "01-leila-haddad.docx",
+      "person": "Leila Haddad",
+      "financeRole": "Investment Banking Summer Analyst, summer 2027 (junior, class of 2028)",
+      "field": "finance",
+      "template": "Banking-style Word template: centered name and contact line, ruled capital headings, employer in bold with the city at a right tab, title in italics with dates at a right tab",
+      "layout": "banker-docx",
+      "qualityLevel": "strong",
+      "format": "docx",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Private equity internship bullets are lighter on owned outcomes than the banking ones (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Leila Haddad",
+        "email": "leila.haddad@example.com",
+        "phone": "(215) 555-0148",
+        "location": "Philadelphia, PA",
+        "link": "linkedin.com/in/example-leila-haddad",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Whitcombe University",
+            "role": "Bachelor of Science in Economics, Finance Concentration",
+            "date": "May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Halden Brooks & Co.",
+            "role": "Investment Banking Intern, Healthcare Group",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Calloway Capital Partners",
+            "role": "Private Equity Intern (part-time)",
+            "date": "January 2026 – May 2026"
+          },
+          {
+            "section": "Leadership",
+            "org": "Whitcombe Investment Society",
+            "role": "Healthcare Analyst",
+            "date": "September 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "bench-b-02-caleb-strand",
+      "filename": "02-caleb-strand.pdf",
+      "person": "Caleb Strand",
+      "financeRole": "Investment Banking Full-Time Analyst, starting summer 2027 (senior, class of 2027)",
+      "field": "finance",
+      "template": "LaTeX-style one-page PDF (Jake's template): name 20pt centered, employer with dates on one line, title and city in italics below",
+      "layout": "jake-pdf",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 10,
+      "pageCount": 1,
+      "intentionalIssues": [],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Caleb Strand",
+        "email": "caleb.strand@example.com",
+        "phone": "(312) 555-0129",
+        "location": "Chicago, IL",
+        "link": "linkedin.com/in/example-caleb-strand",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Lakeshore University",
+            "role": "Bachelor of Business Administration in Finance, Minor in Mathematics",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Stratford Vale Securities",
+            "role": "Investment Banking Summer Analyst, Technology M&A",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Dunmore & Reyes Advisory",
+            "role": "Investment Banking Summer Analyst, Industrials",
+            "date": "June 2025 – August 2025"
+          },
+          {
+            "section": "Leadership",
+            "org": "Lakeshore Investment Fund",
+            "role": "Portfolio Manager",
+            "date": "September 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": []
+    },
+    {
+      "id": "bench-b-03-imran-qureshi",
+      "filename": "03-imran-qureshi.pdf",
+      "person": "Imran Qureshi",
+      "financeRole": "Private Equity Associate (lateral from investment banking; 2 years as an analyst)",
+      "field": "finance",
+      "template": "Georgia serif PDF with typeset ligatures: name 16pt centered, ruled capital headings, employer and city with the title italicised on one line and dates at the right margin",
+      "layout": "ligature-pdf",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 9,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Leadership section is light for a second-year analyst (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Imran Qureshi",
+        "email": "imran.qureshi@example.com",
+        "phone": "(646) 555-0137",
+        "location": "New York, NY",
+        "link": "linkedin.com/in/example-imran-qureshi",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Marlowe University",
+            "role": "Bachelor of Science in Applied Mathematics and Economics",
+            "date": "May 2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Ashfield Pike & Co.",
+            "role": "Investment Banking Analyst, Consumer & Retail",
+            "date": "July 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Ellison Crane Group",
+            "role": "Investment Banking Summer Analyst",
+            "date": "June 2023 – August 2023"
+          },
+          {
+            "section": "Leadership",
+            "org": "Marlowe Investment Club",
+            "role": "President (previously Analyst)",
+            "date": "September 2020 – May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Typeset ligatures (fi, fl, ff, ffi) are stored as single glyphs (U+FB01 etc.), so words such as 'Ashfield', 'financing' and 'offers' extract with a ligature character instead of letters; the employer name 'Ashfield Pike & Co.' contains one. Georgia is a non-standard font"
+      ]
+    },
+    {
+      "id": "bench-b-04-sienna-aldridge",
+      "filename": "04-sienna-aldridge.pdf",
+      "person": "Sienna Aldridge",
+      "financeRole": "Investment Banking Full-Time Analyst, starting summer 2027 (senior, class of 2027)",
+      "field": "finance",
+      "template": "One-page Times PDF with a dates column at the left margin and employer and title in an indented column beside it",
+      "layout": "dates-left-pdf",
+      "qualityLevel": "strong",
+      "format": "pdf",
+      "qualityScore": 8,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Leadership bullets are lighter on outcomes than the banking ones (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Sienna Aldridge",
+        "email": "sienna.aldridge@example.com",
+        "phone": "(404) 555-0156",
+        "location": "Atlanta, GA",
+        "link": "linkedin.com/in/example-sienna-aldridge",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Peachtree University",
+            "role": "Bachelor of Business Administration in Finance and Accounting",
+            "date": "May 2027"
+          },
+          {
+            "section": "Experience",
+            "org": "Wexley Ames Holdings",
+            "role": "Investment Banking Summer Analyst, Financial Institutions Group",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Pinecrest Mezzanine Capital",
+            "role": "Credit Analyst Intern",
+            "date": "June 2025 – August 2025"
+          },
+          {
+            "section": "Leadership",
+            "org": "Peachtree Finance Association",
+            "role": "Vice President of Education",
+            "date": "September 2024 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Dates sit in a left column before the employer, so a line-by-line parser may attach each date to the wrong entry or read it as part of the previous line; the indented column also breaks the usual employer / title / date order"
+      ]
+    },
+    {
+      "id": "bench-b-05-tomas-brandvold",
+      "filename": "05-tomas-brandvold.docx",
+      "person": "Tomas Brandvold",
+      "financeRole": "Private Equity Associate (lateral from investment banking; 3 years as an analyst)",
+      "field": "finance",
+      "template": "Cambria Word template with the name and contact line inside a shaded text box, ruled capital headings, employer with city at a right tab, title italic with dates at a right tab",
+      "layout": "textbox-header-docx",
+      "qualityLevel": "strong",
+      "format": "docx",
+      "qualityScore": 8,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No leadership section; extracurriculars appear only in Interests (minor)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Tomas Brandvold",
+        "email": "tomas.brandvold@example.com",
+        "phone": "(415) 555-0171",
+        "location": "San Francisco, CA",
+        "link": "linkedin.com/in/example-tomas-brandvold",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Aldergrove College",
+            "role": "Bachelor of Arts in Economics, Minor in Statistics",
+            "date": "May 2023"
+          },
+          {
+            "section": "Experience",
+            "org": "Thornbury Capital Advisors",
+            "role": "Investment Banking Analyst, Technology Group",
+            "date": "July 2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Brightwater Growth Equity",
+            "role": "Private Equity Summer Analyst",
+            "date": "June 2022 – August 2022"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Name, email, phone, location and LinkedIn sit inside a Word text box (DrawingML shape with a VML fallback) rather than the document body, so a parser that reads only body paragraphs finds no contact block or name"
+      ]
+    },
+    {
+      "id": "bench-b-06-mei-lin-zhao",
+      "filename": "06-mei-lin-zhao.pdf",
+      "person": "Mei Lin Zhao",
+      "financeRole": "Investment Banking Summer Analyst, summer 2028 (sophomore, class of 2029)",
+      "field": "finance",
+      "template": "One-page Helvetica PDF: centered name, contact line with ZapfDingbats icons, ruled capital headings, employer with city on one line and title with dates below",
+      "layout": "icons-pdf",
+      "qualityLevel": "average",
+      "format": "pdf",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No GPA listed",
+        "Wealth management rather than banking or modeling work; duty-heavy bullets with one real work product (the fund comparison)"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Mei Lin Zhao",
+        "email": "meilin.zhao@example.com",
+        "phone": "(512) 555-0183",
+        "location": "Austin, TX",
+        "link": "linkedin.com/in/example-meilin-zhao",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Westbrook University",
+            "role": "Bachelor of Business Administration in Finance",
+            "date": "Expected May 2029"
+          },
+          {
+            "section": "Experience",
+            "org": "Merrow Private Wealth",
+            "role": "Wealth Management Intern",
+            "date": "June 2026 – August 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Hillcrest Learning Center",
+            "role": "Math Tutor",
+            "date": "September 2025 – May 2026"
+          },
+          {
+            "section": "Leadership",
+            "org": "Westbrook Investment Club",
+            "role": "Member",
+            "date": "September 2026 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Contact icons are ZapfDingbats symbols (a star, a telephone, an envelope) in the text layer; they extract as stray characters glued before the location, phone, email and link, which can corrupt the email address and phone number"
+      ]
+    },
+    {
+      "id": "bench-b-07-rafael-ostrander",
+      "filename": "07-rafael-ostrander.pdf",
+      "person": "Rafael Ostrander",
+      "financeRole": "Investment Banking Associate (lateral from corporate banking; 2 years as a corporate banking analyst)",
+      "field": "finance",
+      "template": "Text-heavy Helvetica PDF with a navy sidebar holding the name (white), contact, education and skills, and a narrow main column of experience on the right",
+      "layout": "sidebar-color-pdf",
+      "qualityLevel": "average",
+      "format": "pdf",
+      "qualityScore": 7,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No LinkedIn or other link",
+        "Corporate banking (adjacent finance) and credit work rather than M&A or valuation; several bullets describe duties rather than results"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Rafael Ostrander",
+        "email": "rafael.ostrander@example.com",
+        "phone": "(704) 555-0194",
+        "location": "Charlotte, NC",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Piedmont University",
+            "role": "Bachelor of Science in Finance",
+            "date": "May 2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Fairhaven National Bank",
+            "role": "Corporate Banking Analyst, Middle Market Group",
+            "date": "July 2024 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Fairhaven National Bank",
+            "role": "Summer Analyst, Commercial Banking",
+            "date": "June 2023 – August 2023"
+          },
+          {
+            "section": "Leadership",
+            "org": "Piedmont Finance Society",
+            "role": "Treasurer",
+            "date": "September 2022 – May 2024"
+          },
+          {
+            "section": "Leadership",
+            "org": "Piedmont University",
+            "role": "Teaching Assistant, Corporate Finance",
+            "date": "September 2023 – May 2024"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Name and contact sit in a dark colored sidebar as white text (and the sidebar also holds education and skills), so a parser that takes the first lines or the widest column may miss the name and contact block; the dense 9.5pt main column is a narrow 358pt strip"
+      ]
+    },
+    {
+      "id": "bench-b-08-kwame-boateng",
+      "filename": "08-kwame-boateng.pdf",
+      "person": "Kwame Boateng",
+      "financeRole": "Investment Banking Analyst (career switcher from Big 4 audit, 3 years in audit)",
+      "field": "finance",
+      "template": "Crammed one-page Helvetica PDF at 8pt with 30pt margins, ruled capital headings, employer with city on one line and title with dates below",
+      "layout": "crammed-pdf",
+      "qualityLevel": "average",
+      "format": "pdf",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "No GPA for the master's degree",
+        "Audit and valuation review rather than deal execution; the switch to banking rests on self-study modeling"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Kwame Boateng",
+        "email": "kwame.boateng@example.com",
+        "phone": "(713) 555-0106",
+        "location": "Houston, TX",
+        "link": "linkedin.com/in/example-kwame-boateng",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Gulf Coast University",
+            "role": "Master of Science in Accountancy",
+            "date": "May 2023"
+          },
+          {
+            "section": "Education",
+            "org": "Brazos State University",
+            "role": "Bachelor of Business Administration in Accounting",
+            "date": "May 2022"
+          },
+          {
+            "section": "Experience",
+            "org": "Pellegrin Whitaker LLP",
+            "role": "Audit Associate (Senior Associate since September 2025), Energy & Resources",
+            "date": "September 2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Gaines Orr & Co. CPAs",
+            "role": "Audit Intern",
+            "date": "June 2021 – August 2021"
+          },
+          {
+            "section": "Experience",
+            "org": "Houston Community Tax Clinic",
+            "role": "Volunteer Tax Preparer",
+            "date": "January 2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Self-directed study",
+            "role": "Financial Modeling Projects",
+            "date": "January 2026 – Present"
+          },
+          {
+            "section": "Leadership",
+            "org": "Brazos Accounting Society",
+            "role": "President",
+            "date": "August 2021 – May 2022"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "8pt body text with 30pt margins crammed onto one page; small type can fall under an ATS or reader legibility threshold and the dense lines wrap unpredictably in a text extraction"
+      ]
+    },
+    {
+      "id": "bench-b-09-brianna-foxworth",
+      "filename": "09-brianna-foxworth.docx",
+      "person": "Brianna Foxworth",
+      "financeRole": "Investment Banking Analyst (lateral from corporate FP&A; 2 years in FP&A)",
+      "field": "finance",
+      "template": "Calibri Word template where each section heading is a pasted picture of text (PNG with a rule) instead of text; employer with city at a right tab, title with dates at a right tab",
+      "layout": "image-headings-docx",
+      "qualityLevel": "average",
+      "format": "docx",
+      "qualityScore": 5,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "FP&A work rather than banking or modeling for transactions; mostly process bullets with one quantified result",
+        "Dates are written MM/YYYY while the target format is Month YYYY"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Brianna Foxworth",
+        "email": "brianna.foxworth@example.com",
+        "phone": "(303) 555-0122",
+        "location": "Denver, CO",
+        "link": "linkedin.com/in/example-brianna-foxworth",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Boulder Ridge University",
+            "role": "Bachelor of Science in Finance",
+            "date": "05/2023"
+          },
+          {
+            "section": "Experience",
+            "org": "Summit Ridge Brands",
+            "role": "Financial Planning & Analysis Analyst",
+            "date": "08/2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Rockies Credit Union",
+            "role": "Finance Intern",
+            "date": "06/2022 – 08/2022"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "The three section headings (Education, Experience, Skills) are embedded pictures with no alt text, so a text parser sees no headings and cannot tell where one section ends and the next begins; dates use MM/YYYY (05/2023, 08/2023 – Present)"
+      ]
+    },
+    {
+      "id": "bench-b-10-andrew-pellerin",
+      "filename": "10-andrew-pellerin.pdf",
+      "person": "Andrew Pellerin",
+      "financeRole": "Investment Banking Full-Time Analyst, starting summer 2027 (senior, class of 2027)",
+      "field": "finance",
+      "template": "One-page Times PDF in the common banking style: centered name and contact line, ruled capital headings, employer with city on one line and title italic with dates at the right margin",
+      "layout": "banker-pdf",
+      "qualityLevel": "average",
+      "format": "pdf",
+      "qualityScore": 6,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Corporate banking and audit internships rather than deal work; bullets are duties with no outcomes",
+        "Dates are written ISO style (2027-05, 2026-06 – 2026-08) instead of Month YYYY",
+        "Skills are one undifferentiated comma-separated list mixing tools, techniques and soft skills, with no label"
+      ],
+      "plannedTypos": [],
+      "expectedReadBack": {
+        "name": "Andrew Pellerin",
+        "email": "andrew.pellerin@example.com",
+        "phone": "(412) 555-0175",
+        "location": "Pittsburgh, PA",
+        "link": "linkedin.com/in/example-andrew-pellerin",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Allegheny Ridge University",
+            "role": "Bachelor of Science in Business Administration, Finance",
+            "date": "2027-05"
+          },
+          {
+            "section": "Experience",
+            "org": "Three Rivers Bank",
+            "role": "Summer Analyst, Corporate Banking",
+            "date": "2026-06 – 2026-08"
+          },
+          {
+            "section": "Experience",
+            "org": "Keystone & Pratt CPAs",
+            "role": "Audit Intern",
+            "date": "2025-06 – 2025-08"
+          },
+          {
+            "section": "Activities",
+            "org": "Allegheny Ridge Finance Club",
+            "role": "Treasurer",
+            "date": "2024-09 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "ISO-style dates (YYYY-MM) in education and every experience entry may be unrecognised as dates or mis-split at the hyphens inside a range; the Skills section is a single comma blob with no category labels"
+      ]
+    },
+    {
+      "id": "bench-b-11-dylan-mckee",
+      "filename": "11-dylan-mckee.pdf",
+      "person": "Dylan McKee",
+      "financeRole": "Investment Banking Summer Analyst, summer 2027 (junior, class of 2028)",
+      "field": "finance",
+      "template": "One-page Times PDF with no section headings at all: a summary paragraph, then education, jobs and skills run together under the contact line",
+      "layout": "no-headings-pdf",
+      "qualityLevel": "weak",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Unrelated work (retail, lifeguard); first-person summary paragraph with buzzwords",
+        "Vague 'Responsible for' / 'Helped with' bullets and no results",
+        "Low GPA (3.1) and no link",
+        "Typo: 'Recieved' (should be 'Received')",
+        "Typo: 'Excelent' (should be 'Excellent')",
+        "Typo: 'detial' (should be 'detail')"
+      ],
+      "plannedTypos": [
+        {
+          "word": "Recieved",
+          "correction": "Received"
+        },
+        {
+          "word": "Excelent",
+          "correction": "Excellent"
+        },
+        {
+          "word": "detial",
+          "correction": "detail"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Dylan McKee",
+        "email": "dylan.mckee@example.com",
+        "phone": "(614) 555-0111",
+        "location": "Columbus, OH",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Capital City State University",
+            "role": "Bachelor of Business Administration",
+            "date": "May 2028"
+          },
+          {
+            "section": "Experience",
+            "org": "Value Mart",
+            "role": "Sales Associate",
+            "date": "2025 – 2026"
+          },
+          {
+            "section": "Experience",
+            "org": "Cedar Lake Aquatic Center",
+            "role": "Lifeguard",
+            "date": "Summer 2024"
+          },
+          {
+            "section": "Experience",
+            "org": "Finance Club",
+            "role": "Member",
+            "date": "2025 – Present"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "The file has no section headings, so a parser cannot tell the summary, education, experience and skills apart and has to infer sections from content; with no heading the first paragraph and the school line run together"
+      ]
+    },
+    {
+      "id": "bench-b-12-shelby-truong",
+      "filename": "12-shelby-truong.pdf",
+      "person": "Shelby Truong",
+      "financeRole": "Investment Banking Summer Analyst, summer 2027 (junior, class of 2028)",
+      "field": "finance",
+      "template": "Plain one-page Helvetica PDF: left-aligned name and contact line, ruled capital headings; the Experience section is just bullet paragraphs, with no employer, title or date lines",
+      "layout": "bullets-only-pdf",
+      "qualityLevel": "weak",
+      "format": "pdf",
+      "qualityScore": 3,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Unrelated work (restaurant, tour guide, youth coaching); first-person, vague 'responsible for' and 'helped with' bullets",
+        "Experience is only bullet paragraphs with no employer, title or date lines, so jobs are identified only inside sentences",
+        "References line; no link",
+        "Typo: 'recieved' (should be 'received')",
+        "Typo: 'aquired' (should be 'acquired')",
+        "Typo: 'pracitces' (should be 'practices')"
+      ],
+      "plannedTypos": [
+        {
+          "word": "recieved",
+          "correction": "received"
+        },
+        {
+          "word": "aquired",
+          "correction": "acquired"
+        },
+        {
+          "word": "pracitces",
+          "correction": "practices"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Shelby Truong",
+        "email": "shelby.truong@example.com",
+        "phone": "(608) 555-0143",
+        "location": "Madison, WI",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Badger Valley University",
+            "role": "Bachelor of Arts in Economics",
+            "date": "May 2028"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "The Experience section has no employer, job title or date lines: a parser that builds entries from those lines finds zero experience entries, and a bullets-only block looks like one undifferentiated list"
+      ]
+    },
+    {
+      "id": "bench-b-13-marvin-gaudet",
+      "filename": "13-marvin-gaudet.docx",
+      "person": "Marvin Gaudet",
+      "financeRole": "Investment Banking Full-Time Analyst (senior, class of 2027)",
+      "field": "finance",
+      "template": "Plain Times New Roman 12pt Word document: unformatted headings, one 'Role - Employer, City (dates)' line per job, hyphen bullets",
+      "layout": "plain-docx",
+      "qualityLevel": "weak",
+      "format": "docx",
+      "qualityScore": 2,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Unrelated work (warehouse, cashier) described only by vague duties ('Responsible for', 'Helped with', 'Was in charge of')",
+        "No dates on the degree or on either job; no Skills section; padded first-person objective; references line; no link or GPA",
+        "Typo: 'profesionally' (should be 'professionally')",
+        "Typo: 'Helpd' (should be 'Helped')",
+        "Typo: 'inventry' (should be 'inventory')",
+        "Typo: 'tranactions' (should be 'transactions')"
+      ],
+      "plannedTypos": [
+        {
+          "word": "profesionally",
+          "correction": "professionally"
+        },
+        {
+          "word": "Helpd",
+          "correction": "Helped"
+        },
+        {
+          "word": "inventry",
+          "correction": "inventory"
+        },
+        {
+          "word": "tranactions",
+          "correction": "transactions"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Marvin Gaudet",
+        "email": "marvin.gaudet@example.com",
+        "phone": "(419) 555-0188",
+        "location": "Toledo, OH",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Lakeview State University",
+            "role": "Bachelor of Science in Business",
+            "date": null
+          },
+          {
+            "section": "Experience",
+            "org": "Valley Fresh Market",
+            "role": "Warehouse Associate",
+            "date": null
+          },
+          {
+            "section": "Experience",
+            "org": "Greenleaf Pharmacy",
+            "role": "Cashier",
+            "date": null
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "No dates anywhere on the education or experience entries, and no Skills section; the plain typed 'Role - Employer, City' lines and hyphen bullets leave nothing to anchor entries to"
+      ]
+    },
+    {
+      "id": "bench-b-14-gabriel-ferreira",
+      "filename": "14-gabriel-ferreira.docx",
+      "person": "Gabriel Ferreira",
+      "financeRole": "Investment Banking Analyst (career switcher from mechanical engineering; 3 years of engineering experience)",
+      "field": "finance",
+      "template": "Word Wall Street Oasis style template: Times New Roman 10pt, centered name, contact items between bullets, ruled capital headings, ALL-CAPS employers, titles with dates at a right tab",
+      "layout": "wso-docx",
+      "qualityLevel": "weak",
+      "format": "docx",
+      "qualityScore": 4,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Polished and quantified, but engineering experience with no finance work product; the only finance item is a weekend online course",
+        "Objective line",
+        "Two typos",
+        "Typo: 'analyitcal' (should be 'analytical')",
+        "Typo: 'equiptment' (should be 'equipment')"
+      ],
+      "plannedTypos": [
+        {
+          "word": "analyitcal",
+          "correction": "analytical"
+        },
+        {
+          "word": "equiptment",
+          "correction": "equipment"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Gabriel Ferreira",
+        "email": "gabriel.ferreira@example.com",
+        "phone": "(216) 555-0165",
+        "location": "Cleveland, OH",
+        "link": "linkedin.com/in/example-gabriel-ferreira",
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Calloway Institute of Technology",
+            "role": "Bachelor of Science in Mechanical Engineering",
+            "date": "May 2023"
+          },
+          {
+            "section": "Experience",
+            "org": "Brandt Turbine Systems",
+            "role": "Manufacturing Process Engineer",
+            "date": "June 2023 – Present"
+          },
+          {
+            "section": "Experience",
+            "org": "Lakeshore Gear Works",
+            "role": "Engineering Intern",
+            "date": "June 2022 – August 2022"
+          },
+          {
+            "section": "Leadership",
+            "org": "Engineers Without Borders, Calloway Chapter",
+            "role": "Project Lead",
+            "date": "September 2020 – May 2023"
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Employers are rendered in ALL CAPS (BRANDT TURBINE SYSTEMS), which a parser may read as a different string from the mixed-case name"
+      ]
+    },
+    {
+      "id": "bench-b-15-tyler-binks",
+      "filename": "15-tyler-binks.pdf",
+      "person": "Tyler Binks",
+      "financeRole": "Investment Banking Summer Analyst (sophomore, class of 2029)",
+      "field": "finance",
+      "template": "Unformatted plain-text-style PDF in 11pt Courier with wide line spacing, plain headings, 'Role - Employer, City' lines and hyphen bullets",
+      "layout": "plain-text-pdf",
+      "qualityLevel": "weak",
+      "format": "pdf",
+      "qualityScore": 1,
+      "pageCount": 1,
+      "intentionalIssues": [
+        "Almost no relevant content, a single fast-food job described by vague duties and no dates",
+        "No phone number, no link, no graduation date, unprofessional email address",
+        "First-person objective with a grammar error; references line",
+        "Typo: 'alot' (should be 'a lot')",
+        "Typo: 'Responsable' (should be 'Responsible')",
+        "Typo: 'Microsft' (should be 'Microsoft')"
+      ],
+      "plannedTypos": [
+        {
+          "word": "alot",
+          "correction": "a lot"
+        },
+        {
+          "word": "Responsable",
+          "correction": "Responsible"
+        },
+        {
+          "word": "Microsft",
+          "correction": "Microsoft"
+        }
+      ],
+      "expectedReadBack": {
+        "name": "Tyler Binks",
+        "email": "tyler.binks2005@example.com",
+        "phone": null,
+        "location": "Tampa, FL",
+        "link": null,
+        "entries": [
+          {
+            "section": "Education",
+            "org": "Tampa Bay State College",
+            "role": "Business Administration",
+            "date": null
+          },
+          {
+            "section": "Experience",
+            "org": "Burger Barn",
+            "role": "Cook",
+            "date": null
+          }
+        ]
+      },
+      "expectedAtsRisks": [
+        "Courier body text with no formatting; no phone number and no dates anywhere"
+      ]
+    }
+  ]
+}
