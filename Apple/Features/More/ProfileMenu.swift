@@ -203,6 +203,9 @@ struct ProfileCard: View {
                 section {
                     ProfileAbout()
                 }
+                section {
+                    ProfileSignOut()
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 18)
@@ -299,9 +302,49 @@ struct ProfileSections: View {
 
         ProfileFeedback()
 
+        SwiftUI.Section {
+            ProfileSignOut()
+        }
+        .listRowBackground(Color(Token.surface))
+
         #if os(macOS)
         ProfileAbout()
         #endif
+    }
+}
+
+private struct ProfileSignOut: View {
+    @AppStorage(SignIn.signedInKey) private var signedIn = false
+    @AppStorage(SignIn.emailKey) private var signedInEmail = ""
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirming = false
+
+    var body: some View {
+        Button {
+            confirming = true
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Log out")
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                if !signedInEmail.isEmpty {
+                    Text(verbatim: signedInEmail)
+                        .textStyle(.callout)
+                        .foregroundStyle(.muted)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .confirmationDialog("Log out of Wall Street Prep?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Log out", role: .destructive) {
+                dismiss()
+                signedInEmail = ""
+                signedIn = false
+            }
+        } message: {
+            Text("Your progress stays on this device.")
+        }
     }
 }
 

@@ -1379,6 +1379,16 @@ struct DrillResultCard: View {
         Drill.outOf10(score.points.map(\.result), score.helped ?? false, delivery, score.hinted ?? false)
     }
 
+    /// Text-safe band colours (the dot colours are under 4.5:1 as text).
+    static func verdictInk(_ band: QuestionMeta.ScoreBand) -> Color {
+        switch band {
+        case .nailed: .progress
+        case .almost: .shaky
+        case .shaky: .weak
+        case .none: .inkStrong
+        }
+    }
+
     nonisolated static func band(_ score: Drill.DrillScore, delivery: Drill.Delivery? = nil) -> QuestionMeta.ScoreBand {
         QuestionMeta.bandOf(Double(ten(score, delivery: delivery)))
     }
@@ -1435,8 +1445,6 @@ struct DrillResultCard: View {
                     Text("A stronger version would sound like:")
                     AnswerText(text: ideal)
                         .foregroundStyle(.ink)
-                        .padding(.leading, 16)
-                        .overlay(alignment: .leading) { Rectangle().fill(.cardBorderHover).frame(width: 3) }
                 }
             }
             // What to do next: equal tiles, each its icon over its name (DrillPanel.tsx:900-915).
@@ -1503,9 +1511,7 @@ struct DrillResultCard: View {
                 }
                 .textStyle(.callout)
                 .foregroundStyle(.ink)
-                .padding(.leading, 16)
                 .padding(.top, 4)
-                .overlay(alignment: .leading) { Rectangle().fill(.cardBorderHover).frame(width: 3) }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Answer framework")
             }
@@ -1517,7 +1523,7 @@ struct DrillResultCard: View {
         let band = Self.band(score, delivery: delivery?.result)
         let main = Text(verbatim: QuestionMeta.bandLabel(Double(ten)))
             .font(TextStyle.title1.font)
-            .foregroundStyle(Color(MetaIcons.dot(band).color))
+            .foregroundStyle(Self.verdictInk(band))
         // The web's `ml-2` before First try: an en space.
         let first = score.first.map {
             Text(verbatim: "\u{2002}First try: \(QuestionMeta.bandLabel(Double($0)))").font(TextStyle.callout.font).foregroundStyle(.muted)

@@ -322,8 +322,7 @@ private struct FilterList: View {
                     }
                     Button(role: .destructive, action: onClear) {
                         Text(verbatim: "Clear filters")
-                            // The web's Level Hard, Icon Faint while nothing is on, not the system red.
-                            .foregroundStyle(anyOn ? Color.levelHard : .iconFaint)
+                            .foregroundStyle(anyOn ? Color.weak : .mutedFaint)
                     }
                     .pillButton(.quiet)
                     .disabled(!anyOn)

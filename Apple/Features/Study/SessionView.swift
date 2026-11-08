@@ -665,7 +665,9 @@ private struct SessionScreen: View {
         Group {
             switch model.connection {
             case .checking:
-                Color.clear.accessibilityElement().accessibilityLabel("Loading the Coach")
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityLabel("Loading the Coach")
             case .unavailable:
                 notConnected
             case .connected:

@@ -190,6 +190,7 @@ private struct StreakToast: View {
             DuotoneIcon("flame", fill: .tierAlways, outline: .inkStrong, size: 28)
             Text("\(days) \(HomeRules.streakUnit(days)) in a row")
                 .textStyle(.title)
+                .monospacedDigit()
                 .foregroundStyle(.inkStrong)
                 .multilineTextAlignment(.center)
         }
