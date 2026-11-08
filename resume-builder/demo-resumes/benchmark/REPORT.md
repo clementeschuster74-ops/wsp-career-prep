@@ -10,7 +10,35 @@ reader, rubric in `ats_benchmark.py`: contact, headings, entries, dates, job key
 python3 resume-builder/demo-resumes/ats_benchmark.py <resume backend port> --before resume-builder/demo-resumes/benchmark/results-before.json
 ```
 
-## What was wrong
+## Ring score (2026-11-08)
+
+The ring showed the ATS read alone, so a keyword-stuffed half page (Kayla Simmons) scored 93 and a padded, uneven page
+(Avery) 100. The ring is now a fifth ATS read and four fifths the banker's read of content and layout (page fill,
+bullet-length consistency, bullets ending on a full line). A keyword only in the skills list counts a quarter (a
+tool half; full against a saved job). The ATS read below is what the benchmark gates check.
+
+| | Before (9f11d585) | After | Gate |
+|---|---|---|---|
+| Rank agreement with the reference (Spearman) | 0.83 | 0.89 | ≥ 0.80 |
+| Rank agreement with the recruiter grades | 0.84 | 0.88 | (reported) |
+| Mean gap to the reference | 12.3 | 6.9 | ≤ 10 |
+| Resumes within 15 points | 69% | 96% | ≥ 90% |
+| Gates failed | meanAbsDiff, within15 | none | |
+| Ring vs recruiter grades (49 scored) | | 0.95 | (reported) |
+
+| Resume | Grade | Ring before | Ring after | ATS read after | Reference |
+|---|---|---|---|---|---|
+| Avery | 10 | 100 | 82 | 96 | 88 |
+| Kayla Simmons | 2 | 93 | 41 | 75 | 61 |
+| Riley Novak | 1 | 42 | 27 | 38 | 42 |
+| Chad Burroughs | 3 | 98 | 49 | 74 | 65 |
+| Sofia Delgado | 9 | 91 | 78 | 84 | 83 |
+| Jonah Whitfield | 10 | 97 | 82 | 86 | 77 |
+
+No resume graded 3 or lower scores above 60 on the ring. `check-banker-score.py` holds the demo set to rank agreement
+0.95 or better (0.977 now), Avery 78-85, Kayla under 50 and Riley under 35.
+
+## Earlier fix (2026-11-07)
 
 | Issue | Cause | Fix | Verified |
 |---|---|---|---|
@@ -78,58 +106,58 @@ DEEPSEEK_API_KEY=... python3 resume-builder/demo-resumes/judge_benchmark.py <bac
 
 ## All 50 resumes
 
-| Resume | Grade | Ours before | Ours after | ATS reference (Builder PDF) | ATS reference (original file) | Notes |
-|---|---|---|---|---|---|---|
-| demo-01-avery-lin | 10 | 100 | 100 | 88 | 86 | no weak part |
-| demo-02-mei-tanaka | 6 | 93 | 74 | 68 | 67 | low: keywords 10/30 |
-| demo-03-brandon-mills | 2 | 75 | 55 | 57 | 57 | low: keywords 8/30, content 6/25 |
-| demo-04-ethan-park | 9 | 99 | 87 | 73 | 71 | low: keywords 18/30 |
-| demo-05-brianna-cole | 4 | 82 | 64 | 48 | 48 | low: keywords 10/30, content 13/25; reference is stricter on bullet results, first person and month-less dates |
-| demo-06-grace-holloway | 7 | 95 | 76 | 82 | 81 | low: keywords 10/30 |
-| demo-07-cody-harmon | 1 | 64 | 46 | 38 | 39 | low: contact 6/10, keywords 8/30, content 4/25 |
-| demo-08-sofia-delgado | 9 | 98 | 91 | 83 | 82 | no weak part |
-| demo-09-kevin-osei | 5 | 92 | 73 | 58 | 58 | low: keywords 10/30 |
-| demo-10-derek-lawson | 3 | not scored | not scored | — | 0 | Not scored: import failed: EMPTY_FILE |
-| demo-11-jonah-whitfield | 10 | 99 | 97 | 77 | 77 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| demo-12-nathan-pierce | 4 | 87 | 67 | 66 | 67 | low: keywords 8/30, content 14/25 |
-| demo-13-hannah-weiss | 8 | 98 | 83 | 71 | 57 | low: keywords 15/30; original file reads 14 points worse in an ATS (layout trap the Builder's PDF fixes) |
-| demo-14-riley-novak | 1 | 63 | 42 | — | 42 | low: contact 6/10, entries 9/15, keywords 0/30, content 7/25 |
-| demo-15-carlos-rivera | 6 | 96 | 75 | 76 | 76 | low: keywords 8/30 |
-| demo-16-kayla-simmons | 2 | 81 | 84 | 61 | 64 | low: content 10/25; reference is stricter on bullet results, first person and month-less dates |
-| demo-17-rahul-mehta | 8 | 98 | 84 | 76 | 76 | low: keywords 15/30 |
-| demo-18-olivia-bennett | 5 | 89 | 71 | 70 | 75 | low: keywords 10/30 |
-| demo-19-ashley-nguyen | 3 | 76 | 57 | 31 | 31 | low: sections 5/10, keywords 8/30, content 14/25; reference is stricter on bullet results, first person and month-less dates |
-| demo-20-tyler-brooks | 7 | 98 | 91 | 78 | 78 | no weak part |
-| bench-a-01-elena-marchetti | 9 | 99 | 99 | 81 | 80 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-a-02-daniel-brandt | 8 | 100 | 95 | 71 | 71 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-a-03-sophie-lindqvist | 9 | 99 | 94 | 75 | 74 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-a-04-marcus-webb | 8 | 95 | 97 | 84 | 82 | no weak part |
-| bench-a-05-aisha-rahman | 10 | 99 | 99 | 79 | 78 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-a-06-tyler-hanrahan | 6 | 88 | 72 | 67 | 68 | low: keywords 12/30 |
-| bench-a-07-grace-odom | 5 | 91 | 72 | 64 | 52 | low: keywords 8/30; original file reads 12 points worse in an ATS (layout trap the Builder's PDF fixes) |
-| bench-a-08-jordan-castellano | 6 | 92 | 74 | 64 | 64 | low: keywords 10/30 |
-| bench-a-09-megan-flaherty | 5 | 92 | 73 | 60 | 61 | low: keywords 8/30 |
-| bench-a-10-ryan-takahashi | 6 | 89 | 80 | 82 | 82 | low: keywords 18/30 |
-| bench-a-11-chad-burroughs | 3 | 89 | 91 | 65 | 68 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-a-12-brianna-kowalczyk | 2 | 61 | 41 | 35 | 35 | low: sections 3/10, keywords 2/30, content 6/25 |
-| bench-a-13-dylan-pruitt | 2 | 71 | 46 | 41 | 42 | low: entries 8/15, keywords 0/30, content 11/25 |
-| bench-a-14-hailey-moreno | 1 | 53 | 39 | 38 | 34 | low: entries 8/15, text 2/10, keywords 0/30, content 14/25 |
-| bench-a-15-trevor-gaines | 3 | 70 | 47 | 50 | 51 | low: keywords 5/30, content 4/25 |
-| bench-b-01-leila-haddad | 9 | 100 | 100 | 82 | 81 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-b-02-caleb-strand | 10 | 100 | 100 | 89 | 88 | no weak part |
-| bench-b-03-imran-qureshi | 9 | 100 | 100 | 82 | 80 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-b-04-sienna-aldridge | 8 | 97 | 96 | 73 | 72 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-b-05-tomas-brandvold | 8 | 100 | 95 | 76 | 75 | no weak part; reference is stricter on bullet results, first person and month-less dates |
-| bench-b-06-mei-lin-zhao | 5 | 95 | 76 | 72 | 71 | low: keywords 10/30 |
-| bench-b-07-rafael-ostrander | 7 | 92 | 79 | 82 | 81 | low: keywords 15/30 |
-| bench-b-08-kwame-boateng | 6 | 93 | 89 | — | 86 | no weak part |
-| bench-b-09-brianna-foxworth | 5 | 95 | 71 | 73 | 66 | low: keywords 5/30 |
-| bench-b-10-andrew-pellerin | 6 | 97 | 90 | 77 | 76 | no weak part |
-| bench-b-11-dylan-mckee | 3 | 80 | 59 | 45 | 37 | low: keywords 5/30, content 10/25; original file reads 8 points worse in an ATS (layout trap the Builder's PDF fixes) |
-| bench-b-12-shelby-truong | 3 | 73 | 52 | 55 | 55 | low: entries 8/15, keywords 0/30, content 15/25 |
-| bench-b-13-marvin-gaudet | 2 | 72 | 45 | 39 | 39 | low: keywords 2/30, content 6/25 |
-| bench-b-14-gabriel-ferreira | 4 | 95 | 77 | 66 | 65 | low: keywords 12/30 |
-| bench-b-15-tyler-binks | 1 | 57 | 42 | 34 | 34 | low: entries 8/15, text 5/10, keywords 2/30, content 10/25 |
+| Resume | Grade | Shown before | Ring | ATS read | ATS reference (Builder PDF) | ATS reference (original file) | Notes |
+|---|---|---|---|---|---|---|---|
+| demo-01-avery-lin | 10 | 100 | 82 | 96 | 88 | 86 | no weak part |
+| demo-02-mei-tanaka | 6 | 75 | 64 | 69 | 68 | 67 | low: keywords 6/30 |
+| demo-03-brandon-mills | 2 | 70 | 30 | 64 | 57 | 57 | low: keywords 3/30 |
+| demo-04-ethan-park | 9 | 85 | 76 | 77 | 73 | 71 | low: keywords 14/30 |
+| demo-05-brianna-cole | 4 | 66 | 53 | 60 | 48 | 48 | low: keywords 6/30 |
+| demo-06-grace-holloway | 7 | 75 | 70 | 73 | 82 | 81 | low: keywords 10/30 |
+| demo-07-cody-harmon | 1 | 46 | 25 | 39 | 38 | 39 | low: keywords 4/30 |
+| demo-08-sofia-delgado | 9 | 91 | 78 | 84 | 83 | 82 | no weak part |
+| demo-09-kevin-osei | 5 | 72 | 57 | 64 | 58 | 58 | low: keywords 4/30 |
+| demo-10-derek-lawson | 3 | not scored | not scored | not scored | — | 0 | Not scored: import failed: EMPTY_FILE |
+| demo-11-jonah-whitfield | 10 | 97 | 82 | 86 | 77 | 77 | no weak part |
+| demo-12-nathan-pierce | 4 | 72 | 56 | 66 | 66 | 67 | low: keywords 3/30 |
+| demo-13-hannah-weiss | 8 | 81 | 70 | 76 | 71 | 57 | low: keywords 13/30; original file reads 14 points worse in an ATS (layout trap the Builder's PDF fixes) |
+| demo-14-riley-novak | 1 | 42 | 27 | 38 | — | 42 | low: keywords 0/30 |
+| demo-15-carlos-rivera | 6 | 70 | 64 | 65 | 76 | 76 | low: keywords 4/30 |
+| demo-16-kayla-simmons | 2 | 93 | 41 | 75 | 61 | 64 | no weak part |
+| demo-17-rahul-mehta | 8 | 80 | 79 | 72 | 76 | 76 | low: keywords 10/30 |
+| demo-18-olivia-bennett | 5 | 75 | 64 | 69 | 70 | 75 | low: keywords 6/30 |
+| demo-19-ashley-nguyen | 3 | 52 | 38 | 47 | 31 | 31 | low: keywords 4/30; reference is stricter on bullet results, first person and month-less dates |
+| demo-20-tyler-brooks | 7 | 91 | 76 | 80 | 78 | 78 | low: keywords 17/30 |
+| bench-a-01-elena-marchetti | 9 | 100 | 78 | 95 | 81 | 80 | no weak part |
+| bench-a-02-daniel-brandt | 8 | 94 | 75 | 83 | 71 | 71 | no weak part |
+| bench-a-03-sophie-lindqvist | 9 | 94 | 75 | 80 | 75 | 74 | low: keywords 17/30 |
+| bench-a-04-marcus-webb | 8 | 98 | 78 | 87 | 84 | 82 | no weak part |
+| bench-a-05-aisha-rahman | 10 | 100 | 76 | 90 | 79 | 78 | no weak part |
+| bench-a-06-tyler-hanrahan | 6 | 75 | 61 | 70 | 67 | 68 | low: keywords 10/30 |
+| bench-a-07-grace-odom | 5 | 72 | 61 | 67 | 64 | 52 | low: keywords 4/30; original file reads 12 points worse in an ATS (layout trap the Builder's PDF fixes) |
+| bench-a-08-jordan-castellano | 6 | 72 | 64 | 66 | 64 | 64 | low: keywords 6/30 |
+| bench-a-09-megan-flaherty | 5 | 68 | 57 | 63 | 60 | 61 | low: keywords 4/30 |
+| bench-a-10-ryan-takahashi | 6 | 81 | 68 | 74 | 82 | 82 | low: keywords 15/30 |
+| bench-a-11-chad-burroughs | 3 | 98 | 49 | 74 | 65 | 68 | low: keywords 13/30 |
+| bench-a-12-brianna-kowalczyk | 2 | 49 | 36 | 47 | 35 | 35 | low: keywords 1/30, sections 4/10 |
+| bench-a-13-dylan-pruitt | 2 | 52 | 46 | 52 | 41 | 42 | low: keywords 0/30 |
+| bench-a-14-hailey-moreno | 1 | 50 | 40 | 50 | 38 | 34 | low: keywords 0/30 |
+| bench-a-15-trevor-gaines | 3 | 58 | 41 | 53 | 50 | 51 | low: keywords 2/30 |
+| bench-b-01-leila-haddad | 9 | 100 | 81 | 99 | 82 | 81 | no weak part; reference is stricter on bullet results, first person and month-less dates |
+| bench-b-02-caleb-strand | 10 | 100 | 83 | 90 | 89 | 88 | no weak part |
+| bench-b-03-imran-qureshi | 9 | 100 | 79 | 89 | 82 | 80 | no weak part |
+| bench-b-04-sienna-aldridge | 8 | 95 | 80 | 79 | 73 | 72 | low: keywords 18/30 |
+| bench-b-05-tomas-brandvold | 8 | 94 | 78 | 83 | 76 | 75 | no weak part |
+| bench-b-06-mei-lin-zhao | 5 | 75 | 65 | 69 | 72 | 71 | low: keywords 6/30 |
+| bench-b-07-rafael-ostrander | 7 | 81 | 67 | 73 | 82 | 81 | low: keywords 10/30 |
+| bench-b-08-kwame-boateng | 6 | 92 | 67 | 84 | — | 86 | no weak part |
+| bench-b-09-brianna-foxworth | 5 | 69 | 69 | 67 | 73 | 66 | low: keywords 4/30 |
+| bench-b-10-andrew-pellerin | 6 | 91 | 65 | 75 | 77 | 76 | low: keywords 12/30 |
+| bench-b-11-dylan-mckee | 3 | 63 | 41 | 60 | 45 | 37 | low: keywords 3/30; original file reads 8 points worse in an ATS (layout trap the Builder's PDF fixes) |
+| bench-b-12-shelby-truong | 3 | 56 | 39 | 56 | 55 | 55 | low: keywords 0/30 |
+| bench-b-13-marvin-gaudet | 2 | 54 | 41 | 51 | 39 | 39 | low: keywords 1/30 |
+| bench-b-14-gabriel-ferreira | 4 | 78 | 62 | 73 | 66 | 65 | low: keywords 10/30 |
+| bench-b-15-tyler-binks | 1 | 52 | 35 | 49 | 34 | 34 | low: keywords 1/30 |
 
 ```json
 {
@@ -138,24 +166,21 @@ DEEPSEEK_API_KEY=... python3 resume-builder/demo-resumes/judge_benchmark.py <bac
  "notScored": [
   "demo-10-derek-lawson"
  ],
- "spearman": 0.85,
+ "spearman": 0.89,
  "spearmanGrade": {
-  "ours": 0.89,
+  "ours": 0.88,
   "ref": 0.86,
   "refOriginal": 0.82
  },
- "spearmanWithoutKeywords": 0.89,
- "meanAbsDiff": 10.6,
- "maxAbsDiff": 26,
- "within15": 0.73,
+ "spearmanWithoutKeywords": 0.75,
+ "meanAbsDiff": 6.9,
+ "maxAbsDiff": 17,
+ "within15": 0.96,
  "gates": {
   "spearman": 0.8,
   "meanAbsDiff": 10,
   "within15": 0.9
  },
- "failed": [
-  "meanAbsDiff",
-  "within15"
- ]
+ "failed": []
 }
 ```

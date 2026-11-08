@@ -17,7 +17,7 @@ import unicodedata
 from document_io import INVISIBLE_MARKS, _parse_pdf, _presentation, audit_with_page_fit, pdf_glyphs, printable
 from resume_import import _DATE, heading_kind
 from keyword_gaps import _phrases
-from resume_core import MONTH_PATTERN, _job_phrase_present, parse_job, display_entry_date, not_scored_reason, resolve_design, text_fragments, unread_parts, visible_node_ids
+from resume_core import MONTH_PATTERN, _job_phrase_present, iter_nodes, parse_job, display_entry_date, not_scored_reason, resolve_design, text_fragments, unread_parts, visible_node_ids
 
 CONTACT_FIELDS = (("name", "Name"), ("email", "Email"), ("phone", "Phone"), ("address", "Location"), ("website", "Link"))
 # The parse check is 40 points and the match 60: the Builder's own PDF nearly always reads back clean, so what separates
@@ -31,6 +31,12 @@ _YEAR = r"(?:19|20)\d{2}"
 _MONTH = r"(?i:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 DATE_STYLES = re.compile(rf"(?P<iso>\b{_YEAR}[-/]\d{{1,2}}\b)|(?P<numeric>\b\d{{1,2}}[/.-]{_YEAR}\b)|(?P<name_year>\b{_MONTH}\.?,?\s+{_YEAR}\b)"
                          rf"|(?P<name_short_year>\b{_MONTH}\.?\s+'\d{{2}}\b)|(?P<year>\b{_YEAR}\b)")
+LISTED_ONLY = 0.25  # credit for a skill or concept that appears only in a skills list
+# Tools belong in a skills list, so one listed there is never flagged. Against a saved job it counts in full (the posting
+# asks for it by name); against the field's core skills it counts half, since no work shows it in use.
+TOOL_LISTED = 0.5
+FIELD_TOOLS = {"Excel", "PowerPoint", "Capital IQ", "FactSet", "Bloomberg", "Python", "Java", "JavaScript", "C++", "SQL", "Git", "AWS",
+               "React", "Linux", "Docker", "Google Analytics", "CRM", "Figma", "Adobe Creative Suite"}
 TITLE_STOPWORDS = {"a", "an", "and", "the", "of", "for", "in", "to", "at", "&"}
 # Hard skills an ATS search for the role uses when no job is saved: each a list of spellings that count as one skill.
 # Full points once half of them appear, or three quarters of a saved job's keywords.
@@ -173,7 +179,7 @@ def _has_text(node: dict) -> bool:
         _has_text(child) for key in ("entries", "details", "bullets") for child in node.get(key, []) if not child.get("hidden"))
 
 
-def _sections(resume: dict, text: str, rows: list) -> dict:
+def _sections(resume: dict, text: str, rows: list) -> str:
     lines = {_heading_key(line) for line in text.splitlines()}
     # References are a content finding (references-line), not charged again as an unknown heading.
     unread = [section for section in resume["sections"] if section["id"] in unread_parts(resume)]
@@ -224,7 +230,7 @@ def _pair_entries(expected: list[dict], read: list[dict]) -> dict[int, dict]:
     return matched
 
 
-def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict:
+def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> str:
     fmt = resolve_design(_presentation(resume))["format"]
     visible = visible_node_ids(resume)
     read_entries = [entry for section in (parsed or {}).get("sections", []) for entry in section.get("entries", [])
@@ -283,7 +289,7 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
     return summary
 
 
-def _text(resume: dict, text: str, rows: list) -> dict:
+def _text(resume: dict, text: str, rows: list) -> str:
     fmt = resolve_design(_presentation(resume))["format"]
     glyphs = pdf_glyphs(fmt["font"])
     personal_titles = {section["id"] for section in resume["sections"] if section["type"] == "personal"}
@@ -323,6 +329,13 @@ def _text(resume: dict, text: str, rows: list) -> dict:
     return summary
 
 
+def _some(names: list[str], shown: int = 2) -> str:
+    """“DCF, LBO and 4 more”: a few names in full and how many others, never a clipped list."""
+    if len(names) <= shown + 1:
+        return ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
+    return f"{', '.join(names[:shown])} and {len(names) - shown} more"
+
+
 def _match(resume: dict, text: str, fmt: dict) -> dict:
     """Resume-Matcher's match parts, each 0-100 or None when there is nothing to compare. Keywords are the hard skills found
     in the text a parser read back: the saved job's (as Check job match lists them), else the core skills for the resume's
@@ -335,20 +348,33 @@ def _match(resume: dict, text: str, fmt: dict) -> dict:
         requirements = []
     hard = [r for r in requirements if not r["excluded"] and r["kind"] == "hard" and _phrases(r)]
     skills = [tuple(_phrases(r)) for r in hard if r["category"] in {"must-have", "preferred", "tool"}]
+    tools = {tuple(_phrases(r)) for r in hard if r["category"] == "tool"}
     required = [tuple(_phrases(r)) for r in hard if r["category"] == "must-have"]
-    source, full = ("keywords from your saved job", 0.75) if skills else ("core skills for your field", 0.5)
+    source, full = ("keywords from your saved job", 0.75) if skills else ("core skills for your field", 0.6)
     text = _norm(text)  # one dash and quote style, as everywhere else in this module
+    tool_credit = 1 if skills else TOOL_LISTED  # skills from a saved job, or the field's core skills below
     skills = skills or list(FIELD_SKILLS.get(target.get("field", "finance"), FIELD_SKILLS["finance"]))
-    has = lambda names: any(_job_phrase_present(name, text) for name in names)
+    # A keyword counts in full where the work shows it (a bullet, role, degree or detail); one only in a skills list is
+    # a claim nothing backs, and a stuffed list must not earn the points the experience didn't.
+    section_of: dict[str, dict] = {}
+    for node, parent in iter_nodes(resume):
+        section_of[node["id"]] = section_of[parent["id"]] if parent else node
+    backed = _norm(" ".join(f["text"] for f in text_fragments(resume) if section_of.get(f["nodeId"], {}).get("type") not in {"skills", "personal"}))
+    has = lambda names, where=text: any(_job_phrase_present(name, where) for name in names)
+    tool = lambda names: names in tools or names[0] in FIELD_TOOLS
+    credit = lambda found: sum(1 if has(names, backed) else tool_credit if tool(names) else LISTED_ONLY for names in found)
     found = [names for names in skills if has(names)]
+    listed = [names[0] for names in found if not has(names, backed) and not tool(names)]
     missing = [names[0] for names in skills if names not in found]
-    keywords = 100 * min(1, len(found) / max(1, full * len(skills)))
-    parts = {"keywords": (keywords, f"{len(found)} of {len(skills)} {source} found"
-                          + (f"; missing, for example, {', '.join(missing[:3])}" if keywords < 99 else ""))}
+    keywords = 100 * min(1, credit(found) / max(1, full * len(skills)))
+    parts = {"keywords": (keywords, f"{len(found) - len(listed)} of {len(skills)} {source} found"
+                          + (f"; {_some(listed)} only in a skills list, which counts for little" if listed else "")
+                          + (f"; missing, for example, {_some(missing, 3)}" if keywords < 99 and missing else ""))}
     if required:
         got = [names for names in required if has(names)]
-        parts["skills"] = (100 * len(got) / len(required), f"{len(got)} of {_plural(len(required), 'required skill')} in your saved job found"
-                           + (f"; missing {', '.join(names[0] for names in required if names not in got)[:120]}" if len(got) < len(required) else ""))
+        lacking = [names[0] for names in required if names not in got]
+        parts["skills"] = (100 * credit(got) / len(required), f"{len(got)} of {_plural(len(required), 'required skill')} in your saved job found"
+                           + (f"; missing {_some(lacking)}" if lacking else ""))
     visible = visible_node_ids(resume)
     unread = unread_parts(resume)  # a section the importer couldn't read is never charged as missing
     sections = [s for s in resume["sections"] if s["id"] in visible and s["type"] != "personal" and (_has_text(s) or s["id"] in unread)]
@@ -366,13 +392,13 @@ def _match(resume: dict, text: str, fmt: dict) -> dict:
                           "doesn't appear as written; recruiters search titles word for word"))
     kinds = {heading_kind(s.get("title", ""), typos=False) for s in sections}
     personal = _personal(resume) or {}
-    present = {"contact": any(personal.get(field, "").strip() for field in ("email", "phone")),
+    present = {"contact": bool(personal.get("email", "").strip()),  # the parse check fails a resume with no email, too
                "Experience": "experience" in kinds, "Education": "education" in kinds,
                "Skills": any(re.search(r"skill|technolog|competenc|technical", s.get("title", ""), re.I) for s in sections)}
     lacking = [name for name, ok in present.items() if not ok]
     parts["sections"] = (100 * (len(present) - len(lacking)) / len(present),
-                         "Contact, Experience, Education and Skills all present" if not lacking else
-                         f"Missing: {', '.join('an email or phone' if name == 'contact' else f'a {name} section' for name in lacking)}")
+                         "Email, Experience, Education and Skills all present" if not lacking else
+                         "No " + " or ".join("email" if name == "contact" else f"{name} section" for name in lacking))
     styles: dict[str, int] = {}
     for s in sections:
         for e in s.get("entries", []):
@@ -456,6 +482,31 @@ def ats_read(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str)
 
 def ats_block(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str) -> dict:
     return ats_read(resume, pdf, page_fit, as_of)[0]
+
+
+READ_SHARE = 0.2  # of the ring's score; the banker's read of content and layout is the rest
+RING_EXPLANATION = ("A fifth of the score is what an applicant tracking system reads: the parse check and keywords, scored the way "
+                    "the open-source Resume-Matcher scores a resume. Four fifths is a banker's read of the page: experience, education, "
+                    "structure (white space at the bottom, roles with uneven bullets), polish (typos, bullets that stop partway along a "
+                    "line), skills, and how cleanly it reads back. A resume can't score high on keywords alone. Each part shows its "
+                    "share of the 100 points.")
+
+
+def ring_score(ats: dict, banker: dict) -> dict:
+    """The number on the ring. A real ATS reads text and keywords, never layout or writing, so this module's score is a fifth
+    of it and the banker's read (banker_score: content, white space, even bullets, bullets that end on a full line) is the
+    rest. The ATS read keeps its own score and parts in readScore and readComponents."""
+    if ats["score"] is None or banker.get("score") is None:
+        return ats
+    read = "; ".join(f"{c['label']} {c['earned']}/{c['max']}" for c in ats["components"])
+    parts = [_component("read", "ATS keywords and parsing", READ_SHARE * ats["score"], round(READ_SHARE * 100), read)]
+    parts += [_component(c["id"], c["label"], (1 - READ_SHARE) * c["earned"], round((1 - READ_SHARE) * c["max"]), c["summary"]) for c in banker["components"]]
+    score = round(READ_SHARE * ats["score"] + (1 - READ_SHARE) * banker["score"])
+    critical = next((f for f in banker["findings"] if f["severity"] == "critical"), None)
+    note = (f"Held to {score} by a critical problem: {critical['problem']}" if critical and banker["ceiling"] is not None
+            and banker["score"] < sum(c["earned"] for c in banker["components"]) else None)
+    return {**ats, "score": score, "readScore": ats["score"], "components": parts, "readComponents": ats["components"], "note": note,
+            "explanation": RING_EXPLANATION}
 
 
 def readback(resume: dict) -> dict:

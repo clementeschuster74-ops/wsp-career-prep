@@ -33,9 +33,20 @@ ats = read_back(demo)
 assert [c["id"] for c in ats["components"]] == ["parse", "keywords", "sections", "dates"]
 assert sum(c["max"] for c in ats["components"]) == 100 and ats["score"] == sum(c["earned"] for c in ats["components"])
 assert all(row["ok"] for row in ats["fields"] if row["group"] in {"contact", "entry", "text"}), [r for r in ats["fields"] if not r["ok"]]
-assert ats["score"] == 100 and ats["checks"] == []  # a clean resume: no finding, nothing to doubt
+assert ats["score"] >= 90 and ats["checks"] == [] and earned(ats, "parse") == 40  # a clean resume: no finding, nothing to doubt
 # Keywords: the field's core skills by default, a saved job's keywords when there is one, whole words only.
-assert earned(ats, "keywords") == top(ats, "keywords") and "core skills for your field" in ats["components"][1]["summary"], ats["components"][1]
+assert "core skills for your field found" in ats["components"][1]["summary"], ats["components"][1]
+# A keyword only in a skills list counts for a quarter: a stuffed list can't buy the points the experience didn't earn.
+stuffed = deepcopy(demo)
+for entry in section(stuffed, "experience")["entries"]:
+    entry["bullets"] = [dict(bullet, text="Served customers and restocked shelves") for bullet in entry.get("bullets", [])]
+section(stuffed, "skills")["entries"][0]["value"] = "Financial modeling, valuation, DCF, LBO, M&A, comps, precedent transactions, accretion/dilution, " \
+    "three-statement, accounting, due diligence, pitch books, Excel, PowerPoint, Capital IQ, FactSet, Bloomberg"
+part = next(c for c in read_back(stuffed)["components"] if c["id"] == "keywords")
+bare = deepcopy(stuffed)
+section(bare, "skills")["entries"][0]["value"] = "Excel, PowerPoint, Capital IQ, FactSet, Bloomberg"  # tools count in full in a skills list
+assert part["earned"] - earned(read_back(bare), "keywords") <= 6 and "only in a skills list" in part["summary"], part  # 8 listed concepts add little
+assert re.search(r"and \d+ more only in a skills list", part["summary"]) and "Excel" not in part["summary"], part["summary"]  # tools count; named by count, never clipped
 retail = deepcopy(demo)
 for entry in section(retail, "experience")["entries"]:
     entry["bullets"] = [dict(bullet, text="Served customers and restocked shelves") for bullet in entry.get("bullets", [])]
@@ -74,6 +85,7 @@ assert len(rows) == 1 and "has no dates" in rows[0]["cause"] and earned(read_bac
 hostile = deepcopy(demo)
 section(hostile, "experience")["title"] = "Stuff I Did"
 assert read_back(hostile)["checks"][0]["status"] == "fail"  # Experience itself unrecognized fails, whatever it's called
+assert next(c["summary"] for c in read_back(hostile)["components"] if c["id"] == "sections") == "No Experience section"
 section(hostile, "experience")["entries"][0]["date"] = "August 2024 – July 2024"
 worse = read_back(hostile)
 misses = {row["label"]: row for row in worse["fields"] if not row["ok"]}
@@ -106,7 +118,10 @@ section(bare_contact, "personal")["entries"][0].update(email="", phone="")
 result, rows = failed(bare_contact)
 assert {r["field"] for r in rows} == {"email", "phone"}, rows
 assert result["checks"] == [{"severity": "high", "status": "fail", "problem": "No email on your resume"}] and earned(result, "parse") == 28, result["checks"]
-assert earned(result, "sections") < top(result, "sections")  # no email or phone: contact is missing
+assert next(c["summary"] for c in result["components"] if c["id"] == "sections") == "No email"  # agrees with the parse check
+phone_only = deepcopy(demo)
+section(phone_only, "personal")["entries"][0]["email"] = ""
+assert next(c["summary"] for c in read_back(phone_only)["components"] if c["id"] == "sections") == "No email"  # a phone alone isn't contact
 # A full street address flows the contact line onto a second line; the export exists and every detail reads back.
 addressed = deepcopy(demo)
 section(addressed, "personal")["entries"][0].update(address="Hohenzollernstrasse 117, 80796 Munich, Germany",

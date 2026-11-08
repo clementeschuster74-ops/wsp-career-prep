@@ -349,17 +349,21 @@ turn carries.
   and runs only on a model `supports_vision` accepts (`runtime/resume/ai_service.py:1129-1130`),
   so it defaults to `deepseek-flash` (`DEEPSEEK_MODEL`, read only by Resume, overrides it), not
   the text-only `deepseek-v4-*` chat-completions names the Interview API and Coach share.
-- **Resume score.** The number is the ATS score (`ats_block` in `runtime/resume/ats_score.py`), with
-  AI on or off, scored the way the open-source Resume-Matcher (srbhr/Resume-Matcher, Apache-2.0) does. Parse
+- **Resume score.** The ring's number (`ring_score` in `runtime/resume/ats_score.py`, with AI on or off) is a
+  fifth ATS read and four fifths the banker's read of content and layout (`runtime/resume/banker_score.py`: page
+  fill, bullet-length consistency, bullets ending on a full line, typos, unbacked skills), so a resume can't score
+  high on keywords alone; a critical banker finding caps it and says why. The ATS read (`ats_block`) is scored the
+  way the open-source Resume-Matcher (srbhr/Resume-Matcher, Apache-2.0) does. Parse
   check (40): the exported PDF is read back by the app's own parser and compared field by field; from 100, a failed
   check costs 30/12/4 by severity (no name or email, unreadable text / headings, roles and dates / minor) and a
   warning half. Match (60): keywords 40%, the saved job's required skills 20% and title 15%, standard sections
   (contact, Experience, Education, Skills; no summary required) 15%, one date format 10%; a part with nothing to
-  compare is left out and the rest reweighted. Writing quality is not in it. Benchmarked on 50 resumes against a reference
+  compare is left out and the rest reweighted; a keyword only in the skills list counts a quarter (a tool half,
+  full against a saved job). Benchmarked on 50 resumes against a reference
   ATS: `resume-builder/demo-resumes/benchmark/REPORT.md`. The AI quality
   review (`runtime/resume/quality_review.py`, `/api/quality-review`) is shown beside it as its own
   quality grade (the holistic grade: relevance 25, impact 25, clarity 15, structure 15, polish 20, minus 6
-  per misspelling up to 24) and never changes the fixed ATS number. It runs once per resume version, 6 s after
+  per misspelling up to 24) and never changes the ring's number. It runs once per resume version, 6 s after
   the student stops editing (the server reuses the result for the same text); "Run AI quality review" runs it now.
   Benchmarked against a DeepSeek judge with its own fixed rubric: `resume-builder/demo-resumes/judge_benchmark.py`. It sees the resume text and the parser's read-back
   (the parsed text and every miss, contact details masked like every Resume AI request) and returns

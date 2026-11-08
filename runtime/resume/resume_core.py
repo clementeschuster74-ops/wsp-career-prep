@@ -915,7 +915,7 @@ CHECKLIST_RULES = (
     ("page-overflow", "presentation", "Page fit", "page"),
     ("two-page-resume", "presentation", "Length fits your experience", "page"),
     ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
-    ("bullet-right-edge", "presentation", "Measured bullet endings meet the Wall Street Prep fit target", "bullet-layouts"),
+    ("bullet-right-edge", "presentation", "Bullets end on a full line", "bullet-layouts"),
     ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
     ("weak-opener", "language", "Bullets open with your own action", "bullets"),
     ("vague-wording", "language", "Bullets name the work", "bullets"),
@@ -1197,7 +1197,13 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         lines = (bullet_lines or {}).get(bullet["id"])
         layout = bullet_layouts.get(bullet["id"])
         if layout and (not .24 <= layout["rightEdgeGapPt"] <= 3.01 or not .24 <= layout["lastLineGapPt"] <= 3.01 or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
-            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text", "Review this bullet's right-edge fit", f"The measured last-line gap is {layout['rightEdgeGapPt']:.1f} pt. The existing Wall Street Prep Refine target is 0.25–3 pt. This measures line endings, not a change in the page margins or the quality of the contribution.", "Review one- or two-line fit in preview and export. Use only supported detail; never pad with filler, justify the last line, or invent metrics to reach the margin.", 1))
+            short = layout["rightEdgeGapPt"] > 3.01 and not layout["horizontalOverflow"] and not layout["forcedWordBreak"]
+            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text",
+                                 "End this bullet on a full line" if short else "Fit this bullet inside the margin",
+                                 "Its last line stops well before the right margin, so the line looks unfinished." if short
+                                 else "It breaks a word or runs to the very edge of the page.",
+                                 "Tighten it to end on a full line, or add a real detail that fills the line. Never pad it with filler or invent numbers."
+                                 if short else "Shorten it so every word fits on the line.", 1))
         limit = bullet.get("targetLines", 2) if bullet.get("fitMode") == "lines" else 2
         if lines is not None and lines > limit:
             issues.append(_issue("long-bullet", "major", bullet["id"], "text", f"Bullet exceeds {limit} line{'s' if limit != 1 else ''}", f"This bullet renders across {lines} lines with the current font, margins and formatting; its limit is {limit}.", f"This point takes {lines} lines. Tighten it to {limit} without losing the action, scope or result.", 2))

@@ -5,7 +5,7 @@ import Testing
 /// The Review tab against the web code's outputs (resume-review.json, written by
 /// Apple/scripts/goldens/resume-review.goldens.ts): app.js's `notScored` over the twenty example
 /// resumes and variants, wsp-ats-score.mjs's `scoreFindings`, `fixPrompt`, `jobMatchCounts`,
-/// `jobMatchMarkup` and `atsMarkup`. The ATS score itself is the engine's number, shown as given.
+/// `jobMatchMarkup` and `scorePartsMarkup`. The ATS score itself is the engine's number, shown as given.
 @MainActor
 struct ResumeReviewGoldenTests {
     struct Golden: Decodable {
@@ -17,13 +17,8 @@ struct ResumeReviewGoldenTests {
         }
         struct Scope: Decodable { let caption: String }
         struct Ats: Decodable {
-            struct Row: Decodable { let label: String; let status: String }
             let ats: JSONValue
-            let note: String
-            let rows: [Row]
             let parts: [String]
-            let partsFirst: Bool?
-            let readCount: String?
         }
         struct Findings: Decodable { let ats: JSONValue?; let quality: JSONValue?; let findings: [JSONValue] }
         struct Prompt: Decodable { let finding: JSONValue?; let noQuestions: Bool; let prompt: String }
@@ -51,19 +46,9 @@ struct ResumeReviewGoldenTests {
         #expect(cases.contains { $0.notScored == nil } && cases.contains { $0.notScored != nil })
     }
 
-    @Test func atsNoteAndStatusesMatchTheWeb() throws {
+    @Test func atsPartsOrderMatchesTheWeb() throws {
         for c in try Self.golden().atsCases {
-            let fields = c.ats["fields"]?.items ?? []
-            let misses = fields.filter { $0["ok"] == .bool(false) }
-            let unchecked = fields.filter { $0["ok"] == nil || $0["ok"] == .null }
-            let read = fields.filter { $0["ok"] == .bool(true) }
-            guard !fields.isEmpty else { continue }
-            #expect(ResumeReviewView.atsNote(misses: misses, unchecked: unchecked, read: read.count, total: fields.count) == c.note)
-            let shown = misses + unchecked + read
-            #expect(shown.map { "\($0.text("label"))|\(ResumeReviewView.atsStatus($0))" } == c.rows.map { "\($0.label)|\($0.status)" })
             #expect(ResumeReviewView.partsByPointsLost(c.ats["components"]?.items ?? []).map { $0.text("label") } == c.parts)
-            if let first = c.partsFirst { #expect(ResumeReviewView.partsFirst(c.ats) == first) }
-            #expect((c.readCount.map { Int($0) } ?? nil) == (read.isEmpty ? nil : read.count))
         }
     }
 

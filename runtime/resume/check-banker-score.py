@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from ats_score import ats_block
+from ats_score import ats_block, ring_score
 from banker_score import ALMOST, NAILED, band, banker_block
 from document_io import audit_with_page_fit
 from resume_core import DEMO_LIBRARY, analyze_resume
@@ -23,7 +23,8 @@ def run(resume, layout=False):
     audit = audit_with_page_fit(resume, "", keep_pdf=True)
     pdf = audit.pop("pdf", None)
     analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"], as_of=TODAY)
-    result = banker_block(resume, analysis, ats_block(resume, pdf, audit["pageFit"], TODAY), {"bullets": audit["bulletLayouts"], "pdf": pdf} if layout else None)
+    run.ats = ats_block(resume, pdf, audit["pageFit"], TODAY)  # the ATS read, for the ring score below
+    result = banker_block(resume, analysis, run.ats, {"bullets": audit["bulletLayouts"], "pdf": pdf} if layout else None)
     assert [c["max"] for c in result["components"]] == [35, 15, 15, 20, 5, 10]
     for c in result["components"]:  # every lost point is one finding's
         assert c["max"] - c["earned"] == sum(f["points"] for f in result["findings"] if f["component"] == c["id"]), (c, result["findings"])
@@ -84,8 +85,8 @@ assert "deterministic" in clean["explanation"] and "guarantee" in clean["explana
 # Layout a banker sees at once, measured on the PDF: Avery's bullets stop partway along their second line, Harrowgate has
 # 4 bullets beside Pell Ridge's 2, and the bottom of the page is empty. A recruiter called that an 8, not a 10.
 laid_out = run(deepcopy(AVERY), layout=True)
-assert {f["rule"]: f["points"] for f in laid_out["findings"]} == {"half-line": 10, "uneven-roles": 4, "page-fill": 4}, laid_out["findings"]
-assert laid_out["score"] == 82 and "Harrowgate" in finding(laid_out, "uneven-roles")["problem"]
+assert {f["rule"]: f["points"] for f in laid_out["findings"]} == {"half-line": 12, "uneven-roles": 4, "page-fill": 6}, laid_out["findings"]
+assert laid_out["score"] == 78 and "Harrowgate" in finding(laid_out, "uneven-roles")["problem"]
 
 # Experience: relevance, results, action verbs, first person, bullet shape and count.
 flags(set_field(MERRIDEN, "role", "Server"), "relevance", "experience", node_id=MERRIDEN)
@@ -213,7 +214,10 @@ for resume in (AVERY, DEMOS["demo-03-brandon-mills"], DEMOS["demo-14-riley-novak
     assert resume == before
 
 # Calibration on the 20 graded demo resumes (graders' 1-10 grade, manifest.json): bands follow the grades.
-rows = [(resume_id, GRADES[resume_id], run(resume, layout=True)) for resume_id, resume in DEMOS.items()]
+rows, rings = [], {}
+for resume_id, resume in DEMOS.items():
+    rows.append((resume_id, GRADES[resume_id], run(resume, layout=True)))
+    rings[resume_id] = ring_score(run.ats, rows[-1][2])["score"]
 print(f"{'resume':26} grade score band          top findings")
 for resume_id, grade, result in rows:
     print(f"{resume_id:26} {grade:>5} {result['score']:>5} {band(result['score']):13} " + " | ".join(f["rule"] for f in result["findings"][:3]))
@@ -225,7 +229,7 @@ for resume_id, grade, result in rows:
     assert band(result["score"]) in allowed and (grade < 9 or result["score"] >= 75), (resume_id, grade, result["score"])
 scores = {resume_id: result["score"] for resume_id, _, result in rows}
 assert scores["demo-01-avery-lin"] > scores["demo-02-mei-tanaka"] > scores["demo-03-brandon-mills"]
-assert scores["demo-01-avery-lin"] >= NAILED > scores["demo-02-mei-tanaka"] >= ALMOST > scores["demo-03-brandon-mills"]
+assert scores["demo-01-avery-lin"] > scores["demo-02-mei-tanaka"] >= ALMOST > scores["demo-03-brandon-mills"]
 
 
 def ranks(values):
@@ -248,6 +252,14 @@ rho = sum((a - mean) * (b - mean) for a, b in zip(grade_ranks, score_ranks)) / (
     sum((a - mean) ** 2 for a in grade_ranks) * sum((b - mean) ** 2 for b in score_ranks)) ** 0.5
 assert rho >= 0.95, rho
 print(f"Spearman rank correlation with the graders' grades: {rho:.3f}")
+# The ring's number (a fifth ATS read, four fifths this read) ranks the same way: no weak resume scores high on keywords
+# alone, and the owner's reads hold: Avery about an 80, Kayla's half page and Riley clearly low.
+ring_ranks = ranks([rings[resume_id] for resume_id, _, _ in rows])
+ring_rho = sum((a - mean) * (b - mean) for a, b in zip(grade_ranks, ring_ranks)) / (
+    sum((a - mean) ** 2 for a in grade_ranks) * sum((b - mean) ** 2 for b in ring_ranks)) ** 0.5
+assert ring_rho >= 0.95 and all(rings[resume_id] <= 60 for resume_id, grade, _ in rows if grade <= 3), (ring_rho, rings)
+assert 78 <= rings["demo-01-avery-lin"] <= 85 and rings["demo-16-kayla-simmons"] < 50 and rings["demo-14-riley-novak"] < 35, rings
+print(f"Ring score Spearman with the graders' grades: {ring_rho:.3f}")
 print("banker score checks passed")
 
 # A bank's name is finance even when it says none of the generic words; a software consultant isn't.

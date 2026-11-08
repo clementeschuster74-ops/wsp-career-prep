@@ -2039,7 +2039,6 @@ diff --git a/line_refine.py b/line_refine.py
          mapped = normalize_bullet_formatting(text, {**formatting, 'text': text, 'runs': sorted(runs, key=lambda run: run['start'])})
          if mapped is None:
 diff --git a/resume_core.py b/resume_core.py
-index f261e43..7440c07 100644
 --- a/resume_core.py
 +++ b/resume_core.py
 @@ -13,6 +13,8 @@ from typing import Any, Iterable
@@ -2189,7 +2188,7 @@ index f261e43..7440c07 100644
 +    ("two-page-resume", "presentation", "Length fits your experience", "page"),
      ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
 -    ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
-+    ("bullet-right-edge", "presentation", "Measured bullet endings meet the Wall Street Prep fit target", "bullet-layouts"),
++    ("bullet-right-edge", "presentation", "Bullets end on a full line", "bullet-layouts"),
      ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
 +    ("weak-opener", "language", "Bullets open with your own action", "bullets"),
 +    ("vague-wording", "language", "Bullets name the work", "bullets"),
@@ -2315,16 +2314,22 @@ index f261e43..7440c07 100644
  
      visible_ids = visible_node_ids(resume)
      for node, parent in iter_nodes(resume):
-@@ -1113,7 +1197,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1113,7 +1197,13 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          lines = (bullet_lines or {}).get(bullet["id"])
          layout = bullet_layouts.get(bullet["id"])
          if layout and (not .24 <= layout["rightEdgeGapPt"] <= 3.01 or not .24 <= layout["lastLineGapPt"] <= 3.01 or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
 -            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text", "Review this bullet's right-edge fit", f"The measured last-line gap is {layout['rightEdgeGapPt']:.1f} pt. The existing WSP Refine target is 0.25–3 pt. This measures line endings, not a change in the page margins or the quality of the contribution.", "Review one- or two-line fit in preview and export. Use only supported detail; never pad with filler, justify the last line, or invent metrics to reach the margin.", 1))
-+            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text", "Review this bullet's right-edge fit", f"The measured last-line gap is {layout['rightEdgeGapPt']:.1f} pt. The existing Wall Street Prep Refine target is 0.25–3 pt. This measures line endings, not a change in the page margins or the quality of the contribution.", "Review one- or two-line fit in preview and export. Use only supported detail; never pad with filler, justify the last line, or invent metrics to reach the margin.", 1))
++            short = layout["rightEdgeGapPt"] > 3.01 and not layout["horizontalOverflow"] and not layout["forcedWordBreak"]
++            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text",
++                                 "End this bullet on a full line" if short else "Fit this bullet inside the margin",
++                                 "Its last line stops well before the right margin, so the line looks unfinished." if short
++                                 else "It breaks a word or runs to the very edge of the page.",
++                                 "Tighten it to end on a full line, or add a real detail that fills the line. Never pad it with filler or invent numbers."
++                                 if short else "Shorten it so every word fits on the line.", 1))
          limit = bullet.get("targetLines", 2) if bullet.get("fitMode") == "lines" else 2
          if lines is not None and lines > limit:
              issues.append(_issue("long-bullet", "major", bullet["id"], "text", f"Bullet exceeds {limit} line{'s' if limit != 1 else ''}", f"This bullet renders across {lines} lines with the current font, margins and formatting; its limit is {limit}.", f"This point takes {lines} lines. Tighten it to {limit} without losing the action, scope or result.", 2))
-@@ -1124,15 +1208,9 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1124,15 +1214,9 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          phrase = next((item for item in WEAK_PHRASES if re.search(rf"\b{re.escape(item)}\b", text, re.I)), "")
          if phrase:
              issues.append(_issue("weak-phrase", "major", bullet["id"], "text", "Review whether your action is specific", f"“{phrase}” can obscure the contribution; review it in context before changing it.", "If the contribution is unclear, name the specific work, its output and purpose. Keep accurate wording when the surrounding detail already explains the action.", 2))
@@ -2342,7 +2347,7 @@ index f261e43..7440c07 100644
  
      for fragment in text_fragments(resume):
          text = fragment["text"]
-@@ -1143,17 +1221,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1143,17 +1227,32 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          if re.search(r"\bDean[’']s list\b", text):
              issues.append(_issue("honors-capitalization", "minor", fragment["nodeId"], fragment["field"], "Verify honors capitalization", "“Dean’s list” may need title capitalization as an official honor.", "Confirm the school’s official wording before changing it.", 1))
  
@@ -2377,7 +2382,7 @@ index f261e43..7440c07 100644
      for fragment in text_fragments(resume):
          if fragment["field"] in {"organization", "role", "degree", "date", "text", "value"} and PLACEHOLDER_VALUE.fullmatch(fragment["text"].strip()):
              issues.append(_issue("placeholder-content", "critical", fragment["nodeId"], fragment["field"], "Replace unfinished placeholder content", "This visible field is a placeholder, not usable resume evidence.", "Supply the supported detail or remove an optional unfinished field.", 5))
-@@ -1171,7 +1264,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1171,7 +1270,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          issue["status"] = "needs-review" if heuristic else "needs-work"
          if heuristic:
              issue["penalty"] = 0
@@ -2386,7 +2391,7 @@ index f261e43..7440c07 100644
      score_ceiling = min(writing_ceiling, 39 if malformed else 59 if any(issue["severity"] == "critical" for issue in issues) else 100)
      remaining_before_ceiling = max(0, 100 - sum(issue["penalty"] for issue in issues))
      if remaining_before_ceiling > score_ceiling:
-@@ -1195,15 +1288,20 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1195,15 +1294,20 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
      penalty = 100 - remaining
      counts = {severity: sum(issue["severity"] == severity for issue in issues) for severity in severity_order}
      checks = _resume_checklist(resume, issues, page_fit, bullet_lines, today, bullet_layouts)
@@ -2411,7 +2416,7 @@ index f261e43..7440c07 100644
          "checklistVersion": "resume-checklist-2",
          "checks": checks,
          "scoreKind": "objective-checks",
-@@ -1218,7 +1316,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
+@@ -1218,7 +1322,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
          "issues": issues,
          "counts": counts,
          "consistency": consistency,
@@ -2420,7 +2425,7 @@ index f261e43..7440c07 100644
      }
  
  
-@@ -1343,6 +1441,19 @@ def _date_index(value: str) -> int | None:
+@@ -1343,6 +1447,19 @@ def _date_index(value: str) -> int | None:
      return int(year.group(1)) * 12 + month
  
  
@@ -2440,7 +2445,7 @@ index f261e43..7440c07 100644
  def experience_starts_in_future(entry: dict[str, Any], today: date) -> bool:
      value = _normalize_horizontal_whitespace(entry.get("date", ""))
      interval = DATE_RANGE.fullmatch(value)
-@@ -1504,12 +1615,8 @@ def deterministic_resume_audit(
+@@ -1504,12 +1621,8 @@ def deterministic_resume_audit(
          if opener and len(nodes) > 1:
              for bullet in nodes[1:]:
                  add(_audit_item("language", "repeated-opening-verb", bullet["id"], "text", "Repeated opening verb", f"“{opener.title()}” opens {len(nodes)} bullets.", status="Inconsistent", question="Can a different accurate verb describe this action without strengthening ownership?"))
@@ -2455,7 +2460,7 @@ index f261e43..7440c07 100644
      if len(sentence_styles) > 1 and bullets:
          add(_audit_item("language", "mixed-bullet-sentence-style", bullets[0][0]["id"], "text", "Mixed fragment and sentence style", "Some bullets end with terminal punctuation while others do not.", status="Inconsistent", question="Choose one supported bullet style."))
      for group, tenses in tense_groups.items():
-@@ -1592,56 +1699,149 @@ STOPWORDS = {
+@@ -1592,56 +1705,149 @@ STOPWORDS = {
      "and", "or", "the", "a", "an", "to", "of", "for", "with", "in", "on", "at", "by", "from",
      "is", "are", "be", "will", "you", "your", "our", "we", "this", "that", "as", "into", "across",
      "role", "candidate", "ability", "strong", "excellent", "skills", "experience",
@@ -2620,7 +2625,7 @@ index f261e43..7440c07 100644
              continue
          leading_scope = re.match(r"^(required|preferred)\s+", text, re.I)
          if leading_scope:
-@@ -1660,14 +1860,15 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1660,14 +1866,15 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
          elif re.search(r"\b(?:seeks?|seeking|hiring|looking for)\b", text, re.I):
              continue
          text = re.sub(r"^(?:must (?:have|possess|be)|required|preferred)\s*:?\s*", "", text, flags=re.I)
@@ -2639,7 +2644,7 @@ index f261e43..7440c07 100644
          if re.search(r"\b(?:benefits|paid (?:holidays|leave|time off)|equal opportunity|salary|compensation)\b", text, re.I):
              unsupported = True
          if unsupported:
-@@ -1676,16 +1877,23 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1676,16 +1883,23 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
              # AND produces separate checks; OR remains one alternative group. Oxford-comma
              # alternatives (Excel, Python, or SQL) belong to one group, not three demands.
              text = re.sub(r"\band/or\b", "or", text, flags=re.I)
@@ -2671,7 +2676,7 @@ index f261e43..7440c07 100644
          # Carry shared qualifications across a list: accounting alone cannot satisfy
          # "a degree in finance or accounting", nor SQL alone a duration requirement.
          qualifier = re.match(r"^(.+?\bdegree\s+in\s+|(?:at least\s+)?\d+\+?\s+years?(?:\s+of)?\s+experience\s+(?:in|with)\s+|(?:advanced|expert)\s+)", text, re.I)
-@@ -1703,7 +1911,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1703,7 +1917,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
                  if prefix and not part.lower().startswith(prefix.lower()):
                      part = prefix + part
                  option = part if unsupported else _job_requirement_text(part)
@@ -2681,7 +2686,7 @@ index f261e43..7440c07 100644
                      options.append(option)
              if not options:
                  continue
-@@ -1718,6 +1927,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1718,6 +1933,8 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
              else:
                  category = "responsibility"
              item = {"text": " or ".join(options), "category": category, "tools": tool_hits, "scope": group_scope,
@@ -2690,7 +2695,7 @@ index f261e43..7440c07 100644
                      "alternatives": options, "sourceText": raw.strip(), "excluded": unsupported}
              existing = requirements.get(key)
              if existing is None and len(requirements) >= 80:
-@@ -1727,70 +1938,152 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
+@@ -1727,70 +1944,152 @@ def parse_job(job_text: str) -> list[dict[str, Any]]:
      return [{"id": f"req-{index + 1}", **item} for index, item in enumerate(requirements.values())]
  
  

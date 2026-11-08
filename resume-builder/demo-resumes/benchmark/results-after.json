@@ -5,25 +5,22 @@
   "notScored": [
    "demo-10-derek-lawson"
   ],
-  "spearman": 0.85,
+  "spearman": 0.89,
   "spearmanGrade": {
-   "ours": 0.89,
+   "ours": 0.88,
    "ref": 0.86,
    "refOriginal": 0.82
   },
-  "spearmanWithoutKeywords": 0.89,
-  "meanAbsDiff": 10.6,
-  "maxAbsDiff": 26,
-  "within15": 0.73,
+  "spearmanWithoutKeywords": 0.75,
+  "meanAbsDiff": 6.9,
+  "maxAbsDiff": 17,
+  "within15": 0.96,
   "gates": {
    "spearman": 0.8,
    "meanAbsDiff": 10,
    "within15": 0.9
   },
-  "failed": [
-   "meanAbsDiff",
-   "within15"
-  ]
+  "failed": []
  },
  "rows": [
   {
@@ -32,15 +29,14 @@
    "grade": 10,
    "layout": "wsp-docx",
    "format": "docx",
-   "ours": 100,
+   "ours": 96,
+   "ring": 82,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 25
+    "parse": 40,
+    "keywords": 33,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 86,
    "refOriginalParts": {
@@ -82,15 +78,14 @@
    "grade": 6,
    "layout": "sidebar-pdf",
    "format": "pdf",
-   "ours": 74,
+   "ours": 69,
+   "ring": 64,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 10,
-    "content": 19
+    "parse": 40,
+    "keywords": 6,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 67,
    "refOriginalParts": {
@@ -119,7 +114,7 @@
     "PowerPoint",
     "Tableau"
    ],
-   "before": 93
+   "before": 75
   },
   {
    "id": "demo-03-brandon-mills",
@@ -127,15 +122,14 @@
    "grade": 2,
    "layout": "paragraph-pdf",
    "format": "pdf",
-   "ours": 55,
+   "ours": 64,
+   "ring": 30,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 12,
-    "text": 10,
-    "keywords": 8,
-    "content": 6
+    "parse": 38,
+    "keywords": 3,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 57,
    "refOriginalParts": {
@@ -165,7 +159,7 @@
     "PowerPoint",
     "Word"
    ],
-   "before": 75
+   "before": 70
   },
   {
    "id": "demo-04-ethan-park",
@@ -173,15 +167,14 @@
    "grade": 9,
    "layout": "arial-docx",
    "format": "docx",
-   "ours": 87,
+   "ours": 77,
+   "ring": 76,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 18,
-    "content": 24
+    "parse": 40,
+    "keywords": 14,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 71,
    "refOriginalParts": {
@@ -210,7 +203,7 @@
     "PowerPoint",
     "Power BI"
    ],
-   "before": 99
+   "before": 85
   },
   {
    "id": "demo-05-brianna-cole",
@@ -218,15 +211,14 @@
    "grade": 4,
    "layout": "dingbat-pdf",
    "format": "pdf",
-   "ours": 64,
+   "ours": 60,
+   "ring": 53,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 8,
-    "entries": 13,
-    "text": 10,
-    "keywords": 10,
-    "content": 13
+    "parse": 35,
+    "keywords": 6,
+    "sections": 10,
+    "dates": 9
    },
    "refOriginal": 48,
    "refOriginalParts": {
@@ -254,7 +246,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 82
+   "before": 66
   },
   {
    "id": "demo-06-grace-holloway",
@@ -262,15 +254,14 @@
    "grade": 7,
    "layout": "table-contact-docx",
    "format": "docx",
-   "ours": 76,
+   "ours": 73,
+   "ring": 70,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
+    "parse": 40,
     "keywords": 10,
-    "content": 21
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 81,
    "refOriginalParts": {
@@ -303,7 +294,7 @@
     "SQL",
     "Tableau"
    ],
-   "before": 95
+   "before": 75
   },
   {
    "id": "demo-07-cody-harmon",
@@ -311,15 +302,13 @@
    "grade": 1,
    "layout": "plain-text-pdf",
    "format": "pdf",
-   "ours": 46,
+   "ours": 39,
+   "ring": 25,
    "notScored": null,
    "components": {
-    "contact": 6,
-    "sections": 8,
-    "entries": 10,
-    "text": 10,
-    "keywords": 8,
-    "content": 4
+    "parse": 27,
+    "keywords": 4,
+    "sections": 8
    },
    "refOriginal": 39,
    "refOriginalParts": {
@@ -348,7 +337,7 @@
     "PowerPoint",
     "Word"
    ],
-   "before": 64
+   "before": 46
   },
   {
    "id": "demo-08-sofia-delgado",
@@ -356,15 +345,14 @@
    "grade": 9,
    "layout": "wsp-pdf",
    "format": "pdf",
-   "ours": 91,
+   "ours": 84,
+   "ring": 78,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 22,
-    "content": 24
+    "parse": 40,
+    "keywords": 21,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 82,
    "refOriginalParts": {
@@ -396,7 +384,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 98
+   "before": 91
   },
   {
    "id": "demo-09-kevin-osei",
@@ -404,15 +392,14 @@
    "grade": 5,
    "layout": "inline-pdf",
    "format": "pdf",
-   "ours": 73,
+   "ours": 64,
+   "ring": 57,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 10,
-    "content": 18
+    "parse": 40,
+    "keywords": 4,
+    "sections": 14,
+    "dates": 6
    },
    "refOriginal": 58,
    "refOriginalParts": {
@@ -442,7 +429,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 92
+   "before": 72
   },
   {
    "id": "demo-10-derek-lawson",
@@ -451,6 +438,7 @@
    "layout": "scan-pdf",
    "format": "pdf",
    "ours": null,
+   "ring": null,
    "notScored": "import failed: EMPTY_FILE",
    "components": {},
    "refOriginal": 0,
@@ -474,15 +462,14 @@
    "grade": 10,
    "layout": "wsp-pdf",
    "format": "pdf",
-   "ours": 97,
+   "ours": 86,
+   "ring": 82,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 28,
-    "content": 24
+    "parse": 40,
+    "keywords": 23,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 77,
    "refOriginalParts": {
@@ -511,7 +498,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 99
+   "before": 97
   },
   {
    "id": "demo-12-nathan-pierce",
@@ -519,15 +506,14 @@
    "grade": 4,
    "layout": "table-body-docx",
    "format": "docx",
-   "ours": 67,
+   "ours": 66,
+   "ring": 56,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 8,
-    "content": 14
+    "parse": 40,
+    "keywords": 3,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 67,
    "refOriginalParts": {
@@ -558,7 +544,7 @@
     "Excel",
     "Salesforce"
    ],
-   "before": 87
+   "before": 72
   },
   {
    "id": "demo-13-hannah-weiss",
@@ -566,15 +552,14 @@
    "grade": 8,
    "layout": "header-contact-docx",
    "format": "docx",
-   "ours": 83,
+   "ours": 76,
+   "ring": 70,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 15,
-    "content": 23
+    "parse": 40,
+    "keywords": 13,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 57,
    "refOriginalParts": {
@@ -602,7 +587,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 98
+   "before": 81
   },
   {
    "id": "demo-14-riley-novak",
@@ -610,15 +595,13 @@
    "grade": 1,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 42,
+   "ours": 38,
+   "ring": 27,
    "notScored": null,
    "components": {
-    "contact": 6,
-    "sections": 10,
-    "entries": 9,
-    "text": 10,
+    "parse": 26,
     "keywords": 0,
-    "content": 7
+    "sections": 12
    },
    "refOriginal": 42,
    "refOriginalParts": {
@@ -638,7 +621,7 @@
     "mentoring",
     "Microsoft Office"
    ],
-   "before": 63
+   "before": 42
   },
   {
    "id": "demo-15-carlos-rivera",
@@ -646,15 +629,14 @@
    "grade": 6,
    "layout": "mixed-format-docx",
    "format": "docx",
-   "ours": 75,
+   "ours": 65,
+   "ring": 64,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 8,
-    "content": 22
+    "parse": 40,
+    "keywords": 4,
+    "sections": 14,
+    "dates": 7
    },
    "refOriginal": 76,
    "refOriginalParts": {
@@ -685,7 +667,7 @@
     "PowerPoint",
     "SQL"
    ],
-   "before": 96
+   "before": 70
   },
   {
    "id": "demo-16-kayla-simmons",
@@ -693,15 +675,14 @@
    "grade": 2,
    "layout": "keyword-table-docx",
    "format": "docx",
-   "ours": 84,
+   "ours": 75,
+   "ring": 41,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 14,
-    "text": 10,
-    "keywords": 30,
-    "content": 10
+    "parse": 38,
+    "keywords": 19,
+    "sections": 14,
+    "dates": 4
    },
    "refOriginal": 64,
    "refOriginalParts": {
@@ -733,7 +714,7 @@
     "SQL",
     "Tableau"
    ],
-   "before": 81
+   "before": 93
   },
   {
    "id": "demo-17-rahul-mehta",
@@ -741,15 +722,14 @@
    "grade": 8,
    "layout": "dates-left-pdf",
    "format": "pdf",
-   "ours": 84,
+   "ours": 72,
+   "ring": 79,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 15,
-    "content": 24
+    "parse": 40,
+    "keywords": 10,
+    "sections": 14,
+    "dates": 8
    },
    "refOriginal": 76,
    "refOriginalParts": {
@@ -779,7 +759,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 98
+   "before": 80
   },
   {
    "id": "demo-18-olivia-bennett",
@@ -787,15 +767,14 @@
    "grade": 5,
    "layout": "two-column-docx",
    "format": "docx",
-   "ours": 71,
+   "ours": 69,
+   "ring": 64,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 10,
-    "content": 16
+    "parse": 40,
+    "keywords": 6,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 75,
    "refOriginalParts": {
@@ -826,7 +805,7 @@
     "PowerPoint",
     "Word"
    ],
-   "before": 89
+   "before": 75
   },
   {
    "id": "demo-19-ashley-nguyen",
@@ -834,15 +813,14 @@
    "grade": 3,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 57,
+   "ours": 47,
+   "ring": 38,
    "notScored": null,
    "components": {
-    "contact": 8,
-    "sections": 5,
-    "entries": 12,
-    "text": 10,
-    "keywords": 8,
-    "content": 14
+    "parse": 27,
+    "keywords": 4,
+    "sections": 7,
+    "dates": 9
    },
    "refOriginal": 31,
    "refOriginalParts": {
@@ -867,7 +845,7 @@
     "investments",
     "Excel"
    ],
-   "before": 76
+   "before": 52
   },
   {
    "id": "demo-20-tyler-brooks",
@@ -875,15 +853,14 @@
    "grade": 7,
    "layout": "footer-contact-pdf",
    "format": "pdf",
-   "ours": 91,
+   "ours": 80,
+   "ring": 76,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 22,
-    "content": 24
+    "parse": 40,
+    "keywords": 17,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 78,
    "refOriginalParts": {
@@ -914,7 +891,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 98
+   "before": 91
   },
   {
    "id": "bench-a-01-elena-marchetti",
@@ -922,15 +899,14 @@
    "grade": 9,
    "layout": "banker-pdf",
    "format": "pdf",
-   "ours": 99,
+   "ours": 95,
+   "ring": 78,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 24
+    "parse": 40,
+    "keywords": 32,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 80,
    "refOriginalParts": {
@@ -963,7 +939,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 99
+   "before": 100
   },
   {
    "id": "bench-a-02-daniel-brandt",
@@ -971,15 +947,14 @@
    "grade": 8,
    "layout": "jake-pdf",
    "format": "pdf",
-   "ours": 95,
+   "ours": 83,
+   "ring": 75,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 25,
-    "content": 25
+    "parse": 40,
+    "keywords": 20,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 71,
    "refOriginalParts": {
@@ -1007,7 +982,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 100
+   "before": 94
   },
   {
    "id": "bench-a-03-sophie-lindqvist",
@@ -1015,15 +990,14 @@
    "grade": 9,
    "layout": "firm-docx",
    "format": "docx",
-   "ours": 94,
+   "ours": 80,
+   "ring": 75,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 25,
-    "content": 24
+    "parse": 40,
+    "keywords": 17,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 74,
    "refOriginalParts": {
@@ -1053,7 +1027,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 99
+   "before": 94
   },
   {
    "id": "bench-a-04-marcus-webb",
@@ -1061,15 +1035,14 @@
    "grade": 8,
    "layout": "twocol-pdf",
    "format": "pdf",
-   "ours": 97,
+   "ours": 87,
+   "ring": 78,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 8,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 24
+    "parse": 38,
+    "keywords": 26,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 82,
    "refOriginalParts": {
@@ -1101,7 +1074,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 95
+   "before": 98
   },
   {
    "id": "bench-a-05-aisha-rahman",
@@ -1109,15 +1082,14 @@
    "grade": 10,
    "layout": "banker-docx",
    "format": "docx",
-   "ours": 99,
+   "ours": 90,
+   "ring": 76,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 24
+    "parse": 40,
+    "keywords": 27,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 78,
    "refOriginalParts": {
@@ -1147,7 +1119,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 99
+   "before": 100
   },
   {
    "id": "bench-a-06-tyler-hanrahan",
@@ -1155,15 +1127,14 @@
    "grade": 6,
    "layout": "table-contact-docx",
    "format": "docx",
-   "ours": 72,
+   "ours": 70,
+   "ring": 61,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 12,
-    "content": 16
+    "parse": 40,
+    "keywords": 10,
+    "sections": 14,
+    "dates": 6
    },
    "refOriginal": 68,
    "refOriginalParts": {
@@ -1191,7 +1162,7 @@
     "PowerPoint",
     "Word"
    ],
-   "before": 88
+   "before": 75
   },
   {
    "id": "bench-a-07-grace-odom",
@@ -1199,15 +1170,14 @@
    "grade": 5,
    "layout": "header-contact-docx",
    "format": "docx",
-   "ours": 72,
+   "ours": 67,
+   "ring": 61,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 8,
-    "content": 20
+    "parse": 40,
+    "keywords": 4,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 52,
    "refOriginalParts": {
@@ -1236,7 +1206,7 @@
     "PowerPoint",
     "Word"
    ],
-   "before": 91
+   "before": 72
   },
   {
    "id": "bench-a-08-jordan-castellano",
@@ -1244,15 +1214,14 @@
    "grade": 6,
    "layout": "table-body-docx",
    "format": "docx",
-   "ours": 74,
+   "ours": 66,
+   "ring": 64,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 10,
-    "content": 20
+    "parse": 40,
+    "keywords": 6,
+    "sections": 14,
+    "dates": 6
    },
    "refOriginal": 64,
    "refOriginalParts": {
@@ -1279,7 +1248,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 92
+   "before": 72
   },
   {
    "id": "bench-a-09-megan-flaherty",
@@ -1287,15 +1256,14 @@
    "grade": 5,
    "layout": "dates-left-pdf",
    "format": "pdf",
-   "ours": 73,
+   "ours": 63,
+   "ring": 57,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 14,
-    "text": 10,
-    "keywords": 8,
-    "content": 22
+    "parse": 38,
+    "keywords": 4,
+    "sections": 14,
+    "dates": 7
    },
    "refOriginal": 61,
    "refOriginalParts": {
@@ -1324,7 +1292,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 92
+   "before": 68
   },
   {
    "id": "bench-a-10-ryan-takahashi",
@@ -1332,15 +1300,14 @@
    "grade": 6,
    "layout": "two-page-pdf",
    "format": "pdf",
-   "ours": 80,
+   "ours": 74,
+   "ring": 68,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 8,
-    "entries": 15,
-    "text": 10,
-    "keywords": 18,
-    "content": 19
+    "parse": 38,
+    "keywords": 15,
+    "sections": 14,
+    "dates": 7
    },
    "refOriginal": 82,
    "refOriginalParts": {
@@ -1374,7 +1341,7 @@
     "SQL",
     "Tableau"
    ],
-   "before": 89
+   "before": 81
   },
   {
    "id": "bench-a-11-chad-burroughs",
@@ -1382,15 +1349,14 @@
    "grade": 3,
    "layout": "keyword-table-docx",
    "format": "docx",
-   "ours": 91,
+   "ours": 74,
+   "ring": 49,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 16
+    "parse": 40,
+    "keywords": 13,
+    "sections": 14,
+    "dates": 7
    },
    "refOriginal": 68,
    "refOriginalParts": {
@@ -1420,7 +1386,7 @@
     "SQL",
     "Tableau"
    ],
-   "before": 89
+   "before": 98
   },
   {
    "id": "bench-a-12-brianna-kowalczyk",
@@ -1428,15 +1394,14 @@
    "grade": 2,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 41,
+   "ours": 47,
+   "ring": 36,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 3,
-    "entries": 12,
-    "text": 9,
-    "keywords": 2,
-    "content": 6
+    "parse": 33,
+    "keywords": 1,
+    "sections": 4,
+    "dates": 9
    },
    "refOriginal": 35,
    "refOriginalParts": {
@@ -1461,7 +1426,7 @@
     "Excel",
     "Word"
    ],
-   "before": 61
+   "before": 49
   },
   {
    "id": "bench-a-13-dylan-pruitt",
@@ -1469,15 +1434,14 @@
    "grade": 2,
    "layout": "plain-text-pdf",
    "format": "pdf",
-   "ours": 46,
+   "ours": 52,
+   "ring": 46,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 8,
-    "text": 7,
+    "parse": 38,
     "keywords": 0,
-    "content": 11
+    "sections": 10,
+    "dates": 4
    },
    "refOriginal": 42,
    "refOriginalParts": {
@@ -1501,7 +1465,7 @@
    "keywords": [
     "market conditions"
    ],
-   "before": 71
+   "before": 52
   },
   {
    "id": "bench-a-14-hailey-moreno",
@@ -1509,15 +1473,13 @@
    "grade": 1,
    "layout": "paragraph-pdf",
    "format": "pdf",
-   "ours": 39,
+   "ours": 50,
+   "ring": 40,
    "notScored": null,
    "components": {
-    "contact": 8,
-    "sections": 7,
-    "entries": 8,
-    "text": 2,
+    "parse": 38,
     "keywords": 0,
-    "content": 14
+    "sections": 12
    },
    "refOriginal": 34,
    "refOriginalParts": {
@@ -1539,7 +1501,7 @@
    },
    "ref": 38,
    "keywords": [],
-   "before": 53
+   "before": 50
   },
   {
    "id": "bench-a-15-trevor-gaines",
@@ -1547,15 +1509,13 @@
    "grade": 3,
    "layout": "mixed-format-docx",
    "format": "docx",
-   "ours": 47,
+   "ours": 53,
+   "ring": 41,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 8,
-    "entries": 10,
-    "text": 10,
-    "keywords": 5,
-    "content": 4
+    "parse": 35,
+    "keywords": 2,
+    "sections": 16
    },
    "refOriginal": 51,
    "refOriginalParts": {
@@ -1582,7 +1542,7 @@
     "Excel",
     "Microsoft Office"
    ],
-   "before": 70
+   "before": 58
   },
   {
    "id": "bench-b-01-leila-haddad",
@@ -1590,15 +1550,14 @@
    "grade": 9,
    "layout": "banker-docx",
    "format": "docx",
-   "ours": 100,
+   "ours": 99,
+   "ring": 81,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 25
+    "parse": 40,
+    "keywords": 36,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 81,
    "refOriginalParts": {
@@ -1637,15 +1596,14 @@
    "grade": 10,
    "layout": "jake-pdf",
    "format": "pdf",
-   "ours": 100,
+   "ours": 90,
+   "ring": 83,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 25
+    "parse": 40,
+    "keywords": 27,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 88,
    "refOriginalParts": {
@@ -1688,15 +1646,14 @@
    "grade": 9,
    "layout": "ligature-pdf",
    "format": "pdf",
-   "ours": 100,
+   "ours": 89,
+   "ring": 79,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 30,
-    "content": 25
+    "parse": 40,
+    "keywords": 26,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 80,
    "refOriginalParts": {
@@ -1735,15 +1692,14 @@
    "grade": 8,
    "layout": "dates-left-pdf",
    "format": "pdf",
-   "ours": 96,
+   "ours": 79,
+   "ring": 80,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 8,
-    "entries": 15,
-    "text": 10,
-    "keywords": 28,
-    "content": 25
+    "parse": 38,
+    "keywords": 18,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 72,
    "refOriginalParts": {
@@ -1772,7 +1728,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 97
+   "before": 95
   },
   {
    "id": "bench-b-05-tomas-brandvold",
@@ -1780,15 +1736,14 @@
    "grade": 8,
    "layout": "textbox-header-docx",
    "format": "docx",
-   "ours": 95,
+   "ours": 83,
+   "ring": 78,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 25,
-    "content": 25
+    "parse": 40,
+    "keywords": 20,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 75,
    "refOriginalParts": {
@@ -1818,7 +1773,7 @@
     "PowerPoint",
     "SQL"
    ],
-   "before": 100
+   "before": 94
   },
   {
    "id": "bench-b-06-mei-lin-zhao",
@@ -1826,15 +1781,14 @@
    "grade": 5,
    "layout": "icons-pdf",
    "format": "pdf",
-   "ours": 76,
+   "ours": 69,
+   "ring": 65,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 10,
-    "content": 21
+    "parse": 40,
+    "keywords": 6,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 71,
    "refOriginalParts": {
@@ -1863,7 +1817,7 @@
     "PowerPoint",
     "Word"
    ],
-   "before": 95
+   "before": 75
   },
   {
    "id": "bench-b-07-rafael-ostrander",
@@ -1871,15 +1825,14 @@
    "grade": 7,
    "layout": "sidebar-color-pdf",
    "format": "pdf",
-   "ours": 79,
+   "ours": 73,
+   "ring": 67,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 15,
-    "content": 20
+    "parse": 40,
+    "keywords": 10,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 81,
    "refOriginalParts": {
@@ -1913,7 +1866,7 @@
     "PowerPoint",
     "Outlook"
    ],
-   "before": 92
+   "before": 81
   },
   {
    "id": "bench-b-08-kwame-boateng",
@@ -1921,15 +1874,14 @@
    "grade": 6,
    "layout": "crammed-pdf",
    "format": "pdf",
-   "ours": 89,
+   "ours": 84,
+   "ring": 67,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 14,
-    "text": 10,
-    "keywords": 25,
-    "content": 20
+    "parse": 38,
+    "keywords": 23,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 86,
    "refOriginalParts": {
@@ -1955,7 +1907,7 @@
     "Excel",
     "PowerPoint"
    ],
-   "before": 93
+   "before": 92
   },
   {
    "id": "bench-b-09-brianna-foxworth",
@@ -1963,15 +1915,14 @@
    "grade": 5,
    "layout": "image-headings-docx",
    "format": "docx",
-   "ours": 71,
+   "ours": 67,
+   "ring": 69,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 5,
-    "content": 21
+    "parse": 40,
+    "keywords": 4,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 66,
    "refOriginalParts": {
@@ -2003,7 +1954,7 @@
     "SAP",
     "Tableau"
    ],
-   "before": 95
+   "before": 69
   },
   {
    "id": "bench-b-10-andrew-pellerin",
@@ -2011,15 +1962,14 @@
    "grade": 6,
    "layout": "banker-pdf",
    "format": "pdf",
-   "ours": 90,
+   "ours": 75,
+   "ring": 65,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 22,
-    "content": 23
+    "parse": 40,
+    "keywords": 12,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 76,
    "refOriginalParts": {
@@ -2052,7 +2002,7 @@
     "PowerPoint",
     "Word"
    ],
-   "before": 97
+   "before": 91
   },
   {
    "id": "bench-b-11-dylan-mckee",
@@ -2060,15 +2010,14 @@
    "grade": 3,
    "layout": "no-headings-pdf",
    "format": "pdf",
-   "ours": 59,
+   "ours": 60,
+   "ring": 41,
    "notScored": null,
    "components": {
-    "contact": 9,
+    "parse": 40,
+    "keywords": 3,
     "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 5,
-    "content": 10
+    "dates": 7
    },
    "refOriginal": 37,
    "refOriginalParts": {
@@ -2095,7 +2044,7 @@
     "Excel",
     "Microsoft Office"
    ],
-   "before": 80
+   "before": 63
   },
   {
    "id": "bench-b-12-shelby-truong",
@@ -2103,15 +2052,13 @@
    "grade": 3,
    "layout": "bullets-only-pdf",
    "format": "pdf",
-   "ours": 52,
+   "ours": 56,
+   "ring": 39,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 8,
-    "text": 10,
+    "parse": 40,
     "keywords": 0,
-    "content": 15
+    "sections": 16
    },
    "refOriginal": 55,
    "refOriginalParts": {
@@ -2137,7 +2084,7 @@
     "mentoring",
     "Microsoft Office"
    ],
-   "before": 73
+   "before": 56
   },
   {
    "id": "bench-b-13-marvin-gaudet",
@@ -2145,15 +2092,13 @@
    "grade": 2,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 45,
+   "ours": 51,
+   "ring": 41,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 10,
-    "entries": 10,
-    "text": 8,
-    "keywords": 2,
-    "content": 6
+    "parse": 38,
+    "keywords": 1,
+    "sections": 12
    },
    "refOriginal": 39,
    "refOriginalParts": {
@@ -2178,7 +2123,7 @@
     "market conditions",
     "investments"
    ],
-   "before": 72
+   "before": 54
   },
   {
    "id": "bench-b-14-gabriel-ferreira",
@@ -2186,15 +2131,14 @@
    "grade": 4,
    "layout": "wso-docx",
    "format": "docx",
-   "ours": 77,
+   "ours": 73,
+   "ring": 62,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 10,
-    "entries": 15,
-    "text": 10,
-    "keywords": 12,
-    "content": 20
+    "parse": 40,
+    "keywords": 10,
+    "sections": 14,
+    "dates": 9
    },
    "refOriginal": 65,
    "refOriginalParts": {
@@ -2220,7 +2164,7 @@
     "investments",
     "Excel"
    ],
-   "before": 95
+   "before": 78
   },
   {
    "id": "bench-b-15-tyler-binks",
@@ -2228,15 +2172,13 @@
    "grade": 1,
    "layout": "plain-text-pdf",
    "format": "pdf",
-   "ours": 42,
+   "ours": 49,
+   "ring": 35,
    "notScored": null,
    "components": {
-    "contact": 7,
-    "sections": 10,
-    "entries": 8,
-    "text": 5,
-    "keywords": 2,
-    "content": 10
+    "parse": 32,
+    "keywords": 1,
+    "sections": 16
    },
    "refOriginal": 34,
    "refOriginalParts": {
@@ -2261,7 +2203,7 @@
     "investments",
     "Word"
    ],
-   "before": 57
+   "before": 52
   }
  ]
 }
