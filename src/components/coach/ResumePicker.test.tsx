@@ -84,4 +84,20 @@ test('A resume goes to the Coach as its text, hidden parts left out', () => {
   expect(text).toBe(
     'Avery Lin\navery@example.com\n\nEducation\nHalbrook University\nBS Finance\n\nExperience\nHarrowgate Partners\nSummer Analyst\n- Built a DCF',
   )
+  // A label with no value yet is kept as is, never left as "Skills:"
+  const skills: Resume = {
+    id: 's',
+    title: 'Skills',
+    sections: [
+      {
+        type: 'skills',
+        title: 'Skills',
+        entries: [
+          { type: 'labeled', label: 'Languages' },
+          { type: 'labeled', label: 'Software', value: 'Excel' },
+        ],
+      },
+    ],
+  }
+  expect(resumeText(skills)).toBe('Skills\nLanguages\nSoftware: Excel')
 })
