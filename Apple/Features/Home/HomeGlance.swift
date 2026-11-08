@@ -19,6 +19,7 @@ struct HomeShortcuts: View {
     var showsLevel = true
 
     @Environment(Router.self) private var router
+    @Environment(RoleStore.self) private var roles
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -28,10 +29,10 @@ struct HomeShortcuts: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: Space.tight))
         VStack(spacing: spacing) {
             pair {
-                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Get unstuck and get guidance", tinted: true) {
+                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Ask a question or rehearse an answer", tinted: true) {
                     router.goToPage(.coach)
                 }
-                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Build skills with targeted practice", tinted: false) {
+                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Drill \(roles.role) questions", tinted: false) {
                     router.goToPage(.questions)
                 }
             }

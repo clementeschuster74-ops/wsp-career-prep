@@ -314,7 +314,6 @@ struct JumpBackButton: View {
                     if let detail = quick.detail {
                         Text(verbatim: detail)
                             .textStyle(.callout)
-                            .opacity(0.8)
                     }
                 }
                 .multilineTextAlignment(.leading)
