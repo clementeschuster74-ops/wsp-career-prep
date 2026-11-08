@@ -260,14 +260,22 @@ private struct TouchTargetBorderless: PrimitiveButtonStyle {
 /// one, at 44 pt; the welcome's main action another, at the large pill's 52.
 struct ChunkyButtonStyle: ButtonStyle {
     var height: CGFloat = 44
+    /// The second action beside a Brand one: a Prep Cyan tint face, Prep Cyan words and lip, and a
+    /// card's corners instead of a capsule (it stands among Home's cards).
+    var secondary = false
 
     func makeBody(configuration: Configuration) -> some View {
-        ChunkyButton(configuration: configuration, height: height)
+        ChunkyButton(configuration: configuration, height: height, secondary: secondary)
     }
 
     private struct ChunkyButton: View {
         let configuration: ButtonStyleConfiguration
         let height: CGFloat
+        let secondary: Bool
+
+        private var shape: AnyShape {
+            secondary ? AnyShape(RoundedRectangle(cornerRadius: Corner.card, style: .continuous)) : AnyShape(Capsule())
+        }
 
         @Environment(\.isEnabled) private var enabled
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -277,20 +285,21 @@ struct ChunkyButtonStyle: ButtonStyle {
             let pressed = configuration.isPressed && enabled
             configuration.label
                 .textStyle(.title)
-                .foregroundStyle(enabled ? Color.page : .muted)
+                .foregroundStyle(!enabled ? Color.muted : secondary ? .brand : .page)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
                 .frame(minHeight: height)
-                .background(enabled ? Color.brand : .tab, in: Capsule())
-                .contentShape(Capsule())
+                .background(!enabled ? Color.tab : secondary ? Color.brand.opacity(0.16) : .brand, in: shape)
+                .background(secondary ? Color.surface : .clear, in: shape)
+                .contentShape(shape)
                 .offset(y: pressed ? lip : 0)
                 .padding(.bottom, lip)
                 .background(alignment: .bottom) {
                     // The lip: the face's height, a lip lower; Brand a quarter darker.
-                    Capsule()
-                        .fill(enabled ? Color.brand : .cardBorder)
-                        .overlay(Capsule().fill(.black.opacity(enabled ? 0.25 : 0)))
+                    shape
+                        .fill(!enabled ? Color.cardBorder : secondary ? Color.brand.opacity(0.5) : .brand)
+                        .overlay(shape.fill(.black.opacity(enabled && !secondary ? 0.25 : 0)))
                         .padding(.top, lip)
                 }
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)

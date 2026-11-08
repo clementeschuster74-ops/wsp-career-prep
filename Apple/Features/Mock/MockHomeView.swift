@@ -235,9 +235,7 @@ private struct SuggestionRow: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.muted)
+                HomeChevron()
                     .accessibilityHidden(true)
             }
             .padding(.vertical, Space.base)

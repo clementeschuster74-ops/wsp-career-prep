@@ -13,6 +13,7 @@ struct NotePanel: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var draft: NoteDraft
     @FocusState private var focused: Bool
+    @State private var confirmingDelete = false
 
     init(question: Question, progress: ProgressStore) {
         self.question = question
@@ -91,8 +92,7 @@ struct NotePanel: View {
             Spacer(minLength: 0)
             if !draft.text.isEmpty {
                 Button(role: .destructive) {
-                    draft.delete()
-                    focused = true
+                    confirmingDelete = true
                 } label: {
                     Text(verbatim: "Delete note")
                         .font(.inter(.medium, size: 14, relativeTo: .subheadline))
@@ -102,6 +102,14 @@ struct NotePanel: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
+                .confirmationDialog("Delete this note?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                    Button("Delete", role: .destructive) {
+                        draft.delete()
+                        focused = true
+                    }
+                } message: {
+                    Text("It can't be brought back.")
+                }
             }
         }
         .font(.inter(.regular, size: 13, relativeTo: .caption))

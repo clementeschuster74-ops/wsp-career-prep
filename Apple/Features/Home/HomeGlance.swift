@@ -15,8 +15,11 @@ import SwiftUI
 struct HomeShortcuts: View {
     let report: Readiness.Report
     let spacing: CGFloat
+    /// iPhone carries the level in the bar (`LevelBarItem`); the wide layout keeps the cell here.
+    var showsLevel = true
 
     @Environment(Router.self) private var router
+    @Environment(RoleStore.self) private var roles
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -26,15 +29,17 @@ struct HomeShortcuts: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: Space.tight))
         VStack(spacing: spacing) {
             pair {
-                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Get unstuck and get guidance", tinted: true) {
+                ShortcutTile(art: "home-coach", title: "Ask your coach", line: "Ask a question or rehearse an answer", tinted: true) {
                     router.goToPage(.coach)
                 }
-                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Build skills with targeted practice", tinted: false) {
+                ShortcutTile(art: "home-practice", title: "Practice questions", line: "Drill \(roles.role) questions", tinted: false) {
                     router.goToPage(.questions)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            LevelCell(report: report).homeGroupCard()
+            if showsLevel {
+                LevelCell(report: report).homeGroupCard()
+            }
         }
     }
 }
@@ -61,15 +66,12 @@ private struct ShortcutTile: View {
                     .textStyle(.title)
                     .foregroundStyle(.inkStrong)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: Space.hair) {
-                    Text(line)
-                        .textStyle(.callout)
-                        .foregroundStyle(.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    HomeChevron()
-                }
-                .padding(.top, Space.hair)
+                Text(line)
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, Space.hair)
             }
             .multilineTextAlignment(.leading)
             // 12 pt at the sides, so "Practice questions" keeps one line beside its neighbour.
@@ -92,10 +94,13 @@ private struct ShortcutTile: View {
 
 /// The chevron at the end of a Home tile that opens something.
 struct HomeChevron: View {
+    /// Up next's: bigger and in Prep Cyan, the tile's call to action.
+    var prominent = false
+
     var body: some View {
         Image(icon: "lucide.chevron-right")
-            .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(.iconMuted)
+            .font(.system(size: prominent ? 26 : 18, weight: .semibold))
+            .foregroundStyle(prominent ? Color.brand : .iconMuted)
             .accessibilityHidden(true)
     }
 }
@@ -261,6 +266,51 @@ private struct LevelSheet: View {
 /// The weekly goal in the bar, beside the streak (owner, 2026-11-01): a small ring filling with
 /// this week's count, the count over the goal beside it, and the goal's sheet on a tap. Reached, the
 /// ring is Progress Green.
+/// The level at the top of iPhone Home (owner, 2026-11-07): its name over a thin Progress Green bar
+/// to the next level, opening the same sheet as the cell.
+struct LevelBarItem: View {
+    let report: Readiness.Report
+
+    @State private var open = false
+
+    var body: some View {
+        let line = HomeRules.levelLine(report)
+        Button {
+            open = true
+        } label: {
+            // The level as a race to a crown: its name, the bar to the next level, and the crown
+            // waiting at the end (gold once the top level is reached).
+            let share = LevelCell.share(report.technical)
+            HStack(spacing: Space.hair) {
+                Text(verbatim: line.level)
+                    .font(.inter(.bold, size: 17, relativeTo: .headline))
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize()
+                // The bar leads straight to the crown, the finish line.
+                ProgressView(value: share)
+                    .progressViewStyle(MeterStyle(track: Color.progress.opacity(0.18), height: 12, fill: .progress))
+                    .frame(width: 48)
+                // The crown in the app's duotone: Prep Cyan over a cyan tint, gold once it's won.
+                DuotoneIcon("crown", fill: report.technical.done ? Color.tierAlways : Color.brand.opacity(0.28),
+                            outline: report.technical.done ? .inkStrong : .brand, size: 26, scales: false)
+            }
+            .fixedSize()
+            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        // Its whole width: the bar would otherwise squeeze it and cut the name.
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(line.label)
+        .accessibilityHint("Shows how your level is worked out")
+        .accessibilityAddTraits(.isButton)
+        .sheet(isPresented: $open) {
+            LevelSheet(report: report)
+        }
+    }
+}
+
 struct WeeklyGoalBarItem: View {
     let progress: Progress.State
 
