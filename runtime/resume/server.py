@@ -21,7 +21,7 @@ from keyword_gaps import keyword_gaps
 import quality_review
 import docs_service
 from render_process import CANCELLED, disconnected
-from ats_score import ats_block
+from ats_score import ats_block, ring_score
 from banker_score import banker_block
 from document_io import (
     available_fonts,
@@ -525,7 +525,8 @@ class Handler(BaseHTTPRequestHandler):
                 analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
                                           as_of=assessment["asOfDate"])
                 ats = ats_block(resume, pdf, audit["pageFit"], analysis["asOfDate"])
-                self._send_json({**analysis, "ats": ats, "banker": banker_block(resume, analysis, ats, {"bullets": audit["bulletLayouts"], "pdf": pdf}), "assessmentContext": assessment, "audit": audit})
+                banker = banker_block(resume, analysis, ats, {"bullets": audit["bulletLayouts"], "pdf": pdf})
+                self._send_json({**analysis, "ats": ring_score(ats, banker), "banker": banker, "assessmentContext": assessment, "audit": audit})
             elif path == "/api/quality-review":
                 self._send_json(quality_review.review(validate_resume(data.get("resume"))))
             elif path == "/api/job-match":

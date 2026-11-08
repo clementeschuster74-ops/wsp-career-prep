@@ -5,15 +5,16 @@
   "notScored": [
    "demo-10-derek-lawson"
   ],
-  "spearman": 0.89,
+  "spearman": 0.83,
   "spearmanGrade": {
-   "ours": 0.93,
-   "ref": 0.89,
-   "refOriginal": 0.85
+   "ours": 0.84,
+   "ref": 0.86,
+   "refOriginal": 0.82
   },
-  "meanAbsDiff": 18.4,
-  "maxAbsDiff": 41,
-  "within15": 0.41,
+  "spearmanWithoutKeywords": 0.75,
+  "meanAbsDiff": 12.3,
+  "maxAbsDiff": 33,
+  "within15": 0.69,
   "gates": {
    "spearman": 0.8,
    "meanAbsDiff": 10,
@@ -34,327 +35,18 @@
    "ours": 100,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 30
+    "parse": 40,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 98,
+   "refOriginal": 86,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
-    "recruiter": 18
-   },
-   "refExport": 100,
-   "refExportParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 35,
-    "recruiter": 20
-   },
-   "keywords": [
-    "financial modeling",
-    "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "precedent transactions",
-    "pitch books",
-    "Excel",
-    "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "investment banking",
-    "private equity",
-    "client presentations"
-   ],
-   "ref": 100,
-   "before": null
-  },
-  {
-   "id": "demo-02-mei-tanaka",
-   "set": "test-resumes",
-   "grade": 6,
-   "layout": "sidebar-pdf",
-   "format": "pdf",
-   "ours": 93,
-   "notScored": null,
-   "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 23
-   },
-   "refOriginal": 66,
-   "refOriginalParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 11,
-    "recruiter": 10
-   },
-   "refExport": 67,
-   "refExportParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 11,
-    "recruiter": 11
-   },
-   "keywords": [
-    "Excel",
-    "PowerPoint",
-    "accounting",
-    "investment banking"
-   ],
-   "ref": 67,
-   "before": null
-  },
-  {
-   "id": "demo-03-brandon-mills",
-   "set": "test-resumes",
-   "grade": 2,
-   "layout": "paragraph-pdf",
-   "format": "pdf",
-   "ours": 75,
-   "notScored": null,
-   "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 24,
-    "text": 15,
-    "content": 8
-   },
-   "refOriginal": 50,
-   "refOriginalParts": {
-    "contact": 14,
-    "sections": 10,
-    "entries": 10,
-    "dates": 1,
-    "keywords": 8,
-    "recruiter": 7
-   },
-   "refExport": 50,
-   "refExportParts": {
-    "contact": 14,
-    "sections": 10,
-    "entries": 10,
-    "dates": 1,
-    "keywords": 8,
-    "recruiter": 7
-   },
-   "keywords": [
-    "Excel",
-    "PowerPoint",
-    "investment banking"
-   ],
-   "ref": 50,
-   "before": null
-  },
-  {
-   "id": "demo-04-ethan-park",
-   "set": "test-resumes",
-   "grade": 9,
-   "layout": "arial-docx",
-   "format": "docx",
-   "ours": 99,
-   "notScored": null,
-   "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 29
-   },
-   "refOriginal": 78,
-   "refOriginalParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 19,
-    "recruiter": 14
-   },
-   "refExport": 80,
-   "refExportParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 19,
-    "recruiter": 16
-   },
-   "keywords": [
-    "M&A",
-    "due diligence",
-    "Excel",
-    "PowerPoint",
-    "accounting",
-    "Capital IQ",
-    "private equity"
-   ],
-   "ref": 80,
-   "before": null
-  },
-  {
-   "id": "demo-05-brianna-cole",
-   "set": "test-resumes",
-   "grade": 4,
-   "layout": "dingbat-pdf",
-   "format": "pdf",
-   "ours": 82,
-   "notScored": null,
-   "components": {
-    "contact": 15,
-    "sections": 12,
-    "entries": 25,
-    "text": 15,
-    "content": 15
-   },
-   "refOriginal": 49,
-   "refOriginalParts": {
-    "contact": 15,
-    "sections": 8,
-    "entries": 10,
-    "dates": 2,
-    "keywords": 11,
-    "recruiter": 3
-   },
-   "refExport": 49,
-   "refExportParts": {
-    "contact": 15,
-    "sections": 8,
-    "entries": 10,
-    "dates": 2,
-    "keywords": 11,
-    "recruiter": 3
-   },
-   "keywords": [
-    "Excel",
-    "PowerPoint",
-    "accounting",
-    "investment banking"
-   ],
-   "ref": 49,
-   "before": null
-  },
-  {
-   "id": "demo-06-grace-holloway",
-   "set": "test-resumes",
-   "grade": 7,
-   "layout": "table-contact-docx",
-   "format": "docx",
-   "ours": 95,
-   "notScored": null,
-   "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 25
-   },
-   "refOriginal": 71,
-   "refOriginalParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 11,
-    "recruiter": 15
-   },
-   "refExport": 72,
-   "refExportParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 11,
-    "recruiter": 16
-   },
-   "keywords": [
-    "due diligence",
-    "Excel",
-    "PowerPoint",
-    "private equity"
-   ],
-   "ref": 72,
-   "before": null
-  },
-  {
-   "id": "demo-07-cody-harmon",
-   "set": "test-resumes",
-   "grade": 1,
-   "layout": "plain-text-pdf",
-   "format": "pdf",
-   "ours": 64,
-   "notScored": null,
-   "components": {
-    "contact": 8,
-    "sections": 11,
-    "entries": 25,
-    "text": 15,
-    "content": 5
-   },
-   "refOriginal": 35,
-   "refOriginalParts": {
-    "contact": 8,
-    "sections": 4,
-    "entries": 10,
-    "dates": 0,
-    "keywords": 8,
-    "recruiter": 5
-   },
-   "refExport": 34,
-   "refExportParts": {
-    "contact": 8,
-    "sections": 4,
-    "entries": 10,
-    "dates": 0,
-    "keywords": 8,
-    "recruiter": 4
-   },
-   "keywords": [
-    "Excel",
-    "PowerPoint",
-    "investment banking"
-   ],
-   "ref": 34,
-   "before": null
-  },
-  {
-   "id": "demo-08-sofia-delgado",
-   "set": "test-resumes",
-   "grade": 9,
-   "layout": "wsp-pdf",
-   "format": "pdf",
-   "ours": 98,
-   "notScored": null,
-   "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 28
-   },
-   "refOriginal": 87,
-   "refOriginalParts": {
-    "contact": 15,
-    "sections": 10,
-    "entries": 10,
-    "dates": 10,
-    "keywords": 24,
+    "keywords": 23,
     "recruiter": 18
    },
    "refExport": 88,
@@ -363,21 +55,330 @@
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 24,
-    "recruiter": 19
+    "keywords": 23,
+    "recruiter": 20
    },
+   "ref": 88,
    "keywords": [
-    "financial modeling",
+    "debt",
+    "presentations",
+    "client relationships",
+    "financial models",
+    "transactions",
+    "market conditions",
+    "investments",
+    "economic trends",
     "valuation",
-    "pitch books",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": null
+  },
+  {
+   "id": "demo-02-mei-tanaka",
+   "set": "test-resumes",
+   "grade": 6,
+   "layout": "sidebar-pdf",
+   "format": "pdf",
+   "ours": 75,
+   "notScored": null,
+   "components": {
+    "parse": 40,
+    "keywords": 12,
+    "sections": 14,
+    "dates": 9
+   },
+   "refOriginal": 67,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 10
+   },
+   "refExport": 68,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 11
+   },
+   "ref": 68,
+   "keywords": [
+    "client relationships",
+    "investments",
+    "economic trends",
     "Excel",
     "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ",
-    "investment banking"
+    "Tableau"
    ],
-   "ref": 88,
+   "before": null
+  },
+  {
+   "id": "demo-03-brandon-mills",
+   "set": "test-resumes",
+   "grade": 2,
+   "layout": "paragraph-pdf",
+   "format": "pdf",
+   "ours": 70,
+   "notScored": null,
+   "components": {
+    "parse": 38,
+    "keywords": 9,
+    "sections": 14,
+    "dates": 9
+   },
+   "refOriginal": 57,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 15,
+    "recruiter": 7
+   },
+   "refExport": 57,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 15,
+    "recruiter": 7
+   },
+   "ref": 57,
+   "keywords": [
+    "market conditions",
+    "investments",
+    "valuation",
+    "mentoring",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": null
+  },
+  {
+   "id": "demo-04-ethan-park",
+   "set": "test-resumes",
+   "grade": 9,
+   "layout": "arial-docx",
+   "format": "docx",
+   "ours": 85,
+   "notScored": null,
+   "components": {
+    "parse": 40,
+    "keywords": 22,
+    "sections": 14,
+    "dates": 9
+   },
+   "refOriginal": 71,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 14
+   },
+   "refExport": 73,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 12,
+    "recruiter": 16
+   },
+   "ref": 73,
+   "keywords": [
+    "client relationships",
+    "transactions",
+    "reports",
+    "Excel",
+    "PowerPoint",
+    "Power BI"
+   ],
+   "before": null
+  },
+  {
+   "id": "demo-05-brianna-cole",
+   "set": "test-resumes",
+   "grade": 4,
+   "layout": "dingbat-pdf",
+   "format": "pdf",
+   "ours": 66,
+   "notScored": null,
+   "components": {
+    "parse": 35,
+    "keywords": 12,
+    "sections": 10,
+    "dates": 9
+   },
+   "refOriginal": 48,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 10,
+    "recruiter": 3
+   },
+   "refExport": 48,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 10,
+    "recruiter": 3
+   },
+   "ref": 48,
+   "keywords": [
+    "client relationships",
+    "transactions",
+    "investments",
+    "Excel",
+    "PowerPoint"
+   ],
+   "before": null
+  },
+  {
+   "id": "demo-06-grace-holloway",
+   "set": "test-resumes",
+   "grade": 7,
+   "layout": "table-contact-docx",
+   "format": "docx",
+   "ours": 75,
+   "notScored": null,
+   "components": {
+    "parse": 40,
+    "keywords": 12,
+    "sections": 14,
+    "dates": 9
+   },
+   "refOriginal": 81,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 21,
+    "recruiter": 15
+   },
+   "refExport": 82,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 21,
+    "recruiter": 16
+   },
+   "ref": 82,
+   "keywords": [
+    "client relationships",
+    "industry analysis",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "valuation",
+    "Excel",
+    "PowerPoint",
+    "SQL",
+    "Tableau"
+   ],
+   "before": null
+  },
+  {
+   "id": "demo-07-cody-harmon",
+   "set": "test-resumes",
+   "grade": 1,
+   "layout": "plain-text-pdf",
+   "format": "pdf",
+   "ours": 46,
+   "notScored": null,
+   "components": {
+    "parse": 27,
+    "keywords": 11,
+    "sections": 8
+   },
+   "refOriginal": 39,
+   "refOriginalParts": {
+    "contact": 8,
+    "sections": 4,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 12,
+    "recruiter": 5
+   },
+   "refExport": 38,
+   "refExportParts": {
+    "contact": 8,
+    "sections": 4,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 12,
+    "recruiter": 4
+   },
+   "ref": 38,
+   "keywords": [
+    "market conditions",
+    "investments",
+    "economic trends",
+    "Excel",
+    "PowerPoint",
+    "Word"
+   ],
+   "before": null
+  },
+  {
+   "id": "demo-08-sofia-delgado",
+   "set": "test-resumes",
+   "grade": 9,
+   "layout": "wsp-pdf",
+   "format": "pdf",
+   "ours": 91,
+   "notScored": null,
+   "components": {
+    "parse": 40,
+    "keywords": 28,
+    "sections": 14,
+    "dates": 9
+   },
+   "refOriginal": 82,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 18
+   },
+   "refExport": 83,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 19
+   },
+   "ref": 83,
+   "keywords": [
+    "client relationships",
+    "financial models",
+    "industry analysis",
+    "forecasting",
+    "investments",
+    "valuation",
+    "mentoring",
+    "Excel",
+    "PowerPoint"
+   ],
    "before": null
   },
   {
@@ -386,41 +387,42 @@
    "grade": 5,
    "layout": "inline-pdf",
    "format": "pdf",
-   "ours": 92,
+   "ours": 72,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 22
+    "parse": 40,
+    "keywords": 12,
+    "sections": 14,
+    "dates": 6
    },
-   "refOriginal": 56,
+   "refOriginal": 58,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 6,
-    "keywords": 13,
+    "keywords": 15,
     "recruiter": 2
    },
-   "refExport": 56,
+   "refExport": 58,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 6,
-    "keywords": 13,
+    "keywords": 15,
     "recruiter": 2
    },
+   "ref": 58,
    "keywords": [
-    "financial modeling",
+    "presentations",
+    "charts",
+    "financial models",
+    "investments",
+    "economic trends",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "Bloomberg"
+    "PowerPoint"
    ],
-   "ref": 56,
    "before": null
   },
   {
@@ -443,6 +445,7 @@
    },
    "refExport": null,
    "refExportParts": {},
+   "ref": 0,
    "keywords": [],
    "before": null
   },
@@ -452,47 +455,41 @@
    "grade": 10,
    "layout": "wsp-pdf",
    "format": "pdf",
-   "ours": 99,
+   "ours": 97,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 29
+    "parse": 40,
+    "keywords": 34,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 94,
+   "refOriginal": 77,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 29,
+    "keywords": 12,
     "recruiter": 20
    },
-   "refExport": 94,
+   "refExport": 77,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 29,
+    "keywords": 12,
     "recruiter": 20
    },
+   "ref": 77,
    "keywords": [
-    "DCF",
-    "LBO",
-    "M&A",
-    "pitch books",
-    "due diligence",
+    "debt",
+    "transactions",
+    "investments",
+    "economic trends",
     "Excel",
-    "PowerPoint",
-    "Capital IQ",
-    "FactSet",
-    "investment banking",
-    "merger model"
+    "PowerPoint"
    ],
-   "ref": 94,
    "before": null
   },
   {
@@ -501,39 +498,43 @@
    "grade": 4,
    "layout": "table-body-docx",
    "format": "docx",
-   "ours": 87,
+   "ours": 72,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 17
+    "parse": 40,
+    "keywords": 9,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 58,
+   "refOriginal": 67,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 5,
-    "keywords": 8,
+    "keywords": 17,
     "recruiter": 10
    },
-   "refExport": 57,
+   "refExport": 66,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 5,
-    "keywords": 8,
+    "keywords": 17,
     "recruiter": 9
    },
+   "ref": 66,
    "keywords": [
-    "financial modeling",
+    "client relationships",
+    "financial models",
+    "market conditions",
+    "forecasting",
+    "investments",
+    "mentoring",
     "Excel",
-    "investment banking"
+    "Salesforce"
    ],
-   "ref": 57,
    "before": null
   },
   {
@@ -542,43 +543,40 @@
    "grade": 8,
    "layout": "header-contact-docx",
    "format": "docx",
-   "ours": 98,
+   "ours": 81,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 28
+    "parse": 40,
+    "keywords": 18,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 66,
+   "refOriginal": 57,
    "refOriginalParts": {
     "contact": 2,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 19,
+    "keywords": 10,
     "recruiter": 15
    },
-   "refExport": 80,
+   "refExport": 71,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 19,
+    "keywords": 10,
     "recruiter": 16
    },
+   "ref": 71,
    "keywords": [
-    "comparable companies",
-    "precedent transactions",
+    "transactions",
+    "investments",
+    "economic trends",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "Capital IQ",
-    "investment banking"
+    "PowerPoint"
    ],
-   "ref": 80,
    "before": null
   },
   {
@@ -587,28 +585,31 @@
    "grade": 1,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 63,
+   "ours": 42,
    "notScored": null,
    "components": {
-    "contact": 9,
-    "sections": 15,
-    "entries": 16,
-    "text": 15,
-    "content": 8
+    "parse": 26,
+    "keywords": 0,
+    "sections": 16
    },
-   "refOriginal": 34,
+   "refOriginal": 42,
    "refOriginalParts": {
     "contact": 9,
     "sections": 10,
     "entries": 10,
     "dates": 0,
-    "keywords": 0,
+    "keywords": 8,
     "recruiter": 5
    },
    "refExport": null,
    "refExportParts": {},
-   "keywords": [],
-   "ref": 34,
+   "ref": 42,
+   "keywords": [
+    "industry analysis",
+    "reports",
+    "mentoring",
+    "Microsoft Office"
+   ],
    "before": null
   },
   {
@@ -617,39 +618,43 @@
    "grade": 6,
    "layout": "mixed-format-docx",
    "format": "docx",
-   "ours": 96,
+   "ours": 70,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 26
+    "parse": 40,
+    "keywords": 9,
+    "sections": 14,
+    "dates": 7
    },
-   "refOriginal": 67,
+   "refOriginal": 76,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 9,
-    "keywords": 8,
+    "keywords": 17,
     "recruiter": 15
    },
-   "refExport": 67,
+   "refExport": 76,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 9,
-    "keywords": 8,
+    "keywords": 17,
     "recruiter": 15
    },
+   "ref": 76,
    "keywords": [
+    "restructuring",
+    "debt",
+    "client relationships",
+    "market conditions",
+    "reports",
     "Excel",
     "PowerPoint",
-    "Capital IQ"
+    "SQL"
    ],
-   "ref": 67,
    "before": null
   },
   {
@@ -658,51 +663,44 @@
    "grade": 2,
    "layout": "keyword-table-docx",
    "format": "docx",
-   "ours": 81,
+   "ours": 93,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 23,
-    "text": 15,
-    "content": 13
+    "parse": 38,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 4
    },
-   "refOriginal": 80,
+   "refOriginal": 64,
    "refOriginalParts": {
     "contact": 15,
     "sections": 8,
     "entries": 10,
     "dates": 5,
-    "keywords": 35,
+    "keywords": 19,
     "recruiter": 7
    },
-   "refExport": 77,
+   "refExport": 61,
    "refExportParts": {
     "contact": 15,
     "sections": 8,
     "entries": 10,
     "dates": 5,
-    "keywords": 35,
+    "keywords": 19,
     "recruiter": 4
    },
+   "ref": 61,
    "keywords": [
-    "financial modeling",
+    "financial models",
+    "forecasting",
+    "investments",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "pitch books",
-    "due diligence",
     "Excel",
     "PowerPoint",
-    "accounting",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "investment banking",
-    "private equity"
+    "Power BI",
+    "SQL",
+    "Tableau"
    ],
-   "ref": 77,
    "before": null
   },
   {
@@ -711,42 +709,42 @@
    "grade": 8,
    "layout": "dates-left-pdf",
    "format": "pdf",
-   "ours": 98,
+   "ours": 80,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 28
+    "parse": 40,
+    "keywords": 18,
+    "sections": 14,
+    "dates": 8
    },
-   "refOriginal": 77,
+   "refOriginal": 76,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 16,
+    "keywords": 15,
     "recruiter": 16
    },
-   "refExport": 77,
+   "refExport": 76,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 16,
+    "keywords": 15,
     "recruiter": 16
    },
+   "ref": 76,
    "keywords": [
-    "pitch books",
+    "capitalization",
+    "debt",
+    "client relationships",
+    "industry analysis",
+    "market conditions",
     "Excel",
-    "PowerPoint",
-    "Capital IQ",
-    "Bloomberg",
-    "capital markets"
+    "PowerPoint"
    ],
-   "ref": 77,
    "before": null
   },
   {
@@ -755,40 +753,43 @@
    "grade": 5,
    "layout": "two-column-docx",
    "format": "docx",
-   "ours": 89,
+   "ours": 75,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 19
+    "parse": 40,
+    "keywords": 12,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 69,
+   "refOriginal": 75,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 11,
+    "keywords": 17,
     "recruiter": 13
    },
-   "refExport": 64,
+   "refExport": 70,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 11,
+    "keywords": 17,
     "recruiter": 8
    },
+   "ref": 70,
    "keywords": [
+    "client relationships",
+    "market conditions",
+    "investments",
+    "economic trends",
+    "reports",
     "Excel",
     "PowerPoint",
-    "accounting",
-    "private equity"
+    "Word"
    ],
-   "ref": 64,
    "before": null
   },
   {
@@ -797,39 +798,37 @@
    "grade": 3,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 76,
+   "ours": 52,
    "notScored": null,
    "components": {
-    "contact": 12,
-    "sections": 8,
-    "entries": 25,
-    "text": 14,
-    "content": 17
+    "parse": 27,
+    "keywords": 9,
+    "sections": 7,
+    "dates": 9
    },
-   "refOriginal": 35,
+   "refOriginal": 31,
    "refOriginalParts": {
     "contact": 11,
     "sections": 4,
     "entries": 10,
     "dates": 2,
-    "keywords": 8,
+    "keywords": 4,
     "recruiter": 0
    },
-   "refExport": 35,
+   "refExport": 31,
    "refExportParts": {
     "contact": 11,
     "sections": 4,
     "entries": 10,
     "dates": 2,
-    "keywords": 8,
+    "keywords": 4,
     "recruiter": 0
    },
+   "ref": 31,
    "keywords": [
-    "Excel",
-    "accounting",
-    "investment banking"
+    "investments",
+    "Excel"
    ],
-   "ref": 35,
    "before": null
   },
   {
@@ -838,46 +837,43 @@
    "grade": 7,
    "layout": "footer-contact-pdf",
    "format": "pdf",
-   "ours": 98,
+   "ours": 91,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 28
+    "parse": 40,
+    "keywords": 28,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 88,
+   "refOriginal": 78,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 27,
+    "keywords": 17,
     "recruiter": 16
    },
-   "refExport": 88,
+   "refExport": 78,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 27,
+    "keywords": 17,
     "recruiter": 16
    },
+   "ref": 78,
    "keywords": [
+    "presentations",
+    "market conditions",
+    "investments",
+    "economic trends",
     "valuation",
-    "DCF",
-    "M&A",
-    "comparable companies",
-    "pitch books",
+    "reports",
     "Excel",
-    "PowerPoint",
-    "Capital IQ",
-    "investment banking",
-    "client presentations"
+    "PowerPoint"
    ],
-   "ref": 88,
    "before": null
   },
   {
@@ -886,51 +882,45 @@
    "grade": 9,
    "layout": "banker-pdf",
    "format": "pdf",
-   "ours": 99,
+   "ours": 100,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 29
+    "parse": 40,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 94,
+   "refOriginal": 80,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 21,
     "recruiter": 14
    },
-   "refExport": 95,
+   "refExport": 81,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 21,
     "recruiter": 15
    },
+   "ref": 81,
    "keywords": [
+    "presentations",
+    "client relationships",
+    "transactions",
+    "market conditions",
+    "investments",
+    "economic trends",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "precedent transactions",
-    "pitch books",
+    "reports",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "investment banking",
-    "merger model"
+    "PowerPoint"
    ],
-   "ref": 95,
    "before": null
   },
   {
@@ -939,48 +929,40 @@
    "grade": 8,
    "layout": "jake-pdf",
    "format": "pdf",
-   "ours": 100,
+   "ours": 94,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 30
+    "parse": 40,
+    "keywords": 31,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 93,
+   "refOriginal": 71,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 32,
+    "keywords": 10,
     "recruiter": 16
    },
-   "refExport": 93,
+   "refExport": 71,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 32,
+    "keywords": 10,
     "recruiter": 16
    },
+   "ref": 71,
    "keywords": [
-    "DCF",
-    "LBO",
-    "M&A",
-    "comparable companies",
-    "pitch books",
+    "presentations",
+    "market conditions",
+    "investments",
     "Excel",
-    "PowerPoint",
-    "Capital IQ",
-    "investment banking",
-    "private equity",
-    "merger model",
-    "client presentations"
+    "PowerPoint"
    ],
-   "ref": 93,
    "before": null
   },
   {
@@ -989,47 +971,42 @@
    "grade": 9,
    "layout": "firm-docx",
    "format": "docx",
-   "ours": 99,
+   "ours": 94,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 29
+    "parse": 40,
+    "keywords": 31,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 88,
+   "refOriginal": 74,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 29,
+    "keywords": 15,
     "recruiter": 14
    },
-   "refExport": 89,
+   "refExport": 75,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 29,
+    "keywords": 15,
     "recruiter": 15
    },
+   "ref": 75,
    "keywords": [
-    "DCF",
-    "LBO",
-    "M&A",
-    "comparable companies",
-    "pitch books",
+    "capitalization",
+    "debt",
+    "transactions",
+    "investments",
+    "mentoring",
     "Excel",
-    "PowerPoint",
-    "Capital IQ",
-    "FactSet",
-    "investment banking",
-    "merger model"
+    "PowerPoint"
    ],
-   "ref": 89,
    "before": null
   },
   {
@@ -1038,48 +1015,44 @@
    "grade": 8,
    "layout": "twocol-pdf",
    "format": "pdf",
-   "ours": 95,
+   "ours": 98,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 12,
-    "entries": 25,
-    "text": 15,
-    "content": 28
+    "parse": 38,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 95,
+   "refOriginal": 82,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 32,
+    "keywords": 19,
     "recruiter": 18
    },
-   "refExport": 97,
+   "refExport": 84,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 32,
+    "keywords": 19,
     "recruiter": 20
    },
+   "ref": 84,
    "keywords": [
+    "securities",
+    "client relationships",
+    "transactions",
+    "market conditions",
+    "investments",
     "valuation",
-    "DCF",
-    "LBO",
-    "precedent transactions",
+    "mentoring",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "Capital IQ",
-    "Bloomberg",
-    "capital markets",
-    "investment banking",
-    "merger model"
+    "PowerPoint"
    ],
-   "ref": 97,
    "before": null
   },
   {
@@ -1088,50 +1061,42 @@
    "grade": 10,
    "layout": "banker-docx",
    "format": "docx",
-   "ours": 99,
+   "ours": 100,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 29
+    "parse": 40,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 98,
+   "refOriginal": 78,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 15,
     "recruiter": 18
    },
-   "refExport": 99,
+   "refExport": 79,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 15,
     "recruiter": 19
    },
+   "ref": 79,
    "keywords": [
+    "presentations",
+    "transactions",
+    "investments",
+    "economic trends",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "pitch books",
-    "due diligence",
     "Excel",
-    "PowerPoint",
-    "financial statements",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "investment banking",
-    "private equity"
+    "PowerPoint"
    ],
-   "ref": 99,
    "before": null
   },
   {
@@ -1140,41 +1105,40 @@
    "grade": 6,
    "layout": "table-contact-docx",
    "format": "docx",
-   "ours": 88,
+   "ours": 75,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 20
+    "parse": 40,
+    "keywords": 15,
+    "sections": 14,
+    "dates": 6
    },
-   "refOriginal": 71,
+   "refOriginal": 68,
    "refOriginalParts": {
     "contact": 14,
     "sections": 10,
     "entries": 10,
     "dates": 8,
-    "keywords": 13,
+    "keywords": 10,
     "recruiter": 16
    },
-   "refExport": 70,
+   "refExport": 67,
    "refExportParts": {
     "contact": 14,
     "sections": 10,
     "entries": 9,
     "dates": 8,
-    "keywords": 13,
+    "keywords": 10,
     "recruiter": 16
    },
+   "ref": 67,
    "keywords": [
-    "DCF",
-    "comparable companies",
+    "market conditions",
+    "reports",
     "Excel",
     "PowerPoint",
-    "Bloomberg"
+    "Word"
    ],
-   "ref": 70,
    "before": null
   },
   {
@@ -1183,39 +1147,41 @@
    "grade": 5,
    "layout": "header-contact-docx",
    "format": "docx",
-   "ours": 91,
+   "ours": 72,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 25,
-    "text": 14,
-    "content": 24
+    "parse": 40,
+    "keywords": 9,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 48,
+   "refOriginal": 52,
    "refOriginalParts": {
     "contact": 2,
     "sections": 6,
     "entries": 10,
     "dates": 10,
-    "keywords": 8,
+    "keywords": 12,
     "recruiter": 12
    },
-   "refExport": 60,
+   "refExport": 64,
    "refExportParts": {
     "contact": 14,
     "sections": 6,
     "entries": 10,
     "dates": 10,
-    "keywords": 8,
+    "keywords": 12,
     "recruiter": 12
    },
+   "ref": 64,
    "keywords": [
+    "industry analysis",
+    "forecasting",
+    "investments",
     "Excel",
     "PowerPoint",
-    "FactSet"
+    "Word"
    ],
-   "ref": 60,
    "before": null
   },
   {
@@ -1224,40 +1190,39 @@
    "grade": 6,
    "layout": "table-body-docx",
    "format": "docx",
-   "ours": 92,
+   "ours": 72,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 24
+    "parse": 40,
+    "keywords": 12,
+    "sections": 14,
+    "dates": 6
    },
-   "refOriginal": 67,
+   "refOriginal": 64,
    "refOriginalParts": {
     "contact": 14,
     "sections": 10,
     "entries": 10,
     "dates": 9,
-    "keywords": 11,
+    "keywords": 8,
     "recruiter": 13
    },
-   "refExport": 67,
+   "refExport": 64,
    "refExportParts": {
     "contact": 14,
     "sections": 10,
     "entries": 10,
     "dates": 9,
-    "keywords": 11,
+    "keywords": 8,
     "recruiter": 13
    },
+   "ref": 64,
    "keywords": [
+    "client relationships",
+    "reports",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "Capital IQ"
+    "PowerPoint"
    ],
-   "ref": 67,
    "before": null
   },
   {
@@ -1266,40 +1231,41 @@
    "grade": 5,
    "layout": "dates-left-pdf",
    "format": "pdf",
-   "ours": 92,
+   "ours": 68,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 23,
-    "text": 15,
-    "content": 26
+    "parse": 38,
+    "keywords": 9,
+    "sections": 14,
+    "dates": 7
    },
-   "refOriginal": 60,
+   "refOriginal": 61,
    "refOriginalParts": {
     "contact": 14,
     "sections": 10,
     "entries": 10,
     "dates": 4,
-    "keywords": 11,
+    "keywords": 12,
     "recruiter": 11
    },
-   "refExport": 59,
+   "refExport": 60,
    "refExportParts": {
     "contact": 14,
     "sections": 10,
     "entries": 10,
     "dates": 4,
-    "keywords": 11,
+    "keywords": 12,
     "recruiter": 10
    },
+   "ref": 60,
    "keywords": [
-    "pitch books",
+    "client relationships",
+    "market conditions",
+    "investments",
+    "economic trends",
     "Excel",
-    "PowerPoint",
-    "Bloomberg"
+    "PowerPoint"
    ],
-   "ref": 59,
    "before": null
   },
   {
@@ -1308,44 +1274,46 @@
    "grade": 6,
    "layout": "two-page-pdf",
    "format": "pdf",
-   "ours": 89,
+   "ours": 81,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 11,
-    "entries": 25,
-    "text": 15,
-    "content": 23
+    "parse": 38,
+    "keywords": 22,
+    "sections": 14,
+    "dates": 7
    },
-   "refOriginal": 80,
+   "refOriginal": 82,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 9,
-    "keywords": 21,
+    "keywords": 23,
     "recruiter": 15
    },
-   "refExport": 80,
+   "refExport": 82,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 9,
-    "keywords": 21,
+    "keywords": 23,
     "recruiter": 15
    },
+   "ref": 82,
    "keywords": [
-    "financial modeling",
+    "client relationships",
+    "financial models",
+    "transactions",
+    "forecasting",
+    "investments",
     "valuation",
-    "due diligence",
+    "reports",
     "Excel",
     "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ"
+    "SQL",
+    "Tableau"
    ],
-   "ref": 80,
    "before": null
   },
   {
@@ -1354,51 +1322,42 @@
    "grade": 3,
    "layout": "keyword-table-docx",
    "format": "docx",
-   "ours": 89,
+   "ours": 98,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 19
+    "parse": 40,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 7
    },
-   "refOriginal": 88,
+   "refOriginal": 68,
    "refOriginalParts": {
     "contact": 15,
     "sections": 8,
     "entries": 10,
     "dates": 8,
-    "keywords": 35,
+    "keywords": 15,
     "recruiter": 12
    },
-   "refExport": 85,
+   "refExport": 65,
    "refExportParts": {
     "contact": 15,
     "sections": 8,
     "entries": 10,
     "dates": 8,
-    "keywords": 35,
+    "keywords": 15,
     "recruiter": 9
    },
+   "ref": 65,
    "keywords": [
-    "financial modeling",
+    "financial models",
+    "market conditions",
+    "investments",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "pitch books",
-    "due diligence",
     "Excel",
-    "accounting",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "capital markets",
-    "investment banking",
-    "private equity"
+    "SQL",
+    "Tableau"
    ],
-   "ref": 85,
    "before": null
   },
   {
@@ -1407,37 +1366,37 @@
    "grade": 2,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 61,
+   "ours": 49,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 5,
-    "entries": 21,
-    "text": 14,
-    "content": 8
+    "parse": 33,
+    "keywords": 3,
+    "sections": 4,
+    "dates": 9
    },
-   "refOriginal": 34,
+   "refOriginal": 35,
    "refOriginalParts": {
     "contact": 14,
     "sections": 0,
     "entries": 10,
     "dates": 3,
-    "keywords": 3,
+    "keywords": 4,
     "recruiter": 4
    },
-   "refExport": 34,
+   "refExport": 35,
    "refExportParts": {
     "contact": 14,
     "sections": 0,
     "entries": 10,
     "dates": 3,
-    "keywords": 3,
+    "keywords": 4,
     "recruiter": 4
    },
+   "ref": 35,
    "keywords": [
-    "Excel"
+    "Excel",
+    "Word"
    ],
-   "ref": 34,
    "before": null
   },
   {
@@ -1446,35 +1405,36 @@
    "grade": 2,
    "layout": "plain-text-pdf",
    "format": "pdf",
-   "ours": 71,
+   "ours": 52,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 18,
-    "text": 10,
-    "content": 13
+    "parse": 38,
+    "keywords": 0,
+    "sections": 10,
+    "dates": 4
    },
-   "refOriginal": 40,
+   "refOriginal": 42,
    "refOriginalParts": {
     "contact": 15,
     "sections": 8,
     "entries": 10,
     "dates": 0,
-    "keywords": 0,
+    "keywords": 2,
     "recruiter": 7
    },
-   "refExport": 39,
+   "refExport": 41,
    "refExportParts": {
     "contact": 15,
     "sections": 8,
     "entries": 10,
     "dates": 2,
-    "keywords": 0,
+    "keywords": 2,
     "recruiter": 4
    },
-   "keywords": [],
-   "ref": 39,
+   "ref": 41,
+   "keywords": [
+    "market conditions"
+   ],
    "before": null
   },
   {
@@ -1483,14 +1443,12 @@
    "grade": 1,
    "layout": "paragraph-pdf",
    "format": "pdf",
-   "ours": 53,
+   "ours": 50,
    "notScored": null,
    "components": {
-    "contact": 11,
-    "sections": 10,
-    "entries": 12,
-    "text": 4,
-    "content": 16
+    "parse": 38,
+    "keywords": 0,
+    "sections": 12
    },
    "refOriginal": 34,
    "refOriginalParts": {
@@ -1510,8 +1468,8 @@
     "keywords": 0,
     "recruiter": 8
    },
-   "keywords": [],
    "ref": 38,
+   "keywords": [],
    "before": null
   },
   {
@@ -1520,38 +1478,38 @@
    "grade": 3,
    "layout": "mixed-format-docx",
    "format": "docx",
-   "ours": 70,
+   "ours": 58,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 12,
-    "entries": 24,
-    "text": 15,
-    "content": 4
+    "parse": 35,
+    "keywords": 7,
+    "sections": 16
    },
-   "refOriginal": 48,
+   "refOriginal": 51,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 1,
-    "keywords": 5,
+    "keywords": 8,
     "recruiter": 7
    },
-   "refExport": 47,
+   "refExport": 50,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 1,
-    "keywords": 5,
+    "keywords": 8,
     "recruiter": 6
    },
+   "ref": 50,
    "keywords": [
+    "investments",
+    "valuation",
     "Excel",
-    "investment banking"
+    "Microsoft Office"
    ],
-   "ref": 47,
    "before": null
   },
   {
@@ -1563,51 +1521,40 @@
    "ours": 100,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 30
+    "parse": 40,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 99,
+   "refOriginal": 81,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 17,
     "recruiter": 19
    },
-   "refExport": 100,
+   "refExport": 82,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 17,
     "recruiter": 20
    },
+   "ref": 82,
    "keywords": [
+    "presentations",
+    "transactions",
+    "market conditions",
+    "investments",
+    "economic trends",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "precedent transactions",
-    "pitch books",
-    "due diligence",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "investment banking",
-    "private equity",
-    "merger model",
-    "client presentations"
+    "PowerPoint"
    ],
-   "ref": 100,
    "before": null
   },
   {
@@ -1619,47 +1566,44 @@
    "ours": 100,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 30
+    "parse": 40,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 98,
+   "refOriginal": 88,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 25,
     "recruiter": 18
    },
-   "refExport": 99,
+   "refExport": 89,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 25,
     "recruiter": 19
    },
+   "ref": 89,
    "keywords": [
+    "debt",
+    "presentations",
+    "securities",
+    "client relationships",
+    "transactions",
+    "industry analysis",
+    "market conditions",
+    "investments",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "precedent transactions",
-    "due diligence",
+    "mentoring",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "investment banking",
-    "merger model"
+    "PowerPoint"
    ],
-   "ref": 99,
    "before": null
   },
   {
@@ -1671,47 +1615,40 @@
    "ours": 100,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 30
+    "parse": 40,
+    "keywords": 37,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 98,
+   "refOriginal": 80,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 17,
     "recruiter": 18
    },
-   "refExport": 100,
+   "refExport": 82,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 35,
+    "keywords": 17,
     "recruiter": 20
    },
+   "ref": 82,
    "keywords": [
+    "presentations",
+    "client relationships",
+    "transactions",
+    "investments",
+    "economic trends",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "pitch books",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ",
-    "FactSet",
-    "investment banking",
-    "merger model",
-    "client presentations"
+    "PowerPoint"
    ],
-   "ref": 100,
    "before": null
   },
   {
@@ -1720,49 +1657,41 @@
    "grade": 8,
    "layout": "dates-left-pdf",
    "format": "pdf",
-   "ours": 97,
+   "ours": 95,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 12,
-    "entries": 25,
-    "text": 15,
-    "content": 30
+    "parse": 38,
+    "keywords": 34,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 94,
+   "refOriginal": 72,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 34,
+    "keywords": 12,
     "recruiter": 15
    },
-   "refExport": 95,
+   "refExport": 73,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 34,
+    "keywords": 12,
     "recruiter": 16
    },
+   "ref": 73,
    "keywords": [
+    "presentations",
+    "industry analysis",
+    "market conditions",
     "valuation",
-    "DCF",
-    "LBO",
-    "pitch books",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ",
-    "FactSet",
-    "Bloomberg",
-    "investment banking",
-    "merger model"
+    "PowerPoint"
    ],
-   "ref": 95,
    "before": null
   },
   {
@@ -1771,48 +1700,42 @@
    "grade": 8,
    "layout": "textbox-header-docx",
    "format": "docx",
-   "ours": 100,
+   "ours": 94,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 30
+    "parse": 40,
+    "keywords": 31,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 92,
+   "refOriginal": 75,
    "refOriginalParts": {
     "contact": 12,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 32,
+    "keywords": 15,
     "recruiter": 18
    },
-   "refExport": 93,
+   "refExport": 76,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 32,
+    "keywords": 15,
     "recruiter": 16
    },
+   "ref": 76,
    "keywords": [
+    "transactions",
+    "investments",
+    "economic trends",
     "valuation",
-    "DCF",
-    "LBO",
-    "M&A",
-    "comparable companies",
-    "pitch books",
     "Excel",
     "PowerPoint",
-    "Capital IQ",
-    "investment banking",
-    "private equity",
-    "merger model"
+    "SQL"
    ],
-   "ref": 93,
    "before": null
   },
   {
@@ -1821,40 +1744,41 @@
    "grade": 5,
    "layout": "icons-pdf",
    "format": "pdf",
-   "ours": 95,
+   "ours": 75,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 25
+    "parse": 40,
+    "keywords": 12,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 70,
+   "refOriginal": 71,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 11,
+    "keywords": 12,
     "recruiter": 14
    },
-   "refExport": 71,
+   "refExport": 72,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 11,
+    "keywords": 12,
     "recruiter": 15
    },
+   "ref": 72,
    "keywords": [
+    "client relationships",
+    "market conditions",
+    "investments",
     "Excel",
     "PowerPoint",
-    "accounting",
-    "Bloomberg"
+    "Word"
    ],
-   "ref": 71,
    "before": null
   },
   {
@@ -1863,41 +1787,46 @@
    "grade": 7,
    "layout": "sidebar-color-pdf",
    "format": "pdf",
-   "ours": 92,
+   "ours": 81,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 24
+    "parse": 40,
+    "keywords": 18,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 71,
+   "refOriginal": 81,
    "refOriginalParts": {
     "contact": 11,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 13,
+    "keywords": 23,
     "recruiter": 17
    },
-   "refExport": 72,
+   "refExport": 82,
    "refExportParts": {
     "contact": 11,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 13,
+    "keywords": 23,
     "recruiter": 18
    },
+   "ref": 82,
    "keywords": [
+    "capitalization",
+    "presentations",
+    "securities",
+    "client relationships",
+    "industry analysis",
+    "market conditions",
     "valuation",
+    "reports",
     "Excel",
     "PowerPoint",
-    "Capital IQ",
-    "Bloomberg"
+    "Outlook"
    ],
-   "ref": 72,
    "before": null
   },
   {
@@ -1906,39 +1835,38 @@
    "grade": 6,
    "layout": "crammed-pdf",
    "format": "pdf",
-   "ours": 93,
+   "ours": 92,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 24,
-    "text": 15,
-    "content": 24
+    "parse": 38,
+    "keywords": 31,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 92,
+   "refOriginal": 86,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 27,
+    "keywords": 21,
     "recruiter": 20
    },
    "refExport": null,
    "refExportParts": {},
+   "ref": 86,
    "keywords": [
-    "financial modeling",
+    "debt",
+    "presentations",
+    "client relationships",
+    "financial models",
+    "market conditions",
     "valuation",
-    "DCF",
-    "LBO",
+    "reports",
+    "mentoring",
     "Excel",
-    "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Capital IQ",
-    "merger model"
+    "PowerPoint"
    ],
-   "ref": 92,
    "before": null
   },
   {
@@ -1947,38 +1875,44 @@
    "grade": 5,
    "layout": "image-headings-docx",
    "format": "docx",
-   "ours": 95,
+   "ours": 69,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 25
+    "parse": 40,
+    "keywords": 6,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 52,
+   "refOriginal": 66,
    "refOriginalParts": {
     "contact": 15,
     "sections": 0,
     "entries": 10,
     "dates": 10,
-    "keywords": 5,
+    "keywords": 19,
     "recruiter": 12
    },
-   "refExport": 59,
+   "refExport": 73,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 5,
+    "keywords": 19,
     "recruiter": 9
    },
+   "ref": 73,
    "keywords": [
+    "charts",
+    "forecasting",
+    "valuation",
+    "reports",
     "Excel",
-    "PowerPoint"
+    "PowerPoint",
+    "SQL",
+    "SAP",
+    "Tableau"
    ],
-   "ref": 59,
    "before": null
   },
   {
@@ -1987,46 +1921,45 @@
    "grade": 6,
    "layout": "banker-pdf",
    "format": "pdf",
-   "ours": 97,
+   "ours": 91,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 27
+    "parse": 40,
+    "keywords": 28,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 82,
+   "refOriginal": 76,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 5,
-    "keywords": 27,
+    "keywords": 21,
     "recruiter": 15
    },
-   "refExport": 83,
+   "refExport": 77,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 5,
-    "keywords": 27,
+    "keywords": 21,
     "recruiter": 16
    },
+   "ref": 77,
    "keywords": [
-    "financial modeling",
+    "presentations",
+    "client relationships",
+    "financial models",
+    "transactions",
+    "market conditions",
+    "investments",
     "valuation",
-    "DCF",
-    "comparable companies",
     "Excel",
     "PowerPoint",
-    "accounting",
-    "financial statements",
-    "Bloomberg",
-    "client presentations"
+    "Word"
    ],
-   "ref": 83,
    "before": null
   },
   {
@@ -2035,38 +1968,39 @@
    "grade": 3,
    "layout": "no-headings-pdf",
    "format": "pdf",
-   "ours": 80,
+   "ours": 63,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 12
+    "parse": 40,
+    "keywords": 6,
+    "sections": 10,
+    "dates": 7
    },
-   "refOriginal": 34,
+   "refOriginal": 37,
    "refOriginalParts": {
     "contact": 14,
     "sections": 0,
     "entries": 10,
     "dates": 5,
-    "keywords": 5,
+    "keywords": 8,
     "recruiter": 0
    },
-   "refExport": 42,
+   "refExport": 45,
    "refExportParts": {
     "contact": 14,
     "sections": 8,
     "entries": 10,
     "dates": 5,
-    "keywords": 5,
+    "keywords": 8,
     "recruiter": 0
    },
+   "ref": 45,
    "keywords": [
+    "market conditions",
+    "investments",
     "Excel",
-    "investment banking"
+    "Microsoft Office"
    ],
-   "ref": 42,
    "before": null
   },
   {
@@ -2075,35 +2009,37 @@
    "grade": 3,
    "layout": "bullets-only-pdf",
    "format": "pdf",
-   "ours": 73,
+   "ours": 56,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 12,
-    "text": 15,
-    "content": 18
+    "parse": 40,
+    "keywords": 0,
+    "sections": 16
    },
-   "refOriginal": 49,
+   "refOriginal": 55,
    "refOriginalParts": {
     "contact": 14,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 0,
+    "keywords": 6,
     "recruiter": 5
    },
-   "refExport": 49,
+   "refExport": 55,
    "refExportParts": {
     "contact": 14,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 0,
+    "keywords": 6,
     "recruiter": 5
    },
-   "keywords": [],
-   "ref": 49,
+   "ref": 55,
+   "keywords": [
+    "economic trends",
+    "mentoring",
+    "Microsoft Office"
+   ],
    "before": null
   },
   {
@@ -2112,37 +2048,36 @@
    "grade": 2,
    "layout": "plain-docx",
    "format": "docx",
-   "ours": 72,
+   "ours": 54,
    "notScored": null,
    "components": {
-    "contact": 13,
-    "sections": 15,
-    "entries": 25,
-    "text": 12,
-    "content": 7
+    "parse": 38,
+    "keywords": 4,
+    "sections": 12
    },
-   "refOriginal": 38,
+   "refOriginal": 39,
    "refOriginalParts": {
     "contact": 14,
     "sections": 8,
     "entries": 10,
     "dates": 0,
-    "keywords": 3,
+    "keywords": 4,
     "recruiter": 3
    },
-   "refExport": 38,
+   "refExport": 39,
    "refExportParts": {
     "contact": 14,
     "sections": 8,
     "entries": 10,
     "dates": 0,
-    "keywords": 3,
+    "keywords": 4,
     "recruiter": 3
    },
+   "ref": 39,
    "keywords": [
-    "investment banking"
+    "market conditions",
+    "investments"
    ],
-   "ref": 38,
    "before": null
   },
   {
@@ -2151,41 +2086,38 @@
    "grade": 4,
    "layout": "wso-docx",
    "format": "docx",
-   "ours": 95,
+   "ours": 78,
    "notScored": null,
    "components": {
-    "contact": 15,
-    "sections": 15,
-    "entries": 25,
-    "text": 15,
-    "content": 25
+    "parse": 40,
+    "keywords": 15,
+    "sections": 14,
+    "dates": 9
    },
-   "refOriginal": 72,
+   "refOriginal": 65,
    "refOriginalParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 13,
+    "keywords": 6,
     "recruiter": 14
    },
-   "refExport": 73,
+   "refExport": 66,
    "refExportParts": {
     "contact": 15,
     "sections": 10,
     "entries": 10,
     "dates": 10,
-    "keywords": 13,
+    "keywords": 6,
     "recruiter": 15
    },
+   "ref": 66,
    "keywords": [
-    "financial modeling",
-    "DCF",
-    "LBO",
-    "Excel",
-    "investment banking"
+    "financial models",
+    "investments",
+    "Excel"
    ],
-   "ref": 73,
    "before": null
   },
   {
@@ -2194,37 +2126,36 @@
    "grade": 1,
    "layout": "plain-text-pdf",
    "format": "pdf",
-   "ours": 57,
+   "ours": 52,
    "notScored": null,
    "components": {
-    "contact": 10,
-    "sections": 15,
-    "entries": 12,
-    "text": 8,
-    "content": 12
+    "parse": 32,
+    "keywords": 4,
+    "sections": 16
    },
-   "refOriginal": 33,
+   "refOriginal": 34,
    "refOriginalParts": {
     "contact": 10,
     "sections": 10,
     "entries": 10,
     "dates": 0,
-    "keywords": 3,
+    "keywords": 4,
     "recruiter": 0
    },
-   "refExport": 33,
+   "refExport": 34,
    "refExportParts": {
     "contact": 10,
     "sections": 10,
     "entries": 10,
     "dates": 0,
-    "keywords": 3,
+    "keywords": 4,
     "recruiter": 0
    },
+   "ref": 34,
    "keywords": [
-    "investment banking"
+    "investments",
+    "Word"
    ],
-   "ref": 33,
    "before": null
   }
  ]

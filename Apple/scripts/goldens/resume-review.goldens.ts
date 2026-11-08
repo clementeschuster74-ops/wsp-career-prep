@@ -2,14 +2,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { test } from 'vitest'
 // @ts-expect-error the web's plain modules have no types
-import { atsMarkup, fixPrompt, jobMatchCounts, jobMatchMarkup, scoreFindings } from '../../../resume-builder/app/wsp-ats-score.mjs'
+import { fixPrompt, jobMatchCounts, jobMatchMarkup, scoreFindings, scorePartsMarkup } from '../../../resume-builder/app/wsp-ats-score.mjs'
 // @ts-expect-error the web's plain modules have no types
 import { unreadParts } from '../../../resume-builder/app/state.mjs'
 
 // What the Resume Builder's Review tab actually does, for the native parity test: app.js's
 // `notScored` (with `hasText` and `isBulletGuide`) over the twenty example resumes and variants that
 // reach each rule, and wsp-ats-score.mjs's `scoreFindings`, `fixPrompt`, `jobMatchCounts`,
-// `jobMatchMarkup` (the requirements' order and words) and `atsMarkup` (its note and rows). The app.js
+// `jobMatchMarkup` (the requirements' order and words) and `scorePartsMarkup` (the score's parts by points lost). The app.js
 // functions are read from the web's own source, not copied. Never edit the JSON by hand:
 //   npx vitest run --config Apple/scripts/goldens/resume-review.vitest.config.ts
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
@@ -162,20 +162,12 @@ test('resume review goldens', () => {
   )
 
   const atsCases = [ats, { ...ats, fields: ats.fields.filter((f) => f.ok !== null) }, { ...ats, fields: ats.fields.filter((f) => f.ok === true) }, { ...ats, fields: ats.fields.filter((f) => f.ok === false && !f.expected) }, { ...ats, fields: ats.fields.filter((f) => f.ok === false && f.group === 'headings') }, { ...ats, fields: [] }].map((value) => {
-    const html = atsMarkup(value, { escapeHtml, fieldAction: () => '' })
-    // The note under "What an ATS reads", not the parts' explanation, which can come first now.
-    const read = (html.split('id="ats-read-title"')[1]?.match(/<p class="ats-note">[\s\S]*?<\/p>/) || [''])[0]
+    // The web panel lists the score's parts, most points lost first; the fields an ATS read are now rows in each
+    // section's checks (sectionChecks), which the native Review tab doesn't show yet.
+    const html = scorePartsMarkup(value, { escapeHtml })
     return {
       ats: value,
-      note: text(read),
-      rows: [...html.matchAll(/<p class="ats-field-label"><strong>([\s\S]*?)<\/strong><span>([\s\S]*?)<\/span><\/p>/g)].map((m) => ({
-        label: text(m[1]),
-        status: text(m[2]),
-      })),
-      // The parts list: its order by points lost, and whether it leads the fields not read as written.
-      parts: [...html.split('<dl class="ats-parts">')[1].split('</dl>')[0].matchAll(/<dt>([\s\S]*?)<\/dt>/g)].map((m) => text(m[1])),
-      partsFirst: html.includes('ats-read-title') ? html.indexOf('ats-parts-title') < html.indexOf('ats-read-title') : null,
-      readCount: (html.match(/<summary>Read as written \((\d+)\)<\/summary>/) || [])[1] ?? null,
+      parts: [...html.matchAll(/<dt>([\s\S]*?)<\/dt>/g)].map((m) => text(m[1])),
     }
   })
 

@@ -209,7 +209,7 @@ def run_one(folder: Path, item: dict, active: dict) -> dict:
     raw = (folder / item["filename"]).read_bytes()
     original = reference(pdf_text(raw) if item["format"] == "pdf" else docx_text(raw), item["expectedReadBack"])
     row = {"id": item["id"], "set": folder.name, "grade": item["qualityScore"], "layout": item.get("layout"), "format": item["format"],
-           "ours": None, "notScored": None, "components": {}, "refOriginal": original["score"], "refOriginalParts": original["parts"],
+           "ours": None, "ring": None, "notScored": None, "components": {}, "refOriginal": original["score"], "refOriginalParts": original["parts"],
            "refExport": None, "refExportParts": {}, "ref": original["score"], "keywords": original["keywords"]}
     imported = call("/api/import-audit", {"filename": item["filename"], "mime": MIME[item["format"]], "contentBase64": base64.b64encode(raw).decode(),
                                           "activeResume": active, "stateToken": "ats-benchmark"})
@@ -219,8 +219,9 @@ def run_one(folder: Path, item: dict, active: dict) -> dict:
     candidate = imported["validation"]["candidate"]
     analysis = call("/api/analyze", {"resume": candidate})
     ats = analysis.get("ats") or {}
-    row["ours"], row["notScored"] = ats.get("score"), ats.get("notScored") or (f"analyze failed: {analysis['error'].get('code')}" if "error" in analysis else None)
-    row["components"] = {part["id"]: part["earned"] for part in ats.get("components", [])}
+    # The ATS read is what the reference measures; the ring adds the banker's read of content and layout (row["ring"]).
+    row["ours"], row["ring"], row["notScored"] = ats.get("readScore", ats.get("score")), ats.get("score"), ats.get("notScored") or (f"analyze failed: {analysis['error'].get('code')}" if "error" in analysis else None)
+    row["components"] = {part["id"]: part["earned"] for part in ats.get("readComponents", ats.get("components", []))}
     pdf = call("/api/export/pdf", {"resume": candidate}, raw=True)
     if isinstance(pdf, bytes) and pdf.startswith(b"%PDF"):
         exported = reference(pdf_text(pdf), item["expectedReadBack"])
@@ -234,7 +235,7 @@ def main():
     if not shutil.which("pdftotext"):
         sys.exit("pdftotext not found: install poppler (macOS `brew install poppler`, Debian `apt install poppler-utils`)")
     active = call("/api/bootstrap")["initialLibrary"]["resumes"][0]
-    before = {row["id"]: row["ours"] for row in json.loads(Path(ARG("--before")).read_text())["rows"]} if ARG("--before") else {}
+    before = {row["id"]: row.get("ring", row["ours"]) for row in json.loads(Path(ARG("--before")).read_text())["rows"]} if ARG("--before") else {}
     rows = []
     for folder in SETS:
         manifest = folder / "manifest.json"
@@ -289,11 +290,12 @@ def note(row) -> str:
 
 
 def report(rows, summary) -> str:
-    lines = ["| Resume | Grade | Ours before | Ours after | ATS reference (Builder PDF) | ATS reference (original file) | Notes |",
-             "|---|---|---|---|---|---|---|"]
+    lines = ["| Resume | Grade | Shown before | Ring | ATS read | ATS reference (Builder PDF) | ATS reference (original file) | Notes |",
+             "|---|---|---|---|---|---|---|---|"]
     for row in rows:
         ours = "not scored" if row["ours"] is None else row["ours"]
-        lines.append(f"| {row['id']} | {row['grade']} | {row['before'] if row['before'] is not None else 'not scored'} | {ours} | "
+        lines.append(f"| {row['id']} | {row['grade']} | {row['before'] if row['before'] is not None else 'not scored'} | "
+                     f"{row['ring'] if row['ring'] is not None else 'not scored'} | {ours} | "
                      f"{row['refExport'] if row['refExport'] is not None else '—'} | {row['refOriginal']} | {note(row)} |")
     return "\n".join(lines) + "\n\n```json\n" + json.dumps(summary, indent=1) + "\n```\n"
 

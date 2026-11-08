@@ -195,6 +195,26 @@ assert.deepEqual(
 )
 assert.equal(page.issues[1].issue, null, 'a finding without a field has no Resolve')
 assert.deepEqual(page.passed, ['An ATS reads all of your text', 'One page'])
+const polished = {
+  ...analysis,
+  issues: [
+    {
+      rule: 'bullet-right-edge',
+      severity: 'minor',
+      status: 'needs-work',
+      nodeId: 'p1',
+      field: 'email',
+      title: 'Minor',
+      message: '',
+    },
+    ...analysis.issues,
+  ],
+}
+assert.notEqual(
+  sectionChecks(resume, polished, review)[0].issues[0].title,
+  'Minor',
+  'a minor rule never leads a section',
+)
 const garbled = {
   ...analysis,
   ats: {

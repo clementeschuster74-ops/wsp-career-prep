@@ -16,7 +16,8 @@ export function scorePartsMarkup(ats, { escapeHtml }) {
   const parts = Array.isArray(ats?.components) ? ats.components : []
   if (!parts.length) return ''
   const lost = (part) => Number(part.max) - Number(part.earned)
-  return `<dl class="ats-parts">${[...parts]
+  const note = ats.note ? `<p class="ats-note">${escapeHtml(ats.note)}</p>` : ''
+  return `${note}<dl class="ats-parts">${[...parts]
     .sort((a, b) => lost(b) - lost(a))
     .map(
       (part) =>
@@ -89,6 +90,7 @@ export function sectionChecks(resume, analysis, review) {
         tone: issue.status,
         count: 1,
         noun: PLURALS[types.get(issue.nodeId)] || 'places',
+        minor: issue.severity === 'minor',
       }
       rows.set(key, row)
       step.issues.push(row)
@@ -156,6 +158,9 @@ export function sectionChecks(resume, analysis, review) {
             : 'An ATS reads this section as you wrote it',
     )
   }
+  // Substantive problems first: a minor polish rule (say, a bullet's last line) never leads a section.
+  for (const step of [...steps, page])
+    step.issues.sort((a, b) => Boolean(a.minor) - Boolean(b.minor))
   return [...steps, page]
 }
 

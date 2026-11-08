@@ -51,7 +51,7 @@ RULES = {
     "location-format": ("polish", "minor", 1, 1), "role-location": ("polish", "minor", 1, 1), "tense": ("polish", "minor", 1, 1),
     "technical-skills": ("skills", "major", None, 2), "credentials": ("skills", "minor", 1, 1), "interests": ("skills", "minor", 1, 1),
     "soft-skills": ("skills", "minor", 1, 1), "skills-stuffing": ("skills", "major", 2, 2), "unbacked-skills": ("structure", "major", 4, 4),
-    "half-line": ("polish", None, None, 10), "uneven-roles": ("structure", "major", 4, 4), "page-fill": ("structure", None, None, 10), "degree-abbreviation": ("education", "major", 3, 3),
+    "half-line": ("polish", None, None, 12), "uneven-roles": ("structure", "major", 4, 4), "page-fill": ("structure", None, None, 12), "degree-abbreviation": ("education", "major", 3, 3),
     "read-back": ("ats", "major", None, 10),
 }
 
@@ -593,7 +593,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
     empty = _empty_bottom(layout.get("pdf"), resolve_design(_presentation(resume))["page"])
     if empty is not None and empty >= 0.1:
         add("page-fill", f"About {round(empty * 100)}% of the page is empty at the bottom. Add a real detail, project or skills line so the "
-            "page looks complete.", None, None, 2 if empty < 0.15 else 4 if empty < 0.25 else 7 if empty < 0.4 else 10)
+            "page looks complete.", None, None, 3 if empty < 0.15 else 6 if empty < 0.25 else 9 if empty < 0.4 else 12)
 
     # One finding per id (the first), before any points are charged; then caps per rule, then per component:
     # every lost point is one finding's, and the findings add up to what's lost.
