@@ -260,14 +260,17 @@ private struct TouchTargetBorderless: PrimitiveButtonStyle {
 /// one, at 44 pt; the welcome's main action another, at the large pill's 52.
 struct ChunkyButtonStyle: ButtonStyle {
     var height: CGFloat = 44
+    /// The second action beside a Brand one: a Brand Soft face, Prep Cyan words, a Prep Cyan lip.
+    var secondary = false
 
     func makeBody(configuration: Configuration) -> some View {
-        ChunkyButton(configuration: configuration, height: height)
+        ChunkyButton(configuration: configuration, height: height, secondary: secondary)
     }
 
     private struct ChunkyButton: View {
         let configuration: ButtonStyleConfiguration
         let height: CGFloat
+        let secondary: Bool
 
         @Environment(\.isEnabled) private var enabled
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -277,20 +280,20 @@ struct ChunkyButtonStyle: ButtonStyle {
             let pressed = configuration.isPressed && enabled
             configuration.label
                 .textStyle(.title)
-                .foregroundStyle(enabled ? Color.page : .muted)
+                .foregroundStyle(!enabled ? Color.muted : secondary ? .brand : .page)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
                 .frame(minHeight: height)
-                .background(enabled ? Color.brand : .tab, in: Capsule())
+                .background(!enabled ? Color.tab : secondary ? .brandSoft : .brand, in: Capsule())
                 .contentShape(Capsule())
                 .offset(y: pressed ? lip : 0)
                 .padding(.bottom, lip)
                 .background(alignment: .bottom) {
                     // The lip: the face's height, a lip lower; Brand a quarter darker.
                     Capsule()
-                        .fill(enabled ? Color.brand : .cardBorder)
-                        .overlay(Capsule().fill(.black.opacity(enabled ? 0.25 : 0)))
+                        .fill(!enabled ? Color.cardBorder : secondary ? Color.brand.opacity(0.35) : .brand)
+                        .overlay(Capsule().fill(.black.opacity(enabled && !secondary ? 0.25 : 0)))
                         .padding(.top, lip)
                 }
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
