@@ -60,7 +60,7 @@ FIN_TITLE = re.compile(r"invest|banking|banker|private equity|\bpe\b|venture|m&a
                        r"|underwrit|equity|asset management|wealth|portfolio|hedge|\bfunds?\b|trad(?:er|ing)|capital markets|transaction|valuation|restructuring"
                        r"|audit|accounting|accountant|\btax\b|\bcpa\b|fp&a|treasury|management consult|due diligence|strategy|advisory", re.I)
 FIN_ORG = re.compile(r"capital|partners|\bbank|credit union|securities|advisors|advisory|wealth|asset|invest|equity|\bfunds?\b|\bcpas?\b|\bllp\b|consulting"
-                     r"|financial|holdings|ventures|\btrust\b|lending"
+                     r"|financial|holdings|ventures|\btrust\b|lending|&\s*co\b"
                      # Banks, buy-side and advisory firms whose names say none of the words above.
                      r"|goldman|morgan stanley|j\.?\s?p\.?\s?morgan|jpmorgan|\bciti(?:group|bank)?\b|bank of america|\bbofa\b|merrill|barclays"
                      r"|credit suisse|\bubs\b|deutsche|wells fargo|\bhsbc\b|\bbnp\b|nomura|\brbc\b|mizuho|jefferies|lazard|evercore|moelis"
@@ -70,6 +70,10 @@ FIN_ORG = re.compile(r"capital|partners|\bbank|credit union|securities|advisors|
                      r"|mckinsey|boston consulting|\bbcg\b|\bbain\b|deloitte|\bpwc\b|pricewaterhouse|ernst|\bkpmg\b|alvarez", re.I)
 FIN_CONCEPT = re.compile(r"\b(?:DCF|discounted cash flows?|LBOs?|leveraged buyouts?|M&A|mergers? (?:and|&) acquisitions|trading comps|comparable compan(?:y|ies)"
                          r"|precedent transactions?|accretion(?:/dilution)?|merger models?|three-statement|3-statement|valuations?|financial model(?:s|ing|ling)?)\b", re.I)
+# A deal-led bullet ('Sell-side, $1.1B sale of …: built the model') opens with its action after the colon; a line that is
+# only the deal ('$2.3 billion sale of Larkspur Home Brands') names it and has no opener to judge.
+DEAL_LEAD = re.compile(r"^\s*(?:(?:sell|buy)-side\b|\$\s?[\d.,]+\s*(?:billion|million|bn|mm|[bmk])\b)[^:]*:\s*", re.I)
+DEAL_LINE = re.compile(r"^\s*\$\s?[\d.,]+\s*(?:billion|million|bn|mm|[bmk])\b", re.I)
 GENERIC_TITLE = re.compile(r"\b(?:intern|analyst|associate|assistant|trainee|fellow|extern|consultant)\b", re.I)
 SERVICE_TITLE = re.compile(r"server|waiter|waitress|cashier|barista|dishwasher|\bcook\b|busser|\bhost(?:ess)?\b|bartender|warehouse|clerk|attendant|sales associate"
                            r"|retail|\bstore\b|shift lead|\bcrew\b|lifeguard|counsel?or|tour guide|front desk|concession|nanny|babysit|driver|delivery|valet"
@@ -110,6 +114,10 @@ PERSONAL_HEADING = re.compile(r"personal (?:information|details|data|profile)|ab
 STREET = re.compile(r"\d+\s+\w+.*\b(?:st|street|rd|road|ave|avenue|blvd|boulevard|lane|ln|dr|drive|ct|court|way|pl|place|apt|suite)\b\.?|\b\d{5}(?:-\d{4})?\b", re.I)
 SLANG_HANDLE = re.compile(r"(?:^|[._+-])(?:money|cash|rich|baller|boss|king|queen|princess|prince|sexy|hot|hottie|cute|babe|baby|lil|xx+|gamer|swag|dude|bro"
                           r"|party|lover|crazy|killer|ninja|thug|stud|beast|legend|savage|yolo|420|69)(?:$|[._+-]|\d)", re.I)
+# A full-time post-graduation title; a summer associate or intern is still a student.
+FULL_TIME_TITLE = re.compile(r"\b(?:associate|vice president|vp|director|principal|partner)\b", re.I)
+NOT_FULL_TIME = re.compile(r"\b(?:summer|intern|internship|student|club|society|association|fund)\b", re.I)
+MBA = re.compile(r"\bm\.?b\.?a\b|master of business administration", re.I)
 HIGH_SCHOOL = re.compile(r"high school|secondary school|\bdiploma\b|\bged\b|\bprep(?:aratory)? school", re.I)
 VAGUE_DEGREE = re.compile(r"undecided|undeclared|some college|currently attending|general studies", re.I)
 DEGREE_NAMES = {"BBA": "Bachelor of Business Administration", "BS": "Bachelor of Science", "BSBA": "Bachelor of Science in Business Administration",
@@ -239,18 +247,23 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
     title = lambda s: " ".join(s.get("title", "").split())
     is_summary = lambda s: bool(SUMMARY_TITLE.fullmatch(title(s)))
     years = career_years(resume, today)
+    roles = entries({"experience"})
+    work = [e for s in sections if s["type"] == "experience" and heading_kind(title(s)) != "leadership" for e in entries({"experience"}, [s])] or roles
+    # Full-time finance work after school: a finance job (not an internship or club role) held 3+ years out, or at associate
+    # level or above (an MBA candidate counts).
+    jobs = [e for e in work if (FIN_TITLE.search(e.get("role", "")) or GENERIC_TITLE.search(e.get("role", "")) and FIN_ORG.search(e.get("organization", "")))
+            and not NOT_FULL_TIME.search(f"{e.get('role', '')} {e.get('organization', '')}")]
+    full_time = bool(jobs) and ((years or 0) >= 3 or any(FULL_TIME_TITLE.search(e.get("role", "")) for e in jobs))
     student = years is None or years < 1
 
     # Experience (35): what the roles are, then how each bullet reads.
-    roles = entries({"experience"})
-    work = [e for s in sections if s["type"] == "experience" and heading_kind(title(s)) != "leadership" for e in entries({"experience"}, [s])] or roles
     bullets = [(entry, b) for entry in roles for b in visible_bullets(entry) if b["id"] in visible and b.get("text", "").strip()]
     if not roles:
         add("no-experience", "There's no experience on this resume. Add your internships, jobs and leadership roles, each with its organization, title and dates.")
     else:
         def tier(entry):
             role, org = entry.get("role", ""), entry.get("organization", "")
-            if SERVICE_TITLE.search(role):
+            if SERVICE_TITLE.search(role.split(",")[0]):  # the title, not its group ('Analyst, Consumer & Retail')
                 return 0.45 if FIN_ORG.search(org) else 0.1
             if PERSONAL_ORG.search(org.strip()):
                 return 0.45
@@ -279,11 +292,13 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
                 add("results", f"{len(bare)} of {_plural(total, 'bullet')} {_verb(len(bare), 'shows', 'show')} no number, scale or result. Add the deal size, a count, "
                     "the time saved or what your work led to, using only facts you can support.", bare[0]["id"], "text", 9 * min(1, SLOPE * len(bare) / total))
             first_person = {i["nodeId"] for i in issues.get("first-person", [])}
-            weak = [b for _, b in bullets if WEAK_OPENER.match(b["text"].strip()) or _first_word(b["text"]) not in ACTION | PRESENT]
-            duty = sum(bool(WEAK_OPENER.match(b["text"].strip())) for b in weak)
+            opening = lambda b: DEAL_LEAD.sub("", b["text"].strip())
+            weak = [b for _, b in bullets if not (DEAL_LINE.match(b["text"]) and not DEAL_LEAD.match(b["text"]))
+                    and (WEAK_OPENER.match(opening(b)) or _first_word(opening(b)) not in ACTION | PRESENT)]
+            duty = sum(bool(WEAK_OPENER.match(opening(b))) for b in weak)
             if weak:
-                opener = WEAK_OPENER.match(weak[0]["text"].strip())
-                quoted = opener[1] if opener else _first_word(weak[0]["text"]) or weak[0]["text"].split()[0]
+                opener = WEAK_OPENER.match(opening(weak[0]))
+                quoted = opener[1] if opener else _first_word(opening(weak[0])) or weak[0]["text"].split()[0]
                 add("action-verbs", f"{len(weak)} of {_plural(total, 'bullet')} {_verb(len(weak), 'doesn’t', 'don’t')} open with a strong action verb, for example "
                     f"“{quoted.capitalize()}”. Start each bullet with what you did, such as built, analyzed, prepared or led.", weak[0]["id"], "text",
                     7 * min(1, SLOPE * (len(weak) + duty) / total))
@@ -320,7 +335,8 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
     # Education (15): school, degree, graduation date and GPA, the lines a banker checks first.
     schools = entries({"education"})
     college = [e for e in schools if not HIGH_SCHOOL.search(f"{e.get('organization', '')} {e.get('degree', '')}")]
-    main = (college or schools or [None])[0]
+    # An MBA is the line a banker reads; the undergraduate degree under it isn't judged.
+    main = next((e for e in college if MBA.search(e.get("degree", ""))), None) or (college or schools or [None])[0]
     if main is None:
         add("no-education", "There's no education on this resume. Add your school, degree, graduation month and year, and GPA.")
     else:
@@ -343,12 +359,9 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
             add("graduation-date", f"“{shown}” doesn't show a graduation month. Write the month and year you graduate, such as May 2027.",
                 main["id"], "date", 1, "minor")
         gpa = _gpa(main)
-        finished = span and span[1] < (today.year, today.month)
-        long_ago = finished and (today.year - span[1][0]) * 12 + today.month - span[1][1] >= 60
         if gpa is None:
-            add("gpa", "Add your GPA, such as 3.7/4.0. A banker reads a missing GPA as a low one."
-                if not long_ago else "Add your GPA if it's 3.5 or higher; five years after graduating it matters less.",
-                main["id"], "gpa", 1 if long_ago else 6, "minor" if long_ago else "major")
+            if not full_time:  # after full-time work a banker no longer asks for it
+                add("gpa", "Add your GPA, such as 3.7/4.0. A banker reads a missing GPA as a low one.", main["id"], "gpa", 6, "major")
         elif gpa < 3.3:
             add("gpa", f"A GPA of {gpa:.2f} is below the 3.3 most banks screen for. Lead with your strongest experience; if your major GPA is higher, show that too.",
                 main["id"], "gpa", 5)

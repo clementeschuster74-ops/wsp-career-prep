@@ -729,6 +729,12 @@ def _entries_of(source: _Source, segments: list[dict], mode: str) -> tuple[list[
                 continue
             bulleted = bulleted or item["kind"] == "bullet"
             following = segment["body"][segment["body"].index(item) + 1:][:1]
+            if (owner["type"] == "experience" and not owner["role"] and not owner["bullets"] and item["kind"] == "desc"
+                    and len(text.split()) <= 12 and [after["kind"] for after in following] == ["bullet"]):
+                # 'Tidepool  2025' over 'Distributed rate limiter in Go', then bullets: a project's line under its name is its title.
+                owner["role"] = _collapse(text)
+                _place(source, item)
+                continue
             if owner["type"] == "experience" and (item["kind"] == "group" or item["kind"] != "bullet" and owner["bullets"] and [after["kind"] for after in following] == ["bullet"]
                                                   and glyph(following[0]) != main_glyph):
                 # A line inside the body over bullets with their own marker is a group, such as a deal under a role.
