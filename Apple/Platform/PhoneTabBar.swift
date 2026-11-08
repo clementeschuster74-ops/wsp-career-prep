@@ -172,7 +172,7 @@ private struct PhoneTabBar: View {
         // As the system's bar: press and slide across the tabs, the pill following the finger, and
         // letting go opens the tab under it; a tap is the same, without the slide.
         let lit = finger.map(index(at:)) ?? selected
-        let spring: Animation = reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.72)
+        let spring = Motion.resolved(Motion.morph, reduceMotion: reduceMotion)
         HStack(spacing: 0) {
             ForEach(Array(tabs.enumerated()), id: \.element.id) { i, tab in
                 label(tab, at: i, on: i == lit, pressed: finger != nil && i == lit)

@@ -91,6 +91,10 @@ struct AppShell: View {
     @State private var width: CGFloat = 0
     /// The welcome over the app: nil until this window's first place is known.
     @State private var welcome: Bool?
+    @AppStorage(SignIn.signedInKey) private var signedIn = false
+    @State private var showingSplash = true
+
+    private var revealed: Bool { !showingSplash && signedIn && welcome == false }
 
     var body: some View {
         ZStack {
@@ -112,11 +116,19 @@ struct AppShell: View {
                 }
             }
             // Behind the welcome the app is inert: no VoiceOver, no clicks, no keyboard shortcuts.
-            .accessibilityHidden(welcome != false)
-            .disabled(welcome != false)
-            .environment(\.shellRevealed, welcome == false)
+            .accessibilityHidden(!revealed)
+            .disabled(!revealed)
+            .environment(\.shellRevealed, revealed)
 
-            if welcome == nil {
+            if showingSplash {
+                BrandSplash()
+                    .transition(.opacity)
+                    .zIndex(1)
+            } else if !signedIn {
+                SignInView()
+                    .transition(.opacity)
+                    .zIndex(1)
+            } else if welcome == nil {
                 // One frame while restoration and an opening link settle the first place.
                 Color(Token.page).ignoresSafeArea()
             } else if welcome == true {
@@ -127,14 +139,21 @@ struct AppShell: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // The achievements earned while the app shows: one toast for any batch (BadgeWatcher.swift).
-        .badgeToasts(active: welcome == false)
-        .streakMoments(active: welcome == false)
+        .badgeToasts(active: revealed)
+        .streakMoments(active: revealed)
         .onChange(of: isRegularWidth) { _, regular in
             if regular { sidebarShown = true }
         }
         // A link while the app shows opens at once; one while the welcome is up waits for Enter.
         .onChange(of: router.pendingLink) {
-            if welcome == false { applyPendingLink() }
+            if revealed { applyPendingLink() }
+        }
+        .onChange(of: revealed) { _, visible in
+            if visible { applyPendingLink() }
+        }
+        .task {
+            do { try await Task.sleep(for: .milliseconds(1200)) } catch { return }
+            withAnimation(Motion.crossfade) { showingSplash = false }
         }
         .task {
             // Let RootView's restoration settle the first place.
@@ -145,15 +164,14 @@ struct AppShell: View {
             let due = ShellRules.welcomeDue(
                 seen: WelcomeGate.shown, linked: linked, page: router.page, paths: router.paths,
                 plan: router.showsPlan)
-            if !due { applyPendingLink() }
             welcome = due
         }
         // Menu > New conversation (⇧⌘O) and ⌘K act on the app, not on the welcome over it (on the
         // web the app, and its ⌘K, isn't there until the student enters).
         .focusedSceneValue(\.newConversation, newConversationCommand)
-        .focusedSceneValue(\.shellRevealed, welcome == false)
+        .focusedSceneValue(\.shellRevealed, revealed)
         .onChange(of: router.searching) { _, on in
-            if on, welcome != false { router.searching = false }
+            if on, !revealed { router.searching = false }
         }
         .animation(reduceMotion ? nil : Motion.reveal, value: welcome)
     }
@@ -219,7 +237,7 @@ struct AppShell: View {
 
     /// New conversation for the menu command, once the app shows.
     private var newConversationCommand: (@MainActor () -> Void)? {
-        welcome == false ? newConversation : nil
+        revealed ? newConversation : nil
     }
 
     /// Opens the link RootView held, once.

@@ -98,7 +98,6 @@ private struct PathBanner: View {
                 if !stage.about.isEmpty {
                     Text(verbatim: stage.about)
                         .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                        .opacity(0.9)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

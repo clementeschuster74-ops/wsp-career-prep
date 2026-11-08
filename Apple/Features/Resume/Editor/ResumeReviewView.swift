@@ -743,7 +743,7 @@ struct ResumeReviewView: View {
 
     private func labeled(_ label: String, _ value: String?) -> some View {
         let written: String? = value?.isEmpty == false ? value : nil
-        return Text("\(Text(verbatim: "\(label): ").foregroundStyle(.muted))\(Text(verbatim: written ?? "Nothing").italic(written == nil))")
+        return Text("\(Text(verbatim: "\(label): ").foregroundStyle(.muted))\(Text(verbatim: written ?? "Nothing").foregroundStyle(written == nil ? .muted : .primary))")
             .font(Self.secondary)
     }
 
@@ -1169,11 +1169,8 @@ private struct ResumeCheckGroup: View {
     /// The quotes a check was judged on (`checklistEvidenceMarkup`).
     @ViewBuilder private func evidence(_ item: JSONValue) -> some View {
         ForEach(Array((item["evidence"]?.items ?? []).compactMap { $0["quote"]?.textValue }.enumerated()), id: \.offset) { _, quote in
-            Text(quote.isEmpty ? "No value entered" : quote)
-                .italic()
+            Text(quote.isEmpty ? "No value entered" : "“\(quote)”")
                 .foregroundStyle(.cardBody)
-                .padding(.leading, 12)
-                .overlay(alignment: .leading) { Rectangle().fill(Color.cardBorder).frame(width: 2) }
         }
     }
 
