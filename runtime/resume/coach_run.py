@@ -13,6 +13,7 @@ _LOCK = Lock()
 # ponytail: process-local, 12-run ceiling; shared storage only if this becomes a multi-worker service.
 _RUNS = {}
 MAX_RUNS = 12
+MAX_RUNS_PER_VISITOR = 3  # so one hosted visitor can't hold every run slot
 MAX_CALLS = 6
 MAX_REVIEW_CALLS = 2
 MAX_VERSIONS = 3
@@ -101,7 +102,7 @@ def _public(run):
             **deepcopy(run.get("result", {}))}
 
 
-def create(data):
+def create(data, visitor=""):
     permission = edits.permission_mode(data)
     resume = validate_resume(data.get("resume"))
     if data.get("proposal") is not None and permission == "read-only":
@@ -111,8 +112,10 @@ def create(data):
         for key, run in list(_RUNS.items()):
             if not run["busy"] and (now - run["created"] > TTL_SECONDS or (run["state"] in {"editing", "checking", "reviewing"} and now > run["deadline"])):
                 del _RUNS[key]
-        if len(_RUNS) >= MAX_RUNS:
-            removable = [key for key, run in _RUNS.items() if not run["busy"] and run["state"] in {"ready", "complete", "cancelled", "failed"}]
+        mine = [key for key, run in _RUNS.items() if visitor and run.get("visitor") == visitor]
+        if len(mine) >= MAX_RUNS_PER_VISITOR or len(_RUNS) >= MAX_RUNS:
+            pool = mine if len(mine) >= MAX_RUNS_PER_VISITOR else list(_RUNS)
+            removable = [key for key in pool if not _RUNS[key]["busy"] and _RUNS[key]["state"] in {"ready", "complete", "cancelled", "failed"}]
             if removable:
                 del _RUNS[removable[0]]
             else:
@@ -121,7 +124,7 @@ def create(data):
         run = {"id": run_id, "created": now, "deadline": now + (REVIEW_SECONDS if data.get("proposal") else RUN_SECONDS),
                "state": "checking" if data.get("proposal") else "editing", "sequence": 0,
                "busy": False, "versions": 0, "calls": 0, "data": deepcopy({**data, "resume": resume}),
-               "reviewedDrafts": {}, "feedback": None, "lastSequence": None, "lastResponse": None}
+               "reviewedDrafts": {}, "feedback": None, "lastSequence": None, "lastResponse": None, "visitor": visitor}
         _RUNS[run_id] = run
         return _public(run)
 

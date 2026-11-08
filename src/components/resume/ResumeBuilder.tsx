@@ -160,14 +160,14 @@ export function ResumeBuilder({
                   </>
                 ) : origin ? (
                   <>
-                    Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your
-                    saved resumes remain on this computer.
+                    Open the Wall Street Prep workspace launcher in the interview folder, then
+                    reconnect. Your saved resumes remain on this computer.
                   </>
                 ) : (
                   <>
                     This HTML was opened directly as a file, so its protected editor cannot load.
-                    Double-click “Start WSP Workspace.command” in this folder and use the workspace
-                    tab it opens. Your saved resumes remain on this computer.
+                    Double-click the Wall Street Prep workspace launcher in this folder and use the
+                    workspace tab it opens. Your saved resumes remain on this computer.
                   </>
                 )}
               </p>

@@ -1,0 +1,2231 @@
+{
+ "summary": {
+  "resumes": 50,
+  "scored": 49,
+  "notScored": [
+   "demo-10-derek-lawson"
+  ],
+  "spearman": 0.89,
+  "spearmanGrade": {
+   "ours": 0.93,
+   "ref": 0.89,
+   "refOriginal": 0.85
+  },
+  "meanAbsDiff": 18.4,
+  "maxAbsDiff": 41,
+  "within15": 0.41,
+  "gates": {
+   "spearman": 0.8,
+   "meanAbsDiff": 10,
+   "within15": 0.9
+  },
+  "failed": [
+   "meanAbsDiff",
+   "within15"
+  ]
+ },
+ "rows": [
+  {
+   "id": "demo-01-avery-lin",
+   "set": "test-resumes",
+   "grade": 10,
+   "layout": "wsp-docx",
+   "format": "docx",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 30
+   },
+   "refOriginal": 98,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 18
+   },
+   "refExport": 100,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 20
+   },
+   "keywords": [
+    "financial modeling",
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "precedent transactions",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "investment banking",
+    "private equity",
+    "client presentations"
+   ],
+   "ref": 100,
+   "before": null
+  },
+  {
+   "id": "demo-02-mei-tanaka",
+   "set": "test-resumes",
+   "grade": 6,
+   "layout": "sidebar-pdf",
+   "format": "pdf",
+   "ours": 93,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 23
+   },
+   "refOriginal": 66,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 10
+   },
+   "refExport": 67,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 11
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "investment banking"
+   ],
+   "ref": 67,
+   "before": null
+  },
+  {
+   "id": "demo-03-brandon-mills",
+   "set": "test-resumes",
+   "grade": 2,
+   "layout": "paragraph-pdf",
+   "format": "pdf",
+   "ours": 75,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 24,
+    "text": 15,
+    "content": 8
+   },
+   "refOriginal": 50,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 8,
+    "recruiter": 7
+   },
+   "refExport": 50,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 8,
+    "recruiter": 7
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "investment banking"
+   ],
+   "ref": 50,
+   "before": null
+  },
+  {
+   "id": "demo-04-ethan-park",
+   "set": "test-resumes",
+   "grade": 9,
+   "layout": "arial-docx",
+   "format": "docx",
+   "ours": 99,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 29
+   },
+   "refOriginal": 78,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 14
+   },
+   "refExport": 80,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 16
+   },
+   "keywords": [
+    "M&A",
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Capital IQ",
+    "private equity"
+   ],
+   "ref": 80,
+   "before": null
+  },
+  {
+   "id": "demo-05-brianna-cole",
+   "set": "test-resumes",
+   "grade": 4,
+   "layout": "dingbat-pdf",
+   "format": "pdf",
+   "ours": 82,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 12,
+    "entries": 25,
+    "text": 15,
+    "content": 15
+   },
+   "refOriginal": 49,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 11,
+    "recruiter": 3
+   },
+   "refExport": 49,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 11,
+    "recruiter": 3
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "investment banking"
+   ],
+   "ref": 49,
+   "before": null
+  },
+  {
+   "id": "demo-06-grace-holloway",
+   "set": "test-resumes",
+   "grade": 7,
+   "layout": "table-contact-docx",
+   "format": "docx",
+   "ours": 95,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 25
+   },
+   "refOriginal": 71,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 15
+   },
+   "refExport": 72,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 16
+   },
+   "keywords": [
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "private equity"
+   ],
+   "ref": 72,
+   "before": null
+  },
+  {
+   "id": "demo-07-cody-harmon",
+   "set": "test-resumes",
+   "grade": 1,
+   "layout": "plain-text-pdf",
+   "format": "pdf",
+   "ours": 64,
+   "notScored": null,
+   "components": {
+    "contact": 8,
+    "sections": 11,
+    "entries": 25,
+    "text": 15,
+    "content": 5
+   },
+   "refOriginal": 35,
+   "refOriginalParts": {
+    "contact": 8,
+    "sections": 4,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 8,
+    "recruiter": 5
+   },
+   "refExport": 34,
+   "refExportParts": {
+    "contact": 8,
+    "sections": 4,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 8,
+    "recruiter": 4
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "investment banking"
+   ],
+   "ref": 34,
+   "before": null
+  },
+  {
+   "id": "demo-08-sofia-delgado",
+   "set": "test-resumes",
+   "grade": 9,
+   "layout": "wsp-pdf",
+   "format": "pdf",
+   "ours": 98,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 28
+   },
+   "refOriginal": 87,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 24,
+    "recruiter": 18
+   },
+   "refExport": 88,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 24,
+    "recruiter": 19
+   },
+   "keywords": [
+    "financial modeling",
+    "valuation",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ",
+    "investment banking"
+   ],
+   "ref": 88,
+   "before": null
+  },
+  {
+   "id": "demo-09-kevin-osei",
+   "set": "test-resumes",
+   "grade": 5,
+   "layout": "inline-pdf",
+   "format": "pdf",
+   "ours": 92,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 22
+   },
+   "refOriginal": 56,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 6,
+    "keywords": 13,
+    "recruiter": 2
+   },
+   "refExport": 56,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 6,
+    "keywords": 13,
+    "recruiter": 2
+   },
+   "keywords": [
+    "financial modeling",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Bloomberg"
+   ],
+   "ref": 56,
+   "before": null
+  },
+  {
+   "id": "demo-10-derek-lawson",
+   "set": "test-resumes",
+   "grade": 3,
+   "layout": "scan-pdf",
+   "format": "pdf",
+   "ours": null,
+   "notScored": "import failed: EMPTY_FILE",
+   "components": {},
+   "refOriginal": 0,
+   "refOriginalParts": {
+    "contact": 0,
+    "sections": 0,
+    "entries": 0,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 0
+   },
+   "refExport": null,
+   "refExportParts": {},
+   "keywords": [],
+   "before": null
+  },
+  {
+   "id": "demo-11-jonah-whitfield",
+   "set": "test-resumes",
+   "grade": 10,
+   "layout": "wsp-pdf",
+   "format": "pdf",
+   "ours": 99,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 29
+   },
+   "refOriginal": 94,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 29,
+    "recruiter": 20
+   },
+   "refExport": 94,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 29,
+    "recruiter": 20
+   },
+   "keywords": [
+    "DCF",
+    "LBO",
+    "M&A",
+    "pitch books",
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "Capital IQ",
+    "FactSet",
+    "investment banking",
+    "merger model"
+   ],
+   "ref": 94,
+   "before": null
+  },
+  {
+   "id": "demo-12-nathan-pierce",
+   "set": "test-resumes",
+   "grade": 4,
+   "layout": "table-body-docx",
+   "format": "docx",
+   "ours": 87,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 17
+   },
+   "refOriginal": 58,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 8,
+    "recruiter": 10
+   },
+   "refExport": 57,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 8,
+    "recruiter": 9
+   },
+   "keywords": [
+    "financial modeling",
+    "Excel",
+    "investment banking"
+   ],
+   "ref": 57,
+   "before": null
+  },
+  {
+   "id": "demo-13-hannah-weiss",
+   "set": "test-resumes",
+   "grade": 8,
+   "layout": "header-contact-docx",
+   "format": "docx",
+   "ours": 98,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 28
+   },
+   "refOriginal": 66,
+   "refOriginalParts": {
+    "contact": 2,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 15
+   },
+   "refExport": 80,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 19,
+    "recruiter": 16
+   },
+   "keywords": [
+    "comparable companies",
+    "precedent transactions",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Capital IQ",
+    "investment banking"
+   ],
+   "ref": 80,
+   "before": null
+  },
+  {
+   "id": "demo-14-riley-novak",
+   "set": "test-resumes",
+   "grade": 1,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 63,
+   "notScored": null,
+   "components": {
+    "contact": 9,
+    "sections": 15,
+    "entries": 16,
+    "text": 15,
+    "content": 8
+   },
+   "refOriginal": 34,
+   "refOriginalParts": {
+    "contact": 9,
+    "sections": 10,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 5
+   },
+   "refExport": null,
+   "refExportParts": {},
+   "keywords": [],
+   "ref": 34,
+   "before": null
+  },
+  {
+   "id": "demo-15-carlos-rivera",
+   "set": "test-resumes",
+   "grade": 6,
+   "layout": "mixed-format-docx",
+   "format": "docx",
+   "ours": 96,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 26
+   },
+   "refOriginal": 67,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 8,
+    "recruiter": 15
+   },
+   "refExport": 67,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 8,
+    "recruiter": 15
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "Capital IQ"
+   ],
+   "ref": 67,
+   "before": null
+  },
+  {
+   "id": "demo-16-kayla-simmons",
+   "set": "test-resumes",
+   "grade": 2,
+   "layout": "keyword-table-docx",
+   "format": "docx",
+   "ours": 81,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 23,
+    "text": 15,
+    "content": 13
+   },
+   "refOriginal": 80,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 35,
+    "recruiter": 7
+   },
+   "refExport": 77,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 35,
+    "recruiter": 4
+   },
+   "keywords": [
+    "financial modeling",
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "pitch books",
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "investment banking",
+    "private equity"
+   ],
+   "ref": 77,
+   "before": null
+  },
+  {
+   "id": "demo-17-rahul-mehta",
+   "set": "test-resumes",
+   "grade": 8,
+   "layout": "dates-left-pdf",
+   "format": "pdf",
+   "ours": 98,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 28
+   },
+   "refOriginal": 77,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 16,
+    "recruiter": 16
+   },
+   "refExport": 77,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 16,
+    "recruiter": 16
+   },
+   "keywords": [
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "Capital IQ",
+    "Bloomberg",
+    "capital markets"
+   ],
+   "ref": 77,
+   "before": null
+  },
+  {
+   "id": "demo-18-olivia-bennett",
+   "set": "test-resumes",
+   "grade": 5,
+   "layout": "two-column-docx",
+   "format": "docx",
+   "ours": 89,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 19
+   },
+   "refOriginal": 69,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 13
+   },
+   "refExport": 64,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 8
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "private equity"
+   ],
+   "ref": 64,
+   "before": null
+  },
+  {
+   "id": "demo-19-ashley-nguyen",
+   "set": "test-resumes",
+   "grade": 3,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 76,
+   "notScored": null,
+   "components": {
+    "contact": 12,
+    "sections": 8,
+    "entries": 25,
+    "text": 14,
+    "content": 17
+   },
+   "refOriginal": 35,
+   "refOriginalParts": {
+    "contact": 11,
+    "sections": 4,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 8,
+    "recruiter": 0
+   },
+   "refExport": 35,
+   "refExportParts": {
+    "contact": 11,
+    "sections": 4,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 8,
+    "recruiter": 0
+   },
+   "keywords": [
+    "Excel",
+    "accounting",
+    "investment banking"
+   ],
+   "ref": 35,
+   "before": null
+  },
+  {
+   "id": "demo-20-tyler-brooks",
+   "set": "test-resumes",
+   "grade": 7,
+   "layout": "footer-contact-pdf",
+   "format": "pdf",
+   "ours": 98,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 28
+   },
+   "refOriginal": 88,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 27,
+    "recruiter": 16
+   },
+   "refExport": 88,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 27,
+    "recruiter": 16
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "M&A",
+    "comparable companies",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "Capital IQ",
+    "investment banking",
+    "client presentations"
+   ],
+   "ref": 88,
+   "before": null
+  },
+  {
+   "id": "bench-a-01-elena-marchetti",
+   "set": "set-a",
+   "grade": 9,
+   "layout": "banker-pdf",
+   "format": "pdf",
+   "ours": 99,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 29
+   },
+   "refOriginal": 94,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 14
+   },
+   "refExport": 95,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 15
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "precedent transactions",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "investment banking",
+    "merger model"
+   ],
+   "ref": 95,
+   "before": null
+  },
+  {
+   "id": "bench-a-02-daniel-brandt",
+   "set": "set-a",
+   "grade": 8,
+   "layout": "jake-pdf",
+   "format": "pdf",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 30
+   },
+   "refOriginal": 93,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 32,
+    "recruiter": 16
+   },
+   "refExport": 93,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 32,
+    "recruiter": 16
+   },
+   "keywords": [
+    "DCF",
+    "LBO",
+    "M&A",
+    "comparable companies",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "Capital IQ",
+    "investment banking",
+    "private equity",
+    "merger model",
+    "client presentations"
+   ],
+   "ref": 93,
+   "before": null
+  },
+  {
+   "id": "bench-a-03-sophie-lindqvist",
+   "set": "set-a",
+   "grade": 9,
+   "layout": "firm-docx",
+   "format": "docx",
+   "ours": 99,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 29
+   },
+   "refOriginal": 88,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 29,
+    "recruiter": 14
+   },
+   "refExport": 89,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 29,
+    "recruiter": 15
+   },
+   "keywords": [
+    "DCF",
+    "LBO",
+    "M&A",
+    "comparable companies",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "Capital IQ",
+    "FactSet",
+    "investment banking",
+    "merger model"
+   ],
+   "ref": 89,
+   "before": null
+  },
+  {
+   "id": "bench-a-04-marcus-webb",
+   "set": "set-a",
+   "grade": 8,
+   "layout": "twocol-pdf",
+   "format": "pdf",
+   "ours": 95,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 12,
+    "entries": 25,
+    "text": 15,
+    "content": 28
+   },
+   "refOriginal": 95,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 32,
+    "recruiter": 18
+   },
+   "refExport": 97,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 32,
+    "recruiter": 20
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "precedent transactions",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Capital IQ",
+    "Bloomberg",
+    "capital markets",
+    "investment banking",
+    "merger model"
+   ],
+   "ref": 97,
+   "before": null
+  },
+  {
+   "id": "bench-a-05-aisha-rahman",
+   "set": "set-a",
+   "grade": 10,
+   "layout": "banker-docx",
+   "format": "docx",
+   "ours": 99,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 29
+   },
+   "refOriginal": 98,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 18
+   },
+   "refExport": 99,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 19
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "pitch books",
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "financial statements",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "investment banking",
+    "private equity"
+   ],
+   "ref": 99,
+   "before": null
+  },
+  {
+   "id": "bench-a-06-tyler-hanrahan",
+   "set": "set-a",
+   "grade": 6,
+   "layout": "table-contact-docx",
+   "format": "docx",
+   "ours": 88,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 20
+   },
+   "refOriginal": 71,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 8,
+    "keywords": 13,
+    "recruiter": 16
+   },
+   "refExport": 70,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 9,
+    "dates": 8,
+    "keywords": 13,
+    "recruiter": 16
+   },
+   "keywords": [
+    "DCF",
+    "comparable companies",
+    "Excel",
+    "PowerPoint",
+    "Bloomberg"
+   ],
+   "ref": 70,
+   "before": null
+  },
+  {
+   "id": "bench-a-07-grace-odom",
+   "set": "set-a",
+   "grade": 5,
+   "layout": "header-contact-docx",
+   "format": "docx",
+   "ours": 91,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 25,
+    "text": 14,
+    "content": 24
+   },
+   "refOriginal": 48,
+   "refOriginalParts": {
+    "contact": 2,
+    "sections": 6,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 8,
+    "recruiter": 12
+   },
+   "refExport": 60,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 6,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 8,
+    "recruiter": 12
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "FactSet"
+   ],
+   "ref": 60,
+   "before": null
+  },
+  {
+   "id": "bench-a-08-jordan-castellano",
+   "set": "set-a",
+   "grade": 6,
+   "layout": "table-body-docx",
+   "format": "docx",
+   "ours": 92,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 24
+   },
+   "refOriginal": 67,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 11,
+    "recruiter": 13
+   },
+   "refExport": 67,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 11,
+    "recruiter": 13
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Capital IQ"
+   ],
+   "ref": 67,
+   "before": null
+  },
+  {
+   "id": "bench-a-09-megan-flaherty",
+   "set": "set-a",
+   "grade": 5,
+   "layout": "dates-left-pdf",
+   "format": "pdf",
+   "ours": 92,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 23,
+    "text": 15,
+    "content": 26
+   },
+   "refOriginal": 60,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 4,
+    "keywords": 11,
+    "recruiter": 11
+   },
+   "refExport": 59,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 4,
+    "keywords": 11,
+    "recruiter": 10
+   },
+   "keywords": [
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "Bloomberg"
+   ],
+   "ref": 59,
+   "before": null
+  },
+  {
+   "id": "bench-a-10-ryan-takahashi",
+   "set": "set-a",
+   "grade": 6,
+   "layout": "two-page-pdf",
+   "format": "pdf",
+   "ours": 89,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 11,
+    "entries": 25,
+    "text": 15,
+    "content": 23
+   },
+   "refOriginal": 80,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 21,
+    "recruiter": 15
+   },
+   "refExport": 80,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 9,
+    "keywords": 21,
+    "recruiter": 15
+   },
+   "keywords": [
+    "financial modeling",
+    "valuation",
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ"
+   ],
+   "ref": 80,
+   "before": null
+  },
+  {
+   "id": "bench-a-11-chad-burroughs",
+   "set": "set-a",
+   "grade": 3,
+   "layout": "keyword-table-docx",
+   "format": "docx",
+   "ours": 89,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 19
+   },
+   "refOriginal": 88,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 8,
+    "keywords": 35,
+    "recruiter": 12
+   },
+   "refExport": 85,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 8,
+    "keywords": 35,
+    "recruiter": 9
+   },
+   "keywords": [
+    "financial modeling",
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "pitch books",
+    "due diligence",
+    "Excel",
+    "accounting",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "capital markets",
+    "investment banking",
+    "private equity"
+   ],
+   "ref": 85,
+   "before": null
+  },
+  {
+   "id": "bench-a-12-brianna-kowalczyk",
+   "set": "set-a",
+   "grade": 2,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 61,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 5,
+    "entries": 21,
+    "text": 14,
+    "content": 8
+   },
+   "refOriginal": 34,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 0,
+    "entries": 10,
+    "dates": 3,
+    "keywords": 3,
+    "recruiter": 4
+   },
+   "refExport": 34,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 0,
+    "entries": 10,
+    "dates": 3,
+    "keywords": 3,
+    "recruiter": 4
+   },
+   "keywords": [
+    "Excel"
+   ],
+   "ref": 34,
+   "before": null
+  },
+  {
+   "id": "bench-a-13-dylan-pruitt",
+   "set": "set-a",
+   "grade": 2,
+   "layout": "plain-text-pdf",
+   "format": "pdf",
+   "ours": 71,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 18,
+    "text": 10,
+    "content": 13
+   },
+   "refOriginal": 40,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 7
+   },
+   "refExport": 39,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 8,
+    "entries": 10,
+    "dates": 2,
+    "keywords": 0,
+    "recruiter": 4
+   },
+   "keywords": [],
+   "ref": 39,
+   "before": null
+  },
+  {
+   "id": "bench-a-14-hailey-moreno",
+   "set": "set-a",
+   "grade": 1,
+   "layout": "paragraph-pdf",
+   "format": "pdf",
+   "ours": 53,
+   "notScored": null,
+   "components": {
+    "contact": 11,
+    "sections": 10,
+    "entries": 12,
+    "text": 4,
+    "content": 16
+   },
+   "refOriginal": 34,
+   "refOriginalParts": {
+    "contact": 12,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 4
+   },
+   "refExport": 38,
+   "refExportParts": {
+    "contact": 12,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 0,
+    "recruiter": 8
+   },
+   "keywords": [],
+   "ref": 38,
+   "before": null
+  },
+  {
+   "id": "bench-a-15-trevor-gaines",
+   "set": "set-a",
+   "grade": 3,
+   "layout": "mixed-format-docx",
+   "format": "docx",
+   "ours": 70,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 12,
+    "entries": 24,
+    "text": 15,
+    "content": 4
+   },
+   "refOriginal": 48,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 5,
+    "recruiter": 7
+   },
+   "refExport": 47,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 1,
+    "keywords": 5,
+    "recruiter": 6
+   },
+   "keywords": [
+    "Excel",
+    "investment banking"
+   ],
+   "ref": 47,
+   "before": null
+  },
+  {
+   "id": "bench-b-01-leila-haddad",
+   "set": "set-b",
+   "grade": 9,
+   "layout": "banker-docx",
+   "format": "docx",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 30
+   },
+   "refOriginal": 99,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 19
+   },
+   "refExport": 100,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 20
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "precedent transactions",
+    "pitch books",
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "investment banking",
+    "private equity",
+    "merger model",
+    "client presentations"
+   ],
+   "ref": 100,
+   "before": null
+  },
+  {
+   "id": "bench-b-02-caleb-strand",
+   "set": "set-b",
+   "grade": 10,
+   "layout": "jake-pdf",
+   "format": "pdf",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 30
+   },
+   "refOriginal": 98,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 18
+   },
+   "refExport": 99,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 19
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "precedent transactions",
+    "due diligence",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "investment banking",
+    "merger model"
+   ],
+   "ref": 99,
+   "before": null
+  },
+  {
+   "id": "bench-b-03-imran-qureshi",
+   "set": "set-b",
+   "grade": 9,
+   "layout": "ligature-pdf",
+   "format": "pdf",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 30
+   },
+   "refOriginal": 98,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 18
+   },
+   "refExport": 100,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 35,
+    "recruiter": 20
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ",
+    "FactSet",
+    "investment banking",
+    "merger model",
+    "client presentations"
+   ],
+   "ref": 100,
+   "before": null
+  },
+  {
+   "id": "bench-b-04-sienna-aldridge",
+   "set": "set-b",
+   "grade": 8,
+   "layout": "dates-left-pdf",
+   "format": "pdf",
+   "ours": 97,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 12,
+    "entries": 25,
+    "text": 15,
+    "content": 30
+   },
+   "refOriginal": 94,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 34,
+    "recruiter": 15
+   },
+   "refExport": 95,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 34,
+    "recruiter": 16
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ",
+    "FactSet",
+    "Bloomberg",
+    "investment banking",
+    "merger model"
+   ],
+   "ref": 95,
+   "before": null
+  },
+  {
+   "id": "bench-b-05-tomas-brandvold",
+   "set": "set-b",
+   "grade": 8,
+   "layout": "textbox-header-docx",
+   "format": "docx",
+   "ours": 100,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 30
+   },
+   "refOriginal": 92,
+   "refOriginalParts": {
+    "contact": 12,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 32,
+    "recruiter": 18
+   },
+   "refExport": 93,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 32,
+    "recruiter": 16
+   },
+   "keywords": [
+    "valuation",
+    "DCF",
+    "LBO",
+    "M&A",
+    "comparable companies",
+    "pitch books",
+    "Excel",
+    "PowerPoint",
+    "Capital IQ",
+    "investment banking",
+    "private equity",
+    "merger model"
+   ],
+   "ref": 93,
+   "before": null
+  },
+  {
+   "id": "bench-b-06-mei-lin-zhao",
+   "set": "set-b",
+   "grade": 5,
+   "layout": "icons-pdf",
+   "format": "pdf",
+   "ours": 95,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 25
+   },
+   "refOriginal": 70,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 14
+   },
+   "refExport": 71,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 11,
+    "recruiter": 15
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "Bloomberg"
+   ],
+   "ref": 71,
+   "before": null
+  },
+  {
+   "id": "bench-b-07-rafael-ostrander",
+   "set": "set-b",
+   "grade": 7,
+   "layout": "sidebar-color-pdf",
+   "format": "pdf",
+   "ours": 92,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 24
+   },
+   "refOriginal": 71,
+   "refOriginalParts": {
+    "contact": 11,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 13,
+    "recruiter": 17
+   },
+   "refExport": 72,
+   "refExportParts": {
+    "contact": 11,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 13,
+    "recruiter": 18
+   },
+   "keywords": [
+    "valuation",
+    "Excel",
+    "PowerPoint",
+    "Capital IQ",
+    "Bloomberg"
+   ],
+   "ref": 72,
+   "before": null
+  },
+  {
+   "id": "bench-b-08-kwame-boateng",
+   "set": "set-b",
+   "grade": 6,
+   "layout": "crammed-pdf",
+   "format": "pdf",
+   "ours": 93,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 24,
+    "text": 15,
+    "content": 24
+   },
+   "refOriginal": 92,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 27,
+    "recruiter": 20
+   },
+   "refExport": null,
+   "refExportParts": {},
+   "keywords": [
+    "financial modeling",
+    "valuation",
+    "DCF",
+    "LBO",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Capital IQ",
+    "merger model"
+   ],
+   "ref": 92,
+   "before": null
+  },
+  {
+   "id": "bench-b-09-brianna-foxworth",
+   "set": "set-b",
+   "grade": 5,
+   "layout": "image-headings-docx",
+   "format": "docx",
+   "ours": 95,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 25
+   },
+   "refOriginal": 52,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 0,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 5,
+    "recruiter": 12
+   },
+   "refExport": 59,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 5,
+    "recruiter": 9
+   },
+   "keywords": [
+    "Excel",
+    "PowerPoint"
+   ],
+   "ref": 59,
+   "before": null
+  },
+  {
+   "id": "bench-b-10-andrew-pellerin",
+   "set": "set-b",
+   "grade": 6,
+   "layout": "banker-pdf",
+   "format": "pdf",
+   "ours": 97,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 27
+   },
+   "refOriginal": 82,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 27,
+    "recruiter": 15
+   },
+   "refExport": 83,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 27,
+    "recruiter": 16
+   },
+   "keywords": [
+    "financial modeling",
+    "valuation",
+    "DCF",
+    "comparable companies",
+    "Excel",
+    "PowerPoint",
+    "accounting",
+    "financial statements",
+    "Bloomberg",
+    "client presentations"
+   ],
+   "ref": 83,
+   "before": null
+  },
+  {
+   "id": "bench-b-11-dylan-mckee",
+   "set": "set-b",
+   "grade": 3,
+   "layout": "no-headings-pdf",
+   "format": "pdf",
+   "ours": 80,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 12
+   },
+   "refOriginal": 34,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 0,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 5,
+    "recruiter": 0
+   },
+   "refExport": 42,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 8,
+    "entries": 10,
+    "dates": 5,
+    "keywords": 5,
+    "recruiter": 0
+   },
+   "keywords": [
+    "Excel",
+    "investment banking"
+   ],
+   "ref": 42,
+   "before": null
+  },
+  {
+   "id": "bench-b-12-shelby-truong",
+   "set": "set-b",
+   "grade": 3,
+   "layout": "bullets-only-pdf",
+   "format": "pdf",
+   "ours": 73,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 12,
+    "text": 15,
+    "content": 18
+   },
+   "refOriginal": 49,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 0,
+    "recruiter": 5
+   },
+   "refExport": 49,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 0,
+    "recruiter": 5
+   },
+   "keywords": [],
+   "ref": 49,
+   "before": null
+  },
+  {
+   "id": "bench-b-13-marvin-gaudet",
+   "set": "set-b",
+   "grade": 2,
+   "layout": "plain-docx",
+   "format": "docx",
+   "ours": 72,
+   "notScored": null,
+   "components": {
+    "contact": 13,
+    "sections": 15,
+    "entries": 25,
+    "text": 12,
+    "content": 7
+   },
+   "refOriginal": 38,
+   "refOriginalParts": {
+    "contact": 14,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 3,
+    "recruiter": 3
+   },
+   "refExport": 38,
+   "refExportParts": {
+    "contact": 14,
+    "sections": 8,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 3,
+    "recruiter": 3
+   },
+   "keywords": [
+    "investment banking"
+   ],
+   "ref": 38,
+   "before": null
+  },
+  {
+   "id": "bench-b-14-gabriel-ferreira",
+   "set": "set-b",
+   "grade": 4,
+   "layout": "wso-docx",
+   "format": "docx",
+   "ours": 95,
+   "notScored": null,
+   "components": {
+    "contact": 15,
+    "sections": 15,
+    "entries": 25,
+    "text": 15,
+    "content": 25
+   },
+   "refOriginal": 72,
+   "refOriginalParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 13,
+    "recruiter": 14
+   },
+   "refExport": 73,
+   "refExportParts": {
+    "contact": 15,
+    "sections": 10,
+    "entries": 10,
+    "dates": 10,
+    "keywords": 13,
+    "recruiter": 15
+   },
+   "keywords": [
+    "financial modeling",
+    "DCF",
+    "LBO",
+    "Excel",
+    "investment banking"
+   ],
+   "ref": 73,
+   "before": null
+  },
+  {
+   "id": "bench-b-15-tyler-binks",
+   "set": "set-b",
+   "grade": 1,
+   "layout": "plain-text-pdf",
+   "format": "pdf",
+   "ours": 57,
+   "notScored": null,
+   "components": {
+    "contact": 10,
+    "sections": 15,
+    "entries": 12,
+    "text": 8,
+    "content": 12
+   },
+   "refOriginal": 33,
+   "refOriginalParts": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 3,
+    "recruiter": 0
+   },
+   "refExport": 33,
+   "refExportParts": {
+    "contact": 10,
+    "sections": 10,
+    "entries": 10,
+    "dates": 0,
+    "keywords": 3,
+    "recruiter": 0
+   },
+   "keywords": [
+    "investment banking"
+   ],
+   "ref": 33,
+   "before": null
+  }
+ ]
+}

@@ -17,10 +17,10 @@ SPELLING = [
 result = validate({"ratings": RATINGS, "spelling": SPELLING}, FRAGMENTS)
 assert [item["word"] for item in result["spelling"]] == ["modle", "recieved"], result["spelling"]
 assert result["ratings"]["impact"]["reason"] == "Clear."
-assert result["quality"] == 92, result["quality"]  # 100 minus 4 per misspelling
+assert result["quality"] == 88, result["quality"]  # 100 minus 6 per misspelling
 extra = [{"nodeId": "b1", "field": "text", "word": word, "correction": "x"} for word in ("teh", "acheive", "levrage")]
 assert validate({"ratings": {**RATINGS, "polish": {"rating": 1, "reason": ""}}, "spelling": SPELLING + extra},
-                [{**FRAGMENTS[0], "text": FRAGMENTS[0]["text"] + " teh acheive levrage"}])["quality"] == 74  # 90, and five typos cost at most 16
+                [{**FRAGMENTS[0], "text": FRAGMENTS[0]["text"] + " teh acheive levrage"}])["quality"] == 56  # 80, and five typos cost at most 24
 FINDINGS = [
     {"criterion": "clarity", "nodeId": "b1", "field": "text", "problem": " Opens with a duty, not your own action. "},
     {"criterion": "structure", "nodeId": "", "field": "", "problem": "Headings read as one block."},  # Whole resume
@@ -106,5 +106,5 @@ assert any("not a date" in miss["problem"] and miss["nodeId"] and miss["field"] 
 wire = json.dumps(sent[0])
 for contact in ("Synthetic", "Quillstone", "privacy@example.invalid", "555-0187"):
     assert contact not in wire, "The parsed text carried contact details"
-assert "atsReadBack" in sent[0]["instructions"] and "quality-review-3" == quality_review.PROMPT_VERSION
+assert "atsReadBack" in sent[0]["instructions"] and "quality-review-5" == quality_review.PROMPT_VERSION and "Deal Skills" in sent[0]["instructions"]
 print("quality review sees the ATS read-back, masked")

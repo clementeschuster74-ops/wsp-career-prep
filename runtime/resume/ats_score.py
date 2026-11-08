@@ -13,9 +13,34 @@ import unicodedata
 
 from document_io import INVISIBLE_MARKS, _parse_pdf, _presentation, audit_with_page_fit, pdf_glyphs, printable
 from resume_import import _DATE, heading_kind
-from resume_core import MONTH_PATTERN, analyze_resume, display_entry_date, not_scored_reason, resolve_design, text_fragments, unread_parts, visible_node_ids
+from keyword_gaps import _phrases
+from resume_core import MONTH_PATTERN, _job_phrase_present, analyze_resume, parse_job, display_entry_date, not_scored_reason, resolve_design, text_fragments, unread_parts, visible_node_ids
 
-CONTACT_FIELDS = (("name", "Name", 4), ("email", "Email", 4), ("phone", "Phone", 3), ("address", "Location", 2), ("website", "Link", 2))
+CONTACT_FIELDS = (("name", "Name", 3), ("email", "Email", 3), ("phone", "Phone", 2), ("address", "Location", 1), ("website", "Link", 1))
+# Points per part. The read-back of the Builder's own PDF is nearly always clean, so it is under half the score: what
+# separates resumes in an ATS is whether they hold the role's hard skills (keywords, its largest part), then content.
+POINTS = {"contact": 10, "sections": 10, "entries": 15, "text": 10, "keywords": 30, "content": 25}
+# Hard skills an ATS search for the role uses when no job is saved: each a list of spellings that count as one skill.
+# Full points once half of them appear, or three quarters of a saved job's keywords.
+FIELD_SKILLS = {
+    "finance": (("financial modeling", "financial model", "financial modelling"), ("valuation",), ("DCF", "discounted cash flow"),
+                ("LBO", "leveraged buyout"), ("M&A", "mergers and acquisitions", "sell-side", "buy-side"),
+                ("comparable companies", "trading comps", "comps", "trading comparables"), ("precedent transactions", "precedent transaction"),
+                ("accretion/dilution", "accretion", "merger model"), ("three-statement", "3-statement", "financial statements"),
+                ("accounting",), ("due diligence",), ("pitch book", "pitch books", "pitchbook", "pitch materials"),
+                ("Excel",), ("PowerPoint",), ("Capital IQ", "CapIQ"), ("FactSet",), ("Bloomberg",),
+                ("capital markets", "IPO", "debt financing", "equity offering"), ("credit analysis", "credit risk", "leveraged finance"), ("equity research",),
+                ("private equity",), ("investment banking",), ("restructuring",), ("financial analysis", "industry research", "market research")),
+    "software": (("Python",), ("Java",), ("JavaScript", "TypeScript"), ("C++", "C#"), ("SQL",), ("Git",),
+                 ("AWS", "GCP", "Azure", "cloud"), ("React", "Node.js"), ("API", "APIs", "RESTful"), ("data structures",), ("algorithms",),
+                 ("unit tests", "testing", "CI/CD"), ("Linux",), ("Docker", "Kubernetes"), ("distributed systems",), ("machine learning",)),
+    "marketing": (("SEO",), ("SEM", "paid search", "paid media"), ("Google Analytics",), ("content marketing", "content strategy"),
+                  ("social media",), ("email marketing",), ("campaign", "campaigns"), ("brand", "branding"), ("market research",),
+                  ("A/B testing", "A/B test"), ("CRM", "HubSpot", "Salesforce"), ("copywriting",), ("conversion",), ("Excel",)),
+    "design": (("Figma",), ("Adobe Creative Suite", "Photoshop", "Illustrator", "InDesign"), ("user research",), ("wireframes", "wireframing"),
+               ("prototyping", "prototypes"), ("UX", "UI"), ("typography",), ("design systems", "design system"), ("usability testing",),
+               ("interaction design",), ("visual design",)),
+}
 # Parse points scale with what there is to read: a full resume has these headings, fields and words.
 FULL_HEADINGS, FULL_ENTRY_FIELDS, FULL_WORDS = 3, 6, 100
 READBACK_CHARS = 6000  # of the parsed text the quality review sees
@@ -30,9 +55,10 @@ BAD_GLYPHS = re.compile(r"\(cid:\d+\)|�|[\ue000-\uf8ff]")
 UNREAD = "Couldn't read from your file"
 DATE_HINT = "write Month YYYY, or a range such as Jun 2026 – Aug 2026 or Sep 2024 – Present"
 EXPLANATION = ("We export your resume to PDF, read that file back with this app's resume parser and compare what was "
-               "read with what you wrote: contact details (15 points), section headings (15), roles, schools and dates (25) "
-               "and readable text (15). Content checks (30) are 30% of the objective checks. Employers use many different "
-               "applicant tracking systems; this is a deterministic estimate of how cleanly the file parses, not a vendor's score.")
+               "read with what you wrote: contact details (10 points), section headings (10), roles, schools and dates (15) "
+               "and readable text (10). Keywords (30) are the hard skills an ATS searches for: your saved job's, or the core "
+               "skills for your field. Content checks (25) are 25% of the objective checks. Employers use many different "
+               "applicant tracking systems; this is a deterministic estimate, not a vendor's score.")
 
 
 def _norm(value: str) -> str:
@@ -96,7 +122,7 @@ def _contact(resume: dict, parsed: dict | None, rows: list) -> dict:
     if "contact" in unread_parts(resume):
         rows.extend(_row("contact", label, (personal or {}).get(field, "").strip() or None, None, None, UNREAD, personal and personal["id"], personal and field)
                     for field, label, _ in CONTACT_FIELDS)
-        return _component("contact", "Contact", 0, 15, UNREAD)
+        return _component("contact", "Contact", 0, POINTS["contact"], UNREAD)
     read = next((entry for section in (parsed or {}).get("sections", []) if section["type"] == "personal"
                  for entry in section.get("entries", [])), {})
     earned, missing, unread = 0, [], []
@@ -121,7 +147,7 @@ def _contact(resume: dict, parsed: dict | None, rows: list) -> dict:
         rows.append(_row("contact", label, expected, got or None, ok, cause, personal["id"], field))
     summary = "; ".join(filter(None, (f"{', '.join(missing).capitalize()} missing" if missing else "",
                                       f"{', '.join(unread).capitalize()} not read from your PDF" if unread else ""))) or "All contact details read"
-    return _component("contact", "Contact", earned, 15, summary)
+    return _component("contact", "Contact", earned, POINTS["contact"], summary)
 
 
 def _has_text(node: dict) -> bool:
@@ -153,7 +179,7 @@ def _sections(resume: dict, text: str, rows: list) -> dict:
         summary = f"{len(sections) - ok_count} of {_plural(len(sections), 'heading')} not recognized"
     else:
         summary = f"{_plural(ok_count, 'heading')} recognized" + ("; a full resume has Education, Experience and Skills" if ok_count < FULL_HEADINGS else "")
-    return _component("sections", "Section headings", 15 * ok_count / max(len(sections), FULL_HEADINGS - len(unread), 1), 15, summary)
+    return _component("sections", "Section headings", POINTS["sections"] * ok_count / max(len(sections), FULL_HEADINGS - len(unread), 1), POINTS["sections"], summary)
 
 
 def _words(*values: str) -> set[str]:
@@ -189,7 +215,7 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
     written = [entry for section in resume["sections"] if section["id"] not in unread for entry in section.get("entries", [])
                if entry.get("type") in {"education", "experience"} and entry["id"] in visible]
     matched = _pair_entries(written, read_entries)
-    checked = passed = dates_missed = others_missed = 0
+    checked = passed = dates_missed = dates_absent = others_missed = 0
     for index, entry in enumerate(written):
         kind = entry["type"]
         org = entry.get("organization", "").strip()
@@ -203,6 +229,11 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
                       if written_date and date_problem(written_date, today) == "not-a-date" else None)
         for field, label in (("organization", "school" if kind == "education" else "organization"), (second, second), ("date", "dates")):
             expected = entry.get(field, "").strip()
+            if not expected and field == "date" and (org or entry.get(second, "").strip()):
+                # Like a missing contact detail: a role or school without dates can't be placed on a timeline.
+                checked += 1
+                dates_absent += 1
+                rows.append(_row("entry", f"{name} — {label}", None, None, False, f"This {'school' if kind == 'education' else 'role'} has no dates, so a parser can't place it on a timeline; {DATE_HINT}", entry["id"], "date"))
             if not expected:
                 continue
             value = (got.get(field) or (got.get("role") or got.get("degree") if field == second else "") or "").strip()
@@ -229,8 +260,9 @@ def _entries(resume: dict, parsed: dict | None, today: date, rows: list) -> dict
         summary = "All roles, schools and dates read" + ("; a full resume has a school and a role" if checked < FULL_ENTRY_FIELDS else "")
     else:
         summary = ", ".join(filter(None, (f"{others_missed} name{'s' if others_missed != 1 else ''} or title{'s' if others_missed != 1 else ''} not read" if others_missed else "",
-                                          f"{_plural(dates_missed, 'date')} not readable" if dates_missed else "")))
-    return _component("entries", "Roles, schools and dates", 25 * passed / max(checked, FULL_ENTRY_FIELDS), 25, summary)
+                                          f"{_plural(dates_missed, 'date')} not readable" if dates_missed else "",
+                                          f"{_plural(dates_absent, 'date')} missing" if dates_absent else "")))
+    return _component("entries", "Roles, schools and dates", POINTS["entries"] * passed / max(checked, FULL_ENTRY_FIELDS), POINTS["entries"], summary)
 
 
 def _text(resume: dict, text: str, rows: list) -> dict:
@@ -270,7 +302,30 @@ def _text(resume: dict, text: str, rows: list) -> dict:
                                     f"{len(glyph_errors)} unreadable characters" if glyph_errors else "")))
     summary = ("No text to read" if not words else f"Only {_plural(len(words), 'word')} to read" if len(words) < FULL_WORDS and not missing
                else f"{round(100 * share)}% of words read" + (f", {flaws}" if flaws else "") if missing or flaws else "All text read")
-    return _component("text", "Readable text", 15 * share * min(1, len(words) / FULL_WORDS) - (2 if glyph_errors or unprintable else 0), 15, summary)
+    return _component("text", "Readable text", POINTS["text"] * share * min(1, len(words) / FULL_WORDS) - (2 if glyph_errors or unprintable else 0), POINTS["text"], summary)
+
+
+def _keywords(resume: dict, text: str) -> dict:
+    """Hard skills found in the text a parser read back: the saved job's keywords (as Check job match lists them), else the
+    core skills for the resume's field. Summary only, never a field row: a missing skill is a gap to fill with real
+    experience, not something the Coach may add."""
+    target = resume.get("target", {})
+    skills = []
+    try:  # a saved job too long or malformed to parse falls back to the field's skills
+        requirements = parse_job(target["jobText"]) if target.get("jobText", "").strip() else []
+    except ValueError:
+        requirements = []
+    for requirement in requirements:
+        if not requirement["excluded"] and requirement["kind"] == "hard" and requirement["category"] in {"must-have", "preferred", "tool"} and _phrases(requirement):
+            skills.append(tuple(_phrases(requirement)))
+    source, full = ("keywords from your saved job", 0.75) if skills else ("core skills for your field", 0.5)
+    text = _norm(text)  # one dash and quote style, as everywhere else in this module
+    skills = skills or list(FIELD_SKILLS.get(target.get("field", "finance"), FIELD_SKILLS["finance"]))
+    found = [names for names in skills if any(_job_phrase_present(name, text) for name in names)]
+    missing = [names[0] for names in skills if names not in found]
+    earned = POINTS["keywords"] * min(1, len(found) / max(1, full * len(skills)))
+    summary = f"{len(found)} of {len(skills)} {source} found" + (f"; missing, for example, {', '.join(missing[:3])}" if earned < POINTS["keywords"] - 0.5 else "")
+    return _component("keywords", "Keywords", earned, POINTS["keywords"], summary)
 
 
 def ats_read(resume: dict, pdf: bytes | None, objective_score: int | None, page_fit: dict | None, as_of: str) -> tuple[dict, str]:
@@ -286,16 +341,16 @@ def ats_read(resume: dict, pdf: bytes | None, objective_score: int | None, page_
         except Exception:  # A parser defect must not break analysis; it shows as an unread file.
             failed = True
     not_scored = not_scored_reason(resume)
-    content = (_component("content", "Content checks", 0, 30, f"Not scored: {not_scored}") if not_scored
-               else _component("content", "Content checks", objective_score * 0.30, 30, f"30% of the objective checks score ({objective_score})"))
+    content = (_component("content", "Content checks", 0, POINTS["content"], f"Not scored: {not_scored}") if not_scored
+               else _component("content", "Content checks", objective_score * POINTS["content"] / 100, POINTS["content"], f"{POINTS['content']}% of the objective checks score ({objective_score})"))
     if pdf is None or failed:
         cause = ("Text collides on a line in your resume, so there's no PDF for a parser to read" if pdf is None
                  else "This app's parser couldn't read the exported PDF")
         rows.append(_row("text", "Exported PDF", None, None, False, cause, (page_fit or {}).get("nodeId"), (page_fit or {}).get("field")))
-        components = [_component(cid, label, 0, maximum, "Not read: no readable PDF") for cid, label, maximum in
-                      (("contact", "Contact", 15), ("sections", "Section headings", 15), ("entries", "Roles, schools and dates", 25), ("text", "Readable text", 15))]
+        components = [_component(cid, label, 0, POINTS[cid], "Not read: no readable PDF") for cid, label in
+                      (("contact", "Contact"), ("sections", "Section headings"), ("entries", "Roles, schools and dates"), ("text", "Readable text"), ("keywords", "Keywords"))]
     else:
-        components = [_contact(resume, parsed, rows), _sections(resume, text, rows), _entries(resume, parsed, today, rows), _text(resume, text, rows)]
+        components = [_contact(resume, parsed, rows), _sections(resume, text, rows), _entries(resume, parsed, today, rows), _text(resume, text, rows), _keywords(resume, text)]
     components.append(content)
     return {"score": None if not_scored else sum(item["earned"] for item in components), "notScored": not_scored, "components": components, "fields": rows,
             "parser": "read-back of the exported PDF by this app's resume parser", "explanation": EXPLANATION}, text

@@ -770,6 +770,10 @@ class Tracker:
     def read(self, src):
         try:
             jobs = collect(src, self.client(time.monotonic() + BUDGET))
+            with self.lock:
+                listed = any(src['id'] in job['src'] and not job['closed'] for job in self.state['jobs'].values())
+            if not jobs and listed:  # An empty reply is unknown, not every posting at the bank closing at once.
+                raise FeedError('The board listed no postings.')
         except Exception as error:  # A board that fails keeps its last good postings.
             with self.lock:
                 st = self.source_state(src['id'])

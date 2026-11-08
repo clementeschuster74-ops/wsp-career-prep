@@ -36,7 +36,7 @@
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "27c6810edce3e080b941ca75a096bbc7864e1612077e49f3ec09929030c357fc"
+      "packagedSha256": "adc1fc3d68e28487f2e07315e2d4198e3beee724f93a9e90815a8fc0861a885a"
     },
     {
       "path": "resume/bb_job_feeds.py",
@@ -51,7 +51,7 @@
     {
       "path": "resume/coach_run.py",
       "sourceSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9",
-      "packagedSha256": "47272badea91cf256ced2254dc031adc6f8b4468ebeac0357673bbaee58cab21"
+      "packagedSha256": "721c1ec5a5e430e6cf424a2457b81aa534962b3c94c0a1db092229161c4a4749"
     },
     {
       "path": "resume/deployment.py",
@@ -76,7 +76,7 @@
     {
       "path": "resume/job_catalog.py",
       "sourceSha256": "bf738ea2c9ef0d707fb08a2819a692a58c16bd70c9fbce875058df13c54add06",
-      "packagedSha256": "6a9961094a399f03f45758d4c46fa66317d0957fbeae9ccafa541fcb6781b8a0"
+      "packagedSha256": "1566b62bf902e9bb35031d2bd8d76919fa9843548ed58ea6a637760696d9440a"
     },
     {
       "path": "resume/job_web_search.py",
@@ -86,7 +86,7 @@
     {
       "path": "resume/line_refine.py",
       "sourceSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f",
-      "packagedSha256": "b1c0ac2e8707081c60b41537e9346efa129cecd1dda0e673c876b689488ca921"
+      "packagedSha256": "c6e7ed4bfcac9aa87ae7ef1d2fc0b0efe101f67a4dc97aa29f33e89c6fe4b33b"
     },
     {
       "path": "resume/public_job_feeds.py",
@@ -96,7 +96,7 @@
     {
       "path": "resume/resume_core.py",
       "sourceSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b",
-      "packagedSha256": "e5ee5dafed7734bcaf1f4a115ef7deafb1680ea2146725dd884f1f8d33b2f248"
+      "packagedSha256": "af7eff685b2fa121be3cffeacc5c73e3c6e49aaaafe3d19b067b023258ad3ebe"
     },
     {
       "path": "resume/resume_vision.py",
@@ -106,7 +106,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "09be8f93582d55d756f2ea259c2e5b22bd14cf8c4d3de508ea52611926e35020"
+      "packagedSha256": "0c65971cb0c4e046a65969d042140ebbb5bdee5f2b115669e8c21be4c50d5e60"
     },
     {
       "path": "resume/tailor_service.py",
@@ -121,7 +121,7 @@
     {
       "path": "resume/watch_jobs.py",
       "sourceSha256": "24ce542fefe28ec0f06820db5e5523a58cdb4ebd0938ff0a45f698ae784b45b0",
-      "packagedSha256": "24ce542fefe28ec0f06820db5e5523a58cdb4ebd0938ff0a45f698ae784b45b0"
+      "packagedSha256": "861487e49636073e2944930f45fe294ad59e14bbbbca7baa6c9528196fb5c277"
     },
     {
       "path": "resume/resume_guidance.md",
@@ -300,8 +300,8 @@
     },
     {
       "path": "resume/ats_score.py",
-      "sourceSha256": "ae52c9ccf6a15bfb27b8004711e7d446c452476219ee546b38bdd34fb9a84aaa",
-      "packagedSha256": "ae52c9ccf6a15bfb27b8004711e7d446c452476219ee546b38bdd34fb9a84aaa"
+      "sourceSha256": "1c7ea9af12b5d956fe3261319e2fdfee55e4e8aff333131a16d01e08c032f99f",
+      "packagedSha256": "1c7ea9af12b5d956fe3261319e2fdfee55e4e8aff333131a16d01e08c032f99f"
     },
     {
       "path": "resume/resume_import.py",
@@ -320,13 +320,13 @@
     },
     {
       "path": "resume/banker_score.py",
-      "sourceSha256": "71bbefa10a2ef8dd9aa82d539660a551c0068ac19b5f5e97a46d2bbbc256e7db",
-      "packagedSha256": "71bbefa10a2ef8dd9aa82d539660a551c0068ac19b5f5e97a46d2bbbc256e7db"
+      "sourceSha256": "72f98edd3350cc6feed13a26e4d82ca69f7f958341b28aef9a9f1e22f16ba487",
+      "packagedSha256": "72f98edd3350cc6feed13a26e4d82ca69f7f958341b28aef9a9f1e22f16ba487"
     },
     {
       "path": "resume/quality_review.py",
-      "sourceSha256": "2263c75e3ac3b12462a7fd74a8e6cfa184c216f8da41d55a2f60d2ce6ef0e51c",
-      "packagedSha256": "2263c75e3ac3b12462a7fd74a8e6cfa184c216f8da41d55a2f60d2ce6ef0e51c"
+      "sourceSha256": "147f439a18e2f199f1532fa2040586e8f90ff9373b63449f49f9e26d0a1af2a3",
+      "packagedSha256": "147f439a18e2f199f1532fa2040586e8f90ff9373b63449f49f9e26d0a1af2a3"
     },
     {
       "path": "resume/provider_guard.py",

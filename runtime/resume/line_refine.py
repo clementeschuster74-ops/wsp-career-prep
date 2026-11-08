@@ -52,7 +52,7 @@ def rewrite_node(node, text):
                 start = text.index(phrase)
                 end = start + len(phrase)
             else:
-                raise ValueError("Keep the exact formatted or linked phrase when rewriting: " + phrase)
+                raise ValueError(f"Keep the exact formatted or linked phrase when rewriting: “{phrase}”.")
             runs.append({**run, 'start': start, 'end': end})
         mapped = normalize_bullet_formatting(text, {**formatting, 'text': text, 'runs': sorted(runs, key=lambda run: run['start'])})
         if mapped is None:

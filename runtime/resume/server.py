@@ -39,7 +39,7 @@ from document_io import (
 )
 from line_refine import POLICY as MARGIN_POLICY
 from tailor_service import tailor_resume
-from job_catalog import CATALOG, firm_directory
+from job_catalog import CATALOG, JobGone, firm_directory
 from watch_jobs import WATCH
 from gmail_service import GMAIL
 from voice_service import voice_status, configure_voice, transcribe_audio
@@ -354,6 +354,17 @@ class Handler(BaseHTTPRequestHandler):
             # Do not attempt a second HTTP error response on that connection.
             self.close_connection = True
 
+    def _request_error(self, exc: Exception) -> str:
+        """Our own ValueErrors are sentences written for the student. Anything else (a KeyError, a TypeError, a
+        library's ValueError) could expose internals, so it gets a plain message and only its type reaches the log."""
+        text = str(exc) if type(exc) is ValueError else ""
+        if re.fullmatch(r"[^\n]{0,299}[.?!]", text):
+            return text
+        provider_guard.LOGGER.info(json.dumps({
+            "requestId": provider_guard.request_id(provider_guard.REQUEST_ID.get() or self.headers.get("X-Request-Id")),
+            "event": "invalid_request", "error": type(exc).__name__}))
+        return "This request couldn't be read. Reload the page and try again."
+
     def _request_origin(self) -> str:
         host = self.headers.get("Host", "").lower()
         hosted = public_origin()
@@ -514,7 +525,7 @@ class Handler(BaseHTTPRequestHandler):
                 analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
                                           as_of=assessment["asOfDate"])
                 ats = ats_block(resume, pdf, analysis["score"], audit["pageFit"], analysis["asOfDate"])
-                self._send_json({**analysis, "ats": ats, "banker": banker_block(resume, analysis, ats), "assessmentContext": assessment, "audit": audit})
+                self._send_json({**analysis, "ats": ats, "banker": banker_block(resume, analysis, ats, {"bullets": audit["bulletLayouts"], "pdf": pdf}), "assessmentContext": assessment, "audit": audit})
             elif path == "/api/quality-review":
                 self._send_json(quality_review.review(validate_resume(data.get("resume"))))
             elif path == "/api/job-match":
@@ -554,7 +565,10 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get("Origin") != self._request_origin():
                     raise PermissionError("Coach runs must come from this app.")
                 action = path.rsplit("/", 1)[-1]
-                perform = {"start": coach_run.create, "step": coach_run.step, "cancel": coach_run.cancel}[action]
+                # The gateway names a hosted visitor by a hash of their address; anything else is no visitor.
+                visitor = self.headers.get("X-WSP-Visitor", "")
+                visitor = visitor if re.fullmatch(r"[0-9a-f]{32}", visitor) else ""
+                perform = {"start": lambda body: coach_run.create(body, visitor), "step": coach_run.step, "cancel": coach_run.cancel}[action]
                 accepts_stream = any(value.split(";", 1)[0].strip().lower() == "text/event-stream" for value in self.headers.get("Accept", "").split(","))
                 if action != "cancel" and accepts_stream:
                     self._start_coach_stream()
@@ -611,8 +625,10 @@ class Handler(BaseHTTPRequestHandler):
             )
         except PermissionError as exc:
             self._send_json({"error": {"code": "LOCAL_ONLY", "message": str(exc)}}, 403)
+        except JobGone as exc:
+            self._send_json({"error": {"code": "NOT_FOUND", "message": str(exc)}}, 404)
         except (ValueError, KeyError, TypeError) as exc:
-            self._send_json({"error": {"code": "INVALID_REQUEST", "message": str(exc)}}, 400)
+            self._send_json({"error": {"code": "INVALID_REQUEST", "message": self._request_error(exc)}}, 400)
         except Exception:
             self._send_json({"error": {"code": "SERVER_ERROR", "message": "The local server could not complete this request."}}, 500)
 

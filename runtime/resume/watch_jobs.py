@@ -78,7 +78,9 @@ class JobWatch:
                     "progress": self.state.get("progress", ""),
                     "newIds": [job["id"] for job in self.state.get("newJobs", [])],
                     "webJobs": [job for value in fresh for job in value.get("jobs", [])],
-                    "searchSources": [{"company": name, **value, "jobs": None} for name, value in results.items()]}
+                    # Polled every 10 s: the search page's suggestion markup (up to 200 KB a firm) isn't shown, so it stays here.
+                    "searchSources": [{"company": name, **{key: item for key, item in value.items() if key != "suggestionsHtml"}, "jobs": None}
+                                      for name, value in results.items()]}
 
     def configure(self, enabled):
         if type(enabled) is not bool:

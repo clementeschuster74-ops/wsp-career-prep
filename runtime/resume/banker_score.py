@@ -9,7 +9,10 @@ already made (first person, weak openers, line counts, contact, page fit) and th
 from __future__ import annotations
 
 from datetime import date
+from io import BytesIO
 import re
+
+import pdfplumber
 
 from ats_score import _date_point, _norm, date_problem
 from content_checks import FLUFF, RESULT, SUMMARY_TITLE, WEAK_OPENER
@@ -42,21 +45,31 @@ RULES = {
     "bad-phone": ("polish", "major", 2, 2), "no-location": ("polish", "minor", 1, 1), "street-address": ("polish", "minor", 1, 1),
     "no-linkedin": ("polish", "minor", 1, 1), "placeholder": ("polish", "critical", 5, 10), "reversed-dates": ("polish", "critical", 5, 10),
     "undated": ("polish", "major", 2, 6), "year-only": ("polish", "minor", 2, 2), "casual-date": ("polish", "minor", 1, 1),
-    "date-format": ("polish", "major", 3, 3), "date-order": ("polish", "major", 3, 6), "misspelling": ("polish", "major", 3, 6),
+    "date-format": ("polish", "major", 3, 3), "date-order": ("polish", "major", 3, 6), "misspelling": ("polish", "major", None, 10),
     "repeated-word": ("polish", "major", 2, 4), "bullet-punctuation": ("polish", "minor", 2, 2), "lowercase-start": ("polish", "minor", 1, 1),
     "all-caps": ("polish", "minor", 1, 1), "double-space": ("polish", "minor", 1, 1), "stray-character": ("polish", "minor", 1, 1),
     "location-format": ("polish", "minor", 1, 1), "role-location": ("polish", "minor", 1, 1), "tense": ("polish", "minor", 1, 1),
     "technical-skills": ("skills", "major", None, 2), "credentials": ("skills", "minor", 1, 1), "interests": ("skills", "minor", 1, 1),
-    "soft-skills": ("skills", "minor", 1, 1), "skills-stuffing": ("skills", "major", 2, 2),
+    "soft-skills": ("skills", "minor", 1, 1), "skills-stuffing": ("skills", "major", 2, 2), "unbacked-skills": ("structure", "major", 4, 4),
+    "half-line": ("polish", None, None, 10), "uneven-roles": ("structure", "major", 4, 4), "page-fill": ("structure", None, None, 6),
     "read-back": ("ats", "major", None, 10),
 }
 
 # Finance relevance from a role's title and employer, the line a banker reads first; bullets can name buzzwords.
 FIN_TITLE = re.compile(r"invest|banking|banker|private equity|\bpe\b|venture|m&a|merger|acquisition|corporate finance|\bfinanc(?:e|ial)\b|credit|lending|loans?\b"
                        r"|underwrit|equity|asset management|wealth|portfolio|hedge|\bfunds?\b|trad(?:er|ing)|capital markets|transaction|valuation|restructuring"
-                       r"|audit|accounting|accountant|\btax\b|\bcpa\b|fp&a|treasury|consult|due diligence|strategy|advisory", re.I)
+                       r"|audit|accounting|accountant|\btax\b|\bcpa\b|fp&a|treasury|management consult|due diligence|strategy|advisory", re.I)
 FIN_ORG = re.compile(r"capital|partners|\bbank|credit union|securities|advisors|advisory|wealth|asset|invest|equity|\bfunds?\b|\bcpas?\b|\bllp\b|consulting"
-                     r"|financial|holdings|ventures|\btrust\b|lending", re.I)
+                     r"|financial|holdings|ventures|\btrust\b|lending"
+                     # Banks, buy-side and advisory firms whose names say none of the words above.
+                     r"|goldman|morgan stanley|j\.?\s?p\.?\s?morgan|jpmorgan|\bciti(?:group|bank)?\b|bank of america|\bbofa\b|merrill|barclays"
+                     r"|credit suisse|\bubs\b|deutsche|wells fargo|\bhsbc\b|\bbnp\b|nomura|\brbc\b|mizuho|jefferies|lazard|evercore|moelis"
+                     r"|centerview|\bpjt\b|perella|guggenheim|greenhill|houlihan|rothschild|qatalyst|william blair|raymond james|piper sandler"
+                     r"|\bbaird\b|stifel|harris williams|lincoln international|blackstone|\bkkr\b|carlyle|\btpg\b|warburg|citadel|bridgewater"
+                     r"|two sigma|millennium management|d\.\s?e\.\s?shaw|point72|blackrock|fidelity|vanguard"
+                     r"|mckinsey|boston consulting|\bbcg\b|\bbain\b|deloitte|\bpwc\b|pricewaterhouse|ernst|\bkpmg\b|alvarez", re.I)
+FIN_CONCEPT = re.compile(r"\b(?:DCF|discounted cash flows?|LBOs?|leveraged buyouts?|M&A|mergers? (?:and|&) acquisitions|trading comps|comparable compan(?:y|ies)"
+                         r"|precedent transactions?|accretion(?:/dilution)?|merger models?|three-statement|3-statement|valuations?|financial model(?:s|ing|ling)?)\b", re.I)
 GENERIC_TITLE = re.compile(r"\b(?:intern|analyst|associate|assistant|trainee|fellow|extern|consultant)\b", re.I)
 SERVICE_TITLE = re.compile(r"server|waiter|waitress|cashier|barista|dishwasher|\bcook\b|busser|\bhost(?:ess)?\b|bartender|warehouse|clerk|attendant|sales associate"
                            r"|retail|\bstore\b|shift lead|\bcrew\b|lifeguard|counsel?or|tour guide|front desk|concession|nanny|babysit|driver|delivery|valet"
@@ -179,9 +192,25 @@ def _gpa(entry: dict) -> float | None:
     return None
 
 
-def banker_block(resume: dict, analysis: dict, ats: dict) -> dict:
+def _empty_bottom(pdf: bytes | None, page: dict) -> float | None:
+    """Share of a one-page PDF's text area left empty below its last line; None when there's no page to measure."""
+    if not pdf:
+        return None
+    try:
+        with pdfplumber.open(BytesIO(pdf)) as document:
+            if len(document.pages) != 1 or not document.pages[0].chars:
+                return None
+            sheet = document.pages[0]
+            top, bottom = page["marginTopIn"] * 72, sheet.height - page["marginBottomIn"] * 72
+            return max(0.0, (bottom - max(char["bottom"] for char in sheet.chars)) / (bottom - top))
+    except Exception:  # an unreadable export is the ATS check's to report
+        return None
+
+
+def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = None) -> dict:
     """Score `resume` as a banker's first read. `analysis` is resume_core.analyze_resume's result and `ats` is
-    ats_score.ats_block's, both for this resume; neither is changed."""
+    ats_score.ats_block's, both for this resume; neither is changed. `layout` is what the exported PDF measured:
+    {"bullets": audit bulletLayouts, "pdf": the one-page PDF}; without it the layout rules are skipped."""
     today = date.fromisoformat(analysis["asOfDate"])
     fmt = resolve_design(_presentation(resume))["format"]
     visible = visible_node_ids(resume)
@@ -447,8 +476,11 @@ def banker_block(resume: dict, analysis: dict, ats: dict) -> dict:
         for word in re.findall(r"[A-Za-z]+", fragment["text"]):
             if word.lower() in MISSPELLED and word.lower() not in words:
                 words[word.lower()] = fragment
-    for word, fragment in list(words.items())[:2]:
-        add("misspelling", f"“{word}” is misspelled: write “{MISSPELLED[word]}”.", fragment["nodeId"], fragment["field"])
+    by_line = {}  # one finding per line, naming each of its misspelled words
+    for word, fragment in words.items():
+        by_line.setdefault((fragment["nodeId"], fragment["field"]), []).append(f"“{word}” is misspelled: write “{MISSPELLED[word]}”.")
+    for (node_id, field), problems in by_line.items():  # a banker stops at a typo: 5 points each, 10 at most
+        add("misspelling", " ".join(problems), node_id, field, 5 * len(problems))
     repeats = [(f, m) for f in fragments if (m := re.search(r"\b([A-Za-z]+)\s+\1\b", f["text"], re.I))]
     for fragment, match in repeats[:2]:
         add("repeated-word", f"“{match[0]}” repeats a word. Delete the extra “{match[1]}”.", fragment["nodeId"], fragment["field"])
@@ -506,6 +538,12 @@ def banker_block(resume: dict, analysis: dict, ats: dict) -> dict:
     if soft:
         add("soft-skills", f"Cut soft skills such as “{soft[1][0]}” from Skills: a banker looks for tools and languages there and judges the rest from your experience.",
             soft[0]["id"], "value")
+    # Finance concepts belong in the experience that used them; listed alone (say under "Deal Skills") they read as padding.
+    listed = sorted({m.group(0) for m in FIN_CONCEPT.finditer(text)}, key=str.lower)
+    shown = " ".join(b.get("text", "") for _, b in bullets)
+    if listed and not FIN_CONCEPT.search(shown):
+        add("unbacked-skills", f"Your skills list names {', '.join(listed[:3])}, but no experience bullet shows that work. Put each in the bullet "
+            "about the deal, model or project where you did it, or cut it.", skills[0][1]["id"], "value")
     for issue in issues.get("skills-stuffing", [])[:1]:
         add("skills-stuffing", "Trim the skills list to the tools your experience shows, each once; a long keyword list reads as padding.", issue["nodeId"], issue["field"])
 
@@ -520,14 +558,41 @@ def banker_block(resume: dict, analysis: dict, ats: dict) -> dict:
             "Fix what the ATS check lists so a parser reads every line.", miss and miss.get("nodeId"), miss and miss.get("field"), max(1, 10 * (1 - share)),
             "major" if share < .9 else "minor")
 
-    # Caps per rule, then per component: every lost point is one finding's, and the findings add up to what's lost.
+    # Layout a banker sees at a glance, measured on the exported PDF: bullets that stop partway along a second line,
+    # roles of uneven length, and an empty band at the bottom of the page.
+    layout = layout or {}
+    measured = [(b, (layout.get("bullets") or {}).get(b["id"])) for _, b in bullets]
+    ragged = [b for b, m in measured if m and m.get("measurable") and m.get("lines", 0) >= 2
+              and m["lastLineAdvancePt"] < 0.6 * m["availableWidthPt"]]
+    if ragged:
+        add("half-line", f"{len(ragged)} of {_plural(len(measured), 'bullet')} {_verb(len(ragged), 'stops', 'stop')} partway along the second line, "
+            "so it reads as a sentence and a half. Tighten each to one full line, or fill the second line with a real detail.",
+            ragged[0]["id"], "text", 1.5 * len(ragged))
+    counts = [(entry, sum(1 for b in visible_bullets(entry) if b["id"] in visible and b.get("text", "").strip())) for entry in work]
+    counts = [(entry, count) for entry, count in counts if count]
+    if len(counts) >= 2:
+        (longest, most), (shortest, fewest) = max(counts, key=lambda item: item[1]), min(counts, key=lambda item: item[1])
+        if most - fewest >= 2:
+            add("uneven-roles", f"{_label(longest)} has {most} bullets and {_label(shortest)} has {fewest}. Even them out, about three each, "
+                "so no role looks padded or thin.", longest["id"], "role")
+    empty = _empty_bottom(layout.get("pdf"), resolve_design(_presentation(resume))["page"])
+    if empty is not None and empty >= 0.1:
+        add("page-fill", f"About {round(empty * 100)}% of the page is empty at the bottom. Add a real detail, project or skills line so the "
+            "page looks complete.", None, None, 2 if empty < 0.15 else 4 if empty < 0.25 else 6)
+
+    # One finding per id (the first), before any points are charged; then caps per rule, then per component:
+    # every lost point is one finding's, and the findings add up to what's lost.
+    unique: dict[str, dict] = {}
+    for item in found:
+        unique.setdefault(item["id"], item)
+    found = list(unique.values())
     spent: dict[str, float] = {}
     for item in found:
         cap = RULES[item["rule"]][3]
         item["points"] = max(0, min(item["points"], cap - spent.get(item["rule"], 0)))
         spent[item["rule"]] = spent.get(item["rule"], 0) + item["points"]
         item["points"] = int(item["points"] + 0.5)
-    found = [item for item in {item["id"]: item for item in found}.values() if item["points"] > 0 or item["severity"] == "critical"]
+    found = [item for item in found if item["points"] > 0 or item["severity"] == "critical"]
     found.sort(key=lambda item: (SEVERITY[item["severity"]], -item["points"], item["id"]))
     components = []
     for cid, label, maximum in COMPONENTS:

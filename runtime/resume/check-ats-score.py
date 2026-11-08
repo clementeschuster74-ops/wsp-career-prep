@@ -19,12 +19,37 @@ def section(resume, kind):
     return next(item for item in resume["sections"] if item["type"] == kind)
 
 
+def earned(result, component):
+    return next(c["earned"] for c in result["components"] if c["id"] == component)
+
+
 demo = canonical_resume()
 ats = read_back(demo)
-assert [c["id"] for c in ats["components"]] == ["contact", "sections", "entries", "text", "content"]
+assert [c["id"] for c in ats["components"]] == ["contact", "sections", "entries", "text", "keywords", "content"]
 assert sum(c["max"] for c in ats["components"]) == 100 and ats["score"] == sum(c["earned"] for c in ats["components"])
 assert all(row["ok"] for row in ats["fields"] if row["group"] in {"contact", "entry", "text"}), [r for r in ats["fields"] if not r["ok"]]
-assert ats["components"][4]["earned"] == 24  # round(80 x 0.30)
+assert ats["components"][5]["earned"] == 20  # round(80 x 0.25)
+# Keywords: the field's core skills by default, a saved job's keywords when there is one, whole words only.
+assert ats["components"][4]["earned"] == 30 and "core skills for your field" in ats["components"][4]["summary"], ats["components"][4]
+retail = deepcopy(demo)
+for entry in section(retail, "experience")["entries"]:
+    entry["bullets"] = [dict(bullet, text="Served customers and restocked shelves") for bullet in entry.get("bullets", [])]
+for item in section(retail, "skills")["entries"]:
+    item["value"] = "Customer service, cash handling"
+assert earned(read_back(retail), "keywords") <= 20, read_back(retail)["components"]  # titles and degree still name a few
+jobbed = deepcopy(demo)
+jobbed["target"] = dict(jobbed.get("target", {}), jobText="Requirements:\n- Experience with Snowflake and dbt\n- Proficiency in Tableau")
+job_part = next(c for c in read_back(jobbed)["components"] if c["id"] == "keywords")
+assert "your saved job" in job_part["summary"] and job_part["earned"] < 15, job_part
+# Soft skills in a saved job are not ATS keywords: a resume with every hard skill earns full points.
+soft = deepcopy(demo)
+soft["target"] = dict(soft.get("target", {}), jobText="Requirements:\n- Excellent communication skills\n- Team player\n- Attention to detail\n- Proficiency in Excel and PowerPoint")
+assert earned(read_back(soft), "keywords") == 30, read_back(soft)["components"]
+# A role with no dates is charged once on its date, like a missing contact detail.
+undated = deepcopy(demo)
+section(undated, "experience")["entries"][0]["date"] = ""
+rows = [r for r in read_back(undated)["fields"] if r["field"] == "date" and not r["ok"]]
+assert len(rows) == 1 and "has no dates" in rows[0]["cause"] and earned(read_back(undated), "entries") < 15, rows
 
 hostile = deepcopy(demo)
 section(hostile, "experience")["title"] = "Stuff I Did"
@@ -43,17 +68,13 @@ def failed(resume):
     return result, [row for row in result["fields"] if not row["ok"]]
 
 
-def earned(result, component):
-    return next(c["earned"] for c in result["components"] if c["id"] == component)
-
-
 # A character the font lacks costs its own field once, never the whole read-back.
 glyph = deepcopy(demo)
 star = next(b for e in section(glyph, "experience")["entries"] for b in e.get("bullets", []) if b.get("type") == "bullet")
 star["text"] = "★ " + star["text"] + " 中​ ✓"
 result, rows = failed(glyph)
 assert [(r["nodeId"], r["field"]) for r in rows] == [(star["id"], "text")] and "★中✓" in rows[0]["cause"], rows
-assert earned(result, "entries") == 25 and 0 < ats["score"] - result["score"] <= 3
+assert earned(result, "entries") == 15 and 0 < ats["score"] - result["score"] <= 3
 # Arial presets (Liberation Sans on Linux) read back as cleanly as Garamond, bullets and dot separators included.
 for preset in ("modern", "workday"):
     rows = [r for r in failed(dict(demo, presentation={"preset": preset, "accent": "ink", "format": {"delimiter": "dot"}}))[1] if r["group"] in {"contact", "entry", "text"}]
@@ -62,7 +83,7 @@ for preset in ("modern", "workday"):
 bare_contact = deepcopy(demo)
 section(bare_contact, "personal")["entries"][0].update(email="", phone="")
 result, rows = failed(bare_contact)
-assert earned(result, "contact") == 8 and {r["field"] for r in rows} == {"email", "phone"}, rows
+assert earned(result, "contact") == 5 and {r["field"] for r in rows} == {"email", "phone"}, rows
 # A full street address flows the contact line onto a second line; the export exists and every detail reads back.
 addressed = deepcopy(demo)
 section(addressed, "personal")["entries"][0].update(address="Hohenzollernstrasse 117, 80796 Munich, Germany",
@@ -71,10 +92,10 @@ fit = audit_with_page_fit(addressed, keep_pdf=True)
 assert fit["pageFit"]["status"] == "verified" and fit["pdf"], fit["pageFit"]
 assert not any("Munich" in line and "lukas-maximilian" in line for line in _parse_pdf(fit["pdf"], "x.pdf", fit=False)[1].splitlines())  # it wrapped
 result = ats_block(addressed, fit["pdf"], 80, fit["pageFit"], TODAY)
-assert earned(result, "contact") == 15 and not [r for r in result["fields"] if r["group"] == "contact" and not r["ok"]], result["fields"][:6]
+assert earned(result, "contact") == 10 and not [r for r in result["fields"] if r["group"] == "contact" and not r["ok"]], result["fields"][:6]
 nameless = deepcopy(demo)
 section(nameless, "personal")["entries"][0]["name"] = ""
-assert [(c["earned"], c["summary"]) for c in read_back(nameless)["components"]][0] == (11, "Name missing")
+assert [(c["earned"], c["summary"]) for c in read_back(nameless)["components"]][0] == (7, "Name missing")
 empty = blank_resume()
 assert ats_block(empty, build_pdf(empty), 50, None, TODAY)["score"] <= 20
 # A date parsers can't read is blamed, and charged, once on the date; References isn't charged as a heading.
@@ -90,14 +111,14 @@ refs["sections"].append({"id": "sec-refs", "type": "skills", "title": "Reference
 assert read_back(refs)["score"] == ats["score"]
 
 no_pdf = ats_block(demo, None, 39, {"message": "overflow", "nodeId": "x", "field": "text"}, TODAY)
-assert [c["earned"] for c in no_pdf["components"]] == [0, 0, 0, 0, 12] and no_pdf["fields"][0]["nodeId"] == "x"
+assert [c["earned"] for c in no_pdf["components"]] == [0, 0, 0, 0, 0, 10] and no_pdf["fields"][0]["nodeId"] == "x"
 
 # An overflowing draft is still read back from a natural multi-page build; the page-fit item stays its own finding.
 riley = next(item for item in DEMO_LIBRARY["resumes"] if item["id"] == "demo-14-riley-novak")
 audit = audit_with_page_fit(riley, keep_pdf=True)
 assert audit["pageFit"]["status"] == "overflow" and audit["pdf"]
 long = ats_block(riley, audit["pdf"], 39, audit["pageFit"], TODAY)
-assert all(c["earned"] > 0 for c in long["components"]) and not any(row["label"] == "Exported PDF" for row in long["fields"]), long["components"]
+assert all(c["earned"] > 0 for c in long["components"] if c["id"] != "keywords") and not any(row["label"] == "Exported PDF" for row in long["fields"]), long["components"]
 # A second page is a length finding, not a broken layout: early in a career (Riley's dates are durations, so his career
 # length is unknown) it costs 10 without the 39 cap; with five or more years it is a 0-point note. Colliding lines stay critical.
 def page_findings(resume, page_fit):
@@ -248,7 +269,7 @@ for title, recognized in (("Positions of Responsibility", True), ("Things I Have
     leadership["title"] = title
     result, rows = failed(own)
     assert [r["field"] for r in rows] == ([] if recognized else ["title"]), (title, rows)
-    assert earned(result, "entries") == 25, (title, result["components"])
+    assert earned(result, "entries") == 15, (title, result["components"])
 
 # A part the importer couldn't read is never charged as missing. Unread contact or a core section withholds both
 # scores with the reason; an unread Skills section still scores; clearing source.unread scores normally again.
@@ -279,7 +300,7 @@ charged, charged_ats = unread_case(deepcopy(skillless), None)
 analysis, result = unread_case(skillless, section(skillless, "skills")["id"])
 assert any(i["rule"] == "missing-skills" for i in charged["issues"]) and not any(i["rule"] == "missing-skills" for i in analysis["issues"])
 assert analysis["score"] == charged["score"] + 5 and result["score"] > charged_ats["score"] and analysis["notScored"] is None
-assert earned(result, "sections") == 15 and [r["cause"] for r in result["fields"] if r["nodeId"] == section(skillless, "skills")["id"]] == [UNREAD]
+assert earned(result, "sections") == 10 and [r["cause"] for r in result["fields"] if r["nodeId"] == section(skillless, "skills")["id"]] == [UNREAD]
 kept = deepcopy(demo)  # an Experience heading whose lines were kept as rows is still core
 kept["sections"].append({"id": "sec-kept", "type": "skills", "title": "Experience", "hidden": False,
                          "entries": [{"id": "row-kept", "type": "labeled", "hidden": False, "label": "", "value": "Northwind Advisory 2024 analyst work"}]})

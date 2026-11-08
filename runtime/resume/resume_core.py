@@ -888,8 +888,8 @@ CHECKLIST_RULES = (
     ("invalid-phone", "contact", "Phone digit count", "phone"),
     ("invalid-name-content", "contact", "Name field contains a name", "name"),
     ("missing-location", "contact", "City or region provided", "personal"),
-    ("missing-linkedin", "contact", "LinkedIn profile provided (WSP convention)", "personal"),
-    ("experience-bullet-count", "structure", "At most five main bullets per role (WSP convention)", "experience"),
+    ("missing-linkedin", "contact", "LinkedIn profile provided (Wall Street Prep convention)", "personal"),
+    ("experience-bullet-count", "structure", "At most five main bullets per role (Wall Street Prep convention)", "experience"),
     ("leadership-structure", "structure", "Leadership has roles, dates and evidence bullets", "leadership"),
     ("empty-transaction", "structure", "Transaction entries contain evidence", "transactions"),
     ("transaction-context", "review", "Transactions are attributed to the relevant role", "transactions"),
@@ -915,7 +915,7 @@ CHECKLIST_RULES = (
     ("page-overflow", "presentation", "Page fit", "page"),
     ("two-page-resume", "presentation", "Length fits your experience", "page"),
     ("long-bullet", "presentation", "Rendered bullet line limits", "bullet-lines"),
-    ("bullet-right-edge", "presentation", "Measured bullet endings meet the WSP fit target", "bullet-layouts"),
+    ("bullet-right-edge", "presentation", "Measured bullet endings meet the Wall Street Prep fit target", "bullet-layouts"),
     ("first-person", "language", "Bullets omit first-person pronouns", "bullets"),
     ("weak-opener", "language", "Bullets open with your own action", "bullets"),
     ("vague-wording", "language", "Bullets name the work", "bullets"),
@@ -1096,7 +1096,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         except ValueError:
             linkedin = False
         if not linkedin:
-            issues.append(_issue("missing-linkedin", "major", personal["id"], "website", "Add your LinkedIn profile", "The visible contact line has no HTTPS LinkedIn /in/ profile. This is a WSP recruiting convention, not a claim about candidate ability or profile ownership.", "Add your own current LinkedIn URL. Do not invent a profile or replace a useful portfolio without reviewing it.", 5))
+            issues.append(_issue("missing-linkedin", "major", personal["id"], "website", "Add your LinkedIn profile", "The visible contact line has no HTTPS LinkedIn /in/ profile. This is a Wall Street Prep recruiting convention, not a claim about candidate ability or profile ownership.", "Add your own current LinkedIn URL. Do not invent a profile or replace a useful portfolio without reviewing it.", 5))
 
     for section in sections:
         entries = [entry for entry in section.get("entries", []) if not entry.get("hidden")]
@@ -1109,7 +1109,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
             if malformed or incomplete:
                 issues.append(_issue("leadership-structure", "major", section["id"], "title", "Leadership needs dated, evidenced activities", "Individual activities need an organization, role, actual dates and contribution bullets. A paragraph or skills list cannot establish those details.", "Rebuild each activity with its organization, role, actual dates and evidence bullets. Preserve the source facts; do not guess missing dates.", 6 if malformed else 0))
         if re.fullmatch(r"profile|summary|professional summary|objective", section.get("title", "").strip(), re.I):
-            issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the WSP finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
+            issues.append(_issue("profile-section", "minor", section["id"], "title", "Review this profile or summary", "A generic profile or objective can displace relevant evidence in the Wall Street Prep finance format. The heading alone cannot establish whether the content is useful.", "Keep a summary only when it adds relevant context not already covered by the experience and skills sections.", 0))
         if re.search(r"selected modeling|modeling and execution", section.get("title", ""), re.I):
             issues.append(_issue("redundant-modeling-section", "major", section["id"], "title", "Review the separate modeling list", "This section may repeat tools and modeling already described in skills and experience. A separate list is not evidence of a separate activity.", "Combine repeated tools into Skills; retain distinct, supported contributions under the role where they happened.", 0))
         unplaced = [line for entry in section.get("entries", []) if not entry.get("hidden") for line in entry.get("value", "").splitlines() if line.strip()]
@@ -1164,7 +1164,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
                 bullets =[bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip()]
                 main_bullets = [bullet for bullet in entry.get("bullets", []) if not bullet.get("hidden") and bullet.get("type") == "bullet" and bullet.get("text", "").strip()]
                 if len(main_bullets) > 5:
-                    issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the WSP checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
+                    issues.append(_issue("experience-bullet-count", "major", entry["id"], "role", "Too many main bullets for one role", f"This role has {len(main_bullets)} main bullets; the Wall Street Prep checklist target is at most five. Nested deal bullets are counted separately.", "Prioritize or combine overlapping contributions without losing supported facts. Do not delete useful evidence merely to meet a count.", 3))
                 if not bullets and not experience_starts_in_future(entry, today):
                     issues.append(_issue("missing-experience-bullets", "major", entry["id"], "role", "Experience has no evidence bullets", "The role is listed without responsibilities, output, or impact.", "Add one or two evidence-backed bullets.", 6))
             evidence_bullets.extend(bullet for bullet in visible_bullets(entry) if bullet.get("text", "").strip())
@@ -1197,7 +1197,7 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
         lines = (bullet_lines or {}).get(bullet["id"])
         layout = bullet_layouts.get(bullet["id"])
         if layout and (not .24 <= layout["rightEdgeGapPt"] <= 3.01 or not .24 <= layout["lastLineGapPt"] <= 3.01 or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
-            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text", "Review this bullet's right-edge fit", f"The measured last-line gap is {layout['rightEdgeGapPt']:.1f} pt. The existing WSP Refine target is 0.25–3 pt. This measures line endings, not a change in the page margins or the quality of the contribution.", "Review one- or two-line fit in preview and export. Use only supported detail; never pad with filler, justify the last line, or invent metrics to reach the margin.", 1))
+            issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text", "Review this bullet's right-edge fit", f"The measured last-line gap is {layout['rightEdgeGapPt']:.1f} pt. The existing Wall Street Prep Refine target is 0.25–3 pt. This measures line endings, not a change in the page margins or the quality of the contribution.", "Review one- or two-line fit in preview and export. Use only supported detail; never pad with filler, justify the last line, or invent metrics to reach the margin.", 1))
         limit = bullet.get("targetLines", 2) if bullet.get("fitMode") == "lines" else 2
         if lines is not None and lines > limit:
             issues.append(_issue("long-bullet", "major", bullet["id"], "text", f"Bullet exceeds {limit} line{'s' if limit != 1 else ''}", f"This bullet renders across {lines} lines with the current font, margins and formatting; its limit is {limit}.", f"This point takes {lines} lines. Tighten it to {limit} without losing the action, scope or result.", 2))

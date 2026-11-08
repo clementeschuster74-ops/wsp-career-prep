@@ -72,7 +72,7 @@ it('explains direct-file mode immediately instead of mounting an unreachable fra
   let rendered: ReturnType<typeof render> | undefined
   try {
     rendered = render(<ResumeBuilder active />)
-    expect(screen.getByText(/Start WSP Workspace\.command/)).toBeInTheDocument()
+    expect(screen.getByText(/Wall Street Prep workspace launcher/)).toBeInTheDocument()
     expect(screen.queryByTitle('Resume Builder workspace')).not.toBeInTheDocument()
   } finally {
     rendered?.unmount()
@@ -121,7 +121,7 @@ it('offers hosted recovery without local-launcher instructions', () => {
   try {
     root = render(<ResumeBuilder active />)
     act(() => vi.advanceTimersByTime(15000))
-    expect(screen.queryByText(/Start WSP Workspace\.command/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Wall Street Prep workspace launcher/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open editor directly' })).toHaveAttribute(
       'href',
       'https://career.example/resume-builder/',

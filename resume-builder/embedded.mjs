@@ -219,7 +219,7 @@ new MutationObserver(() => {
   message.textContent =
     location.protocol === 'https:'
       ? 'The editor did not finish opening. Try again. Your saved work is unchanged.'
-      : 'Open “Start WSP Workspace.command” in the interview folder, then try again. Your saved resumes remain on this computer.'
+      : 'Open the Wall Street Prep workspace launcher in the interview folder, then try again. Your saved resumes remain on this computer.'
   if (parent !== window) parent.postMessage({ type: 'wsp-resume-failed' }, targetOrigin)
 }).observe(document.getElementById('startup-recovery'), {
   attributes: true,

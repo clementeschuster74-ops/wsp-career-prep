@@ -54,14 +54,13 @@ let marginRefine = false;
 let saveTimer;
 let storageError;
 let analysisStateToken;
-// The AI quality review beside the ATS score (/api/quality-review): it runs after a pause in editing.
+// The AI quality review beside the ATS score (/api/quality-review): once per resume version, after a pause in editing.
 let qualityReview = null;
 let fixAllRun = null;
 let qualityStateToken;
+let qualityTimer;
 let qualityError = "";
 let qualityController = null;
-let qualityTimer;
-let qualityPendingToken;
 const rejectedDrafts = new Map();
 let analysisTimer;
 let fitFrame;
@@ -464,11 +463,10 @@ function fieldControl(node, field, label, { multiline = false, placeholder = "",
   return `<label class="field"><span>${escapeHtml(label)}</span>${control}</label>`;
 }
 
-function editorNodeLabel(node, maxLength = Array.isArray(node.entries) ? Infinity : 80) {
+function editorNodeLabel(node) {
   if (node.type === "bullet" && (!node.text?.trim() || isBulletGuide(node.text))) return "New bullet";
   if (node.type === "labeled" && !node.label && !node.value) return "New label";
-  const label = cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item");
-  return label.length > maxLength ? `${label.slice(0, maxLength - 1).trimEnd()}…` : label;
+  return cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item");
 }
 
 function itemVisibility(node, label = editorNodeLabel(node)) {
@@ -535,7 +533,7 @@ function bulletEditor(bullet, parentType) {
   return editorDisclosure(bullet, `
     ${renderBulletEditor(bullet, { scope: store.current().id, defaultAlign: activeDesign?.format.bulletAlign || "left", ai: !!bootstrap?.ai?.configured })}
     ${level}
-  `, { className: "bullet-editor", label: editorNodeLabel(bullet, Infinity), quickActions });
+  `, { className: "bullet-editor", label: editorNodeLabel(bullet), quickActions });
 }
 
 function addBulletControls(entry) {
@@ -1139,7 +1137,7 @@ function applyResumePresentation() {
   $("[data-role-normal]")?.setAttribute("aria-pressed", String(!["roleBold", "roleItalic", "roleUnderline", "roleStrike"].some(key => activeDesign.format[key])));
   for (const button of $$("[data-design-color]")) button.setAttribute("aria-pressed", String(activeDesign.format[button.dataset.designKey]?.toLowerCase() === button.dataset.designColor));
   for (const button of $$("[data-template-choice]")) button.setAttribute("aria-pressed", String(preset === button.dataset.templateChoice));
-  $("#design-template-name").textContent = TEMPLATE_CHOICES.find(([id]) => id === preset)?.[1] || "WSP";
+  $("#design-template-name").textContent = TEMPLATE_CHOICES.find(([id]) => id === preset)?.[1] || "Wall Street Prep";
   if (!$("#template-gallery").hidden) renderTemplateGallery();
 }
 
@@ -2176,7 +2174,7 @@ function patchPeers(origin, nodeId, field, value) {
     const label = editorNodeLabel(node);
     const heading = $(":scope > details > summary strong", row);
     const headingText = node.type === "bullet" ? $(".bullet-heading-preview", heading) : heading;
-    headingText.textContent = editorNodeLabel(node, node.type === "bullet" || Array.isArray(node.entries) ? Infinity : 80);
+    headingText.textContent = editorNodeLabel(node);
     row.toggleAttribute('data-long-title', Array.isArray(node.entries) && label.length > 24);
     if (heading.hasAttribute("title")) heading.title = label;
     $(":scope > .item-actions > .section-rename", row)?.setAttribute("aria-label", `Rename ${label}`);
@@ -3601,7 +3599,7 @@ function jobMatchScore() {
 
 // The number shown is the ATS score (the PDF read-back plus the rule checks), with AI on or off. The AI
 // quality grade is shown beside it and never changes it.
-const ATS_CAPTION = "ATS score: how a resume parser reads your file";
+const ATS_CAPTION = "ATS score: how an applicant tracking system reads and ranks your PDF";
 function displayedScore() {
   return analysis?.ats?.score ?? null;
 }
@@ -3692,7 +3690,6 @@ function renderScoreShortcut({ failed = false } = {}) {
   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
   // Phones hide the preview shortcut; the Review tab carries the number instead.
   const review = $("#workspace-tab-inspector");
-  review.dataset.score = score ?? "—";
   review.setAttribute("aria-label", `Review. ${spoken}`);
 }
 
@@ -3834,7 +3831,8 @@ function renderScoreHeader() {
     : score === null ? "Score unavailable. Check again."
     : !bootstrap.ai.configured ? `${ATS_CAPTION}. AI review is off.`
     : qualityError ? `${ATS_CAPTION}. Couldn’t review quality. ${qualityError}`
-    : qualityStateToken !== store.stateToken() ? `${ATS_CAPTION}. Reviewing quality…`
+    : qualityController ? `${ATS_CAPTION}. Reviewing quality…`
+    : qualityStateToken !== store.stateToken() ? `${ATS_CAPTION}. AI quality review not run yet.`
     : `${ATS_CAPTION} · AI quality grade ${qualityReview.quality}`;
   const fieldPicker = $("#resume-field");
   fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
@@ -3895,7 +3893,9 @@ function renderAnalysis() {
   const fixable = new Set(bootstrap.ai.configured ? currentFindings().map(finding => finding.id) : []);
   const fixAction = id => fixable.has(id) ? `<button type="button" class="secondary compact" data-finding-fix="${id}">Fix with AI</button>` : "";
   const fieldAction = issue => issueAction(issue, { askAi: false });  // Fix with AI is the one AI action on a flagged item
-  const quality = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldAction, fixAction, fieldName: RESUME_FIELDS.get(qualityReview.field) }) : "";
+  const quality = !bootstrap.ai.configured ? ""
+    : qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldAction, fixAction, fieldName: RESUME_FIELDS.get(qualityReview.field) })
+    : `<section class="ats-section" aria-labelledby="quality-title"><h4 id="quality-title">AI quality review</h4><p class="ats-note">Rates the writing, evidence and layout against good resumes at your stage. It uses AI and runs a few seconds after you stop editing.</p><button type="button" class="secondary compact" data-quality-run${qualityController ? " disabled" : ""}>${qualityController ? "Reviewing quality…" : "Run AI quality review"}</button></section>`;
   els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction, fixAction }) + quality : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
     : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
 }
@@ -4023,7 +4023,6 @@ async function runAnalysis({ announce = false } = {}) {
     els.resumeLibraryDialog.addEventListener("close", scheduleAnalysis, { once: true });
     return;
   }
-  scheduleQualityReview();
   analysisController?.abort();
   const controller = new AbortController();
   analysisController = controller;
@@ -4044,6 +4043,7 @@ async function runAnalysis({ announce = false } = {}) {
     analysisStateToken = stateToken;
     renderAnalysis();
     renderConsistency();
+    scheduleQualityReview(stateToken);
     if (pendingScoreMessage && before) {
       const removed = before.issues.filter((item) => !analysis.issues.some((next) => next.id === item.id));
       const reason = removed.length ? ` Resolved: ${removed.slice(0, 2).map((item) => item.title).join(", ")}.` : "";
@@ -4071,30 +4071,28 @@ async function runAnalysis({ announce = false } = {}) {
   }
 }
 
-// One review per resume state: a result, or a review already waiting or on its way, is kept.
-function scheduleQualityReview() {
-  const stateToken = store.stateToken();
-  if (stateToken === qualityStateToken || stateToken === qualityPendingToken) return;
+// The AI holistic grade runs by itself once per resume version, after the student stops editing for a few seconds;
+// the server reuses its result for the same text, so checking again spends nothing.
+function scheduleQualityReview(stateToken) {
   clearTimeout(qualityTimer);
-  qualityController?.abort();
-  qualityPendingToken = null;
-  if (!bootstrap?.ai?.configured || store.current().documentRef) return;
-  qualityPendingToken = stateToken;
-  qualityTimer = setTimeout(runQualityReview, 2500);
+  if (qualityStateToken === stateToken) return;
+  qualityTimer = setTimeout(() => stateIsCurrent(stateToken) && runQualityReview(), 6000);
 }
 
 async function runQualityReview() {
+  if (qualityController || !bootstrap?.ai?.configured || store.current().documentRef) return;
   const controller = qualityController = new AbortController();
   const resume = store.current(), stateToken = store.stateToken();
+  qualityError = "";
+  renderAnalysis();
   try {
     const result = await api("/api/quality-review", { resume }, { signal: controller.signal });
-    if (!stateIsCurrent(stateToken)) return;
-    [qualityReview, qualityStateToken, qualityError] = [{ ...result, resumeId: resume.id }, stateToken, ""];
+    if (stateIsCurrent(stateToken)) [qualityReview, qualityStateToken] = [{ ...result, resumeId: resume.id }, stateToken];
   } catch (error) {
-    if (error.name === "AbortError" || !stateIsCurrent(stateToken)) return;
-    qualityError = error.message;
+    if (error.name === "AbortError") return;
+    if (stateIsCurrent(stateToken)) qualityError = error.message;
   } finally {
-    if (qualityController === controller) [qualityController, qualityPendingToken] = [null, null];
+    if (qualityController === controller) qualityController = null;
   }
   renderAnalysis();
 }
@@ -5800,9 +5798,27 @@ function positionItemMenu(menu) {
     menu.hidePopover();
     return;
   }
-  menu.style.maxHeight = `${Math.max(44, innerHeight - 16)}px`;
+  // Always below the button, never flipped over it: it keeps the room under the button and scrolls inside when short.
+  menu.style.maxHeight = `${Math.max(44, innerHeight - rect.bottom - 12)}px`;
   menu.style.left = `${Math.max(8, Math.min(rect.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8))}px`;
-  menu.style.top = `${Math.max(8, rect.bottom + menu.offsetHeight + 8 <= innerHeight ? rect.bottom + 4 : Math.min(rect.top - menu.offsetHeight - 4, innerHeight - menu.offsetHeight - 8))}px`;
+  menu.style.top = `${rect.bottom + 4}px`;
+}
+
+// On open, scroll the page and any scrolling box around the button just enough that the menu fits below it.
+function makeRoomBelow(trigger, menu) {
+  const room = () => innerHeight - trigger.getBoundingClientRect().bottom - 12;
+  menu.style.maxHeight = "";
+  const height = menu.scrollHeight + 16;
+  const boxes = [];
+  for (let e = trigger.parentElement; e; e = e.parentElement) {
+    const { overflowY } = getComputedStyle(e);
+    if ((overflowY === "auto" || overflowY === "scroll") && e.scrollHeight > e.clientHeight) boxes.push(e);
+  }
+  for (const box of [...boxes, document.scrollingElement]) {
+    const short = height - room();
+    if (short <= 0) break;
+    box?.scrollBy({ top: short, behavior: "instant" });
+  }
 }
 
 async function handleEditorAction(event) {
@@ -5815,6 +5831,7 @@ async function handleEditorAction(event) {
     if (menu.matches(":popover-open")) menu.hidePopover();
     else {
       menu.showPopover({ source: button });
+      makeRoomBelow(button, menu);
       positionItemMenu(menu);
       $("button:not(:disabled)", menu)?.focus({ preventScroll: true });
     }
@@ -7116,7 +7133,7 @@ function bindStaticEvents() {
       const node = findNode(store.current(), id).node;
       renderPreviewBullet(node);
       const row = $(`[data-selection-node="${selectorValue(id)}"]`, els.editorSections);
-      if (row) $(":scope > details > summary .bullet-heading-preview", row).textContent = editorNodeLabel(node, Infinity);
+      if (row) $(":scope > details > summary .bullet-heading-preview", row).textContent = editorNodeLabel(node);
       invalidateDerivedResults();
       scheduleAnalysis();
       scheduleSave();
@@ -7722,6 +7739,7 @@ function bindStaticEvents() {
     }
     const ai = event.target.closest("[data-issue-ai]");
     if (ai) openBulletCoach(ai.dataset.issueAi);
+    if (event.target.closest("[data-quality-run]")) runQualityReview();
     const fix = event.target.closest("[data-finding-fix]");
     if (fix && !fixAllRun) fixWithAi(currentFindings().filter(finding => finding.id === fix.dataset.findingFix));
   });

@@ -198,6 +198,31 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(call(server, path, body, headers)[0], 503)
             self.assertEqual(call(server, path, body, dict(headers, **{'Content-Length': '1025'}))[0], 413)
 
+    def test_job_refreshes_are_limited_per_visitor_and_the_shared_watch_is_read_only_hosted(self):
+        with listener({'RENDER': 'true'}, EchoHandler) as server:
+            one, refresh = {'CF-Connecting-IP': '203.0.113.7'}, b'{"refresh":true}'
+            self.assertEqual([call(server, '/api/jobs', refresh, one)[0] for _ in range(7)], [200] * 6 + [429])
+            self.assertEqual(call(server, '/api/jobs', b'{"refresh":false}', one)[0], 200)  # Reading the cache stays free.
+            self.assertEqual(call(server, '/api/jobs', refresh, {'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            self.assertEqual(call(server, '/api/job-watch', b'{"action":"status"}', one)[0], 200)
+            for action in (b'{"action":"acknowledge"}', b'{"action":"configure","enabled":false}', b'not json'):
+                self.assertEqual(call(server, '/api/job-watch', action, one)[0], 403)
+
+    def test_the_resume_engine_gets_a_hashed_visitor_never_one_the_browser_sends(self):
+        from unittest.mock import Mock
+        upstream = Mock()
+        response = upstream.getresponse.return_value
+        response.status, response.getheaders.return_value = 200, [('Content-Type', 'application/json')]
+        response.read1.side_effect = [b'{}', b'', b'{}', b'']
+        with listener({'RENDER': 'true'}) as server, patch('server.HTTPConnection', return_value=upstream):
+            call(server, '/api/coach-run/cancel', headers={'CF-Connecting-IP': '203.0.113.7', 'X-WSP-Visitor': 'f' * 32})
+            sent = upstream.request.call_args.kwargs['headers']
+            self.assertRegex(sent['X-WSP-Visitor'], r'^[0-9a-f]{32}$')
+            self.assertNotEqual(sent['X-WSP-Visitor'], 'f' * 32)
+            self.assertNotIn('203.0.113.7', json.dumps(sent))
+            call(server, '/api/coach-run/cancel', headers={'X-WSP-Visitor': 'f' * 32})  # No visitor address: none sent.
+            self.assertNotIn('X-WSP-Visitor', upstream.request.call_args.kwargs['headers'])
+
     def test_body_caps_preserve_resume_contract_and_proxy_headers(self):
         self.assertGreaterEqual(body_limit('/api/coach'), 26_990_508)
         self.assertGreaterEqual(body_limit('/api/validate-backup'), 26_990_508)
