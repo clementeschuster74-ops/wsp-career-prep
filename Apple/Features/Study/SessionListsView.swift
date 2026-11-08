@@ -409,7 +409,7 @@ private struct SessionKindIcon: View {
 
     var body: some View {
         Image(icon: SessionLists.Icon(kind).symbol)
-            .font(.system(size: size * 0.9, weight: .regular))
+            .font(.system(size: size * 0.9, weight: .semibold))
             .foregroundStyle(.iconMuted)
             .frame(width: size, height: size)
             .accessibilityHidden(true)
@@ -436,7 +436,7 @@ private struct SessionInProgressRow: View {
                         track.frame(width: 140)
                         whenText.frame(width: 88, alignment: .trailing)
                         Image(icon: "lucide.arrow-right")
-                            .font(.system(size: 15, weight: .medium))
+                            .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.iconMuted)
                             .frame(width: 16)
                             .accessibilityHidden(true)
@@ -554,7 +554,7 @@ private struct SessionFinishedRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Image(icon: "lucide.arrow-right")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.iconMuted)
                     .frame(width: 16)
                     .accessibilityHidden(true)

@@ -803,7 +803,7 @@ struct QuestionBankView: View {
             let shown = QuestionBank.outsideCount(lists, view, role, in: content)
             Button { update { $0.outside = showing ? nil : true } } label: {
                 HStack(spacing: 6) {
-                    MetaSymbol(showing ? "lucide.eye" : "lucide.eye-off", size: 16, weight: .medium)
+                    MetaSymbol(showing ? "lucide.eye" : "lucide.eye-off", size: 16, weight: .semibold)
                     if shown > 0 { Text(verbatim: shown.formatted()).monospacedDigit() }
                 }
                 .font(.inter(.regular, size: 13, relativeTo: .footnote))
@@ -980,7 +980,7 @@ struct QuestionBankView: View {
 
     /// The marks' 28 pt glyph (the rows' size) in a 44 pt box, which is also the target (the toggle
     /// draws no padding of its own here), growing with the text as the rows' marks do.
-    @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 22
+    @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 24
     @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 44
 
     private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
@@ -991,7 +991,7 @@ struct QuestionBankView: View {
         })) {
             Label { Text(verbatim: label) } icon: {
                 image
-                    .font(.system(size: tagGlyph, weight: .regular))
+                    .font(.system(size: tagGlyph, weight: .semibold))
                     .foregroundStyle(on ? color : Color.iconMuted)
                     .scaleEffect(on ? 1.25 : 1)
                     .animation(reduceMotion ? nil : Motion.control, value: on)
@@ -1015,19 +1015,19 @@ struct QuestionBankView: View {
         typealias Option = FilterControls.FacetOption
         let facets = [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("lucide.flame", size: 16, weight: .regular)),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("lucide.flame", size: 16, weight: .semibold)),
                 options: QuestionMeta.LIST_TIERS.map { t in
                     Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id)))
                 },
                 selected: view.tiers.map(\.rawValue)),
             FilterControls.Facet(
-                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .regular)),
+                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .semibold)),
                 options: QuestionMeta.DIFFICULTIES.map { d in
                     Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id)))
                 },
                 selected: view.difficulties.map(\.rawValue)),
             FilterControls.Facet(
-                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .regular)),
+                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .semibold)),
                 options: QuestionMeta.SCORE_BANDS.map { b in
                     Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id)))
                 },
@@ -1099,7 +1099,7 @@ struct QuestionBankView: View {
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
                     // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
-                    MetaSymbol("lucide.x", size: 14, weight: .medium)
+                    MetaSymbol("lucide.x", size: 14, weight: .semibold)
                         .foregroundStyle(.searchIcon)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -1113,7 +1113,7 @@ struct QuestionBankView: View {
         .frame(minHeight: 44)
         .background(alignment: .leading) {
             Image(icon: "lucide.search")
-                .font(.footnote.weight(.medium))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(.searchIcon)
                 .frame(width: searchIcon)
                 .padding(.leading, 10)
@@ -1159,7 +1159,7 @@ struct QuestionBankView: View {
                     .foregroundStyle(.cardBody)
             } else {
                 Image(icon: "lucide.search-x")
-                    .font(.system(size: 32, weight: .light))
+                    .font(.system(size: 32, weight: .regular))
                     .foregroundStyle(.iconMuted)
                     .accessibilityLabel("No matching questions")
             }

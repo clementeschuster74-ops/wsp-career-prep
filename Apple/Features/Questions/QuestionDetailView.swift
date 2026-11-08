@@ -1378,7 +1378,7 @@ private struct MoreActionsMenu: View {
         }, opensUp: !regular) {
             Image(icon: "lucide.ellipsis")
                 // The web's 34 px dots, sized as MetaSymbol maps a web box.
-                .font(.system(size: 27, weight: .regular))
+                .font(.system(size: 27, weight: .semibold))
                 // Prep Cyan, as Ask Coach beside it (owner, 2026-10-24).
                 .foregroundStyle(.brand)
                 .frame(width: side, height: side)
@@ -1916,7 +1916,7 @@ private struct QuestionCard: View {
                 }
             } icon: {
                 // Eye and EyeOff, 18 px at a 2 stroke.
-                MetaSymbol(revealed ? "lucide.eye-off" : "lucide.eye", size: 18, weight: .medium)
+                MetaSymbol(revealed ? "lucide.eye-off" : "lucide.eye", size: 18, weight: .semibold)
                     .contentTransition(.symbolEffect(.replace))
             }
             // One weight either way: the fill shows the change, and the label never widens.
@@ -1935,7 +1935,7 @@ private struct QuestionCard: View {
             Label {
                 Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
             } icon: {
-                MetaSymbol(revealed ? "lucide.eye-off" : "lucide.eye", size: 18, weight: .medium)
+                MetaSymbol(revealed ? "lucide.eye-off" : "lucide.eye", size: 18, weight: .semibold)
             }
             .frame(maxWidth: .infinity)
         }
@@ -2263,7 +2263,7 @@ private struct StepButton: View {
 
     /// ChevronLeft and ChevronRight, 20 px at a 2 stroke.
     private func arrow(_ name: String) -> some View {
-        MetaSymbol(name, size: 20, weight: .medium)
+        MetaSymbol(name, size: 20, weight: .semibold)
     }
 }
 

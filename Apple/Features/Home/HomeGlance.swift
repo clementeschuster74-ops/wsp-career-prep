@@ -94,7 +94,7 @@ private struct ShortcutTile: View {
 struct HomeChevron: View {
     var body: some View {
         Image(icon: "lucide.chevron-right")
-            .font(.system(size: 18, weight: .medium))
+            .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(.iconMuted)
             .accessibilityHidden(true)
     }
@@ -362,7 +362,7 @@ private struct WeeklyGoalSheet: View {
             step(by)
         } label: {
             Image(icon: by < 0 ? "lucide.minus" : "lucide.plus")
-                .font(.system(size: 18, weight: .medium))
+                .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(.inkStrong)
                 .frame(width: 44, height: 44)
                 .overlay(Circle().strokeBorder(Color.controlBorder))
