@@ -12,6 +12,7 @@ struct HomeRulesTests {
     @Test func greetingFollowsWhetherThereIsAnyHistory() {
         #expect(HomeRules.greeting(returning: false, first: "John") == "Welcome, John")
         #expect(HomeRules.greeting(returning: true, first: "Mary") == "Welcome back, Mary")
+        #expect(HomeRules.greeting(returning: false, first: "") == "Welcome")
         #expect(HomeRules.firstName("Mary Ann Lee") == "Mary")
         #expect(HomeRules.firstName("Cher") == "Cher")
         #expect(HomeRules.firstName("") == "")

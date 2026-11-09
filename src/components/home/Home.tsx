@@ -36,7 +36,8 @@ import { ProgressMenu } from '@/components/report/ProgressMenu'
 import { ByTopic, HowItWorks } from '@/components/report/ReportCard'
 import { ScoreTrend } from '@/components/report/ScoreTrend'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { dayKey, practiceDays, streakState } from '@/data/activity'
+import { practiceDays, streakState } from '@/data/activity'
+import { dayKey } from '@/data/dayKey'
 import { MOCKS, mockKindOf, mockKindOfSetup, mockResult } from '@/data/behavioral'
 import { CHAPTER_SHORT, CURRICULA, chaptersFor, type Chapter, type Role } from '@/data/curriculum'
 import {
@@ -166,43 +167,48 @@ function Overview() {
 
   return (
     <div className="home @container mx-auto pt-5 pb-16">
-      {/* At least the window's height (zoom divided back out), so Your progress starts just below
-          the first screen rather than peeking in, cut off, at its bottom edge */}
-      <div className="@2xl:min-h-[calc((100dvh-var(--app-nav-height,0px))/var(--home-zoom)-1.25rem)]">
-        {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1
-            ref={title}
-            tabIndex={-1}
-            className="page-greeting min-w-0 text-[clamp(28px,3.4vw,36px)] leading-tight tracking-tight text-ink-strong outline-none"
-          >
-            <Sparkle left />
-            {returning ? 'Welcome back' : 'Welcome'}, {first}
-            <Sparkle />
-          </h1>
-          <div className="flex items-center gap-2 max-[700px]:w-full">
-            {bar ? createPortal(streak, bar) : <div className="streak-pill">{streak}</div>}
-            <div className="min-w-0 max-[700px]:flex-1">
-              <RolePicker />
+      {/* At least the window's height (zoom divided back out), so what follows starts just below
+          the first screen rather than peeking in, cut off, at its bottom edge. Both rows of tiles
+          are on that screen when the window is tall and wide enough for them (about 770px of
+          tiles); in a shorter or narrower one the second row starts below it, so no tile is cut. */}
+      <div className="[@media(min-height:780px)_and_(min-width:1100px)]:@2xl:min-h-[calc((100dvh-var(--app-nav-height,0px))/var(--home-zoom)-1.25rem)]">
+        <div className="[@media(max-height:779px),(max-width:1099px)]:@2xl:min-h-[calc((100dvh-var(--app-nav-height,0px))/var(--home-zoom)-1.25rem)]">
+          {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h1
+              ref={title}
+              tabIndex={-1}
+              className="page-greeting min-w-0 text-[clamp(28px,3.4vw,36px)] leading-tight tracking-tight text-ink-strong outline-none"
+            >
+              <Sparkle left />
+              {returning ? 'Welcome back' : 'Welcome'}
+              {first && `, ${first}`}
+              <Sparkle />
+            </h1>
+            <div className="flex items-center gap-2 max-[700px]:w-full">
+              {bar ? createPortal(streak, bar) : <div className="streak-pill">{streak}</div>}
+              <div className="min-w-0 max-[700px]:flex-1">
+                <RolePicker />
+              </div>
+              <ProgressMenu />
             </div>
-            <ProgressMenu />
           </div>
-        </div>
 
-        <StatStrip progress={progress} role={role} r={r} className="mt-3" />
+          <StatStrip progress={progress} role={role} r={r} className="mt-3" />
 
-        {/* Two rows of three: Your next step, Quick actions and Upcoming; then Study, Achievements
+          {/* Two rows of three: Your next step, Quick actions and Upcoming; then Study, Achievements
             and the weekly goal. Narrower, two columns, then one. */}
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.25fr_1.1fr_1fr]">
-          <NextStep
-            stage={here}
-            items={here ? items[here.id] : []}
-            progress={progress}
-            role={role}
-            className="@xl:col-span-2 @2xl:col-span-1"
-          />
-          <QuickActions role={role} progress={progress} />
-          <Upcoming progress={progress} />
+          <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.25fr_1.1fr_1fr]">
+            <NextStep
+              stage={here}
+              items={here ? items[here.id] : []}
+              progress={progress}
+              role={role}
+              className="@xl:col-span-2 @2xl:col-span-1"
+            />
+            <QuickActions role={role} progress={progress} />
+            <Upcoming progress={progress} />
+          </div>
         </div>
         <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.3fr_1fr_0.9fr]">
           <Study role={role} progress={progress} className="@xl:col-span-2 @2xl:col-span-1" />

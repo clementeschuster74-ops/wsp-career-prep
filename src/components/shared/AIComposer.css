@@ -291,16 +291,18 @@
 .wsp-attached[data-open] .wsp-attached-head {
   border-bottom: 1px solid var(--color-card-border);
 }
+/* The wording wraps in full and, when it runs long (narrow window, large type), scrolls within its
+   own column so the buttons beside it stay in view. */
+.wsp-attached-text {
+  max-height: min(120px, 20dvh);
+  overflow-y: auto;
+}
 .wsp-attached-meta {
   font-size: 13px;
   font-weight: 500;
   color: var(--color-muted);
 }
 .wsp-attached-prompt {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   margin-top: 2px;
   font-size: 14px;
   line-height: 1.45;

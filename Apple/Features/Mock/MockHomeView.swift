@@ -259,7 +259,7 @@ private struct SuggestionRow: View {
     NavigationStack {
         MockHomeView()
     }
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(router)
     .environment(ProgressStore(fileURL: nil))
     .environment(RoleStore(defaults: nil))

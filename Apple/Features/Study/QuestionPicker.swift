@@ -581,12 +581,12 @@ struct AttachedQuestion: View {
 
 #Preview("Attach a question") {
     QuestionPicker(lessonId: "acc-fs-1") { _ in }
-        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+        .environment(\.content, Catalog.preview)
 }
 
 #Preview("Attached question") {
     @Previewable @State var open = false
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     AttachedQuestion(question: catalog.all[0], open: open, onToggle: { open.toggle() }, onRemove: {})
         .padding()
         .background(.page)

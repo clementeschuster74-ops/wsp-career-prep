@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { dayKey } from './activity'
+import { dayKey, isDay } from './dayKey'
 import { firmKey } from './firms'
 
 // The student's applications (the Applications page): each firm and program they're applying to,
@@ -105,12 +105,7 @@ const str = (x: unknown, max: number) => (typeof x === 'string' ? x.trim().slice
 
 // A real calendar day as YYYY-MM-DD, or null.
 export function dateOrNull(x: unknown): string | null {
-  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return null
-  const [y, m, d] = x.split('-').map(Number)
-  const day = new Date(Date.UTC(y, m - 1, d))
-  return day.getUTCFullYear() === y && day.getUTCMonth() === m - 1 && day.getUTCDate() === d
-    ? x
-    : null
+  return typeof x === 'string' && isDay(x) ? x : null
 }
 
 // A posting's address as the student typed it, made openable: "https://" is added when there's no

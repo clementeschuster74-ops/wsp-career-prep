@@ -1,7 +1,7 @@
 {
   "sources": {
-    "resume": "render-deploy-wsp current compatible runtime",
-    "coach": "WSP - HTML release runtime"
+    "resume": "render-deploy-wsp a84edf7",
+    "coach": "WSP - HTML e99e7d7"
   },
   "exclusions": [
     "credentials",
@@ -30,7 +30,10 @@
     "Resume analysis adds a deterministic banker's score beside the ATS score (resume-banker.patch)",
     "Bounded paid transports, redacted request logs and background Gemini admission",
     "Resume Arial falls back to Liberation Sans where Arial is not installed",
-    "Resume lockfile takes source-map-js 1.2.2"
+    "Resume lockfile takes source-map-js 1.2.2",
+    "Renderer processes get an allowlisted environment, no server secrets",
+    "Resume policy has no Google socket host and writes Wall Street Prep in full",
+    "Resume takes Pillow 13.0.0 (pip-audit advisories in 12.3.0)"
   ],
   "files": [
     {
@@ -106,7 +109,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "01258fe65683f9fe5df2492dc5b9e5eca58519ff261e980b1c4dde7c250458ad"
+      "packagedSha256": "5d1f4ab0876b0c199f49521115ef230e0cd319e17907cc42870657fd41910ab6"
     },
     {
       "path": "resume/tailor_service.py",
@@ -126,7 +129,7 @@
     {
       "path": "resume/resume_guidance.md",
       "sourceSha256": "ce2719ecfeb3833116909b1832b821e63ef0695d460298ea73ba2349efbc5ed1",
-      "packagedSha256": "ce2719ecfeb3833116909b1832b821e63ef0695d460298ea73ba2349efbc5ed1"
+      "packagedSha256": "485a515f1096e5f5d6d61b977aa6a768cb33f5ced872301ac2bb012776ff5071"
     },
     {
       "path": "resume/design.json",
@@ -136,7 +139,7 @@
     {
       "path": "resume/requirements.txt",
       "sourceSha256": "c48bdbbf1cc7f802dfd1c8adf6c8cd27ab988201a83ad19b96a8e8d3163b5089",
-      "packagedSha256": "c48bdbbf1cc7f802dfd1c8adf6c8cd27ab988201a83ad19b96a8e8d3163b5089"
+      "packagedSha256": "cc03f88e1c96c3497774618c344dab21f3de73929234e0312c1aeb18da2c8cd7"
     },
     {
       "path": "resume/package.json",
@@ -166,7 +169,7 @@
     {
       "path": "coach/scripts/deepseek-coach.mjs",
       "sourceSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9",
-      "packagedSha256": "cc329abed3612d9f89c7655afe2b4cd4270d9a484795f6a4986ad6955ee6e1ff"
+      "packagedSha256": "1b01e726ec71fb9c167a49dd9d40f22dfbb934ca484e5b335356d14dc9b4f168"
     },
     {
       "path": "coach/scripts/deepseek-usage.mjs",
@@ -234,6 +237,81 @@
       "packagedSha256": "a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac"
     },
     {
+      "path": "coach/package.json",
+      "sourceSha256": "fcd915963d3c66593bdbd94bd24025061da155eb90b2751bfec5771a1be6d8a7",
+      "packagedSha256": "fcd915963d3c66593bdbd94bd24025061da155eb90b2751bfec5771a1be6d8a7"
+    },
+    {
+      "path": "coach/package-lock.json",
+      "sourceSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed",
+      "packagedSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed"
+    },
+    {
+      "path": "resume/render_process.py",
+      "sourceSha256": "eef74cf5f03c45213496666d0d5bda66bb38a579911385599d63e2538c2434ea",
+      "packagedSha256": "eef74cf5f03c45213496666d0d5bda66bb38a579911385599d63e2538c2434ea"
+    },
+    {
+      "path": "resume/provider_guard.py",
+      "sourceSha256": "02ea204f35060f819e192e4204861d38279968dea5cea16c58c05f521d40e241",
+      "packagedSha256": "02ea204f35060f819e192e4204861d38279968dea5cea16c58c05f521d40e241"
+    },
+    {
+      "path": "resume/ai_privacy.py",
+      "sourceSha256": "13e3b6131b6100fcc90f30a59e04275c5d50e0c23db44a603e3b40ae59eacb27",
+      "packagedSha256": "13e3b6131b6100fcc90f30a59e04275c5d50e0c23db44a603e3b40ae59eacb27"
+    },
+    {
+      "path": "resume/ats_score.py",
+      "sourceSha256": "7d273421261e59d3fcdf9f38979a398fb8c1c6d5408d2df7e69437a447d85801",
+      "packagedSha256": "7d273421261e59d3fcdf9f38979a398fb8c1c6d5408d2df7e69437a447d85801"
+    },
+    {
+      "path": "resume/content_checks.py",
+      "sourceSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a",
+      "packagedSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a"
+    },
+    {
+      "path": "resume/banker_score.py",
+      "sourceSha256": "2a802e3be952a2cfbe945355ff2c166ac5e17a0240f0b15b9f4f4c5cf2631729",
+      "packagedSha256": "2a802e3be952a2cfbe945355ff2c166ac5e17a0240f0b15b9f4f4c5cf2631729"
+    },
+    {
+      "path": "resume/resume_import.py",
+      "sourceSha256": "06ab6f7246c4340710d32e76a9f335d6d082b5c6e31af5cd503a404ea581a9bc",
+      "packagedSha256": "06ab6f7246c4340710d32e76a9f335d6d082b5c6e31af5cd503a404ea581a9bc"
+    },
+    {
+      "path": "resume/keyword_gaps.py",
+      "sourceSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c",
+      "packagedSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c"
+    },
+    {
+      "path": "resume/quality_review.py",
+      "sourceSha256": "147f439a18e2f199f1532fa2040586e8f90ff9373b63449f49f9e26d0a1af2a3",
+      "packagedSha256": "147f439a18e2f199f1532fa2040586e8f90ff9373b63449f49f9e26d0a1af2a3"
+    },
+    {
+      "path": "resume/chromium-renderer.mjs",
+      "sourceSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc",
+      "packagedSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc"
+    },
+    {
+      "path": "resume/snapshot_document.mjs",
+      "sourceSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc",
+      "packagedSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc"
+    },
+    {
+      "path": "resume/snapshot_resume.mjs",
+      "sourceSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0",
+      "packagedSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0"
+    },
+    {
+      "path": "resume/scripts/verify-renderer.mjs",
+      "sourceSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2",
+      "packagedSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2"
+    },
+    {
       "path": "coach/src/data/questions.json",
       "sourceSha256": "cd10e3acce4ce2c941197e644f615518fa8850f4248c030aef76289c3356809d",
       "packagedSha256": "cd10e3acce4ce2c941197e644f615518fa8850f4248c030aef76289c3356809d"
@@ -259,79 +337,104 @@
       "packagedSha256": "8567480750fb8b911d6010c55a106197209a22a0b350cc58e06985150b2c8625"
     },
     {
-      "path": "coach/package.json",
-      "sourceSha256": "fcd915963d3c66593bdbd94bd24025061da155eb90b2751bfec5771a1be6d8a7",
-      "packagedSha256": "fcd915963d3c66593bdbd94bd24025061da155eb90b2751bfec5771a1be6d8a7"
+      "path": "resume/check-ai-guards.py",
+      "sourceSha256": "d0f341b16959b8b69ee64616f47e69ca6dca089ba1401e54010fb5cdd67f3826",
+      "packagedSha256": "d0f341b16959b8b69ee64616f47e69ca6dca089ba1401e54010fb5cdd67f3826"
     },
     {
-      "path": "coach/package-lock.json",
-      "sourceSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed",
-      "packagedSha256": "311c23dd0320a220f7eb621cded6cba9541edce38d1e7526cd42373f74d32bed"
+      "path": "resume/check-ai-privacy.py",
+      "sourceSha256": "b5ef69f2940c9f75fbb36e0013eed2315fb3018179dfd7ce6f1f9519d72647f2",
+      "packagedSha256": "b5ef69f2940c9f75fbb36e0013eed2315fb3018179dfd7ce6f1f9519d72647f2"
     },
     {
-      "path": "resume/render_process.py",
-      "sourceSha256": "6ce53b959f149eaebfa8805a083c61faf140e9250d8bb43fe2f34ae15a75bdaa",
-      "packagedSha256": "6ce53b959f149eaebfa8805a083c61faf140e9250d8bb43fe2f34ae15a75bdaa"
+      "path": "resume/check-ats-score.py",
+      "sourceSha256": "4e7ef2764cb29a1896401d0e00fe09902d5ce8403949fc8a73f86193a2f0bc1f",
+      "packagedSha256": "4e7ef2764cb29a1896401d0e00fe09902d5ce8403949fc8a73f86193a2f0bc1f"
     },
     {
-      "path": "resume/chromium-renderer.mjs",
-      "sourceSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc",
-      "packagedSha256": "38d7965e66de1f48a408764d48891c49bc25f95114686ac1067a2b780829e5bc"
+      "path": "resume/check-banker-score.py",
+      "sourceSha256": "76acfe03c3e110ddeb08f56598ed390c831aebda061f904fb9b11ed44c1289ee",
+      "packagedSha256": "76acfe03c3e110ddeb08f56598ed390c831aebda061f904fb9b11ed44c1289ee"
     },
     {
-      "path": "resume/snapshot_document.mjs",
-      "sourceSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc",
-      "packagedSha256": "1bbe1be3439528f6fafdae32fb102fe19c5d9c927d38ced81fe0025d99a7d9bc"
+      "path": "resume/check-bind.py",
+      "sourceSha256": "fc1745c90e8639f37669f5e346028c39ca5658fe693729f776cb0a10175f3810",
+      "packagedSha256": "fc1745c90e8639f37669f5e346028c39ca5658fe693729f776cb0a10175f3810"
     },
     {
-      "path": "resume/snapshot_resume.mjs",
-      "sourceSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0",
-      "packagedSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0"
+      "path": "resume/check-chromium-renderer.mjs",
+      "sourceSha256": "877fe94757f6a99bd72b65d66fee12936cde8dffc3ff88baf904142160a56ea2",
+      "packagedSha256": "877fe94757f6a99bd72b65d66fee12936cde8dffc3ff88baf904142160a56ea2"
     },
     {
-      "path": "resume/scripts/verify-renderer.mjs",
-      "sourceSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2",
-      "packagedSha256": "f25e4c35c971a9fcca9c6d1065cf12b1e07f7a173e7047eb60e15347be2152c2"
+      "path": "resume/check-document-memory.py",
+      "sourceSha256": "1dfe9c3e2089e25780b0abc17bcb38cba00286164ce6c7bbf92053c4a86fa1a8",
+      "packagedSha256": "1dfe9c3e2089e25780b0abc17bcb38cba00286164ce6c7bbf92053c4a86fa1a8"
     },
     {
-      "path": "resume/ai_privacy.py",
-      "sourceSha256": "13e3b6131b6100fcc90f30a59e04275c5d50e0c23db44a603e3b40ae59eacb27",
-      "packagedSha256": "13e3b6131b6100fcc90f30a59e04275c5d50e0c23db44a603e3b40ae59eacb27"
+      "path": "resume/check-import.py",
+      "sourceSha256": "2e3ea51548a7a26428985ffe1ffa9c3476b87caba2524e8bc4fda14446394f75",
+      "packagedSha256": "2e3ea51548a7a26428985ffe1ffa9c3476b87caba2524e8bc4fda14446394f75"
     },
     {
-      "path": "resume/ats_score.py",
-      "sourceSha256": "e6de9f157d1d00d5bae52c9b3ca134ab1e84322d1473f7a04a68f35b1c7998bc",
-      "packagedSha256": "e6de9f157d1d00d5bae52c9b3ca134ab1e84322d1473f7a04a68f35b1c7998bc"
+      "path": "resume/check-keyword-gaps.py",
+      "sourceSha256": "8a7ed072bad7608852afd35c9109fd79edb5644105902049af284909b3f41e43",
+      "packagedSha256": "8a7ed072bad7608852afd35c9109fd79edb5644105902049af284909b3f41e43"
     },
     {
-      "path": "resume/resume_import.py",
-      "sourceSha256": "06ab6f7246c4340710d32e76a9f335d6d082b5c6e31af5cd503a404ea581a9bc",
-      "packagedSha256": "06ab6f7246c4340710d32e76a9f335d6d082b5c6e31af5cd503a404ea581a9bc"
+      "path": "resume/check-packaged.mjs",
+      "sourceSha256": "d346eec27ef172586214a51d742d69fb3a47a884aa37c5e6bbee3eb6efe6d123",
+      "packagedSha256": "d346eec27ef172586214a51d742d69fb3a47a884aa37c5e6bbee3eb6efe6d123"
     },
     {
-      "path": "resume/keyword_gaps.py",
-      "sourceSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c",
-      "packagedSha256": "e379a84266f00a7b0918183071299b9b2e0237d3eed90d29473b6e08f11ca35c"
+      "path": "resume/check-quality-review.py",
+      "sourceSha256": "8e87a85034dcc341391ca4ae1702f38267c066daf13a236063a6a5964ab08e8a",
+      "packagedSha256": "8e87a85034dcc341391ca4ae1702f38267c066daf13a236063a6a5964ab08e8a"
     },
     {
-      "path": "resume/content_checks.py",
-      "sourceSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a",
-      "packagedSha256": "f1faef8b68e949f3e0e4c56644c39b1dac0556bbdd99b300df450b5ed5cce95a"
+      "path": "resume/check-render-memory.py",
+      "sourceSha256": "679f04b32a25721dcde907a7687a987a77931c3257e403838fc911531a65735a",
+      "packagedSha256": "679f04b32a25721dcde907a7687a987a77931c3257e403838fc911531a65735a"
     },
     {
-      "path": "resume/banker_score.py",
-      "sourceSha256": "c8f2df28fd0bc1ab4165a72b921da2996486112af674230fb1e2556d0670340a",
-      "packagedSha256": "c8f2df28fd0bc1ab4165a72b921da2996486112af674230fb1e2556d0670340a"
+      "path": "resume/check-render-process.py",
+      "sourceSha256": "0102340817eca168ec6def1fa2aa4a3fd64ef41e0e4ca5be3aac3dca3c8d2388",
+      "packagedSha256": "0102340817eca168ec6def1fa2aa4a3fd64ef41e0e4ca5be3aac3dca3c8d2388"
     },
     {
-      "path": "resume/quality_review.py",
-      "sourceSha256": "147f439a18e2f199f1532fa2040586e8f90ff9373b63449f49f9e26d0a1af2a3",
-      "packagedSha256": "147f439a18e2f199f1532fa2040586e8f90ff9373b63449f49f9e26d0a1af2a3"
+      "path": "resume/check-render-slots.py",
+      "sourceSha256": "a3676d0c3c61983509f4f9a29baf0af54101fc62fc128cda3153e01ac0b0ce54",
+      "packagedSha256": "a3676d0c3c61983509f4f9a29baf0af54101fc62fc128cda3153e01ac0b0ce54"
     },
     {
-      "path": "resume/provider_guard.py",
-      "sourceSha256": "02ea204f35060f819e192e4204861d38279968dea5cea16c58c05f521d40e241",
-      "packagedSha256": "02ea204f35060f819e192e4204861d38279968dea5cea16c58c05f521d40e241"
+      "path": "resume/check-shared-limits.py",
+      "sourceSha256": "d0ee909c2051268c60be2c00b4c7e25f04eca3567c008f2e039fe3e08f1e1ce2",
+      "packagedSha256": "d0ee909c2051268c60be2c00b4c7e25f04eca3567c008f2e039fe3e08f1e1ce2"
+    },
+    {
+      "path": "resume/test_provider_guards.py",
+      "sourceSha256": "b93641bbf365f1694832923f22e59f7c1724a17492199c4689490d385178ee8c",
+      "packagedSha256": "b93641bbf365f1694832923f22e59f7c1724a17492199c4689490d385178ee8c"
+    },
+    {
+      "path": "coach/scripts/check-native-search.mjs",
+      "sourceSha256": "f6bf0631ef94a0b472d92cf0c32882fec0979f8699e973044afda53a1d2c9b8c",
+      "packagedSha256": "f6bf0631ef94a0b472d92cf0c32882fec0979f8699e973044afda53a1d2c9b8c"
+    },
+    {
+      "path": "coach/scripts/check-provider-guards.mjs",
+      "sourceSha256": "0852b04b2604a105f76e0e6d8f00749b8ab901ddcea87a40484ef79256e73e70",
+      "packagedSha256": "0852b04b2604a105f76e0e6d8f00749b8ab901ddcea87a40484ef79256e73e70"
+    },
+    {
+      "path": "coach/scripts/check-small-instance.mjs",
+      "sourceSha256": "358da9581f589463655994e7e91d06ba07d2a54d5c6e0f104425cb6194561d02",
+      "packagedSha256": "358da9581f589463655994e7e91d06ba07d2a54d5c6e0f104425cb6194561d02"
+    },
+    {
+      "path": "coach/scripts/check-student-context.mjs",
+      "sourceSha256": "dcf7f4387ae4c25f2cad5734ca1195275ca503f2548a18782c329ccbc894c23f",
+      "packagedSha256": "dcf7f4387ae4c25f2cad5734ca1195275ca503f2548a18782c329ccbc894c23f"
     }
   ]
 }

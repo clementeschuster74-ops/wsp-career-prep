@@ -179,3 +179,9 @@ test('an old list=drills link is All questions, keeping its topic; Brain Teasers
   expect(read('list=teasers&game=nope').teasers?.game).toBeUndefined()
   expect(read('topic=ma').teasers).toBeNull()
 })
+
+test('a fractional page number is a whole page', () => {
+  expect(read('page=2.5').page).toBe(2)
+  expect(read('page=0.4').page).toBe(1)
+  expect(read('page=abc').page).toBe(1)
+})

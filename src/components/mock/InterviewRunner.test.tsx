@@ -376,6 +376,33 @@ test('follow-ups are allowed past the easy questions, never at Standard, and alw
   expect(bodies[0]).toMatchObject({ followUps: true, format: 'resume-story' })
 })
 
+test('a follow-up appears only when the server sends one, which it does only for an answer sent with them on', async () => {
+  // As server/interview.ts replies: no follow-up unless the request allowed one
+  const server = (body: Record<string, any>) =>
+    body.kind === 'answer' ? { follow_up: body.followUps ? 'And why that way?' : '' } : {}
+  for (const [difficulty, asked] of [
+    ['standard', false],
+    ['advanced', true],
+  ] as const) {
+    cleanup()
+    resetProgress()
+    interviewer(server)
+    const m = startMock(
+      { ...DEFAULT_SETUP, mix: 'technical', length: 'quick', difficulty },
+      'Investment Banking',
+      empty,
+    )
+    saveMock(m)
+    render(<InterviewRunner id={m.id} onNew={() => {}} />)
+    await userEvent.setup().type(answerBox(), 'Answer{Enter}')
+    if (asked) expect(await screen.findByText('And why that way?')).toBeInTheDocument()
+    else {
+      expect(await screen.findByText('2 of 8')).toBeInTheDocument()
+      expect(screen.queryByText('And why that way?')).not.toBeInTheDocument()
+    }
+  }
+})
+
 test('a Superday breaks between rounds instead of ending after the first', async () => {
   const user = userEvent.setup()
   const m = startMock(

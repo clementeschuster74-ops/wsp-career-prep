@@ -9,6 +9,11 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, fileURLToPath(new URL('..', import.meta.url)), '')
   for (const key of ['DEEPSEEK_API_KEY', 'DRILL_MODEL'])
     if (env[key] && !process.env[key]) process.env[key] = env[key]
+  // Without a key every scenario fails with the same "Provider unavailable"; say why once instead.
+  if (!process.env.DEEPSEEK_API_KEY)
+    throw new Error(
+      'npm run qa calls the live API: set DEEPSEEK_API_KEY in the environment or .env.',
+    )
   return {
     plugins: [questionData()],
     resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },

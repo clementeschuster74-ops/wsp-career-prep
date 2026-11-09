@@ -359,6 +359,7 @@ private struct UpcomingForm: View {
     @State private var kind = UpcomingRules.Draft.Kind.interview
     @State private var date = ""
     @State private var loaded = false
+    @State private var confirmDiscard = false
     @FocusState private var focused: Bool
 
     private var form: some View {
@@ -403,7 +404,15 @@ private struct UpcomingForm: View {
             .background(.page)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    // A changed form asks first, since the swipe down is blocked then.
+                    Button("Cancel") {
+                        if changed { confirmDiscard = true } else { dismiss() }
+                    }
+                    .keyboardShortcut(.cancelAction)
+                    .confirmationDialog(Text(verbatim: "Discard your changes?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                        Button(role: .destructive) { dismiss() } label: { Text(verbatim: "Discard") }
+                        Button(role: .cancel) {} label: { Text(verbatim: "Keep editing") }
+                    }
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
@@ -425,5 +434,11 @@ private struct UpcomingForm: View {
                 focused = true
             }
         }
+        // A swipe down can't throw away what was typed; Cancel asks first.
+        .interactiveDismissDisabled(changed)
+    }
+
+    private var changed: Bool {
+        loaded && (firm != draft.firm || kind != draft.kind || date != draft.date)
     }
 }

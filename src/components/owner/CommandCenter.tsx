@@ -11,6 +11,7 @@ import { useEffect, useId, useState } from 'react'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { OWNER_FLAG } from '@/lib/analytics'
+import { download } from '@/lib/download'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
@@ -31,7 +32,7 @@ import {
   type Report,
   type Summary,
 } from './data'
-import { change, chatBrief, download, exportJson, localZone, studentsCsv } from './insights'
+import { change, chatBrief, exportJson, localZone, studentsCsv } from './insights'
 import { StudentPage } from './StudentPage'
 import {
   AudienceCard,

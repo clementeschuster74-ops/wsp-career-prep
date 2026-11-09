@@ -65,7 +65,9 @@ struct RootView: View {
         .focusedSceneValue(router)
         .appStores()
         .task { await load() }
-        // Saves still on their way are written before the app is suspended or quit.
+        // Saves still on their way are written whenever the app stops being frontmost: a Mac
+        // window or an iPad scene can stay inactive and then be force-quit without ever reaching
+        // `.background`. A flush with nothing pending returns at once.
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { Self.flushStores() }
         }
@@ -88,10 +90,9 @@ struct RootView: View {
         }
     }
 
-    /// Writes every store's pending save now.
+    /// Writes every store's pending save now: progress, chats and the Resume Builder's.
     static func flushStores() {
-        ProgressStore.shared.flush()
-        ChatStore.shared.flush()
+        StoreWriters.flush()
     }
 }
 

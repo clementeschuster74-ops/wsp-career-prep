@@ -1282,7 +1282,7 @@ enum PlacementCopy {
     NavigationStack {
         PlacementTestView()
     }
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(progress)
     .environment(RoleStore(defaults: nil))
     .environment(goals)

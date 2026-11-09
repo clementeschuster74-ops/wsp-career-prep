@@ -268,11 +268,16 @@ class SqliteStoreTests(unittest.TestCase):
             with days_ago(ago):
                 call(server, '/api/events', batch(drill('ACC-3', 7), visitor=steady))
         reasons = ['Last seen 9 days ago', 'Active on 1 of the last 14 days',
-                   'Scores falling: 4.0/10 over the last 5 drills, from 8.0/10 over the 5 before']
+                   'Scores falling: Shaky over the last 5 drills, from Almost There over the 5 before']
         students = {s['visitor']: s['atRisk'] for s in get(server, '/api/owner/summary', self.owner)[1]['students']}
         self.assertEqual(students, {slipping: reasons, new: [], steady: []})
         self.assertEqual(get(server, f'/api/owner/visitor?id={slipping}', self.owner)[1]['atRisk'], reasons)
         self.assertEqual(get(server, f'/api/owner/visitor?id={new}', self.owner)[1]['atRisk'], [])
+
+    def test_a_fall_within_one_band_says_so(self):
+        from store import risk
+        seen = datetime.now(timezone.utc).isoformat()
+        self.assertEqual(risk(seen, seen, 3, 3, [3] * 5 + [5] * 5), ['Scores falling within Shaky over the last 10 drills'])
 
     def test_the_command_center_needs_the_owner_password(self):
         server = self.serve()
@@ -302,6 +307,15 @@ class SqliteStoreTests(unittest.TestCase):
         self.assertEqual(get(server, '/api/reports', self.owner)[0], 403)
         self.owner = {'Cookie': sign_in(server)[1].split(';')[0]}  # Signing in again opens a new session.
         self.assertEqual(get(server, '/api/reports', self.owner)[0], 200)
+
+    def test_each_sign_in_is_its_own_session_and_a_restart_ends_them(self):
+        server = self.serve()
+        first, second = self.owner, {'Cookie': sign_in(server)[1].split(';')[0]}
+        self.assertNotEqual(first, second)  # Even in the same second.
+        self.assertEqual(call(server, '/api/owner/sign-out', b'{}', first)[0], 200)
+        self.assertEqual((get(server, '/api/reports', first)[0], get(server, '/api/reports', second)[0]), (403, 200))
+        with mock.patch('server.SESSION_SECRET', b'another process'):  # The signing key is made per process.
+            self.assertEqual(get(server, '/api/reports', second)[0], 403)
 
     def test_wrong_passwords_are_refused_then_slowed(self):
         server = self.serve()  # Its own sign-in was the first try from this address.
@@ -354,6 +368,29 @@ class SqliteStoreTests(unittest.TestCase):
         self.assertEqual(call(server, '/api/reports', report())[0], 503)
         self.assertEqual(call(server, '/api/events', batch({'name': 'reveal', 'target': 'ACC-3'}))[0], 503)
         self.assertEqual(get(server, '/api/owner/summary', self.owner)[0], 503)
+
+    def test_old_usage_is_deleted_once_a_day(self):
+        server = self.serve()
+        old, new = 'c0ffee00-0000-4000-8000-0000000000aa', 'c0ffee00-0000-4000-8000-0000000000bb'
+        with days_ago(500):
+            self.assertEqual(call(server, '/api/events', batch({'name': 'reveal', 'target': 'ACC-3'}, visitor=old))[0], 202)
+        count = lambda table: server.store.run(f'SELECT COUNT(*) FROM {table}')[0][0]
+        self.assertEqual((count('events'), count('visitors')), (1, 1))  # Not old when it arrived.
+        self.assertEqual(call(server, '/api/events', batch({'name': 'reveal', 'target': 'ACC-3'}, visitor=new))[0], 202)
+        self.assertEqual((count('events'), count('visitors')), (1, 1))  # Today's batch deleted the 500-day-old rows, kept its own.
+        self.assertEqual(server.store.run('SELECT visitor FROM visitors')[0][0], new)
+
+    def test_csp_reports_are_logged_without_urls_and_are_limited(self):
+        server = self.serve()
+        report = json.dumps({'csp-report': {'effective-directive': 'script-src-elem',
+                                            'blocked-uri': 'https://evil.example/x.js?token=secret', 'document-uri': 'https://career.example/home?q=secret'}}).encode()
+        headers = {'Content-Type': 'application/csp-report'}
+        with mock.patch('builtins.print') as log:
+            self.assertEqual(call(server, '/api/csp-report', report, headers)[0], 204)
+        self.assertEqual(json.loads(log.call_args_list[0][0][0]), {'csp': 'script-src-elem', 'blocked': 'https://evil.example'})
+        self.assertNotIn('secret', str(log.call_args_list))
+        statuses = [call(server, '/api/csp-report', report, headers)[0] for _ in range(30)]
+        self.assertEqual(statuses[-1], 204)  # Over the limit it is still answered, just not logged.
 
     def test_one_browser_cannot_flood_events(self):
         server = self.serve()

@@ -9,10 +9,10 @@ import Testing
 /// file read as a backup or refused with the web's message. Foundation also has a `Progress`
 /// (NSProgress), so the app's is written `WSPPrep.Progress` here.
 struct ProgressActionsTests {
-    @Test func fileNameUsesTheUTCDate() {
-        // 2026-10-15T23:59:59Z: still the 15th in UTC, wherever the device is.
-        let stem = ProgressActions.fileStem(at: Date(timeIntervalSince1970: 1_792_108_799))
-        #expect(stem + ".json" == "wsp-interview-prep-progress-2026-10-15.json")
+    @Test func fileNameUsesTheLocalDay() throws {
+        // 11:59 pm on the 15th where the device is: still the 15th, whatever the zone.
+        let late = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 15, hour: 23, minute: 59)))
+        #expect(ProgressActions.fileStem(at: late) + ".json" == "wall-street-prep-interview-progress-2026-10-15.json")
     }
 
     @Test(arguments: [

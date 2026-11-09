@@ -234,7 +234,8 @@ import os
         return saveFailed ? "Saving needs attention" : saving ? "Saving…" : "Saved"
     }
 
-    /// Writes any save still on its way (the shell's scene-phase flush).
+    /// Writes any save still on its way and updates the save status (the shell's scene-phase flush
+    /// writes every store's, this one included, through `StoreWriters`).
     func flush() {
         libraryWriter?.flush()
         if let libraryWriter { saveFailed = libraryWriter.stopped }

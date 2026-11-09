@@ -214,6 +214,8 @@ document.addEventListener('click', () => {
 
 // Preserve the original recovery flow, use the shell's wording, and tell the shell at once.
 const message = document.getElementById('startup-message')
+// An upstream rename of the recovery panel leaves the wording alone instead of stopping this whole adapter.
+const recovery = document.getElementById('startup-recovery')
 new MutationObserver(() => {
   if (!message || message.hidden) return
   message.textContent =
@@ -221,9 +223,9 @@ new MutationObserver(() => {
       ? 'The editor did not finish opening. Try again. Your saved work is unchanged.'
       : 'Open the Wall Street Prep workspace launcher in the interview folder, then try again. Your saved resumes remain on this computer.'
   if (parent !== window) parent.postMessage({ type: 'wsp-resume-failed' }, targetOrigin)
-}).observe(document.getElementById('startup-recovery'), {
+}).observe(recovery ?? document.body, {
   attributes: true,
-  attributeFilter: ['hidden'],
+  attributeFilter: recovery ? ['hidden'] : [],
 })
 
 // Fetch the document editor's two large modules before "Edit document" is pressed: on pointer or

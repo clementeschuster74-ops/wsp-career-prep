@@ -87,15 +87,16 @@ const DELIVERY = `How to judge delivery (separately from content):
 
 const LONG = `This answer ran well past the time it should take, so delivery is "fail", and your reply opens by cutting in the way a real interviewer would ("Let me stop you there." or "Okay, let me jump in."), then carries on as usual (with the follow-up question, if you ask one).`
 
+// The app's own question and rubric, or a student's own: put in as data, like their answers.
 function questionBlock(q: QuestionIn) {
   const must = q.keyPoints.filter((p) => !/^Watch out:/i.test(p))
   return [
-    `Question asked: ${q.q}`,
-    `Ideal answer (for your eyes only): ${q.a}`,
+    `Question asked: ${data(q.q)}`,
+    `Ideal answer (for your eyes only): ${data(q.a)}`,
     `Key points to score, in order:`,
-    ...must.map((p, i) => `${i}. ${p}`),
+    ...must.map((p, i) => `${i}. ${data(p)}`),
     q.framework?.length
-      ? `Answer framework (the order to say it in):\n${q.framework.map((f, i) => `${i + 1}. ${f}`).join('\n')}`
+      ? `Answer framework (the order to say it in):\n${q.framework.map((f, i) => `${i + 1}. ${data(f)}`).join('\n')}`
       : 'Answer framework: none (judge delivery only on leading with the answer and not padding it).',
   ].join('\n')
 }
@@ -109,11 +110,14 @@ const ask = <T>(
   schema: Record<string, unknown>,
   format?: Format,
   learner?: Record<string, unknown>,
+  rule?: { ok: (value: T) => boolean; reminder: string },
 ) =>
   askDeepSeekJson<T>(
     `${persona(format)}\n\n${task}${learner ? `\n\n${INTERVIEWER_LEARNER}` : ''}`,
     learner ? `${input}\n\n${learnerBlock(learner)}` : input,
     schema,
+    undefined,
+    rule,
   )
 
 export async function interviewTurn(req: InterviewRequest) {
@@ -153,7 +157,10 @@ Return:
     )
   }
 
-  return ask<{
+  // Whether the reply puts a question to the candidate, in either field (a coffee chat may chat).
+  const asks = (v: { follow_up: string; reply: string }) =>
+    !!v.follow_up || (req.format !== 'coffee-chat' && /\?\s*$/.test(v.reply))
+  const out = await ask<{
     results: Result[]
     takeaway: string
     delivery?: 'pass' | 'fail'
@@ -180,7 +187,16 @@ Return:
     interviewAnswerReply(count),
     req.format,
     req.learner,
+    // The app decides whether a follow-up is asked; a student's words can't add or skip one.
+    {
+      ok: (v) => (req.followUps ? req.format !== 'resume-story' || !!v.follow_up : !asks(v)),
+      reminder: req.followUps
+        ? 'follow_up must be one question, never empty, for this walkthrough.'
+        : 'follow_up must be empty and reply must not ask a question: no follow-up is asked on this answer.',
+    },
   )
+  // A reply that still adds a follow-up the app didn't allow loses it, and the app's own line stands.
+  return req.followUps || !asks(out) ? out : { ...out, follow_up: '', reply: '' }
 }
 
 // The setup coordinator: what the student said, as changes to the setup. The app decides what to
@@ -204,7 +220,9 @@ Rules:
 - If they ask for something the app can't do (firm-specific questions, a specific interviewer, a resume review, a topic that isn't listed), set what you can and say in note, in one short sentence, what you'll do instead. Otherwise note is empty.
 - If it's ambiguous, pick the most likely reading; don't ask a question.
 - start: true only when they clearly say to begin now ("let's go", "start").
-- reply: one short line acknowledging what you took from it, addressed to them, plain text, no exclamation marks, no question (for example "A tough 20-minute LBO round, got it."). Don't list the options or ask the next question; the app does that.`
+- reply: one short line acknowledging what you took from it, addressed to them, plain text, no exclamation marks, no question (for example "A tough 20-minute LBO round, got it."). Don't list the options or ask the next question; the app does that.
+
+Always write Wall Street Prep in full, never WSP.`
 
 async function coordinate(req: Extract<InterviewRequest, { kind: 'coordinator' }>) {
   return askDeepSeekJson<{

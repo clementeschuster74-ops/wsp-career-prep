@@ -180,7 +180,7 @@ struct ResumePDFView {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    private func makeView() -> PDFView {
+    @MainActor private func makeView() -> PDFView {
         let view = PDFView()
         view.displayMode = .singlePageContinuous
         view.displaysPageBreaks = true
@@ -192,7 +192,7 @@ struct ResumePDFView {
         return view
     }
 
-    private func update(_ view: PDFView, _ coordinator: Coordinator) {
+    @MainActor private func update(_ view: PDFView, _ coordinator: Coordinator) {
         if coordinator.data != data {
             // A new render keeps the student's place and scale.
             let scale = view.scaleFactor

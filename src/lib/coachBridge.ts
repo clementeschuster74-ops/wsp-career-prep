@@ -18,18 +18,40 @@ export type CoachRequest =
 
 // Files sent with an Ask message, staged as the Coach's own composer stages them: .txt, .md, .csv
 // or .json, up to 12 KB each and three at a time, read as text. The Coach wraps them and the
-// message into one request of at most 8,000 characters; WRAPPER rounds up its fixed text.
+// message into one request, which has to fit MAX_COACH_MESSAGE.
 export type CoachFile = { name: string; type: string; size: number; content: string }
 export const COACH_FILE_ACCEPT =
   '.txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json'
 const MAX_FILES = 3
 export const MAX_FILE_BYTES = 12 * 1024
-const WRAPPER = 200
+// The most characters in one Coach request. The Coach's server refuses a longer message, wrapped
+// files and all (runtime/coach/scripts/deepseek-coach.mjs, MAX_USER_CODE_UNITS), and the Coach
+// frame (coach/embedded.js) drops a longer Ask without a word: both take 8,000.
+export const MAX_COACH_MESSAGE = 8_000
+// The wrapper's fixed text around the files, rounded up.
+export const COACH_WRAPPER = 200
 export const TOO_LARGE =
   'Attached text is too large for one Coach request. Remove a file or shorten your message.'
+export const TOO_LONG = 'Your message is too long for one Coach request. Shorten it.'
 
+// Whether these files with this message are too large for one Coach request. (A message alone is
+// the Coach's limit only when it goes to the Coach: see askNotice.)
 export const tooLarge = (text: string, files: CoachFile[]) =>
-  files.length > 0 && JSON.stringify(files).length + text.trim().length + WRAPPER > 8000
+  files.length > 0 &&
+  JSON.stringify(files).length + text.trim().length + COACH_WRAPPER > MAX_COACH_MESSAGE
+
+// What stops this message, with its files, from going to the Coach as an Ask: the notice to show,
+// or undefined when it can go. With files it's the whole request that has to fit, without them
+// the message itself, which the frame would otherwise drop silently, leaving the student in an
+// empty chat.
+export const askNotice = (text: string, files: CoachFile[]) =>
+  files.length > 0
+    ? tooLarge(text, files)
+      ? TOO_LARGE
+      : undefined
+    : text.trim().length > MAX_COACH_MESSAGE
+      ? TOO_LONG
+      : undefined
 
 // The files with `picked` added, or why they can't be.
 export async function addCoachFiles(

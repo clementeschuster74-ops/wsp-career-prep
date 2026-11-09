@@ -620,7 +620,7 @@ private extension View {
             .padding(.horizontal, 12)
     }
     .background(.page)
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(router)
     .environment(ProgressStore(fileURL: nil))
     .environment(RoleStore(defaults: nil))
@@ -631,7 +631,7 @@ private extension View {
     JumpBackIn(type: .study, query: "", onOpenLesson: { router.open(.studySession(lesson: $0)) })
         .padding(12)
         .background(.page)
-        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+        .environment(\.content, Catalog.preview)
         .environment(router)
         .environment(ProgressStore(fileURL: nil))
         .environment(RoleStore(defaults: nil))

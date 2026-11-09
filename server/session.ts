@@ -69,7 +69,7 @@ export async function sessionTurn(req: SessionRequest) {
   const plan = items
     .map(
       (s, i) =>
-        `${i + 1}. [${s.id}] ${data(s.title)}: ${data(s.goal)} (${req.status[s.id] ?? 'not covered yet'})`,
+        `${i + 1}. [${s.id}] ${data(s.title)}: ${data(s.goal)} (${(Object.hasOwn(req.status, s.id) && req.status[s.id]) || 'not covered yet'})`,
     )
     .join('\n')
   const opening = !req.text.trim()

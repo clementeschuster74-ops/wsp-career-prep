@@ -29,7 +29,7 @@ import { conceptItem, syllabusFor } from '@/data/syllabus'
 import { MAX_BANK, daysUntil, interviewLine } from '@/lib/goals'
 import { NAME_MAX, cleanName, graphemes } from '@/lib/learner'
 import * as Lbo from '@/lib/paperLbo'
-import { STUDENT_SCHOOL, initials } from '@/lib/student'
+import { initials, profileName } from '@/lib/student'
 import { midSentence, relativeDay } from '@/lib/utils'
 import files from 'virtual:wsp-data/concepts'
 
@@ -229,7 +229,7 @@ test('student goldens', async () => {
     'abcd-ef-gh',
   ]
   await out('wave1-student.json', {
-    STUDENT_SCHOOL,
+    profileName: ['', 'Mary Ann'].map((name) => [name, profileName(name)]),
     initials: [...EDGE, 'mary', 'a b c', ' x  y ', 'ǆ ǆ', 'ß x'].map((name) => [
       name,
       initials(name),
@@ -891,6 +891,11 @@ test('goals and learner goldens', async () => {
     '{"interviewDate":"2026-11-20","bank":"Goldman Sachs","weeklyGoal":30}',
     '{"interviewDate":"2026-1-20","bank":"  JPM  ","weeklyGoal":15}',
     '{"interviewDate":"2026-99-99","bank":7,"weeklyGoal":"20"}',
+    '{"interviewDate":"2026-02-29"}',
+    '{"interviewDate":"2028-02-29"}',
+    '{"interviewDate":"2100-02-29"}',
+    '{"interviewDate":"2026-04-31"}',
+    '{"interviewDate":"0099-01-01"}',
     '{"interviewDate":null,"bank":null,"weeklyGoal":null}',
     '{"interviewDate":20261120,"weeklyGoal":50}',
     '{"interviewDate":"２０２６-11-20","weeklyGoal":10.0}',

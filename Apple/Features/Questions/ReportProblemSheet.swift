@@ -502,7 +502,7 @@ struct ReportProblemSheet: View {
 }
 
 #Preview {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     ReportProblemSheet(question: catalog.question(number: "ACC-3")!)
         .environment(\.content, catalog)
 }

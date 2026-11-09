@@ -59,7 +59,8 @@ def prepare_resume():
 
 def coach_environment(environment):
     result = dict(environment)
-    result.pop('OPENAI_API_KEY', None)  # The gateway alone holds the voice key.
+    for name in ('OPENAI_API_KEY', 'WSP_OWNER_KEY', 'WSP_OWNER_PASSWORD', 'DATABASE_URL'):
+        result.pop(name, None)  # The gateway alone holds the voice key and the owner's secrets.
     for name, service in [('DEEPSEEK_API_KEY', 'DeepSeek API Key (WSP - HTML)'),
                           ('BRAVE_SEARCH_API_KEY', 'Brave Search API Key (WSP - HTML)')]:
         if result.get(name) or sys.platform != 'darwin':
@@ -93,7 +94,7 @@ def gateway_environment(environment):
         try:
             for line in (ROOT.parent / '.env').read_text().splitlines():
                 name, _, value = line.partition('=')
-                if name.strip() == 'OPENAI_API_KEY' and value.strip():
+                if name.strip().removeprefix('export ').strip() == 'OPENAI_API_KEY' and value.strip():
                     result['OPENAI_API_KEY'] = value.strip().strip('"\'')
         except OSError:
             pass  # Voice then reports that it isn't set up; never log credentials.

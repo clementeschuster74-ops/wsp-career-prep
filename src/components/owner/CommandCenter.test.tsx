@@ -127,7 +127,7 @@ const student = {
   changedAt: null,
   firstSeen: `${today}T10:00:00.000Z`,
   lastSeen: now,
-  atRisk: ['Scores falling: 4.0/10 over the last 5 drills, from 8.0/10 over the 5 before'],
+  atRisk: ['Scores falling: Shaky over the last 5 drills, from Almost There over the 5 before'],
   role: 'Private Equity',
   device: 'phone',
   totals: {
@@ -276,7 +276,7 @@ test('one student by name: time and scores per question, weak topics, and the ke
   const needs = screen.getByRole('heading', { name: 'Needs work' }).closest('section')!
   expect(within(needs).getByText('Accounting')).toBeInTheDocument()
   expect(screen.getByText('4 → 9')).toBeInTheDocument()
-  expect(screen.getByText(/^Scores falling: 4\.0\/10 over the last 5 drills/)).toBeInTheDocument()
+  expect(screen.getByText(/^Scores falling: Shaky over the last 5 drills/)).toBeInTheDocument()
   // ACC-3 came due (SM-2) three and a half days ago; VAL-7 isn't due until tomorrow.
   const due = screen.getByRole('heading', { name: 'Due for review' }).closest('section')!
   expect(within(due).getByText('1 of 2 drilled questions')).toBeInTheDocument()

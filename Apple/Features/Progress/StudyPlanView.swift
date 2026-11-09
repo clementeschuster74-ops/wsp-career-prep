@@ -600,7 +600,7 @@ private struct PlanRow: View {
 }
 
 #Preview {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let progress = ProgressStore(fileURL: nil)
     let goals = GoalsStore(defaults: nil)
     PlanLine()

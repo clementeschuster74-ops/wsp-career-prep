@@ -1156,7 +1156,7 @@ private struct SummaryList: View {
 }
 
 #Preview("Running") {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let store = ProgressStore(fileURL: nil)
     let m = Mock.startMock(Mock.DEFAULT_SETUP, catalog.roles[0], Mock.Lists(), in: catalog)
     let _ = store.saveMock(m)
@@ -1174,7 +1174,7 @@ private struct SummaryList: View {
     NavigationStack {
         InterviewRunnerView(id: "missing", onNew: {})
     }
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(Router())
     .environment(MockRetention())
     .environment(ProgressStore(fileURL: nil))

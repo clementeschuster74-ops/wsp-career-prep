@@ -100,7 +100,7 @@ struct HomeViewTests {
             let data = HomeData(progress, role: s.role, in: catalog)
             let report = data.report
 
-            let first = HomeRules.firstName(Student.studentName(s.name))
+            let first = HomeRules.firstName(s.name)
             #expect(HomeRules.greeting(returning: HomeRules.returning(progress), first: first) == s.greeting, "\(at)")
 
             // Your next step: the rules' pick (the AI unreachable), as one mock interview.

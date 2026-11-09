@@ -398,4 +398,21 @@ assert.match(
   /Improve the writing, formatting and page fit/,
   'nothing flagged: the general request',
 )
+// The AI's wording never shows the abbreviation: "Wall Street Prep" in full, in the grade and in the section rows.
+const said = {
+  ...review,
+  ratings: { ...review.ratings, impact: { rating: 3, reason: 'Matches the WSP guide.' } },
+}
+assert.match(
+  qualityMarkup(said, { escapeHtml, fieldName: 'Finance' }),
+  /Matches the Wall Street Prep guide\./,
+)
+assert(
+  sectionChecks(resume, analysis, {
+    ...review,
+    findings: [{ ...review.findings[0], problem: 'Not the WSP style.' }],
+  })
+    .flatMap((step) => step.issues ?? [])
+    .some((issue) => issue.why === 'Not the Wall Street Prep style.'),
+)
 console.log('score findings and quality grade: ok')

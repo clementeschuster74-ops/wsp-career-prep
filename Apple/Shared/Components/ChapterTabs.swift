@@ -129,7 +129,7 @@ enum ChapterTabRules {
 
 #Preview {
     @Previewable @State var topic: String? = "Accounting"
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     ChapterTabs(
         value: topic,
         onChange: { topic = $0 },

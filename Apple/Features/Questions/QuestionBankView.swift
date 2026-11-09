@@ -1321,7 +1321,7 @@ private extension View {
 }
 
 #Preview {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     NavigationStack {
         QuestionBankView()
     }

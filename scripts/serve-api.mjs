@@ -5,7 +5,8 @@ import { drain } from '../server/request.ts'
 
 const port = Number(process.env.PORT ?? 18896)
 const server = http.createServer((request, response) => {
-  void handleNode(request, response, server.address().port)
+  // Nothing may escape: an unhandled rejection would stop the server for every student.
+  handleNode(request, response, server.address().port).catch(() => response.destroy())
 })
 server.requestTimeout = 30_000
 server.headersTimeout = 15_000

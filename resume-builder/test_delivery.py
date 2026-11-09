@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 import base64
 import json
 import re
+import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -97,8 +98,10 @@ class StartupTests(unittest.TestCase):
             status, _, body = request(instance.server_port, '/', {'Host':'career.example'})
             self.assertEqual(status, 200)
             self.assertEqual(body, (server.PROJECT / 'dist/index.html').read_bytes())
-            health = json.loads(request(instance.server_port)[2])
-            self.assertTrue(health['ok'])
+            # Health answers at once, but 503 until every child is ready: Render sends no traffic before then.
+            status, _, body = request(instance.server_port)
+            health = json.loads(body)
+            self.assertEqual((status, health['ok']), (503, False))
             self.assertEqual(health['children'], {'resume':False,'coach':False,'interview':False})
             return Mock(poll=Mock(return_value=None))
         def healthy(port, *_args):
@@ -112,8 +115,12 @@ class StartupTests(unittest.TestCase):
             nonlocal checks
             checks += 1
             if checks == 3:
-                health = json.loads(request(created[0].server_port)[2])
+                status, _, body = request(created[0].server_port)
+                health = json.loads(body)
                 self.assertTrue(all(health['children'].values()))
+                self.assertEqual((status, health['ok']), (200, True))
+                created[0].draining.set()  # Shutting down: no new traffic either.
+                self.assertEqual(request(created[0].server_port)[0], 503)
                 raise SystemExit(0)
         with patch.dict('os.environ', {}, clear=True), patch.object(supervisor, 'configuration', return_value=('https://career.example', 10000)), \
              patch.object(supervisor, 'WorkspaceHTTPServer', side_effect=create), patch.object(supervisor.subprocess, 'Popen', side_effect=spawn) as processes, \
@@ -201,7 +208,9 @@ class StartupTests(unittest.TestCase):
             client = HTTPConnection('127.0.0.1', instance.server_port, timeout=2)
             client.request('POST', '/api/drill', body=b'{}', headers={'Content-Type':'application/json'})
             self.assertTrue(waiting.wait(1))
-            client.close(); ready.set()
+            # On macOS loopback the closing FIN reaches the server's socket a moment later; under load the
+            # held request could wake first and forward. Boot ending while the client is gone is the case.
+            client.close(); time.sleep(.2); ready.set()
             self.assertTrue(instance.controls.ai_slots.acquire(timeout=1)); instance.controls.ai_slots.release()
             upstream.assert_not_called()
 

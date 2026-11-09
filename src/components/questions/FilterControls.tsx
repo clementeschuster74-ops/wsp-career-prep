@@ -1,13 +1,6 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowDownUp, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
-import { makeRoomBelow } from '@/lib/dropDown'
+import { useRoomBelow } from '@/lib/dropDown'
 import { cn } from '@/lib/utils'
 import { StarIcon, Tooltip } from './MetaIcons'
 
@@ -164,14 +157,7 @@ export function FilterMenu({
   // The menu always opens downward; on a short screen the page scrolls up to make room, and the
   // menu is held to the room there is (it scrolls inside, see index.css), so it never runs off.
   const menuRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const menu = menuRef.current
-    const button = buttonRef.current
-    if (!open || !menu || !button) return
-    // From the button's foot to the menu's top, then 6px clear of the window's edge
-    const gap = menu.getBoundingClientRect().top - button.getBoundingClientRect().bottom + 6
-    menu.style.setProperty('--menu-room', `${makeRoomBelow(button, menu.offsetHeight, gap)}px`)
-  }, [open])
+  useRoomBelow(open, buttonRef, menuRef, 6)
   useEffect(() => {
     if (!open || !focusRoot.current) return
     const items = menuItems(rootRef.current?.querySelector('[data-level="root"]'))

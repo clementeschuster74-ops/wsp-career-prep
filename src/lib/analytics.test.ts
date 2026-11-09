@@ -96,3 +96,16 @@ test('a refusal rests sending for 10 minutes', async () => {
   flush()
   expect(fetch).toHaveBeenCalledTimes(2)
 })
+
+test('a gateway that is down or starting (502) rests sending too', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 502 }))
+  vi.stubGlobal('fetch', fetch)
+  const { track, flush } = await tracker()
+  track({ name: 'ai', detail: 'study' })
+  flush()
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+  await Promise.resolve()
+  track({ name: 'ai', detail: 'study' })
+  flush()
+  expect(fetch).toHaveBeenCalledTimes(1)
+})

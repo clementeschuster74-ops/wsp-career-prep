@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { syncAcrossTabs } from './storageSync'
 
 // What the student asked to be called, remembered in this browser only: their name, or that they
 // skipped the question (so the welcome screen asks just once). The welcome screen greets them
@@ -29,6 +30,8 @@ function load(): Learner {
   }
 }
 let learner = load()
+// A name given in another tab applies here too.
+syncAcrossTabs(KEY, () => (learner = load()), listeners)
 
 export function setLearner(next: Learner) {
   learner = next

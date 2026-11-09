@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Applications } from './Applications'
-import { dayKey } from '@/data/activity'
+import { dayKey } from '@/data/dayKey'
 import { dayLabel } from '@/data/applications'
 import type { FeedPosting } from '@/data/jobFeeds'
 

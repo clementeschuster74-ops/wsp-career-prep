@@ -1,40 +1,44 @@
 import { Download, RotateCcw, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
-import { backupText, readBackup, resetProgress, restoreBackup } from '@/data/progress'
+import {
+  MAX_BACKUP,
+  readBackup,
+  replaceProgressSaved,
+  resetProgress,
+  storageFailed,
+  type Progress,
+} from '@/data/progress'
+import { downloadBackup, restoreStores } from '@/lib/backupFile'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard } from '@/components/shared/Modal'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
 import { cn } from '@/lib/utils'
 
 type Ask =
-  | { kind: 'restore'; json: string; savedAt?: string }
+  | { kind: 'restore'; progress: Progress; savedAt?: string; stores?: Record<string, string> }
   | { kind: 'reset' }
   | { kind: 'error'; message: string }
 
 // "…" beside the role on Progress: everything is saved only in this browser, so the student can
 // download it as a file, restore it from one (here or on another device), or start over. Restore
-// and Reset replace what's here, so each asks first; a file that isn't a backup says so.
+// and Reset replace what's here, so each asks first; a file that isn't a backup says so. The chosen
+// file is read once, when it's chosen: confirming restores what that read found.
 export function ProgressMenu() {
   const [ask, setAsk] = useState<Ask | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `wall-street-prep-interview-progress-${new Date().toISOString().slice(0, 10)}.json`
-    // Attached while clicked and revoked later: Safari and some Firefox builds lose the file otherwise
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
   const choose = async (file: File | undefined) => {
     if (!file) return
     try {
-      const json = await file.text()
-      setAsk({ kind: 'restore', json, savedAt: readBackup(json).savedAt })
+      // Checked before reading it, so a huge file is never loaded. A character takes up to three
+      // bytes of UTF-8, so a file over three times readBackup's limit is surely too large.
+      if (file.size > 3 * MAX_BACKUP) throw new Error('This file is too large to be a backup.')
+      const { progress, savedAt, stores } = readBackup(await file.text())
+      setAsk({ kind: 'restore', progress, savedAt, stores })
     } catch (e) {
-      setAsk({ kind: 'error', message: (e as Error).message })
+      setAsk({
+        kind: 'error',
+        message: `${(e as Error).message} Choose a file saved with Download backup.`,
+      })
     }
   }
   const close = () => setAsk(null)
@@ -44,7 +48,7 @@ export function ProgressMenu() {
         label="Progress actions"
         className="text-icon-muted hover:text-ink-strong"
         actions={[
-          { icon: Download, label: 'Download backup', onSelect: download },
+          { icon: Download, label: 'Download backup', onSelect: downloadBackup },
           { icon: Upload, label: 'Restore from backup…', onSelect: () => fileRef.current?.click() },
           { icon: RotateCcw, label: 'Reset progress…', onSelect: () => setAsk({ kind: 'reset' }) },
         ]}
@@ -64,11 +68,25 @@ export function ProgressMenu() {
         <Confirm
           title="Restore this backup?"
           action="Restore"
-          onConfirm={() => restoreBackup(ask.json)}
+          onConfirm={async () => {
+            await replaceProgressSaved(ask.progress)
+            // The other stores are read when the page loads, so it reloads once they're back. Not
+            // when the progress itself couldn't be saved: a reload would lose it (the storage
+            // notice offers a backup instead).
+            if (!ask.stores || storageFailed()) return
+            if (restoreStores(ask.stores)) location.reload()
+            else
+              setAsk({
+                kind: 'error',
+                message:
+                  'Your progress is restored, but this browser wouldn’t save your Applications, goals, role and name.',
+              })
+          }}
           onClose={close}
         >
           It replaces the progress saved in this browser
           {ask.savedAt ? ` with the backup from ${dateOf(ask.savedAt)}` : ''}.
+          {ask.stores ? ' Your Applications, goals, role and name are replaced too.' : ''}
         </Confirm>
       )}
       {ask?.kind === 'reset' && (
@@ -85,7 +103,7 @@ export function ProgressMenu() {
       )}
       {ask?.kind === 'error' && (
         <Confirm title="Couldn’t restore" onClose={close}>
-          {ask.message} Choose a file saved with Download backup.
+          {ask.message}
         </Confirm>
       )}
     </>

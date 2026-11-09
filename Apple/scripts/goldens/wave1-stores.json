@@ -20,7 +20,27 @@
     },
     {
       "text": "{\"interviewDate\":\"2026-99-99\",\"bank\":7,\"weeklyGoal\":\"20\"}",
-      "goals": { "interviewDate": "2026-99-99", "bank": "", "weeklyGoal": 20 }
+      "goals": { "interviewDate": null, "bank": "", "weeklyGoal": 20 }
+    },
+    {
+      "text": "{\"interviewDate\":\"2026-02-29\"}",
+      "goals": { "interviewDate": null, "bank": "", "weeklyGoal": 20 }
+    },
+    {
+      "text": "{\"interviewDate\":\"2028-02-29\"}",
+      "goals": { "interviewDate": "2028-02-29", "bank": "", "weeklyGoal": 20 }
+    },
+    {
+      "text": "{\"interviewDate\":\"2100-02-29\"}",
+      "goals": { "interviewDate": null, "bank": "", "weeklyGoal": 20 }
+    },
+    {
+      "text": "{\"interviewDate\":\"2026-04-31\"}",
+      "goals": { "interviewDate": null, "bank": "", "weeklyGoal": 20 }
+    },
+    {
+      "text": "{\"interviewDate\":\"0099-01-01\"}",
+      "goals": { "interviewDate": null, "bank": "", "weeklyGoal": 20 }
     },
     {
       "text": "{\"interviewDate\":null,\"bank\":null,\"weeklyGoal\":null}",

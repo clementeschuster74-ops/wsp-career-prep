@@ -53,10 +53,12 @@ enum Activity {
         calendar.startOfDay(for: date(t)).timeIntervalSince1970 * 1000
     }
 
-    /// Sunday of `t`'s week, at midnight (the web's `startOfDay(t) - getDay() * DAY`).
+    /// Sunday of `t`'s week, at midnight (the web's `startOfWeek`).
     private static func startOfWeek(_ t: Double) -> Double {
         let weekday = calendar.component(.weekday, from: date(t)) - 1  // Sunday is 1 in Calendar.
-        return startOfDay(t) - Double(weekday) * DAY
+        let today = calendar.startOfDay(for: date(t))
+        // On the calendar, so a daylight-saving week starts at midnight too, not an hour off.
+        return (calendar.date(byAdding: .day, value: -weekday, to: today) ?? today).timeIntervalSince1970 * 1000
     }
 
     // MARK: Events
@@ -86,9 +88,12 @@ enum Activity {
 
     private static func count(_ list: [Event], _ kind: Kind) -> Int { list.lazy.filter { $0.kind == kind }.count }
 
+    /// Where the last `days` calendar days, today included, begin; counted on the calendar, as the
+    /// web's, so a daylight-saving change can't make the range an hour short or long.
     private static func rangeStart(_ days: Int?, _ now: Double) -> Double {
         guard let days else { return -.infinity }
-        return startOfDay(now) - Double(days - 1) * DAY
+        let today = calendar.startOfDay(for: date(now))
+        return (calendar.date(byAdding: .day, value: -(days - 1), to: today) ?? today).timeIntervalSince1970 * 1000
     }
 
     // MARK: Readers
@@ -114,7 +119,7 @@ enum Activity {
     /// Days with any practice, for streaks: answers, study checks, a finished mock interview or a
     /// finished daily game, as `dayKey`s.
     static func practiceDays(_ p: Progress.State) -> Set<String> {
-        var days = Set(activityByDay(p).keys)
+        var days = Set(activityByDay(p).keys).union(p.days.keys)  // `days` outlasts pruned attempts.
         for m in p.mocks.values where m.done { days.insert(dayKey(m.updatedAt)) }
         for g in p.games.values { days.insert(dayKey(g.at)) }
         return days
@@ -188,18 +193,30 @@ enum Activity {
         return (s.current, s.longest)
     }
 
-    /// The figures for a range: the last `days` days including today, or everything when nil.
+    /// The figures for a range: the last `days` days including today, or everything when nil. The
+    /// days practiced (and so the streak and the time since the last) are counted as practiceDays
+    /// counts them, as on the web, so every place that shows them agrees.
     static func practiceStats(_ p: Progress.State, _ days: Int?, now: Double = Progress.now()) -> Stats {
-        let all = events(p)
         let from = rangeStart(days, now)
-        let inRange = all.filter { $0.at >= from }
+        let inRange = events(p).filter { $0.at >= from }
+        let active = practiceDays(p)
+        let today = dayKey(now)
+        let practiced = active.filter { $0 <= today }  // Saved data can't be ahead of now.
+        let first = days == nil ? "" : dayKey(from)
         return Stats(
             answered: count(inRange, .answered),
             concepts: count(inRange, .concepts),
-            activeDays: Set(inRange.map { dayKey($0.at) }).count,
-            streak: streaks(practiceDays(p), now: now).current,
-            sinceLast: all.map(\.at).max().map { jsRound((startOfDay(now) - startOfDay($0)) / DAY) }
+            activeDays: practiced.filter { $0 >= first }.count,
+            streak: streaks(active, now: now).current,
+            sinceLast: practiced.max().map { jsRound((startOfDay(now) - keyStart($0)) / DAY) }
         )
+    }
+
+    /// Local midnight of a `dayKey` (the web's `new Date(y, m - 1, d)`).
+    private static func keyStart(_ key: String) -> Double {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        let day = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        return (day ?? date(0)).timeIntervalSince1970 * 1000
     }
 
     /// Practice so far this week (Sunday to today), the unit of the weekly goal.

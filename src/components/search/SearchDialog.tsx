@@ -273,12 +273,12 @@ export function SearchDialog({
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-3">
-                          <span className="min-w-0 flex-1 truncate text-[14px] text-ink-strong">
+                          <span className="min-w-0 flex-1 text-[14px] break-words text-ink-strong">
                             <Marked text={row.title} query={q} />
                           </span>
                           {/* The date always shows; on phones the topic gives the title its room */}
                           {row.meta && (
-                            <span className="max-w-[40%] shrink-0 truncate text-[13px] text-muted max-sm:hidden">
+                            <span className="max-w-[40%] shrink-0 text-[13px] break-words text-muted max-sm:hidden">
                               {row.meta}
                             </span>
                           )}
@@ -289,7 +289,7 @@ export function SearchDialog({
                           )}
                         </div>
                         {row.snippet && (
-                          <p className="mt-0.5 truncate text-[13px] text-muted">
+                          <p className="mt-0.5 text-[13px] break-words text-muted">
                             <Marked text={row.snippet} query={q} />
                           </p>
                         )}

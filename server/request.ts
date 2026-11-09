@@ -15,10 +15,12 @@ let draining = false
 export const drain = () => {
   draining = true
 }
-export const requestId = (request: Request) => {
-  const supplied = request.headers.get('x-request-id') ?? ''
-  return /^(?:[a-f0-9]{32}|[a-f0-9-]{36})$/i.test(supplied) ? supplied : randomUUID()
-}
+// The caller's request ID when it looks like one, else a new one.
+export const requestIdFrom = (supplied: unknown) =>
+  typeof supplied === 'string' && /^(?:[a-f0-9]{32}|[a-f0-9-]{36})$/i.test(supplied)
+    ? supplied
+    : randomUUID()
+export const requestId = (request: Request) => requestIdFrom(request.headers.get('x-request-id'))
 export const json = (status: number, value: unknown) =>
   new Response(JSON.stringify(value), {
     status,
@@ -88,27 +90,24 @@ export async function endpoint<T>(
     else if (active >= limit) response = error(503, 'ai_unavailable', true)
     else {
       const raw = await readBounded(request.body, 1024 * 1024)
-      if (Buffer.byteLength(raw) > 1024 * 1024) response = error(413, 'bad_request')
+      let value: T | null = null
+      try {
+        value = check(JSON.parse(raw))
+      } catch {
+        /* Invalid JSON or shape. */
+      }
+      if (value === null) response = error(400, 'bad_request')
       else {
-        let value: T | null = null
-        try {
-          value = check(JSON.parse(raw))
-        } catch {
-          /* Invalid JSON or shape. */
-        }
-        if (value === null) response = error(400, 'bad_request')
+        // Admission is synchronous after parsing: concurrent requests cannot claim the last slot.
+        if (active >= limit) response = error(503, 'ai_unavailable', true)
         else {
-          // Admission is synchronous after parsing: concurrent requests cannot claim the last slot.
-          if (active >= limit) response = error(503, 'ai_unavailable', true)
-          else {
-            request.signal.throwIfAborted()
-            active++
-            admitted = true
-            const result = await requestContext.run({ signal: request.signal, usage }, () =>
-              run(value),
-            )
-            response = result instanceof Response ? result : json(200, result)
-          }
+          request.signal.throwIfAborted()
+          active++
+          admitted = true
+          const result = await requestContext.run({ signal: request.signal, usage }, () =>
+            run(value),
+          )
+          response = result instanceof Response ? result : json(200, result)
         }
       }
     }
@@ -144,5 +143,7 @@ export function failureReason(cause: unknown): string {
   const code = (cause.cause as { code?: unknown } | undefined)?.code
   if (typeof code === 'string') return `network ${code}`
   if (cause instanceof SyntaxError) return 'invalid reply'
-  return cause.message.slice(0, 120)
+  if (cause instanceof BodyTooLarge) return 'too large'
+  // Never the message: a header or parse error can quote the provider key or student text.
+  return cause.name
 }

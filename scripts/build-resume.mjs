@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, cp, readdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, cp, readdir, stat } from 'node:fs/promises'
 import { resolve, dirname, relative, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
@@ -24,6 +24,15 @@ const files = [
 ]
   .map((match) => match[1])
   .filter((file) => file !== 'voice-orb.bundle.js')
+// Fail before writing anything: the checkout may be dirty, and a half-copied target holds unpatched upstream files.
+const missing = []
+for (const file of new Set(files)) await stat(resolve(source, file)).catch(() => missing.push(file))
+if (missing.length)
+  throw new Error(`Resume source is missing ${missing.join(', ')}; nothing was written.`)
+// Also before writing: a source that isn't a git checkout stops here, not after the copy.
+const sourceRevision = execFileSync('git', ['-C', source, 'rev-parse', '--short', 'HEAD'], {
+  encoding: 'utf8',
+}).trim()
 await mkdir(target, { recursive: true })
 for (const file of new Set(files)) {
   await mkdir(dirname(resolve(target, file)), { recursive: true })
@@ -193,6 +202,7 @@ await writeFile(
   JSON.stringify(
     {
       source: basename(source),
+      sourceRevision,
       sourceAppSha256,
       files: manifest,
     },

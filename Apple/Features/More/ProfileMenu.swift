@@ -68,7 +68,7 @@ struct ProfileButton: View {
     @State private var draft: ProfileDraft?
 
     var body: some View {
-        let name = Student.studentName(learnerStore.learner.name)
+        let name = Student.profileName(learnerStore.learner.name)
         let label = "\(name), \(roleStore.role): profile and settings"
         Button {
             open = true
@@ -441,7 +441,7 @@ private struct ProfileEditor: View {
     private static let footer = "Saved on this device only. Home counts down to your interview, and the placement test plans your weeks around it."
 
     var body: some View {
-        let name = Student.studentName(learnerStore.learner.name)
+        let name = Student.profileName(learnerStore.learner.name)
         #if os(iOS)
         SwiftUI.Section {
             if draft != nil {
@@ -543,9 +543,9 @@ private struct ProfileIdentityRow: View {
     @Environment(GoalsStore.self) private var goalsStore
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// "Wall Street Prep University · Joined Oct 2026", then the interview line when there is one.
+    /// "Joined Oct 2026", then the interview line when there is one.
     static func lines(_ goals: GoalsStore.Goals) -> [String] {
-        ["\(Student.STUDENT_SCHOOL) · Joined \(Student.STUDENT_JOINED)"]
+        ["Joined \(Student.STUDENT_JOINED)"]
             + (goals.interviewDate.map { [GoalsStore.interviewLine($0, goals.bank)] } ?? [])
     }
 
@@ -613,7 +613,6 @@ private struct ProfileDetails: View {
                 detail("lucide.calendar-clock", GoalsStore.interviewLine(date, goals.bank))
             }
             detail("lucide.calendar-days", "Joined \(Student.STUDENT_JOINED)")
-            detail("lucide.graduation-cap", Student.STUDENT_SCHOOL)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

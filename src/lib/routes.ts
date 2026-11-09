@@ -231,7 +231,7 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
     starred: params.get('starred') === '1',
     concept: params.get('concept'),
     sort: SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'number',
-    page: Math.max(1, Number(params.get('page')) || 1),
+    page: Math.max(1, Math.floor(Number(params.get('page'))) || 1),
     set: list === 'sets' ? '' : list === 'set' ? (params.get('set') ?? '') : null,
     drillSet,
     from: appPath(params.get('from')),

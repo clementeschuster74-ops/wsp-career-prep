@@ -35,11 +35,17 @@ PROJECT = ROOT.parent
 WORKSPACE_ID = sha256(str(PROJECT.resolve()).encode()).hexdigest()[:16]
 MAX_BODY = 32 * 1024 * 1024
 VISITOR_KEY = os.urandom(32)  # Keys the visitor hash sent to the Resume engine, so it can't be reversed to an address.
-BODY_GRACE = 30  # seconds a request body may take beyond its size at 16 KiB/s
+SESSION_SECRET = os.urandom(32)  # Signs owner session cookies; sessions end when the process restarts.
+# A body must keep to a straight-line schedule: nothing is due during the grace, then it has to arrive in
+# `length / BODY_FLOOR` seconds (a large upload in at most BODY_LARGE_CAP). A trickle is cut after the grace.
+# 16 KiB/s lets a weak phone uplink send a resume file; the per-visitor slot cap bounds what slow senders hold.
+BODY_GRACE, BODY_LARGE_GRACE, BODY_FLOOR, BODY_LARGE_CAP = 10, 30, 16 * 1024, 270  # Large: over 1 MiB.
+MAX_STRUCTURE = 500_000  # Commas, '[' and '{' in one body: bounds what json.loads can build from it (about 100 MB).
+MAX_TEXT_IMPORT = 256 * 1024  # The engine refuses pasted text over 30,000 characters, at most 6 bytes each once escaped.
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 # The exact pre-paint theme script in index.html; test_delivery verifies the built bytes.
-MAIN_CSP_REPORT_ONLY = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwMiXsVcrrHllF/GkLRXqyrk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.openai.com; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"
+MAIN_CSP_REPORT_ONLY = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwMiXsVcrrHllF/GkLRXqyrk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.openai.com; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; report-uri /api/csp-report"
 
 
 # Content-hashed bundles (Vite's /assets/name-<hash>.js, SuperDoc's chunks) never change under a name;
@@ -130,6 +136,11 @@ def body_field(body, name):
 
 def paid_route(path, body):
     if path in {'/api/import', '/api/job-watch'}:
+        # Past MAX_TEXT_IMPORT only a file upload is expected: a few fields around one base64 string, which
+        # parses for about the cost of that string. Anything else that large is metered unread, since parsing
+        # it could cost the gateway far more and the engine runs AI on any "text" it carries.
+        if len(body) > MAX_TEXT_IMPORT and body.count(b',') + body.count(b'[') + body.count(b'{') > 64:
+            return (8, 'resume-ai') if path == '/api/import' else None
         try:
             data = json.loads(body)
         except RecursionError as error:
@@ -153,16 +164,18 @@ SIGN_IN_PATHS = {'/api/owner/sign-in', '/api/owner/sign-out'}
 OWNER_PATHS = REPORT_PATHS | OWNER_READS | SIGN_IN_PATHS | {'/api/events', '/api/owner/student'}
 
 # The owner's sign-in: WSP_OWNER_PASSWORD (15 characters or more, as OWASP asks without a second factor)
-# opens a 12-hour session cookie the browser's scripts can't read, signed with a key made from the
-# password, so changing it signs everyone out.
+# opens a 12-hour session cookie the browser's scripts can't read: expiry, a random nonce and a signature
+# keyed by the password and a secret this process makes, so changing the password or restarting signs
+# everyone out, and a captured cookie can't be used to guess the password offline.
 SESSION_SECONDS = 12 * 3600
 # The Resume engine's document renders share one headless Chromium, so each visitor gets a fair share.
 DOC_RENDERS = {'/api/docs/render', '/api/docs/pdf', '/api/docs/finish'}
 
 
-def owner_session(password, expires):
-    key = sha256(b'wsp-owner-session:' + password.encode()).digest()
-    return f'{expires}.{hmac.new(key, str(expires).encode(), sha256).hexdigest()}'
+def owner_session(password, expires, nonce=None):
+    nonce = nonce or os.urandom(8).hex()
+    key = sha256(b'wsp-owner-session:' + SESSION_SECRET + password.encode()).digest()
+    return f'{expires}.{nonce}.{hmac.new(key, f"{expires}.{nonce}".encode(), sha256).hexdigest()}'
 
 
 def owner_store(environment):
@@ -182,6 +195,8 @@ def body_limit(path):
         return 4096  # Small JSON the gateway reads itself, so it is never spooled to a file.
     if path == '/api/tracker':
         return 0  # A read: nothing is sent to it.
+    if path == '/api/csp-report':
+        return 8192
     if path == '/api/voice/transcribe':
         return 6 * 1024 * 1024  # A two-minute recording (live_voice.MAX_AUDIO) in base64 and JSON.
     if path in REPORT_PATHS:
@@ -313,7 +328,8 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         self.controls = GatewayControls(environment)
         self.slots = BoundedSemaphore(setting(environment, 'WSP_MAX_REQUESTS', 16, maximum=64))
         self.ready_timeout = setting(environment, 'WSP_READY_TIMEOUT', 15, minimum=0, maximum=90)
-        self.drain_timeout = setting(environment, 'WSP_DRAIN_TIMEOUT', 10, minimum=0, maximum=20)
+        # At most 15 s: with the children's 10 s to stop, shutdown stays inside Render's 30 s before SIGKILL.
+        self.drain_timeout = setting(environment, 'WSP_DRAIN_TIMEOUT', 10, minimum=0, maximum=15)
         self.readiness = {}
         self.store = owner_store(environment)
         self.owner_password = environment.get('WSP_OWNER_PASSWORD', '')
@@ -393,6 +409,9 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def version_string(self):
+        return 'workspace'  # Not the Python version.
+
     def parse_request(self):
         parsed = super().parse_request()  # Reads the headers too, so a socket trickling them stays closable for room.
         with self.server.active:
@@ -429,6 +448,11 @@ class Handler(BaseHTTPRequestHandler):
             self.error(413, 'Request exceeds the local service limit.')
             return False
         if length > 1024 * 1024:
+            # An address whose uploads were cut off twice for trickling waits 10 minutes, so reconnecting
+            # every grace period can't keep the one slot from everyone else.
+            if self.refused('slow-upload', self.client_ip(), 2):
+                self.admission_error(429, 600)
+                return False
             if not self.server.controls.upload_slot.acquire(blocking=False):
                 self.admission_error(503, 1)
                 return False
@@ -436,19 +460,28 @@ class Handler(BaseHTTPRequestHandler):
         # Large binary/backup envelopes stream through a disposable file, not a 160 MiB byte copy.
         spooled = length > 1024 * 1024 and path != '/api/import'
         sink = tempfile.TemporaryFile() if spooled else bytearray()
-        # The socket timeout only bounds each read, so a trickled body could hold its slot forever:
-        # the whole body must arrive at no less than about 16 KiB/s after a 30 s grace.
-        deadline = time.monotonic() + BODY_GRACE + length / (16 * 1024)
-        remaining = length
+        # The socket timeout only bounds each read, so a trickled body could hold its slot for ever: after a
+        # grace the body must keep to a straight line that ends `length / BODY_FLOOR` seconds in.
+        grace = BODY_LARGE_GRACE if length > 1024 * 1024 else BODY_GRACE
+        window = max(min(length / BODY_FLOOR, BODY_LARGE_CAP), 1)
+        def refuse(status, message):
+            if status == 408 and length > 1024 * 1024:
+                self.limited('slow-upload', self.client_ip(), 2, 10 ** 9)
+            if spooled:
+                sink.close()
+            self.close_connection = True
+            self.error(status, message)
+            return False
+        started, remaining, structure = time.monotonic(), length, 0
         while remaining:
-            if time.monotonic() > deadline:
-                self.close_connection = True
-                self.error(408, 'Request body arrived too slowly.')
-                return False
+            if length * max(0, time.monotonic() - started - grace) / window > length - remaining:
+                return refuse(408, 'Request body arrived too slowly.')
             chunk = self.rfile.read1(min(65536, remaining))
             if not chunk:
-                self.error(400, 'Request body is incomplete.')
-                return False
+                return refuse(400, 'Request body is incomplete.')
+            structure += chunk.count(b',') + chunk.count(b'[') + chunk.count(b'{')
+            if structure > MAX_STRUCTURE:  # Not a document: a few MB of brackets would cost the parsers hundreds of MB.
+                return refuse(400, 'Request body is invalid.')
             if spooled:
                 sink.write(chunk)
             else:
@@ -672,7 +705,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.command not in {'GET', 'HEAD'}:
                 return self.error(405, 'Method not allowed.')
             return self.respond(200, json.dumps({'voice': live_voice.configured()}).encode())
-        if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+        if self.command != 'POST':
+            return self.error(405, 'Method not allowed.')
+        if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
             return self.error(400, 'Voice request is invalid.')
         try:
             data = json.loads(self.request_body.read() if hasattr(self.request_body, 'read') else self.request_body)
@@ -735,7 +770,7 @@ class Handler(BaseHTTPRequestHandler):
             response = upstream.getresponse()
             self.send_response(response.status)
             for name, value in response.getheaders():
-                if name.lower() not in {'connection', 'transfer-encoding', 'server', 'date', 'x-request-id'}:
+                if name.lower() not in {'connection', 'transfer-encoding', 'server', 'date', 'x-request-id', 'set-cookie'}:
                     if name.lower() == 'cache-control' and response.status == 200 and self.path.startswith('/fonts/'):
                         value = STATIC_CACHE  # Resume fonts are fixed for the process; stop refetching them.
                     self.send_header(name, value)
@@ -797,9 +832,11 @@ class Handler(BaseHTTPRequestHandler):
         except CookieError:
             return False
         value = cookie['wsp_owner'].value if 'wsp_owner' in cookie else ''
-        expires = value.partition('.')[0]
-        valid = (re.fullmatch(r'[0-9]{1,12}', expires) is not None and int(expires) > time.time()
-                 and hmac.compare_digest(value.encode(), owner_session(password, int(expires)).encode()))
+        expires, _, rest = value.partition('.')
+        nonce = rest.partition('.')[0]
+        valid = (re.fullmatch(r'[0-9]{1,12}', expires) is not None and re.fullmatch(r'[0-9a-f]{16}', nonce) is not None
+                 and int(expires) > time.time()
+                 and hmac.compare_digest(value.encode(), owner_session(password, int(expires), nonce).encode()))
         if valid:
             self.owner_cookie = (value, int(expires))
         with self.server.controls.lock:
@@ -834,8 +871,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(401, 'That password is not right.')
         expires = int(time.time()) + SESSION_SECONDS
         session = owner_session(password, expires)
-        with self.server.controls.lock:
-            self.server.signed_out.pop(session, None)  # Signed out and back in within the same second.
         self.respond(200, b'{"status":"signed_in"}', cookie=self.session_cookie(session, SESSION_SECONDS))
 
     def set_account(self, store):
@@ -892,7 +927,7 @@ class Handler(BaseHTTPRequestHandler):
             report = parse_report(self.request_body, self.headers.get('User-Agent', ''))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected","code":"validation"}')
-        if self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300) or self.address_limited('reports-ip', 40):
+        if self.address_limited('reports-ip', 40) or self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             outcome, received = store.add_report(report)
@@ -905,20 +940,29 @@ class Handler(BaseHTTPRequestHandler):
         either share of the last 10 minutes. Usage and reports go by browser, not IP: on Render every
         student arrives from the proxy's address. Each kind keeps its own counts, and a full table
         sheds only expired ones, so a flood of made-up browsers never resets anyone's count."""
-        moment, over = time.monotonic(), False
+        moment = time.monotonic()
         with self.server.controls.lock:
             windows = self.server.windows.setdefault(kind, {})
             if key not in windows and len(windows) >= 20000:
                 windows = self.server.windows[kind] = {k: v for k, v in windows.items() if moment - v[0] <= 600}
                 if len(windows) >= 20000:
                     return True
+            counts = []
             for slot, cap in ((key, each), (None, overall)):
                 start, count = windows.get(slot, (moment, 0))
                 if moment - start > 600:
                     start, count = moment, 0
+                if count >= cap:
+                    return True  # A refused request spends no share, its own or the shared one.
+                counts.append((slot, start, count))
+            for slot, start, count in counts:
                 windows[slot] = (start, count + 1)
-                over = over or count >= cap
-        return over
+        return False
+
+    def refused(self, kind, key, cap):
+        """Whether `limited` would already refuse this key, without counting another."""
+        start, count = self.server.windows.get(kind, {}).get(key, (0, 0))
+        return time.monotonic() - start <= 600 and count >= cap
 
     def address_limited(self, kind, each):
         """The same count by visitor address, so made-up browser ids don't each get a fresh allowance."""
@@ -933,7 +977,7 @@ class Handler(BaseHTTPRequestHandler):
             rows, browser = parse_events(json.loads(self.request_body))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected"}')
-        if self.limited('events', browser['visitor'], 60, 6000) or self.address_limited('events-ip', 180):
+        if self.address_limited('events-ip', 180) or self.limited('events', browser['visitor'], 60, 6000):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             change = store.add_events(rows, browser)
@@ -941,12 +985,31 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(503, b'{"status":"unavailable"}')
         self.respond(202, json.dumps({'status': 'accepted', **({'account': change} if change else {})}, ensure_ascii=False).encode())
 
+    def csp_report(self):
+        if self.command != 'POST':
+            return self.error(405, 'Method not allowed.')
+        if not self.limited('csp-report', self.client_ip(), 30, 600):
+            try:
+                report = json.loads(self.request_body).get('csp-report', {})
+                blocked = urlsplit(str(report.get('blocked-uri', ''))[:300])
+                # The directive and the blocked origin only: never a page URL, query or script sample.
+                print(json.dumps({'csp': str(report.get('effective-directive') or report.get('violated-directive', ''))[:60],
+                                  'blocked': f'{blocked.scheme}://{blocked.netloc}' if blocked.netloc else blocked.path[:20]}), flush=True)
+            except (ValueError, UnicodeError, AttributeError, RecursionError):
+                pass
+        self.respond(204, b'')
+
     def route(self, path):
         if path == '/_internal/ai-admission':
             return self.internal_admission()
         if not self.allowed():
             return self.error(403, 'Only this workspace may access the service.')
+        guessing = bool(self.server.credentials and self.headers.get('Authorization'))
+        if guessing and self.refused('auth', self.client_ip(), 10):  # Ten wrong guesses: even a right one waits.
+            return self.error(429, 'Too many tries. Wait 10 minutes, then try again.')
         if not self.authenticated():
+            if guessing:
+                self.limited('auth', self.client_ip(), 10, 10 ** 9)
             return self.respond(401, json.dumps({'error': {'code': 'AUTH_REQUIRED', 'message': 'Sign in to this workspace.'}, 'requestId': self.request_id}).encode(), authenticate=True)
         if any(segment in {'.', '..'} for segment in path.split('/')):
             return self.error(403, 'Invalid asset or endpoint path.')
@@ -985,6 +1048,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.audio(path)
         if path in OWNER_PATHS:
             return self.owner_data(path)
+        if path == '/api/csp-report':  # The browser's report of what the (not yet enforced) policy would block.
+            return self.csp_report()
         if path == '/api/tracker':  # The banks' own job boards, kept up to date in the background (tracker_feeds.py).
             if self.command not in {'GET', 'HEAD'}:
                 return self.error(405, 'Method not allowed.')
@@ -997,7 +1062,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
             return self.proxy(self.server.interview_port)
-        if path in DOC_RENDERS and (self.limited('render', 'all', 600, 600) or self.address_limited('render-ip', 60)):
+        if path in DOC_RENDERS and (self.address_limited('render-ip', 60) or self.limited('render', 'all', 600, 600)):
             return self.admission_error(429, 60)
         # A refresh fetches every firm's job board, so visitors share a small allowance of them.
         if (path == '/api/jobs' and self.command == 'POST' and body_field(self.request_body, 'refresh') is True
@@ -1008,13 +1073,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.command not in {'GET', 'HEAD'}:
             return self.error(405, 'Method not allowed.')
         if path == '/healthz':
-            health = {'ok': True, 'service': 'wsp-workspace', 'workspace': WORKSPACE_ID,
-                      'children': {name: self.server.readiness[port].is_set() if port in self.server.readiness else None
-                                   for name, port in [('resume', self.server.backend_port), ('coach', self.server.coach_port), ('interview', self.server.interview_port)]},
-                      'draining': self.server.draining.is_set()}
+            children = {name: self.server.readiness[port].is_set() if port in self.server.readiness else None
+                        for name, port in [('resume', self.server.backend_port), ('coach', self.server.coach_port), ('interview', self.server.interview_port)]}
+            draining = self.server.draining.is_set()
+            # 503 while a child is still starting or the gateway drains, so Render's health check sends a
+            # deploy's traffic only to an instance that can answer it; the body says which part is missing.
+            ok = not draining and False not in children.values()
+            health = {'ok': ok, 'service': 'wsp-workspace', 'workspace': WORKSPACE_ID, 'children': children, 'draining': draining}
             if not self.server.public_origin:
                 health['coachPort'] = self.server.coach_port
-            return self.respond(200, json.dumps(health).encode())
+            return self.respond(200 if ok else 503, json.dumps(health).encode())
         embedded = path.startswith('/resume-builder/')
         coach = path.startswith('/coach/')
         if coach:
@@ -1029,6 +1097,8 @@ class Handler(BaseHTTPRequestHandler):
             base, name = PROJECT / 'dist', path.lstrip('/') or 'index.html'
             if name == 'WSP Interview Prep.html':
                 base = PROJECT
+        if any(part.startswith('.') for part in name.split('/')):
+            return self.error(404, 'Unknown asset.')  # Build metadata such as dist/.vite is not served.
         target = (base / name).resolve()
         if not target.is_relative_to(base.resolve()):
             return self.error(403, 'Invalid asset path.')

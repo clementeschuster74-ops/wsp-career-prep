@@ -68,17 +68,19 @@ How to judge delivery (separately from content):
 
 Everything you write is spoken aloud: plain text, no markdown or lists, short conversational sentences. Write amounts and rates as figures ($100, $7.50, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Always write Wall Street Prep in full, never WSP.`
 
+// The question's text, ideal answer and key points are the app's own, but a student can write
+// their own questions, so they go in as data like every other piece of student material.
 function questionBlock(q: QuestionIn) {
   const must = q.keyPoints.filter((p) => !/^Watch out:/i.test(p))
   const trap = q.keyPoints.find((p) => /^Watch out:/i.test(p))
   return [
-    `Interview question: ${q.q}`,
-    `Ideal answer: ${q.a}`,
+    `Interview question: ${data(q.q)}`,
+    `Ideal answer: ${data(q.a)}`,
     `Key points to score, in order:`,
-    ...must.map((p, i) => `${i}. ${p}`),
-    trap ? `Common trap: ${trap.replace(/^Watch out:\s*/i, '')}` : '',
+    ...must.map((p, i) => `${i}. ${data(p)}`),
+    trap ? `Common trap: ${data(trap.replace(/^Watch out:\s*/i, ''))}` : '',
     q.framework?.length
-      ? `Answer framework (the order to say it in):\n${q.framework.map((f, i) => `${i + 1}. ${f}`).join('\n')}`
+      ? `Answer framework (the order to say it in):\n${q.framework.map((f, i) => `${i + 1}. ${data(f)}`).join('\n')}`
       : 'Answer framework: none (a short answer; judge delivery only on leading with the answer and not padding it).',
     typeof q.note === 'string' && q.note.trim()
       ? `The student's own note on this question (context for coaching; never score it): ${data(q.note.slice(0, 2000))}`

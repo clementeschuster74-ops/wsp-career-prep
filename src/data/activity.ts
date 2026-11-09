@@ -1,3 +1,4 @@
+import { dayKey } from './dayKey'
 import { outOf10 } from './drill'
 import type { Progress } from './progress'
 
@@ -8,10 +9,6 @@ import type { Progress } from './progress'
 export type Day = { answered: number; concepts: number }
 
 const DAY = 86_400_000
-export const dayKey = (t: number) => {
-  const d = new Date(t)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
 
 // Every practice event: when, and what kind.
 type Event = { at: number; kind: keyof Day }
@@ -40,9 +37,10 @@ function activityByDay(p: Progress) {
 export const total = (d?: Day) => (d ? d.answered + d.concepts : 0)
 
 // Days with any practice, for streaks: answers, study checks, a finished mock interview or a
-// finished daily game (data/games), as YYYY-MM-DD keys.
+// finished daily game (data/games), as YYYY-MM-DD keys. The days saved as they happened
+// (progress.days) outlast the attempts they came from, which are pruned.
 export function practiceDays(p: Progress) {
-  const days = new Set(activityByDay(p).keys())
+  const days = new Set([...activityByDay(p).keys(), ...Object.keys(p.days ?? {})])
   for (const m of Object.values(p.mocks)) if (m.done) days.add(dayKey(m.updatedAt))
   for (const g of Object.values(p.games)) days.add(dayKey(g.at))
   return days
@@ -98,27 +96,41 @@ export function streaks(days: ReadonlySet<string>, now = Date.now(), freeze = tr
   return { current, longest }
 }
 
-const rangeStart = (days: number | null, now: number) =>
-  days === null ? -Infinity : startOfDay(now) - (days - 1) * DAY
+// Where the last `days` calendar days, today included, begin; counted on the calendar so a
+// daylight-saving change can't make the range an hour short or long.
+const rangeStart = (days: number | null, now: number) => {
+  if (days === null) return -Infinity
+  const d = new Date(now)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (days - 1)).getTime()
+}
 const count = (list: Event[], kind: keyof Day) => list.filter((e) => e.kind === kind).length
 
-// The figures for a range: the last `days` days including today, or everything when null.
+// The figures for a range: the last `days` days including today, or everything when null. The days
+// practiced (and so the streak and the time since the last) are counted as practiceDays counts them,
+// so every place that shows them agrees.
 export function practiceStats(p: Progress, days: number | null, now = Date.now()) {
-  const all = events(p)
-  const inRange = all.filter((e) => e.at >= rangeStart(days, now))
+  const start = rangeStart(days, now)
+  const inRange = events(p).filter((e) => e.at >= start)
+  const active = practiceDays(p)
+  // Days after today don't count (saved data can't be ahead of now)
+  const practiced = [...active].filter((k) => k <= dayKey(now)).sort()
+  const first = days === null ? '' : dayKey(start)
+  const last = practiced.at(-1)?.split('-').map(Number)
   return {
     answered: count(inRange, 'answered'),
     concepts: count(inRange, 'concepts'),
-    activeDays: new Set(inRange.map((e) => dayKey(e.at))).size,
-    streak: streaks(practiceDays(p), now).current,
+    activeDays: practiced.filter((k) => k >= first).length,
+    streak: streaks(active, now).current,
     // Whole days since the last practice of any kind, or null if there's none.
-    sinceLast: all.length
-      ? Math.round((startOfDay(now) - startOfDay(Math.max(...all.map((e) => e.at)))) / DAY)
+    sinceLast: last
+      ? Math.round((startOfDay(now) - new Date(last[0], last[1] - 1, last[2]).getTime()) / DAY)
       : null,
   }
 }
 
-// Practice so far this week (Sunday to today), the unit of the weekly goal.
+// Practice so far this week (Sunday to today), the unit of the weekly goal: every answer and
+// concept still saved. Only the last few attempts at a question are kept, so a question drilled
+// more often than that in a week counts as many as are kept.
 export function practiceThisWeek(p: Progress, now = Date.now()) {
   const from = startOfWeek(now)
   return events(p).filter((e) => e.at >= from).length
@@ -148,7 +160,12 @@ export function scoreByWeek(p: Progress, weeks = 12, now = Date.now()) {
   }))
 }
 
-const startOfWeek = (t: number) => startOfDay(t) - new Date(t).getDay() * DAY
+// Sunday of t's week, at midnight; counted on the calendar, so a daylight-saving week starts at
+// midnight too, not an hour off.
+const startOfWeek = (t: number) => {
+  const d = new Date(t)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()).getTime()
+}
 
 export function startOfDay(t: number) {
   const d = new Date(t)

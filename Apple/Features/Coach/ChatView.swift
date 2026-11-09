@@ -1575,7 +1575,7 @@ struct CoachRichText: View {
     NavigationStack {
         ChatView()
     }
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(chats)
     .environment(drafts)
     .environment(ChatModel(chats: chats, drafts: drafts))

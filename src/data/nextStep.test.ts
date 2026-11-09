@@ -74,6 +74,20 @@ test('the AI’s pick is kept only if it names an offered step, and is cached', 
   expect(none).toHaveBeenCalledTimes(1)
 })
 
+test('a drill changes what the learner just did, not the cached pick', async () => {
+  const offered = steps()
+  const reply = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ id: offered[0].id, reason: 'Why.' }),
+  }))
+  vi.stubGlobal('fetch', reply)
+  await askNextStep(requestBody(offered, { role: ROLE, today: '2026-11-08', recent: [] }))
+  await askNextStep(
+    requestBody(offered, { role: ROLE, today: '2026-11-09', recent: [{ did: 'x' }] }),
+  )
+  expect(reply).toHaveBeenCalledTimes(1)
+})
+
 test('corrupt or future-dated cached picks are rejected instead of bypassing response checks', async () => {
   const offered = steps(),
     body = requestBody(offered, { synthetic: true })

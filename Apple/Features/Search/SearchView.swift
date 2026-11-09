@@ -650,7 +650,7 @@ private struct SearchEmptyView: View {
         SearchView(query: $query)
     }
     .searchable(text: $query, prompt: Text("Search your history"))
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(ProgressStore(fileURL: nil))
     .environment(chats)
     .environment(router)

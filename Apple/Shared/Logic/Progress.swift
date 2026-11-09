@@ -389,6 +389,9 @@ enum Progress {
         var badges: [String: Badge] = [:]
         /// Daily brain teasers finished, keyed "<game>:<YYYY-MM-DD>"; the first result of a day stays.
         var games: [String: GameResult] = [:]
+        /// The web's `days`: each local day the student practiced, saved as it happened, so the
+        /// streak outlasts the attempts it came from (only the last 6 per question are kept).
+        var days: [String: Bool] = [:]
 
         init() {}
 
@@ -822,7 +825,20 @@ enum Progress {
         p.log = readLog(saved["log"])
         p.badges = entries(saved["badges"]) { x in x["at"]?.numberValue.map(Badge.init) }.filter { isBadgeID($0.key) }
         p.games = entries(saved["games"], readGameResult).filter { isGameKey($0.key) }
+        p.days = entries(saved["days"]) { $0.boolValue == true ? true : nil }.filter { isCalendarDay($0.key) }
         return p
+    }
+
+    /// A real calendar day as YYYY-MM-DD, as the web's `isDay` (`Date.UTC(y, m - 1, d)` gives the
+    /// same day back): not 2026-13-45 or 2026-02-29, nor a year before 100, which JavaScript reads as 19yy.
+    nonisolated static func isCalendarDay(_ text: String) -> Bool {
+        let units = Array(text.utf16)
+        guard units.count == 10 else { return false }
+        for (i, u) in units.enumerated() where !(i == 4 || i == 7 ? u == 0x2D : (0x30...0x39).contains(u)) { return false }
+        let y = Int(text.prefix(4))!, m = Int(text.dropFirst(5).prefix(2))!, d = Int(text.suffix(2))!
+        let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+        let days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        return y >= 100 && (1...12).contains(m) && (1...days[m - 1]).contains(d)
     }
 
     /// The web's `text(x, max)`: a string cut to `max` UTF-16 units, or "".

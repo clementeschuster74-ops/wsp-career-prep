@@ -295,6 +295,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         takeaway: ai?.takeaway ?? '',
         ...(delivery ? { delivery } : {}),
       })
+      // The interviewer sends no follow-up unless `followUps` allowed one (server/interview.ts)
       if (ai?.follow_up) {
         next.current = { ...m.current, followUp: true, at: Date.now() }
         r.turns.push({ from: 'coach', text: ai.follow_up })

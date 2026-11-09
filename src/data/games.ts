@@ -1,5 +1,5 @@
 import type { Role } from './curriculum'
-import { dayKey } from './activity'
+import { dayKey } from './dayKey'
 import { askTierOf, inPrep } from './relevance'
 import type { Question } from './questionMeta'
 import groupItPuzzles from './games/group-it.json'

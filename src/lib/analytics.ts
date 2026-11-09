@@ -126,8 +126,10 @@ export function flush() {
     }),
   })
     .then(async (response) => {
-      // No gateway (404), no database (503) or too much (429): rest 10 minutes rather than keep sending.
-      if ([404, 429, 503].includes(response.status)) pausedUntil = Date.now() + 600_000
+      // No gateway (404), too much (429), or a gateway that is down or starting (any 5xx): rest 10
+      // minutes rather than keep sending.
+      if (response.status === 404 || response.status === 429 || response.status >= 500)
+        pausedUntil = Date.now() + 600_000
       if (response.status === 202)
         takeChange(((await response.json()) as { account?: AccountChange }).account)
     })

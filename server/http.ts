@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import { randomUUID } from 'node:crypto'
+import { requestIdFrom } from './request.js'
 import { POST as drill } from '../api/drill/index.js'
 import { GET as drillStatus } from '../api/drill/status.js'
 import { POST as session } from '../api/session.js'
@@ -27,11 +27,7 @@ export const version = {
 
 // Shared by the packaged listener and Vite; unknown paths remain available to the workspace proxy.
 export async function handleNode(request: IncomingMessage, response: ServerResponse, port: number) {
-  const supplied = request.headers['x-request-id']
-  const id =
-    typeof supplied === 'string' && /^(?:[a-f\d]{32}|[a-f\d-]{36})$/i.test(supplied)
-      ? supplied
-      : randomUUID()
+  const id = requestIdFrom(request.headers['x-request-id'])
   const start = performance.now()
   const route = routes.get(request.url ?? '')
   const log = (status: number) =>

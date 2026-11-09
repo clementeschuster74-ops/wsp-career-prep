@@ -249,7 +249,7 @@ export function AttachedQuestion({
       data-open={open || undefined}
     >
       <div className="wsp-attached-head">
-        <div className="min-w-0 flex-1">
+        <div className="wsp-attached-text min-w-0 flex-1">
           <p className="wsp-attached-meta">
             {question.number} · {CHAPTER_SHORT[chapterOf(question)]}
           </p>

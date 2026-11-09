@@ -42,8 +42,11 @@ runtime/resume/tmp/
 .env.*
 !.env.example
 
-# Licensed source documents (watermarked per licensee); keep out of the repo
-docs/*.pdf
+# Licensed source documents (watermarked per licensee); keep out of the repo. Every PDF stays local
+# unless it is one of the synthetic sample resumes.
+*.pdf
+!resume-builder/app/assets/test-resumes/*.pdf
+!resume-builder/demo-resumes/**/*.pdf
 docs/*.html
 
 # QA run reports (transcripts from npm run qa)

@@ -971,7 +971,7 @@ private struct MessageView: View {
     NavigationStack {
         SessionView(session: .lesson(lessonId: "acc-fs-1"))
     }
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(router)
     .environment(ProgressStore(fileURL: nil))
     .environment(DraftStore(defaults: nil))

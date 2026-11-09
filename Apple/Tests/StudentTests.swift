@@ -15,9 +15,8 @@ struct StudentTests {
     }
 
     @Test func placeholderWhenNoName() {
-        #expect(Student.studentName("") == "John Doe")
-        #expect(Student.studentName("Mary Ann") == "Mary Ann")
-        #expect(Student.STUDENT_SCHOOL == "Wall Street Prep University")
+        #expect(Student.profileName("") == "Student")
+        #expect(Student.profileName("Mary Ann") == "Mary Ann")
     }
 
     @Test func initialsAsTheWeb() {
@@ -49,7 +48,8 @@ struct StudentTests {
 
     @Test func savesTodayOnceThenKeepsIt() {
         withSuite { defaults in
-            let first = Date(timeIntervalSince1970: 1_791_331_200) // 2026-10-07T00:00:00Z
+            // Noon on 2026-10-07 where the device is: the local day, as the web's dayKey.
+            let first = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 7, hour: 12))!
             #expect(Student.joinedAt(defaults, now: first) == "2026-10-07")
             #expect(defaults.string(forKey: "joined") == "2026-10-07")
             #expect(Student.joinedAt(defaults, now: first.addingTimeInterval(86_400 * 60)) == "2026-10-07")
@@ -59,7 +59,7 @@ struct StudentTests {
     @Test func replacesAnInvalidSavedValue() {
         withSuite { defaults in
             defaults.set("yesterday", forKey: "joined")
-            let now = Date(timeIntervalSince1970: 1_791_331_200)
+            let now = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 7, hour: 12))!
             #expect(Student.joinedAt(defaults, now: now) == "2026-10-07")
             #expect(defaults.string(forKey: "joined") == "2026-10-07")
         }

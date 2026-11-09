@@ -442,7 +442,7 @@ private struct ProfileSettingsLink: View {
     @Environment(LearnerStore.self) private var learnerStore
 
     var body: some View {
-        let name = Student.studentName(learnerStore.learner.name)
+        let name = Student.profileName(learnerStore.learner.name)
         SettingsLink {
             ProfileAvatar(name: name)
         }

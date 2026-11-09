@@ -1,4 +1,4 @@
-# WSP Career Prep
+# Wall Street Prep Interview Prep
 
 A working prototype of Wall Street Prep's interview prep app: a role-based question bank with
 AI-scored drills, an AI Coach (chat, study sessions, mock interviews), and Home, a one-screen
@@ -23,7 +23,8 @@ Render service are in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md); saved-data
 Rebuild the interview application with `npm run build && npm run build:single && npm run build:api`.
 Refresh the copied resume frontend from its source with `npm run build:resume`; its theme adapter
 is maintained in `resume-builder/embedded.css` and `embedded.mjs`. Repackage the verified Coach
-release with `npm run build:coach`; its public adapters live in `coach/`.
+release with `npm run build:coach -- "<WSP - HTML checkout>"` (or set `WSP_COACH_SOURCE`); its
+public adapters live in `coach/`.
 
 Editable laptop designs: [WSP combined workspace in Figma](https://www.figma.com/design/fN4MJtZkng1SjjqL1kOhQf).
 

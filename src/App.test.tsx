@@ -271,13 +271,13 @@ test('the profile shows the role, switches it, and holds the theme switch', asyn
   // No accounts in the prototype, so nothing implies one.
   expect(sidebar.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
   const profile = sidebar.getByRole('button', {
-    name: 'John Doe, Investment Banking: profile and settings',
+    name: 'Student, Investment Banking: profile and settings',
   })
   await user.click(profile)
   const card = within(screen.getByRole('dialog', { name: 'Profile and settings' }))
   expect(card.getByRole('radio', { name: 'Investment Banking' })).toHaveFocus()
   await user.click(card.getByRole('radio', { name: 'Private Equity' }))
-  expect(profile).toHaveAccessibleName('John Doe, Private Equity: profile and settings')
+  expect(profile).toHaveAccessibleName('Student, Private Equity: profile and settings')
   expect(card.getByText('Preparing for Private Equity')).toBeInTheDocument()
   await user.click(card.getByRole('radio', { name: 'Investment Banking' }))
   // The prep is always the role's always- and often-asked questions: no depth to choose

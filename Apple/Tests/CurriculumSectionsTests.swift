@@ -98,7 +98,9 @@ struct CurriculumSectionsTests {
 
     private static func status(_ raw: String?) throws -> SessionStatus.LessonStatus? {
         guard let raw else { return nil }
-        return try #require(SessionStatus.LessonStatus(rawValue: raw))
+        // A status the golden spells but the app doesn't know fails here, not as "no filter".
+        let status = try #require(SessionStatus.LessonStatus(rawValue: raw), "unknown status \(raw)")
+        return status
     }
 
     @Test func libraryAndSearchMatchTheWeb() async throws {

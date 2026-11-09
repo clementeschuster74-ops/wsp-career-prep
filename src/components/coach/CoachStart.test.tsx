@@ -148,6 +148,49 @@ test('Chat sends added files with its message, within the Coach limits', async (
   })
 })
 
+test('Chat stops a message the Coach would not take, and says so, instead of opening an empty chat', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  // Pasted: typing thousands of characters one at a time would be slow
+  await user.click(field())
+  await user.paste('x'.repeat(8001))
+  await user.keyboard('{Enter}')
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Your message is too long for one Coach request. Shorten it.',
+  )
+  expect(takeCoachRequest()).toBeNull()
+  expect(window.location.pathname).toBe('/coach')
+  // One character less, and it goes
+  await user.keyboard('{Backspace}{Enter}')
+  expect(takeCoachRequest()).toEqual({ kind: 'ask', text: 'x'.repeat(8000) })
+})
+
+test('Chat stops added files whose message makes the request too large for the Coach, and sends them once it fits', async () => {
+  const user = userEvent.setup({ applyAccept: false })
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Coach actions' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Add files' }))
+  await user.upload(
+    document.querySelector<HTMLInputElement>('input[type=file]')!,
+    new File(['y'.repeat(7000)], 'notes.txt', { type: 'text/plain' }),
+  )
+  await screen.findByRole('list', { name: 'Attached files' })
+  await user.click(field())
+  await user.paste('z'.repeat(1000))
+  await user.keyboard('{Enter}')
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Attached text is too large for one Coach request. Remove a file or shorten your message.',
+  )
+  expect(takeCoachRequest()).toBeNull()
+  // Shortened enough, the same files go
+  await user.keyboard('{Backspace>400/}{Enter}')
+  expect(takeCoachRequest()).toMatchObject({
+    kind: 'ask',
+    text: 'z'.repeat(600),
+    files: [{ name: 'notes.txt', size: 7000 }],
+  })
+})
+
 test('the Chat | Study switch: arrows move and select, and the choice is remembered', async () => {
   const user = userEvent.setup()
   const { unmount } = render(<App />)

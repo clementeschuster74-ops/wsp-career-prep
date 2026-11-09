@@ -51,7 +51,7 @@ LUCIDE = [
     "circle-alert", "circle-check", "circle-dashed", "circle-off", "clipboard-check",
     "clipboard-list", "clock", "compass", "corner-down-left", "download", "ellipsis",
     "external-link", "eye", "eye-off", "file-plus-2", "file-text", "filter-x", "flag", "flame",
-    "gauge", "goal", "graduation-cap", "house", "info", "keyboard", "landmark", "library-big",
+    "gauge", "goal", "house", "info", "keyboard", "landmark", "library-big",
     "lightbulb", "list-checks", "list-ordered", "list-plus", "lock", "menu", "message-circle-check",
     "message-circle-dashed", "message-square-plus", "message-square-text", "messages-square", "mic",
     "mic-off", "minus", "notebook-pen", "paperclip", "pen-line", "pencil", "pin", "pin-off", "play",

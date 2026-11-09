@@ -17,6 +17,12 @@ result = run_renderer([sys.executable, '-c', 'import sys,time; time.sleep(.3); p
                       input='x' * 1_000_000, timeout=2, env=os.environ)
 assert result.stdout.strip() == '1000000', 'The complete document input must reach the worker'
 
+# Server secrets never reach the renderer, whatever env a caller passes.
+secrets = {name: 'secret' for name in ('DEEPSEEK_API_KEY', 'WSP_INTERNAL_AI_TOKEN', 'DATABASE_URL', 'WSP_OWNER_PASSWORD', 'BRAVE_SEARCH_API_KEY')}
+result = run_renderer([sys.executable, '-c', 'import os; print(sorted(k for k in os.environ if k in ' + repr(set(secrets)) + '), os.environ.get("PATH") is not None)'],
+                      input='', timeout=5, env={**os.environ, **secrets})
+assert result.stdout.strip() == '[] True', f'Renderer environment leaked a secret: {result.stdout}'
+
 for mode in ('success', 'failure', 'timeout', 'cancel'):
     with tempfile.TemporaryDirectory() as directory:
         pidfile = Path(directory) / 'pid'

@@ -188,11 +188,14 @@ export function HowItWorks({ role }: { role: Role }) {
     width: number
     maxHeight: number
   } | null>(null)
+  // Where the panel is drawn, found when it opens (a ref isn't read while rendering).
+  const [host, setHost] = useState<Element | null>(null)
   const open = at !== null
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const show = () => {
     const r = rootRef.current!.getBoundingClientRect()
+    setHost(rootRef.current!.closest('.app-shell') ?? document.body)
     const width = Math.min(PANEL_WIDTH, window.innerWidth - 32)
     setAt({
       top: r.bottom + 6,
@@ -236,11 +239,12 @@ export function HowItWorks({ role }: { role: Role }) {
         aria-expanded={open}
         aria-controls="level-explanation"
         onClick={() => (open ? close() : show())}
-        className="flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+        className="touch-target flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
       >
         <Info className="size-4" strokeWidth={2} />
       </button>
       {at &&
+        host &&
         createPortal(
           <div
             ref={panelRef}
@@ -275,7 +279,7 @@ export function HowItWorks({ role }: { role: Role }) {
             </p>
             <p>Each topic gets its level the same way, from its own questions.</p>
           </div>,
-          rootRef.current!.closest('.app-shell') ?? document.body,
+          host,
         )}
     </div>
   )

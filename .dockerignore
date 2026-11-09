@@ -37,3 +37,11 @@
 **/output/**
 **/dist/**
 **/dist-api/**
+# Not needed to run: the gateway tests and browser checks, and the synthetic resumes behind the Resume
+# scorer's QA. Licensed book PDFs never enter the image; the Resume app's own sample PDFs are the one
+# exception.
+resume-builder/demo-resumes/**
+resume-builder/test_*.py
+resume-builder/check-*.mjs
+**/*.pdf
+!resume-builder/app/**/*.pdf

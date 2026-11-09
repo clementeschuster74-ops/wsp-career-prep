@@ -701,7 +701,7 @@ private struct ZoomSource: ViewModifier {
 
 #Preview {
     @Previewable @State var open: String? = nil
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let role = catalog.roles[0]
     List {
         ForEach(Array(catalog.all.prefix(12))) { x in

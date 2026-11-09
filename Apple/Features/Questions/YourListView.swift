@@ -139,7 +139,7 @@ private struct ListColumn: ViewModifier {
 
 #Preview("A list of questions") {
     @Previewable @State var quickId: String? = nil
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let role = Curriculum.ROLES[0]
     YourListView(
         role: role,

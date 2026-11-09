@@ -5,6 +5,8 @@ services:
     plan: free
     region: ohio
     branch: career-workspace-release
+    # Deploy only when this commit's CI run (.github/workflows/ci.yml) has passed.
+    autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     envVars:
@@ -13,6 +15,8 @@ services:
       - key: WORKSPACE_PUBLIC_ACCESS
         value: 'true'
       - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: BRAVE_SEARCH_API_KEY
         sync: false
       - key: GEMINI_API_KEY
         sync: false

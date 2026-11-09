@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest'
 import {
-  dayKey,
   practiceStats,
   practiceDays,
   practiceThisWeek,
@@ -8,6 +7,7 @@ import {
   streakState,
   streaks,
 } from './activity'
+import { dayKey } from './dayKey'
 import type { Progress } from './progress'
 import { questionByNumber } from './questions'
 
@@ -80,6 +80,31 @@ test('a finished mock or daily game is a practice day, and counts toward the sta
   )
   expect(practiceStats(extra, 7, now).streak).toBe(4)
   expect(practiceStats(progress, 7, now).streak).toBe(2)
+})
+
+test('active days and the time since the last practice count the days practiced, as the streak does', () => {
+  // Practice that left no attempts behind (days saved as they happened, a finished mock, a daily
+  // game), an answer today, and days after today, which don't count yet
+  const p = {
+    ...progress,
+    drills: {
+      [acc1.id]: {
+        verdict: 'ready',
+        at: daysAgo(0),
+        attempts: [{ at: daysAgo(0), verdict: 'ready', points: ['hit'] }],
+      },
+    },
+    sessions: {},
+    mocks: { m: { done: true, updatedAt: daysAgo(2), rounds: [] } },
+    games: { 'order-up:2026-10-06': { at: daysAgo(3), solved: true, mistakes: 0 } },
+    days: { '2026-10-08': true, '2026-10-02': true, '2026-10-10': true, '2026-10-20': true },
+  } as unknown as Progress
+  // The last 7 days begin on the 3rd: the 6th to the 9th were practiced
+  expect(practiceStats(p, 7, now)).toMatchObject({ activeDays: 4, streak: 4, sinceLast: 0 })
+  expect(practiceStats(p, null, now)).toMatchObject({ activeDays: 5, streak: 4 })
+  // Three days on, the 10th has come and nothing since
+  const later = new Date(2026, 9, 12, 12).getTime()
+  expect(practiceStats(p, 7, later)).toMatchObject({ activeDays: 5, streak: 0, sinceLast: 2 })
 })
 
 test('a week in a row earns a streak freeze, and a missed day spends it so the run carries on', () => {

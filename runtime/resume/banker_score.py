@@ -30,7 +30,8 @@ SLOPE = 2  # a bullet check loses every point once half the bullets fail it; a '
 SEVERITY = {"critical": 0, "major": 1, "minor": 2, "tip": 3}
 # rule: (component, severity, points per finding, most points the rule can cost). Points of None are set per finding.
 # A "tip" is about what the resume says, not how it's presented (GPA, how finance-related the roles are, honors,
-# credentials, tools): the student can't change it, so it costs no points and only advises what to show or leave off.
+# credentials, finance tools beyond Office): the student can't change it, so it costs no points and only advises what to show or leave off.
+# A missing line the student can add (a Technical line, a coursework line, interests) is presentation and costs its few points.
 RULES = {
     "no-finance": ("experience", "tip", 0, 0), "relevance": ("experience", "tip", 0, 0), "results": ("experience", "major", None, 9),
     "action-verbs": ("experience", "major", None, 7), "first-person": ("experience", "major", None, 2), "bullet-shape": ("experience", "minor", None, 2),

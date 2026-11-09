@@ -19,6 +19,7 @@ const empty = (): Progress => ({
   log: [],
   badges: {},
   games: {},
+  days: {},
 })
 
 beforeEach(() => {
@@ -75,7 +76,9 @@ test('nested corruption is discarded without discarding unrelated valid records'
     conversations: {},
     mocks: {},
   })
-  expect(Object.keys(p.currentProgress().drills)).toEqual(['good'])
+  // The bad attempt is dropped; its question keeps its own verdict and time
+  expect(Object.keys(p.currentProgress().drills)).toEqual(['good', 'bad'])
+  expect(p.currentProgress().drills.bad.attempts).toBeUndefined()
   expect(p.currentProgress().plan).toBeUndefined()
   expect(p.currentProgress().placement).toBeUndefined()
 })
@@ -104,7 +107,9 @@ test('an attempt keeps how the answer was built; earlier attempts without it sta
       },
     }),
   )
-  expect(Object.keys(p.currentProgress().drills).sort()).toEqual(['built', 'old'])
+  // The bad delivery drops that attempt, not the question
+  expect(Object.keys(p.currentProgress().drills).sort()).toEqual(['built', 'garbage', 'old'])
+  expect(p.currentProgress().drills.garbage.attempts).toBeUndefined()
   expect(p.lastScore(p.currentProgress().drills.old)).toBe(10)
 })
 
@@ -134,7 +139,12 @@ test('random JSON never makes validated learner state unsafe to traverse', async
   }
   for (let i = 0; i < 100; i++) {
     const raw = Object.fromEntries(Object.keys(empty()).map((k) => [k, { broken: junk() }]))
-    expect(() => p.restoreBackup(backup(raw))).not.toThrow()
+    // Nothing readable is refused (the old progress stays); anything else loads safely
+    try {
+      p.restoreBackup(backup(raw))
+    } catch (e) {
+      expect((e as Error).message).toMatch(/no progress/)
+    }
     for (const d of Object.values(p.currentProgress().drills))
       expect(Array.isArray(d.attempts ?? [])).toBe(true)
     for (const c of Object.values(p.currentProgress().conversations))
@@ -387,7 +397,7 @@ test('saved plans require a week and readable calendar dates for plan readers', 
     { interviewDate: 'bad' },
     { weeks: [{ ...valid.weeks[0], mocks: ['bogus'] }] },
   ]) {
-    p.restoreBackup(backup({ ...empty(), plan: { ...valid, ...invalid } }))
+    p.restoreBackup(backup({ ...empty(), starred: { keep: true }, plan: { ...valid, ...invalid } }))
     expect(p.currentProgress().plan).toBeUndefined()
   }
 })
@@ -626,7 +636,7 @@ test('a mock with a format, its source card, an answer clock start and delivery 
   const loaded = async (m: object) => {
     vi.resetModules()
     const p = await import('./progress')
-    p.restoreBackup(backup({ ...empty(), mocks: { m } }))
+    p.restoreBackup(backup({ ...empty(), starred: { keep: true }, mocks: { m } }))
     return p.currentProgress().mocks
   }
   expect(await loaded(mock())).toHaveProperty('m.setup.format', 'coffee-chat')
@@ -690,4 +700,236 @@ test('two tabs earning the same badge or finishing the same day keep the first o
   expect(Object.keys(saved.games).sort()).toEqual(['group-it:2026-10-07', 'order-up:2026-10-07'])
   expect(saved.badges).toEqual({ 'first-game': { at: 1000 }, 'perfect-puzzle': { at: 2000 } })
   lock.remove()
+})
+
+test('practice days outlast the attempts they came from', async () => {
+  vi.useFakeTimers()
+  try {
+    const p = await import('./progress')
+    const { practiceDays } = await import('./activity')
+    // Eight days in a row on one question: only the last six attempts are kept
+    for (let i = 0; i < 8; i++) {
+      vi.setSystemTime(new Date(2026, 0, 1 + i, 12))
+      p.recordDrill('q', { verdict: 'almost', points: ['hit', 'missed'] })
+    }
+    expect(p.currentProgress().drills.q.attempts).toHaveLength(6)
+    expect(practiceDays(p.currentProgress()).size).toBe(8)
+    expect(Object.keys(JSON.parse(localStorage.getItem(KEY)!).days)).toHaveLength(8)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('a rejected write is announced, so progress held only in this tab is not mistaken for saved', async () => {
+  const p = await import('./progress')
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const stored = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+  const { renderHook } = await import('@testing-library/react')
+  const { result } = renderHook(() => p.useStorageFailed())
+  expect(result.current).toBe(false)
+  const { act } = await import('@testing-library/react')
+  await act(async () => p.toggleStar('a'))
+  expect(result.current).toBe(true)
+  stored.mockRestore()
+})
+
+test('a store written by a newer build is kept before this build writes over it', async () => {
+  localStorage.setItem(KEY, JSON.stringify({ ...empty(), v: 9, notes: { a: 'newer' } }))
+  const p = await import('./progress')
+  p.toggleStar('a')
+  expect(JSON.parse(localStorage.getItem(`${KEY}-v9`)!).notes.a).toBe('newer')
+})
+
+test('a backup that is too large, or holds nothing, is refused; one that holds something restores', async () => {
+  const p = await import('./progress')
+  p.toggleStar('a')
+  expect(() => p.readBackup('x'.repeat(p.MAX_BACKUP + 1))).toThrow(/too large/)
+  // Nothing readable, or only empty fields, would just clear what is here
+  for (const nothing of [{}, null, { x: 1 }, empty(), { ...empty(), starred: { a: 'yes' } }]) {
+    expect(() => p.readBackup(backup(nothing))).toThrow(/no progress/)
+    expect(() => p.restoreBackup(backup(nothing))).toThrow(/no progress/)
+  }
+  expect(p.currentProgress().starred).toEqual({ a: true })
+  expect(() => p.readBackup(backup({ ...empty(), starred: { b: true } }))).not.toThrow()
+  p.restoreBackup(backup({ ...empty(), starred: { b: true } }))
+  expect(p.currentProgress().starred).toEqual({ b: true })
+})
+
+test('the file of the fullest store a browser holds, indented, is still within what a backup can be', async () => {
+  const p = await import('./progress')
+  // Five million characters of the shortest entries there are, written with Download backup’s
+  // indentation
+  const starred = Object.fromEntries(Array.from({ length: 345_000 }, (_, i) => [`q${i}`, true]))
+  const progress = { ...empty(), starred }
+  expect(JSON.stringify(progress).length).toBeGreaterThan(5_000_000)
+  const file = JSON.stringify(
+    { kind: 'wsp-interview-prep-progress', version: 1, progress },
+    null,
+    2,
+  )
+  expect(file.length).toBeGreaterThan(JSON.stringify(progress).length * 1.4)
+  expect(file.length).toBeLessThan(p.MAX_BACKUP)
+  expect(Object.keys(p.readBackup(file).progress.starred)).toHaveLength(345_000)
+})
+
+test('an id of __proto__ is skipped, so it can’t swap an object’s prototype', async () => {
+  const p = await import('./progress')
+  // Written as text: only parsing makes "__proto__" an ordinary key of the object
+  const { progress } = p.readBackup(
+    `{"kind":"wsp-interview-prep-progress","version":1,"progress":{
+      "starred":{"__proto__":true,"a":true},
+      "notes":{"__proto__":"x","a":"kept"},
+      "drills":{"__proto__":{"verdict":"ready","at":1,"polluted":true},"d":{"verdict":"ready","at":1}}
+    }}`,
+  )
+  expect(Object.keys(progress.drills)).toEqual(['d'])
+  expect(Object.keys(progress.starred)).toEqual(['a'])
+  expect(Object.keys(progress.notes)).toEqual(['a'])
+  for (const kept of [progress.drills, progress.starred, progress.notes])
+    expect(Object.getPrototypeOf(kept)).toBe(Object.prototype)
+  expect((progress.drills as Record<string, unknown>).polluted).toBeUndefined()
+})
+
+test('a day that is not on the calendar is dropped from the days practiced and the plan’s date', async () => {
+  const p = await import('./progress')
+  const days = {
+    '2026-02-28': true,
+    '2026-02-30': true,
+    '2026-04-31': true,
+    '2026-13-01': true,
+    '2026-2-3': true,
+    '2027-02-29': true,
+    '2028-02-29': true,
+  }
+  expect(Object.keys(p.readBackup(backup({ ...empty(), days })).progress.days ?? {})).toEqual([
+    '2026-02-28',
+    '2028-02-29',
+  ])
+  const plan = {
+    role: 'Investment Banking',
+    interviewDate: '2026-02-30',
+    weeklyGoal: 3,
+    weeks: [],
+  }
+  expect(p.readBackup(backup({ ...empty(), days, plan })).progress.plan).toBeUndefined()
+})
+
+test('a question whose attempts can’t be read keeps its own verdict and time, unless those are unreadable too', async () => {
+  const p = await import('./progress')
+  const { drills } = p.readBackup(
+    backup({
+      ...empty(),
+      starred: { keep: true },
+      drills: {
+        // Every attempt unreadable
+        a: { at: 2, verdict: 'ready', attempts: [{ points: 'oops' }, null] },
+        // The shape saved before attempts were kept
+        b: { at: 3, verdict: 'almost' },
+        // Its own verdict unreadable
+        c: { at: 4, verdict: 'great', attempts: [{ at: 1, verdict: 'ready', points: ['hit'] }] },
+        // Its own time unreadable
+        d: { verdict: 'ready', attempts: [] },
+      },
+    }),
+  ).progress
+  expect(drills).toEqual({
+    a: { at: 2, verdict: 'ready' },
+    b: { at: 3, verdict: 'almost' },
+  })
+})
+
+test('the copy of a newer store follows the store, and is dropped by Reset but not by a restore', async () => {
+  const written = (note: string) => JSON.stringify({ ...empty(), v: 9, notes: { a: note } })
+  const copied = () => JSON.parse(localStorage.getItem(`${KEY}-v9`) ?? 'null')?.notes.a
+  localStorage.setItem(KEY, written('first'))
+  localStorage.setItem(`${KEY}-unreadable`, '{')
+  const p = await import('./progress')
+  expect(copied()).toBe('first')
+  // The newer build saves again, in another tab: the copy follows
+  localStorage.setItem(KEY, written('second'))
+  window.dispatchEvent(new StorageEvent('storage', { key: KEY }))
+  expect(copied()).toBe('second')
+  // A store that is already copied isn’t copied again
+  const set = vi.spyOn(Storage.prototype, 'setItem')
+  window.dispatchEvent(new StorageEvent('storage', { key: KEY }))
+  expect(set).not.toHaveBeenCalled()
+  set.mockRestore()
+  // This build writing over it, or a backup restored, leaves the copy
+  p.toggleStar('a')
+  expect(copied()).toBe('second')
+  p.restoreBackup(backup({ ...empty(), starred: { d: true } }))
+  expect(copied()).toBe('second')
+  // Reset clears the copies with everything else, and only the copies
+  p.resetProgress()
+  expect(localStorage.getItem(`${KEY}-v9`)).toBeNull()
+  expect(localStorage.getItem(`${KEY}-unreadable`)).toBe('{')
+})
+
+test('with nowhere to keep the copy of a newer store, this build leaves that store alone', async () => {
+  const newer = JSON.stringify({ ...empty(), v: 9, notes: { a: 'newer' } })
+  localStorage.setItem(KEY, newer)
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const setItem = Storage.prototype.setItem
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+    this: Storage,
+    key: string,
+    value: string,
+  ) {
+    if (key === `${KEY}-v9`) throw new DOMException('full', 'QuotaExceededError')
+    setItem.call(this, key, value)
+  })
+  const p = await import('./progress')
+  const { renderHook } = await import('@testing-library/react')
+  const { result } = renderHook(() => p.useStorageFailed())
+  expect(result.current).toBe(true)
+  p.toggleStar('a')
+  // The student still sees it, and the newer store is as it was
+  expect(p.currentProgress().starred).toEqual({ a: true })
+  expect(localStorage.getItem(KEY)).toBe(newer)
+})
+
+test('one unreadable attempt is dropped, not the question\u2019s whole history', async () => {
+  const p = await import('./progress')
+  p.restoreBackup(
+    backup({
+      ...empty(),
+      drills: {
+        q: {
+          at: 2,
+          verdict: 'ready',
+          attempts: [
+            { at: 1, verdict: 'ready', points: ['hit'] },
+            { at: 2, verdict: 'ready', points: ['hit'], delivery: 'maybe' },
+          ],
+        },
+      },
+    }),
+  )
+  expect(p.currentProgress().drills.q.attempts).toEqual([
+    { at: 1, verdict: 'ready', points: ['hit'] },
+  ])
+})
+
+test('study conversations keep the newest 100, and the newest 200 messages of each', async () => {
+  const p = await import('./progress')
+  const say = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ from: 'student' as const, text: `m${i}` }))
+  for (let i = 0; i < 101; i++) {
+    p.saveConversation({
+      id: `c${i}`,
+      lessonId: 'l',
+      startedAt: 1,
+      origin: { kind: 'session' },
+      messages: say(i === 100 ? 250 : 1),
+      current: null,
+      covered: [],
+    })
+  }
+  const kept = Object.keys(p.currentProgress().conversations)
+  expect(kept).toHaveLength(100)
+  expect(kept).not.toContain('c0')
+  expect(p.conversationById('c100')?.messages).toHaveLength(200)
+  expect(p.conversationById('c100')?.messages[0].text).toBe('m50')
 })

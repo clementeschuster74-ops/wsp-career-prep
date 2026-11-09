@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
@@ -120,6 +120,8 @@ textCoach = textCoach
     'const automaticBookGrounding = !isBookRequest && bookKnowledge !== null',
     'const automaticBookGrounding = !isBookRequest',
   )
+  // A file-bearing Ask reaches the host up to 8,000 characters (coach/embedded.js); the server takes the same.
+  .replace('const MAX_USER_CODE_UNITS = 4_000;', 'const MAX_USER_CODE_UNITS = 8_000;')
 await writeFile(textCoachPath, textCoach)
 const retrieverPath = resolve(root, 'runtime/coach/src/services/bankQuestionRetriever.js')
 const retriever = await readFile(retrieverPath, 'utf8')
@@ -151,7 +153,7 @@ for (const [file, before, after] of [
     "[node, str(Path(__file__).with_name('snapshot_resume.mjs'))]",
     "[node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))]",
   ],
-  // GPT-Live in the gateway replaced the Gemini live-voice issuer; Gemini dictation stays.
+  // GPT-Live in the gateway replaced the Gemini live-voice issuer; the dictation route goes too (the gateway transcribes with OpenAI).
   ['server.py', ', transcribe_audio, live_token', ', transcribe_audio'],
   [
     'server.py',
@@ -161,6 +163,21 @@ for (const [file, before, after] of [
   ['voice_service.py', 'from datetime import datetime, timedelta, timezone\n', ''],
   ['voice_service.py', 'from resume_core import flattened_text, validate_resume\n', ''],
   ['voice_service.py', 'LIVE_MODEL = "gemini-3.1-flash-live-preview"\n', ''],
+  // The browser never opens a Google socket: the gateway's own policy has no such host either.
+  [
+    'server.py',
+    "connect-src 'self' blob: wss://generativelanguage.googleapis.com;",
+    "connect-src 'self' blob:;",
+  ],
+  // Pillow 13.0.0 fixes the advisories pip-audit reports for 12.3.0 (the gate fails on any); pdfplumber
+  // and reportlab accept it, and the offline and packaged checks pass with it.
+  ['requirements.txt', 'Pillow==12.3.0\n', 'Pillow==13.0.0\n'],
+  // The model writes the name in full (the Coach prompt carries the same rule).
+  [
+    'resume_guidance.md',
+    'not an official WSP scoring formula.',
+    'not an official Wall Street Prep scoring formula. Write Wall Street Prep in full in every reply; never abbreviate it to WSP.',
+  ],
 ]) {
   const destination = resolve(root, 'runtime/resume', file)
   const contents = await readFile(destination, 'utf8')
@@ -268,6 +285,29 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-scor
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-banker.patch'], {
   cwd: root,
 })
+// Dictation is OpenAI's through the gateway; the engine takes no audio, so a direct hit never reaches Google.
+{
+  const serverPath = resolve(root, 'runtime/resume/server.py')
+  let contents = await readFile(serverPath, 'utf8')
+  for (const [before, after] of [
+    [
+      'from voice_service import voice_status, configure_voice, transcribe_audio\n',
+      'from voice_service import voice_status\n',
+    ],
+    [
+      '            elif path.startswith("/api/voice/"):\n                if self.headers.get("Origin") != self._request_origin():\n                    raise PermissionError("Voice requests must come from this app.")\n                actions = {"/api/voice/configure": configure_voice, "/api/voice/transcribe": transcribe_audio}\n                if path not in actions:\n                    raise ValueError("Unknown voice action.")\n                self._send_json(actions[path](data))\n',
+      '',
+    ],
+  ]) {
+    assert.equal(
+      contents.split(before).length,
+      2,
+      'Resume voice routes changed; review before packaging',
+    )
+    contents = contents.replace(before, after)
+  }
+  await writeFile(serverPath, contents)
+}
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
 for (const file of [
@@ -286,7 +326,18 @@ for (const file of [
   'scripts/verify-renderer.mjs',
 ]
   .map((file) => `resume/${file}`)
-  .concat(SERVER_FILES.map((file) => `coach/src/data/${file}`))) {
+  .concat(SERVER_FILES.map((file) => `coach/src/data/${file}`))
+  // Their checks are release sources too: the manifest gate notices an edit to any of them.
+  .concat(
+    (await readdir(resolve(root, 'runtime/resume')))
+      .filter((file) => /^(?:check|test)[-_].+\.(?:py|mjs)$/.test(file))
+      .sort()
+      .map((file) => `resume/${file}`),
+    (await readdir(resolve(root, 'runtime/coach/scripts')))
+      .filter((file) => /^check-.+\.mjs$/.test(file))
+      .sort()
+      .map((file) => `coach/scripts/${file}`),
+  )) {
   const bytes = await readFile(resolve(root, 'runtime', file))
   inventory.push({ path: file, sourceSha256: createHash('sha256').update(bytes).digest('hex') })
 }
@@ -299,9 +350,10 @@ await writeFile(
   resolve(root, 'runtime/manifest.json'),
   JSON.stringify(
     {
+      // Revisions the hashes above were taken from (the Resume frontend's app.js is the same from e5f7e2e).
       sources: {
-        resume: 'render-deploy-wsp current compatible runtime',
-        coach: 'WSP - HTML release runtime',
+        resume: 'render-deploy-wsp a84edf7',
+        coach: 'WSP - HTML e99e7d7',
       },
       exclusions: [
         'credentials',
@@ -313,7 +365,7 @@ await writeFile(
       ],
       adaptations: [
         'Books excluded for 512 MB hosting',
-        'Coach questions generated from the main Question Bank',
+        'Coach questions generated from the main Question Bank, found by their IDs',
         'One shared Resume rendering slot',
         'Resume serves embedded navigation adapters',
         'Resume supports validated private bind override',
@@ -331,6 +383,9 @@ await writeFile(
         'Bounded paid transports, redacted request logs and background Gemini admission',
         'Resume Arial falls back to Liberation Sans where Arial is not installed',
         'Resume lockfile takes source-map-js 1.2.2',
+        'Renderer processes get an allowlisted environment, no server secrets',
+        'Resume policy has no Google socket host and writes Wall Street Prep in full',
+        'Resume takes Pillow 13.0.0 (pip-audit advisories in 12.3.0)',
       ],
       files: inventory,
     },

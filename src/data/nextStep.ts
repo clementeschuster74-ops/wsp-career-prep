@@ -94,6 +94,16 @@ export const requestBody = (steps: Step[], learner: object) =>
 const hash = (s: string) =>
   [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36)
 
+// What the cache is keyed on: the steps and the learner's standing, not the log of what they just did
+// (`recent`) or today's date, which change with every drill and would ask the AI again each time.
+const keyOf = (body: string) => {
+  const { candidates, learner } = JSON.parse(body) as { candidates: unknown; learner: object }
+  const { recent, today, ...standing } = learner as Record<string, unknown>
+  void recent
+  void today
+  return hash(JSON.stringify({ candidates, learner: standing }))
+}
+
 function cachedPick(body: string, cache = CACHE): { pick: Pick } | null {
   try {
     const c = JSON.parse(localStorage.getItem(cache) ?? 'null') as {
@@ -101,7 +111,7 @@ function cachedPick(body: string, cache = CACHE): { pick: Pick } | null {
       at: number
       pick: Pick
     } | null
-    if (!c || c.key !== hash(body) || !Number.isFinite(c.at) || c.at < 0 || c.at > Date.now())
+    if (!c || c.key !== keyOf(body) || !Number.isFinite(c.at) || c.at < 0 || c.at > Date.now())
       return null
     const offered: unknown = JSON.parse(body).candidates
     const valid =
@@ -144,7 +154,7 @@ export async function askNextStep(body: string, cache = CACHE): Promise<Pick> {
   // Only an answer is remembered (even one with no valid pick); a failure is asked again next time
   if (!answered) return pick
   try {
-    localStorage.setItem(cache, JSON.stringify({ key: hash(body), at: Date.now(), pick }))
+    localStorage.setItem(cache, JSON.stringify({ key: keyOf(body), at: Date.now(), pick }))
   } catch {
     // Storage can be blocked; it's asked again next time.
   }

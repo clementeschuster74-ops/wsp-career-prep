@@ -39,7 +39,7 @@ FIELD_TOOLS = {"Excel", "PowerPoint", "Capital IQ", "FactSet", "Bloomberg", "Pyt
                "React", "Linux", "Docker", "Google Analytics", "CRM", "Figma", "Adobe Creative Suite"}
 TITLE_STOPWORDS = {"a", "an", "and", "the", "of", "for", "in", "to", "at", "&"}
 # Hard skills an ATS search for the role uses when no job is saved: each a list of spellings that count as one skill.
-# Full points once half of them appear, or three quarters of a saved job's keywords.
+# Full points once 60% of them appear, or three quarters of a saved job's keywords.
 FIELD_SKILLS = {
     "finance": (("financial modeling", "financial model", "financial modelling"), ("valuation",), ("DCF", "discounted cash flow"),
                 ("LBO", "leveraged buyout"), ("M&A", "mergers and acquisitions", "sell-side", "buy-side"),
@@ -501,10 +501,12 @@ def ring_score(ats: dict, banker: dict) -> dict:
     read = "; ".join(f"{c['label']} {c['earned']}/{c['max']}" for c in ats["components"])
     parts = [_component("read", "ATS keywords and parsing", READ_SHARE * ats["score"], round(READ_SHARE * 100), read)]
     parts += [_component(c["id"], c["label"], (1 - READ_SHARE) * c["earned"], round((1 - READ_SHARE) * c["max"]), c["summary"]) for c in banker["components"]]
-    score = round(READ_SHARE * ats["score"] + (1 - READ_SHARE) * banker["score"])
+    # The headline is the sum of the parts shown, so the rows always add up to it.
+    blend = sum(part["earned"] for part in parts)
+    ceiling = banker["ceiling"]  # a critical banker finding keeps the ring below Nailed It too, not just the banker's number
+    score = blend if ceiling is None else min(blend, ceiling)
     critical = next((f for f in banker["findings"] if f["severity"] == "critical"), None)
-    note = (f"Held to {score} by a critical problem: {critical['problem']}" if critical and banker["ceiling"] is not None
-            and banker["score"] < sum(c["earned"] for c in banker["components"]) else None)
+    note = f"Held to {score} by a critical problem: {critical['problem']}" if critical and score < blend else None
     return {**ats, "score": score, "readScore": ats["score"], "components": parts, "readComponents": ats["components"], "note": note,
             "explanation": RING_EXPLANATION}
 

@@ -15,6 +15,17 @@ sys.path.insert(0, str(ROOT / 'resume-builder'))
 from server import credentials, public_origin, Handler, WorkspaceHTTPServer
 
 
+# Each child gets only the provider keys it uses; any other credential-shaped variable stays with the gateway.
+CHILD_SECRETS = {'Resume Builder': {'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'},
+                 'Coach': {'DEEPSEEK_API_KEY', 'BRAVE_SEARCH_API_KEY'},
+                 'Interview API': {'DEEPSEEK_API_KEY'}}
+
+
+def child_environment(name, environment):
+    secret = lambda key: key.endswith(('_API_KEY', '_SECRET', '_TOKEN', '_PASSWORD'))
+    return {key: value for key, value in environment.items() if not secret(key) or key in CHILD_SECRETS[name]}
+
+
 def configuration(environment):
     origin = public_origin(environment.get('WSP_PUBLIC_ORIGIN') or environment.get('RENDER_EXTERNAL_URL', ''))
     auth = credentials(environment)
@@ -111,15 +122,15 @@ def main():
         gateway.readiness = {private: Event() for private in (18895, 4194, 18896)}
         listener = Thread(target=gateway.serve_forever, name='workspace-gateway', daemon=True)
         listener.start()
-        def start(name, command, cwd, child_environment):
-            children.append((name, subprocess.Popen(command, cwd=cwd, env=child_environment, start_new_session=True)))
+        def start(name, command, cwd, extra):
+            children.append((name, subprocess.Popen(command, cwd=cwd, env=dict(child_environment(name, private_environment), **extra), start_new_session=True)))
         start('Resume Builder', [sys.executable, 'server.py'], ROOT / 'runtime/resume',
-              dict(private_environment, PORT='18895', RESUME_APP_PORT='18895', RESUME_BIND_HOST='127.0.0.1', RESUME_PUBLIC_ORIGIN=origin,
+              dict(PORT='18895', RESUME_APP_PORT='18895', RESUME_BIND_HOST='127.0.0.1', RESUME_PUBLIC_ORIGIN=origin,
                    WSP_INTERNAL_AI_TOKEN=environment['WSP_INTERNAL_AI_TOKEN'], WSP_INTERNAL_GATEWAY_ORIGIN=f'http://127.0.0.1:{port}'))
         start('Coach', ['node', '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs', '--host', '127.0.0.1', '--port', '4194'], ROOT / 'runtime/coach',
-              dict(private_environment, PORT='4194'))
+              dict(PORT='4194'))
         start('Interview API', ['node', '--max-old-space-size=64', '--max-semi-space-size=4', 'dist-api/server.mjs'], ROOT,
-              dict(private_environment, PORT='18896'))
+              dict(PORT='18896'))
         await_ready(children, [(18895, '/api/bootstrap', 'canonicalResume'), (4194, '/coach-config.js', 'X-WSP-Release'), (18896, '/healthz', 'service')], readiness=gateway.readiness)
         if not listener.is_alive():
             raise RuntimeError('Workspace gateway exited.')

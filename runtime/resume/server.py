@@ -42,7 +42,7 @@ from tailor_service import tailor_resume
 from job_catalog import CATALOG, JobGone, firm_directory
 from watch_jobs import WATCH
 from gmail_service import GMAIL
-from voice_service import voice_status, configure_voice, transcribe_audio
+from voice_service import voice_status
 from resume_core import (
     SCHEMA_VERSION,
     LIMITS,
@@ -298,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; "
-            "img-src 'self' data: blob:; connect-src 'self' blob: wss://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            "img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         )
 
     def _send_json(self, payload: object, status: int = 200) -> None:
@@ -495,13 +495,6 @@ class Handler(BaseHTTPRequestHandler):
                     self._send_json(GMAIL.preview(data.get("email"), data.get("pageToken", "")))
                 else:
                     self._send_json({"error": {"code": "NOT_FOUND", "message": "Gmail route not found."}}, 404)
-            elif path.startswith("/api/voice/"):
-                if self.headers.get("Origin") != self._request_origin():
-                    raise PermissionError("Voice requests must come from this app.")
-                actions = {"/api/voice/configure": configure_voice, "/api/voice/transcribe": transcribe_audio}
-                if path not in actions:
-                    raise ValueError("Unknown voice action.")
-                self._send_json(actions[path](data))
             elif path == "/api/docs/render":
                 self._send_json(docs_service.render_request(data))
             elif path == "/api/docs/seed":

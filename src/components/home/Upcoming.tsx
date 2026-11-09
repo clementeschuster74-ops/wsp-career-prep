@@ -7,6 +7,7 @@ import { PlanLine } from '@/components/report/StudyPlan'
 import { StarIcon } from '@/components/questions/MetaIcons'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
 import { PROGRAMS, STAGES } from '@/data/applications'
+import { dayKey } from '@/data/dayKey'
 import { firmKey } from '@/data/firms'
 import { saveGoals } from '@/data/plan'
 import type { Progress } from '@/data/progress'
@@ -334,12 +335,6 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
   )
 }
 
-// Today in the date field's format, so a past day can't be picked.
-const today = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 // One date to add or edit: the firm (optional for an interview), then what and when side by side;
 // Delete once it's saved, then Cancel and Save on the right, at the card's foot. Small enough to
 // fit the card.
@@ -357,6 +352,8 @@ function DateForm({
   const [firm, setFirm] = useState(draft.firm)
   const [kind, setKind] = useState<Kind>(draft.kind)
   const [date, setDate] = useState(draft.date)
+  // Today, so a past day can't be picked
+  const [today] = useState(() => dayKey(Date.now()))
   const saved = !!draft.id && !!draft.date
   return (
     <form
@@ -398,7 +395,7 @@ function DateForm({
           <Input
             type="date"
             required
-            min={today()}
+            min={today}
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />

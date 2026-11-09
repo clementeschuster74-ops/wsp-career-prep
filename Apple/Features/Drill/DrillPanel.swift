@@ -1592,7 +1592,7 @@ private enum Inter {
 }
 
 #Preview("Chat") {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let progress = ProgressStore(fileURL: nil)
     let drafts = DraftStore(defaults: nil)
     DrillPanel(

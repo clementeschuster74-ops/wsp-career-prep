@@ -28,6 +28,10 @@ export function rememberPlace(path: string, search: string) {
   // The Paper LBO is one of Questions' tabs, so it's where Questions was left.
   const at = pageOf(path)
   const page = at === 'paper-lbo' ? 'question-bank' : at
+  // An address that isn't any page shows Home, but isn't Home's place: coming back would reopen it.
+  const home = PAGE_PATH['report-card']
+  if (page === 'report-card' && path !== '/' && path !== home && !path.startsWith(`${home}/`))
+    return
   // A page opened from another section (Home's Continue opens a question with from=/home) is a
   // visit, not where this section was left: Questions still opens the student's own list.
   const from = params.get('from')
