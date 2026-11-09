@@ -23,7 +23,7 @@ export type CoachFile = { name: string; type: string; size: number; content: str
 export const COACH_FILE_ACCEPT =
   '.txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json'
 const MAX_FILES = 3
-const MAX_FILE_BYTES = 12 * 1024
+export const MAX_FILE_BYTES = 12 * 1024
 const WRAPPER = 200
 export const TOO_LARGE =
   'Attached text is too large for one Coach request. Remove a file or shorten your message.'

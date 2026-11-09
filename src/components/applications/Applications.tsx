@@ -107,7 +107,7 @@ const COLUMNS = [
 // A table cell: hairline rules between cells, like a spreadsheet; text centered.
 const cell = 'border-t border-l border-card-border px-2.5 py-0.5 text-center whitespace-nowrap'
 // Text columns (latest stage, locations). A row stays one line, like Trackr's; long text widens its
-// column. Notes alone wrap, so a long one doesn't push the table past a full-screen window.
+// column. Notes alone wrap, so one long note doesn't push the table wider than the window.
 const text = cn(cell, 'min-w-[100px]')
 // Date cells: green while open, blue when it opened in the last week (bold, it's news).
 const fill = {

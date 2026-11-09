@@ -44,3 +44,7 @@ export function useLocation() {
 }
 
 export const historyState = () => window.history.state as Record<string, unknown> | null
+
+// Opens a page from Home, marking its history entry so the page's back button (Breadcrumb) returns
+// to Home rather than to its own section.
+export const navigateFromHome = (to: string) => navigate(to, { state: { fromHome: true } })
