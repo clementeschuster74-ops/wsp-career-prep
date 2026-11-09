@@ -192,3 +192,9 @@ final class Catalog: Sendable {
         return !tail.isEmpty && tail.allSatisfy(\.isASCII) && tail.allSatisfy(\.isNumber) ? String(x.id[..<dash]) : x.id
     }
 }
+
+extension Catalog {
+    /// The bundled bank, for `#Preview` bodies (they run inside the app, where the file is),
+    /// decoded once however many previews read it.
+    static let preview = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+}

@@ -50,8 +50,10 @@ struct GoalsStoreTests {
             (#"{"interviewDate":"2026-1-5","weeklyGoal":"30"}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
             (#"{"interviewDate":"2026-10-14\n","weeklyGoal":true}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
             (#"{"interviewDate":"２０２６-10-14"}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
-            // Only the shape is checked, as on the web.
-            (#"{"interviewDate":"2026-13-45","weeklyGoal":10.0}"#, .init(interviewDate: "2026-13-45", bank: "", weeklyGoal: 10)),
+            // A real calendar day, as the web's isDay (src/data/dayKey.ts).
+            (#"{"interviewDate":"2026-13-45","weeklyGoal":10.0}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 10)),
+            (#"{"interviewDate":"2026-02-29"}"#, .init(interviewDate: nil, bank: "", weeklyGoal: 20)),
+            (#"{"interviewDate":"2028-02-29"}"#, .init(interviewDate: "2028-02-29", bank: "", weeklyGoal: 20)),
             (#"{"interviewDate":null,"bank":"  Evercore \n","weeklyGoal":30}"#, .init(interviewDate: nil, bank: "Evercore", weeklyGoal: 30)),
             (
                 #"{"bank":" \#(String(repeating: "B", count: 70)) "}"#,

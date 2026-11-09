@@ -65,27 +65,59 @@ struct DailyQuestionView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Question of the day")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tint)
-            if let text = entry.text, let number = entry.number {
-                Text(text)
-                    .font(family == .systemSmall ? .subheadline : .headline)
-                    .minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-                Text(number)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-            } else {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .containerBackground(.background, for: .widget)
+            .widgetURL(entry.number.flatMap { URL(string: "wallstreetprep://questions/\($0)") })
+    }
+
+    @ViewBuilder private var content: some View {
+        if let text = entry.text, let number = entry.number {
+            // The whole wording shows at the first of these sizes it fits in; the last two drop the
+            // title line to make room. Never scaled to fit and never cut with "…": a question too
+            // long for all of them says to open it instead (about 1 in 50 on the small widget).
+            ViewThatFits(in: .vertical) {
+                question(text, number, family == .systemSmall ? .subheadline : .headline, title: true)
+                question(text, number, .footnote, title: true)
+                question(text, number, .caption, title: true)
+                question(text, number, .caption, title: false)
+                question(text, number, .caption2, title: false)
+                VStack(alignment: .leading, spacing: 6) {
+                    title
+                    Text("Tap to read today's question.")
+                        .font(.footnote)
+                    Spacer(minLength: 0)
+                    Text(number)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                title
                 Text("Open the app to practice.")
                     .font(.subheadline)
                 Spacer(minLength: 0)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .containerBackground(.background, for: .widget)
-        .widgetURL(entry.number.flatMap { URL(string: "wallstreetprep://questions/\($0)") })
+    }
+
+    private var title: some View {
+        Text("Question of the day")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.tint)
+    }
+
+    private func question(_ text: String, _ number: String, _ font: Font, title showsTitle: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if showsTitle { title }
+            Text(text)
+                .font(font)
+            Spacer(minLength: 0)
+            Text(number)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+        }
     }
 }
 

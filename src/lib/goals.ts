@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
+import { isDay } from '@/data/dayKey'
 import { WEEKLY_GOALS } from '@/data/planSchema'
+import { syncAcrossTabs } from './storageSync'
 
 // The student's own targets, remembered in this browser: the date of their interview (or none),
 // the bank it's with ('' when not given; the planner tailors to it), and how much they mean to
@@ -17,7 +19,7 @@ function load(): Goals {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Goals> | null
     return {
       interviewDate:
-        typeof saved?.interviewDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.interviewDate)
+        typeof saved?.interviewDate === 'string' && isDay(saved.interviewDate)
           ? saved.interviewDate
           : null,
       bank: typeof saved?.bank === 'string' ? saved.bank.trim().slice(0, MAX_BANK) : '',
@@ -30,6 +32,8 @@ function load(): Goals {
   }
 }
 let goals = load()
+// Goals set in another tab apply here too.
+syncAcrossTabs(KEY, () => (goals = load()), listeners)
 
 export function setGoals(next: Goals) {
   goals = next

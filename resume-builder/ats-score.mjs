@@ -39,7 +39,7 @@ const checkHome = (check) =>
       : EXPERIENCE_RULES.test(check.id)
         ? 'experience'
         : ''
-// The checks' own wording says "WSP"; the student always reads the name in full.
+// The checks' own wording, and an AI finding, may say "WSP"; the student always reads the name in full.
 const inFull = (text) =>
   typeof text === 'string' ? text.replace(/\bWSP\b/g, 'Wall Street Prep') : text
 
@@ -124,7 +124,7 @@ export function sectionChecks(resume, analysis, review) {
     stepOf(item.nodeId).issues.push({
       issue: item.nodeId && item.field ? item : null,
       title: `${CRITERIA[item.criterion] || 'Quality'} (AI review)`,
-      why: item.problem,
+      why: inFull(item.problem),
       tone: 'needs-work',
       count: 1,
       fixId: `quality-${index}`,
@@ -359,7 +359,7 @@ export function qualityMarkup(review, { escapeHtml, fieldName }) {
       .map(
         ([id, label]) => `<div>
       <dt>${label}</dt><dd class="ats-points">${Number(review.ratings[id].rating)} / 5</dd>
-      <dd class="ats-part-summary">${escapeHtml(review.ratings[id].reason)}</dd></div>`,
+      <dd class="ats-part-summary">${escapeHtml(inFull(review.ratings[id].reason))}</dd></div>`,
       )
       .join('')}</dl>
   </section>`

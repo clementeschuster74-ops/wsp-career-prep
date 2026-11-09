@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
+import { dayKey, isDay } from './dayKey'
 import { CHAPTERS, type Chapter } from './curriculum'
 import { outOf10, type Delivery, type PointResult, type Verdict } from './drill'
 import { PLAN_MOCKS, type PlanReply } from './planSchema'
@@ -71,6 +72,9 @@ export type Progress = {
   // Daily brain teasers finished, keyed "<game>:<YYYY-MM-DD>" (data/games); the first result for a
   // day stays.
   games: Record<string, GameResult>
+  // Every local day (YYYY-MM-DD) the student practiced, kept as they happen: drill attempts are
+  // pruned to the last few per question, so the streak can't be rebuilt from them alone.
+  days?: Record<string, true>
 }
 export type GameResult = { at: number; solved: boolean; mistakes: number }
 
@@ -109,6 +113,19 @@ export type StudySet = { id: string; name: string; items: string[]; at: number; 
 // What a note, a question and a set may hold.
 export const LIMITS = { note: 2000, prompt: 500, answer: 8000, keyPoints: 5, point: 200, name: 60 }
 const KEEP_ATTEMPTS = 6
+// What study conversations and mock interviews keep, so heavy use can't fill the browser's storage:
+// the newest of each, and the newest messages of a conversation. Older ones are removed as new ones
+// are saved.
+const KEEP_CONVERSATIONS = 100
+const KEEP_MESSAGES = 200
+const KEEP_MOCKS = 50
+const newest = <T extends { updatedAt: number }>(all: Record<string, T>, keep: number) =>
+  Object.fromEntries(
+    Object.entries(all)
+      .reverse() // saved in the same millisecond: the later one counts as newer
+      .sort((a, b) => b[1].updatedAt - a[1].updatedAt)
+      .slice(0, keep),
+  )
 
 // A placement test: the role it's for, its questions (ids) in the order asked, when it started
 // and finished, and how many answers the local rules scored (AI wasn't available). The answers
@@ -206,12 +223,19 @@ const EMPTY: Progress = {
   log: [],
   badges: {},
   games: {},
+  days: {},
 }
 
 const KEY = 'question-progress'
 
-const record = (x: unknown): Record<string, unknown> =>
-  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {}
+// An object's own entries ({} for anything else). Saved data may hold an entry named "__proto__":
+// assigning one to a plain object would swap its prototype, so such an entry is left out.
+const record = (x: unknown): Record<string, unknown> => {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return {}
+  if (!Object.hasOwn(x, '__proto__')) return x as Record<string, unknown>
+  const { ['__proto__']: _left, ...rest } = x as Record<string, unknown>
+  return rest
+}
 const text = (x: unknown, max: number) => (typeof x === 'string' ? x.slice(0, max) : '')
 // Saved or restored own questions, notes and sets, keeping only well-formed entries.
 function readMine(x: unknown): Record<string, MyQuestion> {
@@ -302,6 +326,20 @@ const drill = (raw: unknown): raw is DrillRecord => {
     optional(x.asked, strings) &&
     optional(x.attempts, (v) => list(v, attempt))
   )
+}
+// Drill records, each keeping its well-formed attempts: one attempt with a value this build
+// doesn't know (written by a newer one) is dropped, not the question's whole history. A record
+// none of whose attempts can be read still stands on its own verdict and time, like the records
+// saved before attempts were kept.
+function readDrills(x: unknown): Record<string, DrillRecord> {
+  const out: Record<string, DrillRecord> = {}
+  for (const [id, raw] of Object.entries(record(x))) {
+    const { attempts: saved, ...rest } = record(raw)
+    const attempts = Array.isArray(saved) ? saved.filter(attempt) : []
+    const read = attempts.length ? { ...rest, attempts } : rest
+    if (drill(read)) out[id] = read
+  }
+  return out
 }
 const session = (raw: unknown): raw is { status: SessionStatus; at: number } => {
   const x = record(raw)
@@ -403,8 +441,7 @@ const placement = (raw: unknown): raw is Placement => {
     x.byRules >= 0
   )
 }
-const day = (x: unknown): x is string =>
-  string(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && Number.isFinite(Date.parse(`${x}T00:00`))
+const day = (x: unknown): x is string => string(x) && isDay(x)
 const studyPlan = (raw: unknown): raw is StudyPlan => {
   const x = record(raw)
   return (
@@ -546,10 +583,13 @@ function readRaw(saved: Record<string, unknown>): Progress {
   return {
     starred: entries(saved.starred, (x): x is true => x === true),
     tags: entries(saved.tags, (x): x is Tag => x === 'mastered' || x === 'weak'),
-    drills: entries(saved.drills, drill),
+    drills: readDrills(saved.drills),
     focus: entries(saved.focus, number),
+    // A session with no readable concept is dropped, so it can't pass for progress.
     sessions: Object.fromEntries(
-      Object.entries(record(saved.sessions)).map(([id, x]) => [id, entries(x, session)]),
+      Object.entries(record(saved.sessions))
+        .map(([id, x]) => [id, entries(x, session)] as const)
+        .filter(([, marks]) => Object.keys(marks).length),
     ),
     conversations: entries(saved.conversations, conversation),
     mocks: entries(saved.mocks, mock),
@@ -561,6 +601,7 @@ function readRaw(saved: Record<string, unknown>): Progress {
     log: readLog(saved.log),
     badges: keyed(saved.badges, badgeId, badge),
     games: keyed(saved.games, gameKey, gameResult),
+    days: keyed(saved.days, day, (x): x is true => x === true),
   }
 }
 
@@ -573,6 +614,49 @@ function unavailable() {
   if (!warned) console.warn('Progress storage unavailable; changes remain in this tab.')
   warned = true
 }
+// Whether this tab's changes are only in memory (storage full or blocked): the page says so, with
+// a way to download a backup, so the student isn't left thinking it's saved. It stays set for the
+// tab: writing again later could overwrite what another tab saved in the meantime.
+let memoryOnly = false
+const failureListeners = new Set<() => void>()
+// Whether this tab's progress is only in memory (a write was refused).
+export const storageFailed = () => memoryOnly
+const setMemoryOnly = () => {
+  memoryOnly = true
+  failureListeners.forEach((l) => l())
+}
+export const useStorageFailed = () =>
+  useSyncExternalStore(
+    (l) => {
+      failureListeners.add(l)
+      return () => failureListeners.delete(l)
+    },
+    storageFailed,
+    () => false,
+  )
+const VERSION = 2
+// A store a newer build wrote is kept as it was before this build writes over it, in a copy under
+// its own key, brought up to date whenever the store has changed since. With nowhere to keep the
+// copy this build leaves that store alone: its changes stay in memory.
+function keepNewer(version: unknown, raw: string) {
+  if (!number(version) || version <= VERSION) return
+  const key = `${KEY}-v${version}`
+  try {
+    if (localStorage.getItem(key) !== raw) localStorage.setItem(key, raw)
+  } catch {
+    setMemoryOnly()
+    unavailable()
+  }
+}
+// What Reset forgets with the rest: the copies keepNewer made.
+const COPY = new RegExp(`^${KEY}-v\\d+$`)
+function dropCopies() {
+  try {
+    for (const key of Object.keys(localStorage)) if (COPY.test(key)) localStorage.removeItem(key)
+  } catch {
+    // Storage can be blocked.
+  }
+}
 function load(): Store | undefined {
   if (typeof window === 'undefined') return { progress: EMPTY, sync: freshSync() }
   let raw: string | null = null
@@ -581,6 +665,7 @@ function load(): Store | undefined {
     if (!raw) return { progress: EMPTY, sync: freshSync() }
     const saved = record(JSON.parse(raw)),
       meta = record(saved._sync)
+    keepNewer(saved.v, raw)
     return {
       progress: read(saved),
       sync: {
@@ -632,7 +717,6 @@ const recordFields = [
 const localDeletions = new Map<string, { revision?: number }>()
 const deletedSince = (sync: Sync, path: string, seen: number, observed: typeof localDeletions) =>
   (sync.deleted[path] ?? 0) > Math.max(seen, observed.get(path)?.revision ?? 0)
-let memoryOnly = false
 const notify = () => listeners.forEach((l) => l())
 const seenBy = (change: Change) => Math.max(change.base, change.afterReset?.revision ?? 0)
 function apply(change: Change, store: Store): Store {
@@ -675,6 +759,7 @@ function share(next: Progress): Progress {
     'log',
     'badges',
     'games',
+    'days',
   ] as const)
     keep(key)
   return same ? progress : out
@@ -704,13 +789,16 @@ function transact(change: Change, optimistic = true): Promise<void> {
         stamp.revision = committed.sync.revision
     try {
       // After a rejected write, keep this tab's memory rather than overwrite another tab on recovery.
-      if (!memoryOnly)
+      if (!memoryOnly) {
         localStorage.setItem(
           KEY,
-          JSON.stringify({ ...committed.progress, v: 2, _sync: committed.sync }),
+          JSON.stringify({ ...committed.progress, v: VERSION, _sync: committed.sync }),
         )
+        // Resetting to nothing clears the copies of newer builds' stores too.
+        if (change.reset && noProgress(committed.progress)) dropCopies()
+      }
     } catch {
-      memoryOnly = true
+      setMemoryOnly()
       unavailable()
     }
     pending.splice(pending.indexOf(change), 1)
@@ -722,13 +810,17 @@ function transact(change: Change, optimistic = true): Promise<void> {
   }
   return navigator.locks.request(KEY, commit).catch(() => {
     // A disabled lock API has the same in-tab fallback as unavailable storage.
-    memoryOnly = true
+    setMemoryOnly()
     unavailable()
     commit()
   })
 }
 const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b)
 function update(next: Progress, reset = false, deletedMine?: string) {
+  void updated(next, reset, deletedMine)
+}
+// Settles once the change is written (what update starts and lets go of)
+function updated(next: Progress, reset = false, deletedMine?: string) {
   const before = progress
   // Capture only preceding local deletes. Their commit stamps authorize a later local replacement
   // without making unrelated stale remote work newer than a deletion it never observed.
@@ -827,6 +919,8 @@ function update(next: Progress, reset = false, deletedMine?: string) {
         sessions[lesson] = marks
       }
       out.sessions = sessions
+      // Practice days only ever get added, so another tab's days stay.
+      out.days = { ...record(latest.days), ...record(next.days) }
       for (const field of ['placement', 'plan'] as const)
         if (changed(before[field], next[field])) out[field] = next[field]
       if (
@@ -881,7 +975,7 @@ function update(next: Progress, reset = false, deletedMine?: string) {
       return read(out)
     },
   }
-  void transact(change)
+  return transact(change)
 }
 
 function storageChanged(event: StorageEvent) {
@@ -907,6 +1001,9 @@ const subscribe = (listener: () => void) => {
 const logged = (type: Activity['type'], id: string, set?: string) => ({
   log: [...progress.log, { at: Date.now(), type, id, ...(set ? { set } : {}) }].slice(-KEEP_LOG),
 })
+
+// Today added to the practice days.
+const practicedToday = () => ({ days: { ...progress.days, [dayKey(Date.now())]: true as const } })
 
 export function toggleStar(id: string) {
   const { [id]: was, ...rest } = progress.starred
@@ -949,6 +1046,7 @@ export function recordSessionConcept(lessonId: string, concept: string, status: 
       ...progress.sessions,
       [lessonId]: { ...was, [concept]: { status, at: Date.now() } },
     },
+    ...practicedToday(),
   })
 }
 
@@ -990,6 +1088,7 @@ export function recordDrill(
   update({
     ...progress,
     drills: { ...progress.drills, [id]: { verdict: result.verdict, at, asked, attempts } },
+    ...practicedToday(),
   })
 }
 
@@ -1017,7 +1116,7 @@ export function recordGame(game: string, dayKey: string, result: Omit<GameResult
   const key = `${game}:${dayKey}`
   const saved = keyed({ [key]: { ...result, at: Date.now() } }, gameKey, gameResult)[key]
   if (!saved || progress.games[key]) return
-  update({ ...progress, games: { ...progress.games, [key]: saved } })
+  update({ ...progress, games: { ...progress.games, [key]: saved }, ...practicedToday() })
 }
 
 // Clears everything (tests, the reviewers' demo menu, and Reset on Progress).
@@ -1026,9 +1125,33 @@ export const resetProgress = () => update(EMPTY, true)
 // A backup of everything here as a JSON file's text, and reading one back: a file that isn't a
 // backup from this app throws, so nothing changes until a good one is restored.
 const BACKUP = 'wsp-interview-prep-progress'
-export const backupText = () =>
-  JSON.stringify({ kind: BACKUP, version: 1, savedAt: new Date().toISOString(), progress }, null, 2)
-export function readBackup(json: string): { progress: Progress; savedAt?: string } {
+// `stores` carries the app's other saved settings beside `progress` (lib/backupFile), as the text
+// each was saved as. Older files and builds ignore it, and a file without it leaves them alone.
+export const backupText = (stores?: Record<string, string>) =>
+  JSON.stringify(
+    {
+      kind: BACKUP,
+      version: 1,
+      savedAt: new Date().toISOString(),
+      progress,
+      ...(stores && Object.keys(stores).length ? { stores } : {}),
+    },
+    null,
+    2,
+  )
+// The most characters a backup file can have. A browser holds about 5 million characters of
+// progress, and the file is indented, which makes it up to about twice as long: 12 million takes
+// the largest store there can be. Anything longer is not a backup from this app.
+export const MAX_BACKUP = 12_000_000
+// Nothing saved at all.
+export const noProgress = (p: Progress) =>
+  Object.values(p).every((v) => (Array.isArray(v) ? !v.length : !v || !Object.keys(v).length))
+export function readBackup(json: string): {
+  progress: Progress
+  savedAt?: string
+  stores?: Record<string, string>
+} {
+  if (json.length > MAX_BACKUP) throw new Error('This file is too large to be a backup.')
   let file: Record<string, unknown>
   try {
     file = record(JSON.parse(json))
@@ -1037,7 +1160,16 @@ export function readBackup(json: string): { progress: Progress; savedAt?: string
   }
   if (file.kind !== BACKUP || file.version !== 1)
     throw new Error('This file isn’t a backup from Wall Street Prep Interview Prep.')
-  return { progress: read(record(file.progress)), savedAt: text(file.savedAt, 40) || undefined }
+  const progress = read(record(file.progress))
+  // A file with nothing readable in it would only clear what's here.
+  if (noProgress(progress)) throw new Error('This backup has no progress in it.')
+  const stores =
+    file.stores === undefined
+      ? undefined
+      : Object.fromEntries(
+          Object.entries(record(file.stores)).filter((e): e is [string, string] => string(e[1])),
+        )
+  return { progress, savedAt: text(file.savedAt, 40) || undefined, stores }
 }
 export const restoreBackup = (json: string) => update(readBackup(json).progress, true)
 
@@ -1151,12 +1283,16 @@ export function toggleInSet(setId: string, questionId: string) {
 // Sets, newest first.
 export const setsByDate = (p: Progress) => Object.values(p.sets).sort((a, b) => b.at - a.at)
 
-// Replaces everything at once (demo progress for reviewers; see data/demo).
+// Replaces everything at once (demo progress for reviewers, see data/demo; and a backup already
+// read with readBackup).
 export const replaceProgress = (next: Progress) => update(next, true)
+// The same, settling once it is written: a page reload after it keeps what it replaced.
+export const replaceProgressSaved = (next: Progress) => updated(next, true)
 
 // Saves a study conversation (new or continued), stamped with when. Reopening one without
 // changing it isn't activity, so it keeps its time.
-export function saveConversation(c: Omit<Conversation, 'updatedAt'>) {
+export function saveConversation(whole: Omit<Conversation, 'updatedAt'>) {
+  const c = { ...whole, messages: whole.messages.slice(-KEEP_MESSAGES) }
   const was = progress.conversations[c.id]
   const content = (x: Omit<Conversation, 'updatedAt'>) =>
     JSON.stringify([x.messages, x.current, x.covered])
@@ -1165,7 +1301,10 @@ export function saveConversation(c: Omit<Conversation, 'updatedAt'>) {
   if (c.current === 'done' && was?.current !== 'done')
     track({ name: 'session', target: c.lessonId, detail: 'finish' })
   const saved = { ...c, updatedAt: Date.now() }
-  update({ ...progress, conversations: { ...progress.conversations, [c.id]: saved } })
+  update({
+    ...progress,
+    conversations: newest({ ...progress.conversations, [c.id]: saved }, KEEP_CONVERSATIONS),
+  })
 }
 
 // A study session's conversations, most recent first.
@@ -1195,7 +1334,11 @@ export function saveMock(m: Omit<MockInterview, 'updatedAt'>) {
     const average = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
     track({ name: 'mock', detail: 'finish', value: Math.round(average * 10) })
   }
-  update({ ...progress, mocks: { ...progress.mocks, [m.id]: { ...m, updatedAt: Date.now() } } })
+  update({
+    ...progress,
+    mocks: newest({ ...progress.mocks, [m.id]: { ...m, updatedAt: Date.now() } }, KEEP_MOCKS),
+    ...(m.done ? practicedToday() : {}),
+  })
 }
 export const mockById = (id: string): MockInterview | undefined => progress.mocks[id]
 // Mock interviews, most recent first.

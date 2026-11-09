@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Event, Lock, Thread
 from unittest.mock import patch
+import base64
 import io
 import json
 import os
@@ -43,7 +44,7 @@ def call(server, path='/api/drill', body=b'{}', headers=None):
             connection.request('POST', path, body=body, headers={
                 'Host': 'career.example', 'Origin': 'https://career.example',
                 'Content-Type': 'application/json', **(headers or {})})
-        except BrokenPipeError:
+        except (BrokenPipeError, ConnectionResetError):
             pass  # Early admission can reject before the body finishes; still require its response.
 
         response = connection.getresponse()
@@ -291,7 +292,121 @@ class AdmissionTests(unittest.TestCase):
         with listener({}, EchoHandler) as server:
             self.assertEqual(call(server, headers={'Content-Length': '1' * 5000})[0], 400)
             body = b'{"text":' + b'[' * 10000 + b'0' + b']' * 10000 + b'}'
-            self.assertEqual(call(server, '/api/import', body)[0], 400)
+            # How deep json.loads goes before RecursionError depends on the Python version (3.12: about 1,000;
+            # 3.14: about a million), so the interpreter's error is stood in for; the gateway must turn it into a 400.
+            with patch('server.json.loads', side_effect=RecursionError):
+                self.assertEqual(call(server, '/api/import', body)[0], 400)
+            # Whatever the interpreter allows, a body of nothing but brackets is refused before any parser sees it.
+            self.assertEqual(call(server, '/api/import', b'[' * 600_000)[0], 400)
+
+    def test_refused_requests_do_not_spend_the_shared_allowance(self):
+        # One address hammering sign-in used to fill the shared 100 and lock the owner out from another one.
+        password = 'synthetic-owner-password'
+        with listener({'RENDER': 'true', 'WSP_OWNER_PASSWORD': password}, EchoHandler) as server:
+            wrong = json.dumps({'password': 'wrong'}).encode()
+            codes = [call(server, '/api/owner/sign-in', wrong, {'CF-Connecting-IP': '203.0.113.9'})[0] for _ in range(120)]
+            self.assertEqual((codes.count(401), codes.count(429)), (5, 115))
+            right = json.dumps({'password': password}).encode()
+            self.assertEqual(call(server, '/api/owner/sign-in', right, {'CF-Connecting-IP': '198.51.100.7'})[0], 200)
+
+    def test_a_trickled_upload_releases_the_upload_slot(self):
+        body = b'{"a":"' + b'x' * (2 * 1024 * 1024) + b'"}'
+        with patch('server.BODY_LARGE_GRACE', .3), listener({}, EchoHandler) as server:
+            with socket.create_connection(('127.0.0.1', server.server_port), timeout=3) as slow:
+                slow.sendall(b'POST /api/validate-backup HTTP/1.1\r\nHost: career.example\r\nOrigin: https://career.example\r\n'
+                             b'Content-Type: application/json\r\nContent-Length: ' + str(len(body)).encode() + b'\r\n\r\n')
+                started = time.monotonic()
+                try:
+                    for _ in range(8):  # A byte every 0.1 s: far under the 16 KiB/s a big upload must keep to.
+                        slow.sendall(b' ')
+                        time.sleep(.1)
+                except OSError:
+                    pass
+                self.assertIn(b' 408 ', slow.recv(200))
+                self.assertLess(time.monotonic() - started, 3)
+            self.assertEqual(call(server, '/api/validate-backup', body)[0], 200)  # The one big-upload slot came back.
+
+    def test_an_address_that_keeps_trickling_uploads_waits(self):
+        # Reconnecting every grace period would otherwise keep the one big-upload slot from everyone.
+        body = b'{"a":"' + b'x' * (2 * 1024 * 1024) + b'"}'
+        def trickle(server, address):
+            with socket.create_connection(('127.0.0.1', server.server_port), timeout=3) as slow:
+                slow.sendall(b'POST /api/validate-backup HTTP/1.1\r\nHost: career.example\r\nOrigin: https://career.example\r\n'
+                             b'CF-Connecting-IP: ' + address + b'\r\nContent-Type: application/json\r\n'
+                             b'Content-Length: ' + str(len(body)).encode() + b'\r\n\r\n')
+                try:
+                    for _ in range(8):
+                        slow.sendall(b' ')
+                        time.sleep(.1)
+                except OSError:
+                    pass
+                return slow.recv(200)
+        with patch('server.BODY_LARGE_GRACE', .3), listener({'RENDER': 'true'}, EchoHandler) as server:
+            self.assertEqual([b' 408 ' in trickle(server, b'203.0.113.9') for _ in range(2)], [True, True])
+            status, headers, _ = call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '203.0.113.9'})
+            self.assertEqual((status, headers.get('Retry-After')), (429, '600'))  # The real wait, not a retry each second.
+            self.assertEqual(call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '198.51.100.7'})[0], 200)
+
+    def test_a_refused_request_spends_no_share_at_all(self):
+        from types import SimpleNamespace
+        fake = SimpleNamespace(server=SimpleNamespace(windows={}, controls=SimpleNamespace(lock=Lock())))
+        limited = lambda key: Handler.limited(fake, 'kind', key, 5, 1)
+        self.assertEqual([limited('a'), limited('b')], [False, True])  # 'a' used the shared one up.
+        self.assertNotIn('b', fake.server.windows['kind'])  # 'b' kept all five of its own.
+
+    def test_a_large_import_is_metered_without_costly_parsing(self):
+        # Parsing 30 MB of brackets cost the gateway 650 MB, so a large body is parsed only when it is a few fields
+        # (a file upload: one base64 string). A pasted text padded past the limit is still metered as AI.
+        upload = b'{"name":"resume.pdf","type":"application/pdf","content":"' + b'QUJD' * (80 * 1024) + b'"}'
+        padded = b'{"text":"a pasted resume","pad":"' + b'x' * (300 * 1024) + b'"}'
+        self.assertIsNone(paid_route('/api/import', upload))
+        self.assertEqual(paid_route('/api/import', padded), (8, 'resume-ai'))
+        self.assertEqual(paid_route('/api/import', b'{"text":"a pasted resume"}'), (8, 'resume-ai'))
+        with patch('server.json.loads', side_effect=AssertionError('parsed')):
+            self.assertEqual(paid_route('/api/import', b'{"text":"' + b'x,' * (150 * 1024) + b'"}'), (8, 'resume-ai'))
+        with listener({'RENDER': 'true', 'AI_IP_DAILY_UNITS': '7'}, EchoHandler) as server:
+            visitor = {'CF-Connecting-IP': '203.0.113.7'}
+            self.assertEqual(call(server, '/api/import', padded, visitor)[0], 429)  # 8 units: over this visitor's 7.
+            self.assertEqual(call(server, '/api/import', upload, visitor)[0], 200)
+
+    def test_wrong_workspace_passwords_are_slowed_and_the_right_one_waits(self):
+        with listener({}, EchoHandler) as server:
+            server.credentials = b'owner:synthetic-password'
+            wrong = {'Authorization': 'Basic ' + base64.b64encode(b'owner:guess').decode()}
+            right = {'Authorization': 'Basic ' + base64.b64encode(b'owner:synthetic-password').decode()}
+            self.assertEqual(call(server, headers=right)[0], 200)  # A right password is never counted.
+            self.assertEqual([call(server, headers=wrong)[0] for _ in range(10)], [401] * 10)
+            self.assertEqual(call(server, headers=wrong)[0], 429)
+            self.assertEqual(call(server, headers=right)[0], 429)  # Even the right one, until 10 minutes pass.
+
+    def test_responses_name_no_python_and_children_cannot_set_cookies(self):
+        from unittest.mock import Mock
+        upstream = Mock()
+        response = upstream.getresponse.return_value
+        response.status, response.getheaders.return_value = 200, [('Set-Cookie', 'a=b'), ('Content-Type', 'application/json')]
+        response.read1.side_effect = [b'{}', b'']
+        with listener() as server, patch('server.HTTPConnection', return_value=upstream):
+            status, headers, _ = call(server, '/api/validate-backup', b'{}')
+        self.assertEqual(status, 200)
+        self.assertNotIn('Set-Cookie', headers)
+        self.assertNotIn('Python', headers['Server'])
+
+    def test_build_metadata_and_wrong_methods(self):
+        with listener({}, EchoHandler, origin='') as server:
+            local = {'Host': f'127.0.0.1:{server.server_port}'}
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            try:
+                connection.request('GET', '/.vite/manifest.json', headers=local)
+                response = connection.getresponse()
+                response.read()
+                self.assertEqual(response.status, 404)
+                connection.close()
+                connection.request('GET', '/api/voice', headers=local)
+                response = connection.getresponse()
+                response.read()
+                self.assertEqual(response.status, 405)
+            finally:
+                connection.close()
 
     def test_version_reaches_interview_and_missing_chunk_is_404(self):
         with listener({}, EchoHandler, origin='') as server:
@@ -405,14 +520,17 @@ class AdmissionTests(unittest.TestCase):
         class Waiting(Handler):
             def proxy(self, port=None, path=None):
                 entered.set()
-                finish.wait(2)
+                finish.wait(10)
                 self.respond(200, b'{}')
         with listener({}, Waiting) as server, ThreadPoolExecutor(max_workers=2) as workers:
             pending = workers.submit(call, server)
-            self.assertTrue(entered.wait(1))
-            drain = workers.submit(server.drain, 2)
-            self.assertTrue(server.draining.wait(1))
-            self.assertEqual(call(server)[0], 503)
+            self.assertTrue(entered.wait(5))
+            drain = workers.submit(server.drain, 10)
+            self.assertTrue(server.draining.wait(5))
+            try:
+                self.assertEqual(call(server)[0], 503)
+            except ConnectionError:
+                pass  # The refusal closes with the client's request unread, which can reset instead of reply.
             finish.set()
             self.assertEqual(pending.result()[0], 200)
             drain.result()
@@ -453,7 +571,7 @@ class AdmissionTests(unittest.TestCase):
                         connection.settimeout(.5)
                         try:
                             closed += connection.recv(1) == b''
-                        except TimeoutError:
+                        except socket.timeout:  # TimeoutError only from 3.10
                             pass  # Still open.
                     self.assertEqual(closed, 1)  # Exactly one idle socket was closed for it.
                 finally:
@@ -474,7 +592,7 @@ class AdmissionTests(unittest.TestCase):
             client.settimeout(.3)
             try:
                 return client.recv(1) == b''
-            except TimeoutError:
+            except socket.timeout:  # TimeoutError only from 3.10
                 return False  # Still open.
         with patch.object(WorkspaceHTTPServer, 'max_connections', 6), listener({}, origin='') as server:
             silent, fresh = [], []

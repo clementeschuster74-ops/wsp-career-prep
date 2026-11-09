@@ -39,7 +39,7 @@ struct AnswerText: View {
 }
 
 #Preview {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     ScrollView {
         AnswerText(text: catalog.all.first?.a ?? "")
             .textStyle(.body)

@@ -590,7 +590,7 @@ private struct ResumeJobForm: View {
             if posting, let url = URL(string: draft.url) {
                 Section {
                     Button { openURL(url) } label: {
-                        Text("View original posting") + Text(verbatim: draft.location.isEmpty ? "" : " · \(draft.location)").foregroundStyle(Color.muted)
+                        Text("View original posting\(Text(verbatim: draft.location.isEmpty ? "" : " · \(draft.location)").foregroundStyle(Color.muted))")
                     }
                     .frame(minHeight: 44)
                 }

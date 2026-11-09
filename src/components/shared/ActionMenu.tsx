@@ -2,6 +2,7 @@ import { Ellipsis, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Tooltip } from '@/components/questions/MetaIcons'
 import { useDismiss } from '@/lib/dismiss'
+import { useRoomBelow } from '@/lib/dropDown'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -31,6 +32,9 @@ export function ActionMenu({
     if (refocus) buttonRef.current?.focus()
   }
   useDismiss(open, rootRef, close)
+  // The page first scrolls up to make room under the button (see makeRoomBelow); a menu taller
+  // than what's left scrolls inside.
+  useRoomBelow(open, buttonRef, menuRef)
   useEffect(() => {
     if (open) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
   }, [open])
@@ -82,7 +86,7 @@ export function ActionMenu({
             e.preventDefault()
             all[to]?.focus()
           }}
-          className="absolute top-full right-0 z-30 mt-1 w-max rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
+          className="absolute top-full right-0 z-30 mt-1 max-h-(--menu-room) w-max overflow-y-auto rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
         >
           {actions.map(({ icon: Icon, label, onSelect }) => (
             <button

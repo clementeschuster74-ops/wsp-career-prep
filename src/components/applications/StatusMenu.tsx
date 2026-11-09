@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { STAGES, type Stage } from '@/data/applications'
 import { useDismiss } from '@/lib/dismiss'
-import { makeRoomBelow } from '@/lib/dropDown'
+import { useRoomBelow } from '@/lib/dropDown'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -53,17 +53,17 @@ export function StatusMenu({
     exit(menu.current, () => setOpen(false))
   }
   useDismiss(open, root, close)
-  // Placed before it paints: right under the cell, after making room there.
+  // Room first (the page scrolls up if it must), then placed before it paints: right under the
+  // cell, wherever that now is.
+  useRoomBelow(open, button, menu)
   useLayoutEffect(() => {
     const list = menu.current
     if (!open || !list || !button.current) return
-    const room = makeRoomBelow(button.current, list.offsetHeight)
     const cell = button.current.getBoundingClientRect()
     Object.assign(list.style, {
       left: `${cell.left}px`,
       width: `${cell.width}px`,
       top: `${cell.bottom}px`,
-      maxHeight: `${room}px`,
     })
     list.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true })
   }, [open])
@@ -140,7 +140,7 @@ export function StatusMenu({
             e.preventDefault()
             all[to]?.focus()
           }}
-          className="fixed z-50 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface shadow-lg"
+          className="fixed z-50 max-h-(--menu-room) overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface shadow-lg"
         >
           {STAGES.map((s) => {
             const on = s.id === value

@@ -585,6 +585,6 @@ struct MyQuestionSheet: View {
 
 #Preview("Add") {
     MyQuestionSheet()
-        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+        .environment(\.content, Catalog.preview)
         .environment(ProgressStore(fileURL: nil))
 }

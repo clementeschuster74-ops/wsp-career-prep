@@ -3,17 +3,19 @@ import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve, dirname, basename } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { homedir, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { bookKnowledgeAuthority } from '../runtime/coach/src/features/books/bookKnowledgeRuntime.js'
 import { serializeGeneratedJson } from '../runtime/coach/scripts/question-bank-core.mjs'
 import { coachQuestionData, RETRIEVER_ID_SEARCH, SERVER_FILES } from './coach-questions.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const source = resolve(
-  process.argv[2] ||
-    process.env.WSP_COACH_SOURCE ||
-    resolve(homedir(), '.codex/worktrees/4ae7/WSP - HTML'),
+// The pinned "WSP - HTML" release checkout (hash-checked below); no machine-specific default.
+const sourceArgument = process.argv[2] || process.env.WSP_COACH_SOURCE
+assert(
+  sourceArgument,
+  'Usage: node scripts/build-coach.mjs "<WSP - HTML checkout>" (or set WSP_COACH_SOURCE)',
 )
+const source = resolve(sourceArgument)
 const input = await readFile(resolve(source, 'WSP Interview Prep.html'), 'utf8')
 const sha256 = (value) => createHash('sha256').update(value).digest('hex')
 const expected = '76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b'
@@ -603,6 +605,14 @@ leanInput = leanInput.replace(
   /script-src 'self' blob:[^;]+/,
   `script-src 'self' blob: ${scriptHashes.join(' ')}`,
 )
+// The browser talks to this app only: providers are called by the servers, and live voice runs in the host
+// app's frame, so the Coach's own policy needs no provider host.
+assert.equal(
+  leanInput.split(/connect-src [^;]+/).length,
+  2,
+  'Coach connect policy changed; review before packaging.',
+)
+leanInput = leanInput.replace(/connect-src [^;]+/, "connect-src 'self'")
 assert(
   !/globalThis\.__WSP_(?:EMBEDDED_BOOKS|EMBEDDED_BOOK_PACKS|BOOK_KNOWLEDGE)__ =/.test(leanInput),
   'All Books payloads must be excluded.',

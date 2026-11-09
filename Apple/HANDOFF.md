@@ -25,7 +25,7 @@ phase 1 spec; it replaces reading the React Questions code).
 | Out of scope this round | Live voice, Resume Builder, Networking, Books, Apple TV (still listed in FEATURES.md). |
 | Subagents | Opus 5.5 at high effort, non-overlapping files. Agents that build use their own git worktree: a shared tree breaks each other's compiles. |
 
-Repo rules that bite most often: the 2,104 questions, IDs and classifications are locked; app AI
+Repo rules that bite most often: the 1,852 questions, IDs and classifications are locked; app AI
 is DeepSeek only behind the gateway, never Anthropic; visible text says "Wall Street Prep", never
 the abbreviation; no third-party packages, fake data or stubs.
 
@@ -36,7 +36,7 @@ the abbreviation; no third-party packages, fake data or stubs.
     file-system-synchronized groups (`App`, `Shared`, `Features`, `Platform`, `Tests`, `UITests`).
   - The "Sync content" build phase runs `Apple/scripts/sync-content.sh`, which checks
     `src/data/manifest.json` and calls `export-content.mjs`. That script reuses the web's
-    `scripts/question-data.mjs` and `src/data/curriculum.ts` to write `content.json` (2,104
+    `scripts/question-data.mjs` and `src/data/curriculum.ts` to write `content.json` (1,852
     questions, 107 lessons, tiers, concepts) and fails if counts or IDs differ. It needs node 22.
   - The model is `Catalog` (not `Content`, which clashes with `ViewModifier.Content`).
     `actor ContentStore` decodes it in about 90 ms in a Debug build.

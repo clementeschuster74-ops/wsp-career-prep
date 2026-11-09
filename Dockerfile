@@ -1,12 +1,16 @@
-FROM node:22-bookworm-slim AS node
+# Base images are pinned by digest, so a moved tag cannot change the production image; a Dependabot
+# docker update (or `docker buildx imagetools inspect <tag>`) refreshes them.
+FROM node:22-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d AS node
 FROM node AS frontend-build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev
 COPY . .
+# Students don't get the reviewers' demo-progress menu (src/components/sidebar/DemoMenu.tsx)
+ENV VITE_HIDE_DEMO=true
 RUN npm run build && npm run build:single && npm run build:api
 
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \

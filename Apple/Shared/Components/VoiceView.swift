@@ -219,7 +219,7 @@ struct VoiceView: View {
 }
 
 #Preview("Listening") {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     VoiceView(line: catalog.question(number: "ACC-3")?.q, phase: .listening, level: 0.6, onDone: {}, muted: false)
         .background(.page)
 }

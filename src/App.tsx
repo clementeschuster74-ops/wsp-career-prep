@@ -15,6 +15,7 @@ import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
+import { StorageNotice } from '@/components/shared/StorageNotice'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { BadgeWatcher } from '@/components/home/BadgeWatcher'
 import { CHAPTERS, CURRICULA, type Chapter } from '@/data/curriculum'
@@ -219,6 +220,7 @@ export default function App() {
         className="app-workspace relative min-w-0 flex-1 px-6"
         data-ask={askActive || undefined}
       >
+        <StorageNotice />
         {mockVisited && (
           <div
             className="mock-mode"

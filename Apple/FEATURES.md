@@ -554,7 +554,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
 | SD-01 | Profile button (initials, name, role; "profile and settings") | src/components/sidebar/ProfileMenu.tsx:46-70,176-188 | The initials alone at the trailing edge of every tab root's bar (Home, Questions, AI Coach, Explore), labelled "{name}, {role}: profile and settings", open the profile sheet | The initials in the sidebar's bar: on iPad they open the profile card in a popover (`ProfileBarItem(inSidebar: true)`), its AI connection pushing the Gateway settings inside the card; on the Mac the Settings window, whose first tab is Profile and settings (⌘, too) | 1 | built |
-| SD-02 | Identity: placeholder "John Doe" when skipped, initials, joined month, placeholder school | src/lib/student.ts:1-31 | The profile sheet's first section | Same | 1 | planned |
+| SD-02 | Identity: the name, or "Student" when skipped (the greeting leaves it out), initials, joined month; no made-up school | src/lib/student.ts:1-31 | The profile sheet's first section | Same | 1 | planned |
 | SD-03 | Profile details: Preparing for role · depth, interview line, Joined, school | src/components/sidebar/ProfileMenu.tsx:88-101 | The profile sheet's first section | Same | 1 | planned |
 | SD-04 | Role setting (six roles, default Investment Banking; live everywhere; roleChosen) | src/components/sidebar/ProfileMenu.tsx:102-126; src/lib/role.ts:16-69 | The profile sheet's "Preparing for": the six roles as system checkmark rows, the sub line as the section footer; also Home's role card | iPad profile popover: the same rows; Mac: a system radio group (sidebar card, Settings) | 1 | built |
 | SD-05 | Depth setting Focused / Comprehensive with descriptions | src/components/sidebar/ProfileMenu.tsx:127-153; src/lib/role.ts:6-14 | The profile sheet's Depth: system checkmark rows with descriptions | iPad: the same rows; Mac: a system radio group | 1 | built |
@@ -688,7 +688,7 @@ native 2026-10-29): `Apple/Features/Applications/`, the store
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| X-01 | 2,104 questions, 10 topics, 26 sections, 1,026 concepts, 107 study sessions | docs/CURRENT_STATE.md:69-81 | Bundled JSON via `sync-content.sh`; content test | Same | 0 | planned |
+| X-01 | 1,852 questions, 10 topics, 26 sections, 1,026 concepts, 107 study sessions | docs/CURRENT_STATE.md:210-213 | Bundled JSON via `sync-content.sh`; content test | Same | 0 | planned |
 | X-02 | Locked content: prompts, answers, IDs, classifications; aliases resolve old numbers | PRODUCT.md:78-79; src/data/questionMeta.ts:5-28 | ContentStore alias index; never edited | Same | 0 | planned |
 | X-03 | Six roles, Investment Banking default; Wealth Management absent (open decision) | src/data/curriculum.ts:19-26; src/lib/role.ts:36,51-58 | Role enum | Same | 1 | planned |
 | X-04 | Depth Focused/Comprehensive drives Questions, plan, Progress, levels | src/lib/role.ts:6-14,37-49 | Environment value | Same | 1 | planned |

@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import { aiDisabled, requestContext, readBounded } from './request.js'
+import { validReply, type ReplySchema } from '../src/data/aiReplies.js'
+import { aiDisabled, BodyTooLarge, requestContext, readBounded } from './request.js'
 
 // One DeepSeek JSON call, shared by every server AI turn: drills, study sessions, mock interviews,
 // the study plan, the next step and the QA agents.
@@ -12,8 +13,14 @@ const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions'
 // quick structured judging someone is waiting on (drill scoring), expert for teaching and mocks.
 export const DEEPSEEK_MODELS = { flash: 'deepseek-v4-flash', expert: 'deepseek-v4-pro' } as const
 const MAX_REPLY_BYTES = 256 * 1024
+// What one call may send (instructions plus input), in characters. A real turn is a few thousand;
+// this stops a request made of many individually valid fields from billing a huge prompt.
+const MAX_PROMPT_CHARS = 150_000
 
-export const deepseekConfigured = () => !aiDisabled() && !!process.env.DEEPSEEK_API_KEY
+const apiKey = () => process.env.DEEPSEEK_API_KEY?.trim() ?? ''
+// A key with a space, a line break or a non-ASCII character can't be sent as a header (and the
+// error would quote it), so it counts as not set up.
+export const deepseekConfigured = () => !aiDisabled() && /^[\x21-\x7e]+$/.test(apiKey())
 
 type Options = { maxTokens?: number; model?: string; retry?: string; timeoutMs?: number }
 
@@ -30,7 +37,7 @@ async function call(
   const response = await fetch(DEEPSEEK_API_URL, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+      Authorization: `Bearer ${apiKey()}`,
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
@@ -71,8 +78,17 @@ async function call(
     usage.outputTokens += count(parsed?.usage?.completion_tokens)
     usage.cacheTokens += count(parsed?.usage?.prompt_cache_hit_tokens)
   }
-  const content = parsed?.choices?.[0]?.message?.content
-  return typeof content === 'string' ? (JSON.parse(content) as unknown) : null
+  const choice = parsed?.choices?.[0]
+  const content = choice?.message?.content
+  if (typeof content !== 'string') return null
+  try {
+    return JSON.parse(content) as unknown
+  } catch (error) {
+    // Cut off by max_tokens: the same request would be cut off again, so don't pay for a retry.
+    if (choice.finish_reason === 'length')
+      throw Object.assign(new Error('Reply cut off.'), { name: 'ReplyCutOff' })
+    throw error
+  }
 }
 
 class ProviderError extends Error {
@@ -95,7 +111,9 @@ export async function askDeepSeek<T>(
     timeoutMs = 75_000,
   }: Options = {},
 ): Promise<T> {
-  if (aiDisabled()) throw new Error('AI unavailable.')
+  // Named, so the request log tells these apart without quoting any message (request.ts).
+  if (aiDisabled()) throw Object.assign(new Error('AI unavailable.'), { name: 'AIUnavailable' })
+  if (system.length + input.length > MAX_PROMPT_CHARS) throw new BodyTooLarge('Prompt too large.')
   const caller = requestContext.getStore()?.signal
   const signal = AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(caller ? [caller] : [])])
   const deadline = Date.now() + timeoutMs
@@ -120,41 +138,13 @@ export async function askDeepSeek<T>(
       await delay(wait, undefined, { signal })
     }
   }
-  throw new Error('DeepSeek did not return a valid reply.')
+  throw Object.assign(new Error('DeepSeek did not return a valid reply.'), { name: 'NoValidReply' })
 }
 
-// The JSON Schema subset the app's prompts use: objects (properties, required, no extra keys),
-// strings (optionally an enum), booleans and arrays. Anything else fails closed.
+// The JSON Schema subset the app's prompts use, checked by the same function the browser runs on
+// the reply (src/data/aiReplies.ts). Anything else fails closed.
 type Schema = Record<string, unknown>
-export function matches(schema: Schema, value: unknown): boolean {
-  switch (schema.type) {
-    case 'string':
-      return (
-        typeof value === 'string' &&
-        (!Array.isArray(schema.enum) || (schema.enum as unknown[]).includes(value))
-      )
-    case 'boolean':
-      return typeof value === 'boolean'
-    case 'array':
-      return (
-        Array.isArray(value) &&
-        (typeof schema.minItems !== 'number' || value.length >= schema.minItems) &&
-        (typeof schema.maxItems !== 'number' || value.length <= schema.maxItems) &&
-        value.every((v) => matches(schema.items as Schema, v))
-      )
-    case 'object': {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) return false
-      const props = schema.properties as Record<string, Schema>
-      const record = value as Record<string, unknown>
-      return (
-        ((schema.required as string[] | undefined) ?? []).every((k) => k in record) &&
-        Object.entries(record).every(([k, v]) => k in props && matches(props[k], v))
-      )
-    }
-    default:
-      return false
-  }
-}
+export const matches = (schema: Schema, value: unknown) => validReply(schema as ReplySchema, value)
 
 // askDeepSeek with a JSON Schema: the schema goes in the instructions, and the reply must match it.
 // `rule` is a check the schema can't express (a verdict contradicting its own scores, a repeated

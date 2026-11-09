@@ -435,15 +435,18 @@ struct QuestionDetailView: View {
                 .updating($dragging) { _, live, _ in live = true }
                 .onChanged { value in
                     // Sideways only: a vertical drag is the card's scrolling.
-                    guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) || drag != 0 else { return }
+                    // Not while a card is still flying off: its landing must not be dragged over.
+                    guard !flying, !reduceMotion, abs(value.translation.width) > abs(value.translation.height) || drag != 0 else { return }
                     let t = value.translation.width
                     let open = t > 0 ? walk.neighbor(-1) : walk.neighbor(1)
                     drag = open == nil ? t * 0.3 : t
                 }
                 .onEnded { value in fling(walk, value) }
         )
-        // VoiceOver's three-finger swipe steps too.
+        // VoiceOver's three-finger swipe steps too (not while a card is flying off: its landing
+        // would then go to the question it was leaving for).
         .accessibilityScrollAction { edge in
+            guard !flying else { return }
             switch edge {
             case .leading: if let prev = walk.neighbor(-1) { go(walk, to: prev) }
             case .trailing: if let next = walk.neighbor(1) { go(walk, to: next) }
@@ -464,6 +467,7 @@ struct QuestionDetailView: View {
     /// The end of a deck drag: past a third of the width (or a fast flick, by where the drag was
     /// heading), the card flies off and the one under it takes its place; otherwise it springs back.
     private func fling(_ walk: QuestionWalk, _ value: DragGesture.Value) {
+        guard !flying else { return }
         let t = value.translation.width
         let heading = value.predictedEndTranslation.width
         guard abs(t) > abs(value.translation.height) || drag != 0 else { return }
@@ -757,6 +761,7 @@ struct QuestionDetailView: View {
     }
 
     private func step(_ walk: QuestionWalk, by offset: Int) -> KeyPress.Result {
+        guard !flying else { return .handled }  // The flying card's landing steps already.
         guard !contentsOpen, let y = walk.neighbor(offset) else { return .ignored }
         go(walk, to: y)
         return .handled
@@ -2799,7 +2804,7 @@ private struct CoachDock<Content: View>: View {
         .help("Drag to resize. Arrow keys work too; double-click resets.")
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: "Coach width"))
-        .accessibilityValue(Text(verbatim: "\(Int(width))"))
+        .accessibilityValue(Text(verbatim: "\(Int(width))"))  // As the web's aria-valuenow: a bare number, never "points"
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: saved = Double(fit(width + 16))
@@ -2871,7 +2876,7 @@ enum QuestionMoreAction: Hashable, Sendable {
 }
 
 #Preview {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let router = Router()
     NavigationStack {
         QuestionDetailView(number: "ACC-1", list: QuestionView())

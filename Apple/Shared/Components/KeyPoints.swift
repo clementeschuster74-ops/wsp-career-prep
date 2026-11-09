@@ -43,7 +43,7 @@ struct KeyPointList: View {
                     Circle()
                         .fill(.brand)
                         .frame(width: dot, height: dot)
-                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] + dotLift }
+                        .alignmentGuide(.firstTextBaseline) { [lift = dotLift] d in d[.bottom] + lift }
                 }
             }
             .frame(width: markerWidth)
@@ -89,7 +89,7 @@ struct KeyPointList: View {
 }
 
 #Preview {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     ScrollView {
         KeyPointList(points: catalog.all.first(where: { $0.keyPoints?.contains(where: Drill.isWatchOut) == true })?.keyPoints ?? [])
             .padding(16)

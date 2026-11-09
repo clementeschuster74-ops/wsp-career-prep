@@ -76,6 +76,22 @@ struct ActivityTests {
         #expect(Activity.practiceStats(try Self.fixture(catalog), 7, now: Self.now).streak == 2)
     }
 
+    /// Active days and the time since the last practice count every practice day, as the streak
+    /// does (the web's activity.test.ts): days saved as they happened, a finished mock, a daily game;
+    /// days after today don't count yet.
+    @Test func activeDaysCountEveryPracticeDay() {
+        var p = Progress.State()
+        p.mocks = ["m": mock(done: true, updatedAt: Self.daysAgo(2))]
+        p.games = ["order-up:2026-10-06": Progress.GameResult(at: Self.daysAgo(3), solved: true, mistakes: 0)]
+        p.days = ["2026-10-08": true, "2026-10-02": true, "2026-10-10": true, "2026-10-20": true]
+        let week = Activity.practiceStats(p, 7, now: Self.now)  // From the 3rd: the 6th to the 8th.
+        #expect(week.activeDays == 3 && week.streak == 3 && week.sinceLast == 1)
+        #expect(Activity.practiceStats(p, nil, now: Self.now).activeDays == 4)
+        let later = Self.daysAgo(-3, hour: 12)  // The 12th: the 10th has come, nothing since.
+        let on = Activity.practiceStats(p, 7, now: later)
+        #expect(on.activeDays == 4 && on.streak == 0 && on.sinceLast == 2)
+    }
+
     private func mock(done: Bool, updatedAt: Double) -> Progress.MockInterview {
         Progress.MockInterview(
             id: "m", role: "Investment Banking",

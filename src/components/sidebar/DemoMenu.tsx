@@ -1,6 +1,6 @@
 import { FlaskConical } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { resetProgress, useProgress } from '@/data/progress'
+import { noProgress, resetProgress, useProgress } from '@/data/progress'
 import { exit } from '@/lib/motion'
 import { useRole } from '@/lib/role'
 import { cn } from '@/lib/utils'
@@ -31,10 +31,8 @@ export function DemoMenu() {
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
-  // Anything saved at all: drills, stars, study progress, conversations or mock interviews.
-  const hasProgress = (
-    ['drills', 'starred', 'focus', 'sessions', 'conversations', 'mocks'] as const
-  ).some((k) => Object.keys(progress[k]).length > 0)
+  // Anything saved at all, of any kind (tags, notes, own questions, sets, the plan, ...).
+  const hasProgress = !noProgress(progress)
   // Both replace what's here, so ask first when there's something to lose.
   const confirmed = (what: string) =>
     !hasProgress || window.confirm(`${what} This replaces the progress saved in this browser.`)

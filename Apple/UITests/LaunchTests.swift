@@ -37,9 +37,11 @@ final class LaunchTests: XCTestCase {
         if enter.waitForExistence(timeout: 30) { enter.tap() }
         // The app's own tab bar (PhoneTabBar.swift) on iPhone; the sidebar's row on iPad.
         let tab = app.otherElements["Tab bar"].buttons["Questions"]
-        (tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch).tap()
+        let questions = tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch
         let all = app.buttons.matching(NSPredicate(format: "label IN {'All questions', 'All'}")).firstMatch
-        XCTAssertTrue(all.waitForExistence(timeout: 10), "Questions never showed its tabs.")
+        // A tap while the welcome is still leaving can be lost, so it's tried up to three times.
+        for _ in 0..<3 where !all.exists { questions.tap(); _ = all.waitForExistence(timeout: 5) }
+        XCTAssertTrue(all.exists, "Questions never showed its tabs.")
         all.tap()
 
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 30), "The question bank never loaded.")
@@ -49,7 +51,12 @@ final class LaunchTests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
 
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch.tap()
+        // A wide row shows Open question; a phone row offers it once its answer is open (QuestionRow.swift).
+        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch
+        let row = app.buttons.matching(NSPredicate(format: "label MATCHES '(?s)[A-Z]+-[0-9]+, .*'")).firstMatch  // "ACC-1, Always asked, …"
+        if !open.waitForExistence(timeout: 2) { row.tap() }
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "The row never offered Open question.")
+        open.tap()
         XCTAssertTrue(app.buttons["Reveal answer"].waitForExistence(timeout: 10), "The question page never showed.")
     }
 }

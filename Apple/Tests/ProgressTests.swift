@@ -75,12 +75,23 @@ struct ProgressTests {
         let progress = try #require(file["progress"] as? [String: Any])
         #expect(Set(progress.keys) == [
             "starred", "tags", "drills", "focus", "sessions", "conversations", "mocks", "notes", "mine", "sets", "log", "badges", "games",
+            "days",
         ])
         #expect(file["kind"] as? String == "wsp-interview-prep-progress")
         #expect(file["version"] as? Int == 1)
     }
 
     // MARK: progress.test.ts
+
+    /// The web's `days`: only real calendar days set to true are kept, and the streak counts them
+    /// after the attempts they came from are pruned.
+    @Test func practiceDaysAreKeptAndCount() throws {
+        let raw = try JSONDecoder().decode(P.Raw.self, from: Data(#"{"days":{"2026-10-14":true,"2026-02-30":true,"2026-10-15":false,"x":true}}"#.utf8))
+        let p = P.read(raw)
+        #expect(p.days == ["2026-10-14": true])
+        #expect(Activity.practiceDays(p) == ["2026-10-14"])
+        #expect(P.isCalendarDay("2028-02-29") && !P.isCalendarDay("2100-02-29") && !P.isCalendarDay("0099-01-01"))
+    }
 
     @Test func ownQuestionsNumberOnAndDeletingOneDropsWhatsKept() throws {
         let p = ProgressStore(fileURL: nil)
@@ -279,6 +290,8 @@ struct ProgressTests {
         let p = ProgressStore(fileURL: url)
         // A week with an unknown mock kind is not well formed, so the plan goes; a clean one reads.
         #expect(p.state.plan == nil)
+        // Its cleaned copy is written in the background; wait, or it can land over the next file.
+        p.flush()
         try write(#"""
             {"v":1,"_sync":{"revision":3,"reset":0,"deleted":{}},
              "plan":{"summary":"s","role":"Investment Banking","interviewDate":"2026-12-01","weeklyGoal":20,"start":"2026-10-01",

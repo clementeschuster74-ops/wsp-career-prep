@@ -1,16 +1,14 @@
 import Foundation
 
-/// src/lib/student.ts. The student: the name they gave on the welcome screen (a placeholder when
-/// they skipped it), a placeholder school until sign-in carries their own, and when they joined:
-/// their first launch on this device. Progress's greeting and the profile show them. There are no
-/// accounts; all of this stays on the device.
+/// src/lib/student.ts. The student: the name they gave on the welcome screen
+/// (`LearnerStore.learner.name`, empty when they skipped it), and when they joined: their first
+/// launch on this device. Progress's greeting and the profile show them. Nothing is made up for a
+/// student who gave no name: the greeting leaves it out and the profile calls them just "Student".
+/// There are no accounts; all of this stays on the device.
 enum Student {
-    private static let PLACEHOLDER_NAME = "John Doe"
-    static let STUDENT_SCHOOL = "Wall Street Prep University"
-
-    /// The web's `useStudentName()`: read `LearnerStore.learner.name` in the view and pass it here.
-    static func studentName(_ learnerName: String) -> String {
-        learnerName.isEmpty ? PLACEHOLDER_NAME : learnerName
+    /// The web's `profileName()`: the name the profile shows.
+    static func profileName(_ name: String) -> String {
+        name.isEmpty ? "Student" : name
     }
 
     /// The first character (code point, as `Array.from(w)[0]`) of the first two words split on
@@ -29,11 +27,11 @@ enum Student {
 
     private static let JOINED_KEY = "joined"
 
-    /// The saved join date (`yyyy-MM-dd`), or today's UTC date (`toISOString().slice(0, 10)`),
-    /// saved when nothing valid is.
+    /// The saved join date (`yyyy-MM-dd`), or today's local day (the web's `dayKey`), saved when
+    /// nothing valid is.
     static func joinedAt(_ defaults: UserDefaults, now: Date = Date()) -> String {
         if let saved = defaults.string(forKey: JOINED_KEY), isDay(saved) { return saved }
-        let today = now.formatted(.iso8601.year().month().day())
+        let today = Activity.dayKey(now.timeIntervalSince1970 * 1000)  // The local day, as the web's dayKey.
         defaults.set(today, forKey: JOINED_KEY)
         return today
     }

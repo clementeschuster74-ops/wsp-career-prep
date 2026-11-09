@@ -25,6 +25,17 @@ supervisor = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(supervisor)
 
 
+class SupervisorEnvironmentTests(unittest.TestCase):
+    def test_each_child_gets_only_its_own_provider_keys(self):
+        environment = {'DEEPSEEK_API_KEY': 'd', 'GEMINI_API_KEY': 'g', 'BRAVE_SEARCH_API_KEY': 'b', 'FUTURE_SERVICE_TOKEN': 't',
+                       'DEEPSEEK_BASE_URL': 'u', 'PATH': '/bin'}
+        keys = {name: sorted(k for k in supervisor.child_environment(name, environment) if k.endswith(('_KEY', '_TOKEN')))
+                for name in supervisor.CHILD_SECRETS}
+        self.assertEqual(keys, {'Resume Builder': ['DEEPSEEK_API_KEY', 'GEMINI_API_KEY'],
+                                'Coach': ['BRAVE_SEARCH_API_KEY', 'DEEPSEEK_API_KEY'], 'Interview API': ['DEEPSEEK_API_KEY']})
+        self.assertEqual(supervisor.child_environment('Coach', environment)['DEEPSEEK_BASE_URL'], 'u')
+
+
 @contextmanager
 def gateway(origin='', credentials=None, handler=Handler):
     server = WorkspaceHTTPServer(('127.0.0.1', 0), handler, environment={})
@@ -158,12 +169,8 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(self.revalidate_by_date(written, written + 600)[0], 200)
 
     def test_asset_burst_is_queued_before_accepting(self):
-        # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs.
-        # No accepted handler threads or user data are needed for this regression.
-        with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as baseline, ExitStack() as sockets:
-            with self.assertRaises(TimeoutError):
-                for _ in range(20):
-                    sockets.enter_context(socket.create_connection(baseline.server_address, timeout=.1))
+        # An HTTP/2 proxy fans out assets before the 0.5-CPU accept loop runs: the gateway's backlog holds them.
+        # (The stdlib's backlog of 5 refuses some of 20 on Linux and resets or admits them on macOS, so it is not asserted.)
         import server
         with server.WorkspaceHTTPServer(('127.0.0.1', 0), Handler) as queued, ExitStack() as sockets:
             for _ in range(20):
@@ -179,7 +186,7 @@ class GatewayTests(unittest.TestCase):
                 try:
                     if self.connection.recv(1) == b'':
                         released.set()
-                except TimeoutError:
+                except socket.timeout:  # TimeoutError only from 3.10
                     pass
         backend = ThreadingHTTPServer(('127.0.0.1', 0), WaitingBackend)
         thread = Thread(target=backend.serve_forever, daemon=True)

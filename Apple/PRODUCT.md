@@ -31,7 +31,7 @@ not a website in a frame.
 
 ## Positioning
 
-Built on Wall Street Prep's own curriculum: 2,104 canonical questions with ideal answers written as
+Built on Wall Street Prep's own curriculum: 1,852 canonical questions with ideal answers written as
 speech, a per-role rating of how often each question is asked, concept maps from the WSP Red Book,
 and every scored key point tagged with the concept it tests, so the app can tell "you blanked on
 this question" from "you don't understand this idea".
@@ -81,7 +81,7 @@ colors and words.
 
 ## Evidence on Hand
 
-- The bundled catalog, exported from `src/data/` at build time: 2,104 questions, 107 lessons,
+- The bundled catalog, exported from `src/data/` at build time: 1,852 questions, 107 lessons,
   per-role tiers and concepts.
 - The website itself, which is the spec, and its reference screenshots at 375 px and Laptop L,
   light and dark (`web-reference/` in the project's shared files).

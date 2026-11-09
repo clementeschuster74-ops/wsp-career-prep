@@ -48,7 +48,7 @@ export function AchievementsCard({ className }: { className?: string }) {
         <button
           type="button"
           onClick={() => navigate(ACHIEVEMENTS_PATH)}
-          className="text-[13.5px] font-medium text-brand hover:underline"
+          className="touch-target text-[13.5px] font-medium text-brand hover:underline"
         >
           View all
         </button>

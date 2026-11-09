@@ -518,7 +518,7 @@ struct Wordings: View {
                             Circle()
                                 .fill(.iconMuted)
                                 .frame(width: dot, height: dot)
-                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + dotLift }
+                                .alignmentGuide(.firstTextBaseline) { [lift = dotLift] d in d[.bottom] + lift }
                                 .accessibilityHidden(true)
                             Text(verbatim: variant)
                                 .font(Self.variantFont)
@@ -543,7 +543,7 @@ struct Wordings: View {
 
 #Preview {
     @Previewable @State var open: String? = nil
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let role = catalog.roles[0]
     ScrollView {
         VStack(alignment: .leading, spacing: 20) {

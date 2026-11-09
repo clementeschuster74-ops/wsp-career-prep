@@ -1,6 +1,9 @@
 name: CI
 on:
+  # Pushes to the deploying branch (render.yaml asks Render to wait for this run) and every pull
+  # request; a branch with a pull request runs once, not twice.
   push:
+    branches: [career-workspace-release]
   pull_request:
 permissions:
   contents: read
@@ -30,4 +33,6 @@ jobs:
           cache-dependency-path: runtime/resume/requirements.txt
       - run: npm ci
       - run: python -m pip install -r runtime/resume/requirements.txt
+      # The gate's Python advisory audit; pipx keeps its own dependencies out of the test environment.
+      - run: pipx install pip-audit==2.10.1
       - run: npm run check

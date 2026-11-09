@@ -193,6 +193,12 @@ flags(set_field(PERSONAL, "address", "12 Main St, New York, NY 10001"), "street-
 flags(set_field(PERSONAL, "website", ""), "no-linkedin", "polish")
 reversed_dates = flags(set_field(HARROW, "date", "Aug 2026 – Jun 2026"), "reversed-dates", "polish", node_id=HARROW)[0]
 assert reversed_dates["score"] <= NAILED - 1
+# The ring honours the cap too: a critical problem never reads Nailed It, even beside a perfect ATS read, and the rows add up to it.
+held = ring_score({**run.ats, "score": 100}, reversed_dates)
+assert held["score"] == NAILED - 1 and band(held["score"]) == "Almost There" and held["note"].startswith(f"Held to {NAILED - 1}"), held
+assert sum(c["earned"] for c in held["components"]) > held["score"]
+loose = ring_score(run.ats, clean)
+assert loose["score"] == sum(c["earned"] for c in loose["components"]) and loose["note"] is None, loose
 flags(set_field(MERRIDEN, "date", ""), "undated", "polish", node_id=MERRIDEN)
 flags(set_field(MERRIDEN, "date", "Summers"), "undated", "polish", node_id=MERRIDEN)
 flags(set_field(PELL, "date", "2026"), "year-only", "polish")

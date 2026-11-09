@@ -141,7 +141,7 @@ struct HomeView: View {
         let role = roles.role
         let key = Key(state: progress, role: role, catalog: ObjectIdentifier(content))
         let (data, tiles) = shown.map { ($0.data, $0.tiles) } ?? Self.work(progress, role, content)
-        let first = HomeRules.firstName(Student.studentName(learnerStore.learner.name))
+        let first = HomeRules.firstName(learnerStore.learner.name)
         let greeting = HomeRules.greeting(returning: HomeRules.returning(progress), first: first)
         let countdown = HomeRules.countdown(days: goalsStore.goals.interviewDate.map { GoalsStore.daysUntil($0) })
         // The layout's own state lives in HomePage, so measuring it never works the data out again.
@@ -323,7 +323,7 @@ private struct HomePage: View {
         }
     }
 
-    private static let page = "home.page"
+    private nonisolated static let page = "home.page"
 
     private var hero: some View {
         HomeHero(data: data)

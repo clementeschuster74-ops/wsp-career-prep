@@ -523,7 +523,7 @@ private func interFont(_ size: CGFloat, _ weight: TextStyle.Weight, relativeTo: 
 }
 
 #Preview("Library") {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     ScrollView {
         CurriculumSections(curriculum: Curriculum.sections("Accounting", in: catalog))
             .padding(16)
@@ -539,6 +539,6 @@ private func interFont(_ size: CGFloat, _ weight: TextStyle.Weight, relativeTo: 
             .padding(16)
     }
     .background(.page)
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(ProgressStore(fileURL: nil))
 }

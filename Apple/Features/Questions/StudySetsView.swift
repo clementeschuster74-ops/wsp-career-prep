@@ -1037,7 +1037,7 @@ private struct AISetSheet: View {
 }
 
 #Preview("Sets") {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     StudySetsView()
         .environment(\.content, catalog)
         .environment(ProgressStore(fileURL: nil))

@@ -74,7 +74,7 @@ Not part of Questions: `src/components/FilterMenu.tsx` is a different small drop
 Lookup rules:
 - `questionByNumber(n)`: case-insensitive on number and aliases (questionCatalog.ts:22-29).
 - `questionsByIds(ids)`: maps each id to a bank question or an own question; **unknown ids are dropped silently** (questions.ts:21-22).
-- `TOPIC_QUESTIONS[topic]`: all questions of the topic's curriculum sections, sorted by `Number(number.replace(/\D/g,''))` ascending, stable (questionCatalog.ts:13-20). Test asserts 2,104 bank questions (relevance.test.ts:16).
+- `TOPIC_QUESTIONS[topic]`: all questions of the topic's curriculum sections, sorted by `Number(number.replace(/\D/g,''))` ascending, stable (questionCatalog.ts:13-20). Test asserts 1,852 bank questions (relevance.test.ts:16).
 
 ### 1.2 Own question ("My questions") as a Question
 
@@ -660,10 +660,10 @@ Depth (profile menu): `Depth` · `Focused` · `Comprehensive` + details (1.3) ·
 Pure-logic cases (inputs → expected outputs). UI-only tests are listed last with the behavior they lock.
 
 ### relevance.test.ts
-1. Data coverage (lines 14-22): 6 roles; 2,104 bank questions; every question has a tier in {always, usually, sometimes, never} for every role; `askTierOf("Investment Banking", ACC-1) == always`.
-2. Depth mapping (24-31): for every question and IB: `tierOf(focused) == t if t ∈ {always, usually} else other`; `tierOf(comprehensive) == other if t == never else t`.
-3. IB list sizes (33-41): `yourList(IB, focused)`: 28 always, 287 usually, 0 sometimes; flat 315; `yourListFlat(IB, comprehensive)` = 315 + 1,319 = 1,634.
-4. Legacy URL tiers (43-49): `list=yours&tier=must-know` → tiers `[always]`; `tier=essential` → `[usually]`; `questionsUrl(read("list=yours&tier=must-know&score=none")) == "/questions?list=yours&tier=always&score=none"`.
+1. Data coverage (lines 14-22): 6 roles; 1,852 bank questions; every question has a tier in {always, usually, sometimes, never} for every role; `askTierOf("Investment Banking", ACC-1) == always`.
+2. Real ratings (24-31): for every question and IB: `tierOf == other if t == never else t`; `inPrep` only for always and usually.
+3. IB list sizes (33-41): `yourList(IB)`: 63 always, 146 usually; flat 209; the 124 sometimes (rarely asked) are rated but on no list.
+4. Legacy URL tiers (43-49): `list=yours&tier=must-know` → tiers `[always]`; `tier=essential` → `[usually]`; `questionsUrl(read("list=yours&tier=must-know&score=none")) == "/questions?tier=always&score=none"`.
 
 ### questionOrder.test.ts (lines 44-126)
 Oracle test: for every role × query × filter × sort, `orderQuestions(filter(matchesSearch))` must equal a frozen reference comparator applied to a reference search.

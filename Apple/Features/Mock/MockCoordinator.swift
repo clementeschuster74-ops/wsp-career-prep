@@ -1101,7 +1101,7 @@ private struct SetupSummaryCard: View {
 
 #Preview {
     @Previewable @State var router = Router()
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     NavigationStack {
         MockCoordinator(start: nil)
     }

@@ -96,7 +96,7 @@ struct MockInterviewsView: View {
     NavigationStack {
         MockInterviewsView(route: .mockSetup())
     }
-    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(\.content, Catalog.preview)
     .environment(router)
     .environment(MockRetention())
     .environment(CoachBridge(router: router, chats: chats))

@@ -12,7 +12,10 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
-const fileMode = () => window.location.protocol === 'file:' || import.meta.env.MODE === 'standalone'
+// The single-file build (opened as a file, or served as the standalone build) keeps its address in
+// the hash, since a file can't serve other paths.
+export const fileMode = () =>
+  window.location.protocol === 'file:' || import.meta.env.MODE === 'standalone'
 const current = () =>
   fileMode()
     ? window.location.hash.slice(1) || '/home'

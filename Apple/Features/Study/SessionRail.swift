@@ -471,7 +471,7 @@ private struct ConversationRow: View {
 }
 
 #Preview("Rail") {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let syllabus = Syllabus.syllabusFor("acc-fs-1", in: catalog)
     SessionRail(SessionRail.Props(
         syllabus: syllabus,
@@ -486,7 +486,7 @@ private struct ConversationRow: View {
 
 #Preview("Inspector") {
     @Previewable @State var shown = true
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     let syllabus = Syllabus.syllabusFor("acc-fs-1", in: catalog)
     let props = SessionRail.Props(
         syllabus: syllabus,

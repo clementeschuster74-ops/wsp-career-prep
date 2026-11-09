@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { dayKey } from './activity'
+import { dayKey } from './dayKey'
 import { FIELD_LIMITS, PROGRAMS, dateOrNull, type ProgramId } from './applications'
 import { firmKey, listedFirm } from './firms'
 import { usLocation } from './usLocations'

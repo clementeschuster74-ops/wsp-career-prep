@@ -10,7 +10,7 @@ The launcher reuses a healthy service at port 18895. If absent, it starts the bu
 
 AI requests never carry the candidate's contact details: `runtime/resume/ai_privacy.py` masks the name, email, phone, street address and links in every request and renders the page image the AI sees from a masked copy; AI edits never change the personal fields (edit them in Personal information). The quality review also sees the ATS read-back of the exported PDF (its parsed text and misses), masked the same way. `check-ai-privacy.py` (run in the packaged runtime) proves this for every Resume AI request. Resume AI is DeepSeek only; without `DEEPSEEK_API_KEY` it is off. An occupied, unhealthy port is an explicit error, not grounds to stop that process.
 
-Manual gateway command from the WSP project: `python3 resume-builder/server.py --port 18897 --backend-port 18895`.
+Manual gateway command from the Wall Street Prep project: pass all four port flags, on free ports that are not the running workspace's (`.workspace-port`, 18895, 18896, 4195): `python3 resume-builder/server.py --port <free> --backend-port <free> --coach-port <free> --interview-port <free>`. The two defaults for the Coach and interview backends are the live ones.
 
 ## Saved resumes and original data
 

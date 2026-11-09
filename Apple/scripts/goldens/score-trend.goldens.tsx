@@ -5,7 +5,7 @@ import { test, vi } from 'vitest'
 import { ScoreTrend } from '@/components/report/ScoreTrend'
 import { scoreByWeek } from '@/data/activity'
 import { loadDemoProgress } from '@/data/demo'
-import { backupText, readBackup, resetProgress } from '@/data/progress'
+import { currentProgress, resetProgress } from '@/data/progress'
 
 // Real output of src/components/report/ScoreTrend.tsx for the native parity test
 // (Apple/Tests/ScoreTrendViewTests.swift): for an empty student and for the reviewers' demo progress
@@ -29,7 +29,7 @@ function capture(label: string, demo: boolean, later: number) {
   if (demo) loadDemoProgress('Investment Banking')
   const now = MADE + later * DAY
   vi.setSystemTime(now)
-  const p = readBackup(backupText()).progress
+  const p = currentProgress()
   const weeks = scoreByWeek(p, 12, now)
   render(<ScoreTrend progress={p} />)
   const group = screen.queryByRole('group', { name: 'Average score by week' })

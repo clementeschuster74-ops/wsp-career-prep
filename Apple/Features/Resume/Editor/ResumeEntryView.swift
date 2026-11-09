@@ -260,7 +260,7 @@ private struct ResumeBulletRow: View {
     let shift: @MainActor (Int) -> Void
 
     /// What the drag handle carries, so only a bullet from this editor is taken for a drop.
-    static let dragPrefix = "wsp-resume-bullet:"
+    nonisolated static let dragPrefix = "resume-bullet:"  // Text another app may show: never "WSP".
 
     @State private var library = ResumeLibrary.shared
     /// What the field shows as typed; see `ResumeTextRow.text`.

@@ -43,9 +43,16 @@ def _processes():
     return result
 
 
+# The renderer drives Chromium on user documents: it gets what a browser needs and no server secret (provider
+# keys, the internal gateway token, owner password, database URL, search key), however callers build `env`.
+RENDERER_ENV = ('PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'LD_LIBRARY_PATH', 'FONTCONFIG_PATH', 'FONTCONFIG_FILE',
+                'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_RUNTIME_DIR', 'PLAYWRIGHT_BROWSERS_PATH')
+
+
 def run_renderer(command, *, input, timeout, env, cwd=None):
     # Own disk buffers too: a killed Node process cannot close its Chrome profile.
     with TemporaryDirectory(prefix='wsp-render-') as directory:
+        env = {key: env[key] for key in RENDERER_ENV if key in env}
         return _run_renderer(command, input=input, timeout=timeout,
                              env={**env, 'TMPDIR': directory, 'TMP': directory, 'TEMP': directory}, cwd=cwd)
 

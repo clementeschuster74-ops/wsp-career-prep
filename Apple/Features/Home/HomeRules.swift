@@ -17,8 +17,9 @@ enum HomeRules {
         name.split(separator: " ", omittingEmptySubsequences: false).first.map(String.init) ?? ""
     }
 
+    /// Home.tsx: the first name only when they gave one.
     nonisolated static func greeting(returning: Bool, first: String) -> String {
-        "\(returning ? "Welcome back" : "Welcome"), \(first)"
+        (returning ? "Welcome back" : "Welcome") + (first.isEmpty ? "" : ", \(first)")
     }
 
     /// The line under the greeting while the interview date is today or later; the role isn't

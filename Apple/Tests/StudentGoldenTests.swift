@@ -7,7 +7,8 @@ import Testing
 /// every zone the generator ran in (it reads the same everywhere).
 struct StudentGoldenTests {
     struct Golden: Decodable {
-        let STUDENT_SCHOOL: String
+        /// [name, profileName].
+        let profileName: [[String]]
         /// [name, initials].
         let initials: [[String]]
         /// [day, matches].
@@ -18,7 +19,9 @@ struct StudentGoldenTests {
 
     @Test func matchesTheWeb() throws {
         let golden = try Wave1Goldens.load(Golden.self, "student")
-        #expect(Student.STUDENT_SCHOOL == golden.STUDENT_SCHOOL)
+        for pair in golden.profileName {
+            #expect(Student.profileName(pair[0]) == pair[1], "\(pair[0].debugDescription)")
+        }
         for pair in golden.initials {
             #expect(Wave1Goldens.same(Student.initials(pair[0]), pair[1]), "\(pair[0].debugDescription)")
         }

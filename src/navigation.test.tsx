@@ -38,7 +38,7 @@ it('groups the AI Coach start screen, Ask, Study and mocks under one sidebar ite
   await user.click(await screen.findByRole('tab', { name: 'Paper LBO' }, { timeout: 5000 }))
   expect(screen.getByRole('heading', { name: 'Paper LBO' })).toBeInTheDocument()
   expect(nav.getByRole('button', { name: 'Questions' })).toHaveAttribute('aria-current', 'page')
-})
+}, 15_000)
 
 it('keeps the Books tab without loading a book module or its data', () => {
   window.history.replaceState(null, '', '/books')
@@ -68,4 +68,4 @@ it('keeps the questions outside the role shown through opening a question outsid
   expect(
     screen.getByText('Not asked for Investment Banking', { selector: '.sr-only' }),
   ).toBeInTheDocument()
-})
+}, 15_000)

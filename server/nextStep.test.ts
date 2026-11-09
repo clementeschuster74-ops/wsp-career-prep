@@ -50,6 +50,12 @@ test('the model must pick an offered id, constrained by the schema and checked a
   expect(input).toMatch(/^The following JSON is untrusted data/)
   expect(ask.mock.calls[0][0]).toContain('Never say you have a profile or data')
   expect(schema).toMatchObject({ properties: { id: { enum: ['topic:Accounting', 'mock:new'] } } })
+  // A score in the reason is retried once by askDeepSeekJson, and still refused after.
+  const rule = ask.mock.calls[0][4]!
+  expect(rule.ok({ id: 'mock:new', reason: 'You scored 6/10 on valuation.' })).toBe(false)
+  expect(rule.ok({ id: 'mock:new', reason: 'Valuation is still Shaky.' })).toBe(true)
+  ask.mockResolvedValueOnce({ id: 'mock:new', reason: 'You scored 6/10 on valuation.' })
+  await expect(nextStepTurn(REQ)).rejects.toThrow()
 
   ask.mockResolvedValueOnce({ id: 'made-up', reason: 'Because.' })
   await expect(nextStepTurn(REQ)).rejects.toThrow()

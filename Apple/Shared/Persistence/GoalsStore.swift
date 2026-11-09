@@ -71,16 +71,9 @@ import Observation
         )
     }
 
-    /// The date when it matches `/^\d{4}-\d{2}-\d{2}$/` (ASCII digits; the day itself isn't checked,
-    /// as on the web).
+    /// The date when it is a real calendar day as YYYY-MM-DD (ASCII digits), as the web's `isDay`.
     private nonisolated static func validDate(_ date: String) -> String? {
-        let units = Array(date.utf16)
-        guard units.count == 10 else { return nil }
-        for (i, u) in units.enumerated() {
-            let ok = i == 4 || i == 7 ? u == 0x2D : (0x30...0x39).contains(u)
-            if !ok { return nil }
-        }
-        return date
+        Progress.isCalendarDay(date) ? date : nil
     }
 
     /// Trimmed as JavaScript trims, then cut to `MAX_BANK` UTF-16 units as `slice` does.

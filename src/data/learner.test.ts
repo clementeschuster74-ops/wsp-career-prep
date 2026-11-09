@@ -15,7 +15,7 @@ import {
 } from './progress'
 import { TOPIC_QUESTIONS } from './questionIndex'
 import { syllabusFor } from './syllabus'
-import { dayKey } from './activity'
+import { dayKey } from './dayKey'
 import type { Goals } from '@/lib/goals'
 
 afterEach(() => resetProgress())
@@ -212,6 +212,21 @@ test('what the student did shows as bands, counts and days', () => {
     level: expect.any(String),
   })
   expectBandsOnly(model)
+})
+
+test('the days it says were active are the days that count toward the streak', () => {
+  const now = new Date(2026, 9, 9, 12).getTime()
+  // Practice that left no attempts behind: days saved as they happened, and a daily game
+  replaceProgress({
+    ...currentProgress(),
+    days: { '2026-10-07': true, '2026-10-08': true, '2026-10-01': true },
+    games: { 'order-up:2026-10-09': { at: now, solved: true, mistakes: 0 } },
+  })
+  const model = learnerModel(ROLES[0], currentProgress(), NO_DATE, now)
+  // The 1st is more than a week back
+  expect(model.last7Days).toEqual({ answered: 0, conceptsStudied: 0, activeDays: 3 })
+  expect(model.streak).toEqual({ current: 3, longest: 3 })
+  expect(model.daysSinceLastPractice).toBe(0)
 })
 
 test('a student with everything to show still fits, every list trimmed', () => {

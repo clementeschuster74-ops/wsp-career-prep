@@ -159,9 +159,9 @@ struct ProgressActions: View {
     // MARK: Pure parts (tested)
 
     /// The web's file name without `.json` (the exporter adds it from the content type):
-    /// `wsp-interview-prep-progress-` and the UTC date, as `toISOString().slice(0, 10)`.
+    /// `wall-street-prep-interview-progress-` and the local day, as `downloadBackup` names it.
     nonisolated static func fileStem(at date: Date) -> String {
-        "wsp-interview-prep-progress-" + String(Date.ISO8601FormatStyle().format(date).prefix(10))
+        "wall-street-prep-interview-progress-" + Activity.dayKey(date.timeIntervalSince1970 * 1000)
     }
 
     /// Reads a picked file: a backup to confirm, or why it can't be restored.
@@ -298,7 +298,7 @@ extension View {
 }
 
 #Preview {
-    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let catalog = Catalog.preview
     Form { ProgressActions() }
         .environment(\.content, catalog)
         .environment(ProgressStore(fileURL: nil))

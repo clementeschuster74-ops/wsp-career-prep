@@ -192,7 +192,7 @@ Never hand-edited in Swift and never ported file by file; `Apple/scripts/sync-co
 | `src/data/concepts/` | 10 | Concepts and study session syllabi: bundled (Catalog.concepts). |
 | `src/data/placement/` | 26 | Quick placement items: bundled (Catalog.placement). |
 | `src/data/variants/` | 3 | Reviewed section rewrites: applied by export-content.mjs before bundling (Catalog questions). |
-| `src/data/questions/` | 0 | The 2,104 locked questions: bundled (Catalog), checked by ContentTests. |
+| `src/data/questions/` | 0 | The 1,852 locked questions: bundled (Catalog), checked by ContentTests. |
 
 ## Tests
 

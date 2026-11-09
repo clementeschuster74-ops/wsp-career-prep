@@ -1,5 +1,5 @@
 import { askDeepSeekJson } from './deepseek.js'
-import { checkLearner } from './learner.js'
+import { checkLearner, mentionsScore } from './learner.js'
 
 // Progress's recommended next step: the browser sends the steps it can open right now (best first
 // by its own rules) and the facts of the learner's practice; DeepSeek picks one by id and says why
@@ -44,9 +44,17 @@ export async function nextStepTurn(req: NextRequest): Promise<NextReply> {
       properties: { id: { type: 'string', enum: ids }, reason: { type: 'string' } },
       required: ['id', 'reason'],
     },
+    undefined, // the default model
+    // A reason with a score in it gets one retry, as the plan's summary does.
+    {
+      ok: (value) => !mentionsScore(value.reason),
+      reminder: 'Name results only as Shaky, Almost There or Nailed It, never as numbers.',
+    },
   )
   const reason = typeof reply?.reason === 'string' ? reply.reason.trim() : ''
-  if (!ids.includes(reply?.id) || !reason || reason.length > 300)
-    throw new Error('The model did not pick one of the steps.')
+  if (!ids.includes(reply?.id) || !reason || reason.length > 300 || mentionsScore(reason))
+    throw Object.assign(new Error('The model did not pick one of the steps.'), {
+      name: 'NoStepPicked',
+    })
   return { id: reply.id, reason }
 }

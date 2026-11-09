@@ -58,6 +58,7 @@ DEVICES = {'phone', 'tablet', 'desktop'}
 ID = re.compile(r'[A-Za-z0-9-]{8,64}')
 PAGE = re.compile(r'[a-z-]{1,40}')
 MAX_EVENTS = 50
+RETENTION_DAYS = 400  # Usage events and visitors older than this are deleted (reports are kept).
 STAMP = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z')
 
 
@@ -278,6 +279,11 @@ def review(drills):
     return {'at': at, 'interval': interval, 'easiness': round(easiness, 2), 'dueAt': iso(moment(at) + timedelta(days=interval))}
 
 
+def band_of(score):
+    """The band a score shows as in the app: Shaky to 6, Almost There to 9, Nailed It at 10."""
+    return BANDS[2] if score >= 10 else BANDS[1] if score >= 7 else BANDS[0]
+
+
 def risk(first_seen, last_seen, days, recent_days, scores):
     """Plain reasons a student who came back another day may be slipping, or none: away a week or more;
     active on only 1 or 2 of the last 14 days, once they've had 14; their last 5 scored drills averaging
@@ -290,7 +296,9 @@ def risk(first_seen, last_seen, days, recent_days, scores):
     if known >= 14 and 0 < recent_days <= 2:
         reasons.append(f'Active on {recent_days} of the last 14 days')
     if len(scores) >= 10 and (sum(scores[5:10]) - sum(scores[:5])) / 5 >= 1.5:
-        reasons.append(f'Scores falling: {mean(scores[:5])}/10 over the last 5 drills, from {mean(scores[5:10])}/10 over the 5 before')
+        latest, before = band_of(mean(scores[:5])), band_of(mean(scores[5:10]))
+        reasons.append(f'Scores falling: {latest} over the last 5 drills, from {before} over the 5 before' if latest != before
+                       else f'Scores falling within {latest} over the last 10 drills')
     return reasons
 
 
@@ -298,6 +306,7 @@ class Store:
     def __init__(self, url):
         self.url, self.lock, self.db = url, Lock(), None
         self.down_until = 0.0  # After a failed connect, requests fail at once for 30 seconds.
+        self.pruned = None  # The day the retention rule last ran.
 
     def run(self, sql, **params):
         # Never queue behind a slow database for long: the caller holds one of the gateway's slots.
@@ -356,10 +365,12 @@ class Store:
     def add_events(self, rows, browser):
         """Stores the batch; returns the owner's change to this student's name and role that their app
         hasn't taken yet, or None."""
-        for row in rows:
-            self.run('INSERT INTO events (id, at, day, hour, weekday, visitor, session, name, page, target, value, detail, points, label) '
-                     'VALUES (:id, :at, :day, :hour, :weekday, :visitor, :session, :name, :page, :target, :value, :detail, :points, :label) '
-                     'ON CONFLICT (id) DO NOTHING', **row)
+        # One statement for the batch (one lock, one round trip, atomic): the SQL is built from constant names only.
+        columns = ('id', 'at', 'day', 'hour', 'weekday', 'visitor', 'session', 'name', 'page', 'target', 'value', 'detail', 'points', 'label')
+        self.run(f'INSERT INTO events ({", ".join(columns)}) VALUES '
+                 + ', '.join('(' + ', '.join(f':{c}{i}' for c in columns) + ')' for i in range(len(rows)))
+                 + ' ON CONFLICT (id) DO NOTHING',
+                 **{f'{c}{i}': row[c] for i, row in enumerate(rows) for c in columns})
         # Until the student's app has taken the owner's change, the owner's name and role stand.
         kept = 'visitors.changed_at > :applied'
         self.run('INSERT INTO visitors (visitor, first_at, last_at, role, device, name) VALUES (:visitor, :at, :at, :role, :device, :name) '
@@ -368,7 +379,21 @@ class Store:
                  f'name = CASE WHEN {kept} THEN visitors.name ELSE COALESCE(excluded.name, visitors.name) END', **browser)
         change = self.run('SELECT name, role, changed_at FROM visitors WHERE visitor = :visitor AND changed_at > :applied',
                           visitor=browser['visitor'], applied=browser['applied'])
+        try:
+            self.prune()
+        except Unavailable:
+            pass  # Retried with the next batch.
         return dict(zip(('name', 'role', 'at'), change[0])) if change else None
+
+    def prune(self):
+        """Deletes usage older than RETENTION_DAYS, at most once a day."""
+        today = now().date()
+        if self.pruned == today:
+            return
+        cutoff = now() - timedelta(days=RETENTION_DAYS)
+        self.run('DELETE FROM events WHERE day < :day', day=cutoff.date().isoformat())
+        self.run('DELETE FROM visitors WHERE last_at < :at', at=iso(cutoff))
+        self.pruned = today
 
     def set_account(self, visitor, name, role):
         """The owner's change to a student's name and role, for their app to take on its next batch. False

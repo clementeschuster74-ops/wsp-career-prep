@@ -121,19 +121,24 @@ enum JobFeeds {
 
     /// `Date.parse` of an ISO time: with a zone as given, without one in local time (as JavaScript).
     private static func parseISO(_ text: String) -> Double? {
-        let zoned = ISO8601DateFormatter()
-        zoned.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let d = zoned.date(from: text) { return d.timeIntervalSince1970 * 1000 }
-        zoned.formatOptions = [.withInternetDateTime]
-        if let d = zoned.date(from: text) { return d.timeIntervalSince1970 * 1000 }
-        let local = DateFormatter()
-        local.locale = Locale(identifier: "en_US_POSIX")
-        local.timeZone = .current
-        for format in ["yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm"] {
-            local.dateFormat = format
+        for style in zonedISO {
+            if let d = try? style.parse(text) { return d.timeIntervalSince1970 * 1000 }
+        }
+        for local in localISO {
             if let d = local.date(from: text) { return d.timeIntervalSince1970 * 1000 }
         }
         return nil
+    }
+
+    /// Made once for every posting: format styles are Sendable values and `DateFormatter` is
+    /// thread-safe. The local ones follow the device's zone as it changes.
+    private static let zonedISO = [Date.ISO8601FormatStyle(includingFractionalSeconds: true), Date.ISO8601FormatStyle()]
+    private static let localISO = ["yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm"].map { format in
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .autoupdatingCurrent
+        f.dateFormat = format
+        return f
     }
 
     private static func str(_ x: Progress.Raw?, _ max: Int) -> String {

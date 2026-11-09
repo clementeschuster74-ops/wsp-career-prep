@@ -1,6 +1,7 @@
-import { dayKey, practiceDays, practiceStats, practiceThisWeek, streaks } from './activity'
+import { practiceDays, practiceStats, practiceThisWeek, streaks } from './activity'
 import { MOCKS } from './behavioral'
 import type { Role } from './curriculum'
+import { dayKey } from './dayKey'
 import { CONCEPTS, conceptsUnderstood, focusAreas } from './focus'
 import { currentStage, stages } from './path'
 import { testItems, testTopics } from './placement'

@@ -4,6 +4,7 @@ import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { ROLES } from '@/data/curriculum'
+import { dayKey } from '@/data/dayKey'
 import { useProgress } from '@/data/progress'
 import { setGoals, useGoals } from '@/lib/goals'
 import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/learner'
@@ -392,9 +393,7 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   const role = useRole()
   const progress = useProgress()
   const [date, setDate] = useState(goals.interviewDate ?? '')
-  const [today] = useState(() =>
-    new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10),
-  )
+  const [today] = useState(() => dayKey(Date.now()))
   // As saveGoals: a new date rebuilds the plan. The plan module loads only then, so the welcome
   // screen doesn't ship the question data it reads.
   const save = (interviewDate: string | null) => {

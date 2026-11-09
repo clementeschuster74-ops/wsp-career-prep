@@ -1,5 +1,7 @@
 # Native app status
 
+> Historical: this is the 2026-10-14 phase 0 snapshot. For the app as it stands, the code and `FEATURES.md` (each row built or still planned) are the current record; `docs/consolidation-20261027.md` covers the later merge.
+
 Updated 2026-10-14. Worktree: `wsp-swiftui-native-3cf977`, branch `apple-native`.
 
 ## Outcome

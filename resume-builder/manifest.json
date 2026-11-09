@@ -1,5 +1,6 @@
 {
   "source": "render-deploy-wsp",
+  "sourceRevision": "a84edf7",
   "sourceAppSha256": "07b6d4dfcf1088ff9b87b9bc7bda969c716a6db04a4c29122e933aed5be7d3d4",
   "files": [
     {
@@ -794,8 +795,8 @@
     },
     {
       "path": "wsp-ats-score.mjs",
-      "bytes": 18422,
-      "sha256": "56d63a14df5f3261fc57c7fef659d6e231e9f0a1bcd43d703525fcc203875059"
+      "bytes": 18461,
+      "sha256": "0e9120cf66c98f75438700c5770ca08fdbd11d91acdb3b327e98774d4ae315f3"
     },
     {
       "path": "wsp-navigation.mjs",

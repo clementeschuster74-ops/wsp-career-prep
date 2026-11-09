@@ -1513,7 +1513,7 @@ private extension View {
     let progress = ProgressStore(fileURL: nil)
     let goals = GoalsStore(defaults: nil)
     return view
-        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+        .environment(\.content, Catalog.preview)
         .environment(LearnerStore(defaults: nil))
         .environment(RoleStore(defaults: nil))
         .environment(goals)

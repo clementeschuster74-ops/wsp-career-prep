@@ -871,7 +871,7 @@ struct NewConversationItem: ToolbarContent {
     let progress = ProgressStore(fileURL: nil)
     let goals = GoalsStore(defaults: nil)
     AppShell()
-        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+        .environment(\.content, Catalog.preview)
         .environment(router)
         .environment(CoachBridge(router: router, chats: chats))
         .environment(ChatModel(chats: chats, drafts: DraftStore(defaults: nil)))

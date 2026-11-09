@@ -6,7 +6,7 @@ import { shown, useLiveComposer } from '@/lib/liveVoice'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { matchingLessons } from '@/data/sessions'
-import { openCoach, TOO_LARGE, tooLarge } from '@/lib/coachBridge'
+import { askNotice, openCoach, TOO_LARGE, tooLarge } from '@/lib/coachBridge'
 import {
   COACH_MODES,
   coachTab,
@@ -112,7 +112,8 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
       const message = [attached && `${attached.question.number} · ${attached.question.q}`, text]
         .filter(Boolean)
         .join('\n\n')
-      if (tooLarge(message, files)) return setNotice(TOO_LARGE)
+      const stop = askNotice(message, files)
+      if (stop) return setNotice(stop)
       openCoach({ kind: 'ask', text: message, ...(files.length > 0 && { files }) })
       setAttached(null)
       return staged.clear()
@@ -127,7 +128,8 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
     if (!lesson) {
       if (voice) return talk(text)
       if (!text) return setNotice('Type a topic to study, or pick a session above.')
-      if (tooLarge(text, files)) return setNotice(TOO_LARGE)
+      const stop = askNotice(text, files)
+      if (stop) return setNotice(stop)
       openCoach({ kind: 'ask', text, ...(files.length > 0 && { files }) })
       return staged.clear()
     }

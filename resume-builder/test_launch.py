@@ -111,6 +111,14 @@ class PackagedCoachTests(unittest.TestCase):
         with patch.object(launch.sys, 'platform', 'linux'):
             self.assertNotIn('DEEPSEEK_API_KEY', launch.resume_environment({'PATH': '/bin'}))
 
+    def test_children_never_get_the_owners_secrets_and_export_lines_count(self):
+        environment = {'PATH': '/bin', 'WSP_OWNER_PASSWORD': 'p', 'WSP_OWNER_KEY': 'k', 'DATABASE_URL': 'postgres://x', 'OPENAI_API_KEY': 'o'}
+        with patch.object(launch.sys, 'platform', 'linux'):
+            self.assertEqual(launch.coach_environment(environment), {'PATH': '/bin'})
+        with TemporaryDirectory() as directory, patch.object(launch, 'ROOT', Path(directory) / 'resume-builder'):
+            (Path(directory) / '.env').write_text('export OPENAI_API_KEY="synthetic-voice"\n')
+            self.assertEqual(launch.gateway_environment({'PATH': '/bin'})['OPENAI_API_KEY'], 'synthetic-voice')
+
 
 class LocalRuntimeTests(unittest.TestCase):
     def test_install_runs_until_success_then_only_when_inputs_change(self):

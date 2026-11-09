@@ -138,6 +138,7 @@ import Synchronization
     func recordSessionConcept(_ lessonId: String, _ concept: String, _ status: Syllabus.SessionStatus) {
         var next = state
         next.sessions[lessonId, default: [:]][concept] = Progress.SessionMark(status: status, at: Progress.now())
+        next.days[Activity.dayKey(Progress.now())] = true
         update(next)
     }
 
@@ -166,6 +167,7 @@ import Synchronization
             verdict: result.verdict, at: at, asked: asked,
             attempts: Array(((was?.attempts ?? []) + [attempt]).suffix(Progress.KEEP_ATTEMPTS))
         )
+        next.days[Activity.dayKey(at)] = true
         update(next)
     }
 
@@ -201,6 +203,7 @@ import Synchronization
         guard Progress.isGameKey(key), mistakes >= 0, at.isFinite, state.games[key] == nil else { return }
         var next = state
         next.games[key] = Progress.GameResult(at: at, solved: solved, mistakes: mistakes)
+        next.days[Activity.dayKey(Progress.now())] = true  // Today, as the web's recordGame.
         update(next)
     }
 
@@ -331,6 +334,7 @@ import Synchronization
         saved.updatedAt = Progress.now()
         var next = state
         next.mocks[m.id] = Progress.checked(saved)
+        if m.done { next.days[Activity.dayKey(saved.updatedAt)] = true }
         update(next)
     }
 
@@ -450,6 +454,17 @@ enum StoreFiles {
     }
 }
 
+/// Every store writer made so far, so the shell's scene flush reaches each store that exists
+/// without creating (and loading) the ones that don't.
+enum StoreWriters {
+    fileprivate static let all = Mutex<[@Sendable () -> Void]>([])
+
+    /// Waits until every store's saves so far are on disk (or have failed).
+    static func flush() {
+        for flush in all.withLock({ $0 }) { flush() }
+    }
+}
+
 /// Writes a store's latest snapshot to its file on a serial background queue. Saves that arrive
 /// while one is waiting or being written collapse to the newest, and the main actor never encodes
 /// or writes. After a failed write it stops for this run, so a file that comes back later isn't
@@ -473,6 +488,7 @@ final class StoreWriter<Snapshot: Sendable>: Sendable {
         self.logger = logger
         self.warning = warning
         self.encode = encode
+        StoreWriters.all.withLock { $0.append { [weak self] in self?.flush() } }
     }
 
     func save(_ snapshot: Snapshot) {

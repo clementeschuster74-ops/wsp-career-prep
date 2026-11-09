@@ -1,5 +1,8 @@
 {
-  "STUDENT_SCHOOL": "Wall Street Prep University",
+  "profileName": [
+    ["", "Student"],
+    ["Mary Ann", "Mary Ann"]
+  ],
   "initials": [
     ["", ""],
     [" ", ""],

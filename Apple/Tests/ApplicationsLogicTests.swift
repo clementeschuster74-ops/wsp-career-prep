@@ -57,6 +57,24 @@ struct ApplicationsLogicTests {
         #expect(store.applications.count == 4)
     }
 
+    /// ISO posting times with a zone read as the ISO 8601 formatter reads them (Z, offsets,
+    /// fractions); without one, in local time as JavaScript reads them, seconds or not.
+    @Test func isoPostingTimesGiveTheirLocalDay() throws {
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        let url = "https://jobs.lever.co/firm/1"
+        for text in ["2026-10-18T09:00:00Z", "2026-10-18T23:30:00.123-05:00", "2026-10-18T01:00:00+02:00", "2026-10-18T00:30:00.500Z"] {
+            let at = try #require(fractional.date(from: text) ?? plain.date(from: text), "\(text)")
+            #expect(JobFeeds.openedOn(text, url: url, refreshed: 0) == Activity.dayKey(at.timeIntervalSince1970 * 1000), "\(text)")
+        }
+        let local = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 18, hour: 23, minute: 30)))
+        for text in ["2026-10-18T23:30", "2026-10-18T23:30:00", "2026-10-18T23:30:00.250"] {
+            #expect(JobFeeds.openedOn(text, url: url, refreshed: 0) == Activity.dayKey(local.timeIntervalSince1970 * 1000), "\(text)")
+        }
+        #expect(JobFeeds.openedOn("2026-10-18Tnoon", url: url, refreshed: 0) == nil)
+    }
+
     @Test func postingsFillTheCellsTheStudentLeftEmpty() {
         let p = posting(1, "Investment Banking Summer Analyst", opened: "2026-10-20", closes: "2026-11-15", location: "New York")
         let shown = ApplicationsLogic.shown(ApplicationsLogic.Row(key: "g", firm: "Goldman Sachs", postings: [p], live: true))

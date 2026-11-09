@@ -1,6 +1,7 @@
-import { Check, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useDismiss } from '@/lib/dismiss'
+import { useRoomBelow } from '@/lib/dropDown'
 import { cn } from '@/lib/utils'
 
 // The tracker's filter bar: a bold name above a plain control, like a spreadsheet's toolbar. A
@@ -73,6 +74,9 @@ export function MultiFilter<T extends string>({
     if (refocus) button.current?.focus()
   }
   useDismiss(open, root, close)
+  // The page first scrolls up to make room under the button (see makeRoomBelow); a list taller
+  // than what's left, or than 18rem, scrolls inside.
+  useRoomBelow(open, button, menu)
   useEffect(() => {
     if (open) menu.current?.querySelector<HTMLElement>('[role="menuitemcheckbox"]')?.focus()
   }, [open])
@@ -131,7 +135,7 @@ export function MultiFilter<T extends string>({
             e.preventDefault()
             all[to]?.focus()
           }}
-          className="absolute top-full left-1/2 z-40 mt-1 max-h-72 w-[220px] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface text-[14px] font-normal shadow-lg"
+          className="absolute top-full left-1/2 z-40 mt-1 max-h-[min(18rem,var(--menu-room,18rem))] w-[220px] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface text-[14px] font-normal shadow-lg"
         >
           {options.length ? (
             options.map((o) => {
@@ -146,17 +150,8 @@ export function MultiFilter<T extends string>({
                   onClick={() =>
                     onChange(ticked ? value.filter((v) => v !== o.id) : [...value, o.id])
                   }
-                  className="flex min-h-8 w-full items-center gap-2.5 border-t border-card-border px-3 text-left text-ink-strong first:border-t-0 hover:bg-row focus-visible:bg-row focus-visible:outline-offset-[-3px]!"
+                  className="flex min-h-8 w-full items-center border-t border-card-border px-3 text-left text-ink-strong first:border-t-0 hover:bg-row focus-visible:bg-row focus-visible:outline-offset-[-3px]! aria-checked:bg-brand-soft aria-checked:font-bold aria-checked:text-brand"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'flex size-4 shrink-0 items-center justify-center rounded-[4px] border',
-                      ticked ? 'border-brand bg-brand text-page' : 'border-control-border',
-                    )}
-                  >
-                    {ticked && <Check className="size-3" strokeWidth={3} />}
-                  </span>
                   {o.label}
                 </button>
               )
