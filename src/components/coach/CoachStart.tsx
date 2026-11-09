@@ -1,4 +1,4 @@
-import { ClipboardList, Clock, Target, UsersRound, type LucideIcon } from 'lucide-react'
+import { ClipboardList, Clock, FileText, Target, UsersRound, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AIComposer, attachQuestion, useComposerFiles } from '@/components/shared/AIComposer'
 import { LiveVoiceView } from '@/components/shared/LiveVoice'
@@ -29,6 +29,9 @@ const JumpBackIn = lazy(() => import('./SessionLists').then((m) => ({ default: m
 const QuestionPopover = lazy(() =>
   import('../session/QuestionPicker').then((m) => ({ default: m.QuestionPopover })),
 )
+const ResumePopover = lazy(() =>
+  import('./ResumePicker').then((m) => ({ default: m.ResumePopover })),
+)
 const AttachedQuestion = lazy(() =>
   import('../session/QuestionPicker').then((m) => ({ default: m.AttachedQuestion })),
 )
@@ -54,7 +57,8 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const [type, setType] = useState<SessionType>(sessionType.get)
   const [draft, setDraft] = useState('')
   const [notice, setNotice] = useState('')
-  const [picking, setPicking] = useState(false)
+  // The picker open over the composer: Attach question's or Attach your resume's
+  const [picking, setPicking] = useState<'question' | 'resume' | null>(null)
   const [attached, setAttached] = useState<Attached | null>(null)
   // The action rows rise in once, on the first view; after that a switch only crossfades the list.
   const [rise, setRise] = useState(true)
@@ -246,7 +250,20 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             // Study's sessions are all one "See all" away above the list; Mock's library isn't.
             actions={
               mode !== 'mock'
-                ? [staged.action, attachQuestion(() => setPicking(true))]
+                ? [
+                    staged.action,
+                    ...(mode === 'ask'
+                      ? [
+                          {
+                            icon: FileText,
+                            label: 'Attach your resume',
+                            detail: 'From Resume Builder',
+                            onClick: () => setPicking('resume'),
+                          },
+                        ]
+                      : []),
+                    attachQuestion(() => setPicking('question')),
+                  ]
                 : [
                     {
                       icon: UsersRound,
@@ -282,14 +299,23 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             popover={
               picking && (
                 <Suspense fallback={null}>
-                  <QuestionPopover
-                    onClose={(picked) => {
-                      setPicking(false)
-                      if (!picked) return
-                      setAttached({ question: picked, open: false, shown: false })
-                      field.current?.focus()
-                    }}
-                  />
+                  {picking === 'question' ? (
+                    <QuestionPopover
+                      onClose={(picked) => {
+                        setPicking(null)
+                        if (!picked) return
+                        setAttached({ question: picked, open: false, shown: false })
+                        field.current?.focus()
+                      }}
+                    />
+                  ) : (
+                    <ResumePopover
+                      onClose={(picked) => {
+                        setPicking(null)
+                        if (picked) void staged.attachResume(picked)
+                      }}
+                    />
+                  )}
                 </Suspense>
               )
             }

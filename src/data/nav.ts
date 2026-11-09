@@ -6,7 +6,7 @@ import {
   House,
   LibraryBig,
   MessageCircleQuestion,
-  Route,
+  // Route, (Path's icon, with Path below)
   type LucideIcon,
 } from 'lucide-react'
 
@@ -38,11 +38,12 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon }[] = [
     label: 'Home',
     icon: House,
   },
-  {
-    id: 'path',
-    label: 'Path',
-    icon: Route,
-  },
+  // Path is hidden for now (its page still opens at its URL); uncomment it and its icon to show it.
+  // {
+  //   id: 'path',
+  //   label: 'Path',
+  //   icon: Route,
+  // },
   {
     id: 'question-bank',
     label: 'Questions',

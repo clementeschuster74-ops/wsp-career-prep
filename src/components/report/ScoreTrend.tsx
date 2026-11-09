@@ -136,6 +136,7 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
           <span className="sr-only">{describe(shown)}</span>
           <span aria-hidden="true" className="flex items-center gap-1.5">
             {weekName(shown)}
+            <span aria-hidden="true">·</span>
             {weeks[shown].average === null ? (
               <span>No scored drills</span>
             ) : (

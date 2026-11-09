@@ -19,7 +19,7 @@ const calendarDay = (n: number) => {
   return d
 }
 
-test('Your next step is one mock interview on what’s left of the stage, study and mocks mixed under it, the AI’s reason unread', async () => {
+test('Your next step is one mock interview on what’s left of the stage, study and mocks mixed in Study, the AI’s reason unread', async () => {
   setRole(IB)
   window.history.replaceState(null, '', '/home')
   const story = storyQuestions(IB)
@@ -30,7 +30,7 @@ test('Your next step is one mock interview on what’s left of the stage, study 
   )
   const user = userEvent.setup()
   render(<Home />)
-  // Where the stage stands is in the card's name; the strip's trail draws it, so the card has no bar
+  // Where the stage stands is in the button's name; Path draws it, so the card has no bar
   const card = nextStep().getByRole('button', {
     name: /^Start mock interview: Your Story, 0 of \d+ done$/,
   })
@@ -39,9 +39,9 @@ test('Your next step is one mock interview on what’s left of the stage, study 
     timeout: 3000,
   })
   expect(card).not.toHaveTextContent(reason)
-  // Under it, other things to do (no single questions): study sessions and mock interviews, mixed,
-  // the icon saying which; a mock opens at its own setup
-  const others = within(nextStep().getByRole('list', { name: 'Or instead' }))
+  // Beside it, other things to do (no single questions): study sessions and mock interviews, mixed,
+  // the line under each saying which; a mock opens at its own setup
+  const others = within(within(screen.getByRole('region', { name: 'Study' })).getByRole('list'))
   expect(others.queryByRole('button', { name: nameOf(story[1]) })).not.toBeInTheDocument()
   expect(others.getAllByRole('button', { name: /Study session/ }).length).toBeGreaterThan(0)
   await user.click(others.getAllByRole('button', { name: /Mock interview · \d+ min$/ })[0])
@@ -55,20 +55,18 @@ test('Your next step is one mock interview on what’s left of the stage, study 
   expect(params.get('q')?.split(',')).toEqual(story)
 })
 
-test('the strip under the greeting names the stage you are on and opens Path there', async () => {
+test('the strip under the greeting shows the level toward the next and four counts, no stages', () => {
   setRole(IB)
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => ({ ok: false })),
-  )
-  const user = userEvent.setup()
   window.history.replaceState(null, '', '/home')
   render(<Home />)
   const strip = within(screen.getByRole('region', { name: 'Your stats at a glance' }))
-  // No timeline of stages on Home: the one you're on, with the rest of it under Your next step
+  // No timeline of stages on Home: Path has them
   expect(screen.queryByRole('region', { name: 'Your path' })).not.toBeInTheDocument()
+  expect(strip.queryByRole('button', { name: /^Your Story, stage/ })).not.toBeInTheDocument()
   expect(strip.getByText('Intern')).toBeInTheDocument()
-  // Counts are an icon over a number and its unit, no label words ("Drilled", "Level")
+  // The next level as a pill beside the meter
+  expect(strip.getByText('Analyst')).toBeInTheDocument()
+  // Counts are a number and its unit, no label words ("Drilled", "Level")
   expect(strip.getByRole('button', { name: '0 drilled' })).toHaveTextContent(/^0drilled$/)
   expect(strip.getByRole('button', { name: '0 nailed' })).toHaveTextContent(/^0nailed$/)
   expect(strip.getByRole('button', { name: '0 sessions' })).toHaveTextContent(/^0sessions$/)
@@ -77,12 +75,6 @@ test('the strip under the greeting names the stage you are on and opens Path the
     expect(strip.queryByText(label)).not.toBeInTheDocument()
   // The level keeps its (i)
   expect(strip.getByRole('button', { name: 'How your level is worked out' })).toBeInTheDocument()
-  // The five stages as icons on a line; where the path stands in words is in the cell's name
-  await user.click(
-    strip.getByRole('button', { name: /^Your Story, stage 1 of 5, just getting started$/ }),
-  )
-  expect(window.location.pathname).toBe('/path')
-  expect(window.location.hash).toBe('#story')
 })
 
 test('Path: five stages as a map, the next step marked Start, each step opening its sealed drill that returns to Path', async () => {
@@ -297,8 +289,8 @@ test('Upcoming follows the tracker: interview stages first, then openings, then 
     'Centerview PartnersFace-to-face Interview',
     expect.stringMatching(/^LazardOpens \w{3} \d{1,2}27 days$/),
     expect.stringMatching(/^Moelis & CompanyCloses \w{3} \d{1,2}5 days$/),
-    'Evercore',
-    'JefferiesOpen',
+    // The first three; the rest (Evercore, Jefferies) are a row away, in Applications
+    '2 more in Applications',
   ])
   // The banks' rows are words only: the interview above keeps the one icon
   expect(list.getByRole('button', { name: /^Lazard/ }).querySelector('svg')).toBeNull()
@@ -368,21 +360,6 @@ test('the role picker is just its select, and Home has no "Preparing for" words'
   render(<Home />)
   expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(IB)
   expect(screen.queryByText('Preparing for')).not.toBeInTheDocument()
-})
-
-test('the strip draws the stages as a track: the one you are on larger, the rest muted, the checklist hidden when narrow', () => {
-  setRole(IB)
-  render(<Home />)
-  const trail = within(screen.getByRole('region', { name: 'Your stats at a glance' })).getByRole(
-    'button',
-    { name: /^Your Story, stage 1 of 5/ },
-  )
-  const icons = [...trail.querySelectorAll('svg')]
-  expect(icons.map((i) => i.getAttribute('width'))).toEqual(['22', '18', '18', '18', '18'])
-  expect(icons[0]).toHaveClass('text-brand')
-  expect(icons[1]).toHaveClass('text-icon-muted')
-  // Under 576px the card stands alone
-  expect(nextStep().getByRole('list', { name: 'Or instead' })).toHaveClass('@max-xl:hidden')
 })
 
 test('Weekly goal: the pencil puts − and + beside the ring, each step saved at once; once reached the ring is green with a check, no "By Saturday" or "Reached"', async () => {
@@ -472,16 +449,24 @@ test('Score trend: no subtitle, band marks on the gridlines, and one short line 
   ).toBeInTheDocument()
 })
 
-test('Achievements names the badge you are nearest to, without how it is earned', () => {
+test('Achievements is the count and the badges, with no progress row under them', () => {
   resetProgress()
   setRole(IB)
   render(<Home />)
   const card = screen.getByRole('region', { name: 'Achievements' })
-  const next = within(card).getByText(/^Next:$/).parentElement!
-  const copy = next.cloneNode(true) as Element
-  copy.querySelectorAll('.sr-only').forEach((n) => n.remove())
-  expect(copy.textContent).not.toContain('·')
-  expect(copy.textContent).toMatch(/^\S.*\S$/)
+  expect(within(card).getByRole('list', { name: 'First to earn' })).toBeInTheDocument()
+  expect(within(card).queryByText(/^Next:/)).not.toBeInTheDocument()
+})
+
+test('Achievements names the next badge with how far along it is, once one is earned', () => {
+  resetProgress()
+  setRole(IB)
+  recordDrill(questionByNumber('ACC-5')!.id, { verdict: 'ready', points: ['hit', 'hit', 'hit'] })
+  render(<Home />)
+  const list = within(screen.getByRole('region', { name: 'Achievements' })).getByRole('list', {
+    name: 'Latest earned and next',
+  })
+  expect(within(list).getByLabelText(/^Next: .+, \d+ of \d+$/)).toBeInTheDocument()
 })
 
 test('Path goes from its title (the role beside it) straight to the map', () => {

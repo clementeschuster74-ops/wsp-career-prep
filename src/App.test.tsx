@@ -859,15 +859,12 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
   // Banking)
   expect(stand.getByText('Intern').parentElement).toHaveTextContent(/^Intern · 45 to Analyst$/)
   expect(stand.getByLabelText('Intern, 45 questions to Analyst')).toBeInTheDocument()
-  // The recommended next step, and the stage you're on
+  // The recommended next step names the stage you're on
   const next = screen.getByRole('region', { name: 'Your next step' })
   expect(
     within(next).getByRole('button', {
       name: /^Start mock interview: Your Story, \d+ of \d+ done$/,
     }),
-  ).toBeInTheDocument()
-  expect(
-    stand.getByRole('button', { name: /^Your Story, stage 1 of 5, just getting started$/ }),
   ).toBeInTheDocument()
   const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>

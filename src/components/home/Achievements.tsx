@@ -1,6 +1,6 @@
 import { ChevronLeft, Info } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Bar, Panel } from '@/components/report/Dashboard'
+import { Panel } from '@/components/report/Dashboard'
 import { quietButton } from '@/components/shared/buttons'
 import { badgeStatus, type BadgeKind } from '@/data/badges'
 import { useProgress } from '@/data/progress'
@@ -28,15 +28,17 @@ const date = (t: number) =>
 export function AchievementsCard({ className }: { className?: string }) {
   const badges = useBadges()
   const earned = badges.filter((b) => b.earned)
-  const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 3)
+  const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
   // Before any is earned, the first ones to earn, greyed
   const firsts = badges.filter((b) => b.kind === 'first' && !b.earned)
-  const shown = latest.length ? latest : firsts.slice(0, 3)
   // The count badge you're nearest to, once you've started on one; else the next first to earn
   const next = badges
     .flatMap((b) => (!b.earned && b.have && b.need ? [{ ...b, part: b.have / b.need }] : []))
     .sort((a, b) => b.part - a.part)[0]
-  const first = !next ? firsts[0] : undefined
+  const target = next ?? firsts[0]
+  // The latest earned (before any is, the first ones to earn), then the next to earn, ringed
+  const lead = latest.length ? latest : firsts.filter((b) => b.id !== target?.id)
+  const shown = [...lead.slice(0, target ? 3 : 4), ...(target ? [target] : [])]
   return (
     <Panel
       id="achievements-title"
@@ -52,57 +54,32 @@ export function AchievementsCard({ className }: { className?: string }) {
         </button>
       }
     >
-      {/* The emblems take the height to spare, centered in it */}
-      <div className="flex flex-1 items-center gap-4">
-        <p className="shrink-0 text-[13.5px] text-card-body tabular-nums">
-          <span className="block text-[26px] leading-8 font-bold text-ink-strong">
-            {earned.length}
-          </span>
-          {`of ${badges.length}`}
-        </p>
-        {shown.length > 0 && (
-          <ul
-            aria-label={latest.length ? 'Latest earned' : 'First to earn'}
-            className="grid min-w-0 flex-1 grid-cols-3 gap-2"
-          >
-            {shown.map((b) => (
+      <p className="text-[16px] text-card-body tabular-nums">
+        <span className="stat-number text-[30px] leading-9 text-ink-strong">{earned.length}</span>
+        {` of ${badges.length}`}
+      </p>
+      {/* The emblems take the height to spare, centered in it; the next to earn ringed in cyan */}
+      {shown.length > 0 && (
+        <ul
+          aria-label={
+            latest.length ? (target ? 'Latest earned and next' : 'Latest earned') : 'First to earn'
+          }
+          className="grid flex-1 grid-cols-4 place-items-center gap-2 py-3"
+        >
+          {shown.map((b) => {
+            const isNext = b.id === target?.id
+            // The next to earn says so, with how far along it is
+            const label = isNext
+              ? `Next: ${b.name}${b.need ? `, ${Math.min(b.have ?? 0, b.need)} of ${b.need}` : ''}`
+              : b.name
+            return (
               // The emblem alone; its name is its label and tooltip
-              <li key={b.id} title={b.name} aria-label={b.name} className="flex justify-center">
-                <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} size={44} />
+              <li key={b.id} title={label} aria-label={label} className="flex justify-center">
+                <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} next={isNext} size={52} />
               </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {first && (
-        <p className="mt-3 flex items-center gap-2.5 border-t border-card-border pt-3 text-[13.5px] text-ink">
-          <BadgeEmblem id={first.id} kind={first.kind} earned={false} size={22} />
-          <span className="sr-only">Next: </span>
-          <span className="min-w-0 break-words">
-            {first.name}
-            <span className="sr-only">: {first.detail}</span>
-          </span>
-        </p>
-      )}
-      {next && (
-        <div className="mt-3 border-t border-card-border pt-3">
-          {/* The badge you're nearest, greyed, with how far along it is */}
-          <div className="flex items-center gap-2.5 text-[13.5px]">
-            <BadgeEmblem id={next.id} kind={next.kind} earned={false} size={22} />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 break-words text-ink">
-                  <span className="sr-only">Next: </span>
-                  {next.name}
-                </span>
-                <span className="shrink-0 text-muted tabular-nums">
-                  {next.have}/{next.need}
-                </span>
-              </span>
-              <Bar value={next.part} className="mt-1.5 h-1.5" />
-            </span>
-          </div>
-        </div>
+            )
+          })}
+        </ul>
       )}
     </Panel>
   )

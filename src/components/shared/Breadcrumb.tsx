@@ -1,11 +1,13 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { goTo, openStart, type CoachMode } from '@/lib/coachMode'
+import { historyState } from '@/lib/router'
 
 // The one breadcrumb for AI Coach pages: a back chevron, then AI Coach / Chat, or AI Coach /
 // Study / where you are (a study session, a mock's setup, run or results), which wraps rather
 // than cuts. A page whose heading says where it is
-// (a library) leaves that out. Back opens the start screen on the same place and type. On phones
+// (a library) leaves that out. Back opens the start screen on the same place and type, or returns
+// to Home when the page was opened from there. On phones
 // "AI Coach" drops out (the chevron goes there). Anything else in the bar goes after.
 export function Breadcrumb({
   mode,
@@ -18,6 +20,8 @@ export function Breadcrumb({
   children?: ReactNode
 }) {
   const place = mode === 'ask' ? 'Chat' : 'Study'
+  // Opened from Home, the chevron goes back there; else to the start screen
+  const fromHome = historyState()?.fromHome === true
   const back = () => openStart(mode)
   return (
     <nav
@@ -26,8 +30,8 @@ export function Breadcrumb({
     >
       <button
         type="button"
-        onClick={back}
-        aria-label={`Back to ${place}`}
+        onClick={fromHome ? () => window.history.back() : back}
+        aria-label={`Back to ${fromHome ? 'Home' : place}`}
         className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-control-border text-ink-strong hover:bg-row max-[900px]:size-11 pointer-coarse:size-11"
       >
         <ChevronLeft className="size-5" strokeWidth={2} aria-hidden="true" />

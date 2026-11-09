@@ -1,4 +1,5 @@
-import { Landmark, Plus } from 'lucide-react'
+import { CalendarStarIcon } from '@phosphor-icons/react'
+import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Field, Input, Panel, Select } from '@/components/report/Dashboard'
@@ -42,10 +43,12 @@ const day = (date: string, weekday = false) => {
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
 // A row of the list: its words (the interview's with an icon), the whole row the button
 const ROW =
-  'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
+  'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row'
 const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
 // A row in the scrolling list: its focus ring inside, where the list's edge would cut it off
 const LIST_ROW = `${ROW} focus-visible:-outline-offset-2!`
+// Dates listed on Home; the rest are in Applications
+const SHOWN = 3
 
 // What the date form holds: the interview (id INTERVIEW), a tracker date (its id), or a new one.
 type Kind = 'interview' | Application['kind']
@@ -99,9 +102,9 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
     <Panel
       id="upcoming-title"
       title="Upcoming dates"
-      // Three columns: the card takes what the weekly goal leaves, so many banks scroll in their
-      // list (and the form, on a very short window) instead of pushing the first screen past the
-      // window. The scroller reaches 4px past the fields, so their focus rings aren't cut.
+      // Three columns: the list shows the first few dates (the rest are a row away, in Applications),
+      // so the card keeps the first screen's height; the form scrolls on a very short window. The
+      // scroller reaches 4px past the fields, so their focus rings aren't cut.
       className={cn(
         '@2xl:min-h-0 @2xl:[&>:last-child]:-m-1 @2xl:[&>:last-child]:mt-1 @2xl:[&>:last-child]:min-h-0 @2xl:[&>:last-child]:overflow-y-auto @2xl:[&>:last-child]:p-1',
         className,
@@ -139,10 +142,11 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 onClick={(e) => edit(interview, e.currentTarget)}
                 className="flex min-h-11 w-full items-center gap-3 rounded-t-[11px] px-4 py-3 text-left transition-colors hover:bg-row"
               >
-                <Landmark
+                <CalendarStarIcon
                   aria-hidden="true"
-                  className="size-5.5 shrink-0 text-icon-muted"
-                  strokeWidth={1.75}
+                  size={28}
+                  weight="duotone"
+                  className="shrink-0 text-accent-blue"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] leading-snug font-semibold tracking-tight break-words text-ink-strong">
@@ -185,10 +189,11 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 }
                 className={ROW}
               >
-                <Landmark
+                <CalendarStarIcon
                   aria-hidden="true"
-                  className="size-5.5 shrink-0 text-icon-muted"
-                  strokeWidth={1.75}
+                  size={28}
+                  weight="duotone"
+                  className="shrink-0 text-accent-blue"
                 />
                 {days === null ? (
                   <span className="text-[14px] font-medium text-brand">Add your interview</span>
@@ -235,7 +240,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
             />
           ) : (
             <ul aria-label="Application dates" className="-mx-2 min-h-0 overflow-y-auto">
-              {listed.map((b) => {
+              {listed.slice(0, SHOWN).map((b) => {
                 // The program only tells two entries of one bank apart
                 const twice = banks.filter((x) => firmKey(x.firm) === firmKey(b.firm)).length > 1
                 return (
@@ -270,7 +275,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                         {(b.interviewing || b.next || b.open) && (
                           <span
                             className={cn(
-                              'block text-[13px]',
+                              'block text-[13px] leading-[18px]',
                               b.interviewing ? 'font-medium text-brand' : 'text-card-body',
                             )}
                           >
@@ -285,10 +290,8 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                       {!b.interviewing && b.next && (
                         <span
                           className={cn(
-                            'shrink-0 text-[13px] whitespace-nowrap tabular-nums',
-                            daysUntil(b.next.date) <= 7
-                              ? 'font-semibold text-ink-strong'
-                              : 'text-card-body',
+                            'date-pill shrink-0 whitespace-nowrap tabular-nums',
+                            daysUntil(b.next.date) <= 7 && 'date-pill-soon',
                           )}
                         >
                           {countdown(daysUntil(b.next.date))}
@@ -298,6 +301,19 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                   </li>
                 )
               })}
+              {listed.length > SHOWN && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate(PAGE_PATH.applications)}
+                    className={LIST_ROW}
+                  >
+                    <span className="text-[14px] font-medium text-brand">
+                      {listed.length - SHOWN} more in Applications
+                    </span>
+                  </button>
+                </li>
+              )}
               {listed.length === 0 && (
                 <li>
                   <button
