@@ -149,14 +149,11 @@ import Foundation
     var scoreName: String { "Resume score" }
 
     /// Why the banker's score is held down, in one plain line, or nil when nothing holds it
-    /// (`ceiling`: a critical error is never Nailed It; no finance role is never above Shaky).
+    /// (`ceiling`: a critical error is never Nailed It).
     var ceilingReason: String? {
         guard let banker, let ceiling = banker["ceiling"].flatMap(Self.number) else { return nil }
         let findings = banker["findings"]?.items ?? []
         let held = Self.band(Int(ceiling.rounded()))
-        if findings.contains(where: { $0.text("rule") == "no-finance" }) {
-            return "Held at \(held): none of your roles is finance work."
-        }
         guard let critical = findings.first(where: { $0.text("severity") == "critical" }) else { return nil }
         let line = critical.text("problem").components(separatedBy: ". ").first?.trimmingCharacters(in: CharacterSet(charactersIn: ".")) ?? ""
         return "Held at \(held) until this is fixed" + (line.isEmpty ? "." : ": \(line).")

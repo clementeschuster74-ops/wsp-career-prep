@@ -1,7 +1,9 @@
 """Banker's score (in-repo source, not an upstream snapshot).
 
-How a first-round investment banking screener reads a resume: a 30-second skim (is the work finance, is the school
-and GPA there, is it the standard one-page layout) and then a closer read for obvious errors. Deterministic and
+How a first-round investment banking screener reads a resume's presentation: a 30-second skim (are the school, degree
+and dates there, is it the standard one-page layout, do bullets lead with actions and results) and then a closer read
+for obvious errors. It scores how the page is presented, never what's on it: GPA, schools, employers and how
+finance-related the roles are can't be changed by the student, so they cost nothing and appear only as tips. Deterministic and
 offline: the same resume always gets the same score. It reuses the content findings `resume_core.analyze_resume`
 already made (first person, weak openers, line counts, contact, page fit) and the read-back of the exported PDF from
 `ats_score`; it never changes either score. Every lost point is a finding that names what to fix.
@@ -24,17 +26,18 @@ COMPONENTS = (("experience", "Experience", 35), ("education", "Education", 15), 
               ("polish", "Polish", 20), ("skills", "Skills and interests", 5), ("ats", "Readable by ATS", 10))
 NAILED, ALMOST = 80, 60  # the bands the app shows: Nailed It, Almost There, Shaky
 CRITICAL_CEILING = NAILED - 1  # a critical error (no email, dates that run backwards) is never Nailed It
-NO_FINANCE_CEILING = ALMOST - 1  # nor is a resume with no finance role anywhere more than Shaky: a screener stops there
 SLOPE = 2  # a bullet check loses every point once half the bullets fail it; a 'Responsible for' opener counts twice
-SEVERITY = {"critical": 0, "major": 1, "minor": 2}
+SEVERITY = {"critical": 0, "major": 1, "minor": 2, "tip": 3}
 # rule: (component, severity, points per finding, most points the rule can cost). Points of None are set per finding.
+# A "tip" is about what the resume says, not how it's presented (GPA, how finance-related the roles are, honors,
+# credentials, tools): the student can't change it, so it costs no points and only advises what to show or leave off.
 RULES = {
-    "no-finance": ("experience", "critical", None, 12), "relevance": ("experience", "minor", None, 12), "results": ("experience", "major", None, 9),
+    "no-finance": ("experience", "tip", 0, 0), "relevance": ("experience", "tip", 0, 0), "results": ("experience", "major", None, 9),
     "action-verbs": ("experience", "major", None, 7), "first-person": ("experience", "major", None, 2), "bullet-shape": ("experience", "minor", None, 2),
     "bullet-count": ("experience", "minor", None, 3),
     "no-experience": ("experience", "critical", 35, 35), "no-bullets": ("experience", "major", 20, 20),
     "no-education": ("education", "critical", 15, 15), "school": ("education", "major", 2, 2), "degree": ("education", "major", 2, 2),
-    "graduation-date": ("education", "major", 2, 2), "gpa": ("education", "major", None, 6), "honors": ("education", "minor", 1, 1),
+    "graduation-date": ("education", "major", 2, 2), "gpa": ("education", "tip", 0, 0), "honors": ("education", "tip", 0, 0),
     "coursework": ("education", "minor", 1, 1), "education-first": ("education", "major", 3, 3), "high-school": ("education", "minor", 2, 2),
     "summary-section": ("structure", "major", None, 10), "references": ("structure", "major", 3, 3), "personal-details": ("structure", "major", 3, 3),
     "casual-heading": ("structure", "major", 3, 6), "nonstandard-heading": ("structure", "minor", 1, 2), "interests-section": ("structure", "minor", 2, 2),
@@ -49,7 +52,7 @@ RULES = {
     "repeated-word": ("polish", "major", 2, 4), "bullet-punctuation": ("polish", "minor", 2, 2), "lowercase-start": ("polish", "minor", 1, 1),
     "all-caps": ("polish", "minor", 1, 1), "double-space": ("polish", "minor", 1, 1), "stray-character": ("polish", "minor", 1, 1),
     "location-format": ("polish", "minor", 1, 1), "role-location": ("polish", "minor", 1, 1), "tense": ("polish", "minor", 1, 1),
-    "technical-skills": ("skills", "major", None, 2), "credentials": ("skills", "minor", 1, 1), "interests": ("skills", "minor", 1, 1),
+    "technical-skills": ("skills", "major", 2, 2), "finance-tools": ("skills", "tip", 0, 0), "credentials": ("skills", "tip", 0, 0), "interests": ("skills", "minor", 1, 1),
     "soft-skills": ("skills", "minor", 1, 1), "skills-stuffing": ("skills", "major", 2, 2), "unbacked-skills": ("structure", "major", 4, 4),
     "half-line": ("polish", None, None, 12), "uneven-roles": ("structure", "major", 4, 4), "page-fill": ("structure", None, None, 12), "degree-abbreviation": ("education", "major", 3, 3),
     "read-back": ("ats", "major", None, 10),
@@ -158,9 +161,10 @@ MISSPELLED = dict(pair.split(":") for pair in """recieve:receive recieved:receiv
     depreciaton:depreciation liabilty:liability captial:capital securties:securities tresury:treasury assests:assets budjet:budget bugdet:budget
     procurment:procurement quaterly:quarterly quartely:quarterly annualy:annually montly:monthly prepaired:prepared perfomed:performed preformed:performed
     implimented:implemented sucess:success attened:attended""".split())
-EXPLANATION = ("A deterministic estimate of a banker's first read: the 30-second skim, then a closer look for obvious errors. Experience (35 "
-               "points) weighs finance relevance, action verbs, results and bullet length; Education (15) the school, degree, graduation date, "
-               "GPA and honors; Structure (15) the standard one-page layout of Education, Experience, Leadership and Skills & Interests with no "
+EXPLANATION = ("A deterministic estimate of a banker's first read: the 30-second skim, then a closer look for obvious errors. It scores how the "
+               "resume is presented, not what's on it: GPA, schools, employers and how finance-related your roles are never change it, though "
+               "tips may suggest what to show or leave off. Experience (35 points) weighs action verbs, results and bullet length; Education "
+               "(15) whether the school, degree and graduation date are shown and in order; Structure (15) the standard one-page layout of Education, Experience, Leadership and Skills & Interests with no "
                "extra sections; Polish (20) contact details, consistent dates and obvious errors; Skills and interests (5); and how cleanly the "
                "exported PDF reads back (10). Any critical error, such as a missing email or dates that run backwards, holds the score below "
                "Nailed It until it's fixed. The same resume always gets the same score. It estimates a first read; it doesn't guarantee an interview.")
@@ -273,15 +277,13 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
                 return 0.1
             return 0.45
         tiers = [tier(entry) for entry in work]
-        lost = 12 * (1 - (0.6 * max(tiers) + 0.4 * sum(tiers) / len(tiers)))
         off = [entry for entry, value in zip(work, tiers) if value < 1]
         if max(map(tier, roles)) < 1:
-            add("no-finance", ("Your role isn't finance work" if len(roles) == 1 else f"None of your {len(roles)} roles is finance work") + ", so a banker sees no relevant experience and stops reading. "
-                "Add any finance internship, club role or project you have (banking, private equity, credit, accounting, consulting or corporate "
-                "finance) and keep unrelated jobs to a line or two.", off[0]["id"], "role", lost)
-        elif off and lost >= 0.5:
+            add("no-finance", ("Your role isn't finance work" if len(roles) == 1 else f"None of your {len(roles)} roles is finance work") + ". If you have any finance internship, club role or project (banking, private equity, credit, accounting, consulting or "
+                "corporate finance), add it, and keep unrelated jobs to a line or two. This doesn't change your score.", off[0]["id"], "role")
+        elif off and 0.6 * max(tiers) + 0.4 * sum(tiers) / len(tiers) <= 0.96:
             add("relevance", f"{len(off)} of {_plural(len(work), 'role')} {_verb(len(off), 'is', 'are')} outside finance, starting with {_label(off[0])}. "
-                "Keep unrelated jobs short so your finance work gets the space.", off[0]["id"], "role", lost)
+                "Keep unrelated jobs short so your finance work gets the space. This doesn't change your score.", off[0]["id"], "role")
         if not bullets:
             add("no-bullets", "Your roles have no bullets. Under each role, add two to five lines that start with what you did and show its scale or result.",
                 roles[0]["id"], "role")
@@ -361,16 +363,15 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         gpa = _gpa(main)
         if gpa is None:
             if not full_time:  # after full-time work a banker no longer asks for it
-                add("gpa", "Add your GPA, such as 3.7/4.0. A banker reads a missing GPA as a low one.", main["id"], "gpa", 6, "major")
-        elif gpa < 3.3:
-            add("gpa", f"A GPA of {gpa:.2f} is below the 3.3 most banks screen for. Lead with your strongest experience; if your major GPA is higher, show that too.",
-                main["id"], "gpa", 5)
+                add("gpa", "If your GPA is 3.5 or higher, add it, such as 3.7/4.0; if it's lower, leaving it off is fine. This doesn't change your score.",
+                    main["id"], "gpa")
         elif gpa < 3.5:
-            add("gpa", f"A GPA of {gpa:.2f} is under the 3.5 many banks look for. Show your major GPA too if it's higher.", main["id"], "gpa", 3, "minor")
+            add("gpa", f"Your GPA of {gpa:.2f} is under the 3.5 many banks look for. Consider leaving it off, or show your major GPA instead "
+                "if it's higher. This doesn't change your score.", main["id"], "gpa")
         rows = [d for d in main.get("details", []) if d["id"] in visible]
         texts = " ".join(f"{d.get('label', '')} {d.get('value', '')}" for d in rows)
         if student and not HONORS.search(texts + " " + degree):
-            add("honors", "If you have honors, scholarships or Dean's List, add them under your school.", main["id"], "degree")
+            add("honors", "If you have honors, scholarships or Dean's List, add them under your school. This doesn't change your score.", main["id"], "degree")
         if student and not COURSEWORK.search(texts) and not any(COURSEWORK.fullmatch(title(s)) for s in sections):
             add("coursework", "Add a short Relevant Coursework line under your school, such as Corporate Finance, Accounting and Valuation.", main["id"], "degree")
         first = next((s for s in sections if not is_summary(s)), None)
@@ -545,12 +546,13 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
     tools = set(m.lower() for m in TOOLS.findall(text))
     target = skills[0][1] if skills else None
     if not tools:
-        add("technical-skills", "Add a Technical line with the tools you use, such as Excel, PowerPoint and Capital IQ.", target and target["id"], target and "value", 2)
+        add("technical-skills", "Add a Technical line with the tools you use, such as Excel, PowerPoint and Capital IQ.", target and target["id"], target and "value")
     elif not (FINANCE_TOOLS.search(text) or len(tools - OFFICE) >= 2):
-        add("technical-skills", "Name the finance tools you use beyond Office, such as Capital IQ, FactSet, Bloomberg or financial modeling.",
-            target["id"], "value", 1, "minor")
+        add("finance-tools", "If you use finance tools beyond Office, such as Capital IQ, FactSet, Bloomberg or financial modeling, name them. "
+            "This doesn't change your score.", target["id"], "value")
     if student and not CREDENTIALS.search(text) and not LANGUAGES.search(text):
-        add("credentials", "Add any certifications (such as Bloomberg Market Concepts) or languages you speak, with your level.", target and target["id"], target and "value")
+        add("credentials", "Add any certifications (such as Bloomberg Market Concepts) or languages you speak, with your level. "
+            "This doesn't change your score.", target and target["id"], target and "value")
     items = [item.strip(" .") for _, e in interests for item in re.split(r"[,;]", e.get("value", "")) if item.strip(" .")]
     if not items:
         add("interests", "Add an Interests line with two or three specific interests. Bankers use it to start a conversation.", target and target["id"], target and "value", 1, "minor")
@@ -620,7 +622,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         item["points"] = max(0, min(item["points"], cap - spent.get(item["rule"], 0)))
         spent[item["rule"]] = spent.get(item["rule"], 0) + item["points"]
         item["points"] = int(item["points"] + 0.5)
-    found = [item for item in found if item["points"] > 0 or item["severity"] == "critical"]
+    found = [item for item in found if item["points"] > 0 or item["severity"] in ("critical", "tip")]
     found.sort(key=lambda item: (SEVERITY[item["severity"]], -item["points"], item["id"]))
     components = []
     for cid, label, maximum in COMPONENTS:
@@ -635,8 +637,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
             item.pop("nodeId")
             item.pop("field")
     total = sum(c["earned"] for c in components)
-    ceiling = min([CRITICAL_CEILING] * any(item["severity"] == "critical" for item in found)
-                  + [NO_FINANCE_CEILING] * any(item["rule"] == "no-finance" for item in found), default=None)
+    ceiling = CRITICAL_CEILING if any(item["severity"] == "critical" for item in found) else None
     not_scored = analysis.get("notScored")
     return {"score": None if not_scored else total if ceiling is None else min(total, ceiling), "notScored": not_scored,
             "ceiling": ceiling, "components": components, "findings": found, "explanation": EXPLANATION}
@@ -657,9 +658,9 @@ def _subtree(node: dict) -> list[dict]:
 
 def _summary(cid: str, findings: list[dict]) -> str:
     if not findings:
-        return {"experience": "Finance roles with action verbs and results", "education": "School, degree, graduation date, GPA and honors shown",
+        return {"experience": "Roles with action verbs and results", "education": "School, degree and graduation date shown",
                 "structure": "Standard sections in the expected order on one page", "polish": "No obvious errors found",
-                "skills": "Finance tools, credentials or languages, and specific interests", "ats": "Every line reads back from the exported PDF"}[cid]
+                "skills": "A Technical line and specific interests", "ats": "Every line reads back from the exported PDF"}[cid]
     worst = findings[0]["problem"].split(". ")[0].rstrip(".")
     more = len(findings) - 1
     return worst + (f"; {more} more {_verb(more, 'fix', 'fixes')}" if more else "")

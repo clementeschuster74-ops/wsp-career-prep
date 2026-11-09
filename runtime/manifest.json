@@ -320,8 +320,8 @@
     },
     {
       "path": "resume/banker_score.py",
-      "sourceSha256": "6ebb1995cbb348f41a079423f7d44da6916ac55ca629221bf5fcbba399af4419",
-      "packagedSha256": "6ebb1995cbb348f41a079423f7d44da6916ac55ca629221bf5fcbba399af4419"
+      "sourceSha256": "c8f2df28fd0bc1ab4165a72b921da2996486112af674230fb1e2556d0670340a",
+      "packagedSha256": "c8f2df28fd0bc1ab4165a72b921da2996486112af674230fb1e2556d0670340a"
     },
     {
       "path": "resume/quality_review.py",
