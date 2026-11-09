@@ -51,7 +51,7 @@ struct HomeTile<Trailing: View, Content: View>: View {
         .padding(.top, Space.base)
         .padding(.bottom, rows ? Space.hair : Space.base)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .homeGroupCard()
+        .homeGroupCard(.plain)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
     }
@@ -78,23 +78,27 @@ struct SectionLink: View {
     }
 }
 
-/// Home's two blues (owner, 2026-11-08: "a very light blue, some of them, and then some of them a
-/// darker blue, like the jump back in"; every corner the same, no outlines).
+/// Home's tile faces (owner, 2026-11-08): the first screen in two blues ("a very light blue, some of
+/// them, and then some of them a darker blue, like the jump back in"), the tiles under it white;
+/// every corner the same, no outlines.
 enum HomeTone {
-    /// Brand Soft: every tile.
+    /// Brand Soft: the first screen's shortcut tiles and Up next.
     case soft
     /// Jump back in's face, Prep Cyan at 16% over Surface: the next step and Jump back in.
     case deep
+    /// Surface: every tile under the first screen (HomeTile).
+    case plain
 }
 
 extension View {
-    /// A Home tile: one of the two blues, 20 pt continuous corners, no hairline.
+    /// A Home tile: its face, 20 pt continuous corners, no hairline.
     func homeGroupCard(_ tone: HomeTone = .soft) -> some View {
         background {
             let shape = RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
             switch tone {
             case .soft: shape.fill(Color.brandSoft)
             case .deep: shape.fill(Color.brand.opacity(0.16)).background(shape.fill(Color.surface))
+            case .plain: shape.fill(Color.surface)
             }
         }
     }
@@ -290,7 +294,7 @@ struct PickUpSection: View {
         }
         let pickId = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request, list: HomeRules.RESUME_LIST)?.pick?.id
         let resume = steps.first { $0.id == pickId } ?? steps[0]
-        let resumeRow = HomeRules.Quick(icon: "lucide.file-text", title: resume.title, detail: resume.detail, to: resume.action.to)
+        let resumeRow = HomeRules.Quick(icon: "lucide.file-text", title: resume.title, detail: nil, to: resume.action.to)
         let offered = Set(others.map(\.step.action.to))
         var seen = offered
         let rows = (quick + [resumeRow]).filter { seen.insert($0.to).inserted }.map(UpRow.init)
@@ -440,18 +444,17 @@ struct AchievementsSection: View {
 
 // MARK: - Your progress
 
-/// Your progress (Home.tsx): the four counts, the score trend, Weak spots and Mock interviews, each
-/// a tile, 12 pt apart (16 on iPad and Mac). By topic follows as a tile of its own.
+/// Your progress (Home.tsx): the score trend, Weak spots and Mock interviews, each a tile, 12 pt
+/// apart (16 on iPad and Mac); no counts (owner, 2026-11-08: "not necessary"). By topic follows as
+/// a tile of its own.
 struct YourProgressSection: View {
     let data: HomeData
-    let counts: HomeRules.Counts
     let weak: [Focus.WeakConcept]
     let mocks: [Progress.MockInterview]
     let spacing: CGFloat
 
     var body: some View {
         VStack(alignment: .leading, spacing: spacing) {
-            CountsGrid(counts: counts)
             ScoreTrendView(progress: data.progress)
             WeakSpots(weak: weak)
             MockHistory(mocks: mocks, role: data.role)

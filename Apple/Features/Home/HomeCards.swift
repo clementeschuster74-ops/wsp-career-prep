@@ -547,11 +547,10 @@ struct WeakSpots: View {
         self.weak = weak
     }
 
+    // Not drawn while there are none (owner, 2026-11-08: less text on Home).
     var body: some View {
-        HomeTile("Weak spots", rows: !weak.isEmpty) {
-            if weak.isEmpty {
-                EmptyRow(text: HomeRules.WEAK_EMPTY)
-            } else {
+        if !weak.isEmpty {
+            HomeTile("Weak spots", rows: true) {
                 HomeRowGroup {
                     ForEach(all ? weak : Array(weak.prefix(HomeRules.SHOWN)), id: \.concept.id) { WeakRow(weak: $0) }
                 }
@@ -560,19 +559,6 @@ struct WeakSpots: View {
                 }
             }
         }
-    }
-}
-
-/// A tile's line when it has nothing to list yet: one Callout.
-private struct EmptyRow: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .textStyle(.callout)
-            .foregroundStyle(.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -616,11 +602,10 @@ struct MockHistory: View {
         self.role = role
     }
 
+    // Not drawn before the first mock (owner, 2026-11-08: less text on Home).
     var body: some View {
-        HomeTile("Mock interviews", rows: !mocks.isEmpty) {
-            if mocks.isEmpty {
-                EmptyRow(text: HomeRules.MOCKS_EMPTY)
-            } else {
+        if !mocks.isEmpty {
+            HomeTile("Mock interviews", rows: true) {
                 HomeRowGroup {
                     ForEach(all ? mocks : Array(mocks.prefix(HomeRules.SHOWN)), id: \.id) { row($0) }
                 }

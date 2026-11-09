@@ -4,8 +4,7 @@ import SwiftUI
 // each a picture over its name and a line, then the level across the page with its bar (Home.tsx
 // `StatStrip`'s level cell), opening the level's sheet: the ladder and how it's worked out. The
 // weekly goal sits in the bar beside the streak (`WeeklyGoalBarItem`), opening its sheet: the ring
-// with − and + (5 to 50, saved at once) and the week's days. The four counts are Your progress's
-// first tile (`CountsGrid`, below).
+// with − and + (5 to 50, saved at once) and the week's days.
 //
 // Native touches: whole-tile buttons with one accessibility name, the ring easing to a new goal,
 // one haptic per step and one when the goal is reached, system sheets.
@@ -486,62 +485,5 @@ private struct WeekDots: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(letters ? "This week, day by day: \(Self.summary(week))" : "")
         .accessibilityHidden(!letters)
-    }
-}
-
-/// The four counts on quality and habit, not volume (Home.tsx `StatCell`), Your progress's first
-/// card: four cells split by hairlines, each its number over a quiet unit, opening where it's worked
-/// on. A zero number goes muted. Four across when each has room, else two by two; one at
-/// accessibility sizes.
-struct CountsGrid: View {
-    let counts: HomeRules.Counts
-
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var width: CGFloat = 0
-    @ScaledMetric(relativeTo: .body) private var cell: CGFloat = 80
-
-    var body: some View {
-        let columns = typeSize.isAccessibilitySize ? 1 : width >= cell * 4 ? 4 : 2
-        HomeGrid(columns: columns, spacing: 1) {
-            ForEach(HomeRules.statList(counts), id: \.unit) { count($0) }
-        }
-        .background(Color.cardBorder)
-        .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Your stats at a glance")
-    }
-
-    private func count(_ stat: HomeRules.Stat) -> some View {
-        Button {
-            router.openAddress(stat.to, in: catalog)
-        } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(HomeRules.count(stat.value))
-                    .textStyle(.title1)
-                    .foregroundStyle(stat.value == 0 ? Color.muted : Color.inkStrong)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                Text(verbatim: stat.unit)
-                    .textStyle(.label)
-                    .foregroundStyle(.muted)
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, Space.snug)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.brandSoft)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(stat.label)
-        .accessibilityAddTraits(.isButton)
     }
 }
