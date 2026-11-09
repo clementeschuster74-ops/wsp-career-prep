@@ -45,15 +45,6 @@ struct ResumeBankerTests {
         #expect(caption.hasPrefix(ResumeReviewView.bankerCaption + ". Held at Almost There"))
     }
 
-    @Test func noFinanceHoldsItAtShaky() {
-        let block = """
-        {"score":59,"notScored":null,"ceiling":59,"components":[],"explanation":"",
-        "findings":[{"id":"no-finance","rule":"no-finance","component":"experience","severity":"critical","problem":"None of your roles is finance work.","points":12}]}
-        """
-        let review = ResumeReview(analysis: Self.analysis(banker: block), analyzed: 0)
-        #expect(review.ceilingReason == "Held at Shaky: none of your roles is finance work.")
-    }
-
     @Test func fallsBackToTheAtsScoreWithoutTheBlock() {
         let review = ResumeReview(analysis: Self.analysis(banker: nil), analyzed: 3)
         #expect(review.banker == nil && review.ceilingReason == nil)

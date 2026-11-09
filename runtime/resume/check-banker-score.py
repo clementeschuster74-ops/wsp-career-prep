@@ -30,7 +30,8 @@ def run(resume, layout=False):
         assert c["max"] - c["earned"] == sum(f["points"] for f in result["findings"] if f["component"] == c["id"]), (c, result["findings"])
     total = sum(c["earned"] for c in result["components"])
     assert result["score"] is None or result["score"] == (total if result["ceiling"] is None else min(total, result["ceiling"])), result
-    assert all({"id", "component", "severity", "problem"} <= set(f) and f["severity"] in {"critical", "major", "minor"} for f in result["findings"])
+    assert all({"id", "component", "severity", "problem"} <= set(f) and f["severity"] in {"critical", "major", "minor", "tip"} for f in result["findings"])
+    assert all(f["points"] == 0 for f in result["findings"] if f["severity"] == "tip")
     assert "WSP" not in json.dumps(result), "visible text says Wall Street Prep in full"
     return result
 
@@ -66,6 +67,16 @@ def flags(change, rule, component, *, node_id=None, base=AVERY):
     return result, hit
 
 
+def tip(change, rule, component, *, node_id=None, base=AVERY):
+    """`change` brings a tip under `rule`, in `component`, that costs nothing: content isn't scored, only how it's shown."""
+    result = edited(change, base)
+    hit = finding(result, rule)
+    assert hit["severity"] == "tip" and hit["component"] == component and (node_id is None or hit["nodeId"] == node_id), hit
+    assert "doesn't change your score" in hit["problem"], hit
+    assert result["score"] == run(deepcopy(base))["score"], (rule, result["score"])
+    return result, hit
+
+
 def skills_section(title, value, section_id="sec-extra"):
     return {"id": section_id, "type": "skills", "title": title, "hidden": False,
             "entries": [{"id": section_id + "-row", "type": "labeled", "label": "", "value": value, "hidden": False}]}
@@ -91,7 +102,7 @@ assert laid_out["score"] == 78 and "Harrowgate" in finding(laid_out, "uneven-rol
 assert ring_score(run.ats, clean)["score"] >= 90 and 78 <= ring_score(run.ats, laid_out)["score"] <= 85
 
 # Experience: relevance, results, action verbs, first person, bullet shape and count.
-flags(set_field(MERRIDEN, "role", "Server"), "relevance", "experience", node_id=MERRIDEN)
+tip(set_field(MERRIDEN, "role", "Server"), "relevance", "experience", node_id=MERRIDEN)  # what the job was isn't scored
 # A group name is not the job: 'Analyst, Consumer & Retail' is banking work.
 assert "relevance" not in {f["rule"] for f in edited(set_field(MERRIDEN, "role", "Investment Banking Analyst, Consumer & Retail"))["findings"]}
 one_bare = edited(set_field(FIRST_BULLET, "text", "Built the model for the sell-side process"))
@@ -115,15 +126,17 @@ assert "no-bullets" in {f["rule"] for f in bare_roles["findings"]}
 nothing = edited(lambda r: r.__setitem__("sections", [s for s in r["sections"] if s["type"] != "experience"]))
 assert finding(nothing, "no-experience")["severity"] == "critical" and nothing["score"] <= NAILED - 1
 
-# No finance role anywhere: a screener stops reading, so the resume can't leave Shaky.
+# No finance role anywhere is a tip, never a cap: the student can't change the jobs they had.
 brandon = run(DEMOS["demo-03-brandon-mills"])
-assert finding(brandon, "no-finance")["severity"] == "critical" and brandon["ceiling"] == ALMOST - 1 and brandon["score"] < ALMOST
+assert finding(brandon, "no-finance")["severity"] == "tip" and brandon["ceiling"] is None
 
 # Education: school, degree, graduation date, GPA, honors, coursework, order.
-missing_gpa = flags(set_field(EDU, "gpa", ""), "gpa", "education", node_id=EDU)[1]
-mid_gpa = finding(edited(set_field(EDU, "gpa", "3.4")), "gpa")
-low_gpa = finding(edited(set_field(EDU, "gpa", "3.1/4.0")), "gpa")
-assert missing_gpa["points"] == 6 and missing_gpa["severity"] == "major" and mid_gpa["points"] == 3 and mid_gpa["severity"] == "minor" and low_gpa["points"] == 5
+# The GPA's value never changes the score (a 2.0 scores as a 4.0); under 3.5 a tip suggests leaving it off.
+tip(set_field(EDU, "gpa", ""), "gpa", "education", node_id=EDU)
+low_gpa = tip(set_field(EDU, "gpa", "2.0/4.0"), "gpa", "education", node_id=EDU)[1]
+assert "Consider leaving it off" in low_gpa["problem"], low_gpa
+tip(set_field(EDU, "gpa", "3.4"), "gpa", "education", node_id=EDU)
+assert edited(set_field(EDU, "gpa", "4.0"))["score"] == edited(set_field(EDU, "gpa", "2.0"))["score"]
 assert "gpa" not in {f["rule"] for f in edited(set_field(EDU, "gpa", "3.6"))["findings"]}
 detail_gpa = edited(lambda r: (node(r, EDU).__setitem__("gpa", ""), node(r, EDU)["details"].append({"id": "detail-gpa", "type": "detail", "label": "GPA", "value": "3.9/4.0", "hidden": False})))
 assert "gpa" not in {f["rule"] for f in detail_gpa["findings"]}, detail_gpa["findings"]
@@ -138,7 +151,7 @@ for written in ("Bachelor of Science in Finance (BS)", "Bachelor of Arts in Econ
     assert "degree-abbreviation" not in {f["rule"] for f in edited(set_field(EDU, "degree", written))["findings"]}, written
 assert finding(edited(set_field(EDU, "date", "2027")), "graduation-date")["points"] == 1
 assert finding(edited(set_field(EDU, "date", "")), "graduation-date")["points"] == 2
-flags(lambda r: node(r, EDU)["details"].pop(0), "honors", "education")
+tip(lambda r: node(r, EDU)["details"].pop(0), "honors", "education")
 flags(lambda r: node(r, EDU)["details"].pop(1), "coursework", "education")
 move_education = lambda r: r["sections"].insert(3, r["sections"].pop(1))
 flags(move_education, "education-first", "education")
@@ -201,10 +214,10 @@ flags(set_field(FIRST_BULLET, "text", "TBD"), "placeholder", "polish")
 
 # Skills and interests.
 office_only = lambda r: (node(r, "skill-69807e5ebfe7").__setitem__("value", "Excel, Word"), node(r, "sec-skills")["entries"].pop(1))  # and no Bloomberg course
-assert finding(edited(office_only), "technical-skills")["points"] == 1
+tip(office_only, "finance-tools", "skills")
 assert finding(edited(lambda r: node(r, "sec-skills").__setitem__("entries", node(r, "sec-skills")["entries"][2:])), "technical-skills")["points"] == 2
-flags(lambda r: node(r, "sec-skills").__setitem__("entries", [e for e in node(r, "sec-skills")["entries"] if e["label"] in {"Technical", "Interests"}]),
-      "credentials", "skills")
+tip(lambda r: node(r, "sec-skills").__setitem__("entries", [e for e in node(r, "sec-skills")["entries"] if e["label"] in {"Technical", "Interests"}]),
+    "credentials", "skills")
 flags(set_field("skill-9ccb5f0f5f68", "value", "Travel, music, reading"), "interests", "skills")
 flags(set_field("skill-69807e5ebfe7", "value", "Excel, PowerPoint, Capital IQ, team player"), "soft-skills", "skills")
 flags(set_field("skill-69807e5ebfe7", "value", ", ".join(f"Tool {i}" for i in range(25))), "skills-stuffing", "skills")
@@ -236,9 +249,11 @@ for resume_id, grade, result in rows:
     print(f"{resume_id:26} {grade:>5} {result['score']:>5} {band(result['score']):13} " + " | ".join(f["rule"] for f in result["findings"][:3]))
 # The graders' grades predate the layout rules (half-line bullets, uneven roles, an empty page bottom), which cost
 # most resumes several points (the owner reads the top demo as an 8, not a 10), so a 9 or 10 may land high in
-# Almost There; the bottom stays Shaky and the rank correlation below holds the order.
+# Almost There. The grades also mark down content the score leaves alone (no finance role, a low GPA), so a 3 or 4
+# whose page is well presented may reach the bottom of Almost There; a 1 or 2 stays Shaky and the rank correlation
+# below holds the order.
 for resume_id, grade, result in rows:
-    allowed = {"Shaky"} if grade <= 4 else {"Almost There", "Nailed It"} if grade >= 7 else {"Shaky", "Almost There"}
+    allowed = {"Shaky"} if grade <= 2 else {"Almost There", "Nailed It"} if grade >= 7 else {"Shaky", "Almost There"}
     assert band(result["score"]) in allowed and (grade < 9 or result["score"] >= 75), (resume_id, grade, result["score"])
 scores = {resume_id: result["score"] for resume_id, _, result in rows}
 assert scores["demo-01-avery-lin"] > scores["demo-02-mei-tanaka"] > scores["demo-03-brandon-mills"]
@@ -263,15 +278,15 @@ grade_ranks, score_ranks = ranks([g for _, g, _ in rows]), ranks([r["score"] for
 mean = (len(rows) - 1) / 2
 rho = sum((a - mean) * (b - mean) for a, b in zip(grade_ranks, score_ranks)) / (
     sum((a - mean) ** 2 for a in grade_ranks) * sum((b - mean) ** 2 for b in score_ranks)) ** 0.5
-assert rho >= 0.95, rho
+assert rho >= 0.93, rho
 print(f"Spearman rank correlation with the graders' grades: {rho:.3f}")
 # The ring's number (a fifth ATS read, four fifths this read) ranks the same way: no weak resume scores high on keywords
 # alone, and the owner's reads hold: Avery about an 80, Kayla's half page and Riley clearly low.
 ring_ranks = ranks([rings[resume_id] for resume_id, _, _ in rows])
 ring_rho = sum((a - mean) * (b - mean) for a, b in zip(grade_ranks, ring_ranks)) / (
     sum((a - mean) ** 2 for a in grade_ranks) * sum((b - mean) ** 2 for b in ring_ranks)) ** 0.5
-assert ring_rho >= 0.95 and all(rings[resume_id] <= 60 for resume_id, grade, _ in rows if grade <= 3), (ring_rho, rings)
-assert 78 <= rings["demo-01-avery-lin"] <= 85 and rings["demo-16-kayla-simmons"] < 50 and rings["demo-14-riley-novak"] < 35, rings
+assert ring_rho >= 0.95 and all(rings[resume_id] < 60 for resume_id, grade, _ in rows if grade <= 2), (ring_rho, rings)
+assert 78 <= rings["demo-01-avery-lin"] <= 85 and rings["demo-16-kayla-simmons"] < ALMOST and rings["demo-14-riley-novak"] < 50, rings  # their errors keep them Shaky
 print(f"Ring score Spearman with the graders' grades: {ring_rho:.3f}")
 print("banker score checks passed")
 
@@ -283,7 +298,7 @@ def first_role(role, org):
     return change
 for bank in ("Goldman Sachs", "Lazard", "Evercore", "JPMorgan Chase", "Moelis & Company", "Blackstone"):
     banked = edited(first_role("Summer Analyst", bank), DEMOS["demo-03-brandon-mills"])
-    assert "no-finance" not in {f["rule"] for f in banked["findings"]} and banked["ceiling"] != ALMOST - 1, bank
+    assert "no-finance" not in {f["rule"] for f in banked["findings"]}, bank
 assert finding(edited(first_role("Software Consultant", "Brightline Software"), DEMOS["demo-03-brandon-mills"]), "no-finance")
 
 # Two misspellings in one bullet are one finding that names both, charged once.

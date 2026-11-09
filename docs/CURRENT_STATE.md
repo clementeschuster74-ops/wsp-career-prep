@@ -352,7 +352,9 @@ turn carries.
 - **Resume score.** The ring, labeled "Resume score" (`ring_score` in `runtime/resume/ats_score.py`, with AI on or off) is a
   fifth ATS read and four fifths the banker's read of content and layout (`runtime/resume/banker_score.py`: page
   fill, bullet-length consistency, bullets ending on a full line, typos, unbacked skills), so a resume can't score
-  high on keywords alone; a critical banker finding caps it and says why. The ATS read (`ats_block`) is scored the
+  high on keywords alone; a critical banker finding caps it and says why. It scores presentation, never content:
+  GPA, schools, employers and how finance-related the roles are cost nothing (a 2.0 scores as a 4.0) and show only
+  as tips, such as leaving a GPA under 3.5 off. The ATS read (`ats_block`) is scored the
   way the open-source Resume-Matcher (srbhr/Resume-Matcher, Apache-2.0) does. Parse
   check (40): the exported PDF is read back by the app's own parser and compared field by field; from 100, a failed
   check costs 30/12/4 by severity (no name or email, unreadable text / headings, roles and dates / minor) and a
