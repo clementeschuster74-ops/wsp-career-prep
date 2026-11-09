@@ -3,11 +3,12 @@ import Testing
 @testable import WSPPrep
 
 /// The destinations match src/data/nav.ts `PAGES`: same ids, order and labels, but for Progress,
-/// named "Home" (owner question H1). The web's pages carry no blurbs any more.
+/// named "Home" (owner question H1). The web's pages carry no blurbs any more. An entry the web
+/// comments out (Path, hidden from its nav for now but still a page) still counts.
 struct NavTests {
     @Test func pagesMatchTheWeb() throws {
         let ts = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/data/nav.ts"), encoding: .utf8)
-        let web = ts.matches(of: /id: '([a-z-]+)',\s*label: '([^']+)'/).map {
+        let web = ts.matches(of: /id: '([a-z-]+)',\s*(?:\/\/\s*)?label: '([^']+)'/).map {
             (id: String($0.1), label: String($0.2))
         }
         #expect(web.count == 8)
