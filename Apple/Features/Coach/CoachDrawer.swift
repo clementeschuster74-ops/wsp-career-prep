@@ -165,7 +165,7 @@ struct CoachDrawer: View {
     @State private var renaming: ChatTarget?
     @State private var deleting: ChatTarget?
     @AccessibilityFocusState private var titleFocused: Bool
-    @ScaledMetric(relativeTo: .body) private var icon: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var icon: CGFloat = 20
 
     var body: some View {
         let lists = currentLists
@@ -174,7 +174,7 @@ struct CoachDrawer: View {
             header
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    place("New chat", icon: "lucide.square-pen", selected: router.paths[.coach, default: []].isEmpty) {
+                    place("New chat", icon: "lucide.square-pen", selected: false) {
                         CoachMode.inPlace { newConversation() }
                     }
                     place("Study sessions", icon: "lucide.book-open", selected: router.paths[.coach]?.last == SessionLists.library) {
@@ -219,9 +219,11 @@ struct CoachDrawer: View {
             // The profile at the foot in the system's bottom bar, so the list fades under it
             // instead of being cut at a line (the Whole Words Rule).
             .safeAreaBar(edge: .bottom, spacing: 0) {
+                // ChatGPT's foot: a hairline over a compact profile row.
                 ProfileButton(inSidebar: true, asSheet: true)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 6)
+                    .overlay(alignment: .top) { Rectangle().fill(.sidebarBorder).frame(height: 1) }
             }
         }
         // The keyboard (Rename's field) slides over the drawer rather than squeezing it.
@@ -277,25 +279,25 @@ struct CoachDrawer: View {
         .help(label)
     }
 
-    /// New chat and the libraries: a 22 pt icon and the name in 17 pt, the current one on Row Tint,
+    /// New chat and the libraries: a 20 pt icon and the name in 16 pt, the library you are on on Row Tint,
     /// as ChatGPT's neutral highlight (owner, 2026-10-23: no blue blocks).
     private func place(_ title: String, icon symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button {
             close()
             action()
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 Image(icon: symbol)
                     .font(.system(size: icon, weight: .semibold))
                     .foregroundStyle(.inkStrong)
                     .frame(width: icon)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.inter(.regular, size: 17, relativeTo: .body))
+                    .font(.inter(.regular, size: 16, relativeTo: .body))
                     .foregroundStyle(.inkStrong)
             }
             .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .background(selected ? Color.row : .clear, in: .rect(cornerRadius: 14, style: .continuous))
             .contentShape(.rect)
         }
@@ -331,7 +333,7 @@ struct CoachDrawer: View {
                         // them with "…".
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                         .padding(.leading, 12)
                         .padding(.trailing, row.kind == .chat ? 0 : 12)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
