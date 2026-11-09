@@ -95,7 +95,6 @@ struct CoachStartView: View {
     @Environment(LearnerStore.self) private var learner
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.shellNewConversation) private var newConversation
     @Environment(ChatModel.self) private var chat
     #if os(iOS)
     @Environment(\.openCoachDrawer) private var openDrawer
@@ -178,11 +177,16 @@ struct CoachStartView: View {
                 ToolbarItem(placement: .principal) { centredSwitch }
                     .sharedBackgroundVisibility(.hidden)
             }
-            // ChatGPT's corner: on the Chat tab, Temporary chat; New chat is in the drawer.
-            if tab == .chat {
-                TemporaryChatItem(on: chat.temporary) { chat.setTemporary(!chat.temporary) }
-            } else if let newConversation {
-                NewConversationItem(action: newConversation)
+            // ChatGPT's corner while nothing is sent: Temporary chat, on both tabs; on Study it opens
+            // a temporary Chat (owner, 2026-11-09). New chat comes once something is sent (the
+            // Chat's and a session's bars) and is always in the drawer.
+            TemporaryChatItem(on: temporary) {
+                if tab == .chat {
+                    chat.setTemporary(!chat.temporary)
+                } else {
+                    showTab(.chat)
+                    chat.setTemporary(true)
+                }
             }
             #if os(iOS)
             // iPhone: ChatGPT's sidebar button, opening the Chats drawer; iPad and Mac have the

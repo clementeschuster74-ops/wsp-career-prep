@@ -839,9 +839,10 @@ extension EnvironmentValues {
 
 // MARK: - AI Coach toolbar (iPhone)
 
-/// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen: the start
-/// screen's toolbar and `coachBreadcrumb`'s, except the Chat's, which has New chat (iPhone: the
-/// compact shell sets `shellNewConversation`; at regular width it is nil and the sidebar has it).
+/// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen once something
+/// is sent: `coachBreadcrumb`'s toolbar, except the Chat's, which has New chat; the start screen has
+/// Temporary chat instead (iPhone: the compact shell sets `shellNewConversation`; at regular width
+/// it is nil and the sidebar has it).
 /// `spaced` puts a fixed spacer before it where a screen's own controls come first, so it keeps its
 /// own glass button instead of sharing theirs (iOS 26 groups adjacent bar items); with nothing
 /// before it there is no spacer, so no stray gap.
