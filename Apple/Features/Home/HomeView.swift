@@ -349,7 +349,7 @@ private struct HomePage: View {
     }
 
     private var progress: some View {
-        YourProgressSection(data: data, counts: tiles.counts, weak: tiles.weak, mocks: tiles.mocks, spacing: tileGap)
+        YourProgressSection(data: data, weak: tiles.weak, mocks: tiles.mocks, spacing: tileGap)
     }
 
     private var topics: some View {

@@ -239,7 +239,7 @@ Prep Cyan is the app's tint (`AccentColor`), so system controls and links pick i
 ### Named Rules
 
 **The Highlighter Rule.** Prep Cyan marks what is selected or current; Progress Green marks what is
-done, understood or improving (the Mastered crown keeps its own cyan mark color). Neither is a large fill or a decorative wash, except Home's blue tiles (The Real Container Rule). Green never
+done, understood or improving (the Mastered crown keeps its own cyan mark color). Neither is a large fill or a decorative wash, except Home's first-screen blue tiles (The Real Container Rule). Green never
 marks selection, links or the focus ring.
 
 **The Token Rule.** Colors only through the `Token` styles (`.ink`, `.muted`, `.brand`, …), never a
@@ -289,14 +289,17 @@ from weight and size, never a new face or a fixed size that ignores Dynamic Type
 **The Real Container Rule.** A container marks a real object, boundary or state: the question card,
 sheets, menus, charts. No panels inside panels, no boxed rows, no floating dashboard tiles. Home is
 the one exception: a compact bento (owner, 2026-10-29, "make it bento style", replacing "Hero +
-sections"). Every Home tile is blue, with 20 pt corners and no outline (owner, 2026-11-08: "a very
-light blue, some of them, and then some of them a darker blue, like the jump back in"; "all the
-corners the same"): Brand Soft for every tile, and Jump back in's deeper face (Prep Cyan at 16% over
-Surface) for the two that lead, Your next step and Jump back in (`homeGroupCard(.soft | .deep)`).
+sections"). Every Home tile has 20 pt corners and no outline (owner, 2026-11-08: "all the corners
+the same"). The first screen is blue ("a very light blue, some of them, and then some of them a
+darker blue, like the jump back in"): Jump back in's deeper face (Prep Cyan at 16% over Surface) for
+Your next step and Jump back in, Brand Soft for the shortcuts and Up next. Every tile under it is
+white Surface (owner, 2026-11-08), and quiet: a tile with nothing to show yet (Score trend, Weak
+spots, Mock interviews) is not drawn, a row says one thing, and a topic not started is its name and
+a chevron (`homeGroupCard(.soft | .deep | .plain)`).
 First the hero, Your next step, its
 five stages as small icons with no line between them; then the weekly goal and the level as two
-half tiles; then full-width tiles (Up next, Pick up where you left off, Upcoming dates, the four
-counts, Score trend, Weak spots, Mock interviews, By topic, Achievements). Every tile names itself
+half tiles; then full-width tiles (Up next, Pick up where you left off, Upcoming dates, Score
+trend, Weak spots, Mock interviews, By topic, Achievements). Every tile names itself
 inside, Title 2 at its top with at most one action at the end; there are no headings between
 tiles. List rows are words only (no row icons), and run to the tile's edges between hairlines. On
 iPad and Mac a main column (the hero, Up next, Pick up where you left off, the progress tiles, By

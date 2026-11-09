@@ -6,8 +6,8 @@ import SwiftUI
 // date after. Each is a row in one tile: a date tile (the month over the day) for a firm
 // date, the calendar glyph in the tile for a bank at an interview stage, the stage in Prep Cyan.
 // Every date is added and edited in one small form (what, when, and the firm): an interview sets
-// the study plan's, the others go in the tracker. Without an interview its row is the Prep Cyan
-// words to add one, and with no banks the list sends the student to the tracker to star some.
+// the study plan's, the others go in the tracker. Without an interview there is no row: the
+// heading's Add starts with one. With no banks the list sends the student to the tracker to star some.
 //
 // Native touches: the form is a system Form in a sheet (iPhone) or popover (iPad and Mac), with
 // Cancel and Save in its bar and Delete as a destructive row; one success haptic on Save.
@@ -38,7 +38,8 @@ struct UpcomingSection: View {
         let listed = all.filter { !($0.interviewing != nil && !goals.bank.isEmpty && UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(goals.bank)) }
         HomeTile("Upcoming dates", rows: true) {
             SectionLink(title: "Add") {
-                form = UpcomingRules.Draft(kind: .closes, firm: "", date: "")
+                // With no interview yet, Add starts with one (owner, 2026-11-08: one Add, less text).
+                form = UpcomingRules.Draft(kind: goals.interviewDate == nil ? .interview : .closes, firm: "", date: "")
             }
             .accessibilityLabel("Add a date")
         } content: {
@@ -94,15 +95,15 @@ struct UpcomingSection: View {
         return .glyph("lucide.calendar-days")
     }
 
-    /// The interview the plan works toward: the bank (or "Your interview"), the day with how long
-    /// until it, and the plan's row under a hairline; or the words to add one, or to update the date
-    /// once it has passed.
+    /// The interview the plan works toward: the bank (or "Your interview"), how long until it, and
+    /// the plan's row under a hairline; or the words to update the date once it has passed.
     @ViewBuilder private func interview(goals: GoalsStore.Goals, days: Int?) -> some View {
         if let date = goals.interviewDate, let days, days >= 0 {
             let name = goals.bank.isEmpty ? "Your interview" : goals.bank
             let when = UpcomingRules.day(date, weekday: true)
             VStack(spacing: 0) {
-                DateRow(face: .date(date), title: name, detail: "\(when) · \(UpcomingRules.countdown(days))") {
+                // The tile shows the day; the line only how soon.
+                DateRow(face: .date(date), title: name, detail: days < 2 ? UpcomingRules.countdown(days) : "In \(days) days") {
                     form = UpcomingRules.Draft(source: .interview, kind: .interview, firm: goals.bank, date: date)
                 }
                 .accessibilityLabel("\(name), \(when), \(UpcomingRules.countdown(days))")
@@ -119,25 +120,6 @@ struct UpcomingSection: View {
             ) {
                 form = UpcomingRules.Draft(source: .interview, kind: .interview, firm: goals.bank, date: date)
             }
-        } else {
-            Button {
-                form = UpcomingRules.Draft(kind: .interview, firm: "", date: "")
-            } label: {
-                HStack(spacing: 14) {
-                    Image(icon: "lucide.calendar-days")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(.iconMuted)
-                        .frame(width: 22)
-                        .accessibilityHidden(true)
-                    Text("Add your interview")
-                        .textStyle(.title)
-                        .foregroundStyle(.brand)
-                }
-                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .padding(.horizontal, Space.base)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
         }
     }
 
@@ -332,7 +314,9 @@ enum UpcomingRules {
     static func line(_ b: Bank, now: Double = Progress.now()) -> String? {
         if let stage = b.interviewing { return stage.label }
         if let next = b.next {
-            return "\(next.kind == .opens ? "Opens" : "Closes") \(day(next.date)) · \(countdown(GoalsStore.daysUntil(next.date, now)))"
+            // The tile beside it shows the day, so the line says only how soon.
+            let n = GoalsStore.daysUntil(next.date, now)
+            return "\(next.kind == .opens ? "Opens" : "Closes") \(n == 0 ? "today" : n == 1 ? "tomorrow" : "in \(n) days")"
         }
         return b.open ? "Open" : nil
     }

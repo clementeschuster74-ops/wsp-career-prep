@@ -53,7 +53,9 @@ private struct TopicRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            next(NextStep.topicAction(t))
+            // Not started: the row opens the topic, so a chevron, not "Practice" on every row
+            // (owner, 2026-11-08: less text).
+            if HomeRules.started(t) { next(NextStep.topicAction(t)) } else { HomeChevron() }
         }
         .padding(.horizontal, Space.base)
         .padding(.vertical, Space.snug)

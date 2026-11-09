@@ -352,8 +352,6 @@ enum HomeRules {
         all ? "Show fewer" : "Show all \(count)"
     }
 
-    nonisolated static let WEAK_EMPTY = "None right now."
-    nonisolated static let MOCKS_EMPTY = "None yet."
 
     /// The weak spot's topic, by its short name ("Accounting").
     nonisolated static func weakMeta(_ w: Focus.WeakConcept, in catalog: Catalog) -> String {
