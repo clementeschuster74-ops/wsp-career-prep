@@ -1,0 +1,61 @@
+{
+  "title": "Welcome, redesigned",
+  "question": "Three structures for the first-run Welcome (name, role, interview date, then Home). Lock one, steer it, or re-roll.",
+  "options": [
+    {
+      "id": "term-sheet",
+      "label": "The term sheet",
+      "kicker": "THE ROLL",
+      "lineage": "deal term sheets and engagement letters",
+      "thesis": "Setup is one crisp document the student fills in line by line, then signs to start.",
+      "palette": ["#f6f8f9", "#ffffff", "#0f1318", "#06709e", "#e3f1f8"],
+      "materials": ["one white sheet on Paper", "hairline rules", "a drawn cyan signature stroke"],
+      "viewport": "A single sheet fills the screen: Prepared for, the name typed at Display size on its own rule, Desk and Superday lines waiting dimmed below, one ink pill at the thumb.",
+      "risk": "Reads as paperwork if any line asks for more than one tap; three lines, no more.",
+      "wireframe": {"cols": 6, "rows": 13, "regions": [
+        {"label": "logo", "x": 0, "y": 0, "w": 3, "h": 1},
+        {"label": "Prepared for: name (Display)", "x": 0, "y": 2, "w": 6, "h": 3, "accent": true},
+        {"label": "Desk: role", "x": 0, "y": 5, "w": 6, "h": 2},
+        {"label": "Superday: date", "x": 0, "y": 7, "w": 6, "h": 2},
+        {"label": "signature line", "x": 0, "y": 9, "w": 4, "h": 1},
+        {"label": "Sign and start", "x": 0, "y": 11, "w": 4, "h": 2, "accent": true}
+      ]}
+    },
+    {
+      "id": "say-it",
+      "label": "Say it out loud",
+      "lineage": "the app's own voice orb and principle one",
+      "thesis": "The first thing the app asks is to hear you: say your name, and the practice has already begun.",
+      "palette": ["#0f1318", "#1b2025", "#f2f4f6", "#86d3f7", "#06709e"],
+      "materials": ["the breathing voice orb", "live transcript type", "typing as the quiet fallback"],
+      "viewport": "The orb centred and breathing, Say your name in Headline above it, the transcript writing itself beneath; Type instead sits small at the foot.",
+      "risk": "A microphone prompt on the first screen can feel abrupt; typing must be one tap away and never second-class.",
+      "wireframe": {"cols": 6, "rows": 13, "regions": [
+        {"label": "Say your name", "x": 0, "y": 1, "w": 6, "h": 2},
+        {"label": "voice orb", "x": 1, "y": 3, "w": 4, "h": 5, "accent": true},
+        {"label": "live transcript", "x": 0, "y": 8, "w": 6, "h": 2},
+        {"label": "Type instead", "x": 0, "y": 11, "w": 3, "h": 1},
+        {"label": "Continue", "x": 3, "y": 11, "w": 3, "h": 2, "accent": true}
+      ]}
+    },
+    {
+      "id": "bound-book",
+      "label": "The bound prep book",
+      "lineage": "the WSP Red Book as a physical object",
+      "thesis": "Your prep arrives as a bound book with your name on the cover; the role picks its chapters and the date ties the ribbon.",
+      "palette": ["#0f1318", "#1f242b", "#c2c9d0", "#86d3f7", "#f6f8f9"],
+      "materials": ["ink cloth cover", "debossed name", "a cyan ribbon bookmark", "page edges"],
+      "viewport": "A dark cloth cover nearly fills the screen, the Wall Street Prep mark debossed at the top, the student's name pressing into the cloth as they type; the cover opens to the chapters.",
+      "risk": "Skeuomorphic; the cover-open motion must be fast and calm, and Reduce Motion gets a crossfade.",
+      "wireframe": {"cols": 6, "rows": 13, "regions": [
+        {"label": "cover (ink cloth)", "x": 0, "y": 0, "w": 6, "h": 10, "accent": true},
+        {"label": "debossed name", "x": 1, "y": 5, "w": 4, "h": 2},
+        {"label": "ribbon", "x": 4, "y": 0, "w": 1, "h": 4},
+        {"label": "Open your book", "x": 0, "y": 11, "w": 4, "h": 2}
+      ]}
+    }
+  ],
+  "reroll": true,
+  "steer": true,
+  "buildPath": {"value": "code"}
+}
