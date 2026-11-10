@@ -57,6 +57,9 @@ export function practiceDays(p: Progress) {
 // every place that shows a streak agrees. `freeze` false counts plain runs (the daily puzzle).
 export const FREEZE_EVERY = 7
 export const FREEZE_MAX = 2
+// The streak's fire builds with the run: stage 1, an ember, from the first day, then one stage up
+// every ten days in a row until the eleventh at a hundred; 0 with no run. Home draws them.
+export const flameStage = (run: number) => (run < 1 ? 0 : Math.min(1 + Math.floor(run / 10), 11))
 export function streakState(days: ReadonlySet<string>, now = Date.now(), freeze = true) {
   const today = new Date(now)
   const todayKey = dayKey(today.getTime())

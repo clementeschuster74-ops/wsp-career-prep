@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import {
   dayKey,
+  flameStage,
   practiceStats,
   practiceDays,
   practiceThisWeek,
@@ -100,4 +101,10 @@ test('a week in a row earns a streak freeze, and a missed day spends it so the r
   })
   // Plain runs (the daily puzzle) never freeze
   expect(streaks(days, at, false)).toEqual({ current: 2, longest: 7 })
+})
+
+test('the fire steps up every ten days in a row, up to a hundred', () => {
+  expect([0, 1, 9, 10, 19, 20, 99, 100, 365].map(flameStage)).toEqual([
+    0, 1, 1, 2, 2, 3, 10, 11, 11,
+  ])
 })

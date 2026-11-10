@@ -5,6 +5,10 @@
 /* Shared WSP workspace: cool blue-grey working surfaces, a cyan accent (Scott's brand family,
    darkened for contrast) and green kept for progress only. */
 @theme {
+  /* One corner for every card: tiles, panels, the hero, boxed lists. Menus, popovers and dialogs float
+     at 12px; rows and fields inside a card are 8px. */
+  --radius-card: 16px;
+
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Nunito', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
@@ -267,34 +271,25 @@ select {
   --workspace-gutter: clamp(28px, 3.5vw, 64px);
   padding-inline: var(--workspace-gutter);
 }
+/* Home is a dashboard: narrower gutters, so its cards take more of the window */
+.app-workspace:has(> .home) {
+  --workspace-gutter: clamp(12px, 2.25vw, 44px);
+}
 /* Pages share one 1120px column; a question's page sets its own (question-main), a page of rows
    to read down (Your path, Achievements) a narrower one, and a spreadsheet (Applications) a wider
    one. */
 .app-workspace > .mx-auto:where(:not(.question-detail, .page-narrow, .page-wide)) {
   max-width: 1120px;
 }
-/* Home scales up on a big full-screen window, so its type and tiles keep their proportion rather
-   than small text in tall cards. */
+/* A short laptop window (1280x720): Home drops one Up next row and the achievements count, so the
+   first screen ends at the end of its cards rather than cut at its bottom edge. */
+@custom-variant short (@media (min-width: 901px) and (max-height: 760px));
+/* Home scales up to fill a tall window (useFitZoom in Home.tsx sets --home-zoom), so the first
+   screen's cards end near its bottom edge rather than over an empty band, and its type and tiles
+   keep their proportion. */
 .home {
   --home-zoom: 1;
   zoom: var(--home-zoom);
-}
-@media (min-width: 1680px) and (min-height: 960px) {
-  .home {
-    --home-zoom: 1.12;
-  }
-}
-@media (min-width: 1880px) and (min-height: 1040px) {
-  .home {
-    --home-zoom: 1.25;
-  }
-}
-/* A short laptop window (1280x720): Study drops its fifth row so the second row of cards ends
-   inside the first screen rather than cut at its bottom edge */
-@media (min-width: 901px) and (max-height: 760px) {
-  .home .study-list > li:nth-child(n + 5) {
-    display: none;
-  }
 }
 /* Home's playful look: bold rounded Nunito for the greeting, card titles and big numbers, and
    rounder cards. The navy and bright cyan are the app's dark theme (.dark above). */
@@ -317,23 +312,209 @@ select {
 .home .next-hero-title {
   font-weight: 900;
 }
-.home section.rounded-xl {
-  border-radius: 16px;
+.home section.rounded-card:where(.pb-5) {
   padding-bottom: 16px;
 }
 /* On the navy, cards get a faint top light and a soft drop so they sit above the page */
-.dark .home section.rounded-xl {
+.dark .home section.rounded-card.bg-surface {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 45%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.045),
     0 1px 2px rgb(0 0 0 / 0.25),
     0 10px 24px -14px rgb(0 0 0 / 0.6);
 }
-.streak-pill {
-  border: 1px solid var(--color-card-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  padding: 0 6px;
+/* The streak fire (StreakFlame): three tones, grey until today is practiced, lit while its button
+   is hovered or its details are open. Out, with no run, it is a faint hollow outline. `data-heat`
+   picks the tones, `data-glow` the halo and `data-motion` how it moves; its sparks and licks rise. */
+.streak-flame {
+  flex-shrink: 0;
+  overflow: visible;
+  --wood: #a2683a;
+  --bark: #6f4324;
+  --wood-end: #ecc08a;
+}
+.streak-flame[data-heat='1'] {
+  --tone-1: var(--color-tier-always);
+  --tone-2: var(--color-accent-amber);
+  --tone-3: #ffe9a3;
+}
+.streak-flame[data-heat='2'] {
+  --tone-1: var(--color-accent-orange);
+  --tone-2: #fbbf24;
+  --tone-3: #fff6cf;
+}
+.streak-flame[data-heat='3'] {
+  --tone-1: #f4511e;
+  --tone-2: #ffb020;
+  --tone-3: #fffbe6;
+}
+.streak-flame[data-heat='4'] {
+  --tone-1: var(--color-accent-blue);
+  --tone-2: #22d3ee;
+  --tone-3: #f0fdff;
+}
+.streak-flame * {
+  transition:
+    fill 150ms,
+    stroke 150ms,
+    opacity 150ms;
+}
+/* What moves, moves about its own base */
+.streak-flame :is(.tone-1, .tone-2, .tone-3, .spark, .lick) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.streak-flame .out {
+  fill: none;
+  stroke: var(--color-icon-faint);
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.streak-flame :is(.branch, .grain) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.streak-flame .branch {
+  stroke-width: 3;
+}
+.streak-flame .fork {
+  stroke-width: 2.2;
+}
+.streak-flame .grain {
+  stroke-width: 0.8;
+}
+.streak-flame .tone-1 {
+  fill: color-mix(in srgb, var(--color-icon-faint) 35%, transparent);
+}
+.streak-flame .tone-2 {
+  fill: color-mix(in srgb, var(--color-icon-faint) 55%, transparent);
+}
+.streak-flame .tone-3 {
+  fill: var(--color-icon-faint);
+}
+/* Unlit wood, in greys that cover what is behind them */
+.streak-flame {
+  --wood-grey: color-mix(in srgb, var(--color-icon-faint) 60%, var(--color-page));
+  --bark-grey: color-mix(in srgb, var(--wood-grey) 70%, black);
+}
+.streak-flame .wood {
+  fill: var(--wood-grey);
+}
+.streak-flame .bark {
+  fill: var(--bark-grey);
+}
+.streak-flame .wood-end {
+  fill: color-mix(in srgb, var(--wood-grey) 50%, white);
+}
+.streak-flame .branch {
+  stroke: var(--wood-grey);
+}
+.streak-flame :is(.grain, .behind .branch) {
+  stroke: var(--bark-grey);
+}
+.streak-flame .spark {
+  fill: var(--tone-2);
+}
+.streak-flame .lick {
+  fill: var(--tone-1);
+}
+.streak-flame:not([data-lit]) :is(.spark, .lick) {
+  opacity: 0;
+}
+:is(button:hover, button[aria-expanded='true']) > .streak-flame .out {
+  stroke: var(--color-ink-strong);
+  opacity: 1;
+}
+:is(
+  .streak-flame[data-lit],
+  button:hover > .streak-flame,
+  button[aria-expanded='true'] > .streak-flame
+) {
+  .tone-1 {
+    fill: var(--tone-1);
+  }
+  .tone-2 {
+    fill: var(--tone-2);
+  }
+  .tone-3 {
+    fill: var(--tone-3);
+  }
+  .wood {
+    fill: var(--wood);
+  }
+  .bark {
+    fill: var(--bark);
+  }
+  .wood-end {
+    fill: var(--wood-end);
+  }
+  .branch {
+    stroke: var(--wood);
+  }
+  :is(.grain, .behind .branch) {
+    stroke: var(--bark);
+  }
+}
+.streak-flame[data-lit][data-glow='1'] {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tone-1) 65%, transparent));
+}
+.streak-flame[data-lit][data-glow='2'] {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--tone-1) 80%, transparent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .streak-flame[data-lit][data-motion='sway'] .tone-1 {
+    animation: flame-sway 2.4s ease-in-out infinite;
+  }
+  .streak-flame[data-lit][data-motion='sway'] .tone-2 {
+    animation: flame-sway 1.9s ease-in-out infinite reverse;
+  }
+  .streak-flame[data-lit][data-motion='lash'] .tone-1 {
+    animation: flame-lash 1.6s ease-in-out infinite;
+  }
+  .streak-flame[data-lit][data-motion='lash'] .tone-2 {
+    animation: flame-lash 1.25s ease-in-out infinite reverse;
+  }
+  .streak-flame[data-lit][data-motion='lash'] .tone-3 {
+    animation: flame-sway 1s ease-in-out infinite;
+  }
+  .streak-flame[data-lit] :is(.spark, .lick) {
+    animation: flame-spark 1.6s ease-out infinite;
+    animation-delay: calc(var(--i) * -0.45s);
+  }
+}
+@keyframes flame-sway {
+  35% {
+    transform: skewX(-2.5deg) scaleY(1.04);
+  }
+  70% {
+    transform: skewX(2.5deg) scaleY(0.97);
+  }
+}
+@keyframes flame-lash {
+  20% {
+    transform: skewX(-3.5deg) scaleY(1.05);
+  }
+  45% {
+    transform: skewX(2deg) scaleY(0.97);
+  }
+  70% {
+    transform: skewX(4deg) scaleY(1.04);
+  }
+}
+@keyframes flame-spark {
+  0% {
+    transform: translateY(8px) scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-6px) scale(1);
+    opacity: 0;
+  }
 }
 .xp-bar .meter-fill {
   box-shadow: 0 0 10px color-mix(in srgb, var(--color-meter) 70%, transparent);
@@ -342,6 +523,42 @@ select {
 .next-hero {
   background: #0b3350;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+/* The log-in's art. On a phone or tablet it is a banner (this box); a scrim toward its empty side
+   keeps the logo clear. From 1024px the art spans the page behind the log-in's card: scrims at
+   the top and bottom keep the logo and the line under the student clear, and the page takes the
+   art's own navy while it loads, in either theme. */
+.login-art {
+  background: #0a2444;
+}
+.login-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 45%, rgb(6 18 40 / 0.55) 100%);
+  pointer-events: none;
+}
+/* What a step's pinned buttons fade into: the page, or from 1024px the card they sit in */
+.welcome-card {
+  --welcome-bg: var(--color-page);
+}
+@media (min-width: 1024px) {
+  .login-page {
+    background: #06142c;
+  }
+  .login-art {
+    background: none;
+  }
+  .login-art::after {
+    background:
+      linear-gradient(180deg, rgb(6 18 40 / 0.6) 0%, transparent 18%),
+      linear-gradient(0deg, rgb(6 18 40 / 0.94) 0%, rgb(6 18 40 / 0.66) 22%, transparent 44%);
+  }
+  .welcome-card {
+    --welcome-bg: var(--color-surface);
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+  }
 }
 /* The art spans the card; its left side is plain background, so the text sits on it. A scrim
    from the left keeps the text clear where a narrow card brings the student in under it. */
@@ -655,7 +872,7 @@ select {
   min-width: 0;
   padding: 12px 16px;
   border: 1px solid var(--color-card-border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   text-align: left;
 }
@@ -1001,7 +1218,7 @@ select {
   width: 100%;
   min-height: 48px;
   padding: 6px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   font-size: 15px;
   text-align: left;
   color: var(--color-ink-strong);
@@ -1220,7 +1437,7 @@ select {
 /* Study's page: rows in one bordered list, and 2-column cards. */
 .study-list {
   border: 1px solid var(--color-card-border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   overflow: hidden;
 }
@@ -1280,7 +1497,7 @@ select {
   gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--color-card-border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--color-card);
   text-align: left;
   transition:

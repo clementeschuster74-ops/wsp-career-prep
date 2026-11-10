@@ -216,7 +216,7 @@ export function LessonCard({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-full w-full items-center gap-3 rounded-xl border border-card-border bg-card p-4 text-left transition-colors hover:border-card-border-hover hover:bg-row"
+      className="flex h-full w-full items-center gap-3 rounded-card border border-card-border bg-card p-4 text-left transition-colors hover:border-card-border-hover hover:bg-row"
     >
       {icon}
       <span className="min-w-0 flex-1 text-[15px] leading-snug font-medium text-ink-strong">

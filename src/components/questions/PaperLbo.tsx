@@ -40,7 +40,7 @@ const elapsed = (t: Timer, now: number) =>
 const halt = (t: Timer, status: 'paused' | 'stopped'): Timer =>
   t.status === 'idle' ? t : { status, ms: elapsed(t, performance.now()), since: null }
 
-const card = 'rounded-2xl border border-card-border bg-surface'
+const card = 'rounded-card border border-card-border bg-surface'
 const action = 'min-h-11 rounded-lg px-5 text-[14px]'
 
 // The Paper LBO, Questions' last tab: a fictional buyout to work in your head. One wide card: the

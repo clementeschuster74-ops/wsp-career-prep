@@ -700,7 +700,7 @@ export function SetupThread({ turns }: { turns: SetupTurn[] }) {
             </p>
           </div>
         ) : t.from === 'answered' ? (
-          <div key={i} className="rounded-xl border border-card-border-hover px-4 py-3">
+          <div key={i} className="rounded-card border border-card-border-hover px-4 py-3">
             <p className="text-[13px] text-muted">{t.question}</p>
             <p className="mt-0.5 text-[15px] text-ink-strong">
               {t.skipped ? `Skipped: ${t.answer}` : t.answer}

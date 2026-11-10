@@ -130,7 +130,7 @@ export function PathMap({
 // some are Shaky. The words for all of it are for screen readers.
 function Banner({ stage, n, here }: { stage: Stage; n: number; here: boolean }) {
   return (
-    <div className="sticky top-[calc(var(--app-nav-height,0px)+12px)] z-10 flex items-center gap-4 rounded-xl bg-[linear-gradient(45deg,var(--color-path-banner)_90%,var(--color-path-done))] px-5 py-4 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.18)]">
+    <div className="sticky top-[calc(var(--app-nav-height,0px)+12px)] z-10 flex items-center gap-4 rounded-card bg-[linear-gradient(45deg,var(--color-path-banner)_90%,var(--color-path-done))] px-5 py-4 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.18)]">
       <div className="min-w-0 flex-1">
         <h2 id={`${stage.id}-title`} className="text-[19px] leading-snug font-bold">
           {stage.name}

@@ -54,7 +54,7 @@ export function AchievementsCard({ className }: { className?: string }) {
         </button>
       }
     >
-      <p className="text-[16px] text-card-body tabular-nums">
+      <p className="text-[16px] text-card-body tabular-nums short:hidden">
         <span className="stat-number text-[30px] leading-9 text-ink-strong">{earned.length}</span>
         {` of ${badges.length}`}
       </p>
@@ -157,7 +157,7 @@ function Tile({ b }: { b: ReturnType<typeof badgeStatus>[number] }) {
       ? `${Math.min(b.have ?? 0, b.need)} of ${b.need}`
       : 'Not yet'
   return (
-    <div className="relative flex w-full flex-col items-center rounded-xl border border-card-border bg-surface px-3 pt-6 pb-4 text-center">
+    <div className="relative flex w-full flex-col items-center rounded-card border border-card-border bg-surface px-3 pt-6 pb-4 text-center">
       <BadgeInfo name={b.name} detail={b.detail} />
       <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} />
       <span

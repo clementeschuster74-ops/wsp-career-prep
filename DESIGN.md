@@ -67,6 +67,7 @@ rounded:
   sm: '6px'
   md: '8px'
   lg: '12px'
+  card: '16px'
   full: '9999px'
 spacing:
   gutter: 'clamp(28px, 3.5vw, 64px)'
@@ -255,8 +256,10 @@ floats over the page".
 
 ## Shapes
 
-Gently rounded and consistent: small controls and fields at 6px, most containers at 8px, larger
-panels and composers at 10 to 12px. Text buttons, pills and avatars are fully round: every filled and
+Gently rounded and consistent: small controls and fields at 6px, rows and boxes inside a card at
+8px, composers and anything that floats (menus, popovers, dialogs) at 10 to 12px. Every card (tile,
+panel, hero, boxed list) has one corner, 16px: `rounded-card` (`--radius-card` in `src/index.css`);
+never a one-off radius on a card. Text buttons, pills and avatars are fully round: every filled and
 outlined button is a pill, one shape with the rounded AI composer. Borders are 1px hairlines;
 the selected tab is a 2px Prep Cyan underline, not a filled pill.
 
@@ -588,8 +591,13 @@ reading order:
 
 **Practice streak** sits in the app's top bar, as Duolingo shows it: on phones and tablets the
 closed menu bar's right end (the sidebar keeps an element for it), else the greeting row. It is
-Scott's flame and the run as a bold tabular number, a 44px pill: the flame is coral and the number
-Ink Strong once today is practiced, both grey until then and at 0. It opens a popover (a modal
+Scott's flame and the run as a bold tabular number, a 44px target with no outline. The flame has
+three tones and builds like a real fire as the run grows: an ember from the first day, then a step
+up every ten days in a row (a weak flame, a full flame, a fire with side tongues that sways and
+throws sparks, the fire on a branch, on crossed branches, a blaze, a blaze on two crossed logs)
+until, at a hundred days, a bigger, blue blaze on the logs (still under reduced motion). The fire's
+base sits behind its wood, so it burns on it. At 0 it is out, a faint hollow outline. Flame and
+number are grey until today is practiced, and light on hover. It opens a popover (a modal
 dialog over a clear backdrop, placed under it; scrolling, resizing, a click outside or Escape
 closes it and focus returns): the run, Best, the last seven days as dated tiles (Progress Green
 when practiced, today outlined in ink until it is) and, unless today is done, the nudge to the next

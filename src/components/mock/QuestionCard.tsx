@@ -102,7 +102,7 @@ export function QuestionCard({
       aria-busy={busy || undefined}
       inert={busy}
       className={cn(
-        'enter-rise mb-2 rounded-xl border border-card-border-hover bg-surface p-2 transition-opacity',
+        'enter-rise mb-2 rounded-card border border-card-border-hover bg-surface p-2 transition-opacity',
         busy && 'opacity-50',
       )}
     >
