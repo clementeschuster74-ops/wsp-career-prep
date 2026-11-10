@@ -2,9 +2,7 @@ import {
   BankIcon,
   ChartBarIcon,
   ChartLineUpIcon,
-  ChatsCircleIcon,
   FactoryIcon,
-  FlameIcon,
   HandshakeIcon,
   IdentificationCardIcon,
   LightningIcon,
@@ -24,7 +22,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -89,15 +86,15 @@ import heroArt from '@/assets/home/next-step-hero.webp'
 import { AchievementsCard, AllAchievements } from './Achievements'
 import { PathMap } from './PathMap'
 import { itemName } from './stages'
+import { StreakFlame } from './StreakFlame'
 import { Upcoming } from './Upcoming'
 
-// Home, the landing page (docs/unified-version-plan.md, M5): a dense dashboard, as designed in
-// Claude Design (2026-10-24). Under the greeting, one strip with the stage you're on, your level
-// and four counts; then three columns: what to do next with the rest of its stage; achievements
-// and quick actions; what's coming up (the interview, then application dates) and the weekly goal.
-// Your progress follows below the fold: weak spots, mock interviews, the score trend and each
-// topic. The practice streak sits in the top bar, as Duolingo shows it. The path has a place of its
-// own, Path, in the sidebar, drawn here too.
+// Home, the landing page (docs/unified-version-plan.md, M5): a dense dashboard. Under the greeting,
+// one strip with your level and four counts; then what to do, at the left (Your next step, with Up
+// next and Weak spots under it), and where you stand in a narrow rail at the right (the weekly
+// goal, what's coming up, achievements). Your progress follows below the fold: the score trend,
+// mock interviews and each topic. The practice streak sits in the top bar, as Duolingo shows it.
+// The path has a place of its own, Path, in the sidebar, drawn here too.
 //
 //   /home                Home (old /progress, /report-card links land here)
 //   /path                Path: the five stages as a winding map (its own sidebar place)
@@ -159,16 +156,22 @@ function Overview() {
   )
   const first = useStudentName().split(' ')[0]
   const title = useTitleFocus()
+  const home = useRef<HTMLDivElement>(null)
+  const firstScreen = useRef<HTMLDivElement>(null)
+  useFitZoom(home, firstScreen)
   // The streak goes in the app's top bar: on phones and tablets that's the closed menu bar (the
   // sidebar keeps its right end for it, always in the page), else Home's own top row.
   const bar = usePhone() ? document.getElementById(TOP_BAR_END) : null
   const streak = <PracticeStreak progress={progress} next={nextItem} />
 
   return (
-    <div className="home @container mx-auto pt-5 pb-16">
+    <div ref={home} className="home @container mx-auto pt-5 pb-16">
       {/* At least the window's height (zoom divided back out), so Your progress starts just below
           the first screen rather than peeking in, cut off, at its bottom edge */}
-      <div className="@2xl:min-h-[calc((100dvh-var(--app-nav-height,0px))/var(--home-zoom)-1.25rem)]">
+      <div
+        ref={firstScreen}
+        className="@2xl:min-h-[calc((100dvh-var(--app-nav-height,0px))/var(--home-zoom)-1.25rem)]"
+      >
         {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1
@@ -181,7 +184,7 @@ function Overview() {
             <Sparkle />
           </h1>
           <div className="flex items-center gap-2 max-[700px]:w-full">
-            {bar ? createPortal(streak, bar) : <div className="streak-pill">{streak}</div>}
+            {bar ? createPortal(streak, bar) : streak}
             <div className="min-w-0 max-[700px]:flex-1">
               <RolePicker />
             </div>
@@ -191,46 +194,97 @@ function Overview() {
 
         <StatStrip progress={progress} role={role} r={r} className="mt-3" />
 
-        {/* Two rows of three: Your next step, Quick actions and Upcoming; then Study, Achievements
-            and the weekly goal. Narrower, two columns, then one. */}
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.25fr_1.1fr_1fr]">
-          <NextStep
-            stage={here}
-            items={here ? items[here.id] : []}
-            progress={progress}
-            role={role}
-            className="@xl:col-span-2 @2xl:col-span-1"
-          />
-          <QuickActions role={role} progress={progress} />
-          <Upcoming progress={progress} />
-        </div>
-        <div className="mt-3 grid gap-3 @xl:grid-cols-2 @2xl:grid-cols-[1.3fr_1fr_0.9fr]">
-          <Study role={role} progress={progress} className="@xl:col-span-2 @2xl:col-span-1" />
-          <AchievementsCard />
-          <WeeklyGoal progress={progress} />
+        {/* What to do leads, at the left: Your next step, with Up next and Weak spots under it.
+            Where you stand this week sits in a narrow rail at the right. The step's card takes
+            the height the rail leaves over, so both columns end on one line. Narrower, the rail
+            goes under; on a phone, one column in that order. */}
+        <div className="mt-3 grid gap-3 @4xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 gap-3 @4xl:grid-rows-[1fr_auto]">
+            <NextStep
+              stage={here}
+              items={here ? items[here.id] : []}
+              progress={progress}
+              role={role}
+            />
+            <div className="grid gap-3 @xl:grid-cols-2">
+              <UpNext role={role} progress={progress} />
+              <WeakSpots progress={progress} />
+            </div>
+          </div>
+          <div className="grid min-w-0 content-start gap-3 @xl:grid-cols-2 @4xl:grid-cols-1">
+            <WeeklyGoal progress={progress} />
+            <Upcoming progress={progress} />
+            <AchievementsCard className="@xl:col-span-2 @4xl:col-span-1" />
+          </div>
         </div>
       </div>
 
       {/* Under the tiles: each card at its own height, so none stretches into empty space */}
-      <section aria-labelledby="progress-title" className="mt-10">
+      <section aria-labelledby="progress-title" className="mt-5">
         <h2
           id="progress-title"
           className="text-[17px] leading-6 font-semibold tracking-tight text-ink-strong"
         >
           Your progress
         </h2>
-        <div className="mt-3 grid items-start gap-3 @4xl:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-3">
-            <WeakSpots progress={progress} />
-            <MockHistory role={role} progress={progress} />
-          </div>
+        {/* The same two columns as above: the trend wide, mock interviews under the rail */}
+        <div className="mt-3 grid gap-3 @4xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
           <ScoreTrend progress={progress} />
+          <MockHistory role={role} progress={progress} />
           {/* The whole width, where each topic fits on one row of its table */}
           <ByTopic topics={r.card.topics} className="@4xl:col-span-2" />
         </div>
       </section>
     </div>
   )
+}
+
+// Home scales up to fill a tall window: the first screen's cards end near its bottom edge rather
+// than over an empty band. Up to 1.5, never so far that the rail would drop under (it needs the
+// container at 896px, @4xl), and 1 on a phone, at 200% zoom or wherever the cards already fill it.
+const RAIL_AT = 896
+function useFitZoom(
+  home: { current: HTMLDivElement | null },
+  firstScreen: { current: HTMLDivElement | null },
+) {
+  useLayoutEffect(() => {
+    const el = home.current
+    const first = firstScreen.current
+    const frame = el?.parentElement
+    if (!el || !first || !frame || typeof ResizeObserver === 'undefined') return
+    let zoom = 1
+    // It grows when the window or the frame changes size. When only the cards' own height moved
+    // (a new zoom rewrapped the text, a list opened) it can only come down, so it settles in a
+    // step or two rather than going back and forth between two sizes.
+    const fit = (grow: boolean) => {
+      const last = first.lastElementChild
+      if (!last) return
+      // Rects are as drawn, so the cards' own height is theirs divided by the zoom they're at
+      const top = el.getBoundingClientRect().top + window.scrollY
+      const cards = (last.getBoundingClientRect().bottom + window.scrollY - top) / zoom
+      const style = getComputedStyle(frame)
+      const width =
+        frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      // The cards end 12px above the window's bottom edge
+      const fits = Math.min((window.innerHeight - top - 12) / cards, width / RAIL_AT, 1.5)
+      const next = fits > 1 ? Math.floor(fits * 100) / 100 : 1
+      if (next === zoom || (next > zoom && !grow)) return
+      zoom = next
+      el.style.setProperty('--home-zoom', String(zoom))
+    }
+    const resized = () => fit(true)
+    resized()
+    const frameWatch = new ResizeObserver(resized)
+    frameWatch.observe(frame)
+    const cardsWatch = new ResizeObserver(() => fit(false))
+    cardsWatch.observe(first)
+    window.addEventListener('resize', resized)
+    return () => {
+      frameWatch.disconnect()
+      cardsWatch.disconnect()
+      window.removeEventListener('resize', resized)
+    }
+  }, [home, firstScreen])
 }
 
 // Phones and tablets, where the sidebar is a menu under the app's top bar (index.css).
@@ -366,44 +420,23 @@ function useNextStep(stage: Stage | null, items: Item[], progress: Progress, rol
 // questions not yet right; Mock Interviews opens the one to pass. The first thing seen: a teal
 // card with the name large and a pressable cyan button, the student illustration at the right.
 const MOCK_MAX = 10
-// Study, beside Your next step: what else you could do: study sessions you haven't started (those
-// teaching your weak spots first; one you're partway through is Quick actions' Jump back in) and
-// the mock interviews AI Coach suggests, taken by turns, study first since the step above is a
-// mock. Until a study session is done, only one mock. The AI picks the one to lead (its own cache).
+// Up next's study sessions: the ones you haven't started, those teaching your weak spots first
+// (one you're partway through is its Jump back in). The AI picks the one to lead (its own cache).
+// Mock interviews start from Your next step, so none here.
 const OTHERS = 5
-function useOtherSteps(role: Role, progress: Progress) {
+function useStudySteps(role: Role, progress: Progress) {
   const goals = useGoals()
   const weak = useWeakLessons(progress)
-  const { drills, starred } = progress
-  const studies = forYouSessions(role, progress, weak, 8)
+  const steps: (Step & { kind: Chapter })[] = forYouSessions(role, progress, weak, 8)
     .filter(({ lesson }) => sessionStatus(lesson, progress) === 'not-started')
+    .slice(0, OTHERS)
     .map(({ lesson, chapter }) => ({
       id: `study:${lesson.id}`,
-      kind: chapter as Chapter | 'mock',
+      kind: chapter,
       title: lesson.title,
       detail: weak[lesson.id]?.length ? 'Study session · a weak spot' : 'Study session',
       action: { label: 'Study', to: `${PAGE_PATH.coaching}/${lesson.id}` },
     }))
-  const studied = chaptersFor(role)
-    .flatMap((c) => CURRICULA[c].flatMap((sec) => sec.lessons))
-    .some((l) => sessionStatus(l, progress) === 'complete')
-  const mocks = suggestionsFor(
-    role,
-    (s) => sourceQuestions(s, role, { drills, starred }).length,
-    drills,
-  )
-    .slice(0, studied ? 2 : 1)
-    .map((s) => ({
-      id: `mock:${s.id}`,
-      kind: 'mock' as const,
-      title: s.title,
-      detail: `Mock interview · ${s.time}`,
-      action: { label: 'Start', to: `${PAGE_PATH['mock-interviews']}/new?start=${s.id}` },
-    }))
-  const mixed: (Step & { kind: Chapter | 'mock' })[] = []
-  for (let i = 0; mixed.length < OTHERS && (i < studies.length || i < mocks.length); i++)
-    mixed.push(...[studies[i], mocks[i]].filter((x) => x !== undefined))
-  const steps = mixed.slice(0, OTHERS)
   const learner = useMemo(() => learnerModel(role, progress, goals), [role, progress, goals])
   const lead = useRecommendedStep(steps, learner, 'others')
   const first = steps.find((x) => x.id === lead?.id)
@@ -441,7 +474,7 @@ function NextStep({
     <section
       aria-labelledby="next-title"
       className={cn(
-        'next-hero relative isolate flex min-h-52 min-w-0 flex-col justify-center overflow-hidden rounded-2xl px-6 py-5',
+        'next-hero relative isolate flex min-h-52 min-w-0 flex-col justify-center overflow-hidden rounded-card px-6 py-5',
         className,
       )}
     >
@@ -455,12 +488,18 @@ function NextStep({
         className="next-hero-art pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[right_top]"
       />
       <div className="max-w-[58%] max-[420px]:max-w-none">
-        <h2 id="next-title" className="text-[17px] font-bold text-white">
+        {/* The card's place and its button say it is the next step; the name is for screen readers */}
+        <h2 id="next-title" className="sr-only">
           Your next step
         </h2>
-        <p className="next-hero-title mt-1 text-[clamp(26px,3vw,38px)] leading-[1.1] text-balance break-words text-white">
+        <p className="next-hero-title text-[clamp(28px,3.3vw,42px)] leading-[1.1] text-balance break-words text-white">
           {title}
         </p>
+        {numbers.length > 0 && (
+          <p className="mt-1.5 text-[14px] font-medium text-white/85">
+            Mock interview · {numbers.length} {numbers.length === 1 ? 'question' : 'questions'}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => navigateFromHome(to)}
@@ -480,9 +519,8 @@ function NextStep({
   )
 }
 
-// Each Study row's topic, as a small colourful icon (no box behind it): its chapter's, or chat
-// bubbles for a mock interview.
-const TOPIC: Record<Chapter | 'mock', [PhosphorIcon, string]> = {
+// Each study session's topic in Up next, as a small colourful icon (no box behind it).
+const TOPIC: Record<Chapter, [PhosphorIcon, string]> = {
   Accounting: [ReceiptIcon, 'text-accent-violet'],
   'EV / Equity Value / Capital Structure': [ScalesIcon, 'text-accent-teal'],
   Valuation: [ChartBarIcon, 'text-accent-amber'],
@@ -493,44 +531,6 @@ const TOPIC: Record<Chapter | 'mock', [PhosphorIcon, string]> = {
   Brainteasers: [PuzzlePieceIcon, 'text-accent-fuchsia'],
   'Industry / Deal Judgment': [FactoryIcon, 'text-accent-orange'],
   'Behavioral / Practical Judgment': [IdentificationCardIcon, 'text-accent-indigo'],
-  mock: [ChatsCircleIcon, 'text-accent-purple'],
-}
-
-// Study, under Your next step: what else you could do, study sessions and mock interviews mixed,
-// the line under each saying which.
-function Study({
-  role,
-  progress,
-  className,
-}: {
-  role: Role
-  progress: Progress
-  className?: string
-}) {
-  const others = useOtherSteps(role, progress)
-  return (
-    <Panel id="study-title" title="Study" className={className}>
-      {others.length > 0 ? (
-        <ul className="study-list -mx-2 flex flex-col">
-          {others.map(({ id, kind, title, detail, action }) => {
-            const [Icon, tint] = TOPIC[kind]
-            return (
-              <li key={id}>
-                <HomeRow
-                  title={title}
-                  detail={detail}
-                  to={action.to}
-                  icon={<Icon size={30} weight="duotone" className={tint} />}
-                />
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p className="text-[13px] text-card-body">None right now.</p>
-      )}
-    </Panel>
-  )
 }
 
 // Where you stand, in one bar under the greeting: your level (Intern to Managing Director, from
@@ -570,7 +570,7 @@ function StatStrip({
       className={cn(
         // On a phone the level takes a row, then the counts two by two; from 576px the counts in a
         // row under it; from 896px, where every count has room for its unit, one row.
-        'grid grid-cols-2 items-center gap-x-2 gap-y-1 rounded-2xl border border-card-border bg-surface px-4 py-2.5 @xl:grid-cols-4 @4xl:grid-cols-[minmax(0,2.3fr)_repeat(4,auto)]',
+        'grid grid-cols-2 items-center gap-x-2 gap-y-1 rounded-card border border-card-border bg-surface px-4 py-2.5 @xl:grid-cols-4 @4xl:grid-cols-[minmax(0,2.3fr)_repeat(4,auto)]',
         className,
       )}
     >
@@ -578,7 +578,7 @@ function StatStrip({
         className="col-span-2 flex min-w-0 items-center gap-3 @xl:col-span-4 @4xl:col-span-1 @4xl:pr-4"
         aria-label={`${technical.level}, ${technical.done ? 'the top level' : more ? `${more} ${more === 1 ? 'question' : 'questions'} to ${nextLevel}` : toNext}`}
       >
-        <img src={gradCap} alt="" width={56} height={44} className="h-11 w-14 shrink-0" />
+        <img src={gradCap} alt="" width={64} height={44} className="h-11 w-16 shrink-0" />
         <div className="min-w-0 flex-1">
           <span className="flex items-center gap-1 text-[14px] leading-6 text-card-body">
             <span>
@@ -716,13 +716,17 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
         aria-expanded={open}
         aria-label={`Practice streak, ${streak.current} ${run}, ${doneToday ? 'practiced today' : 'not practiced today'}${streak.freezes ? `, ${freezeCount(streak.freezes)}` : ''}`}
         onClick={() => setOpen(true)}
-        className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 transition-colors hover:bg-row"
+        // No fill behind it on hover: the flame itself lights (and stays lit while its details
+        // are open)
+        className="group/streak flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-1.5"
       >
-        <Flame lit={doneToday} size={26} />
+        <StreakFlame lit={doneToday} size={26} run={streak.current} />
         <span
           className={cn(
-            'text-[17px] leading-none font-bold tabular-nums',
-            doneToday ? 'text-ink-strong' : 'text-muted',
+            'text-[17px] leading-none font-bold tabular-nums transition-colors',
+            doneToday
+              ? 'text-ink-strong'
+              : 'text-muted group-hover/streak:text-ink-strong group-aria-expanded/streak:text-ink-strong',
           )}
         >
           {streak.current}
@@ -755,7 +759,7 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
               )}
             </div>
             <p className="mt-2 flex items-center gap-3">
-              <Flame lit={doneToday} size={44} />
+              <StreakFlame lit={doneToday} size={44} run={streak.current} />
               <span className="text-[32px] leading-none font-bold text-ink-strong tabular-nums">
                 {streak.current}
               </span>
@@ -847,23 +851,6 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
 
 const freezeCount = (n: number) => `${n} ${n === 1 ? 'streak freeze' : 'streak freezes'}`
 
-// Scott's flame: coral inside once today is practiced, else grey.
-function Flame({ lit, size }: { lit: boolean; size: number }) {
-  return (
-    <FlameIcon
-      size={size}
-      weight="duotone"
-      aria-hidden="true"
-      className={cn('icon-duotone shrink-0', lit ? 'text-ink-strong' : 'text-icon-faint')}
-      style={
-        {
-          '--color-icon-fill': lit ? 'var(--color-tier-always)' : 'var(--color-tab)',
-        } as CSSProperties
-      }
-    />
-  )
-}
-
 // What you started and haven't finished, the most recent: a category's Core or Depth set once some
 // but not all of it is drilled, or a study session in progress. Nothing started: none.
 function lastUnfinished(role: Role, progress: Progress) {
@@ -897,10 +884,7 @@ function lastUnfinished(role: Role, progress: Progress) {
   return items.sort((a, b) => b.at - a.at)[0] ?? null
 }
 
-// Quick actions, one row each with what it opens: back into what you left unfinished (your starred
-// questions, or a topic to drill, before anything's started), a mock interview (yours in progress,
-// if any), and your resume.
-// A row of Study or Quick actions: a small colourful icon (no box), its name, and a quiet line under
+// A row of Up next: a small colourful icon (no box), its name, and a quiet line under
 // it that says what kind of thing it is or only what changes. The whole row opens it; on hover or
 // focus a cyan arrow slides in at the right, the invitation to go.
 function HomeRow({
@@ -942,15 +926,16 @@ function HomeRow({
   )
 }
 
-// Quick actions' icons, by row: go back in, a mock, the resume score
-// Two-tone and bright like Study's topic icons, in the same colors in either theme
-const QUICK_ICONS = [
-  <PlayCircleIcon key="play" size={30} weight="duotone" className="text-accent-cyan" />,
-  <LightningIcon key="mock" size={30} weight="duotone" className="text-accent-amber" />,
-  <ChartBarIcon key="resume" size={30} weight="duotone" className="text-accent-violet" />,
-]
-
-function QuickActions({
+// Up next, under Your next step: the one list of what else to do, each row saying what it opens.
+// Back into what you left unfinished (your starred questions, or a topic to drill, before
+// anything's started); your mock interview in progress, if any (a new one starts from Your next
+// step); study sessions not yet started; and your resume, the other half of being ready. Five rows,
+// three on a phone.
+const UP_NEXT = 5
+const rowIcon = (Icon: PhosphorIcon, tint: string) => (
+  <Icon size={30} weight="duotone" className={tint} />
+)
+function UpNext({
   role,
   progress,
   className,
@@ -962,6 +947,9 @@ function QuickActions({
   const recent = lastUnfinished(role, progress)
   const starred = drillSetQuestions(role, { kind: 'starred' }, progress.starred)
   const ongoing = mocksByDate(progress).find((m) => !m.done)
+  const studies = useStudySteps(role, progress)
+  // A phone shows three, so the card ends inside its first screen
+  const max = usePhone() ? 3 : UP_NEXT
   // The resume row: the AI picks where the resume goes next (a job being applied to, a bank
   // followed, the interview's bank or the score), from the student model, like Your next step
   const goals = useGoals()
@@ -972,37 +960,62 @@ function QuickActions({
     learner,
     'resume',
   )
+  type Row = { title: string; detail?: string; to: string; icon: ReactNode }
   // Each row's second line says only what changes (what you'd resume, how many starred)
-  const rows: { title: string; detail?: string; to: string }[] = [
-    recent
-      ? {
-          title: 'Jump back in',
-          detail: recent.meta ? `${recent.title} · ${recent.meta}` : recent.title,
-          to: recent.to,
-        }
-      : starred.length
+  const first: Row[] = [
+    {
+      icon: rowIcon(PlayCircleIcon, 'text-accent-cyan'),
+      ...(recent
         ? {
-            title: 'Drill starred',
-            detail: `${starred.length} ${starred.length === 1 ? 'question' : 'questions'}`,
-            to: drillSetUrl({ kind: 'starred' }, starred[0].number, PAGE_PATH['report-card']),
+            title: 'Jump back in',
+            detail: recent.meta ? `${recent.title} · ${recent.meta}` : recent.title,
+            to: recent.to,
           }
-        : { title: 'Drill a topic', to: PAGE_PATH['question-bank'] },
-    ongoing
-      ? {
-          title: 'Resume your mock',
-          detail: mockTitle(ongoing),
-          to: `${PAGE_PATH['mock-interviews']}/${ongoing.id}`,
-        }
-      : { title: 'Start a mock', to: `${PAGE_PATH['mock-interviews']}/new` },
-    // AI Coach is in the sidebar already; the resume is the other half of being ready
-    { title: resume.title, detail: resume.detail, to: resume.action.to },
+        : starred.length
+          ? {
+              title: 'Drill starred',
+              detail: `${starred.length} ${starred.length === 1 ? 'question' : 'questions'}`,
+              to: drillSetUrl({ kind: 'starred' }, starred[0].number, PAGE_PATH['report-card']),
+            }
+          : { title: 'Drill a topic', to: PAGE_PATH['question-bank'] }),
+    },
+    ...(ongoing
+      ? [
+          {
+            icon: rowIcon(LightningIcon, 'text-accent-amber'),
+            title: 'Resume your mock',
+            detail: mockTitle(ongoing),
+            to: `${PAGE_PATH['mock-interviews']}/${ongoing.id}`,
+          },
+        ]
+      : []),
+  ]
+  const last: Row = {
+    icon: rowIcon(ChartBarIcon, 'text-accent-violet'),
+    title: resume.title,
+    detail: resume.detail,
+    to: resume.action.to,
+  }
+  const rows: Row[] = [
+    ...first,
+    ...studies.slice(0, Math.max(0, max - first.length - 1)).map((x) => ({
+      icon: rowIcon(...TOPIC[x.kind]),
+      title: x.title,
+      detail: x.detail,
+      to: x.action.to,
+    })),
+    last,
   ]
   return (
-    <Panel id="quick-title" title="Quick actions" className={className}>
+    <Panel id="upnext-title" title="Up next" className={className}>
       <ul className="-mx-2 flex flex-col">
         {rows.map((row, i) => (
-          <li key={row.title}>
-            <HomeRow {...row} icon={QUICK_ICONS[i]} />
+          // A short window drops the last study session, keeping the resume
+          <li
+            key={row.to}
+            className={cn(rows.length === UP_NEXT && i === UP_NEXT - 2 && 'short:hidden')}
+          >
+            <HomeRow {...row} />
           </li>
         ))}
       </ul>
@@ -1024,7 +1037,9 @@ function WeakSpots({ progress, className }: { progress: Progress; className?: st
     <Panel id="weak-title" title="Weak spots" className={className}>
       {weak.length ? (
         <>
-          <ul className="-mx-2">
+          {/* Beside Up next the rows share the card's height (up to 56px each), so the card
+              isn't left half empty under them */}
+          <ul className="-mx-2 flex flex-1 flex-col">
             {(all ? weak : weak.slice(0, SHOWN)).map((w) => (
               <WeakRow key={w.concept.id} weak={w} />
             ))}
@@ -1049,23 +1064,19 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
       : `${PAGE_PATH.coaching}/${w.concept.lessons[0]}?focus=${encodeURIComponent(w.concept.id)}`
   const action = w.learned ? 'Test yourself' : 'Learn'
   return (
-    <li>
+    <li className="flex max-h-14 flex-1">
       <button
         type="button"
         onClick={() => navigateFromHome(to)}
-        // Shaky in a study session alone can make it weak, with no question missed
+        // The topic, and what was missed, are in the name. Shaky in a study session alone can
+        // make it weak, with no question missed
         aria-label={`${action}: ${w.concept.title}, ${CHAPTER_SHORT[w.concept.topic]}${n > 0 ? `, ${n} missed` : ''}${w.shaky ? ', Shaky in study' : ''}`}
         className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
       >
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13.5px] font-medium break-words text-ink-strong">
-            {w.concept.title}
-          </span>
-          <span className="block text-[12px] break-words text-card-body">
-            {CHAPTER_SHORT[w.concept.topic]}
-          </span>
+        <span className="min-w-0 flex-1 text-[15px] leading-5 font-semibold break-words text-ink-strong">
+          {w.concept.title}
         </span>
-        <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-brand group-hover:underline">
+        <span className="flex shrink-0 items-center gap-1 text-[14px] font-medium text-brand group-hover:underline">
           {action}
           <ArrowRight
             aria-hidden="true"
@@ -1124,7 +1135,7 @@ function MockRow({ mock: m, role }: { mock: MockInterview; role: Role }) {
       <button
         type="button"
         onClick={() => navigateFromHome(`${PAGE_PATH['mock-interviews']}/${m.id}`)}
-        className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-row"
+        className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-row"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[13.5px] font-medium break-words text-ink-strong">

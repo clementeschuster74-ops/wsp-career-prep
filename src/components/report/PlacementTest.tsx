@@ -310,7 +310,7 @@ function Ask({
         e.preventDefault()
         if (answer) void done(answer)
       }}
-      className="enter-fade mt-6 rounded-xl border border-card-border bg-surface px-6 py-5 max-[700px]:px-4"
+      className="enter-fade mt-6 rounded-card border border-card-border bg-surface px-6 py-5 max-[700px]:px-4"
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[13px] text-card-body">
@@ -459,7 +459,7 @@ function Results({ test }: { test: Placement }) {
         {test.byRules ? ` · ${test.byRules} scored by key terms, AI wasn’t available` : ''}
       </p>
 
-      <div className="enter-rise mt-6 rounded-xl border border-card-border bg-surface px-5 py-4">
+      <div className="enter-rise mt-6 rounded-card border border-card-border bg-surface px-5 py-4">
         <p className="text-[13px] text-card-body">
           <span className="text-[20px] leading-7 font-semibold text-ink-strong">{right}</span> right
           · <span className="font-semibold text-ink-strong">{partly}</span> partly right ·{' '}

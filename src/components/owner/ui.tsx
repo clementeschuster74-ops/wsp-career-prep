@@ -29,7 +29,7 @@ export function Stat({ label, value, n }: { label: string; value: string; n?: nu
 
 export function Stats({ children }: { children: ReactNode }) {
   return (
-    <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-card-border bg-card-border sm:grid-cols-5 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+    <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-card-border bg-card-border sm:grid-cols-5 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
       {children}
     </dl>
   )
@@ -49,7 +49,7 @@ export function Card({
   return (
     <section
       className={cn(
-        'min-w-0 rounded-xl border border-card-border bg-surface p-4 sm:p-5',
+        'min-w-0 rounded-card border border-card-border bg-surface p-4 sm:p-5',
         className,
       )}
     >
@@ -684,7 +684,7 @@ export function Table({
   // A table wider than the page column scrolls inside its card, never the page; focusing a link
   // in it brings that cell into view.
   return (
-    <div className="overflow-x-auto rounded-xl border border-card-border bg-surface">
+    <div className="overflow-x-auto rounded-card border border-card-border bg-surface">
       <table className="w-full text-left text-[13.5px]">
         <thead>
           <tr className="border-b border-card-border text-[13px] text-muted">

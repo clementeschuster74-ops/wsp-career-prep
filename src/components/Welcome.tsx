@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import wspLogo from '@/assets/wsp-logo.svg'
+import loginArt from '@/assets/home/login-hero.webp'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { ROLES } from '@/data/curriculum'
@@ -13,10 +13,11 @@ import { currentUrl } from '@/lib/router'
 import { movedHome, PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// A landing moment before the app, once per tab, when it opens on Home (a deep link, a
-// Home link with a query, or a reload mid-task goes straight in). A new student gets the
-// landing, then a short setup: name, role and interview date, one at a time. Anyone who has used
-// the app before gets a welcome back, by name if they gave one.
+// The log-in before the app, once per tab, when it opens on Home (a deep link, a Home link with a
+// query, or a reload mid-task goes straight in). There are no accounts yet, so it is a demo: any
+// email and password is accepted, and neither is read, saved or sent. A new student logs in, then
+// a short setup: name, role and interview date, one at a time. Anyone who has used the app before
+// gets a welcome back, by name if they gave one.
 const SEEN = 'welcomed'
 
 function welcomeDue() {
@@ -56,7 +57,7 @@ export function Welcome({ children }: { children: ReactNode }) {
   }
   if (!due) return children
   if (!firstRun) return <Return onEnter={enter} />
-  // The landing's Get started leads into setup; setup's first Back returns to it.
+  // The log-in leads into setup; setup's first Back returns to it.
   return started ? (
     <Setup onEnter={enter} onLeave={() => setStarted(false)} />
   ) : (
@@ -69,38 +70,78 @@ export function Welcome({ children }: { children: ReactNode }) {
 const display =
   'leading-[1.02] font-semibold tracking-[-0.04em] text-balance break-words hyphens-auto text-ink-strong'
 // The size goes first in cn(): after the line height, tailwind-merge would drop it.
-const displaySize = 'text-[clamp(52px,9vw,96px)]'
+const displaySize = 'text-[clamp(36px,4vw,48px)]'
 const question =
-  'text-[clamp(34px,5vw,56px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-ink-strong'
-const subline = 'max-w-[34ch] text-[clamp(18px,2vw,22px)] leading-snug text-card-body'
+  'text-[clamp(30px,3vw,36px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-ink-strong'
+const subline = 'max-w-[34ch] text-[clamp(17px,1.6vw,19px)] leading-snug text-card-body'
 const big = 'min-h-12 px-5 text-[15px] sm:px-6'
 // The quiet ones beside them (Skip, Not sure yet, Back) sit a little tighter.
 const small = cn(quietButton, 'min-h-12 px-4 text-[15px]')
 // Change role and Change name on the welcome back: outlined, the same height.
 const change = cn(secondaryButton, 'min-h-12 px-5 text-[15px]')
 
-// The welcome's own full screen: the logo (and setup's step count) at the top, and the content
-// anchored a little below, so it stays put as the steps change.
-function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
+// The welcome's own full screen. On a wide window the student art fills the page (the student at
+// the left, with the logo over him and what the app is for under him) and the log-in or the setup
+// step sits in a card on its calm right half. Narrower, the art is a banner across the top, the
+// logo on its clear side, and the step is on the page under it. The log-in's card is as tall as
+// what it holds (`center`); a setup step's keeps one height, so it stays put as the steps change.
+// Every control here is a pill: fields, choices and buttons.
+function Screen({
+  aside,
+  center,
+  children,
+}: {
+  aside?: ReactNode
+  center?: boolean
+  children: ReactNode
+}) {
   const screen = useRef<HTMLElement>(null)
   // One calm fade in (none under reduced motion).
   useLayoutEffect(() => play(screen.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure'), [])
   return (
     <main
       ref={screen}
-      className="min-h-dvh bg-page px-4 pt-[calc(1.75rem+env(safe-area-inset-top))] sm:px-8"
+      className="login-page relative isolate grid min-h-dvh grid-rows-[auto_1fr] bg-page lg:grid-cols-2 lg:grid-rows-1"
     >
-      <div className="mx-auto w-full max-w-[760px]">
-        <div className="flex min-h-11 items-center justify-between gap-4">
-          <img src={wspLogo} alt="Wall Street Prep" className="h-6 w-fit sm:h-7 dark:hidden" />
-          <img
-            src={wspLogoDark}
-            alt="Wall Street Prep"
-            className="hidden h-6 w-fit sm:h-7 dark:block"
-          />
-          {aside}
+      {/* From lg this box is no longer the art's frame: the art and its scrim span the page */}
+      <div className="login-art relative isolate m-3 mb-0 flex h-[24dvh] min-h-32 items-center justify-end overflow-hidden rounded-card p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:static lg:isolation-auto lg:m-0 lg:h-auto lg:flex-col lg:items-start lg:justify-between lg:overflow-visible lg:rounded-none lg:p-10">
+        <img
+          src={loginArt}
+          alt=""
+          width={1672}
+          height={941}
+          decoding="async"
+          className="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[left_20%] lg:object-left"
+        />
+        <img src={wspLogoDark} alt="Wall Street Prep" className="h-6 w-fit lg:h-7" />
+        <div className="max-lg:hidden">
+          <p className="font-display text-[clamp(30px,2.8vw,40px)] leading-[1.1] font-extrabold text-balance text-white">
+            Say it, don’t just read it.
+          </p>
+          <p className="mt-3 max-w-[36ch] text-[16px] leading-snug text-white/85">
+            Practice finance interview answers out loud with an AI interviewer, on Wall Street
+            Prep’s own questions.
+          </p>
         </div>
-        <div className="mt-[clamp(32px,12vh,152px)] pb-8">{children}</div>
+      </div>
+      <div className="flex min-w-0 flex-col px-4 sm:px-8 lg:justify-center lg:py-8">
+        <div
+          className={cn(
+            'welcome-card mx-auto flex w-full max-w-[520px] flex-1 flex-col lg:max-w-[480px] lg:flex-none lg:rounded-card lg:border lg:border-card-border lg:bg-surface lg:p-10',
+            !center && 'lg:min-h-[30rem]',
+          )}
+        >
+          {aside && <div className="flex min-h-11 justify-end pt-4 lg:pt-0">{aside}</div>}
+          <div
+            className={
+              center
+                ? 'my-auto py-8 lg:my-0 lg:py-0'
+                : 'mt-[clamp(24px,8vh,120px)] pb-8 lg:mt-4 lg:pb-0'
+            }
+          >
+            {children}
+          </div>
+        </div>
       </div>
     </main>
   )
@@ -112,7 +153,7 @@ function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode })
 function Actions({ back, children }: { back?: ReactNode; children: ReactNode }) {
   return (
     // Content scrolling under it fades out above it rather than being cut mid-line
-    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-page sm:gap-3">
+    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-(--welcome-bg) pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-(--welcome-bg) sm:gap-3 lg:pb-0">
       {children}
       {back && <span className="ml-auto">{back}</span>}
     </div>
@@ -132,7 +173,9 @@ function useQuietFocus<T extends HTMLElement>() {
 function Greeting({ lead, name }: { lead: string; name: string }) {
   const letters = graphemes(name)
   return (
-    <h1 className={cn(letters.length > 12 ? 'text-[clamp(40px,7vw,80px)]' : displaySize, display)}>
+    <h1
+      className={cn(letters.length > 12 ? 'text-[clamp(30px,3.4vw,40px)]' : displaySize, display)}
+    >
       {lead}
       {name && `, ${letters.slice(0, -1).join('')}`}
       <span className="whitespace-nowrap">{letters.at(-1)}.</span>
@@ -158,23 +201,54 @@ function useStepIn(key: unknown, from: number) {
   return ref
 }
 
-// A placeholder until the full landing page lands: its Get started leads into setup.
-function Landing({ onStart }: { onStart: () => void }) {
-  const start = useQuietFocus<HTMLButtonElement>()
+// The log-in: an email and a password, both required and neither checked, read, saved or sent (the
+// fields are the browser's own; submitting only goes on). A line under the button says so. The
+// email field takes focus as it opens.
+const field =
+  'block h-12 max-w-full rounded-full border border-control-border bg-surface px-5 text-[16px] text-ink-strong hover:border-card-border-hover lg:bg-page'
+function LogInForm({ onLogIn }: { onLogIn: () => void }) {
+  const email = useQuietFocus<HTMLInputElement>()
   return (
-    <Screen>
-      <h1 className={cn(displaySize, display)}>Welcome to Wall Street Prep Interview Prep.</h1>
-      <Actions>
-        <button
-          ref={start}
-          type="button"
-          onClick={onStart}
-          className={cn(primaryButton, big, 'gap-2')}
-        >
-          Get started
-          <ArrowRight className="size-4" strokeWidth={2} />
-        </button>
-      </Actions>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onLogIn()
+      }}
+      className="mt-8 flex max-w-[400px] flex-col gap-4 lg:max-w-none"
+    >
+      <label className="text-[14px] font-medium text-ink">
+        Email
+        <input
+          ref={email}
+          type="text"
+          inputMode="email"
+          autoComplete="off"
+          required
+          className={cn(field, 'mt-1.5 w-full')}
+        />
+      </label>
+      <label className="text-[14px] font-medium text-ink">
+        Password
+        <input type="password" autoComplete="off" required className={cn(field, 'mt-1.5 w-full')} />
+      </label>
+      <button type="submit" className={cn(primaryButton, big, 'mt-2 w-full justify-center gap-2')}>
+        Log in
+        <ArrowRight className="size-4" strokeWidth={2} />
+      </button>
+      <p className="text-[13px] leading-snug text-muted">
+        Demo log-in: any email and password works. Nothing you type here is saved or sent.
+      </p>
+    </form>
+  )
+}
+
+// A new student's first screen: the log-in leads into setup.
+function Landing({ onStart }: { onStart: () => void }) {
+  return (
+    <Screen center>
+      <h1 className={cn(displaySize, display)}>Log in</h1>
+      <p className={cn(subline, 'mt-4')}>Wall Street Prep Interview Prep</p>
+      <LogInForm onLogIn={onStart} />
     </Screen>
   )
 }
@@ -303,7 +377,7 @@ function NameForm({
         autoFocus
         value={draft}
         onChange={(e) => setDraft(graphemes(e.target.value).slice(0, NAME_MAX).join(''))}
-        className="mt-8 block h-12 w-80 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[18px] text-ink-strong"
+        className={cn(field, 'mt-8 w-80')}
       />
       <p id="learner-name-hint" className="mt-3 text-[13px] text-muted">
         Shared with Wall Street Prep with your practice, to follow your progress. You can change it
@@ -346,16 +420,12 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
       <p className={cn(subline, 'mt-4')}>
         It shapes your question list and your level. You can change it any time.
       </p>
-      <div
-        role="radiogroup"
-        aria-labelledby="role-question"
-        className="mt-6 grid max-w-[560px] gap-1.5 sm:mt-8 sm:grid-cols-2 sm:gap-2"
-      >
+      <div role="radiogroup" aria-labelledby="role-question" className="mt-6 grid gap-1.5 sm:mt-8">
         {ROLES.map((r) => (
           <label
             key={r}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus motion-reduce:transition-none sm:min-h-12',
+              'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-full border px-5 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus motion-reduce:transition-none',
               r === role
                 ? 'border-brand bg-brand-soft font-medium text-brand'
                 : 'border-card-border bg-surface text-ink hover:bg-row',
@@ -425,7 +495,7 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
         autoFocus
         value={date}
         onChange={(e) => setDate(e.target.value)}
-        className="mt-8 block h-12 w-60 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[18px] text-ink-strong"
+        className={cn(field, 'mt-8 w-60')}
       />
       <Actions back={back}>
         <button type="submit" disabled={!date} className={cn(primaryButton, big)}>
@@ -472,9 +542,9 @@ function Done({ name, back, onEnter }: { name: string; back: ReactNode; onEnter:
   )
 }
 
-// Every later landing: a welcome back, by name if there is one, with the role it's set up for.
-// Enter or Escape goes in; the role and name can be changed here. Someone who never picked a role
-// is asked for it first.
+// Every later landing: a welcome back, by name if there is one, with the role it's set up for, over
+// the log-in. The role and name can be changed here. Someone who never picked a role is asked for
+// it first.
 function Return({ onEnter }: { onEnter: () => void }) {
   const { name } = useLearner()
   const role = useRole()
@@ -484,7 +554,6 @@ function Return({ onEnter }: { onEnter: () => void }) {
   // The button that opened a change, so focus goes back to it; none on arrival.
   const [from, setFrom] = useState<'role' | 'name' | null>(null)
   const ref = useStepIn(view, view === 'greet' ? -1 : 1)
-  const go = useRef<HTMLButtonElement>(null)
   const changeRole = useRef<HTMLButtonElement>(null)
   const changeName = useRef<HTMLButtonElement>(null)
   const open = (next: 'role' | 'name') => {
@@ -494,33 +563,23 @@ function Return({ onEnter }: { onEnter: () => void }) {
   const back = () => setView('greet')
   useEffect(() => {
     if (view !== 'greet') return
-    // On arrival Let's go takes focus quietly; back from a change, the ring shows for the keyboard.
+    // On arrival the email field takes focus (LogInForm); back from a change, its button does.
     if (from === 'role') changeRole.current?.focus()
     else if (from === 'name') changeName.current?.focus()
-    else go.current?.focus({ focusVisible: false } as FocusOptions)
   }, [view, from])
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return
-      if (e.key === 'Escape') {
-        // The first role question can't be skipped; a change made from here can.
-        if (view === 'role' && !from) return
-        e.preventDefault()
-        if (view === 'greet') onEnter()
-        else back()
-      } else if (
-        e.key === 'Enter' &&
-        view === 'greet' &&
-        !(e.target as Element).closest?.('button')
-      ) {
-        onEnter()
-      }
+      // Escape cancels a change made from here; the first role question can't be skipped.
+      if (e.key !== 'Escape' || view === 'greet' || (view === 'role' && !from)) return
+      e.preventDefault()
+      back()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   })
   return (
-    <Screen>
+    <Screen center={view === 'greet'}>
       <div ref={ref} key={view}>
         {view === 'role' ? (
           <RoleStep back={null} onNext={back} />
@@ -544,36 +603,26 @@ function Return({ onEnter }: { onEnter: () => void }) {
               {/* The role in the brand color, as it shows when chosen */}
               Preparing for <span className="font-medium text-brand">{role}</span>.
             </p>
-            <Actions>
+            <LogInForm onLogIn={onEnter} />
+            {/* Outlined, so they read as buttons; together when a narrow screen wraps them */}
+            <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
               <button
-                ref={go}
+                ref={changeRole}
                 type="button"
-                onClick={onEnter}
-                className={cn(primaryButton, big, 'gap-2')}
+                onClick={() => open('role')}
+                className={change}
               >
-                Let’s go
-                <ArrowRight className="size-4" strokeWidth={2} />
+                Change role
               </button>
-              {/* Outlined, so they read as buttons; together when a narrow screen wraps them */}
-              <div className="flex gap-2 sm:gap-3">
-                <button
-                  ref={changeRole}
-                  type="button"
-                  onClick={() => open('role')}
-                  className={change}
-                >
-                  Change role
-                </button>
-                <button
-                  ref={changeName}
-                  type="button"
-                  onClick={() => open('name')}
-                  className={change}
-                >
-                  {name ? 'Change name' : 'Add your name'}
-                </button>
-              </div>
-            </Actions>
+              <button
+                ref={changeName}
+                type="button"
+                onClick={() => open('name')}
+                className={change}
+              >
+                {name ? 'Change name' : 'Add your name'}
+              </button>
+            </div>
           </>
         )}
       </div>

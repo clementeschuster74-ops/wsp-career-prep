@@ -18,22 +18,29 @@ const open = (path = '/') => {
 const inApp = () => screen.queryByText('In the app')
 const heading = () => screen.getByRole('heading', { level: 1 })
 const stored = (key: string) => JSON.parse(localStorage.getItem(key)!)
+// The demo log-in takes anything in both fields
+const logIn = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.type(screen.getByRole('textbox', { name: 'Email' }), 'anyone')
+  await user.type(screen.getByLabelText('Password'), 'anything{Enter}')
+}
 
 // The shared setup saves a role before each test; a new student has none.
 beforeEach(() => localStorage.removeItem('role'))
 
-test('first open: landing, name, role, interview date, then Home', async () => {
+test('first open: log-in, name, role, interview date, then Home', async () => {
   const user = userEvent.setup()
   open()
-  expect(heading()).toHaveTextContent('Welcome to Wall Street Prep Interview Prep.')
-  // Escape never skips setup by accident
+  expect(heading()).toHaveTextContent('Log in')
+  // Escape never skips it, and both fields are needed
   await user.keyboard('{Escape}')
   expect(inApp()).toBeNull()
-  expect(screen.getByRole('button', { name: /Get started/ })).toHaveFocus()
+  expect(screen.getByRole('textbox', { name: 'Email' })).toHaveFocus()
   await user.keyboard('{Enter}')
-  // The first Back returns to the landing
+  expect(heading()).toHaveTextContent('Log in')
+  await logIn(user)
+  // The first Back returns to the log-in
   await user.click(screen.getByRole('button', { name: 'Back' }))
-  await user.click(screen.getByRole('button', { name: /Get started/ }))
+  await logIn(user)
 
   const field = screen.getByRole('textbox', { name: 'What should we call you?' })
   expect(field).toHaveFocus()
@@ -78,7 +85,7 @@ test('first open: landing, name, role, interview date, then Home', async () => {
 test('Back returns a step with the answer kept; Skip and Not sure yet are remembered', async () => {
   const user = userEvent.setup()
   const { unmount } = open()
-  await user.click(screen.getByRole('button', { name: /Get started/ }))
+  await logIn(user)
   await user.type(screen.getByRole('textbox'), 'Sam{Enter}')
   await user.click(screen.getByRole('button', { name: 'Back' }))
   expect(screen.getByRole('textbox')).toHaveValue('Sam')
@@ -98,14 +105,14 @@ test('Back returns a step with the answer kept; Skip and Not sure yet are rememb
 test('setup left before anything is saved starts over; after the role, it is a return', async () => {
   const user = userEvent.setup()
   let page = open()
-  await user.click(screen.getByRole('button', { name: /Get started/ }))
+  await logIn(user)
   await user.type(screen.getByRole('textbox'), 'Sam{Enter}')
   page.unmount()
   sessionStorage.clear()
   page = open()
-  expect(heading()).toHaveTextContent('Welcome to Wall Street Prep Interview Prep.')
+  expect(heading()).toHaveTextContent('Log in')
   expect(localStorage.getItem('learner') ?? '').not.toContain('Sam')
-  await user.click(screen.getByRole('button', { name: /Get started/ }))
+  await logIn(user)
   await user.click(screen.getByRole('button', { name: 'Skip' }))
   await user.click(screen.getByRole('radio', { name: 'Sales & Trading' }))
   page.unmount()
@@ -121,18 +128,20 @@ test('someone who used the app before gets a welcome back, not setup', () => {
   open()
   expect(heading()).toHaveTextContent(/^Welcome back\.$/)
   expect(screen.getByRole('button', { name: 'Add your name' })).toBeInTheDocument()
-  expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  expect(screen.queryByRole('textbox', { name: 'What should we call you?' })).toBeNull()
 })
 
-test('a return welcomes back by name; Escape enters, once per tab', async () => {
+test('a return welcomes back by name; logging in enters, once per tab', async () => {
   const user = userEvent.setup()
   setLearner({ name: 'Clemente', declined: false })
   setRole('Private Equity')
   const { unmount } = open('/progress')
   expect(heading()).toHaveTextContent(/^Welcome back, Clemente\.$/)
   expect(heading().nextElementSibling).toHaveTextContent('Preparing for Private Equity.')
-  expect(screen.getByRole('button', { name: /Let’s go/ })).toHaveFocus()
+  expect(screen.getByRole('textbox', { name: 'Email' })).toHaveFocus()
   await user.keyboard('{Escape}')
+  expect(inApp()).toBeNull()
+  await logIn(user)
   expect(inApp()).toBeInTheDocument()
   unmount()
   open()
@@ -152,7 +161,7 @@ test('a return with no role saved asks what they are preparing for first', async
   expect(heading()).toHaveTextContent('Welcome back, Clemente.')
   expect(heading().nextElementSibling).toHaveTextContent('Preparing for Restructuring.')
   expect(localStorage.getItem('role')).toBe('Restructuring')
-  expect(screen.getByRole('button', { name: /Let’s go/ })).toHaveFocus()
+  expect(screen.getByRole('textbox', { name: 'Email' })).toHaveFocus()
   // Change role asks again; Escape goes back with focus on it
   await user.click(screen.getByRole('button', { name: 'Change role' }))
   await user.click(screen.getByRole('radio', { name: 'Private Equity' }))
@@ -197,7 +206,7 @@ test('a long name steps down and keeps its full stop', () => {
   setRole('Investment Banking')
   open()
   expect(heading()).toHaveTextContent('Welcome back, Bartholomewwwwwwwwwwwwww.')
-  expect(heading().className).toContain('clamp(40px')
+  expect(heading().className).toContain('clamp(30px')
   expect(screen.getByText('w.')).toHaveClass('whitespace-nowrap')
 })
 

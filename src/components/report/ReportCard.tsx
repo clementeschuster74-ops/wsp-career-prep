@@ -156,7 +156,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
               type="button"
               aria-label={`${action.label}: ${t.topic}`}
               onClick={() => navigateFromHome(action.to)}
-              className="group flex min-h-9 items-center gap-1 text-[13px] font-medium whitespace-nowrap text-brand hover:underline"
+              className="group flex min-h-11 items-center gap-1 text-[13px] font-medium whitespace-nowrap text-brand hover:underline"
             >
               {action.label}
               <ArrowRight

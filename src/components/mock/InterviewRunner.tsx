@@ -514,7 +514,7 @@ function RoundBreak({
   return (
     <section
       aria-label="Between rounds"
-      className="mt-10 flex flex-col items-center rounded-xl border border-card-border bg-surface px-6 py-10 text-center"
+      className="mt-10 flex flex-col items-center rounded-card border border-card-border bg-surface px-6 py-10 text-center"
     >
       <p className="text-[13px] text-muted">
         Round {round + 1} of {rounds} done
@@ -578,7 +578,7 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
 
       <section
         aria-label="How it went"
-        className="mt-8 rounded-xl border border-card-border bg-surface p-6"
+        className="mt-8 rounded-card border border-card-border bg-surface p-6"
       >
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
           <p className="text-[26px] font-semibold text-ink-strong tabular-nums">{outOf(avg)}</p>

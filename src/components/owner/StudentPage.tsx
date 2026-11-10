@@ -281,7 +281,7 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
 
       {gaps.length > 0 && (
         <Section title="Key points they miss">
-          <ul className="rounded-xl border border-card-border bg-surface">
+          <ul className="rounded-card border border-card-border bg-surface">
             {gaps.slice(0, 12).map((g) => (
               <li
                 key={`${g.target}-${g.index}`}
@@ -378,7 +378,7 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
 
       {student.reports.length > 0 && (
         <Section title="Their reports and feedback">
-          <ul className="rounded-xl border border-card-border bg-surface">
+          <ul className="rounded-card border border-card-border bg-surface">
             {student.reports.map((r) => (
               <li
                 key={r.id}
@@ -403,7 +403,7 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
       <Section title="Recent activity">
         {events.length ? (
           <>
-            <ol className="rounded-xl border border-card-border bg-surface">
+            <ol className="rounded-card border border-card-border bg-surface">
               {events.map((e, i) => (
                 <li
                   key={i}
@@ -461,7 +461,7 @@ function AccountForm({
     'mt-1.5 block min-h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink'
   return (
     <form
-      className="mt-4 max-w-xl rounded-xl border border-card-border bg-surface p-4"
+      className="mt-4 max-w-xl rounded-card border border-card-border bg-surface p-4"
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)

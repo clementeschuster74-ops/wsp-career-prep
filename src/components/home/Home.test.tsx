@@ -39,14 +39,12 @@ test('Your next step is one mock interview on what’s left of the stage, study 
     timeout: 3000,
   })
   expect(card).not.toHaveTextContent(reason)
-  // Beside it, other things to do (no single questions): study sessions and mock interviews, mixed,
-  // the line under each saying which; a mock opens at its own setup
-  const others = within(within(screen.getByRole('region', { name: 'Study' })).getByRole('list'))
+  // Under it, Up next: what else to do (no single questions): study sessions, each saying so, and
+  // no mock interview, which starts from the card above
+  const others = within(within(screen.getByRole('region', { name: 'Up next' })).getByRole('list'))
   expect(others.queryByRole('button', { name: nameOf(story[1]) })).not.toBeInTheDocument()
   expect(others.getAllByRole('button', { name: /Study session/ }).length).toBeGreaterThan(0)
-  await user.click(others.getAllByRole('button', { name: /Mock interview · \d+ min$/ })[0])
-  expect(window.location.pathname).toBe('/mock-interviews/new')
-  expect(window.location.search).toMatch(/^\?start=/)
+  expect(others.queryByRole('button', { name: /mock/i })).not.toBeInTheDocument()
   window.history.replaceState(null, '', '/home')
   await user.click(card)
   expect(window.location.pathname).toBe('/mock-interviews/new')
@@ -124,9 +122,9 @@ test('the practice streak is in the top bar, grey at 0, and opens the last seven
   expect(days).toHaveLength(7)
   expect(days[6]).toHaveAccessibleName(/: not yet$/)
   expect(streak.getByRole('button', { name: /Answer a question to start one/ })).toBeInTheDocument()
-  // Nothing started or starred yet: Quick actions offers a topic, and the resume: with no job,
+  // Nothing started or starred yet: Up next offers a topic, and the resume: with no job,
   // bank or interview to tailor it for, raising its score (AI Coach is in the sidebar)
-  const quick = within(screen.getByRole('region', { name: 'Quick actions' }))
+  const quick = within(screen.getByRole('region', { name: 'Up next' }))
   expect(quick.getByRole('button', { name: /^Drill a topic/ })).toBeInTheDocument()
   expect(quick.getByRole('button', { name: /^Improve your resume score/ })).toBeInTheDocument()
   expect(quick.queryByRole('button', { name: /^Ask AI Coach/ })).not.toBeInTheDocument()
@@ -422,7 +420,7 @@ test('Weak spots: whole-row buttons ending in cyan words, with no count and no e
   expect(row).not.toHaveTextContent(/missed|Shaky/)
   expect(row).toHaveTextContent(/(Learn|Test yourself)$/)
   expect(row).not.toHaveClass('border')
-  // A mock interview is started from Quick actions, not from its history
+  // A mock interview is started from Your next step, not from its history
   expect(
     within(screen.getByRole('region', { name: 'Mock interviews' })).queryByRole('button'),
   ).not.toBeInTheDocument()

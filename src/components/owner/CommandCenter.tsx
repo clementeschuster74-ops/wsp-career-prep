@@ -260,7 +260,7 @@ export function CommandCenter() {
             </p>
           )}
           {/* The range's headline figures, each with its change from the range before */}
-          <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-card-border bg-card-border sm:grid-cols-4 2xl:grid-cols-8">
+          <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-card-border bg-card-border sm:grid-cols-4 2xl:grid-cols-8">
             <Kpi
               label="Practicing students"
               value={(t.practicing ?? t.students).toLocaleString()}
@@ -662,7 +662,7 @@ export function CommandCenter() {
 
 function Reports({ reports, onStudent }: { reports: Report[]; onStudent: (id: string) => void }) {
   return (
-    <ul className="rounded-xl border border-card-border bg-surface">
+    <ul className="rounded-card border border-card-border bg-surface">
       {reports.map((r) => (
         <li key={r.id} className="border-b border-card-border px-4 py-3 last:border-0">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px]">

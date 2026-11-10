@@ -16,7 +16,7 @@ export function PlaceholderPage({
         <Icon className="size-[26px] shrink-0" strokeWidth={1.75} />
         {title}
       </h1>
-      <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-card-border-hover px-6 py-16 text-center">
+      <div className="mt-8 flex flex-col items-center rounded-card border border-dashed border-card-border-hover px-6 py-16 text-center">
         <Icon className="size-7 text-icon-muted" strokeWidth={1.75} />
         <p className="mt-3 text-[14px] font-medium text-ink-strong">{message}</p>
       </div>

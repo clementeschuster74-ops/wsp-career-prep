@@ -353,7 +353,7 @@ export function QuestionDetail({
               the answer, scrolling in place. Nothing here changes the card's size or position. */}
         <article
           aria-labelledby={titleId}
-          className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
+          className="question-card min-w-0 rounded-card border border-card-border bg-surface"
         >
           {/* Where it sits, then right-aligned how hard it is, how the last drill went, the note and
               the shortcuts. Nothing clips: a long topic wraps, and the icons drop to a line of their
