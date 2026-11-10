@@ -252,5 +252,568 @@
   "typos": [],
   "reason": "The resume is dominated by unrelated sales roles with minimal finance relevance, includes an unnecessary summary and uneven bullet distribution, and has formatting inconsistencies, though no typos."
  },
- "quality:2bf8e355bbd70580aad5": 34
+ "quality:2bf8e355bbd70580aad5": 34,
+ "a737ac9ed64d789211ab": {
+  "score": 88,
+  "parts": {
+   "relevance": 25,
+   "impact": 15,
+   "clarity": 8,
+   "structure": 13,
+   "polish": 27
+  },
+  "typos": [],
+  "reason": "Strong relevant finance experience with some quantified achievements, but impact is held back by a vague bullet and uneven bullet lengths."
+ },
+ "quality:b30e62bfaab7c20c37cc": 81,
+ "90db87075ab286cca5c3": {
+  "score": 25,
+  "parts": {
+   "relevance": 0,
+   "impact": 2,
+   "clarity": 1,
+   "structure": 4,
+   "polish": 18
+  },
+  "typos": [],
+  "reason": "Candidate has zero finance experience and only unrelated retail/service jobs with duty-focused bullets, no results, an objective and references line, making it uncompetitive for IB analyst roles."
+ },
+ "quality:97dc7b98e9367a94556c": 9,
+ "e947c097203400881c43": {
+  "score": 81,
+  "parts": {
+   "relevance": 23,
+   "impact": 15,
+   "clarity": 8,
+   "structure": 11,
+   "polish": 24
+  },
+  "typos": [],
+  "reason": "Strong commercial banking experience with quantified results, but uneven bullet depth and date formatting inconsistencies limit the score."
+ },
+ "quality:bd5353023764aa5dfa43": 70,
+ "2784a79e3641e162f8d5": {
+  "score": 34,
+  "parts": {
+   "relevance": 5,
+   "impact": 3,
+   "clarity": 3,
+   "structure": 3,
+   "polish": 20
+  },
+  "typos": [],
+  "reason": "Lacks genuine finance experience and quantified results, uses a buzzword-stuffed summary and keyword list, and has an invalid date range plus tense inconsistency."
+ },
+ "quality:9999bd665828f4f2714d": 20,
+ "bfec6592247bf8ed1591": {
+  "score": 79,
+  "parts": {
+   "relevance": 23,
+   "impact": 18,
+   "clarity": 8,
+   "structure": 10,
+   "polish": 20
+  },
+  "typos": [],
+  "reason": "Relevant corporate banking experience with strong quantified impact, but uneven bullet distribution, soft-skill filler, and inconsistent tense/date formatting hold it back."
+ },
+ "quality:2c46773337d1ac903b52": 60,
+ "dd5b6cfa3eeb018aa651": {
+  "score": 59,
+  "parts": {
+   "relevance": 17,
+   "impact": 4,
+   "clarity": 6,
+   "structure": 8,
+   "polish": 24
+  },
+  "typos": [],
+  "reason": "The resume has a relevant wealth management internship but lacks quantified impact, includes a filler profile and unbalanced bullets, and uses inconsistent punctuation."
+ },
+ "quality:7f44b8ff9989938b6049": 34,
+ "79a42f533350ec19f3af": {
+  "score": 28,
+  "parts": {
+   "relevance": 9,
+   "impact": 4,
+   "clarity": 3,
+   "structure": 2,
+   "polish": 10
+  },
+  "typos": [],
+  "reason": "The resume lacks relevant finance experience and uses informal first-person bullets with no measurable outcomes and nonstandard sections, though it has no spelling errors."
+ },
+ "quality:0046c002f425ae5dae61": 30,
+ "9b8f2d97c6f4e3ef4a5c": {
+  "score": 83,
+  "parts": {
+   "relevance": 25,
+   "impact": 17,
+   "clarity": 8,
+   "structure": 6,
+   "polish": 27
+  },
+  "typos": [],
+  "reason": "Strong relevant finance experience with concrete scale, but the objective section and an unevenly short bullet weaken structure and polish."
+ },
+ "quality:2bfe208ee6226dec2aca": 71,
+ "59dd159521a51cfdb85b": {
+  "score": 95,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 9,
+   "structure": 12,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong finance experience with measurable outcomes; slight first-person phrasing and a 4-to-2 bullet imbalance in Experience keep it from full marks."
+ },
+ "quality:06323d6f8cf059c19015": 96,
+ "458507d73d962a325637": {
+  "score": 94,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 10,
+   "structure": 10,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong finance internships with quantified results and clean writing, but the skills line lists DCF and merger models without any bullet backing them, which costs structure points."
+ },
+ "quality:788ac1a583661d982ceb": 89,
+ "e6cb62b5ec3f77299b22": {
+  "score": 96,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 10,
+   "structure": 12,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong banking-specific resume with quantified deal experience and clean formatting, though the current role has four bullets against the summer role's two and the skills list includes DCF and merger models not directly backed by bullet context."
+ },
+ "quality:c3a62c19053a393c9a02": 96,
+ "567411d8d7eb3f7a180a": {
+  "score": 92,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 10,
+   "structure": 8,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong, quantifiable finance experience across banking and fund roles, but the skills line lists DCF and LBO without any bullet supporting them and the first role's five bullets upset the balance of the Experience section."
+ },
+ "quality:d479c99a29d9bbb5d7b3": 74,
+ "595bc45dd8ac426bfd59": {
+  "score": 92,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 9,
+   "structure": 11,
+   "polish": 28
+  },
+  "typos": [],
+  "reason": "Strong, relevant finance experience with quantified results; minor deductions for uneven bullet counts and a short achievement line."
+ },
+ "quality:a3cd81e22b91e50237cd": 96,
+ "33d1b67c580c59e3bc7d": {
+  "score": 87,
+  "parts": {
+   "relevance": 24,
+   "impact": 14,
+   "clarity": 9,
+   "structure": 13,
+   "polish": 27
+  },
+  "typos": [],
+  "reason": "Strong finance-relevant experience with clear action bullets and some metrics, but several bullets lack results, the case competition is placed under work experience, and inconsistent date styles slightly reduce polish."
+ },
+ "quality:fd0f5b438fbf9f72da2f": 56,
+ "ca5d0e875dbb892df231": {
+  "score": 81,
+  "parts": {
+   "relevance": 22,
+   "impact": 7,
+   "clarity": 8,
+   "structure": 14,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong finance-related experience for the candidate's stage, but bullets mostly describe tasks without measurable outcomes, and the resume is cleanly formatted with no typos."
+ },
+ "quality:7e0d4d08c4dc66fd20c0": 64,
+ "aed9647e203da6f50be8": {
+  "score": 81,
+  "parts": {
+   "relevance": 21,
+   "impact": 13,
+   "clarity": 8,
+   "structure": 14,
+   "polish": 25
+  },
+  "typos": [],
+  "reason": "Relevant finance/accounting experience with clear action bullets and a few quantified results, but inconsistent date formatting and modest deal-level relevance limit the score."
+ },
+ "quality:5f8224639f3b372f2c51": 60,
+ "2ed3ee19d9c33b060156": {
+  "score": 75,
+  "parts": {
+   "relevance": 22,
+   "impact": 8,
+   "clarity": 8,
+   "structure": 13,
+   "polish": 24
+  },
+  "typos": [],
+  "reason": "The resume has relevant finance experience at the right level but most bullets list duties without quantified outcomes, and inconsistent date styles lower polish."
+ },
+ "quality:414d50f4d89cd672f80a": 60,
+ "41483f087d676498a53a": {
+  "score": 78,
+  "parts": {
+   "relevance": 23,
+   "impact": 17,
+   "clarity": 9,
+   "structure": 7,
+   "polish": 22
+  },
+  "typos": [],
+  "reason": "Relevant finance experience with concrete impact, but many bullets per role and inconsistent date/tense formatting reduce structure and polish."
+ },
+ "quality:e404c627949c42f4861e": 72,
+ "dc7b03258a211b5854c9": {
+  "score": 40,
+  "parts": {
+   "relevance": 4,
+   "impact": 3,
+   "clarity": 3,
+   "structure": 3,
+   "polish": 27
+  },
+  "typos": [],
+  "reason": "Candidate has no finance experience, an unsupported keyword-stuffed core competencies section, and a generic self-praising summary, but formatting is clean with no typos."
+ },
+ "quality:b946070bd3ef56124375": 25,
+ "1191f4b38062dcdad0e5": {
+  "score": 34,
+  "parts": {
+   "relevance": 5,
+   "impact": 2,
+   "clarity": 2,
+   "structure": 3,
+   "polish": 22
+  },
+  "typos": [],
+  "reason": "Resume lacks any finance experience or concrete achievements, uses first-person task bullets and an objective, with nonstandard sections and minor formatting inconsistency."
+ },
+ "quality:2fd12f20d3df712c20e1": 15,
+ "0b671b446d2a7718efa6": {
+  "score": 30,
+  "parts": {
+   "relevance": 4,
+   "impact": 2,
+   "clarity": 3,
+   "structure": 9,
+   "polish": 12
+  },
+  "typos": [],
+  "reason": "Resume shows no finance experience or results, with generic duty-based bullets and inconsistent date formatting, making it uncompetitive for investment banking roles."
+ },
+ "quality:a8a513b50e883609f3bf": 12,
+ "a69fed1c63e8aeb90e27": {
+  "score": 42,
+  "parts": {
+   "relevance": 5,
+   "impact": 2,
+   "clarity": 6,
+   "structure": 7,
+   "polish": 22
+  },
+  "typos": [],
+  "reason": "Resume lacks any finance experience or demonstrated impact, with a single vague server bullet and missing degree/date details, resulting in low scores."
+ },
+ "quality:30e11e8b27b473002f2a": 14,
+ "00235948b5d3230432ea": {
+  "score": 49,
+  "parts": {
+   "relevance": 5,
+   "impact": 7,
+   "clarity": 4,
+   "structure": 8,
+   "polish": 25
+  },
+  "typos": [],
+  "reason": "No finance work beyond passive club membership, first-person duty-focused bullets, a padding objective, and soft-skill keywords make this resume uncompetitive for investment banking."
+ },
+ "quality:d785b20520f5f16a1b80": 19,
+ "88378ad78fedc3864c41": {
+  "score": 97,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 10,
+   "structure": 13,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong finance-focused resume with specific, quantified bullets and clean formatting, though the 4-vs-2 bullet split in Experience slightly weakens structure."
+ },
+ "quality:1c3f476f39212d29108e": null,
+ "c8d95094a793af134f3c": {
+  "score": 97,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 10,
+   "structure": 13,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong finance resume with relevant investment banking experience, quantified impact, and clean formatting, but the experience section is slightly imbalanced with four bullets versus two."
+ },
+ "quality:81ecc546abfa856ab4f4": 96,
+ "aa8276d759a4df3c59b6": {
+  "score": 100,
+  "parts": {
+   "relevance": 25,
+   "impact": 20,
+   "clarity": 10,
+   "structure": 15,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong, relevant investment banking resume with specific, quantified impact, clear structure, and no polish issues."
+ },
+ "quality:602b5a5e19f47f72fecd": 82,
+ "d8f1aa936793091861f7": {
+  "score": 97,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 10,
+   "structure": 14,
+   "polish": 29
+  },
+  "typos": [],
+  "reason": "Strong finance experience with clear quantitative impact and clean formatting, with only minor structural note that DCF is listed under skills without a bullet backing it."
+ },
+ "quality:da644cb97b3f1dc7cdf8": 64,
+ "d67bc7ee9931642fc85c": {
+  "score": 98,
+  "parts": {
+   "relevance": 25,
+   "impact": 19,
+   "clarity": 10,
+   "structure": 14,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Strong investment banking and private equity experience with specific, quantified deal impact; structure is slightly uneven due to five bullets in the current role versus two in the prior role, but there are no typos."
+ },
+ "quality:b0d42ab9b4216d4f563e": 82,
+ "8b1e7baf0ae7a872a42d": {
+  "score": 81,
+  "parts": {
+   "relevance": 20,
+   "impact": 12,
+   "clarity": 9,
+   "structure": 10,
+   "polish": 30
+  },
+  "typos": [],
+  "reason": "Relevant finance exposure is present through a wealth management internship and investment club stock pitch, but bullets often lack quantified outcomes and the four-to-one bullet imbalance in experience weakens structure, while polish is clean with no typos."
+ },
+ "quality:f87bc99c65c93c77f2d0": 64,
+ "1fc2d82713867709be50": {
+  "score": 85,
+  "parts": {
+   "relevance": 24,
+   "impact": 14,
+   "clarity": 9,
+   "structure": 10,
+   "polish": 28
+  },
+  "typos": [],
+  "reason": "Strong relevant corporate banking experience with several quantified results, but too many current-role bullets and some duty-focused lines without outcomes dilute impact and structure."
+ },
+ "quality:59da5dfe20767ca74e8b": null,
+ "4da1c707d6334bda18bb": {
+  "score": 81,
+  "parts": {
+   "relevance": 21,
+   "impact": 18,
+   "clarity": 9,
+   "structure": 8,
+   "polish": 25
+  },
+  "typos": [],
+  "reason": "Strong accounting and modeling experience with specific results, but an overstuffed Pellegrin role, redundant self-study content, and mixed verb tenses weaken the resume."
+ },
+ "quality:91da747d265f635941ce": 60,
+ "083c66585ff6450326b7": {
+  "score": 73,
+  "parts": {
+   "relevance": 20,
+   "impact": 9,
+   "clarity": 8,
+   "structure": 8,
+   "polish": 28
+  },
+  "typos": [],
+  "reason": "Relevant FP&A and finance internship experience but limited deal-specific work, only one bullet with measurable impact, uneven 5-vs-2 bullet structure, and otherwise clean formatting."
+ },
+ "quality:20a98869ab9d45886bba": 50,
+ "a27eba65f5fa322027da": {
+  "score": 76,
+  "parts": {
+   "relevance": 23,
+   "impact": 11,
+   "clarity": 9,
+   "structure": 6,
+   "polish": 27
+  },
+  "typos": [],
+  "reason": "Relevant finance experience and mostly clear action bullets, but many bullets lack measurable results and the skills section lists DCF/comparable companies without supporting work bullets, which reads as keyword stuffing."
+ },
+ "quality:927d6ef5318245214138": 52,
+ "f7d75cbb3bb417cbf379": {
+  "score": 18,
+  "parts": {
+   "relevance": 5,
+   "impact": 4,
+   "clarity": 4,
+   "structure": 5,
+   "polish": 0
+  },
+  "typos": [
+   "Recieved",
+   "Excelent",
+   "detial"
+  ],
+  "reason": "The candidate has no relevant finance experience, bullets are generic and lack measurable impact, an unnecessary objective and unbalanced bullets hurt structure, and three typos eliminate polish points."
+ },
+ "quality:f2f04830e000611dca3e": 0,
+ "dc7abba3eec78e46c6b4": {
+  "score": 19,
+  "parts": {
+   "relevance": 5,
+   "impact": 5,
+   "clarity": 4,
+   "structure": 5,
+   "polish": 0
+  },
+  "typos": [
+   "recieved",
+   "aquired",
+   "pracitces"
+  ],
+  "reason": "The resume lacks finance experience, uses first-person and task-based bullets without results, has inconsistent role formatting and a references filler line, and contains three typos."
+ },
+ "quality:d79ede6fc61aed4484ee": 0,
+ "69db359c6b7c3a0fa4f6": {
+  "score": 7,
+  "parts": {
+   "relevance": 0,
+   "impact": 0,
+   "clarity": 3,
+   "structure": 4,
+   "polish": 0
+  },
+  "typos": [
+   "profesionally",
+   "Helpd",
+   "inventry",
+   "tranactions"
+  ],
+  "reason": "The resume has no finance experience or measurable results, includes an objective and references filler, and contains at least four spelling errors, making it uncompetitive for investment banking."
+ },
+ "quality:213ef34954c33a210663": 0,
+ "1b8b617f2b3a63b5bf3b": {
+  "score": 54,
+  "parts": {
+   "relevance": 4,
+   "impact": 14,
+   "clarity": 9,
+   "structure": 7,
+   "polish": 20
+  },
+  "typos": [
+   "equiptment",
+   "analyitcal"
+  ],
+  "reason": "The resume has almost no finance relevance, an objective and imbalanced bullets, and two typos despite strong quantified engineering results."
+ },
+ "quality:f95f336ce6b6c08cc87c": 37,
+ "634ad05f391960646466": {
+  "score": 17,
+  "parts": {
+   "relevance": 5,
+   "impact": 3,
+   "clarity": 4,
+   "structure": 5,
+   "polish": 0
+  },
+  "typos": [
+   "alot",
+   "Responsable",
+   "Microsft"
+  ],
+  "reason": "The resume lacks any finance experience or quantified achievements, uses vague bullets and filler sections, and contains multiple typos, resulting in a low score."
+ },
+ "quality:f0c8393f244fbce459cf": 0,
+ "quality:9071442e783f7336af26": 96,
+ "quality:51a719c706063dd8e4c8": 46,
+ "quality:c15c0e94798d05af6e30": 21,
+ "quality:739775d7ad05703b8810": 76,
+ "quality:62d60520bc648fc4195f": 31,
+ "quality:1273bf735f204ec762c9": 56,
+ "quality:5ef6bdf8889dd4e35034": 10,
+ "quality:6b0c901973d083ab2c7e": 86,
+ "quality:3fcec0b47c768abe4832": 38,
+ "quality:829d8c21bf5924fcd036": 96,
+ "quality:9fde070c528bf5d047ec": 40,
+ "quality:ab541ecdeeda7a6d3eda": 64,
+ "quality:d71df2e6252f75ac2481": 4,
+ "quality:56b3297988255c42b987": 75,
+ "quality:4a060092f4171f6b6733": 14,
+ "quality:abdcf38d9cbe72195f52": 64,
+ "quality:d53778b4ef058d9e03de": 36,
+ "quality:66b08b338f54e7156499": 36,
+ "quality:3ad1770317c00915c589": 72,
+ "quality:c75c9863df6f423b231c": null,
+ "quality:3f4fedc01e81706d1a88": 80,
+ "quality:f471d5f94dcd666adb1e": 91,
+ "quality:bc95148d64eb33bdbb3f": 64,
+ "quality:a053b72a02472fdb5b24": 92,
+ "quality:40c79e9917c823c2df99": 44,
+ "quality:c3024475197d4cc4b2e1": 68,
+ "quality:d6b4716f1fa8a994d80e": 54,
+ "quality:b6e83a3324422582a3cb": 54,
+ "quality:bce581303b779fede992": 72,
+ "quality:155a1905c87b2bf8b3c6": 14,
+ "quality:98f40e623b95b113ed6a": 14,
+ "quality:1338267e2904d58ed302": 4,
+ "quality:caafa2b2ef88cb6b7936": 19,
+ "quality:f42072ce96728a2bd634": 25,
+ "quality:cf20e4b97ef3b58bebfe": 81,
+ "quality:e175acead73ae79e1a1e": 96,
+ "quality:24111c4fca6fe944c04f": 82,
+ "quality:ec21532f967b5ad8d9ea": 64,
+ "quality:4884d5466d314b181ee4": 90,
+ "quality:7ec5f61c18878682c14a": 65,
+ "quality:a99db25ed9776015f5da": 60,
+ "quality:3cfddc53581ef66dbbe0": 60,
+ "quality:3bc3e593ff6c89ebcee5": 60,
+ "quality:fe36bc57710b74c6d0cd": 51,
+ "quality:7d5e50d8c485db89df4f": 0,
+ "quality:2ab395bcda1403d3b74d": null,
+ "quality:cb893b4fdd925ec40fba": 0,
+ "quality:d86930972b9cb89102b8": 54,
+ "quality:4cd82370860e21a37378": 0
 }
