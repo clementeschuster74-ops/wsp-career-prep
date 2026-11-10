@@ -17,15 +17,25 @@ How the mock interview agent should behave and look, from the Mock Interviews ho
 >   (the latter only when nothing needs work), up to 40 starred, and adds a weak-topic **Tune-Up**.
 >   Suggested cards come from `src/data/mockCatalog.ts` (e.g. "First Round"), and the confirmation is
 >   a template (`pickedLine`), not an AI call.
-> - **Voice shipped:** "Talk it through" is a hands-free voice view in the interview. There's no mute
->   or read-aloud control in the chat view, and no voice button during setup (just the mic).
+> - **Voice shipped:** the interview has a hands-free GPT-Live voice view (`LiveVoiceView`, started
+>   from the chat). There's no mute or read-aloud control in the chat view, and no voice button
+>   during setup (just the mic).
 > - **Setup turns are saved** with the interview and shown above it.
 > - **No Report Card link** into a mock; old `?source=` links still open the coordinator.
 > - **Types and API differ in detail:** `MockSetup` has no `role` (it's separate state) and adds
->   `whole`; the coordinator request sends `topics` and the question text being answered; the
->   response is flat fields with an "unchanged" sentinel, and `start: true` can begin the interview.
-> - Smaller copy and layout differences (card title 14.5px; results have a single "New mock
->   interview" button; the Superday divider reads "Interview started · Round 1 of 4").
+>   `whole`, `format`, `from` and `list` (`src/data/mock.ts`); the coordinator request sends `topics`
+>   and the question text being answered, and has no `filled` field; the response is flat fields
+>   with an "unchanged" sentinel, and `start: true` can begin the interview.
+> - **The AI is DeepSeek, not Claude.** The coordinator runs through `askDeepSeekJson` in
+>   `server/interview.ts` on the default expert model with a 28 s timeout; the "low effort, under
+>   3 seconds" target below was not kept.
+> - **Two more formats:** Coffee chat and Resume story are suggested interviews with a fixed short
+>   script and their own answer clock (`FORMATS` in `src/data/mock.ts`, cards in
+>   `src/data/mockCatalog.ts`). They are not part of the five-settings model below.
+> - Smaller copy and layout differences (card title 14.5px; the setup composer reads "Describe the
+>   mock you want" and the interview composer "Answer the interviewer"; results have a single "New
+>   mock interview" button; a Superday shows its round in the header counter, "Round 1 of 4 · 1 of
+>   48", with no divider).
 
 **Reference:** the setup should feel like Claude's own question flow:
 
@@ -254,7 +264,7 @@ The card is docked directly above the composer, the same width as the composer, 
 **Recommendation: hybrid.**
 
 - **Clicks are instant and handled in the client.** Picking an option, Skip and Done advance the state machine locally, with template acknowledgments ("Investment Banking it is."). No network call, no wait.
-- **Words go to Claude:** "Something else", anything in the composer, and the suggested-card confirmation message. Claude returns structured output that the client validates and applies.
+- **Words go to the AI:** "Something else", anything in the composer, and the suggested-card confirmation message. The AI returns structured output that the client validates and applies.
 
 This keeps the click path as fast as a form, while anything the student says gets an actual agent.
 
@@ -327,7 +337,7 @@ Replaces today's `kind: 'setup'`.
   - Applies it and marks those settings filled.
   - Shows `reply` (and `note` if any), then the next step's question.
 - **The server doesn't choose the next question,** so the order stays predictable and testable.
-- **Model:** `askClaude(..., effort: 'low')`. Target under 3 seconds.
+- **Model:** originally `askClaude(..., effort: 'low')` with a target under 3 seconds. Built as `askDeepSeekJson` (default expert model, 28 s timeout).
 - **AI unavailable or invalid output:** the agent says "I couldn't follow that. Pick an option, or try saying it another way." and re-opens the same question card.
 
 **Suggestion confirmations** use fixed templates built from the setup (`setupSentence(setup, role)`), not AI. They're instant and always accurate.
@@ -405,3 +415,13 @@ Replaces today's `kind: 'setup'`.
 - Hands-free voice mode in the interview (the composer's voice button).
 - Resume or CV-based questions, and firm-specific interviews.
 - Saving setup conversations.
+
+## Sources
+
+[`src/data/mock.ts`](../src/data/mock.ts) (`MockSetup`, `LENGTHS`, `FORMATS`, `setupSentence`) ·
+[`src/data/mockCatalog.ts`](../src/data/mockCatalog.ts) ·
+[`src/components/mock/MockCoordinator.tsx`](../src/components/mock/MockCoordinator.tsx) ·
+[`src/components/mock/InterviewRunner.tsx`](../src/components/mock/InterviewRunner.tsx) ·
+[`src/lib/interviewAI.ts`](../src/lib/interviewAI.ts) ·
+[`server/interview.ts`](../server/interview.ts) ·
+[`src/lib/routes.ts`](../src/lib/routes.ts) (`mockListUrl`)

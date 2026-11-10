@@ -1,6 +1,6 @@
 # ADR-0001: Keep or remove Gemini and ElevenLabs
 
-**Status:** Proposed (decision pending)
+**Status:** Superseded in part (2026-11-08): ElevenLabs removed and voice moved to OpenAI; Gemini kept for job search only. See Outcome.
 **Date:** 2026-10-12
 **Deciders:** the project owner
 
@@ -38,13 +38,39 @@ is copied from a pinned upstream by `scripts/package-runtime.mjs` and hash-check
   by GPT-Live) and the frozen Coach bundle `coach/index.html` (settings strings, CSP hosts, hidden
   by `coach/embedded.css`). Removing it needs a rebuilt upstream bundle.
 
-`render.yaml` declares `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`;
-`scripts/start-workspace.py` passes both providers' keys to all three private engines (it strips
-only `OPENAI_API_KEY`). Whether `GEMINI_API_KEY` is set on the live Render service is unverified.
+When this was written, `render.yaml` declared `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` and
+`ELEVENLABS_VOICE_ID`, and `scripts/start-workspace.py` passed both providers' keys to all three
+private engines. Now `render.yaml` declares `DEEPSEEK_API_KEY`, `GEMINI_API_KEY` and
+`OPENAI_API_KEY`, and `scripts/start-workspace.py` strips `OPENAI_API_KEY` (and the owner, database
+and internal-token variables) from the private engines' environment, so only the Gemini key still
+reaches them. Whether `GEMINI_API_KEY` is set on the live Render service is unverified.
 
 ## Decision
 
-Not made. The options below are for the owner to choose from.
+Not made as a single choice; see Outcome for what shipped. The options below are kept as written.
+
+## Outcome (2026-11-08)
+
+What the code at `03e13f09` does:
+
+- **Voice and dictation are OpenAI's.** The gateway serves `/api/voice/status`, `POST /api/voice`
+  (spoken lines, `gpt-4o-mini-tts`) and `POST /api/voice/transcribe` (dictation) with the OpenAI
+  key ([`resume-builder/server.py`](../../resume-builder/server.py) `audio()`,
+  [`resume-builder/live_voice.py`](../../resume-builder/live_voice.py)); the browser side is
+  [`src/lib/openaiVoice.ts`](../../src/lib/openaiVoice.ts). Resume dictation uses the same route
+  through the rebuilt `resume-builder/app/voice.mjs` adapter. The browser voice
+  ([`src/lib/speech.ts`](../../src/lib/speech.ts)) remains the fallback when OpenAI is off.
+- **ElevenLabs is removed.** `server/voice.ts`, `api/voice/index.ts` and `api/voice/status.ts` no
+  longer exist, and no code, `render.yaml` or `.env.example` entry mentions it. This is Option C.
+- **Gemini is kept for job search only** (G2 and G3: `runtime/resume/job_web_search.py`,
+  `watch_jobs.py`, `GEMINI_API_KEY` in `render.yaml`). It is not removed, so Option D was not taken
+  and the owner question about the daily job watch is still open (see
+  [whole-app-code-review.md](../whole-app-code-review.md)).
+- **`runtime/resume/voice_service.py` is still present but unused** for dictation (it is still
+  imported by `runtime/resume/server.py` and by `job_web_search.py` for the key check), as is the
+  leftover Gemini Live code in G4.
+- `PRODUCT.md` states this policy; `Apple/FEATURES.md` row OD-06 still lists the Gemini decision
+  as open.
 
 ## Options Considered
 
@@ -120,6 +146,6 @@ their own merits.
 
 ## Action Items (after a decision)
 
-1. [ ] Check which of these keys are actually set on the live Render service.
+1. [ ] Check which of these keys are actually set on the live Render service (not checked from code).
 2. [ ] Apply the chosen option on a branch; every push to `career-workspace-release` deploys.
-3. [ ] Update the docs listed above in the same change.
+3. [ ] Partly done: `PRODUCT.md` is updated; the other docs listed above were not re-checked.

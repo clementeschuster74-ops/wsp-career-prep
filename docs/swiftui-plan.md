@@ -5,7 +5,43 @@ app in `src/` (the same app that `WSP Interview Prep.html` bundles). Mobile firs
 first-party Apple app, built in Xcode 27 with Claude, and set up so an agent can run long stretches
 of it without supervision.
 
-Status: plan, not started. Source of truth for behavior: `career-workspace-release` (`9381912`).
+Original status (2026-10-14): plan, not started. Source of truth for behavior: `career-workspace-release` (`9381912`).
+
+## Status note, 2026-11-08 (against `03e13f09`)
+
+The rest of this document is the original plan, left as written. What `Apple/` actually contains
+now, and where it differs:
+
+- **Built:** a working SwiftUI app, `Apple/WSPPrep.xcodeproj`, with 134 files in `Apple/Tests/`.
+  `Apple/Features/` has Applications, BrainTeasers, Coach, Drill, Home, Mock, More, Networking,
+  Progress, Questions, Resume, Search, Study and Welcome; `Apple/Widgets/` has a daily-question
+  widget. Per-feature status is tracked in `Apple/FEATURES.md` and `Apple/STATUS.md`, not here.
+- **Devices:** iPhone, iPad and Mac only. The project has four targets (WSPPrep, WSPPrepTests,
+  WSPPrepUITests, WSPPrepWidgets) and builds for iphoneos, iphonesimulator and macosx. There is no
+  visionOS or watchOS target; `Apple/STATUS.md` records the owner's scope as iOS, iPadOS and macOS.
+- **Content:** 1,852 questions, not 2,104 (`Apple/Tests/RelevanceParityTests.swift`).
+- **Persistence:** local files and UserDefaults (`Apple/Shared/Persistence/ProgressStore.swift`).
+  There is no SwiftData or CloudKit, so no cross-device sync and no sync test.
+- **Navigation:** pages are Home (the web's Progress, renamed), Path, Questions, Coach, Resume
+  Builder, Networking, Applications and Books (`Apple/Platform/Nav.swift`). The iPhone bar is drawn
+  by the app (`Apple/Platform/PhoneTabBar.swift`), with Explore and Search added to the page tabs
+  (`Apple/Platform/AppShell.swift`); iPad and Mac use a `NavigationSplitView` sidebar.
+- **Design:** the tokens follow the current web redesign, not section 2's: page `#f6f8f9` light and
+  `#0f1216` dark, Prep Cyan `#0b8ecc`, no Liquid Glass (`Apple/Shared/Design/Tokens.swift`,
+  `Apple/DESIGN.md`). Inter mapped to Dynamic Type is as planned.
+- **Resume Builder, Networking, Books:** Resume Builder and Networking are native
+  (`Apple/Features/Resume/`, `Apple/Features/Networking/`), and Applications was added. Books is a
+  page in the navigation (`Nav.swift`); its contents were not checked here.
+- **Voice:** live voice exists through a web bridge (`Apple/Shared/Voice/LiveVoice.swift`,
+  `LiveVoiceWebView.swift`, `live.html`) and dictation goes through the gateway's
+  `/api/voice/transcribe` (`Apple/Shared/Speech/Dictation.swift`); on-device recognition uses
+  `SFSpeechRecognizer`, not `SpeechAnalyzer`.
+- **Checks:** `Apple/scripts/check.sh` and `check.py` run the matrix. `Apple/UITests/` holds only
+  `LaunchTests.swift`; the planned accessibility audit, scroll-hitch and launch-metric tests, and
+  the screenshot matrix are not in the repo (only in earlier docs and `Apple/Archive/`).
+- **Not rechecked:** section 7 (workspace readiness, 2026-10-14) is a host snapshot, not verified
+  here; `Apple/STATUS.md` now says the Xcode bridge is connected. `PRODUCT.md` at the repo root
+  now points to `Apple/PRODUCT.md` for the native app.
 
 ---
 

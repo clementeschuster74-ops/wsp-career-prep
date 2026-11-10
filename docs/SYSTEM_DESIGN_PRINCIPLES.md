@@ -480,7 +480,7 @@ When the browser is the only copy of user data (for example `localStorage`), it 
 
 **Apply:** Version the stored schema and migrate forward on load. Validate and default every field on read; never trust stored shape. Handle quota and blocked-storage errors without losing the in-memory session. Decide how multi-tab writes merge. Offer export and import when losing the data would hurt the user. Keep keys stable across releases.
 
-**Trade-off:** Local-only storage scales to unlimited users at no server cost but gives no cross-device sync, recovery, or analytics. Adding accounts and server storage brings P10–P16, P39, and P51 into scope; do it only for a stated requirement.
+**Trade-off:** Local-only storage scales to unlimited users at no server cost but gives no cross-device sync, recovery, or analytics. Adding accounts and server storage brings P10–P16, P39, and P51 into scope; do it only for a stated requirement. In this repo the student's progress is browser-only, but the owner's problem reports and usage events (keyed by a random browser ID) are stored server-side in Postgres or SQLite ([`resume-builder/store.py`](../resume-builder/store.py)).
 
 ### P49. Set and enforce a delivery budget for the web client
 
@@ -502,7 +502,7 @@ When a push to a branch deploys to production, the branch is the release process
 
 Know what personal and sensitive data exists, where it flows, who processes it, and when it leaves.
 
-**Apply:** List each data type (identity, resume content, interview transcripts, voice, progress), where it is stored (browser, server, provider), and its retention. Minimize collection. Provide a way to delete a user's data wherever it is held server-side, and state what third-party processors retain. Keep personal data out of URLs, logs, metrics labels, and error reports. Obtain the consent and give the notices the applicable rules require; confirm requirements with the owner rather than assuming them.
+**Apply:** List each data type (identity, resume content, interview transcripts, voice, progress), where it is stored (browser, server, provider), and its retention. Minimize collection. Provide a way to delete a user's data wherever it is held server-side, and state what third-party processors retain. Keep personal data out of URLs, logs, metrics labels, and error reports. Include the owner's usage events and reports ([`resume-builder/store.py`](../resume-builder/store.py)) in that list. Obtain the consent and give the notices the applicable rules require; confirm requirements with the owner rather than assuming them.
 
 **Constraint:** Backups and caches hold copies; deletion must account for them within a stated window.
 
@@ -519,6 +519,8 @@ A small container or free tier has a memory ceiling, ephemeral disk, one or few 
 Cost scales with usage, and AI calls, voice, and bandwidth often dominate.
 
 **Apply:** Estimate cost per user action and per active user per month (P03), tied to the quota in P23 and the budgets in P47. Review it when a model, feature, or provider changes. Prefer the cheapest option that meets the measured quality bar. Alert on abnormal spend, not only on errors.
+
+**Where this repo applies P47 to P53:** AI call timeouts, retries and schema checks in [`server/deepseek.ts`](../server/deepseek.ts); admission, body limits and the `AI_DISABLED` switch in [`resume-builder/server.py`](../resume-builder/server.py); host and deploy settings in [`render.yaml`](../render.yaml) and [`Dockerfile`](../Dockerfile); browser progress storage in [`src/data/progress.ts`](../src/data/progress.ts); the bundle gate in [`scripts/check-bundle.mjs`](../scripts/check-bundle.mjs).
 
 ## 10. Architecture review checklist
 

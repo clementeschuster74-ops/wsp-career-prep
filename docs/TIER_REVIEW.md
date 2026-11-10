@@ -10,6 +10,28 @@ Tick an item off in the same commit that settles it. Except for the retag sectio
 are as of October 5, 2026, before the 2026-10-14 retag, and use the old names: **M** is must-know
 (now Always asked) and **e** is essential (now Often asked).
 
+## Status, 2026-11-08 (against `03e13f09` and `src/data/askTiers/`)
+
+The 2026-10-14 retag changed many ratings and merged 252 questions (`src/data/merged.json`), so
+parts of the older notes below no longer match the data. Checked:
+
+- **Questions to write:** done. BEH-155 "Why hedge funds?", BEH-156 "Why FP&A?" and BEH-157 "Why
+  restructuring?" exist (`src/data/questions/bh-story.json`), each Always asked for its own role.
+  "Pitch me a stock." is MKT-51 in Markets (Always for HF/ER, Often for IB and S&T), not a
+  Behavioral question.
+- **Sizing weights and anchors:** superseded by the per-role category shares approved 2026-10-14
+  (`ask-tiers/shares.md`); the anchor-topic rule is no longer used.
+- **Near-duplicates already merged:** FM-1 into ACC-21, FM-2 into ACC-4, VAL-36 into VAL-43, VAL-101
+  and VAL-56 into VAL-33, VAL-110 into IND-3, MA-71 into MA-25, EV-69 into MKT-57, EV-140 into
+  IND-91, IND-76 into MA-54, VAL-5 into LBO-12, MA-130 into MA-72, ACC-93 into FM-5, ACC-217 into
+  IND-104. LBO-21 and EV-10 are still separate questions.
+- **Ratings that changed:** BEH-2 is now Always asked for every role (no longer untagged); BEH-21 is
+  Often asked for every role; BEH-10 is Always asked for every role; EV-5 is Always asked for IB, PE
+  and RX; EV-8 is on no role's list; VAL-6 and EV-10 are Often asked for S&T; IND-113 is Often asked
+  for HF/ER only; VAL-26 is Rarely asked for PE and FP&A.
+- **Not rechecked:** the other items below, the empty-slot and budget counts, and the review page.
+  Treat each unticked item as open until it is checked against the current ratings.
+
 - **Review page:** https://claude.ai/artifact/UWBvBjbq3E3qVE1WVNRLtp (each role's list per topic, with
   the reason for every tag; private until shared)
 
@@ -19,11 +41,10 @@ are as of October 5, 2026, before the 2026-10-14 retag, and use the old names: *
 
 The bank has no question for these, so no role's list can include them.
 
-- [ ] "Why restructuring?" Restructuring uses BEH-49 ("Why this group specifically?") in its place.
-- [ ] "Why hedge funds / equity research?" HF/ER uses BEH-96 (investment club) and BEH-24 (how you
-      got interested in finance) in its place.
-- [ ] "Why FP&A?" or "Why corporate finance over banking?"
-- [ ] "Pitch me a stock" as a Behavioral question. Markets has MKT-51, which is must-know for HF/ER.
+- [x] "Why restructuring?" Added as BEH-157 (Restructuring uses BEH-49 as well).
+- [x] "Why hedge funds / equity research?" Added as BEH-155 (HF/ER also uses BEH-96 and BEH-24).
+- [x] "Why FP&A?" Added as BEH-156.
+- [ ] "Pitch me a stock" as a Behavioral question. Markets has MKT-51, which is Always asked for HF/ER.
 
 ## Decisions for the product
 

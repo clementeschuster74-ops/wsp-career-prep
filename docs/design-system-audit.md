@@ -70,3 +70,11 @@ below were made in the same pass; everything else needs a decision or a larger s
 
 Parked, not dead: `BuildSessionPanel`, `StartSessionButton`, `HowCoachingWorks`, `RolePriority` and
 the old `components/FilterMenu.tsx` are switched off on purpose (App.tsx), so they stay.
+
+## Where to look
+
+- Web: tokens in `src/index.css`; `Panel` in `src/components/report/Dashboard.tsx`; buttons in
+  `src/components/shared/buttons.ts`; menus in `src/components/shared/ActionMenu.tsx`.
+- Native: `ChoiceRow` in `Apple/Shared/Design/Controls.swift`; `Corner` and `Space` in
+  `Apple/Shared/Design/Spacing.swift`; token tests in `Apple/Tests/TokenTests.swift`; the rules in
+  `Apple/DESIGN.md`.
