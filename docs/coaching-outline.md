@@ -6,7 +6,14 @@
 > Brainteasers and Behavioral, and renaming LBO / Sponsors, Corporate Finance / Markets and Industry
 > / Deal Judgment) and **107 sessions in 26 sections**, not 74. Behavioral is now a topic (8 sessions).
 > The per-chapter High/Medium/Low line is switched off; the role drives each student's list instead.
-> The Accounting, M&A, LBO and Capital Markets session titles below still match.
+> The Accounting, M&A, LBO and Capital Markets session titles below still match. Two other topics
+> differ: Valuation has 12 sessions, not 14 (Equity Value vs. Enterprise Value and Capital Allocation
+> moved to the EV topic, and CAGR, IRR & Valuation Brainteasers is now "CAGR vs. IRR"), and
+> Industry has 14, not 10 (the 10 industry checks plus 4 deal-judgment sessions: Would You Do This
+> Deal?, Evaluating a Business Model, Pitching an Acquisition Target, Walking Through a Deal You
+> Followed). The chapter tabs and the 74 total below are the original plan; the 10 topics are
+> `CHAPTERS` in [`src/data/curriculum.ts`](../src/data/curriculum.ts) and the sessions are in
+> [`src/data/chapters/`](../src/data/chapters/).
 
 Source: _WSP Red Book: Interview Prep_ (285 pages, ~900 questions). This outline groups the
 technical questions into short coaching sessions (5–10 minutes, roughly 5–12 questions each) that

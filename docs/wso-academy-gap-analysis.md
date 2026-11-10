@@ -14,7 +14,7 @@ existing surface. Most competitor features are declined.
 The two products are aimed at different things. WSO Academy is a **cohort-management and
 human-coaching portal**: assignments, a leaderboard, mentor booking with time credits, bootcamps and a
 large role database. Its AI is limited to one mock-interview button. Wall Street Prep Career Prep is
-an **AI practice product**: 2,020 role-tiered questions, scored drills, a concept-level tutor,
+an **AI practice product**: 1,852 role-tiered questions (2,020 when this was written), scored drills, a concept-level tutor,
 realistic mocks, a placement test and a dated plan, plus Resume Builder and Networking. On interview
 preparation, Wall Street Prep is far ahead. Every WSO interview capability (SES-003, SES-008,
 SCR-001…008) is matched or exceeded.
@@ -28,7 +28,7 @@ actual applications:
 3. The **score trend has no target line**, and **past drill attempts aren't shown**, although both
    are already stored.
 
-Four small, folded-in changes close these. Everything else is declined below, with reasons.
+Four small, folded-in changes were planned to close these (status in the 2026-11-08 note below). Everything else is declined below, with reasons.
 
 | Status   | Count | Meaning                                                               |
 | -------- | ----: | --------------------------------------------------------------------- |
@@ -37,6 +37,26 @@ Four small, folded-in changes close these. Everything else is declined below, wi
 | Gap      |     6 | Worth closing; in the build plan                                      |
 | Declined |    37 | Deliberately not built (see [What we won't copy](#what-we-wont-copy)) |
 | n/a      |    11 | WSO-specific, or a WSO capability its own report couldn't confirm     |
+
+### Status, 2026-11-08 (against `03e13f09`)
+
+The counts and mapping below are as of `57b62a8` (2026-10-12). Since then the build plan has gone
+like this:
+
+| Plan | Status | Evidence |
+| ---- | ------ | -------- |
+| 1. Target line on the score trend | Partly done: the value is exported, the chart has no goal rule | `GOAL_AVERAGE = 8.5` in `src/data/readiness.ts`; no goal rule in `src/components/report/ScoreTrend.tsx` |
+| 2. Past attempts on the question page | Done | "Past attempts" section in `src/components/questions/QuestionDetail.tsx` |
+| 3. Application stage on saved jobs | Done in the Resume Builder, and a separate Applications tracker was added | `JOB_STAGES_KEY` in `resume-builder/app/saved-jobs.mjs`, "Set interview date" in `resume-builder/app/app.js`; Applications page with 13 stages (`src/components/applications/`, `src/data/applications.ts`) and a sidebar item (`src/data/nav.ts`), which the plan said it would not add |
+| 4a. Outreach draft | Done | "Draft email", Copy, Open in mail app, "Log as sent" in `resume-builder/app/crm.mjs`; `DRAFTS_KEY` in `resume-builder/app/crm-state.mjs` |
+| 4b. Firm brief in mock setup | Not built | no "Preparing for a firm" step in `src/components/mock/MockCoordinator.tsx`; also open as M9.4 in [unified-version-plan.md](unified-version-plan.md) |
+
+By that evidence the status counts would now read about 47 Covered, 11 Partial, 1 Gap (SCR-003),
+37 Declined and 11 n/a (SES-010, SCR-004 and 007, APP-001, 011, 015, NET-002 and 003 move to
+Covered; APP-010 also moves, because the Applications tracker shows opening and closing dates from
+the feed in `src/data/jobFeeds.ts`). The openings feed behind RES-005 now reads 103 boards for 63
+firms (`resume-builder/tracker_sources.json`), not about 40 firms. The mapping rows below are left
+as written.
 
 ## Mapping by module
 
@@ -47,7 +67,7 @@ Evidence paths are relative to the repo root.
 | ID           | Status   | Wall Street Prep today                                                                       |
 | ------------ | -------- | -------------------------------------------------------------------------------------------- |
 | DSH-001      | Covered  | Role picker everywhere; name and role from first-run setup (`src/components/Welcome.tsx`)    |
-| DSH-002      | Covered  | This week against the weekly goal; plan items ticked (`src/components/report/StudyPlan.tsx`) |
+| DSH-002      | Covered  | This week against the weekly goal; plan items ticked (weekly goal: `src/components/report/Dashboard.tsx`; plan: `src/components/report/StudyPlan.tsx`) |
 | DSH-003      | Declined | Percentile against a cohort: no cohort, no accounts, and it ranks activity over skill        |
 | DSH-004      | Covered  | By-topic table: level, average, next step (`src/components/report/ReportCard.tsx`)           |
 | DSH-005      | Declined | Leaderboard (also declined in the earlier WSMM review)                                       |
@@ -73,7 +93,7 @@ Evidence paths are relative to the repo root.
 | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ASN-001, 006      | Covered  | Week-by-week plan to the interview date (`src/data/plan.ts`, `docs/CURRENT_STATE.md`)                                                                              |
 | ASN-002           | Covered  | Question Bank and study-session search                                                                                                                             |
-| ASN-003, 007      | Covered  | Always asked and Frequently asked tiers act as priority                                                                                                            |
+| ASN-003, 007      | Covered  | Always and Often asked tiers act as priority                                                                                                            |
 | ASN-004           | Partial  | Categories are knowledge topics only. WSO's Polish, Story and Network categories cover resume and outreach work; Plan 3 adds that work as job stages, not as tasks |
 | ASN-005           | Partial  | This week vs. weeks ahead; no Overdue column. Declined: missed weeks rebuild the plan, they don't pile up                                                          |
 | ASN-008, 009, 010 | Covered  | Plan items open straight into the drill or session and tick when done                                                                                              |
