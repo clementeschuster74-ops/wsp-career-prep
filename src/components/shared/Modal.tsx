@@ -23,9 +23,11 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const close = (dialog: HTMLDialogElement) => exit(dialog, onClose)
-  // Each field's text when it opened, so a tap outside after typing in a form asks before losing it
-  // (a dialog that saves as you type, like a note, has no form and closes at once). Spaces and
-  // bullets alone aren't typing: a key-points field starts with "• " on focus.
+  // Each field's text when first seen (at opening, or when first focused: a field shown after a
+  // choice, or filled in after opening), so a tap outside after typing in a form asks before losing
+  // it (a dialog that saves as you type, like a note, has no form and closes at once). A field never
+  // seen wasn't typed in. Spaces and bullets alone aren't typing: a key-points field starts with
+  // "• " on focus.
   const opened = useRef(new Map<Element, string>())
   const words = (text = '') => text.replace(/[•\s]+/g, ' ').trim()
   const fields = (dialog: HTMLDialogElement) =>
@@ -34,7 +36,9 @@ export function Modal({
     )
   const typed = (dialog: HTMLDialogElement) =>
     !!dialog.querySelector('form') &&
-    [...fields(dialog)].some((f) => words(f.value) !== words(opened.current.get(f)))
+    [...fields(dialog)].some(
+      (f) => opened.current.has(f) && words(f.value) !== words(opened.current.get(f)),
+    )
   useLayoutEffect(() => {
     const dialog = ref.current!
     const previous = document.activeElement as HTMLElement | null
@@ -74,6 +78,13 @@ export function Modal({
           event.preventDefault()
           first?.focus()
         }
+      }}
+      onFocus={({ target: f }) => {
+        if (
+          (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) &&
+          !opened.current.has(f)
+        )
+          opened.current.set(f, f.value)
       }}
       onCancel={(event) => {
         event.preventDefault()

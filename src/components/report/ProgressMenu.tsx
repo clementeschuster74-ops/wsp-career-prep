@@ -4,6 +4,7 @@ import { backupText, readBackup, resetProgress, restoreBackup } from '@/data/pro
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard } from '@/components/shared/Modal'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
+import { saveFile } from '@/lib/saveFile'
 import { cn } from '@/lib/utils'
 
 type Ask =
@@ -17,17 +18,12 @@ type Ask =
 export function ProgressMenu() {
   const [ask, setAsk] = useState<Ask | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `wall-street-prep-interview-progress-${new Date().toISOString().slice(0, 10)}.json`
-    // Attached while clicked and revoked later: Safari and some Firefox builds lose the file otherwise
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
+  const download = () =>
+    saveFile(
+      backupText(),
+      `wall-street-prep-interview-progress-${new Date().toISOString().slice(0, 10)}.json`,
+      'application/json',
+    )
   const choose = async (file: File | undefined) => {
     if (!file) return
     try {

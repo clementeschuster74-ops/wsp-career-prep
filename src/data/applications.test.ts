@@ -157,6 +157,28 @@ test("after a failed save the next change keeps the one that wasn't saved, and s
   expect(JSON.parse(localStorage.getItem(KEY)!).items).toHaveLength(2)
 })
 
+test("another tab's save keeps this tab's change that wasn't saved; a removed entry stays removed", async () => {
+  localStorage.removeItem(KEY)
+  const { saveApplication, removeApplication, currentApplications, applicationsSaved } =
+    await load()
+  const gone = saveApplication({ ...draft, firm: 'Evercore' })!
+  const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('QuotaExceededError')
+  })
+  saveApplication(draft)
+  removeApplication(gone.id)
+  expect(applicationsSaved()).toBe(false)
+  setItem.mockRestore()
+  // Another tab saves a list that still has the removed entry, plus one of its own.
+  const other = { ...draft, id: 'other-tab', firm: 'Lazard', updated: 1 }
+  localStorage.setItem(KEY, JSON.stringify({ v: 2, items: [gone, other] }))
+  window.dispatchEvent(new StorageEvent('storage', { key: KEY }))
+  expect(applicationsSaved()).toBe(true)
+  expect(currentApplications().map((a) => a.firm)).toEqual(['Lazard', 'Goldman Sachs'])
+  const onDisk = JSON.parse(localStorage.getItem(KEY)!).items as { firm: string }[]
+  expect(onDisk.map((a) => a.firm)).toEqual(['Lazard', 'Goldman Sachs'])
+})
+
 test('a star is kept when on; old entries load without one and a malformed one is dropped, not the entry', async () => {
   localStorage.setItem(
     KEY,

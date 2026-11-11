@@ -37,7 +37,7 @@ MAX_BODY = 32 * 1024 * 1024
 VISITOR_KEY = os.urandom(32)  # Keys the visitor hash sent to the Resume engine, so it can't be reversed to an address.
 BODY_GRACE = 30  # seconds a request body may take beyond its size at BODY_RATE
 BODY_RATE = 128 * 1024  # bytes per second a request body must keep up after BODY_GRACE
-UPLOAD_SECONDS = 120  # seconds each visitor address may hold the large-upload slot per 10 minutes
+UPLOAD_SECONDS = 120  # seconds each visitor address may spend sending large bodies in the upload slot per 10 minutes
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 # The exact pre-paint theme script in index.html; test_delivery verifies the built bytes.
@@ -256,9 +256,11 @@ class GatewayControls:
         self.day, self.spent = int(wall() // 86400), 0
         self.ai_slots = BoundedSemaphore(setting(environment, 'WSP_MAX_AI_REQUESTS', 4, maximum=32))
         # One body over 1 MiB at a time, held through the upstream call to bound memory and temp files. Each
-        # visitor address may hold it UPLOAD_SECONDS in any 10 minutes, checked on arrival (read_body) and
-        # charged on release (dispatch), so one address keeps it busy for that plus at most one more request
-        # (under 5 minutes of body at BODY_RATE, plus the upstream call). Many addresses at once are out of scope.
+        # visitor address may spend UPLOAD_SECONDS in any 10 minutes sending bodies while holding it, checked on
+        # arrival and measured in read_body, charged on release (dispatch). Only the body read is charged: the
+        # upstream call isn't the visitor's doing and its own timeouts bound it. So one address keeps the slot
+        # busy for that plus at most one more body (under 5 minutes at BODY_RATE), plus the upstream calls.
+        # Many addresses at once are out of scope.
         self.upload_slot = BoundedSemaphore(1)
 
     def hold(self, ip):
@@ -444,32 +446,37 @@ class Handler(BaseHTTPRequestHandler):
                 self.admission_error(503, 1)
                 return False
             self.upload_admitted = True
-        # Large binary/backup envelopes stream through a disposable file, not a 160 MiB byte copy.
-        spooled = large and path != '/api/import'
-        sink = tempfile.TemporaryFile() if spooled else bytearray()
-        # The socket timeout only bounds each read, so a trickled body could hold its slot forever:
-        # the whole body must arrive at no less than BODY_RATE (128 KiB/s) after a 30 s grace.
-        deadline = time.monotonic() + BODY_GRACE + length / BODY_RATE
-        remaining = length
-        while remaining:
-            if time.monotonic() > deadline:
-                self.close_connection = True
-                self.error(408, 'Request body arrived too slowly.')
-                return False
-            chunk = self.rfile.read1(min(65536, remaining))
-            if not chunk:
-                self.error(400, 'Request body is incomplete.')
-                return False
+        acquired = time.monotonic()
+        try:
+            # Large binary/backup envelopes stream through a disposable file, not a 160 MiB byte copy.
+            spooled = large and path != '/api/import'
+            sink = tempfile.TemporaryFile() if spooled else bytearray()
+            # The socket timeout only bounds each read, so a trickled body could hold its slot forever:
+            # the whole body must arrive at no less than BODY_RATE (128 KiB/s) after a 30 s grace.
+            deadline = time.monotonic() + BODY_GRACE + length / BODY_RATE
+            remaining = length
+            while remaining:
+                if time.monotonic() > deadline:
+                    self.close_connection = True
+                    self.error(408, 'Request body arrived too slowly.')
+                    return False
+                chunk = self.rfile.read1(min(65536, remaining))
+                if not chunk:
+                    self.error(400, 'Request body is incomplete.')
+                    return False
+                if spooled:
+                    sink.write(chunk)
+                else:
+                    sink += chunk
+                remaining -= len(chunk)
             if spooled:
-                sink.write(chunk)
-            else:
-                sink += chunk
-            remaining -= len(chunk)
-        if spooled:
-            sink.seek(0)
-        self.request_body = sink if spooled else bytes(sink)
-        self.body_length = length
-        return True
+                sink.seek(0)
+            self.request_body = sink if spooled else bytes(sink)
+            self.body_length = length
+            return True
+        finally:
+            if large:  # The body read, however it ended, is what the upload budget charges.
+                self.upload_seconds = time.monotonic() - acquired
 
     def internal_admission(self):
         expected = f'http://127.0.0.1:{self.server.server_port}'
@@ -498,6 +505,7 @@ class Handler(BaseHTTPRequestHandler):
         self.request_id, self.response_status = uuid.uuid4().hex, 500
         self.request_body = None
         self.ai_admitted = self.upload_admitted = self.slot_admitted = False
+        self.upload_seconds = 0
         self.client_held = None
         self.retry_after = 0
         self.provider = None
@@ -515,7 +523,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.request_body.close()
             if self.upload_admitted:
                 # Charged before the release, so the next large request from this address already sees it.
-                self.address_limited('upload-seconds', UPLOAD_SECONDS, time.monotonic() - started)
+                self.address_limited('upload-seconds', UPLOAD_SECONDS, self.upload_seconds)
                 self.server.controls.upload_slot.release()
             if self.ai_admitted:
                 self.server.controls.ai_slots.release()

@@ -54,8 +54,8 @@ export const total = (d?: Day) => (d ? d.answered + d.concepts : 0)
 
 // Days with any practice, for streaks: answers, study checks, a finished mock interview or a
 // finished daily game (data/games), as YYYY-MM-DD keys.
-export function practiceDays(p: Progress) {
-  const days = new Set(activityByDay(p).keys())
+export function practiceDays(p: Progress, byDay = activityByDay(p)) {
+  const days = new Set(byDay.keys())
   for (const m of Object.values(p.mocks)) if (mockFinished(m)) days.add(dayKey(m.updatedAt))
   for (const g of Object.values(p.games)) days.add(dayKey(g.at))
   return days
@@ -115,8 +115,8 @@ export function streaks(days: ReadonlySet<string>, now = Date.now(), freeze = tr
 }
 
 // The practice days from `from` (a day key) on, with their counts.
-const daysFrom = (p: Progress, from: string) =>
-  [...activityByDay(p)].filter(([key]) => key >= from).map(([, day]) => day)
+const daysFrom = (p: Progress, from: string, byDay = activityByDay(p)) =>
+  [...byDay].filter(([key]) => key >= from).map(([, day]) => day)
 const sum = (days: Day[], kind: keyof Day) => days.reduce((n, d) => n + d[kind], 0)
 // A day `back` calendar days before `t`'s, as a key.
 const keyBefore = (t: number, back: number) => {
@@ -126,13 +126,14 @@ const keyBefore = (t: number, back: number) => {
 
 // The figures for a range: the last `days` days including today, or everything when null.
 export function practiceStats(p: Progress, days: number | null, now = Date.now()) {
-  const inRange = daysFrom(p, days === null ? '' : keyBefore(now, days - 1))
-  const last = [...activityByDay(p).keys()].sort().at(-1)
+  const byDay = activityByDay(p)
+  const inRange = daysFrom(p, days === null ? '' : keyBefore(now, days - 1), byDay)
+  const last = [...byDay.keys()].sort().at(-1)
   return {
     answered: sum(inRange, 'answered'),
     concepts: sum(inRange, 'concepts'),
     activeDays: inRange.length,
-    streak: streaks(practiceDays(p), now).current,
+    streak: streaks(practiceDays(p, byDay), now).current,
     // Whole days since the last practice of any kind, or null if there's none.
     sinceLast: last ? Math.round((startOfDay(now) - startOfKey(last)) / DAY) : null,
   }
