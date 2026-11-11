@@ -40,9 +40,13 @@ def update_watch(catalog, state):
 
 
 class JobWatch:
-    """One bounded daily worker for this local server, with a durable baseline."""
-    def __init__(self, path=STATE_PATH, catalog=CATALOG, search=None):
+    """One bounded daily worker for this local server, with a durable baseline.
+
+    It searches the web with Gemini, and app AI is DeepSeek only, so it is off unless the server
+    is started with RESUME_JOB_WATCH=1; even then it starts paused until it is turned on."""
+    def __init__(self, path=STATE_PATH, catalog=CATALOG, search=None, allowed=None):
         self.path, self.catalog, self.search = Path(path), catalog, search
+        self.allowed = os.environ.get("RESUME_JOB_WATCH") == "1" if allowed is None else allowed
         self.lock, self.wake, self.stop = RLock(), Event(), Event()
         self.running, self.thread, self.requested = False, None, False
         self.storage_error = ""
@@ -55,7 +59,9 @@ class JobWatch:
         except (OSError, ValueError):
             self.state = {"enabled": False}
             self.storage_error = "The saved watch could not be read. Its file has been kept."
-        self.state.setdefault("enabled", True)
+        self.state.setdefault("enabled", False)
+        if not self.allowed:
+            self.state["enabled"] = False
         self.state.setdefault("webResults", {})
         self.state.setdefault("newJobs", [])
 
@@ -68,6 +74,9 @@ class JobWatch:
         os.replace(temporary, self.path)
 
     def status(self):
+        if not self.allowed:
+            return {"enabled": False, "running": False, "checkAvailableAt": 0, "lastChecked": 0, "nextCheck": 0,
+                    "error": "", "progress": "", "newIds": [], "webJobs": [], "searchSources": []}
         with self.lock:
             results = self.state.get("webResults", {})
             fresh = [value for value in results.values() if not value.get("error") and time.time() - value.get("checkedAt", 0) < 7 * 86400]
@@ -85,6 +94,8 @@ class JobWatch:
     def configure(self, enabled):
         if type(enabled) is not bool:
             raise ValueError("Watch enabled must be true or false.")
+        if not self.allowed:
+            raise ValueError("The openings watch is off on this workspace.")
         with self.lock:
             self.state["enabled"] = enabled
             self.save()
@@ -92,6 +103,8 @@ class JobWatch:
         return self.status()
 
     def request_check(self):
+        if not self.allowed:
+            return self.status()
         with self.lock:
             if time.time() - self.state.get("attemptedAt", 0) < 3600 or self.running:
                 return self.status()
@@ -100,13 +113,15 @@ class JobWatch:
         return self.status()
 
     def acknowledge(self):
+        if not self.allowed:
+            return self.status()
         with self.lock:
             self.state["newJobs"] = []
             self.save()
         return self.status()
 
     def start(self):
-        if self.thread is None:
+        if self.allowed and self.thread is None:
             self.thread = Thread(target=self._loop, name="job-watch", daemon=True)
             self.thread.start()
 
@@ -121,7 +136,7 @@ class JobWatch:
 
     def run_once(self):
         with self.lock:
-            if self.running or self.storage_error:
+            if not self.allowed or self.running or self.storage_error:
                 return
             manual = self.requested
             self.running, self.requested = True, False
@@ -140,7 +155,7 @@ class JobWatch:
                     fcntl.flock(file_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError:
                     return
-                catalog = self.catalog.listing(refresh=True)
+                catalog = self.catalog.listing(refresh=True, wait=None)
                 with self.lock:
                     self.state, report = update_watch(catalog, self.state)
                     pending = {job["id"]: job for job in self.state.get("newJobs", [])}

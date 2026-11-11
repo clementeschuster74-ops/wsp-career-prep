@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from base64 import b64decode
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from copy import deepcopy
 from functools import lru_cache
 import hashlib
@@ -13,10 +13,12 @@ import itertools
 import re
 import threading
 import unicodedata
+import zlib
 from zipfile import BadZipFile, ZipFile
 
 from docx import Document
 from docx.opc.exceptions import PackageNotFoundError
+from lxml.etree import LxmlError
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT, WD_TAB_LEADER
@@ -34,6 +36,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph as PdfParagraph
 import pdfplumber
+from pdfminer import pdftypes
+from pdfminer.pdfdevice import PDFDevice
+from pdfminer.pdfinterp import PDFPageInterpreter
 
 from resume_import import REVIEW_TITLE, heading_kind, import_text, is_location, line_date, parse_contact as _parse_contact
 from resume_core import (
@@ -501,8 +506,9 @@ def build_docx(resume: dict, *, check_fit=True) -> bytes:
                 for detail in _visible(entry.get("details", [])):
                     paragraph = doc.add_paragraph(style="Resume Detail")
                     paragraph.paragraph_format.space_before = Pt(spacing["detailGapPt"])
-                    run = paragraph.add_run(f"{detail.get('label', '')}: ")
-                    _docx_font(run, roles["detail"], bold=True)
+                    if detail.get("label"):  # an imported line such as "Dean's List" has none: no stray ": "
+                        run = paragraph.add_run(f"{detail['label']}: ")
+                        _docx_font(run, roles["detail"], bold=True)
                     run = paragraph.add_run(detail.get("value", ""))
                     _docx_font(run, roles["detail"])
             elif entry["type"] == "experience":
@@ -1073,6 +1079,9 @@ def _validate_docx(raw: bytes) -> None:
                 raise ImportUploadError("CORRUPT_FILE", "The DOCX file is missing required document parts.", 422)
             if len(names) > 500 or sum(item.file_size for item in archive.infolist()) > 20_000_000:
                 raise ImportUploadError("FILE_TOO_LARGE", "The DOCX file expands beyond the safe parsing limit.", 413)
+            # Each XML element becomes objects many times its size, so 20 MB of empty paragraphs is gigabytes.
+            if archive.read("word/document.xml").count(b"<w:") > DOCX_ELEMENT_LIMIT:
+                raise ImportUploadError("FILE_TOO_LARGE", "The DOCX file has more content than the safe parsing limit.", 413)
     except BadZipFile as exc:
         raise ImportUploadError("CORRUPT_FILE", "The DOCX file is corrupt.", 422) from exc
 
@@ -1333,14 +1342,19 @@ def _fit_import_presentation(resume: dict) -> dict:
     return resume
 
 
+def _docx_header_lines(doc: Document) -> list[str]:
+    """Header and footer text, each distinct line once: Word templates often keep the name and contact there."""
+    lines = dict.fromkeys(p.text for section in doc.sections for part in (section.header, section.footer) for p in part.paragraphs
+                          if p.text.strip() and not re.fullmatch(r"(?:page\s*)?\d+(?:\s*(?:of|/)\s*\d+)?", p.text.strip(), re.I))
+    return list(lines)
+
+
 def import_docx(raw: bytes, filename: str) -> dict:
     _validate_docx(raw)
     doc = Document(BytesIO(raw))
     styled = any(paragraph.style.name.startswith("Resume ") for paragraph in doc.paragraphs)
     if not styled:
-        # Word headers often hold the name and contact line.
-        header = dict.fromkeys(p.text for section in doc.sections for p in section.header.paragraphs if p.text.strip())
-        text = "\n".join([*header, _docx_source_text(doc, for_import=True)])
+        text = "\n".join([*_docx_header_lines(doc), _docx_source_text(doc, for_import=True)])
         return _fit_import_presentation(import_text(text, filename, source_kind="docx-import", preserve_unmapped=True))
 
     typography_flags = _docx_typography_review_flags(doc)
@@ -1450,7 +1464,9 @@ def import_docx(raw: bytes, filename: str) -> dict:
         else:
             unparsed += 1
     if unparsed:
-        resume["reviewFlags"].append({"id": new_id("review"), "severity": "major", "message": f"{unparsed} imported line(s) could not be mapped confidently. Compare the preserved source text before approval."})
+        # Text in another style (a line added in Word, a table) is kept for placement, not dropped or refused.
+        preserve_unmapped_text(resume, "\n".join([*_docx_header_lines(doc), _docx_source_text(doc, for_import=True)]),
+                               heading_lines={section["title"] for section in resume["sections"]})
         resume["source"]["needsReview"] = True
     if not personal_section["entries"]:
         personal_section["entries"] = [{"id": new_id("personal"), "type": "personal", "name": "", "address": "", "phone": "", "email": "", "hidden": False}]
@@ -1604,23 +1620,120 @@ def _pdf_page_text(page) -> tuple[str, str]:
     return "\n".join(texts[:-1] if aside else texts), texts[-1] if aside else ""
 
 
+# What one uploaded file may become in memory. A 250 KB PDF can inflate to gigabytes, and every glyph or path
+# becomes an object of about a kilobyte, so both are counted before anything is built. A 50-page text document
+# has about 150,000 characters and a resume's DOCX a few thousand elements.
+PDF_INFLATE_LIMIT = 32 * 1024 * 1024
+PDF_CONTENT_LIMIT = 250_000
+DOCX_ELEMENT_LIMIT = 150_000
+_pdf_budget = threading.local()
+_upload_slots = threading.BoundedSemaphore(2)
+
+
+@contextmanager
+def _upload_slot():
+    """At most two uploads parse at once: each may hold tens of megabytes, and the server has a thread per request."""
+    if not _upload_slots.acquire(timeout=20):
+        raise ImportUploadError("IMPORT_BUSY", "The importer is busy. Try again in a moment.", 503)
+    try:
+        yield
+    finally:
+        _upload_slots.release()
+
+
+def _too_large(what: str) -> ImportUploadError:
+    return ImportUploadError("FILE_TOO_LARGE", f"The PDF {what} beyond the safe parsing limit.", 413)
+
+
+class _BoundedZlib:
+    """zlib for pdfminer: every inflate is charged to the PDF being parsed on this thread, and stops at its limit."""
+    error = zlib.error
+
+    @staticmethod
+    def _charge(size: int) -> None:
+        if getattr(_pdf_budget, "inflate", None) is not None:
+            _pdf_budget.inflate -= size
+            if _pdf_budget.inflate < 0:
+                raise _too_large("expands")
+
+    @classmethod
+    def decompress(cls, data: bytes) -> bytes:
+        left = getattr(_pdf_budget, "inflate", None)
+        if left is None:
+            return zlib.decompress(data)
+        inflater = zlib.decompressobj()
+        output = inflater.decompress(data, max(left, 0) + 1)
+        cls._charge(len(output))
+        if not inflater.eof:
+            raise zlib.error("incomplete or truncated stream")  # as zlib.decompress does; pdfminer then salvages it
+        return output
+
+    @classmethod
+    def decompressobj(cls):
+        inflater = zlib.decompressobj()
+
+        class Charged:
+            def decompress(self, data: bytes) -> bytes:
+                output = inflater.decompress(data)
+                cls._charge(len(output))
+                return output
+
+        return Charged()
+
+
+pdftypes.zlib = _BoundedZlib
+
+
+class _ContentBudget(PDFDevice):
+    """Counts what a page would put in memory, a glyph or a path segment at a time, without building any of it."""
+
+    def __init__(self, resources, left: int):
+        super().__init__(resources)
+        self.left = left
+
+    def spend(self, amount: int) -> None:
+        self.left -= amount
+        if self.left < 0:
+            raise _too_large("has more content")
+
+    def render_string(self, textstate, seq, ncs, graphicstate) -> None:
+        self.spend(sum(len(item) for item in seq if isinstance(item, bytes)))
+
+    def paint_path(self, graphicstate, stroke, fill, evenodd, path) -> None:
+        self.spend(max(1, len(path)))
+
+    def render_image(self, name, stream) -> None:
+        self.spend(1)
+
+
 def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, str]:
     """(resume, text) read from a PDF; fit=False skips the presentation fitting (an extra PDF build)."""
     if not raw.startswith(b"%PDF"):
         raise ImportUploadError("CORRUPT_FILE", "The PDF file is corrupt or has an invalid PDF signature.", 422)
+    _pdf_budget.inflate = PDF_INFLATE_LIMIT
     try:
         with pdfplumber.open(BytesIO(raw)) as pdf:
             if not pdf.pages:
                 raise ImportUploadError("EMPTY_FILE", "The PDF contains no pages.", 422)
             if len(pdf.pages) > 50:
                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
+            budget = _ContentBudget(pdf.rsrcmgr, PDF_CONTENT_LIMIT)
+            counter = PDFPageInterpreter(pdf.rsrcmgr, budget)
+            for page in pdf.pages:
+                counter.process_page(page.page_obj)
             # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
             pages = [_pdf_page_text(page) for page in pdf.pages]
             text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join([main for main, _ in pages] + [aside for _, aside in pages if aside]))
     except ImportUploadError:
         raise
     except Exception as exc:
+        if _pdf_budget.inflate < 0:  # the limit was reached inside a library that caught the error
+            raise _too_large("expands") from exc
         raise ImportUploadError("CORRUPT_FILE", "The PDF could not be opened because it is corrupt, encrypted, or incomplete.", 422) from exc
+    finally:
+        over, _pdf_budget.inflate = _pdf_budget.inflate < 0, None
+    if over:
+        raise _too_large("expands")
     if not text.strip():
         raise ImportUploadError("EMPTY_FILE", "This PDF has no selectable text (it looks like a scanned image), so it can't be read or scored. Paste the resume text instead.", 422)
     try:
@@ -1636,7 +1749,7 @@ def _parse_docx(raw: bytes, filename: str) -> tuple[dict, str, list[dict]]:
     _validate_docx(raw)
     try:
         doc = Document(BytesIO(raw))
-        text = _docx_source_text(doc)
+        text = "\n".join([*_docx_header_lines(doc), _docx_source_text(doc)])
         if not text.strip():
             raise ImportUploadError("EMPTY_FILE", "No resume text was found in the DOCX file.", 422)
         flags = [*_docx_typography_review_flags(doc), *_docx_layout_review_flags(doc)]
@@ -1744,12 +1857,14 @@ def import_audit_upload(data: dict) -> dict:
         raise ImportUploadError("INVALID_REQUEST", "Import state token must be text.")
     filename, mime, raw = decode_upload(data)
     if suffix == ".pdf":
-        imported, parsed_text = _parse_pdf(raw, filename)
+        with _upload_slot():
+            imported, parsed_text = _parse_pdf(raw, filename)
         source_kind = "pdf-import"
         canonical_mime = PDF_MIME
         typography_flags: list[dict] = []
     else:
-        imported, parsed_text, typography_flags = _parse_docx(raw, filename)
+        with _upload_slot():
+            imported, parsed_text, typography_flags = _parse_docx(raw, filename)
         source_kind = "docx-import"
         canonical_mime = DOCX_MIME
     file_hash = hashlib.sha256(raw).hexdigest()
@@ -1849,9 +1964,18 @@ def import_upload(data: dict) -> dict:
     filename, mime, raw = decode_upload(data)
     suffix = Path(filename).suffix.lower()
     if suffix == ".pdf" and mime in {PDF_MIME, "application/octet-stream", ""}:
-        return _parse_pdf(raw, filename)[0]
+        with _upload_slot():
+            return _parse_pdf(raw, filename)[0]
     if suffix == ".docx" and mime in {DOCX_MIME, "application/octet-stream", ""}:
-        return import_docx(raw, filename)
+        with _upload_slot():
+            try:
+                return import_docx(raw, filename)
+            except (BadZipFile, PackageNotFoundError, KeyError, LxmlError) as exc:
+                raise ImportUploadError("CORRUPT_FILE", "The DOCX file is corrupt or incomplete.", 422) from exc
+            except ValueError:
+                raise  # the importer's own plain-language refusals
+            except Exception as exc:
+                raise ImportUploadError("PARSE_ERROR", "The DOCX text could not be classified.", 422) from exc
     if suffix == ".txt" and mime in {"text/plain", "application/octet-stream", ""}:
         try:
             return import_text(raw.decode("utf-8-sig"), filename, source_kind="text-import", preserve_unmapped=True)

@@ -123,6 +123,10 @@ class Unavailable(Exception):
     """The database can't be reached or refused the statement."""
 
 
+class CommitUnknown(Exception):
+    """The connection failed while committing, so the transaction may have landed: never retried."""
+
+
 def now():
     return datetime.now(timezone.utc)
 
@@ -300,11 +304,17 @@ class Store:
         self.down_until = 0.0  # After a failed connect, requests fail at once for 30 seconds.
 
     def run(self, sql, **params):
-        # Never queue behind a slow database for long: the caller holds one of the gateway's slots.
+        return self.session(lambda execute: execute(sql, params))
+
+    def session(self, work):
+        """work(execute) on one connection. Never queue behind a slow database for long: the caller holds
+        one of the gateway's slots."""
         if not self.lock.acquire(timeout=2):
             raise Unavailable('busy')
         try:
-            for attempt in (1, 2):  # A dropped connection gets one fresh try; every write is idempotent.
+            # A dropped connection gets one fresh try: every single write is idempotent, and a transaction
+            # that failed before its commit was rolled back when its connection closed.
+            for attempt in (1, 2):
                 if time.monotonic() < self.down_until:
                     raise Unavailable('unreachable')
                 try:
@@ -316,7 +326,7 @@ class Store:
                         except Exception:
                             self.down_until = time.monotonic() + 30
                             raise
-                    return self.db[0](sql, params)
+                    return work(self.db[0])
                 except Exception as error:
                     if self.db is not None:
                         try:
@@ -324,7 +334,7 @@ class Store:
                         except Exception:
                             pass
                     self.db = None
-                    if attempt == 2 or time.monotonic() < self.down_until:
+                    if attempt == 2 or isinstance(error, CommitUnknown) or time.monotonic() < self.down_until:
                         print(f'Owner data store unavailable: {type(error).__name__}', flush=True)
                         raise Unavailable from error
         finally:
@@ -373,16 +383,25 @@ class Store:
     def set_account(self, visitor, name, role):
         """The owner's change to a student's name and role, for their app to take on its next batch. False
         for a browser this store hasn't seen."""
-        before = self.run('SELECT name, role FROM visitors WHERE visitor = :visitor', visitor=visitor)
-        if not before:
-            return False
         at = iso(now())
-        self.run('INSERT INTO account_changes (at, visitor, name_before, role_before, name, role) '
-                 'VALUES (:at, :visitor, :name_before, :role_before, :name, :role)',
-                 at=at, visitor=visitor, name_before=before[0][0], role_before=before[0][1], name=name, role=role)
-        self.run('UPDATE visitors SET name = :name, role = :role, changed_at = :at WHERE visitor = :visitor',
-                 visitor=visitor, name=name, role=role, at=at)
-        return True
+
+        def change(execute):  # One transaction: the audit row and the change land together or not at all.
+            execute('BEGIN', {})
+            before = execute('SELECT name, role FROM visitors WHERE visitor = :visitor', {'visitor': visitor})
+            if not before:
+                execute('ROLLBACK', {})
+                return False
+            execute('INSERT INTO account_changes (at, visitor, name_before, role_before, name, role) '
+                    'VALUES (:at, :visitor, :name_before, :role_before, :name, :role)',
+                    {'at': at, 'visitor': visitor, 'name_before': before[0][0], 'role_before': before[0][1], 'name': name, 'role': role})
+            execute('UPDATE visitors SET name = :name, role = :role, changed_at = :at WHERE visitor = :visitor',
+                    {'visitor': visitor, 'name': name, 'role': role, 'at': at})
+            try:
+                execute('COMMIT', {})
+            except Exception as error:
+                raise CommitUnknown from error
+            return True
+        return self.session(change)
 
     def summary(self, days, role=None):
         today = now().date()

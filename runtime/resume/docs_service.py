@@ -14,7 +14,7 @@ import shutil
 import subprocess
 from threading import Lock
 from resume_vision import _RENDER_SLOTS as SLOTS
-from render_process import run_renderer
+from render_process import renderer_env, run_renderer
 from zipfile import BadZipFile, ZipFile
 
 from resume_core import validate_resume, find_node
@@ -145,6 +145,14 @@ def finish_text_edit(data):
     return {'resume': original}
 
 
+# Fixed limits snapshot_document.mjs reports as {"error": CODE}: retrying cannot help.
+RENDER_LIMITS = {
+    'PAGE_LIMIT': 'This document is longer than the 20 pages the renderer supports. Your complete document is kept unchanged.',
+    'MIXED_PAGE_SIZES': 'This document mixes page sizes or orientations, which the renderer cannot print as one PDF. Your complete document is kept unchanged.',
+    'IMAGE_TOO_LARGE': 'This document is too large for Coach to review as one image. Your complete document is kept unchanged.',
+}
+
+
 def render_document(document, *, pdf=False, image=False, edits=None):
     digest = document_bytes(document)[1]
     node = os.environ.get('RESUME_NODE') or shutil.which('node')
@@ -153,20 +161,25 @@ def render_document(document, *, pdf=False, image=False, edits=None):
     if not SLOTS.acquire(timeout=5):
         raise ValueError('The renderer is busy. Keep your draft and retry.')
     try:
-        environment = {key: value for key, value in os.environ.items() if key not in {'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'}}
         process = run_renderer([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
                                  input=json.dumps({'data': document['data'], 'revision': document['revision'],
                                                   'port': app_port(),
                                                   'pdf': pdf, 'image': image, 'edits': edits or []}),
-                                 timeout=80, env=environment, cwd=ROOT)
+                                 timeout=80, env=renderer_env(), cwd=ROOT)
         if process.returncode:
             # Do not return worker logs or document text through an exception.
-            raise ValueError('The complete document could not be rendered. Keep your draft and retry; no content was truncated.')
+            try:
+                refusal = json.loads(process.stdout or 'null')
+            except json.JSONDecodeError:
+                refusal = None
+            code = refusal.get('error') if isinstance(refusal, dict) else None
+            raise ValueError(isinstance(code, str) and RENDER_LIMITS.get(code)
+                             or 'The complete document could not be rendered. Keep your draft and retry; no content was truncated.')
         result = json.loads(process.stdout)
         if result.get('documentHash') != digest or result.get('revision') != document['revision']:
             raise ValueError('The renderer returned a different document revision.')
         return result
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, RuntimeError) as error:
         raise ValueError('The complete document renderer is unavailable. Keep your draft and retry.') from error
     finally:
         SLOTS.release()

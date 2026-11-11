@@ -307,7 +307,7 @@ def _advance(run):
                       "original_presentation": data["resume"].get("presentation", {}),
                       "candidate_presentation": run["candidate"].get("presentation", {}),
                       "allowed_operations": edits.SUPPORTED_OPERATIONS,
-                      "deletable_sections": [{"id": s["id"], "title": s["title"]} for s in data["resume"]["sections"]],
+                      "deletable_sections": [{"id": s["id"], "title": s["title"]} for s in data["resume"]["sections"] if s.get("type") != "personal"],
                       "proposed_reply": run.get("reply", ""),
                       "selected_changes": [c for c in (run["proposal"] or {}).get("changes", []) if c["id"] in run["selected"]],
                       "subset_review": bool(data.get("proposal")), "layout": run["layout"],

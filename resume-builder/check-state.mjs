@@ -123,7 +123,7 @@ assert.equal(store.dirty, false)
 assert.match(store.storage.getItem(STORAGE_KEY), /saved on hide/)
 store.setBulletContent('b1', { text: 'quota draft' }, { textEdit: true })
 store.storage.full = true
-assert.throws(() => store.saveNowSync(), /quota/i)
+assert.throws(() => store.saveNowSync(), /storage for this site is full/i)
 assert.equal(store.dirty, true)
 assert.equal(text(store, 'b1'), 'quota draft')
 store.storage.full = false

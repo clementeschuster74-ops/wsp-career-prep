@@ -100,6 +100,10 @@ assert {f["rule"]: f["points"] for f in laid_out["findings"]} == {"half-line": 1
 assert laid_out["score"] == 78 and "Harrowgate" in finding(laid_out, "uneven-roles")["problem"]
 # The same page full, with full-line bullets, reaches the 90s; the layout rules keep that rare.
 assert ring_score(run.ats, clean)["score"] >= 90 and 78 <= ring_score(run.ats, laid_out)["score"] <= 85
+# The ring is the sum of the parts it shows, and it and every part carry a band.
+ring = ring_score(run.ats, laid_out)
+assert ring["score"] == sum(part["earned"] for part in ring["components"]) and ring["band"] == band(ring["score"])
+assert all(part["band"] in {"Nailed It", "Almost There", "Shaky"} for part in ring["components"]), ring["components"]
 
 # Experience: relevance, results, action verbs, first person, bullet shape and count.
 tip(set_field(MERRIDEN, "role", "Server"), "relevance", "experience", node_id=MERRIDEN)  # what the job was isn't scored
@@ -186,6 +190,9 @@ flags(lambda r: r["sections"].append(skills_section("Text to review", "Stray imp
 # Polish: contact and the obvious errors. A critical one holds the score below Nailed It.
 no_email = flags(set_field(PERSONAL, "email", ""), "no-email", "polish", node_id=PERSONAL)[0]
 assert no_email["ceiling"] == NAILED - 1 and no_email["score"] == NAILED - 1 and band(no_email["score"]) == "Almost There"
+# The ring is held too: a perfect ATS read can't lift a resume with a critical problem to Nailed It.
+held = ring_score({**run.ats, "score": 100}, no_email)
+assert held["score"] == NAILED - 1 and held["band"] == "Almost There" and held["note"].startswith("Held below Nailed It"), held
 flags(set_field(PERSONAL, "email", "avery.lin@example"), "bad-email", "polish")
 flags(set_field(PERSONAL, "email", "avery.money420@example.com"), "email-handle", "polish")
 flags(set_field(PERSONAL, "phone", ""), "no-phone", "polish")

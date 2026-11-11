@@ -146,6 +146,20 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(controls.admit('0', 0, hosted=True)[0], 429)
         self.assertEqual(len(controls.buckets), controls.MAX_BUCKETS)
 
+    def test_a_full_daily_table_falls_back_to_the_shared_budget(self):
+        controls = GatewayControls({'AI_IP_DAILY_UNITS': '2'}, clock=lambda: 0, wall=lambda: 0)
+        controls.spent_by = {str(i): 1 for i in range(controls.MAX_BUCKETS)}
+        self.assertEqual(controls.admit('new', 3, hosted=True, known=True)[0], 200)  # Not refused till midnight.
+        self.assertEqual(len(controls.spent_by), controls.MAX_BUCKETS)
+        self.assertEqual(controls.admit('0', 2, hosted=True, known=True)[0], 429)  # A counted address keeps its cap.
+
+    def test_one_address_past_its_cap_never_spends_everyone_elses_share(self):
+        from types import SimpleNamespace
+        fake = SimpleNamespace(server=SimpleNamespace(controls=SimpleNamespace(lock=Lock()), windows={}))
+        self.assertEqual([Handler.limited(fake, 'sign-in', 'a', 5, 100) for _ in range(200)], [False] * 5 + [True] * 195)
+        self.assertFalse(Handler.limited(fake, 'sign-in', 'b', 5, 100))
+        self.assertEqual(fake.server.windows['sign-in'][None][1], 6)
+
     def test_paid_route_inventory_keeps_non_ai_operations_available(self):
         expected = ['/api/drill', '/api/session', '/api/interview', '/api/plan', '/api/plan/next', '/api/voice',
                     '/coach-api/coach', '/coach-api/coach/title', '/coach-api/coach/note-cleanup', '/coach-api/coach/passage-summary',
@@ -270,6 +284,24 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(call(server, '/api/validate-backup', body)[0], 200)
         self.assertEqual(seen[0][1:], (hashlib.sha256(body).hexdigest(), str(len(body))))
         self.assertTrue(seen[0][0].closed)
+
+    def test_dictation_never_waits_behind_a_large_upload_and_each_slot_comes_back(self):
+        class VoiceHandler(EchoHandler):
+            def audio(self, path):
+                self.respond(200, b'{"ok":true}')
+        large = b'{"audio":"' + b'x' * (2 * 1024 * 1024) + b'"}'
+        with listener({}, VoiceHandler) as server:
+            controls = server.controls
+            self.assertTrue(controls.upload_slot.acquire(blocking=False))  # An import is uploading.
+            started = time.monotonic()
+            self.assertEqual(call(server, '/api/voice/transcribe', large)[0], 200)
+            self.assertLess(time.monotonic() - started, 2)
+            Thread(target=lambda: (time.sleep(.3), controls.upload_slot.release()), daemon=True).start()
+            self.assertEqual(call(server, '/api/validate-backup', large)[0], 200)  # Waits for the slot, not an instant 503.
+            # Each request gives back the one slot it took, just after its response.
+            self.assertTrue(controls.upload_slot.acquire(timeout=2))
+            self.assertTrue(controls.voice_slots.acquire(timeout=2) and controls.voice_slots.acquire(timeout=2))
+            self.assertFalse(controls.voice_slots.acquire(blocking=False))
 
     def test_a_trickled_body_releases_its_slot(self):
         with patch('server.BODY_GRACE', .3), listener({}, EchoHandler) as server:

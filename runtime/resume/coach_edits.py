@@ -505,13 +505,18 @@ def rename_section(resume: dict, raw: dict, notes: str, used: set[str]) -> dict:
             "value": title, "rationale": ai._intake_rationale(raw["rationale"])}
 
 
-def delete_section(resume: dict, raw: dict, used: set[str], named: set[str] | None = None) -> dict:
-    """named: on a Fix request, the items its finding says to remove; it may delete only a section holding just those."""
+def delete_section(resume: dict, raw: dict, used: set[str], named: set[str] | None = None, request: str = "") -> dict:
+    """named: on a Fix request, the items its finding says to remove; it may delete only a section holding just those.
+    Any other request must itself ask for a removal. The personal section is never deleted."""
     if set(raw) != {"kind", "target_id", "rationale"} or raw.get("kind") != "delete_section" or not isinstance(raw["target_id"], str):
         raise ValueError("Choose a section to delete.")
     section = next((s for s in resume["sections"] if s["id"] == raw["target_id"]), None)
     if section is None:
         raise ValueError("Only a whole resume section can be deleted.")
+    if section.get("type") == "personal":
+        raise ValueError("Personal information cannot be deleted. Clear its fields there instead.")
+    if named is None and not re.search(r"\b(?:remove|delete|drop|cut|get rid of)\b", request, re.I):
+        raise ValueError("Ask me to remove the section by name before I delete it.")
     if named is not None and not (section.get("entries") and {entry["id"] for entry in section["entries"]} <= named):
         raise ValueError("A fix removes only the item its finding says to remove.")
     return {"id": ai._intake_change_id(used), "kind": "delete-section", "targetId": section["id"],
@@ -1000,7 +1005,7 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
                "reply_length_target": response_limit,
                "allowed_operations": SUPPORTED_OPERATIONS,
                "latest_user_notes": notes, "user_note_sources": note_sources, "evidence": evidence_records, "groups": groups,
-               "deletable_sections": [{"id": section["id"], "title": section["title"], "hidden": bool(section.get("hidden"))} for section in resume["sections"]],
+               "deletable_sections": [{"id": section["id"], "title": section["title"], "hidden": bool(section.get("hidden"))} for section in resume["sections"] if section.get("type") != "personal"],
                "allowed_formatting": {key: {**rule, "currentValue": current_format[key]} for key, rule in FORMATTING_FIELDS.items()},
                "maximum_lines": limit, "character_caps": {n["id"]: n["targetCharacters"] for n, _ in iter_nodes(resume) if n.get("fitMode") == "characters" and "targetCharacters" in n}}
     if feedback:
@@ -1050,7 +1055,7 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
                                   "targetId": raw["target_id"], "field": raw["field"], "value": raw["value"],
                                   "rationale": raw["rationale"], "evidenceIds": ["applied-history"]}
                     elif raw.get("kind") == "delete_section":
-                        change = delete_section(resume, raw, used, removal_findings(envelope))
+                        change = delete_section(resume, raw, used, removal_findings(envelope), envelope["recent_messages"][-1]["content"])
                     elif raw.get("kind") == "remove_item":
                         change = remove_item(resume, raw, notes, selected_id, used, removal_findings(envelope) or set())
                     elif raw.get("kind") == "add_section":
@@ -1133,7 +1138,7 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
                 reply = f"Drafted a {'one' if lines == 1 else 'two'}-line bullet that reaches the right margin."
             return {"reply": reply, "proposal": proposal, **({"candidate": candidate, "visual": candidate_visual} if working_copy else {})}
         except (ai.AIError, ValueError) as error:
-            if isinstance(error, ai.AIError) and error.code in {"AI_MARGIN_MISS", "AI_FORMAT_LAYOUT_MISS"}:
+            if isinstance(error, ai.AIError) and error.code in {"AI_MARGIN_MISS", "AI_FORMAT_LAYOUT_MISS", "AI_RENDERER_BUSY"}:
                 raise
             if attempt + 1 == attempts:
                 if response_too_long:

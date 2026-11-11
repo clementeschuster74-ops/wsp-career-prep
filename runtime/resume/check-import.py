@@ -644,4 +644,87 @@ assert [detail["value"] for detail in fields(resume)[1][0]["details"]] == ["Inve
 resume = import_text(head + "EXPERIENCE\nHarlow Grant\tJun 2025 – Aug 2025\nSummer Analyst\n• Built a merger model\nPROJECTS\n"
                      "Advanced Valuation (FIN 610)\tSpring 2025\nMerger Case, team of 3\n• Presented a merger case", preserve_unmapped=True)
 assert entries(resume) == [("Harlow Grant", "Summer Analyst", "Jun 2025 - Aug 2025"), ("Advanced Valuation (FIN 610)", "Merger Case, team of 3", "Spring 2025")], entries(resume)
+# A detail the importer left without a label prints as its value in the Word file too, with no stray ": ".
+from docx import Document
+resume = import_text(head + "EDUCATION\nLakeview State University\tMay 2027\nB.S. in Finance\tGPA: 3.65\nInvestment Club treasurer (2024–2025)", preserve_unmapped=True)
+lines = [paragraph.text for paragraph in Document(io.BytesIO(document_io.build_docx(resume))).paragraphs]
+assert "Investment Club treasurer (2024–2025)" in lines and not any(line.startswith(":") for line in lines), lines
+
+# Uploads are bounded before anything is built in memory: a stream that inflates past the limit, a page of
+# 300,000 glyphs and a DOCX of empty paragraphs are refused as too large; an ordinary page still reads.
+import zipfile
+import zlib
+
+
+def pdf_with_content(content):
+    stream = zlib.compress(content, 9)
+    objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+               b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(stream) + stream + b"\nendstream",
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, offsets = bytearray(b"%PDF-1.4\n"), []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    table = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1) + b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    return bytes(out + b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, table))
+
+
+def refused(parse):
+    try:
+        parse()
+    except document_io.ImportUploadError as error:
+        return error.code
+    return None
+
+
+text = lambda words: b"BT /F1 12 Tf 72 720 Td (" + words + b") Tj ET"
+assert "Riley Okonkwo" in document_io._parse_pdf(pdf_with_content(text(b"Riley Okonkwo")), "plain.pdf", fit=False)[1]
+bomb = pdf_with_content(b" " * (document_io.PDF_INFLATE_LIMIT + 1))
+assert len(bomb) < 100_000 and refused(lambda: document_io._parse_pdf(bomb, "bomb.pdf", fit=False)) == "FILE_TOO_LARGE"
+assert refused(lambda: document_io._parse_pdf(pdf_with_content(text(b"a" * 300_000)), "flood.pdf", fit=False)) == "FILE_TOO_LARGE"
+flood = io.BytesIO()
+with zipfile.ZipFile(flood, "w", zipfile.ZIP_DEFLATED) as archive:
+    archive.writestr("[Content_Types].xml", "<Types/>")
+    archive.writestr("word/document.xml", "<w:p/>" * (document_io.DOCX_ELEMENT_LIMIT + 1))
+assert refused(lambda: document_io._validate_docx(flood.getvalue())) == "FILE_TOO_LARGE"
+# Our own DOCX, edited in Word: a line in Normal style and a table keep their text for placement; the import is neither
+# refused nor left with a blocking "could not be mapped" finding. A footer's contact line is read like a header's.
+edited = Document(io.BytesIO(document_io.build_docx(import_text(head + "EXPERIENCE\nHarlow Grant\tJun 2025 – Aug 2025\nSummer Analyst\n• Built a merger model", preserve_unmapped=True))))
+edited.add_paragraph("Languages: Spanish")
+edited.add_table(rows=1, cols=1).rows[0].cells[0].text = "Volunteer tutoring"
+raw = io.BytesIO()
+edited.save(raw)
+resume = document_io.import_docx(raw.getvalue(), "edited.docx")
+kept = [entry["value"] for section in resume["sections"] if section["title"] == REVIEW_TITLE for entry in section["entries"]]
+assert "Languages: Spanish" in kept and "Volunteer tutoring" in kept, kept
+assert not any("could not be mapped" in flag["message"] for flag in resume["reviewFlags"])
+foot = Document()
+foot.sections[0].footer.paragraphs[0].text = "Riley Okonkwo | riley@example.com | 555-010-0100"
+foot.add_paragraph("EXPERIENCE")
+foot.add_paragraph("Harlow Grant\tJun 2025 – Aug 2025")
+foot.add_paragraph("Summer Analyst")
+raw = io.BytesIO()
+foot.save(raw)
+assert "riley@example.com" in json.dumps(document_io.import_docx(raw.getvalue(), "footer.docx")), "A footer contact line must be read"
+assert "riley@example.com" in document_io._parse_docx(raw.getvalue(), "footer.docx")[1]
+
+# A damaged DOCX that passes the zip checks is a plain CORRUPT_FILE refusal, not a parser traceback.
+damaged = io.BytesIO()
+with zipfile.ZipFile(io.BytesIO(raw.getvalue())) as source, zipfile.ZipFile(damaged, "w") as archive:
+    for name in source.namelist():
+        archive.writestr(name, source.read(name)[:200] if name == "word/document.xml" else source.read(name))
+upload = {"filename": "broken.docx", "mime": document_io.DOCX_MIME, "contentBase64": base64.b64encode(damaged.getvalue()).decode()}
+assert refused(lambda: document_io.import_upload(upload)) == "CORRUPT_FILE"
+
+# A vertical tab or form feed is refused where every other unsupported control character is, so DOCX export never sees one.
+for char in ("\x0b", "\x0c"):
+    bad = blank_resume()
+    bad["sections"][0]["entries"][0]["name"] = "Riley" + char + "Okonkwo"
+    try:
+        validate_resume(bad)
+    except ValueError:
+        continue
+    raise AssertionError("validate_resume accepted a control character")
 print("Resume import checks passed.")

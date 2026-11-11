@@ -148,4 +148,34 @@ for named in (removal_findings(fix), set()):
         raise AssertionError("A Fix deleted a section its finding does not name")
     except ValueError:
         pass
+# Only explicit web research, or a request naming no resume part, goes to web search; editing requests stay with the Coach.
+for text, research in [("Can you search for typos in my experience section?", False), ("Look up wording for my first bullet", False),
+                       ("Search for spelling mistakes in my resume", False), ("Search the web for IB analyst salaries", True),
+                       ("Look up firms that hire from my school", True), ("Look up my education section online", True)]:
+    assert (ai._coach_web_query({"resume": demo}, text) is not None) == research, text
+# A deletion needs a removal request; the personal section never goes.
+personal_section = next(section for section in demo["sections"] if section["type"] == "personal")
+for target, request in [("sec-lone", "Clean up my resume."), (personal_section["id"], "Delete the personal information section.")]:
+    try:
+        delete_section(with_lone, {"kind": "delete_section", "target_id": target, "rationale": "Requested."}, set(), None, request)
+        raise AssertionError(f"Deleted {target} on {request!r}")
+    except ValueError:
+        pass
+assert delete_section(with_lone, delete, set(), None, "Please remove the References section.")["targetId"] == "sec-lone"
+# A failed router call falls back to ordinary chat on the latest message.
+def failed_route(_messages):
+    raise ai.AIError("AI_TIMEOUT", "AI request timed out. Try again.", 504)
+with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invalid/responses", "deepseek-flash", "not-a-key")), \
+        patch.object(ai, "_coach_request_mode", failed_route), patch.object(ai.ai_privacy, "capture_resume", lambda _resume: {"image": "data:image/png;base64,ZmFrZQ=="}):
+    _, mode, envelope, *_ = ai.coach_context({"resume": demo, "mode": "auto", "permission": "ask", "messages": [
+        {"role": "user", "content": "Tighten my first bullet."}, {"role": "assistant", "content": "Done."}, {"role": "user", "content": "Now grade it."}]})
+assert mode == "chat" and [m["content"] for m in envelope["recent_messages"]] == ["Now grade it."], (mode, envelope["recent_messages"])
+# A busy browser is a typed error, so Coach does not spend a paid redraft on it.
+import resume_vision
+with resume_vision._RENDER_SLOTS, patch.object(resume_vision.shutil, "which", return_value="node"):
+    try:
+        resume_vision.capture_resume(demo)
+        raise AssertionError("A second browser started while one was rendering")
+    except ai.AIError as error:
+        assert (error.code, error.status) == ("AI_RENDERER_BUSY", 503), error.code
 print("ok: invented claims and fragments rejected; tailoring kept 2 valid changes and reported 4 dropped items")

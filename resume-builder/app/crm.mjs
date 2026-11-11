@@ -11,35 +11,12 @@ const icons = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
   data: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
 };
 const icon = name => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${icons[name]}</svg>`;
 const dayLabel = value => new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: value.slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined });
-// Shared by record editing, CSV mapping, and Gmail review. Native form ownership stays intact.
+// Shared by record editing and CSV mapping. Native form ownership stays intact.
 const formMarkup = (id, content, actions) => `<form id="${id}"><div class="crm-form-content">${content}</div><footer>${actions}</footer></form>`;
 const button = (action, label, attrs = '', style = 'secondary') => `<button type="button" class="${style}" data-crm-action="${action}" ${attrs}>${label}</button>`;
-
-// Codex exports headers only; this validates the handoff before any review or write.
-export function parseGmailExport(raw, contactEmail) {
-  const fail = message => { throw new Error(message); };
-  if (typeof raw !== 'string' || new TextEncoder().encode(raw).length > 131072) fail('Choose a Gmail export smaller than 128 KB.');
-  let data; try { data = JSON.parse(raw); } catch { fail('This file is not valid JSON. Choose the Gmail export from Codex.'); }
-  const keys = (value, names) => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === names.length && names.every(name => Object.hasOwn(value, name));
-  const email = value => typeof value === 'string' && value.length <= 320 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value);
-  if (!keys(data, ['version', 'account', 'contactEmail', 'messages']) || data.version !== 1 || !email(data.account) || !email(data.contactEmail) || !Array.isArray(data.messages) || data.messages.length > 25) fail('Choose a version 1 Gmail export with up to 25 messages and headers only.');
-  if (!email(contactEmail) || data.contactEmail.toLowerCase() !== contactEmail.toLowerCase()) fail('This export belongs to a different contact. Choose the matching contact or export again.');
-  const contains = (header, address) => (header.match(/[^\s<>(),;:\"]+@[^\s<>(),;:\"]+/g) || []).some(value => value.toLowerCase() === address.toLowerCase());
-  const ids = new Set();
-  for (const row of data.messages) {
-    if (!keys(row, ['id', 'threadId', 'date', 'subject', 'from', 'to']) || ![row.id, row.threadId].every(value => typeof value === 'string' && /^[a-f0-9]{1,100}$/i.test(value)) || ![row.subject, row.from, row.to].every(value => typeof value === 'string' && value.length <= 2000 && !/[\u0000-\u001f\u007f]/.test(value))) fail('The export contains invalid message headers. Export again from Codex.');
-    if (ids.has(row.id.toLowerCase())) fail('The export repeats a message. Ask Codex for unique messages.');
-    ids.add(row.id.toLowerCase());
-    if (typeof row.date !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(row.date) || !Number.isFinite(Date.parse(row.date)) || Number(row.date.slice(0, 4)) < 1900 || new Date(row.date).toISOString().replace('.000Z', 'Z') !== row.date.replace('.000Z', 'Z')) fail('A message date is invalid. Use an ISO timestamp in UTC.');
-    if (!(contains(row.from, data.account) && contains(row.to, contactEmail)) && !(contains(row.from, contactEmail) && contains(row.to, data.account))) fail('A message is not between this contact and the exported Gmail account.');
-    row.id = row.id.toLowerCase(); row.threadId = row.threadId.toLowerCase();
-  }
-  return { account: data.account.toLowerCase(), messages: data.messages, nextPageToken: '' };
-}
 
 export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, openTailor, showResumes }) {
   const root = document.querySelector('#crm-workspace');
@@ -51,7 +28,7 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
   const store = new CrmStore(storage);
   let view = 'contacts', selected = '', query = '', filter = 'active', sort = 'default', page = 0, busy = false;
   let dialogState = null, dialogSnapshot = '', returnFocus = null, csv = null, importPlan = null, restoreRaw = '';
-  let gmailTimer = null, fileRead = 0, historyLimit = 50, taskLimit = 30;
+  let fileRead = 0, historyLimit = 50, taskLimit = 30;
   let firmDirectory = [], directoryState = 'loading';
   const $ = selector => root.querySelector(selector);
   const contentHeading = () => ($('#crm-detail').hidden ? null : $('#crm-detail-title')) || $('#crm-heading');
@@ -88,7 +65,7 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
         <button type="button" data-crm-view="firms">${icon('firm')}<span>Firms</span></button>
         <button type="button" data-crm-view="tasks">${icon('calendar')}<span>Follow-ups</span><span id="crm-due-count" class="crm-count"></span></button>
       </nav>
-      <div class="crm-utilities" role="group" aria-label="Networking utilities">${button('gmail', `${icon('mail')}<span>Import Gmail</span>`, '', 'quiet')}${button('data', `${icon('data')}<span>Manage data</span>`, '', 'quiet')}</div>
+      <div class="crm-utilities" role="group" aria-label="Networking utilities">${button('data', `${icon('data')}<span>Manage data</span>`, '', 'quiet')}</div>
     </header>
     <div class="crm-scroll"><div class="crm-collection">
       <header class="crm-heading-row"><div class="crm-heading-title"><span id="crm-heading-icon" aria-hidden="true">${icon('person')}</span><h2 id="crm-heading" tabindex="-1">Contacts</h2><p id="crm-result-count" role="status" aria-live="polite"></p></div><button type="button" id="crm-add" class="primary">${icon('plus')}<span>Add contact</span></button></header>
@@ -238,7 +215,7 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
     if (view === 'contacts') {
       const resume = getResumes().find(item => item.id === row.resumeId), job = jobs().find(item => item.id === row.jobId), stageMap = job && stages();
       const activities = store.data.activities.filter(item => item.contactId === row.id && !item.archived).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-      $('#crm-detail-content').innerHTML = `<span class="crm-relationship">${esc(row.status)}${row.archived ? ' · Archived' : ''}</span><dl class="crm-contact-info">${row.email ? `<dt>Email</dt><dd><a href="mailto:${esc(encodeURIComponent(row.email))}">${esc(row.email)}</a></dd>` : ''}${row.phone ? `<dt>Phone</dt><dd>${esc(row.phone)}</dd>` : ''}${row.linkedin ? `<dt>Profile</dt><dd>${link(row.linkedin, 'Open profile')}</dd>` : ''}</dl>${row.notes ? `<section class="crm-detail-section"><h4>Notes</h4><p class="crm-note">${esc(row.notes)}</p></section>` : ''}<section class="crm-detail-section"><header><h4>Follow-ups</h4>${!row.archived ? button('new-task', 'Add', attrs('contact', row.id), 'quiet') : ''}</header>${tasksFor(row.id).length ? tasksFor(row.id).slice(0, taskLimit).map(taskMarkup).join('') + (tasksFor(row.id).length > taskLimit ? button('more-tasks', 'Show more follow-ups', '', 'quiet') : '') : '<p class="crm-secondary">No next step scheduled.</p>'}</section><section class="crm-detail-section"><header><h4>Conversation history</h4>${!row.archived ? `<div>${draftButton(row, { disabled: !row.email })}${button('new-activity', 'Log activity', attrs('contact', row.id), 'quiet')}</div>` : ''}</header>${!row.archived && !row.email ? '<p id="crm-draft-hint" class="crm-secondary">Add an email address to draft an email.</p>' : ''}${!row.archived && row.email ? button('gmail-preview', 'Import Gmail history', attrs('contact', row.id), 'quiet crm-text-action') : ''}${activities.length ? `<ol class="crm-timeline">${activities.slice(0, historyLimit).map(item => `<li><div><strong>${esc(item.kind)}</strong><time datetime="${esc(item.date)}">${esc(dayLabel(item.date))}</time>${button('edit', 'Edit', `${attrs('kind', 'activities')} ${attrs('id', item.id)} aria-label="Edit ${esc(item.kind)} from ${esc(dayLabel(item.date))}"`, 'quiet')}</div><p>${esc(item.note)}</p>${item.gmail ? link(`https://mail.google.com/mail/?authuser=${encodeURIComponent(item.gmail.account)}#all/${item.gmail.threadId}`, "Open in Gmail") : ""}</li>`).join('')}</ol>` : '<p class="crm-secondary">Log a message, meeting, or note to keep the context.</p>'}${activities.length > historyLimit ? button('more-history', 'Show older activity', '', 'quiet') : ''}</section><section class="crm-detail-section"><header><h4>Recruiting links</h4>${button('edit', 'Edit links', editAttrs, 'quiet')}</header><p>${resume ? button('resume', esc(resume.title), attrs('id', resume.id), 'quiet crm-text-action') : row.resumeId ? 'Linked resume is no longer available.' : 'No resume linked.'}</p><p>${job ? `<strong>${esc(job.role)}</strong>${stageMap ? ` <span class="crm-relationship">${esc(jobStage(stageMap, job.id))}</span>` : ''}<br>${esc(job.company)} ${button('tailor', 'Tailor a resume', `${attrs('job', job.id)} ${attrs('resume', resume?.id || '')}`, 'quiet crm-text-action')}` : row.jobId ? 'Linked job is no longer available.' : 'No saved job linked.'}</p></section>`;
+      $('#crm-detail-content').innerHTML = `<span class="crm-relationship">${esc(row.status)}${row.archived ? ' · Archived' : ''}</span><dl class="crm-contact-info">${row.email ? `<dt>Email</dt><dd><a href="mailto:${esc(encodeURIComponent(row.email))}">${esc(row.email)}</a></dd>` : ''}${row.phone ? `<dt>Phone</dt><dd>${esc(row.phone)}</dd>` : ''}${row.linkedin ? `<dt>Profile</dt><dd>${link(row.linkedin, 'Open profile')}</dd>` : ''}</dl>${row.notes ? `<section class="crm-detail-section"><h4>Notes</h4><p class="crm-note">${esc(row.notes)}</p></section>` : ''}<section class="crm-detail-section"><header><h4>Follow-ups</h4>${!row.archived ? button('new-task', 'Add', attrs('contact', row.id), 'quiet') : ''}</header>${tasksFor(row.id).length ? tasksFor(row.id).slice(0, taskLimit).map(taskMarkup).join('') + (tasksFor(row.id).length > taskLimit ? button('more-tasks', 'Show more follow-ups', '', 'quiet') : '') : '<p class="crm-secondary">No next step scheduled.</p>'}</section><section class="crm-detail-section"><header><h4>Conversation history</h4>${!row.archived ? `<div>${draftButton(row, { disabled: !row.email })}${button('new-activity', 'Log activity', attrs('contact', row.id), 'quiet')}</div>` : ''}</header>${!row.archived && !row.email ? '<p id="crm-draft-hint" class="crm-secondary">Add an email address to draft an email.</p>' : ''}${activities.length ? `<ol class="crm-timeline">${activities.slice(0, historyLimit).map(item => `<li><div><strong>${esc(item.kind)}</strong><time datetime="${esc(item.date)}">${esc(dayLabel(item.date))}</time>${button('edit', 'Edit', `${attrs('kind', 'activities')} ${attrs('id', item.id)} aria-label="Edit ${esc(item.kind)} from ${esc(dayLabel(item.date))}"`, 'quiet')}</div><p>${esc(item.note)}</p></li>`).join('')}</ol>` : '<p class="crm-secondary">Log a message, meeting, or note to keep the context.</p>'}${activities.length > historyLimit ? button('more-history', 'Show older activity', '', 'quiet') : ''}</section><section class="crm-detail-section"><header><h4>Recruiting links</h4>${button('edit', 'Edit links', editAttrs, 'quiet')}</header><p>${resume ? button('resume', esc(resume.title), attrs('id', resume.id), 'quiet crm-text-action') : row.resumeId ? 'Linked resume is no longer available.' : 'No resume linked.'}</p><p>${job ? `<strong>${esc(job.role)}</strong>${stageMap ? ` <span class="crm-relationship">${esc(jobStage(stageMap, job.id))}</span>` : ''}<br>${esc(job.company)} ${button('tailor', 'Tailor a resume', `${attrs('job', job.id)} ${attrs('resume', resume?.id || '')}`, 'quiet crm-text-action')}` : row.jobId ? 'Linked job is no longer available.' : 'No saved job linked.'}</p></section>`;
     } else if (view === 'firms') {
       const contacts = store.data.contacts.filter(item => item.firmId === row.id && !item.archived);
       $('#crm-detail-content').innerHTML = `${row.website ? `<p>${link(row.website, 'Visit website')}</p>` : ''}${row.notes ? `<p class="crm-note">${esc(row.notes)}</p>` : ''}<section class="crm-detail-section"><header><h4>People at this firm</h4>${!row.archived ? button('new-contact', 'Add contact', attrs('firm', row.id), 'quiet') : ''}</header>${contacts.length ? contacts.map(item => `<div class="crm-firm-contact">${button('contact', esc(item.name), attrs('id', item.id), 'quiet crm-text-action')}<span>${esc(item.role || item.status)}</span></div>`).join('') : '<p class="crm-secondary">Add your first connection at this firm.</p>'}</section>`;
@@ -259,9 +236,7 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
     return form ? JSON.stringify([...new FormData(form)]) : '';
   }
   function openDialog(title, body, state) {
-    clearTimeout(gmailTimer);
     returnFocus = document.activeElement;
-    $('#crm-dialog-body').dataset.gmailState = '';
     dialogState = { ...state, expected: store.raw };
     $('#crm-dialog-title').textContent = title;
     $('#crm-dialog-body').innerHTML = body;
@@ -274,7 +249,7 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
   function closeDialog(force = false) {
     if (busy) return;
     if (!force && snapshotForm() !== dialogSnapshot && !confirm('Discard the changes in this form? Your saved records will stay unchanged.')) return;
-    clearTimeout(gmailTimer); fileRead++;
+    fileRead++;
     $('#crm-dialog').close(); dialogState = null; csv = null; importPlan = null; restoreRaw = '';
     (returnFocus?.isConnected && returnFocus.getClientRects().length ? returnFocus : contentHeading()).focus({ preventScroll: true });
   }
@@ -358,69 +333,6 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
   function dataDialog() {
     openDialog('Manage data', `<p class="crm-form-hint">Networking records are saved in this browser.</p><section class="crm-data-section"><h3>Export</h3><p>Back up all Networking records, including archived items. Resumes, jobs and Coach chats are separate.</p><div class="crm-data-actions">${button('backup', `${icon('data')}Download backup`)}${button('csv-export', 'Export contacts CSV')}</div></section><section class="crm-data-section"><h3>Import contacts</h3><p>Review a CSV before adding contacts. Existing contacts stay.</p><label class="crm-file-label" for="crm-import-file">Choose CSV file<input type="file" id="crm-import-file" accept=".csv,text/csv"></label></section><section class="crm-data-section"><h3>Restore backup</h3><p>Replaces all Networking records. Download a backup first.</p><label class="crm-file-label" for="crm-restore-file">Choose backup file<input type="file" id="crm-restore-file" accept=".json,application/json"></label></section>`, { type: 'data' });
   }
-  async function gmailRequest(action, data = {}) {
-    const response = await fetch(`/api/crm/gmail/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM-Request': '1' }, body: JSON.stringify(data), signal: AbortSignal.timeout(action === 'preview' ? 600000 : 30000) });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error?.message || 'Gmail could not complete this request. Try again.');
-    return result;
-  }
-  function gmailDialog(contactId = selected) {
-    const contacts = store.data.contacts.filter(row => !row.archived && row.email);
-    const contact = contacts.find(row => row.id === contactId) || contacts[0];
-    const request = contact ? `Use the Gmail connector to find up to 25 recent messages between my Gmail account and ${contact.email}. Export only verified message headers to a downloadable JSON file: {"version":1,"account":"my actual Gmail address","contactEmail":${JSON.stringify(contact.email)},"messages":[{"id":"actual Gmail message ID","threadId":"actual Gmail thread ID","date":"UTC ISO timestamp","subject":"subject header","from":"From header","to":"To header"}]}. Use the actual hexadecimal Gmail IDs, unique messages, UTC dates, and single-line headers. Include only messages whose From and To headers contain both addresses. Do not include bodies, snippets, attachments, or extra fields, and do not invent missing information. Do not send or modify email. If the connector cannot provide these fields, explain the limitation instead of creating a file.` : '';
-    openDialog('Import Gmail export', `<p class="crm-form-hint">Requires a connected Gmail app in Codex and a contact email.</p>${contact ? `<label for="crm-gmail-contact">Contact<select id="crm-gmail-contact">${options(contacts.map(row => [row.id, `${row.name} · ${row.email}`]), contact.id)}</select></label><section class="crm-data-section"><h3>Get an export</h3><p>Copy this request into your Codex conversation.</p>${button('gmail-copy', 'Copy request')}<details><summary>View request</summary><textarea id="crm-gmail-request" aria-label="Request for Codex" rows="5" readonly>${esc(request)}</textarea></details><p id="crm-gmail-copy-status" role="status"></p></section><section class="crm-data-section"><h3>Import the file</h3><label class="crm-file-label" for="crm-gmail-export">Choose the JSON file from Codex<input id="crm-gmail-export" type="file" accept=".json,application/json"></label><p>Headers only. Nothing is added until you choose messages.</p></section>` : `<p>Add a contact with an email address first.</p>${button('new-contact', 'Add contact', '', 'primary')}`}<footer>${button('gmail-direct', 'Connect with your Google OAuth client', attrs('contact', contact?.id || ''), 'quiet')}</footer>`, { type: 'gmail-assisted', contactId: contact?.id || '' });
-  }
-  async function gmailDirect(contactId = '') {
-    openDialog('Connect your Gmail OAuth client', '<p class="crm-form-hint" role="status">Checking the local Gmail connection…</p>', { type: 'gmail', contactId });
-    await gmailStatus();
-  }
-  async function gmailStatus() {
-    const state = dialogState;
-    try {
-      const result = await gmailRequest('status');
-      if (dialogState !== state || state?.type !== 'gmail') return;
-      gmailSettings(result);
-      if (result.pending) gmailTimer = setTimeout(gmailStatus, 2000);
-    } catch (error) { if (dialogState === state) $('#crm-dialog-error').textContent = error.message; }
-  }
-  function gmailSettings(result) {
-    const body = $('#crm-dialog-body');
-    // Keep the focused controls intact while waiting for Google's callback.
-    const stateKey = `${result.connected}:${result.pending}:${result.error}`;
-    if (body.dataset.gmailState === stateKey) return;
-    body.dataset.gmailState = stateKey;
-    if (result.connected) {
-      body.innerHTML = `<p class="crm-form-hint" role="status">Connected as <strong>${esc(result.email)}</strong>.</p><p class="crm-secondary">Review selected email headers before adding them to a contact. Bodies and attachments stay in Gmail.</p><p class="crm-secondary">Access is kept in this local server’s memory until ${esc(new Date(result.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}, or until the server stops. Imported history stays in this browser.</p><footer>${dialogState.contactId ? button('gmail-direct-preview', 'Review Gmail history', attrs('contact', dialogState.contactId), 'primary') : ''}${button('gmail-disconnect', 'Disconnect locally')}${button('close-dialog', 'Done', '', 'primary')}</footer>`;
-    } else if (result.pending) {
-      body.innerHTML = `<p class="crm-form-hint" role="status">Finish signing in with Google in your default browser. Then return here.</p><p class="crm-secondary">The request expires after five minutes. Only approve an account you want to connect to this CRM.</p>${dialogState.authorizationUrl ? `<p><a href="${esc(dialogState.authorizationUrl)}" target="_blank" rel="noopener noreferrer">Open Google sign-in</a></p><p class="crm-secondary">If an embedded browser is blocked by Google, copy that link into your normal browser.</p>` : ''}<footer>${button('gmail-disconnect', 'Cancel sign-in')}</footer>`;
-    } else {
-      body.innerHTML = `<p class="crm-form-hint">Bring email history into your contact records. You choose the messages to import.</p><p class="crm-secondary">Google requires your own Desktop OAuth client file. It is generated in your Google Cloud project; there is no shared public file.</p><ol class="crm-setup-steps"><li>In <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener noreferrer">Google Cloud</a>, enable Gmail API.</li><li>Configure the OAuth consent screen and add your Gmail address as a test user.</li><li>Create an OAuth client of type <strong>Desktop app</strong> and download its JSON.</li></ol><label class="crm-file-label" for="crm-gmail-client">Choose Desktop OAuth client JSON<input type="file" id="crm-gmail-client" accept=".json,application/json"></label><p class="crm-secondary">The file stays in local server memory. Google asks for read-only mailbox access so the app can search by contact. The app fetches headers and dates; it cannot send, delete, or label mail.</p><p class="crm-secondary">Codex’s Gmail connector is separate from this app connection.</p>`;
-    }
-    $('#crm-dialog-error').textContent = result.error || '';
-    dialogSnapshot = '';
-  }
-  async function gmailPreview(contactId, pageToken = '') {
-    const contact = record('contacts', contactId);
-    if (!contact?.email) throw new Error('Add an email address to this contact first.');
-    if (!pageToken) openDialog(`Gmail history · ${contact.name}`, '<p class="crm-form-hint" role="status">Loading email headers from Gmail…</p>', { type: 'gmail-preview', contactId });
-    else $('#crm-dialog-body').innerHTML = '<p class="crm-form-hint" role="status">Loading the next page…</p>';
-    const state = dialogState;
-    try {
-      const preview = await gmailRequest('preview', { email: contact.email, pageToken });
-      if (dialogState !== state) return;
-      state.preview = preview; state.expected = store.raw;
-      renderGmailReview(contactId, preview);
-    } catch (error) {
-      if (dialogState === state) { $('#crm-dialog-body').innerHTML = `${button('gmail', 'Manage Gmail connection')}`; $('#crm-dialog-error').textContent = error.message; }
-    }
-  }
-  function renderGmailReview(contactId, preview) {
-    const contact = record('contacts', contactId);
-    const imported = id => store.data.activities.some(row => row.contactId === contactId && row.gmail?.account.toLowerCase() === preview.account.toLowerCase() && row.gmail?.messageId === id);
-    const fresh = preview.messages.filter(row => !imported(row.id));
-    $('#crm-dialog-body').innerHTML = `<p class="crm-form-hint">Mail between <strong>${esc(preview.account)}</strong> and <strong>${esc(contact.email)}</strong>. Choose messages to add. Bodies and attachments are not imported.</p>${preview.messages.length ? formMarkup('crm-gmail-import', `<div class="crm-gmail-messages">${preview.messages.map(row => `<label class="crm-gmail-message"><input type="checkbox" name="message" value="${esc(row.id)}"${imported(row.id) ? ' disabled' : ''}><span><strong>${esc(row.subject || '(No subject)')}</strong><small>${esc(new Date(row.date).toLocaleString())}</small><small>From: ${esc(row.from)}</small><small>To: ${esc(row.to)}</small>${imported(row.id) ? '<small>Already imported</small>' : ''}</span></label>`).join('')}</div>`, `${button('close-dialog', 'Close')}${dialogState.type === 'gmail-preview' ? button('gmail-next', 'Next page', preview.nextPageToken ? '' : 'disabled') : ''}<button type="submit" class="primary"${fresh.length ? '' : ' disabled'}>Import selected</button>`) : '<p>No messages found for this contact.</p>'}<p class="crm-secondary">Nothing changes in Gmail. Imported entries become part of your local CRM and its backups.</p>`;
-    dialogSnapshot = snapshotForm(); $('#crm-dialog-body input:not(:disabled), #crm-dialog-body button')?.focus();
-  }
   function mappingForm() {
     $('#crm-dialog-title').textContent = 'Map contact columns';
     $('#crm-dialog-body').innerHTML = formMarkup('crm-map-form', `<p class="crm-form-hint">${csv.rows.length} row${csv.rows.length === 1 ? '' : 's'} found. Map Name and any other fields you want to import.</p><div class="crm-form-grid">${CSV_FIELDS.map(name => field(name, name === 'name' ? 'Name' : name === 'linkedin' ? 'Profile URL' : name[0].toUpperCase() + name.slice(1), String(csv.headers.findIndex(header => header.toLowerCase() === name)), { values: [[-1, 'Skip this field'], ...csv.headers.map((header, index) => [String(index), header])] })).join('')}</div>`, `${button('close-dialog', 'Cancel')}<button type="submit" class="primary">Preview import</button>`);
@@ -440,17 +352,6 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
         const mapping = Object.fromEntries([...new FormData(event.target)].map(([name, value]) => [name, Number(value)]));
         importPlan = previewContacts(csv, mapping, store.data); importPreview();
       } catch (error) { $('#crm-dialog-error').textContent = error.message; }
-      return;
-    }
-    if (event.target.id === 'crm-gmail-import') {
-      const ids = new FormData(event.target).getAll('message');
-      if (!ids.length) { $('#crm-dialog-error').textContent = 'Select at least one message to import.'; return; }
-      busy = true; const save = event.target.querySelector('[type=submit]'); save.disabled = true;
-      try {
-        const count = await store.importGmail(dialogState.contactId, dialogState.preview, ids, dialogState.expected);
-        busy = false; closeDialog(true); renderDetail(); announce(`${count} email${count === 1 ? '' : 's'} added to conversation history.`);
-      } catch (error) { $('#crm-dialog-error').textContent = error.message; }
-      finally { busy = false; save.disabled = false; }
       return;
     }
     if (event.target.id === 'crm-draft-form') {
@@ -504,23 +405,6 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
         dataDialog();
         if (name === 'import-contacts') $('#crm-import-file').focus();
         return;
-      }
-      if (name === 'gmail') { await gmailDialog(); return; }
-      if (name === 'gmail-preview') { gmailDialog(contact); return; }
-      if (name === 'gmail-direct') { await gmailDirect(contact); return; }
-      if (name === 'gmail-direct-preview') { await gmailPreview(contact); return; }
-      if (name === 'gmail-copy') {
-        const state = dialogState, text = $('#crm-gmail-request').value;
-        try { await navigator.clipboard.writeText(text); if (dialogState !== state) return; $('#crm-gmail-copy-status').textContent = 'Request copied. Paste it into Codex.'; }
-        catch { if (dialogState !== state) return; $('#crm-gmail-request').closest('details').open = true; $('#crm-gmail-request').focus(); $('#crm-gmail-request').select(); $('#crm-gmail-copy-status').textContent = 'Select and copy the request below.'; }
-        return;
-      }
-      if (name === 'gmail-next') {
-        if (snapshotForm() !== dialogSnapshot && !confirm('Go to the next page without importing these selections?')) return;
-        await gmailPreview(dialogState.contactId, dialogState.preview.nextPageToken); return;
-      }
-      if (name === 'gmail-disconnect') {
-        clearTimeout(gmailTimer); const contactId = dialogState.contactId; await gmailRequest('disconnect'); await gmailDirect(contactId); return;
       }
       if (name === 'close-dialog') { closeDialog(); return; }
       if (name === 'draft-email') { draftDialog(contact); return; }
@@ -577,33 +461,16 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
   $('#crm-filter').addEventListener('change', event => { filter = event.target.value; page = 0; selected = ''; renderList(); renderDetail(); });
   $('#crm-dialog').addEventListener('cancel', event => { event.preventDefault(); closeDialog(); });
   root.addEventListener('change', async event => {
-    if (event.target.id === 'crm-gmail-contact') { gmailDialog(event.target.value); return; }
-    if (!['crm-import-file', 'crm-restore-file', 'crm-gmail-client', 'crm-gmail-export'].includes(event.target.id)) return;
+    if (!['crm-import-file', 'crm-restore-file'].includes(event.target.id)) return;
     const file = event.target.files[0], state = dialogState;
     if (!file) return;
     const read = ++fileRead;
     try {
-      if (event.target.id === 'crm-gmail-export' && file.size > 131072) throw new Error('Choose a Gmail export smaller than 128 KB.');
-      if (file.size > (event.target.id === 'crm-gmail-client' ? 16384 : CRM_LIMIT_BYTES)) throw new Error(event.target.id === 'crm-gmail-client' ? 'Choose the small Desktop OAuth JSON downloaded from Google Cloud.' : 'Choose a file smaller than 5 MB.');
+      if (file.size > CRM_LIMIT_BYTES) throw new Error('Choose a file smaller than 5 MB.');
       const raw = await file.text();
       if (dialogState !== state || read !== fileRead || !$('#crm-dialog').open) return;
       $('#crm-dialog-error').textContent = '';
-      if (event.target.id === 'crm-gmail-export') {
-        const contact = record('contacts', state.contactId);
-        const preview = parseGmailExport(raw, contact?.email);
-        state.preview = preview;
-        $('#crm-dialog-title').textContent = `Review Gmail history · ${contact.name}`;
-        renderGmailReview(state.contactId, preview);
-      }
-      else if (event.target.id === 'crm-gmail-client') {
-        event.target.disabled = true;
-        let client; try { client = JSON.parse(raw); } catch { throw new Error('This file is not valid JSON. Choose the Desktop OAuth client file from Google Cloud.'); }
-        const result = await gmailRequest('connect', { client });
-        if (dialogState !== state) return;
-        state.authorizationUrl = result.authorizationUrl; $('#crm-dialog-body').dataset.gmailState = ''; gmailSettings(result);
-        gmailTimer = setTimeout(gmailStatus, 2000);
-      }
-      else if (event.target.id === 'crm-import-file') { csv = parseCsv(raw); mappingForm(); }
+      if (event.target.id === 'crm-import-file') { csv = parseCsv(raw); mappingForm(); }
       else {
         const data = parseBackup(raw); restoreRaw = raw; dialogState.expected = storage.getItem(CRM_KEY);
         $('#crm-dialog-title').textContent = 'Review CRM restore';

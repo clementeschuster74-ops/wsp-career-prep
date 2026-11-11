@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from threading import BoundedSemaphore, Lock
 from deployment import app_port
-from render_process import run_renderer
+from render_process import renderer_env, run_renderer
 
 # ponytail: one browser for the 512 MB instance; increase only with measured headroom.
 _RENDER_SLOTS = BoundedSemaphore(1)
@@ -49,14 +49,15 @@ def capture_resume(resume: dict) -> dict:
     node = os.environ.get('RESUME_NODE') or shutil.which('node')
     if not node:
         raise ValueError('Node.js is required to render the resume for Coach.')
-    environment = {key: value for key, value in os.environ.items() if key not in {'DEEPSEEK_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY'}}
     if not _RENDER_SLOTS.acquire(timeout=5):
-        raise ValueError('Coach is rendering another resume. Try again shortly.')
+        # Typed, so Coach does not spend another paid redraft on a busy browser.
+        from ai_service import AIError  # ai_service imports this module at load.
+        raise AIError('AI_RENDERER_BUSY', 'Coach is rendering another resume. Try again shortly.', 503)
     try:
         result = run_renderer(
             [node, '--max-old-space-size=64', '--max-semi-space-size=4', str(Path(__file__).with_name('snapshot_resume.mjs'))],
             input=json.dumps({'resume': resume, 'port': app_port()}),
-            timeout=30, env=environment,
+            timeout=30, env=renderer_env(),
         )
         result.check_returncode()
         image = json.loads(result.stdout)
@@ -64,7 +65,7 @@ def capture_resume(resume: dict) -> dict:
             raise ValueError('Invalid preview image')
         image['sha256'] = hashlib.sha256(image['image'].encode()).hexdigest()
         return image
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, ValueError) as exc:
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, ValueError, RuntimeError) as exc:
         raise ValueError('The current resume preview could not be rendered. Reopen the app and try again.') from exc
     finally:
         _RENDER_SLOTS.release()

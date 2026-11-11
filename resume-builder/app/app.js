@@ -1,10 +1,10 @@
 import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
-import { fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreFindings, scorePartsMarkup, sectionChecks, sectionGuidanceMarkup, sectionStepMarkup } from "./wsp-ats-score.mjs";
+import { fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreBand, scoreFindings, scorePartsMarkup, sectionChecks, sectionGuidanceMarkup, sectionStepMarkup } from "./wsp-ats-score.mjs";
 import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
 import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
 import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
-import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
+import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, ownResumeCount, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
 import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
 import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
 import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
@@ -326,13 +326,21 @@ async function api(path, body, { signal } = {}) {
 }
 
 function toast(message, state = "") {
+  els.toast.setAttribute("role", state === "error" ? "alert" : "status");
   els.toast.textContent = message;
   els.toast.dataset.state = state;
   els.toast.hidden = false;
   clearTimeout(toast.timer);
   toast.at = performance.now();
-  toast.timer = setTimeout(() => { els.toast.hidden = true; }, 5000);
+  // An error stays until it is dismissed (click, Escape) or replaced; other messages fade after 5 s.
+  if (state !== "error") toast.timer = setTimeout(() => { els.toast.hidden = true; }, 5000);
 }
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && els.toast && !els.toast.hidden && els.toast.dataset.state === "error") els.toast.hidden = true;
+});
+document.addEventListener("click", event => {
+  if (event.target.closest?.("#toast")) els.toast.hidden = true;
+});
 
 // Leaving a tab or view drops an earlier message; one raised by the same action stays.
 function dismissStaleToast() {
@@ -490,7 +498,7 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
   return `<div class="item-actions">
     ${Array.isArray(node.entries) ? `<button type="button" class="quiet icon-button section-rename" data-action="rename-section" data-node-id="${id}" aria-label="Rename ${escapedTarget}" title="Rename section"><img class="figma-icon" src="assets/figma/rename.svg" width="20" height="20" alt="" aria-hidden="true" /></button>` : ""}
     ${allowHide ? itemVisibility(node) : ""}
-    <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
+    <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-expanded="false" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
     <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
       ${node.type === "bullet" ? `<button type="button" class="quiet compact" data-action="duplicate-bullet" data-node-id="${id}" aria-label="Duplicate bullet: ${escapedTarget}"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />Duplicate bullet</button>` : ""}
       ${moveTargets(node.id).length ? `<button type="button" class="quiet compact" data-action="move-to" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>${node.type === "bullet" ? "Move to another job…" : node.type === "transaction" ? "Move group…" : ["experience", "education"].includes(node.type) ? "Move to another section…" : "Move to…"}</button>` : ""}
@@ -714,7 +722,7 @@ function renderResumeLibrary() {
         ${bootstrap.ai.configured || resume.documentRef ? `<button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>` : ""}
         <button type="button" class="quiet" data-library-action="copy" data-resume-id="${id}" aria-label="Duplicate ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span>Duplicate</span></button>
         <button type="button" class="secondary library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
-        <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+        <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-expanded="false" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
         <div id="library-actions-${id}" class="item-action-menu library-action-menu" popover role="group" aria-label="More actions for ${title}">
           ${example ? "" : `<button type="button" class="quiet" data-library-action="default" data-resume-id="${id}"${isDefault ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>${isDefault ? "Default resume" : "Set as default"}</strong></button>`}
           <div class="library-action-delete"><button type="button" class="quiet" data-library-action="delete" data-resume-id="${id}"${store.data.resumes.length === 1 ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>Delete resume</strong>${store.data.resumes.length === 1 ? '<span>Keep at least one resume in your library.</span>' : ""}</button></div>
@@ -844,7 +852,7 @@ async function duplicateInLibrary(resumeId) {
   try {
     const source = store.data.resumes.find(resume => resume.id === resumeId);
     if (!source) throw new Error("That resume is no longer in the library.");
-    if (store.data.resumes.length >= bootstrap.limits.maxResumes) throw new Error("The resume library is full. Remove a resume before creating another copy.");
+    if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) throw new Error("The resume library is full. Remove a resume before creating another copy.");
     let skip = false;
     try { skip = localStorage.getItem(SKIP_RESUME_DUPLICATE_KEY) === "true"; } catch { /* Keep confirmation when preferences are unavailable. */ }
     if (!skip) {
@@ -969,6 +977,7 @@ async function downloadLibraryPreview(format) {
     if (store.recovery || store.conflict || storageError || (resume.id === store.current().id && rejectedDrafts.size)) {
       throw new Error("Resolve unsaved changes before downloading this resume.");
     }
+    if (textToReview(resume)) throw new Error("Open this resume and move each line in Text to review to the right section, or delete it, before downloading.");
     const lineageKey = importLineageKey(resume);
     if (lineageKey) {
       const sourceText = importLineages.get(lineageKey)?.parsedText || "";
@@ -1159,7 +1168,8 @@ function applyResumePresentation() {
 
 function renderDesignControls() {
   const labels = { paper: "Paper", fontSize: "Font size", marginX: "Side margins", marginY: "Top & bottom", accentColor: "Accent color", linkColor: "Link color", nameCase: "Name case", delimiter: "Contact separator", dateStyle: "Date format", sectionGap: "Between sections", contactGap: "Name to contact details", sectionAfter: "Section title to content", entryGap: "Between entries", detailGap: "Between details", roleGap: "Role to bullet points", bulletGap: "Between bullet points", contactSpacing: "Between contact details" };
-  const colors = [["#303030", "Ink"], ["#0b8ecc", "Blue"], ["#203766", "Navy"], ["#22384e", "Slate"], ["#7c3aed", "Purple"], ["#27c9bf", "Teal"], ["#22b783", "Green"], ["#f5a623", "Amber"], ["#ff501a", "Orange"], ["#ff5661", "Coral"], ["#f9394b", "Red"]];
+  // A banking resume takes a dark neutral or one restrained blue; a colour saved earlier stays on the resume.
+  const colors = [["#303030", "Ink"], ["#22384e", "Slate"], ["#203766", "Navy"], ["#0b8ecc", "Blue"]];
   const groups = [
     ["Typography", ["paper", "font", "fontSize", "lineHeight", "marginX", "marginY", "accentColor", "linkColor", "nameCase", "delimiter", "bulletStyle", "dateStyle"]],
     ["Vertical spacing", ["sectionGap", "contactGap", "sectionAfter", "entryGap", "detailGap", "roleGap", "bulletGap"]],
@@ -1195,7 +1205,7 @@ function renderDesignControls() {
     const unitDescription = { in: "inches", pt: "points", "×": "Line height multiplier" }[unit];
     return `<div class="design-field"><label for="design-${key}">${label}</label>${descriptions[key] ? `<p class="design-help visually-hidden" id="help-${key}">${descriptions[key]}</p>` : ""}<div class="design-slider-field"><input type="range" data-design-range="${key}" min="${field.min}" max="${field.max}" step="any" aria-label="${label} slider"><span class="design-number"><input id="design-${key}" data-design-field="${key}" type="number" min="${designDisplayValue(key, field.min)}" max="${designDisplayValue(key, field.max)}" step="any" inputmode="decimal" aria-describedby="unit-${key}${descriptions[key] ? ` help-${key}` : ""}"><span aria-hidden="true">${unit}</span><span id="unit-${key}" class="visually-hidden">${unitDescription}</span></span></div></div>`;
   };
-  $("#design-controls").innerHTML = groups.map(([name, keys], index) => `<details class="design-group"${index < 6 ? " open" : ""}><summary>${name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div>${keys.map(fieldMarkup).join("")}</div></details>`).join("");
+  $("#design-controls").innerHTML = groups.map(([name, keys], index) => `<details class="design-group"${index ? "" : " open"}><summary>${name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div>${keys.map(fieldMarkup).join("")}</div></details>`).join("");
   const commit = (key, value, input) => {
     if (!validDesignValue(key, value)) {
       input.setCustomValidity(`Enter a value between ${designDisplayValue(key, DESIGN_FIELDS[key].min)} and ${designDisplayValue(key, DESIGN_FIELDS[key].max)}.`);
@@ -2063,7 +2073,7 @@ function handlePreviewSelection(event) {
   }
 }
 
-function nodeName(nodeId) {
+function nodeName(nodeId, { full = false } = {}) {
   const found = findNode(store.current(), nodeId);
   if (!found) return nodeId;
   const node = found.node;
@@ -2073,7 +2083,7 @@ function nodeName(nodeId) {
   if (!text) return editorNodeLabel(node);
   const parentLabel = cleanInline(found.parent?.organization || found.parent?.title || found.parent?.label || found.parent?.role);
   if (!/[\p{L}\p{N}]/u.test(text)) return `${parentLabel || "Resume"} bullet`;
-  const excerpt = `${text.slice(0, 48)}${text.length > 48 ? "…" : ""}`;
+  const excerpt = full || text.length <= 48 ? text : `${text.slice(0, 48)}…`;
   return parentLabel ? `${parentLabel}: ${excerpt}` : excerpt;
 }
 
@@ -2574,13 +2584,13 @@ function coachDraftStale(message) {
 }
 
 function coachChangeDescription(change) {
-  if (change.kind === "delete-section") return `Delete ${change.sectionTitle || nodeName(change.targetId)}${change.hidden ? " (hidden section)" : ""}`;
+  if (change.kind === "delete-section") return `Delete ${change.sectionTitle || nodeName(change.targetId, { full: true })}${change.hidden ? " (hidden section)" : ""}`;
   if (change.kind === "add-section") return `Add ${change.sectionTitle}`;
   if (change.kind === "add-entry") return `Add ${change.fields?.organization || change.fields?.label || "entry"}`;
-  if (change.kind === "remove-item") return `Remove ${change.itemTitle || nodeName(change.targetId)}`;
-  if (change.kind === "set-visibility") return `${change.visible ? "Show" : "Hide"} ${change.itemTitle || nodeName(change.targetId)}`;
+  if (change.kind === "remove-item") return `Remove ${change.itemTitle || nodeName(change.targetId, { full: true })}`;
+  if (change.kind === "set-visibility") return `${change.visible ? "Show" : "Hide"} ${change.itemTitle || nodeName(change.targetId, { full: true })}`;
   if (change.kind === "set-formatting") return `${change.field.startsWith("role") ? "Role text · " : ""}${DESIGN_FIELDS[change.field]?.label || change.field}`;
-  const name = id => id === store.current().id ? "Resume" : findNode(store.current(), id) ? nodeName(id) : "Resume item";
+  const name = id => id === store.current().id ? "Resume" : findNode(store.current(), id) ? nodeName(id, { full: true }) : "Resume item";
   if (change.kind === "reorder") return `${name(change.targetId)}: ${change.orderedIds.map(name).join(" → ")}`;
   if (change.kind === "move-activity") return `Move ${name(change.targetId)} to ${name(change.destinationId)}`;
   return `${name(change.targetId)} · ${intakeChangeSummary(change)}`;
@@ -2841,7 +2851,7 @@ function coachDraftMarkup(message, index) {
   const pendingSelection = !applied && !stale && Boolean(coachController);
   const shownChanges = applied ? coachAppliedChanges(message) : proposal.changes;
   const changeMarkup = shownChanges.map((change, changeIndex) => {
-      const label = escapeHtml(change.kind === "replace-field" ? nodeName(change.targetId) : coachChangeDescription(change));
+      const label = escapeHtml(change.kind === "replace-field" ? nodeName(change.targetId, { full: true }) : coachChangeDescription(change));
       const excluded = message.excludedChanges.includes(change.id);
       const requested = coachRequestedValue(change, proposal);
       const compactField = (change.kind === "set-formatting" || change.kind === "replace-field" && change.field !== "text") && String(change.value).length <= 120;
@@ -3618,11 +3628,16 @@ function jobMatchScore() {
   return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
 }
 
-// The number shown is the Resume score (content, layout and the ATS read of the PDF), with AI on or off. The AI
+// The Resume score (content, layout and the ATS read of the PDF), with AI on or off, shown as its band. The AI
 // quality grade is shown beside it and never changes it.
 const ATS_CAPTION = "Resume score: your content, layout and how an ATS reads your PDF";
 function displayedScore() {
   return analysis?.ats?.score ?? null;
+}
+
+// Results are bands, never numbers: the ring fills by the score and the band is the word shown and spoken.
+function displayedBand() {
+  return analysis?.ats?.band || scoreBand(displayedScore());
 }
 
 function scoreUpdating() {
@@ -3704,11 +3719,12 @@ function renderScoreShortcut({ failed = false } = {}) {
   const score = failed || reason || store.current().documentRef ? null : displayedScore();
   const updating = score !== null && scoreUpdating();
   const match = jobMatchScore();
-  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
-  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
+  const band = score === null ? "" : displayedBand();
+  const scope = updating ? "Updating…" : [band || reason?.scope, match === null ? "" : `Skill match ${match}`].filter(Boolean).join(" · ");
+  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : band}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
   button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
   button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
-  button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
+  button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}${score === null ? "<span>—</span>" : ""}`;
   // Phones hide the preview shortcut; the Review tab carries the number instead.
   const review = $("#workspace-tab-inspector");
   review.setAttribute("aria-label", `Review. ${spoken}`);
@@ -3826,14 +3842,15 @@ function renderScoreHeader() {
   const match = jobMatchScore();
   const jobText = resume.target.jobText?.trim();
   const rings = {
-    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
+    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : displayedBand()}`],
     job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
   };
   for (const [view, [value, name]] of Object.entries(rings)) {
     const button = $(`#score-view-${view}`);
     button.setAttribute("aria-pressed", String(scoreView === view));
     button.setAttribute("aria-label", name);
-    button.firstElementChild.innerHTML = `${scoreRingSvg(value)}<strong>${value ?? "—"}</strong>`;
+    button.firstElementChild.innerHTML = `${scoreRingSvg(value)}${view === "job" || value === null ? `<strong>${value ?? "—"}</strong>` : ""}`;
+    if (view === "resume") button.lastElementChild.innerHTML = `Resume score${value === null ? "" : `<small class="score-band">${displayedBand()}</small>`}`;
   }
   $("#score-view-job").hidden = documentMode;
   $("#panel-score").dataset.scoreView = scoreView;
@@ -3848,19 +3865,16 @@ function renderScoreHeader() {
     : reason ? reason.caption
     : analysisError ? `Couldn’t check your resume. ${analysisError}`
     : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
-    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
+    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment: ${scoreBand(aiScore)}`
     : score === null ? "Score unavailable. Check again."
     : !bootstrap.ai.configured ? `${ATS_CAPTION}. AI review is off.`
     : qualityError ? `${ATS_CAPTION}. Couldn’t review quality. ${qualityError}`
     : qualityController ? `${ATS_CAPTION}. Reviewing quality…`
     : qualityStateToken !== store.stateToken() ? `${ATS_CAPTION}. AI quality review not run yet.`
-    : `${ATS_CAPTION} · AI quality grade ${qualityReview.quality}`;
+    : `${ATS_CAPTION} · AI quality: ${scoreBand(qualityReview.quality)}`;
   const parts = $("#review-score-parts");
-  parts.innerHTML = scoreView === "resume" && !documentMode && !reason && current && score !== null ? scorePartsMarkup(analysis.ats, { escapeHtml }) : "";
+  parts.innerHTML = scoreView === "resume" && !documentMode && !reason && current && score !== null ? scorePartsMarkup(analysis.ats, { escapeHtml, findings: analysis.banker?.findings, whyOpen: Boolean(parts.querySelector(".ats-why")?.open), resolveAction: finding => issueAction({ ...finding, title: finding.problem }, { askAi: false, resolve: true }) }) : "";
   parts.hidden = !parts.innerHTML;
-  const fieldPicker = $("#resume-field");
-  fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
-  fieldPicker.value = resume.target.field || "finance";
 }
 
 function renderAnalysis() {
@@ -4122,7 +4136,7 @@ async function runQualityReview() {
 
 function scheduleAnalysis() {
   clearTimeout(analysisTimer);
-  analysisTimer = setTimeout(runAnalysis, 250);
+  analysisTimer = setTimeout(runAnalysis, 1200);
 }
 
 function responsiveWorkspace() {
@@ -4261,6 +4275,7 @@ function selectWorkspaceMode(mode, { focus = false } = {}) {
     button.tabIndex = 0;
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
+    if (["preview", "inspector"].includes(button.dataset.workspaceView)) button.setAttribute("aria-pressed", String(active));
     if (active && focus) button.focus({ preventScroll: true });
   }
   if (focusedView && document.activeElement !== focusedView) focusedView.focus({ preventScroll: true });
@@ -5145,9 +5160,10 @@ function clearTransientResults() {
 }
 
 function deleteCurrentResume() {
-  const id = store.current().id;
+  const { id, documentRef } = store.current();
   if (coachResumeId && coachThreads.has(coachResumeId)) stopCoachForNavigation(coachResumeId);
   store.deleteCurrent();
+  void docsWorkspace.discard(documentRef).catch(() => {}); // Cleanup only: the resume is already gone.
   void coachArchive(id).persistence.remove();
 }
 
@@ -5273,6 +5289,7 @@ function renderSavedJobs() {
     visible.sort((a, b) => priority(b) - priority(a) || a.company.localeCompare(b.company) || a.role.localeCompare(b.role));
   }
   $("#clone-job-count").textContent = `${visible.length} ${visible.length === 1 ? "job" : "jobs"}${jobScope === "saved" ? " saved" : location ? ` · ${location}` : " · All cities"}`;
+  const catalogFailed = Boolean(jobCatalogError) && !catalogController && jobScope !== "saved" && !visible.length && !jobs.length;
   $("#clone-job-list").innerHTML = visible.length ? visible.map(job => `<article class="tailor-job-row">
     <button type="button" class="quiet tailor-job-select" ${jobScope === "saved" ? "data-use-job" : job.discovery ? "data-discovered-job" : "data-catalog-job"}="${escapeHtml(job.id)}" ${catalogJobController ? "disabled" : ""} aria-label="${jobScope === "saved" ? "Use" : "Import"} ${escapeHtml(job.role)} at ${escapeHtml(job.company)}">
       <span class="tailor-job-title">${escapeHtml(job.role)}${jobWatch.newIds.includes(job.id) ? '<span class="tailor-job-new">New</span>' : ""}</span>
@@ -5280,7 +5297,7 @@ function renderSavedJobs() {
     </button>
     ${job.url ? `<a class="tailor-posting-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" aria-label="View ${escapeHtml(job.role)} at ${escapeHtml(job.company)} (opens in a new tab)">View job<img class="figma-icon" src="assets/figma/job-link.svg" width="20" height="20" alt="" aria-hidden="true" /></a>` : ""}
     ${stages ? jobStageMarkup(job, stages) : ""}
-  </article>`).join("") : `<div class="tailor-jobs-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v4"/></svg><h3>${catalogController && jobScope !== "saved" ? "Loading openings" : jobs.length || query || filter.value ? "No matching jobs" : jobScope === "saved" ? "Choose the job you want" : "No openings available"}</h3><p>${jobs.length || query || filter.value ? "Try a different title, company or location." : jobScope === "saved" ? "Save a job description, then use it to tailor a copy of your resume." : "You can also add a job description from any firm."}</p>${jobs.length || query || filter.value ? '<button type="button" class="secondary" data-clear-job-search>Clear filters</button>' : '<button type="button" class="secondary" data-create-job>Add a job</button>'}</div>`;
+  </article>`).join("") : `<div class="tailor-jobs-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v4"/></svg><h3>${catalogController && jobScope !== "saved" ? "Loading openings" : catalogFailed ? "Openings couldn’t be loaded" : jobs.length || query || filter.value ? "No matching jobs" : jobScope === "saved" ? "Choose the job you want" : "No openings available"}</h3><p>${catalogFailed ? "Check your connection and try again, or add a job description instead." : jobs.length || query || filter.value ? "Try a different title, company or location." : jobScope === "saved" ? "Save a job description, then use it to tailor a copy of your resume." : "You can also add a job description from any firm."}</p>${catalogFailed ? '<button type="button" class="secondary" data-retry-jobs>Try again</button><button type="button" class="secondary" data-create-job>Add a job</button>' : jobs.length || query || filter.value ? '<button type="button" class="secondary" data-clear-job-search>Clear filters</button>' : '<button type="button" class="secondary" data-create-job>Add a job</button>'}</div>`;
   if (selectedSource && !visible.length && !query && !location && !level && !catalogController && jobScope !== "saved") {
     $("#clone-job-list").innerHTML = `<div class="tailor-jobs-empty"><h3>${escapeHtml(selectedSource.company)}</h3><p>${selectedSource.coverage === "website" ? jobWatch.searchSources.some(source => source.company === selectedSource.company && source.searchPerformed && !source.error) ? "No verified postings were found in the latest web search. Check the firm’s website for other opportunities." : "Check the firm's website for opportunities. Its vacancies aren't synced here yet." : selectedSource.error || selectedSource.stale ? "The latest openings couldn't be loaded. You can check the firm’s website directly." : "No matching openings in the current feed. The firm may list other programmes on its website."}</p><a class="tailor-posting-link" href="${escapeHtml(selectedSource.url)}" target="_blank" rel="noopener noreferrer">${["M. Klein & Company", "Qatalyst Partners"].includes(selectedSource.company) ? "Visit firm website" : "View careers"}</a></div>`;
   }
@@ -5314,12 +5331,12 @@ async function loadJobCatalog(refresh = false) {
   jobCatalogError = "";
   renderSavedJobs();
   try {
-    const data = await api("/api/jobs", { refresh }, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]) });
+    const data = await api("/api/jobs", { refresh }, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
     if (controller.signal.aborted) return;
     if (!Array.isArray(data.jobs) || !Array.isArray(data.sources)) throw new Error("The job list could not be read. Try refreshing.");
     jobCatalog = data;
   } catch (error) {
-    if (!controller.signal.aborted) jobCatalogError = "Couldn't load firm openings. Refresh to try again, or use a saved job.";
+    if (!controller.signal.aborted) jobCatalogError = "Openings couldn’t be loaded. Try again, or add a job description.";
   } finally {
     if (catalogController === controller) {
       catalogController = null;
@@ -5587,7 +5604,7 @@ async function tailorResume(event) {
     if (controller.signal.aborted || !els.cloneDialog.open) return;
     const source = store.data.resumes.find(item => item.id === els.cloneDialog.dataset.resumeId);
     if (!source) throw new Error("This resume is no longer in the library.");
-    if (store.data.resumes.length >= bootstrap.limits.maxResumes) throw new Error("The library is full. Remove a copy before tailoring another.");
+    if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) throw new Error("The library is full. Remove a copy before tailoring another.");
     if (saveBeforeTailoring) await saveTailorJob();
     if (controller.signal.aborted || tailorController !== controller || !els.cloneDialog.open) return;
     const snapshot = deepClone(source), sourceJSON = JSON.stringify(source), stateToken = store.stateToken();
@@ -6130,7 +6147,7 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
     setStatus(els.standardizeState, "Finish the highlighted edits in your current resume before uploading another.", "error");
     return;
   }
-  if (store.data.resumes.length >= bootstrap.limits.maxResumes) {
+  if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) {
     setStatus(els.standardizeState, "Your resume library is full. Remove an unused copy before uploading another.", "error");
     return;
   }
@@ -6215,11 +6232,14 @@ async function downloadResume(format) {
   button.disabled = true;
   button.textContent = `Building ${format.toUpperCase()}…`;
   syncExportControls();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(new Error("The download took too long. Please try again.")), 60000);
   try {
     const response = await fetch(`/api/${format}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ resume }),
+      signal: controller.signal,
     });
     if (!response.ok) {
       const payload = await response.json().catch(() => ({ error: { message: "Export failed." } }));
@@ -6236,9 +6256,10 @@ async function downloadResume(format) {
     setDownloadOpen(false, { restoreFocus: els.downloadMenu.contains(document.activeElement) });
     toast(`${format.toUpperCase()} prepared. Check your browser’s downloads for the file.`, "ok");
   } catch (error) {
-    toast(`${format.toUpperCase()} export failed: ${error.message}`, "error");
+    toast(`${format.toUpperCase()} export failed: ${controller.signal.aborted ? controller.signal.reason.message : error.message}`, "error");
     if (error.details?.nodeId && stateIsCurrent(stateToken)) focusField(error.details.nodeId, error.details.field);
   } finally {
+    clearTimeout(timeout);
     exporting.delete(format);
     button.innerHTML = original;
     scheduleFitCheck();
@@ -6264,6 +6285,10 @@ async function importResume(payload) {
   if (payload.text.length > PASTE_LIMIT) {
     setStatus(els.importState, `Your text is ${payload.text.length.toLocaleString()} characters; the limit is ${PASTE_LIMIT.toLocaleString()}. Remove extra content, such as references or a cover letter, then try again.`, "error");
     els.pasteResume.focus();
+    return;
+  }
+  if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) {
+    setStatus(els.importState, "Your resume library is full. Remove a resume before creating another. Your pasted text is still here.", "error");
     return;
   }
   const controller = new AbortController();
@@ -6914,7 +6939,7 @@ function bindStaticEvents() {
         return;
       }
       if (action === "delete" && !confirm(`Delete “${resume.title}” and its saved chats from this browser? This cannot be undone. Back up your library first if you may need the resume later.`)) { returnFocus.focus(); return; }
-      if ((action === "copy" || action === "tailor") && store.data.resumes.length >= bootstrap.limits.maxResumes) {
+      if ((action === "copy" || action === "tailor") && ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) {
         setStatus(els.resumeLibraryState, `The library limit is ${bootstrap.limits.maxResumes} resumes. Back up the library, then remove a resume before creating another copy.`, "error");
         returnFocus.focus();
         return;
@@ -7128,7 +7153,8 @@ function bindStaticEvents() {
   };
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-workspace-view]");
-    if (button) navigate(button.dataset.workspaceView);
+    // Review is a toggle: a second click returns to the editing view you came from.
+    if (button) navigate(button.dataset.workspaceView === "inspector" && document.body.dataset.workspaceMode === "inspector" ? lastEditorTool : button.dataset.workspaceView);
   });
   document.addEventListener("keydown", (event) => {
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -7223,6 +7249,11 @@ function bindStaticEvents() {
     else openNodes().delete(disclosure.dataset.draggableNode);
     if (!disclosure.open && disclosure.contains(document.activeElement)) $("summary", disclosure).focus({ preventScroll: true });
     }, true);
+  // The menu button reports its menu's state on every open and close path (button, Escape, outside click).
+  document.addEventListener("toggle", (event) => {
+    if (!event.target.matches?.(".item-action-menu")) return;
+    $(`[popovertarget="${selectorValue(event.target.id)}"]`)?.setAttribute("aria-expanded", String(event.newState === "open"));
+  }, true);
   els.editorPanels.addEventListener("scroll", () => $$(".item-action-menu:popover-open").forEach(positionItemMenu), { passive: true });
   window.addEventListener("resize", () => $$(".item-action-menu:popover-open").forEach(positionItemMenu));
   $("#move-destination").addEventListener("change", updateMoveDescription);
@@ -7537,6 +7568,7 @@ function bindStaticEvents() {
   $("#clone-back-jobs").addEventListener("click", () => showTailorJobs());
   $("#clone-save-job").addEventListener("click", saveJobToPicker);
   $("#clone-job-list").addEventListener("click", event => {
+    if (event.target.closest("[data-retry-jobs]")) { loadJobCatalog(true); return; }
     if (event.target.closest("[data-create-job]")) { showTailorJobForm({ fresh: Boolean(els.cloneDialog.dataset.jobId || tailorPosting) }); return; }
     if (event.target.closest("[data-clear-job-search]")) {
       $("#clone-job-search").value = "";
@@ -7651,7 +7683,7 @@ function bindStaticEvents() {
     try {
       const blob = new Blob([JSON.stringify(await docsWorkspace.backup())], { type: "application/json" });
       downloadBlob(blob, `resume-library-backup-${new Date().toISOString().slice(0, 10)}.json`);
-    } catch (error) { storageFailure(error); }
+    } catch (error) { toast(`Backup failed: ${error.message}`, "error"); }
   });
   els.restoreJson.addEventListener("click", () => els.restoreFile.click());
   els.restoreFile.addEventListener("change", async () => {
@@ -7662,17 +7694,20 @@ function bindStaticEvents() {
     try {
       if (file.size > 150 * 1024 * 1024) throw new Error("Backup exceeds the 150 MB limit.");
       const backup = JSON.parse(await file.text());
+      // Restore replaces the whole library, so it asks first and downloads the current one as a safety copy.
+      if (!confirm("Replace every resume in this browser with this backup? Your current library downloads first as a safety copy.")) return;
+      const safetyCopy = new Blob([JSON.stringify(await docsWorkspace.backup())], { type: "application/json" });
       if (requestId !== backupValidationRequestId || !stateIsCurrent(stateToken)) {
         toast("Restore cancelled because the resume library changed during validation.", "warn");
         return;
       }
+      downloadBlob(safetyCopy, `resume-library-before-restore-${new Date().toISOString().slice(0, 10)}.json`);
       await docsWorkspace.restoreBackup(backup);
       storageError = null;
       renderStorageState();
       refreshActiveResume({ save: false });
       toast("Resume library restored.", "ok");
     } catch (error) {
-      storageFailure(error);
       toast(`Restore failed: ${error.message}`, "error");
     } finally {
       if (requestId === backupValidationRequestId) els.restoreFile.value = "";
@@ -7684,8 +7719,6 @@ function bindStaticEvents() {
   els.closeProposals.addEventListener("click", () => closeProposalPanel());
   els.reanalyze.addEventListener("click", () => runAnalysis({ announce: true }));
   $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
-  $("#resume-field").append(...[...RESUME_FIELDS].map(([value, label]) => new Option(label, value)));
-  $("#resume-field").addEventListener("change", event => updateInput(event.target, () => store.setTarget("field", event.target.value)));
   for (const view of ["resume", "job"]) $(`#score-view-${view}`).addEventListener("click", () => { scoreView = view; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
   const reviewTabs = [...document.querySelectorAll("[data-review-detail]")];
   for (const button of reviewTabs) button.addEventListener("click", () => { reviewDetail = button.dataset.reviewDetail; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
@@ -7968,9 +8001,8 @@ function bindStaticEvents() {
     const button = event.target.closest("[data-coach-prompt], [data-coach-tailor]");
     if (!button || button.disabled) return;
     if (button.hasAttribute("data-coach-tailor")) { openCloneDialog(store.current().id, { browse: true, coach: true }); return; }
-    els.coachInput.value = button.dataset.coachPrompt;
-    els.coachInput.dispatchEvent(new Event("input"));
-    els.coachInput.focus();
+    // A starter sends at once through the Send path (same busy and AI-off guards) and never fills the composer.
+    sendCoachMessage({ prompt: button.dataset.coachPrompt });
   });
   els.coachMic.addEventListener("click", () => {
     els.coachVoiceState.hidden = false;
@@ -8326,7 +8358,12 @@ export async function init() {
     store = new ResumeStore(bootstrap.canonicalResume, bootstrap.blankResume, localStorage, { limits: bootstrap.limits, locks: navigator.locks, seedLibrary });
     docsWorkspace = createDocumentWorkspace({ store, api, download: downloadBlob, notify: toast,
       onProjection: () => { renderHeader(); invalidateDerivedResults(); },
-      onFinish: () => { renderAll(); selectTab(lastEditorTool); $("#preview-edit").focus({ preventScroll: true }); },
+      onFinish: () => {
+        // Opening the document editor and finishing without a change must leave Undo as it was.
+        const stable = value => JSON.stringify(value, (key, item) => key === "revision" || key === "updatedAt" ? undefined
+          : item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1)) : item);
+        if (store.undoStack.length && stable(store.undoStack.at(-1)) === stable(store.current())) store.undoStack.pop();
+        renderAll(); selectTab(lastEditorTool); $("#preview-edit").focus({ preventScroll: true }); },
       onStatus: (message, state) => setStatus(els.saveState, message, state),
     });
     docsWorkspace.discoverDrafts();

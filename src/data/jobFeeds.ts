@@ -16,6 +16,9 @@ import { usLocation } from './usLocations'
 // ones (usLocation).
 const KEY = 'job-feeds'
 const STALE_MS = 30 * 60_000
+// Older than this (the gateway's own stale mark), a feed still shows its postings but no longer
+// says which firms it read, so a firm that opened since is never shown as "Not open".
+const TRUSTED_MS = 6 * 3600_000
 const MAX_POSTINGS = 2000
 
 export type FeedPosting = {
@@ -366,6 +369,7 @@ async function load() {
       retryTimer = setTimeout(() => void load(), retryDelay)
     set({
       status: state.status === 'loading' ? 'unavailable' : state.status,
+      ...(Date.now() - state.lastFetchedAt > TRUSTED_MS && { firms: new Set<string>() }),
       isRefreshing: false,
       refreshError: error instanceof Error ? error.message : String(error),
     })
@@ -380,7 +384,13 @@ function start() {
   const cached = readCache()
   if (cached) {
     const { fetchedAt, ...feeds } = cached
-    set({ status: 'ready', ...feeds, lastFetchedAt: fetchedAt })
+    const old = Date.now() - fetchedAt > TRUSTED_MS
+    set({
+      status: 'ready',
+      ...feeds,
+      ...(old && { firms: new Set<string>() }),
+      lastFetchedAt: fetchedAt,
+    })
   }
   void load()
   document.addEventListener('visibilitychange', () => {

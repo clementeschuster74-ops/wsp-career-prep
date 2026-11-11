@@ -6,9 +6,11 @@ import subprocess
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 
 try:
-    from render_process import run_renderer, CANCELLED
+    import render_process
+    from render_process import run_renderer, CANCELLED, healthy
 except ImportError:
     raise AssertionError('Render jobs need shared whole-tree cleanup') from None
 
@@ -42,3 +44,32 @@ for mode in ('success', 'failure', 'timeout', 'cancel'):
             os.kill(pid, signal.SIGKILL)
             raise AssertionError(f'{mode}: detached render descendant {pid} was not killed and reaped')
 print('Success, failure, timeout and cancellation kill and reap detached render descendants.')
+
+# A descendant that outlived teardown blocks rendering only while it is alive.
+leftover = subprocess.Popen(['sleep', '60'])
+try:
+    row = render_process._processes()[leftover.pid]
+    render_process._leftovers[leftover.pid] = (*row[:2], 'reused pid')
+    assert healthy() and not render_process._leftovers and leftover.poll() is None, 'A reused PID must never be killed'
+    render_process._leftovers[leftover.pid] = row
+    with patch.object(render_process.os, 'kill', lambda pid, sig: None):  # A descendant that will not die.
+        assert not healthy(), 'Health must report a live leftover'
+        try:
+            run_renderer([sys.executable, '-c', 'pass'], input='', timeout=2, env=os.environ)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError('Rendering must wait while a leftover is still alive')
+    assert run_renderer([sys.executable, '-c', 'print("ok")'], input='', timeout=2, env=os.environ).stdout.strip() == 'ok', \
+        'The next render must kill the leftover and recover'
+    assert healthy() and not render_process._leftovers
+    try:
+        os.kill(leftover.pid, 0)
+    except ProcessLookupError:
+        pass
+    else:
+        raise AssertionError('Recovery must kill and reap the leftover')
+finally:
+    if leftover.poll() is None:
+        leftover.kill()
+print('A leftover descendant is identity-checked, reported unhealthy, then killed and recovered by the next render.')

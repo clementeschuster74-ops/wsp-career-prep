@@ -188,4 +188,9 @@ with ai_privacy.scope({"sections": [{"type": "personal", "name": "Grace Park"}]}
         assert set(ai_privacy.scrub(hidden)) <= set("xX0 .,:/[]()+-"), hidden
     # A response that keeps a mask gets the hidden value back, so a rewrite never writes "Xxxxx" into the resume.
     assert ai_privacy.restore(ai_privacy.scrub("Grace led the team")) == "Grace led the team"
+# A one-word name is masked as a word, never inside another word, and the reply restores.
+with ai_privacy.scope({"sections": [{"type": "personal", "name": "Ana", "phone": "(555) 014-2290"}]}):
+    scrubbed = ai_privacy.scrub("Ana Analyzed the banana market; call(555) 014-2290")
+    assert scrubbed == "Xxx Analyzed the banana market; call(000) 000-0000", scrubbed
+    assert ai_privacy.restore("Xxx Analyzed the market") == "Ana Analyzed the market"
 print(f"ok: {len(bodies)} AI requests and {len(rendered)} page renders carried no contact details")

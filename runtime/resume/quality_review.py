@@ -25,9 +25,6 @@ from resume_core import text_fragments
 PROMPT_VERSION = "quality-review-5"
 FIELDS = {
     "finance": "finance (investment banking, private equity, corporate finance, equity research, asset management)",
-    "marketing": "marketing",
-    "design": "design (product, UX, visual)",
-    "software": "software engineering",
 }
 # Points per criterion: relevance and impact weigh most, as the graders' rubric says; typos and formatting are what a
 # screener stops at, so polish weighs 20 and every misspelling costs 6 more (up to 24).

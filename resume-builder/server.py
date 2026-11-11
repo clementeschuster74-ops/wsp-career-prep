@@ -111,7 +111,7 @@ PAID_ROUTES = {
     '/coach-api/live/session': (60, 'openai'),
     '/coach-api/live/delegate': (8, 'deepseek/brave'),
     '/api/coach': (12, 'resume-ai/gemini'),
-    '/api/coach-run/start': (12, 'resume-ai'), '/api/coach-run/step': (12, 'resume-ai'),
+    '/api/coach-run/start': (12, 'resume-ai'), '/api/coach-run/step': (12, 'resume-ai/gemini'),
     '/api/docs/coach': (12, 'resume-ai'), '/api/chat-title': (1, 'resume-ai'),
     '/api/quality-review': (4, 'resume-ai'), '/api/tailor': (12, 'resume-ai'),
     '/api/proposals': (8, 'resume-ai'), '/api/intake-proposals': (8, 'resume-ai'),
@@ -253,6 +253,7 @@ class GatewayControls:
         self.day, self.spent = int(wall() // 86400), 0
         self.ai_slots = BoundedSemaphore(setting(environment, 'WSP_MAX_AI_REQUESTS', 4, maximum=32))
         self.upload_slot = BoundedSemaphore(1)
+        self.voice_slots = BoundedSemaphore(2)  # Dictation never waits behind an import or backup.
 
     def hold(self, ip):
         with self.lock:
@@ -291,9 +292,9 @@ class GatewayControls:
                 self.day, self.spent, self.spent_by = day, 0, {}
             until_tomorrow = max(1, math.ceil((self.day + 1) * 86400 - self.wall()))
             # Only where addresses tell visitors apart; behind one shared proxy address this would stop everyone.
-            mine = known and not background
-            if mine and (self.spent_by.get(ip, 0) + weight > self.client_daily
-                         or (ip not in self.spent_by and len(self.spent_by) >= self.MAX_BUCKETS)):
+            # A full table never grows: an address new today then has only the shared budget.
+            mine = known and not background and (ip in self.spent_by or len(self.spent_by) < self.MAX_BUCKETS)
+            if mine and self.spent_by.get(ip, 0) + weight > self.client_daily:
                 return 429, until_tomorrow
             if self.spent + weight > self.budget:
                 return 503, until_tomorrow
@@ -429,16 +430,18 @@ class Handler(BaseHTTPRequestHandler):
             self.error(413, 'Request exceeds the local service limit.')
             return False
         if length > 1024 * 1024:
-            if not self.server.controls.upload_slot.acquire(blocking=False):
+            controls = self.server.controls
+            slot = controls.voice_slots if path == '/api/voice/transcribe' else controls.upload_slot
+            if not slot.acquire(timeout=5):
                 self.admission_error(503, 1)
                 return False
-            self.upload_admitted = True
+            self.upload_admitted = slot  # dispatch() releases this one semaphore once.
         # Large binary/backup envelopes stream through a disposable file, not a 160 MiB byte copy.
         spooled = length > 1024 * 1024 and path != '/api/import'
         sink = tempfile.TemporaryFile() if spooled else bytearray()
         # The socket timeout only bounds each read, so a trickled body could hold its slot forever:
-        # the whole body must arrive at no less than about 16 KiB/s after a 30 s grace.
-        deadline = time.monotonic() + BODY_GRACE + length / (16 * 1024)
+        # the whole body must arrive at no less than about 16 KiB/s after a 30 s grace, and within 5 minutes.
+        deadline = time.monotonic() + min(300, BODY_GRACE + length / (16 * 1024))
         remaining = length
         while remaining:
             if time.monotonic() > deadline:
@@ -503,7 +506,7 @@ class Handler(BaseHTTPRequestHandler):
             if hasattr(self.request_body, 'close'):
                 self.request_body.close()
             if self.upload_admitted:
-                self.server.controls.upload_slot.release()
+                self.upload_admitted.release()
             if self.ai_admitted:
                 self.server.controls.ai_slots.release()
             if self.slot_admitted:
@@ -892,7 +895,7 @@ class Handler(BaseHTTPRequestHandler):
             report = parse_report(self.request_body, self.headers.get('User-Agent', ''))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected","code":"validation"}')
-        if self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300) or self.address_limited('reports-ip', 40):
+        if self.address_limited('reports-ip', 40) or self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             outcome, received = store.add_report(report)
@@ -901,24 +904,25 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(201 if outcome == 'accepted' else 409, json.dumps({'status': outcome, 'acceptedAt': received}).encode())
 
     def limited(self, kind, key, each, overall):
-        """Counts one more for this key (a browser, or for sign-in an address) and for everyone; True past
-        either share of the last 10 minutes. Usage and reports go by browser, not IP: on Render every
+        """Counts one more for this key (a browser, or for sign-in an address), then, unless the key is past its
+        own share, for everyone; True past either share of the last 10 minutes. Usage and reports go by browser, not IP: on Render every
         student arrives from the proxy's address. Each kind keeps its own counts, and a full table
         sheds only expired ones, so a flood of made-up browsers never resets anyone's count."""
-        moment, over = time.monotonic(), False
+        moment = time.monotonic()
         with self.server.controls.lock:
             windows = self.server.windows.setdefault(kind, {})
             if key not in windows and len(windows) >= 20000:
                 windows = self.server.windows[kind] = {k: v for k, v in windows.items() if moment - v[0] <= 600}
                 if len(windows) >= 20000:
                     return True
-            for slot, cap in ((key, each), (None, overall)):
+            for slot, cap in ((key, each), (None, overall)):  # A refused key never spends everyone's share.
                 start, count = windows.get(slot, (moment, 0))
                 if moment - start > 600:
                     start, count = moment, 0
                 windows[slot] = (start, count + 1)
-                over = over or count >= cap
-        return over
+                if count >= cap:
+                    return True
+        return False
 
     def address_limited(self, kind, each):
         """The same count by visitor address, so made-up browser ids don't each get a fresh allowance."""
@@ -933,7 +937,7 @@ class Handler(BaseHTTPRequestHandler):
             rows, browser = parse_events(json.loads(self.request_body))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected"}')
-        if self.limited('events', browser['visitor'], 60, 6000) or self.address_limited('events-ip', 180):
+        if self.address_limited('events-ip', 180) or self.limited('events', browser['visitor'], 60, 6000):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             change = store.add_events(rows, browser)
@@ -997,7 +1001,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
             return self.proxy(self.server.interview_port)
-        if path in DOC_RENDERS and (self.limited('render', 'all', 600, 600) or self.address_limited('render-ip', 60)):
+        if path in DOC_RENDERS and (self.address_limited('render-ip', 60) or self.limited('render', 'all', 600, 600)):
             return self.admission_error(429, 60)
         # A refresh fetches every firm's job board, so visitors share a small allowance of them.
         if (path == '/api/jobs' and self.command == 'POST' and body_field(self.request_body, 'refresh') is True

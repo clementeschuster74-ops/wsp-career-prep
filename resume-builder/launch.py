@@ -1,4 +1,5 @@
 """Start missing local services without replacing any running process."""
+from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile, copytree, ignore_patterns, which
 from urllib.request import urlopen
@@ -20,6 +21,8 @@ COACH_PORT = 4195  # Keep the original, Books-enabled 4194 app independent.
 STAGE = ROOT.parent / '.workspace-runtime'
 RESUME = STAGE / 'resume'
 PYTHON = STAGE / 'python/bin/python'
+# Each started service's log and stamp ({pid, root, build}), so a later launch can tell a stale engine.
+RUN_DIR = Path(tempfile.gettempdir())
 
 
 def tool(name):
@@ -140,14 +143,38 @@ def choose_workspace_port(first=18897, end=18907):
     raise RuntimeError(f'No free local workspace port in {first}–{end - 1}.')
 
 
-def start_if_missing(port, path, key, command, cwd, environment=None, expected=None):
-    if healthy(port, path, key, expected):
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def confirm_reuse(port, name, build):
+    """A healthy service this launcher started from another checkout or build stops the launch; never the process."""
+    try:
+        stamp = json.loads((RUN_DIR / f'wsp-workspace-{port}.json').read_text())
+        pid = stamp['pid']
+        if not isinstance(pid, int) or pid <= 0:
+            raise ValueError
+        try:
+            os.kill(pid, 0)
+        except PermissionError:
+            pass  # Alive, under another user.
+    except (OSError, ValueError, KeyError, TypeError):
+        print(f"Port {port}: reusing a running service this launcher can't confirm is this build.", file=sys.stderr)
         return
+    if stamp.get('root') != str(ROOT.parent) or stamp.get('build') != build:
+        raise RuntimeError(f"Port {port} runs the {name} from another checkout or an older build "
+                           f"(pid {pid}, {stamp.get('root')}). Stop it, then start again to use this checkout.")
+
+
+def start_if_missing(port, path, key, command, cwd, environment=None, expected=None, *, name, build):
+    if healthy(port, path, key, expected):
+        return confirm_reuse(port, name, build)
     if port_in_use(port):
         raise RuntimeError(f'Port {port} is occupied by a different or unhealthy service. Its process was left unchanged.')
-    log_path = Path(tempfile.gettempdir()) / f'wsp-workspace-{port}.log'
+    log_path = RUN_DIR / f'wsp-workspace-{port}.log'
     with log_path.open('ab') as log:
         process = subprocess.Popen(command, cwd=cwd, env=environment, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+    (RUN_DIR / f'wsp-workspace-{port}.json').write_text(json.dumps({'pid': process.pid, 'root': str(ROOT.parent), 'build': build}))
     for _ in range(40):
         if healthy(port, path, key, expected):
             return
@@ -163,10 +190,11 @@ if __name__ == '__main__':
         # come from the environment or Keychain, never client files or logs.
         keyed = coach_environment(os.environ)
         node = tool('node')
+        # A healthy engine skips the copy; start_if_missing then refuses it when it is another checkout's or build's.
         if not healthy(18895, '/api/bootstrap', 'canonicalResume'):
             prepare_resume()
         start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME,
-                         resume_environment(keyed))
+                         resume_environment(keyed), name='Resume engine', build=digest(ROOT.parent / 'runtime/manifest.json'))
         # The Coach runs from its packaged page; the built one fills it in when it's missing
         if (ROOT.parent / 'coach/index.html').is_file() and not (COACH_SOURCE / 'dist/index.html').is_file():
             (COACH_SOURCE / 'dist').mkdir(exist_ok=True)
@@ -175,10 +203,11 @@ if __name__ == '__main__':
             start_if_missing(COACH_PORT, '/api/books', 'books',
                              [node, '--max-old-space-size=64', '--max-semi-space-size=4', 'scripts/serve-dist.mjs',
                               '--host', '127.0.0.1', '--port', str(COACH_PORT)],
-                             COACH_SOURCE, keyed, expected=[])
+                             COACH_SOURCE, keyed, expected=[], name='Coach', build=digest(COACH_SOURCE / 'dist/index.html'))
         if (ROOT.parent / 'dist-api/server.mjs').is_file():
             start_if_missing(18896, '/healthz', 'service', [node, 'dist-api/server.mjs'], ROOT.parent,
-                             dict(keyed, PORT='18896'), expected='wsp-interview-api')
+                             dict(keyed, PORT='18896'), expected='wsp-interview-api',
+                             name='Interview API', build=digest(ROOT.parent / 'dist-api/server.mjs'))
         workspace_port = choose_workspace_port()
         start_if_missing(
             workspace_port,
@@ -189,6 +218,8 @@ if __name__ == '__main__':
             ROOT.parent,
             gateway_environment(os.environ),
             expected=COACH_PORT,
+            name='workspace gateway',
+            build=digest(ROOT / 'server.py'),
         )
         subprocess.run(['open', f'http://127.0.0.1:{workspace_port}/home'], check=True)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:

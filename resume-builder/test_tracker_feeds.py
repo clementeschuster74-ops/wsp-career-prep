@@ -7,6 +7,7 @@ from unittest import mock
 import json
 import re
 import tempfile
+import time
 import unittest
 
 import tracker_feeds as tf
@@ -274,6 +275,10 @@ Application Deadline:15 Nov 2026 11:55 PM EST<br/></div></content></entry>
         self.assertEqual((rows[0]['role'], rows[0]['location'], rows[0]['key']), ('Investment Banking Summer Analyst 2027', 'New York / NY', '915443'))
         with self.assertRaises(tf.FeedError):
             read('atsondemand', {'atsondemand.com': '<html>moved</html>'}, host='wedbush.atsondemand.com', cid='512079')
+        started = time.monotonic()  # A page that never closes its rows is read in linear time.
+        with self.assertRaises(tf.FeedError):
+            read('atsondemand', {'atsondemand.com': '<table id="psjobstable">' + '<tr><td>x' * 20000}, host='wedbush.atsondemand.com', cid='512079')
+        self.assertLess(time.monotonic() - started, 1)
 
     def test_clearcompany_and_natixis(self):
         pages = [{'totalCount': 3, 'results': [{'id': 'a', 'positionTitle': 'Summer Analyst 2027', 'location': 'New York NY', 'postedDate': '2026-10-28T00:00:00', 'applyLink': 'https://opco.clearcompany.com/careers/jobs/a/apply?source=CJB-0'},
@@ -297,6 +302,13 @@ Application Deadline:15 Nov 2026 11:55 PM EST<br/></div></content></entry>
         self.assertEqual(fake.requests[0][1]['variables']['searchQueryInput']['experiences'], ['CAMPUS'])
         with self.assertRaises(tf.FeedError):
             read('goldman', {'/graphql': {'errors': [{'message': 'x'}]}}, experiences=['CAMPUS'])
+
+    def test_goldman_asks_for_the_next_page_not_the_next_hundred(self):
+        role = lambda n: {'jobTitle': f'Analyst {n}', 'locations': [], 'status': 'POSTED', 'externalSource': {'sourceId': str(n)}}
+        pages = [[role(n) for n in range(100)], [role(100)]]
+        fake = Fake({'/graphql': lambda url, body: {'data': {'roleSearch': {'totalCount': 101, 'items': pages[body['variables']['searchQueryInput']['page']['pageNumber']]}}}})
+        self.assertEqual(len(tf.ADAPTERS['goldman']({'experiences': ['CAMPUS']}, fake)), 101)
+        self.assertEqual([b['variables']['searchQueryInput']['page']['pageNumber'] for _, b in fake.requests], [0, 1])
 
     def test_morgan_stanley_programs_and_early_insight_events(self):
         programs = {'status': '200', 'totalResults': '1', 'resultSet': [{'jobTitle': '2027 Investment Banking Summer Associate Program (New York)', 'jobNumber': '21837',
@@ -413,6 +425,15 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(set(job), {'id', 'company', 'firmType', 'role', 'location', 'posted', 'url', 'closes', 'closed'})
         self.assertEqual((job['company'], job['firmType'], job['posted'], job['closes'], job['closed']), ('Raine Group', 'ib', '2026-09-15', '', False))
         self.assertRegex(job['id'], r'^[0-9a-f]{24}$')
+
+    def test_two_postings_with_one_title_on_one_board_stay_two(self):
+        self.posts = [lever_post('a', '2027 Summer Analyst', location=''), lever_post('b', '2027 Summer Analyst', location='')]
+        tracker = self.tracker()
+        tracker.refresh()
+        self.now += 3 * 3600 + 60
+        tracker.refresh()  # Again, now that both are stored.
+        urls = sorted(j['url'] for j in json.loads(tracker.response())['jobs'])
+        self.assertEqual(urls, ['https://jobs.lever.co/raine/a', 'https://jobs.lever.co/raine/b'])
 
     def test_a_request_never_waits_for_a_refresh(self):
         tracker = self.tracker()

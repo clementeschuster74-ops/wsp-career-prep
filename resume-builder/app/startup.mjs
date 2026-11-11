@@ -22,7 +22,8 @@ try {
   const openInitialView = await init();
   // Keep the real layout measurable while fonts and preview sizing settle.
   await document.fonts.ready;
-  await new Promise(requestAnimationFrame);
+  // A background tab runs no animation frames; don't let that hold startup.
+  await new Promise(resolve => { requestAnimationFrame(resolve); setTimeout(resolve, 100); });
   if (!startupFailed) {
     shell.inert = false;
     shell.removeAttribute("aria-busy");
