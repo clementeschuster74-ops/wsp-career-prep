@@ -705,6 +705,7 @@ STATES = {
 }
 STATE_NAMES = set(STATES.values())
 CITY_NAMED_STATES = {'new york', 'washington'}  # Alone, bank boards mean the city, not the state.
+STATE_ONLY_NAMES = STATE_NAMES - CITY_NAMED_STATES
 
 
 def state_of(part):
@@ -728,7 +729,7 @@ def same_place(a, b):
         rest = [p for i, p in enumerate(parts) if i != first]
         states = {state_of(p) for p in rest} - {None}
         words = [w for p in rest if not state_of(p) for w in place_words(p)]
-        only_state = city in STATE_NAMES - CITY_NAMED_STATES and not rest
+        only_state = city in STATE_ONLY_NAMES and not rest
         places.append((city, f' {" ".join([city, *words])} ', states, only_state))
     (city_a, all_a, states_a, only_a), (city_b, all_b, states_b, only_b) = places
     if not city_a or not city_b:

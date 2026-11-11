@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Modal } from './Modal'
 
 function Note({ onClose }: { onClose: () => void }) {
@@ -47,7 +47,34 @@ test('a dialog with no form (it saves as you type) closes at once after typing',
   confirm.mockRestore()
 })
 
-test('a field shown after opening counts from its text when first seen, not as typed', async () => {
+test('a field the dialog fills in after opening is not counted as typed', async () => {
+  const confirm = vi.spyOn(window, 'confirm')
+  const close = vi.fn()
+  function Loaded() {
+    const [text, setText] = useState('')
+    // Filled after opening, as a dialog does once a saved draft loads.
+    useEffect(() => void Promise.resolve().then(() => setText('A saved draft')), [])
+    return (
+      <Modal label="Draft" onClose={close}>
+        <form>
+          <textarea
+            aria-label="Draft text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </form>
+      </Modal>
+    )
+  }
+  render(<Loaded />)
+  await screen.findByDisplayValue('A saved draft')
+  fireEvent.pointerDown(screen.getByRole('dialog', { name: 'Draft' }))
+  expect(confirm).not.toHaveBeenCalled()
+  await waitFor(() => expect(close).toHaveBeenCalled())
+  confirm.mockRestore()
+})
+
+test('a field shown after opening counts from its text before the first edit, not as typed', async () => {
   const user = userEvent.setup()
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   const close = vi.fn()

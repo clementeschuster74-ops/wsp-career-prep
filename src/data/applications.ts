@@ -253,16 +253,17 @@ if (typeof window !== 'undefined') {
       return
     }
     // This tab has a change that wasn't saved: keep it on top of the other tab's list (the newer
-    // version of an entry wins) and try saving again.
+    // version of an entry wins) and try saving again. Only entries changed here while unsaved are
+    // kept, so one the other tab deleted stays deleted.
     const disk = fromDisk()
-    const mine = new Map(items.map((a) => [a.id, a]))
+    const mine = new Map(items.filter((a) => changed.has(a.id)).map((a) => [a.id, a]))
     const onDisk = new Set(disk.map((a) => a.id))
     const merged = [
       ...disk.map((a) => {
         const own = mine.get(a.id)
         return own && own.updated > a.updated ? own : a
       }),
-      ...items.filter((a) => !onDisk.has(a.id)),
+      ...[...mine.values()].filter((a) => !onDisk.has(a.id)),
     ]
     write(merged.filter((a) => !removed.has(a.id)).slice(0, FIELD_LIMITS.count))
   })
@@ -274,6 +275,9 @@ if (typeof window !== 'undefined') {
 let unsaved = false
 // Ids removed in this tab and not saved yet, so another tab's list doesn't bring them back.
 const removed = new Set<string>()
+// Ids added or changed in this tab and not saved yet, the only entries of this tab's copy that a
+// merge with another tab's list keeps.
+const changed = new Set<string>()
 const latest = () => (unsaved ? items : fromDisk())
 function write(list: Application[]) {
   items = list
@@ -281,6 +285,7 @@ function write(list: Application[]) {
     localStorage.setItem(KEY, JSON.stringify({ v: 2, items }))
     unsaved = false
     removed.clear()
+    changed.clear()
   } catch {
     // Storage can be blocked or full; the change still holds in this tab, and the page says so.
     unsaved = true
@@ -304,6 +309,7 @@ export function saveApplication(draft: ApplicationDraft, now = Date.now()): Appl
   if (list.some((a) => a.id === saved.id)) write(list.map((a) => (a.id === saved.id ? saved : a)))
   else if (list.length < FIELD_LIMITS.count) write([...list, saved])
   else return null
+  if (unsaved) changed.add(saved.id)
   return saved
 }
 

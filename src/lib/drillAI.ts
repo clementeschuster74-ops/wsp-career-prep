@@ -33,7 +33,8 @@ const payload = (x: Question) => {
     a: x.a,
     keyPoints: x.keyPoints ?? [],
     ...(x.framework?.length ? { framework: x.framework } : {}),
-    ...(note ? { note } : {}),
+    // The server takes a note of up to 16,000 characters (server/validation.ts); a merged one can be longer.
+    ...(note ? { note: note.slice(0, 16_000) } : {}),
   }
 }
 

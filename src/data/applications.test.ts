@@ -162,6 +162,8 @@ test("another tab's save keeps this tab's change that wasn't saved; a removed en
   const { saveApplication, removeApplication, currentApplications, applicationsSaved } =
     await load()
   const gone = saveApplication({ ...draft, firm: 'Evercore' })!
+  // Saved before the failure; the other tab deletes it, and this tab doesn't touch it.
+  saveApplication({ ...draft, firm: 'Moelis' })
   const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('QuotaExceededError')
   })
@@ -169,7 +171,8 @@ test("another tab's save keeps this tab's change that wasn't saved; a removed en
   removeApplication(gone.id)
   expect(applicationsSaved()).toBe(false)
   setItem.mockRestore()
-  // Another tab saves a list that still has the removed entry, plus one of its own.
+  // Another tab saves a list that still has the removed entry, plus one of its own, and without
+  // the one it deleted. This tab's unsaved new entry is kept; the deleted one stays deleted.
   const other = { ...draft, id: 'other-tab', firm: 'Lazard', updated: 1 }
   localStorage.setItem(KEY, JSON.stringify({ v: 2, items: [gone, other] }))
   window.dispatchEvent(new StorageEvent('storage', { key: KEY }))
