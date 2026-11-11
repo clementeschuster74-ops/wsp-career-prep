@@ -36,6 +36,20 @@ test('metadata attempts send the unchanged full question, rubric and answer fram
   })
 })
 
+test("a merged note longer than the server's limit is cut only in what is sent", async () => {
+  const note = 'n'.repeat(20_000)
+  vi.doMock('@/data/progress', async (original) => ({
+    ...(await original<typeof import('@/data/progress')>()),
+    noteOf: () => note,
+  }))
+  const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => ({ ok: false }))
+  vi.stubGlobal('fetch', fetch)
+  const { aiAttempt } = await import('./drillAI')
+  await aiAttempt(info, turn)
+  vi.doUnmock('@/data/progress')
+  expect(JSON.parse(String(fetch.mock.calls[0][1]?.body)).question.note).toBe(note.slice(0, 16_000))
+})
+
 test('an unavailable answer chunk returns the existing null scoring fallback', async () => {
   vi.doMock('@/data/questions', () => {
     throw new Error('Synthetic missing chunk')

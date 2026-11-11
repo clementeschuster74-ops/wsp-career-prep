@@ -242,9 +242,8 @@ function readMine(x: unknown): Record<string, MyQuestion> {
   return out
 }
 // A typed note is capped at LIMITS.note, but merged questions' notes are joined whole (up to six
-// questions' worth), so a saved note may run longer: up to the server's limit for a note sent
-// with a drill (server/validation.ts), since drillAI sends it whole.
-const NOTE_KEPT = 16_000
+// questions' worth), so a saved note may run longer.
+const NOTE_KEPT = LIMITS.note * 10
 const readNotes = (x: unknown) =>
   Object.fromEntries(
     Object.entries(record(x))

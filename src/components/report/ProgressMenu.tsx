@@ -1,6 +1,6 @@
 import { Download, RotateCcw, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
-import { backupText, readBackup, resetProgress, restoreBackup } from '@/data/progress'
+import { backupText, dayKey, readBackup, resetProgress, restoreBackup } from '@/data/progress'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard } from '@/components/shared/Modal'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
@@ -21,7 +21,7 @@ export function ProgressMenu() {
   const download = () =>
     saveFile(
       backupText(),
-      `wall-street-prep-interview-progress-${new Date().toISOString().slice(0, 10)}.json`,
+      `wall-street-prep-interview-progress-${dayKey(Date.now())}.json`,
       'application/json',
     )
   const choose = async (file: File | undefined) => {

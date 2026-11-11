@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type FormEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -23,12 +23,19 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const close = (dialog: HTMLDialogElement) => exit(dialog, onClose)
-  // Each field's text when first seen (at opening, or when first focused: a field shown after a
-  // choice, or filled in after opening), so a tap outside after typing in a form asks before losing
-  // it (a dialog that saves as you type, like a note, has no form and closes at once). A field never
-  // seen wasn't typed in. Spaces and bullets alone aren't typing: a key-points field starts with
-  // "• " on focus.
+  // Each field's text just before the student first edits it (a key, paste, cut or drop), not at
+  // opening, so a field the dialog fills in after opening isn't counted as typed. A tap outside
+  // after typing in a form asks before losing it (a dialog that saves as you type, like a note, has
+  // no form and closes at once). A field never edited wasn't typed in. Spaces and bullets alone
+  // aren't typing: a key-points field starts with "• " on focus.
   const opened = useRef(new Map<Element, string>())
+  const firstEdit = ({ target: f }: SyntheticEvent) => {
+    if (
+      (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) &&
+      !opened.current.has(f)
+    )
+      opened.current.set(f, f.value)
+  }
   const words = (text = '') => text.replace(/[•\s]+/g, ' ').trim()
   const fields = (dialog: HTMLDialogElement) =>
     dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
@@ -42,7 +49,6 @@ export function Modal({
   useLayoutEffect(() => {
     const dialog = ref.current!
     const previous = document.activeElement as HTMLElement | null
-    for (const f of fields(dialog)) opened.current.set(f, f.value)
     dialog.showModal()
     dialog.querySelector<HTMLElement>('input, textarea')?.focus()
     return () => {
@@ -79,13 +85,10 @@ export function Modal({
           first?.focus()
         }
       }}
-      onFocus={({ target: f }) => {
-        if (
-          (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) &&
-          !opened.current.has(f)
-        )
-          opened.current.set(f, f.value)
-      }}
+      onKeyDownCapture={firstEdit}
+      onPasteCapture={firstEdit}
+      onCutCapture={firstEdit}
+      onDropCapture={firstEdit}
       onCancel={(event) => {
         event.preventDefault()
         close(event.currentTarget)
