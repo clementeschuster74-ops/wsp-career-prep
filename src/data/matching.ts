@@ -12,7 +12,7 @@ const STOPWORDS = new Set(
   ).split(' '),
 )
 
-// Lowercase words, minus stopwords, with plurals folded ("taxes" -> "tax", "multiples" -> "multiple").
+// Lowercase words, minus stopwords, with plurals folded ("taxes" -> "tax", "cases" -> "case").
 export function keywords(text: string): string[] {
   const words = text.toLowerCase().match(/[a-z0-9&/]+/g) ?? []
   return [
@@ -20,7 +20,7 @@ export function keywords(text: string): string[] {
       words
         .filter((w) => w.length > 1 && !STOPWORDS.has(w))
         .map((w) =>
-          /(x|s|sh|ch)es$/.test(w)
+          /(x|sh|ch|ss)es$/.test(w)
             ? w.slice(0, -2)
             : w.length > 3 && w.endsWith('s')
               ? w.slice(0, -1)

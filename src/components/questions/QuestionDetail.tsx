@@ -42,6 +42,7 @@ import {
   scoreBandOf,
   toggleTag,
   useProgress,
+  useSaveFailed,
   type DrillRecord,
   type MyQuestion,
 } from '@/data/progress'
@@ -172,8 +173,10 @@ export function QuestionDetail({
   // question.
   const [drillMode, setDrillMode] = useState<DrillMode | null>(() => (autoDrill ? 'chat' : null))
   const drilling = drillMode !== null
-  // Every question starts with its answer hidden; Reveal or Hide sets the one on screen.
+  // Every question starts with its answer hidden, coming back to one too; Reveal or Hide sets the
+  // one on screen.
   const [shownFor, setShownFor] = useState<string | null>(null)
+  if (shownFor !== null && shownFor !== x.id) setShownFor(null)
   const revealed = shownFor === x.id
   const answerId = useId()
   // How the latest drill went, and every saved attempt (the last six), newest first.
@@ -952,6 +955,8 @@ function NotePanel({
 }) {
   const [draft, setDraft] = useState(note)
   const [saved, setSaved] = useState(false)
+  // Storage full or blocked: the note is kept only while the page is open.
+  const failed = useSaveFailed()
   const pending = useRef<{ text: string; timer: number } | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const fieldId = useId()
@@ -1019,13 +1024,16 @@ function NotePanel({
           </p>
           {/* A fixed row, so nothing moves as it saves or when Delete appears */}
           <div className="mt-1 flex min-h-11 items-center gap-3 text-[13px] text-muted">
-            <span role="status" className="flex size-5 items-center justify-center">
-              {saved && (
-                <>
-                  <Check aria-hidden="true" className="size-4" strokeWidth={2.25} />
-                  <span className="sr-only">Saved</span>
-                </>
-              )}
+            <span role="status" className="flex min-h-5 min-w-5 items-center justify-center">
+              {saved &&
+                (failed ? (
+                  'Not saved'
+                ) : (
+                  <>
+                    <Check aria-hidden="true" className="size-4" strokeWidth={2.25} />
+                    <span className="sr-only">Saved</span>
+                  </>
+                ))}
             </span>
             {draft.length >= LIMITS.note - 200 && (
               <span className="tabular-nums">

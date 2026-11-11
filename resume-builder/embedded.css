@@ -1157,8 +1157,14 @@ summary::marker {
     0 1px 2px rgb(15 19 24 / 4%),
     0 4px 14px rgb(15 19 24 / 7%);
 }
+/* The selection outline goes; a keyboard-focused selected row shows the row focus ring instead of
+   upstream's dashed selection line. */
 :root [data-selection-node].is-selected > details > summary {
   outline: 0;
+}
+:root [data-selection-node].is-selected > details > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -3px;
 }
 :root :is(.is-dragging, .paper.is-fit-overview .preview-module.is-dragging) {
   outline: 0;

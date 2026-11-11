@@ -153,15 +153,16 @@ def workday_day(value, today):
 
 
 def clean(value, limit=300):
-    """Text from a value that may hold tags and entities, on one line."""
+    """Plain text, on one line, from a value that may hold tags and entities (entity-encoded tags too:
+    entities are decoded first, so no tag comes out of the decoding)."""
     if value is None:
         return ''
-    return re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]*>', ' ', str(value)))).strip()[:limit]
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]*>', ' ', unescape(str(value)))).strip()[:limit]
 
 
 def row(key, role, url, location='', posted='', deadline=''):
     role = clean(role, 200)
-    if not role or not isinstance(url, str) or not str(key):
+    if not role or not isinstance(url, str) or key is None or not str(key):  # No ID: its link would end in /None.
         raise FeedError('The board sent an unreadable posting.')
     return {'key': str(key), 'role': role, 'url': url, 'location': clean(location), 'posted': posted, 'deadline': deadline}
 
@@ -687,11 +688,57 @@ def norm(text):
 NOT_PLACES = {'united', 'states', 'america', 'usa', 'locations', 'location', 'office', 'street', 'avenue', 'south', 'north', 'east', 'west', 'main'}
 
 
+def place_words(text):
+    return [w for w in re.findall(r'[a-z]{3,}', text.lower()) if w not in NOT_PLACES]
+
+
+STATES = {
+    'AL': 'alabama', 'AK': 'alaska', 'AZ': 'arizona', 'AR': 'arkansas', 'CA': 'california', 'CO': 'colorado',
+    'CT': 'connecticut', 'DE': 'delaware', 'DC': 'district of columbia', 'FL': 'florida', 'GA': 'georgia',
+    'HI': 'hawaii', 'ID': 'idaho', 'IL': 'illinois', 'IN': 'indiana', 'IA': 'iowa', 'KS': 'kansas',
+    'KY': 'kentucky', 'LA': 'louisiana', 'ME': 'maine', 'MD': 'maryland', 'MA': 'massachusetts', 'MI': 'michigan',
+    'MN': 'minnesota', 'MS': 'mississippi', 'MO': 'missouri', 'MT': 'montana', 'NE': 'nebraska', 'NV': 'nevada',
+    'NH': 'new hampshire', 'NJ': 'new jersey', 'NM': 'new mexico', 'NY': 'new york', 'NC': 'north carolina',
+    'ND': 'north dakota', 'OH': 'ohio', 'OK': 'oklahoma', 'OR': 'oregon', 'PA': 'pennsylvania', 'RI': 'rhode island',
+    'SC': 'south carolina', 'SD': 'south dakota', 'TN': 'tennessee', 'TX': 'texas', 'UT': 'utah', 'VT': 'vermont',
+    'VA': 'virginia', 'WA': 'washington', 'WV': 'west virginia', 'WI': 'wisconsin', 'WY': 'wyoming',
+}
+STATE_NAMES = set(STATES.values())
+CITY_NAMED_STATES = {'new york', 'washington'}  # Alone, bank boards mean the city, not the state.
+STATE_ONLY_NAMES = STATE_NAMES - CITY_NAMED_STATES
+
+
+def state_of(part):
+    """'NY', 'New York' and ' new  york ' all name New York; anything else is None."""
+    words = ' '.join(re.findall(r'[a-z]+', part.lower()))
+    return STATES.get(part.strip().upper()) or (words if words in STATE_NAMES else None)
+
+
 def same_place(a, b):
     """Boards word one location differently ('New York, 745 7th Avenue', 'NEW YORK, New York, United States'),
-    so two are the same place when they share a word, or when either is missing."""
-    words = [{w for w in re.findall(r'[a-z]{3,}', x.lower()) if w not in NOT_PLACES} for x in (a, b)]
-    return not words[0] or not words[1] or bool(words[0] & words[1])
+    so two are the same place when the city one names first (its first part with a place word) is in the
+    other, or when either is missing. Later parts that name a state ('NY', 'New York') count only as the
+    state: 'Albany, New York' is not New York City, and two states that differ are two places. A shared
+    state or word alone ('North Carolina', 'New') is not enough; a location that is only a state matches
+    any city in it, except 'New York' and 'Washington' alone, which name the city."""
+    places = []
+    for x in (a, b):
+        parts = [p for p in re.split(r'[,;|]', x) if p.strip()]
+        first = next((i for i, p in enumerate(parts) if place_words(p)), None)
+        city = ' '.join(place_words(parts[first])) if first is not None else ''
+        rest = [p for i, p in enumerate(parts) if i != first]
+        states = {state_of(p) for p in rest} - {None}
+        words = [w for p in rest if not state_of(p) for w in place_words(p)]
+        only_state = city in STATE_ONLY_NAMES and not rest
+        places.append((city, f' {" ".join([city, *words])} ', states, only_state))
+    (city_a, all_a, states_a, only_a), (city_b, all_b, states_b, only_b) = places
+    if not city_a or not city_b:
+        return True
+    if states_a and states_b and not states_a & states_b:
+        return False
+    if only_a or only_b:
+        return city_a == city_b or (only_a and city_a in states_b) or (only_b and city_b in states_a)
+    return f' {city_a} ' in all_b or f' {city_b} ' in all_a
 
 
 class Tracker:
@@ -813,9 +860,13 @@ class Tracker:
                 job = jobs[jid] = {'firm': firm, 'role': r['role'], 'location': r['location'], 'url': r['url'], 'posted': r['posted'],
                                    'deadline': r['deadline'], 'first': day, 'last': day, 'closed': '', 'src': []}
                 by_title.setdefault(norm(r['role']), []).append(jid)
-            elif src['id'] in job['src']:
-                job.update(role=r['role'], location=r['location'], url=r['url'], posted=r['posted'], deadline=r['deadline'])
-            else:  # Another board of the same bank lists it: fill in what the first one left out.
+            elif job['src'] in ([], [src['id']]):
+                # The only board listing it, read again, or a closed posting back on any board: this sighting's
+                # link and details win, but a value it leaves out never wipes the one kept. Listed on two boards,
+                # neither takes over, so its link doesn't flip with each board's refresh.
+                for k in ('role', 'location', 'url', 'posted', 'deadline'):
+                    job[k] = r[k] or job[k]
+            else:  # Another board of the same bank lists it too: fill in what the first one left out.
                 for k in ('location', 'posted', 'deadline'):
                     job[k] = job[k] or r[k]
             job.update(last=day, closed='', src=sorted({*job['src'], src['id']}))

@@ -1,4 +1,11 @@
-import { dayKey, practiceDays, practiceStats, practiceThisWeek, streaks } from './activity'
+import {
+  dayKey,
+  mockFinished,
+  practiceDays,
+  practiceStats,
+  practiceThisWeek,
+  streaks,
+} from './activity'
 import { MOCKS } from './behavioral'
 import type { Role } from './curriculum'
 import { CONCEPTS, conceptsUnderstood, focusAreas } from './focus'
@@ -124,7 +131,7 @@ export function learnerModel(role: Role, progress: Progress, goals: Goals, now =
   const at = plan ? planWeek(plan, now) : 0
   const items = plan ? weekItems(plan, at, progress) : []
   const test = progress.placement?.role === role ? progress.placement : undefined
-  const finished = mocksByDate(progress).filter((m) => m.done)
+  const finished = mocksByDate(progress).filter(mockFinished)
 
   const model = {
     role,

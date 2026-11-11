@@ -37,13 +37,25 @@ const object =
       Object.entries(record).every(([key, value]) => Object.hasOwn(shape, key) && shape[key](value))
     )
   }
+// A short app label (a role, a topic, a setup question): one line, so it can't pose as prompt text.
+const label =
+  (max = 60): Check =>
+  (v) =>
+    typeof v === 'string' && v.length <= max && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(v)
+// Question text, capped near the real maxima: the bank's longest question is 310 characters, its
+// longest answer 867, at most 5 key points (118) and 4 framework steps (154); a student's own
+// question allows 500, 8000 and 5 points of 200 (LIMITS in src/data/progress.ts).
+const Q_MAX = 1000
+const A_MAX = 10_000
+const points = (check: Check) => list(10, check)
+const POINT_MAX = 400
 // The student model every AI turn may carry (server/learner.ts).
 const learner: Check = (v) => checkLearner(v) !== null
 const history = list(1000, object({ from: choices('coach', 'student'), text: string() }))
 const result = choices('hit', 'partial', 'missed')
 const question = object(
-  { q: string(), a: string(32_000), keyPoints: list(100, string(4000)) },
-  { note: string(16_000), framework: list(20, string(4000)) },
+  { q: string(Q_MAX), a: string(A_MAX), keyPoints: points(string(POINT_MAX)) },
+  { note: string(16_000), framework: points(string(POINT_MAX)) },
 )
 const concept = object({ id: string(200), title: string(1000), goal: string(4000) })
 const common = { question, history }
@@ -65,7 +77,7 @@ const drill = {
       kind: choices('chat'),
       ...common,
       text: string(),
-      points: list(100, object({ point: string(4000), result })),
+      points: points(object({ point: string(POINT_MAX), result })),
     },
     { learner },
   ),
@@ -99,11 +111,11 @@ const session = object(
       }),
     ),
     fromDrill: nullable(
-      object({ number: string(100), q: string(), score: number(10), takeaway: string() }),
+      object({ number: string(100), q: string(Q_MAX), score: number(10), takeaway: string() }),
     ),
     inline: boolean,
     attached: nullable(
-      object({ number: string(100), q: string(), a: string(32_000), answerShown: boolean }),
+      object({ number: string(100), q: string(Q_MAX), a: string(A_MAX), answerShown: boolean }),
     ),
     files: list(3, object({ name: string(120), content: string(12_288) })),
     onCurrent: number(1000),
@@ -111,7 +123,7 @@ const session = object(
   },
 )
 const format = choices('coffee-chat', 'resume-story')
-const interviewCommon = { ...common, role: string(1000), answer: string(), last: boolean }
+const interviewCommon = { ...common, role: label(), answer: string(), last: boolean }
 const interview = {
   answer: object(
     { kind: choices('answer'), ...interviewCommon, followUps: boolean },
@@ -121,11 +133,11 @@ const interview = {
   summary: object(
     {
       kind: choices('summary'),
-      role: string(1000),
+      role: label(),
       answers: list(
         2104,
         object(
-          { q: string(), score: number(10), takeaway: string() },
+          { q: string(Q_MAX), score: number(10), takeaway: string() },
           { delivery: choices('pass', 'fail') },
         ),
       ),
@@ -135,13 +147,13 @@ const interview = {
   coordinator: object({
     kind: choices('coordinator'),
     message: string(),
-    answering: nullable(string(1000)),
-    role: string(1000),
+    answering: nullable(label(200)),
+    role: label(),
     setup: object(
       {},
       {
         mix: choices('full', 'technical', 'behavioral'),
-        topics: list(100, string(1000)),
+        topics: list(12, label()),
         difficulty: choices('standard', 'advanced', 'adaptive'),
         length: choices('quick', 'interview', 'superday'),
         source: choices('all', 'needs-work', 'starred', 'not-tried'),
@@ -151,8 +163,9 @@ const interview = {
         from: string(200),
       },
     ),
-    roles: list(100, string(1000)),
-    topics: list(100, string(1000)),
+    // The app's roles (6) and topics (10), which the prompt lists as the choices
+    roles: list(12, label()),
+    topics: list(12, label()),
     lists: object({
       'needs-work': number(100_000),
       starred: number(100_000),

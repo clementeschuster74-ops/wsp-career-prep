@@ -287,6 +287,114 @@ class AdmissionTests(unittest.TestCase):
                 self.assertLess(time.monotonic() - started, 3)
             self.assertEqual(call(server)[0], 200)  # The slot came back.
 
+    def assert_upload_slot_free(self, server):
+        self.assertTrue(server.controls.upload_slot.acquire(timeout=2))  # The last handler may still be finishing.
+        server.controls.upload_slot.release()
+
+    def test_only_the_api_takes_large_bodies(self):
+        self.assertEqual(body_limit('/resume-builder/anything'), 1024 * 1024)
+        self.assertEqual(body_limit('/api/validate-backup'), 32 * 1024 * 1024)
+        with listener({'RENDER': 'true'}, EchoHandler) as server:
+            large = {'Content-Length': str(1024 * 1024 + 1), 'CF-Connecting-IP': '203.0.113.7'}
+            self.assertEqual(call(server, '/resume-builder/anything', headers=large)[0], 413)
+            self.assertEqual(server.windows.get('upload-seconds'), None)  # Refused before the budget or the slot.
+            self.assert_upload_slot_free(server)
+
+    def slow_upload(self, server, address, parts, length=None):
+        """Sends a large body to /api/validate-backup a part every 0.1 s; the gateway's status line."""
+        with socket.create_connection(('127.0.0.1', server.server_port), timeout=3) as slow:
+            slow.sendall(b'POST /api/validate-backup HTTP/1.1\r\nHost: career.example\r\nOrigin: https://career.example\r\n'
+                         b'CF-Connecting-IP: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n'
+                         % (address.encode(), length or sum(map(len, parts))))
+            try:
+                for part in parts:
+                    slow.sendall(part)
+                    time.sleep(.1)
+            except OSError:
+                pass  # The gateway answered and closed before the trickle ended.
+            return slow.recv(200).split(b'\r\n')[0]
+
+    def test_quick_large_uploads_fit_the_time_budget(self):
+        body = b'{"backup":"' + b'x' * (1024 * 1024) + b'"}'
+        with listener({'RENDER': 'true'}, EchoHandler) as server:
+            for _ in range(8):  # A DOCX with a photo goes with every render and check.
+                self.assertEqual(call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '203.0.113.7'})[0], 200)
+                self.assert_upload_slot_free(server)
+            charged = server.windows['upload-seconds']['203.0.113.7'][1]
+            self.assertGreater(charged, 0)  # Each hold of the slot is charged, and quick ones cost next to nothing.
+            self.assertLess(charged, 2)
+
+    def test_a_slow_upstream_call_is_charged_to_the_address(self):
+        class SlowEngine(Handler):
+            def proxy(self, port=None, path=None):
+                time.sleep(.5)  # The Resume engine rendering while the slot is held.
+                self.respond(200, b'{"ok":true}')
+        body = b'{"backup":"' + b'x' * (1024 * 1024) + b'"}'
+        one = {'CF-Connecting-IP': '203.0.113.7'}
+        with patch('server.UPLOAD_SECONDS', .25), listener({'RENDER': 'true'}, SlowEngine) as server:
+            self.assertEqual(call(server, '/api/validate-backup', body, one)[0], 200)  # A quick body, a slow upstream.
+            self.assert_upload_slot_free(server)
+            self.assertGreaterEqual(server.windows['upload-seconds']['203.0.113.7'][1], .5)
+            self.assertEqual(call(server, '/api/validate-backup', headers={**one, 'Content-Length': str(len(body))})[0], 429)
+
+    def test_an_address_that_held_the_slot_its_seconds_waits(self):
+        body = b'{"backup":"' + b'x' * (2 * 1024 * 1024 - 14) + b'"}'
+        refused = {'Content-Length': str(len(body))}  # Refused before the body is read, so only its length is declared.
+        with patch('server.UPLOAD_SECONDS', .25), listener({'RENDER': 'true'}, EchoHandler) as server:
+            # A complete upload whose body took longer than the budget to send.
+            parts = [body[:1024], body[1024:2048], body[2048:3072], body[3072:]]
+            self.assertIn(b' 200 ', self.slow_upload(server, '203.0.113.7', parts))
+            self.assert_upload_slot_free(server)
+            self.assertEqual(call(server, '/api/validate-backup', headers={**refused, 'CF-Connecting-IP': '203.0.113.7'})[0], 429)
+            # One that arrived too slowly is charged its hold the same.
+            with patch('server.BODY_GRACE', .3), patch('server.BODY_RATE', 10 ** 9):
+                self.assertIn(b' 408 ', self.slow_upload(server, '203.0.113.9', [b' '] * 8, 2 * 1024 * 1024))
+            self.assert_upload_slot_free(server)
+            self.assertEqual(call(server, '/api/validate-backup', headers={**refused, 'CF-Connecting-IP': '203.0.113.9'})[0], 429)
+            self.assertEqual(call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            self.assert_upload_slot_free(server)
+
+    def test_a_large_request_that_meets_a_busy_slot_spends_nothing(self):
+        body = b'{"backup":"' + b'x' * (1024 * 1024) + b'"}'
+        one = {'CF-Connecting-IP': '203.0.113.7'}
+        with patch('server.UPLOAD_SECONDS', 1e-9), listener({'RENDER': 'true'}, EchoHandler) as server:
+            self.assertTrue(server.controls.upload_slot.acquire(blocking=False))
+            try:  # A student retrying while someone else's upload runs.
+                for _ in range(6):
+                    self.assertEqual(call(server, '/api/validate-backup', headers={**one, 'Content-Length': str(len(body))})[0], 503)
+            finally:
+                server.controls.upload_slot.release()
+            self.assertEqual(server.windows['upload-seconds']['203.0.113.7'][1], 0)  # Checked, never charged.
+            self.assertEqual(call(server, '/api/validate-backup', body, one)[0], 200)
+            self.assert_upload_slot_free(server)
+
+    def test_one_address_cannot_lock_everyone_out_of_sign_in(self):
+        password = 'synthetic-owner-password'
+        with listener({'RENDER': 'true', 'WSP_OWNER_PASSWORD': password}, EchoHandler) as server:
+            wrong, one = b'{"password":"wrong"}', {'CF-Connecting-IP': '203.0.113.7'}
+            statuses = [call(server, '/api/owner/sign-in', wrong, one)[0] for _ in range(100)]
+            self.assertEqual(statuses, [401] * 5 + [429] * 95)  # The 6th try on is refused.
+            right = json.dumps({'password': password}).encode()
+            self.assertEqual(call(server, '/api/owner/sign-in', right, {'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            self.assertEqual(call(server, '/api/owner/sign-in', right, one)[0], 429)
+
+    def test_one_address_cannot_spend_everyones_renders_or_anonymous_reports(self):
+        from unittest.mock import Mock
+        one, two = {'CF-Connecting-IP': '203.0.113.7'}, {'CF-Connecting-IP': '203.0.113.8'}
+        with listener({'RENDER': 'true'}, EchoHandler) as server:
+            statuses = [call(server, '/api/docs/pdf', b'{}', one)[0] for _ in range(600)]
+            self.assertEqual((statuses.count(200), statuses[-1]), (60, 429))
+            self.assertEqual(call(server, '/api/docs/pdf', b'{}', two)[0], 200)
+            server.store = Mock()
+            server.store.add_report.return_value = ('accepted', 'synthetic-time')
+            def report(n):
+                return json.dumps({'protocolVersion': 1, 'report': {
+                    'clientSubmissionId': f'b6f1c9a2-0000-4000-8000-{n:012d}', 'targetType': 'question',
+                    'targetId': 'ACC-3', 'reason': 'unclear', 'details': 'Synthetic'}}).encode()
+            statuses = [call(server, '/api/reports', report(n), one)[0] for n in range(21)]
+            self.assertEqual(statuses, [201] * 20 + [429])
+            self.assertEqual(call(server, '/api/reports', report(99), two)[0], 201)
+
     def test_unbounded_length_and_deep_json_are_client_errors(self):
         with listener({}, EchoHandler) as server:
             self.assertEqual(call(server, headers={'Content-Length': '1' * 5000})[0], 400)

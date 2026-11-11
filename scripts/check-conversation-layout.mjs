@@ -2,13 +2,19 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 
 const source =
   process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
 const { chromium } = await import(
   pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs'))
 )
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
 const output = 'output/playwright'
 const longToken = 'https://example.invalid/' + 'abcdefghij'.repeat(18)
 const opening = 'Synthetic tutor opening.\n\nExplain the cash flow bridge.'
@@ -174,7 +180,7 @@ try {
         await breadcrumb.locator('ol').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         `${label}: breadcrumbs stay within their space`,
       )
-      const back = await breadcrumb.getByRole('button', { name: 'Back to Sessions' }).boundingBox()
+      const back = await breadcrumb.getByRole('button', { name: 'Back to Study' }).boundingBox()
       assert.ok(back.width >= 44 && back.height >= 44, `${label}: back target remains 44px`)
       if ([1440, 390].includes(width))
         await page.screenshot({ path: `${output}/conversation-study-${label}.png` })

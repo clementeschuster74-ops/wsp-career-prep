@@ -73,7 +73,11 @@ test('streak days are calendar days, across a daylight-saving change', () => {
 test('a finished mock or daily game is a practice day, and counts toward the stats streak', () => {
   const extra = {
     ...progress,
-    mocks: { m: { done: true, updatedAt: daysAgo(2), rounds: [] } },
+    mocks: {
+      m: { done: true, updatedAt: daysAgo(2), rounds: [{ answers: [{ score: 6 }] }] },
+      // Ended before any answer: not practice
+      empty: { done: true, updatedAt: daysAgo(5), rounds: [{ answers: [] }] },
+    },
     games: { 'order-up:2026-10-06': { at: daysAgo(3), solved: true, mistakes: 0 } },
   } as unknown as Progress
   expect([...practiceDays(extra)].sort()).toEqual(
@@ -107,4 +111,51 @@ test('the fire steps up every ten days in a row, up to a hundred', () => {
   expect([0, 1, 9, 10, 19, 20, 99, 100, 365].map(flameStage)).toEqual([
     0, 1, 1, 2, 2, 3, 10, 11, 11,
   ])
+})
+
+test('days counted as practice happened stay when the attempts that showed them are gone', () => {
+  // Question A drilled on day 1 and days 3 to 9, question B only on day 2. A keeps its last six
+  // attempts (days 4 to 9), so the timestamps alone lose days 1 to 3.
+  const day = (n: number) => new Date(2026, 9, n, 10).getTime()
+  const attempt = (n: number) => ({ at: day(n), verdict: 'ready', points: ['hit'] })
+  const counted = Object.fromEntries(
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [dayKey(day(n)), { answered: 1, concepts: 0 }]),
+  )
+  const p = {
+    ...progress,
+    drills: {
+      a: { verdict: 'ready', at: day(9), attempts: [4, 5, 6, 7, 8, 9].map(attempt) },
+      b: { verdict: 'ready', at: day(2), attempts: [attempt(2)] },
+    },
+    sessions: {},
+    activity: counted,
+  } as unknown as Progress
+  expect(streaks(practiceDays({ ...p, activity: undefined }), day(9)).current).toBe(6)
+  expect(streaks(practiceDays(p), day(9)).current).toBe(9)
+  expect(practiceStats(p, null, day(9))).toMatchObject({ answered: 9, activeDays: 9 })
+  // Each day takes the larger count: three answers seen today, one counted
+  const busy = {
+    ...p,
+    drills: { a: { verdict: 'ready', at: day(9), attempts: [9, 9, 9].map(attempt) } },
+  } as unknown as Progress
+  expect(practiceStats(busy, 1, day(9)).answered).toBe(3)
+})
+
+test('checking a concept again later does not erase the day it was first checked', () => {
+  const day = (n: number) => new Date(2026, 9, n, 10).getTime()
+  const p = {
+    ...progress,
+    drills: {},
+    // The concept checked on day 1, then again on day 5: only day 5 is left on it
+    sessions: { lesson: { concept: { status: 'understood', at: day(5) } } },
+    activity: {
+      [dayKey(day(1))]: { answered: 0, concepts: 1 },
+      [dayKey(day(5))]: { answered: 0, concepts: 1 },
+    },
+  } as unknown as Progress
+  expect([...practiceDays(p)].sort()).toEqual([dayKey(day(1)), dayKey(day(5))])
+  expect(practiceStats(p, null, day(5))).toMatchObject({ concepts: 2, activeDays: 2 })
+  // A stored day with nothing in it isn't a practice day
+  const none = { ...p, activity: { [dayKey(day(3))]: { answered: 0, concepts: 0 } } }
+  expect(practiceDays(none).has(dayKey(day(3)))).toBe(false)
 })

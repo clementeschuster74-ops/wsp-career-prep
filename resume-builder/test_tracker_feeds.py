@@ -160,6 +160,14 @@ class AdapterTests(unittest.TestCase):
         rows = read('ashby', {'/non-user-graphql': graph}, board='ardea-partners', view='graphql')
         self.assertEqual((rows[0]['url'], rows[0]['posted']), ('https://jobs.ashbyhq.com/ardea-partners/4d9a', ''))
 
+    def test_a_posting_without_an_id_fails_the_board_and_is_never_linked_to_none(self):
+        ashby = {'jobs': [{'id': None, 'title': '2028 Summer Analyst', 'location': 'New York', 'isListed': True}]}
+        with self.assertRaises(tf.FeedError):
+            read('ashby', {'/posting-api/job-board/ardea-partners': ashby}, board='ardea-partners')
+
+    def test_entity_encoded_markup_comes_out_as_plain_text(self):
+        self.assertEqual(tf.clean('&lt;b&gt;2028 Summer Analyst&lt;/b&gt; &amp;lt;i&amp;gt; M&amp;A'), '2028 Summer Analyst &lt;i&gt; M&A')
+
     def test_oracle_pages_dates_and_filters(self):
         reqs = [{'Id': str(6700 + n), 'Title': f'2028 Summer Analyst - Team {n}', 'PostedDate': '2026-10-23', 'PostingEndDate': '2026-11-20' if n == 0 else None, 'PrimaryLocation': 'Houston, United States'} for n in range(3)]
         def serve(url, body):
@@ -520,6 +528,74 @@ class TrackerTests(unittest.TestCase):
         tracker = self.tracker()
         tracker.refresh()
         self.assertEqual(len(json.loads(tracker.response())['jobs']), 2)
+
+    def test_one_title_in_two_cities_of_one_state_stays_two(self):
+        self.posts = [lever_post('a', 'Summer Analyst 2027', 'Charlotte, North Carolina'), lever_post('b', 'Summer Analyst 2027', 'Raleigh, North Carolina'),
+                      lever_post('c', 'Summer Analyst 2028', 'New York, NY'), lever_post('d', 'Summer Analyst 2028', 'New Jersey')]
+        tracker = self.tracker()
+        tracker.refresh()
+        self.assertEqual(len(json.loads(tracker.response())['jobs']), 4)
+        self.assertTrue(tf.same_place('US-NY-New York', 'New York, NY, United States'))
+
+    def test_a_state_spelled_like_a_city_does_not_merge_two_cities(self):
+        self.posts = [lever_post('a', 'Summer Analyst 2028', 'New York, NY'), lever_post('b', 'Summer Analyst 2028', 'Albany, New York')]
+        tracker = self.tracker()
+        tracker.refresh()
+        self.assertEqual(len(json.loads(tracker.response())['jobs']), 2)
+        self.assertFalse(tf.same_place('Portland, OR', 'Portland, ME'))
+
+    def test_new_york_or_washington_alone_is_the_city_not_the_state(self):
+        for other in ('New York, NY', 'New York, New York', 'NEW YORK, New York, United States'):
+            self.assertTrue(tf.same_place('New York', other))
+        for other in ('Albany, NY', 'Buffalo, New York'):
+            self.assertFalse(tf.same_place('New York', other))
+        self.assertTrue(tf.same_place('Washington', 'Washington, DC'))
+        self.assertFalse(tf.same_place('Washington', 'Seattle, WA'))
+        self.assertTrue(tf.same_place('Texas', 'Austin, TX'))  # Other states alone still match any city in them.
+
+    def test_one_city_with_its_state_spelled_two_ways_is_one_place(self):
+        self.posts = [lever_post('a', 'Summer Analyst 2028', 'New York, NY'), lever_post('b', 'Summer Analyst 2028', 'New York, New York')]
+        tracker = self.tracker()
+        tracker.refresh()
+        self.assertEqual(len(json.loads(tracker.response())['jobs']), 1)
+        self.assertTrue(tf.same_place('Charlotte, North Carolina', 'Charlotte, NC, United States'))
+        self.assertTrue(tf.same_place('New Jersey', 'Jersey City, NJ'))
+
+    def test_a_reread_never_blanks_a_kept_date(self):
+        tracker = self.tracker()
+        tracker.refresh()
+        self.posts = [lever_post('a', '2028 Summer Analyst (New York)', createdAt=None), self.posts[1]]
+        self.now += 4 * 3600
+        tracker.refresh()
+        self.assertEqual(self.jobs(tracker)['2028 Summer Analyst (New York)']['posted'], '2026-09-15')
+
+    def test_a_closed_posting_back_on_another_board_takes_its_new_link(self):
+        tracker = self.tracker([lever_source('raine'), lever_source('raine2', id='raine-second')])
+        fake = Fake({'/postings/raine2': [lever_post('y', '2029 Summer Analyst (Boston)')], '/postings/raine?': self.posts})
+        tracker.client = lambda deadline: fake
+        tracker.refresh()
+        fake.routes['/postings/raine?'] = [self.posts[1]]  # The first board takes it down.
+        self.now += 4 * 3600
+        tracker.refresh()
+        self.assertTrue(self.jobs(tracker)['2028 Summer Analyst (New York)']['closed'])
+        back = lever_post('z', '2028 Summer Analyst (New York)', location='New York, NY')
+        fake.routes['/postings/raine2'] = [back, lever_post('y', '2029 Summer Analyst (Boston)')]
+        self.now += 4 * 3600
+        tracker.refresh()
+        job = self.jobs(tracker)['2028 Summer Analyst (New York)']
+        self.assertEqual((job['closed'], job['url'], len(self.jobs(tracker))), (False, 'https://jobs.lever.co/raine/z', 3))
+
+    def test_a_posting_open_on_two_boards_keeps_one_link_across_refreshes(self):
+        tracker = self.tracker([lever_source('raine'), lever_source('raine2', id='raine-second')])
+        twin = lever_post('w', '2028 Summer Analyst (New York)', location='New York, NY')
+        fake = Fake({'/postings/raine2': [twin], '/postings/raine?': self.posts})
+        tracker.client = lambda deadline: fake
+        links = []
+        for _ in range(3):
+            tracker.refresh()
+            links.append(self.jobs(tracker)['2028 Summer Analyst (New York)']['url'])
+            self.now += 4 * 3600
+        self.assertEqual(len(set(links)), 1, links)
 
     def test_a_mirror_stands_in_for_its_failed_board_in_the_status_and_in_closing(self):
         sources = [lever_source('raine'), lever_source('raine2', id='raine-mirror', mirror='raine-jobs')]

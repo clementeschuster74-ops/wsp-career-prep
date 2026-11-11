@@ -31,10 +31,8 @@ export function DemoMenu() {
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
-  // Anything saved at all: drills, stars, study progress, conversations or mock interviews.
-  const hasProgress = (
-    ['drills', 'starred', 'focus', 'sessions', 'conversations', 'mocks'] as const
-  ).some((k) => Object.keys(progress[k]).length > 0)
+  // Anything saved at all, in any part of the store (records, lists, the test and the plan).
+  const hasProgress = Object.values(progress).some((v) => v != null && Object.keys(v).length > 0)
   // Both replace what's here, so ask first when there's something to lose.
   const confirmed = (what: string) =>
     !hasProgress || window.confirm(`${what} This replaces the progress saved in this browser.`)

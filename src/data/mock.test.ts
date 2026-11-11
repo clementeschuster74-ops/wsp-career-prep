@@ -15,6 +15,7 @@ import {
   sourceQuestions,
   startMock,
   topicOf,
+  type MockSetup,
 } from './mock'
 import { questionByNumber, TOPIC_QUESTIONS } from './questions'
 import { tierOf } from './relevance'
@@ -157,4 +158,30 @@ test('a format sets the answer clock and names itself', () => {
   expect(answerSeconds({ format: 'coffee-chat' })).toBe(90)
   expect(answerSeconds({ format: 'resume-story' })).toBe(120)
   expect(setupLine({ ...DEFAULT_SETUP, format: 'coffee-chat' })).toBe('Coffee chat')
+})
+
+test('a saved setup with an unknown mix, source, topic or target falls back instead of throwing', () => {
+  const ib = 'Investment Banking'
+  const odd = {
+    ...DEFAULT_SETUP,
+    mix: 'speed-round',
+    source: 'bookmarked',
+    topics: ['Astrology'],
+    difficulty: 'mixed',
+    length: 'marathon',
+  } as unknown as MockSetup
+  expect(setupLine(odd)).toBe('Full interview: Astrology · Standard · Standard length')
+  expect(setupSentence(odd, ib)).toBe(
+    'a full Investment Banking interview on Astrology, about 15 questions, standard difficulty',
+  )
+  expect(interviewPool(odd, ib, empty).pool.length).toBeGreaterThan(0)
+  const m = { ...startMock(DEFAULT_SETUP, ib, empty), setup: odd, target: 'impossible' }
+  expect(() => nextQuestion(m as never, ib, empty)).not.toThrow()
+  expect(nextQuestion(m as never, ib, empty)).toBeDefined()
+})
+
+test('a Superday is described by its own rounds and questions', () => {
+  expect(setupSentence({ ...DEFAULT_SETUP, length: 'superday' }, 'Investment Banking')).toContain(
+    'Superday, 4 rounds of 6 questions',
+  )
 })

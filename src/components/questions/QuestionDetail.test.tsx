@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { DIFFICULTIES, chapterOf, questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
+import { useState } from 'react'
 import { QuestionDetail } from './QuestionDetail'
 
 const renderWith = (lessons?: string[], number = 'ACC-5') => {
@@ -341,6 +342,55 @@ describe('the note', () => {
     escape()
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Edit note' })).toBeNull())
   })
+
+  test('says Not saved when the browser’s storage rejects the note', async () => {
+    const { resetProgress } = await import('@/data/progress')
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    const u = user()
+    renderList()
+    const panel = within(await open(u))
+    await u.type(panel.getByRole('textbox', { name: 'Note' }), 'Use EBITDA margin')
+    await waitFor(() => expect(panel.getByRole('status')).toHaveTextContent('Not saved'), {
+      timeout: 2000,
+    })
+    expect(panel.getByRole('status').querySelector('svg')).not.toBeInTheDocument()
+    // A write that works again says Saved
+    write.mockRestore()
+    act(() => resetProgress())
+    await u.type(panel.getByRole('textbox', { name: 'Note' }), '!')
+    await waitFor(() => expect(panel.getByRole('status')).toHaveTextContent(/^Saved$/), {
+      timeout: 2000,
+    })
+  })
+})
+
+test('a question visited again opens with its answer hidden', async () => {
+  const user = userEvent.setup()
+  const [a, b] = [questionByNumber('ACC-1')!, questionByNumber('ACC-5')!]
+  function Steps() {
+    const [index, setIndex] = useState(0)
+    return (
+      <QuestionDetail
+        list={[a, b]}
+        index={index}
+        chapterOf={chapterOf}
+        onGo={setIndex}
+        onOpenLesson={() => {}}
+      />
+    )
+  }
+  render(<Steps />)
+  const toggle = () => screen.getByRole('button', { name: /^(Reveal|Hide) answer$/ })
+  await user.click(toggle())
+  expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+  await user.click(screen.getByRole('button', { name: `Next question: ${b.q}` }))
+  expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+  await user.click(screen.getByRole('button', { name: `Back to the previous question: ${a.q}` }))
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(a.q)
+  expect(toggle()).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('the answer is key points and the coaching tip, then the full answer and how to structure it, each open on its own', async () => {

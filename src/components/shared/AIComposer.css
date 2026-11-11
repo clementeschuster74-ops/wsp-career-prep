@@ -297,10 +297,11 @@
   color: var(--color-muted);
 }
 .wsp-attached-prompt {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  /* The whole question, wrapped: never clipped. A long one scrolls, so the composer pinned to the
+     window's bottom keeps its room at 320px and 200% zoom. */
+  overflow-wrap: anywhere;
+  max-height: min(120px, 20dvh);
+  overflow-y: auto;
   margin-top: 2px;
   font-size: 14px;
   line-height: 1.45;

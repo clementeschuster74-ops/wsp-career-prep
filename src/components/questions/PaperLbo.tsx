@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react'
 import {
   LBO_CASES,
@@ -308,6 +309,8 @@ export function PaperLbo() {
               ref={irrRef}
               label="Estimated IRR"
               unit="%"
+              // A text keypad: iPhone's decimal one has no minus for a negative IRR
+              inputMode="text"
               value={draft.irrInput}
               error={errors.irr && 'Enter an IRR of −100 or more, like 15.'}
               onChange={(v) => estimate('irr', v)}
@@ -503,6 +506,7 @@ function Estimate({
   id: string
   label: string
   unit: string
+  inputMode?: 'decimal' | 'text'
   value: string
   error: string | false
   onChange: (value: string) => void
@@ -517,7 +521,7 @@ function Estimate({
           ref={ref}
           id={p.id}
           type="text"
-          inputMode="decimal"
+          inputMode={p.inputMode ?? 'decimal'}
           autoComplete="off"
           maxLength={80}
           value={p.value}
@@ -556,14 +560,24 @@ function Figure({ label, value }: { label: string; value: string }) {
 
 function Grade({ ok, label, review }: { ok: boolean; label: string; review: string }) {
   return (
-    <li
-      className={cn(
-        'rounded-r-lg border-l-2 bg-page px-3.5 py-2.5 text-[14px]',
-        ok ? 'border-progress' : 'border-weak',
+    <li className="flex gap-2.5 rounded-lg border border-card-border bg-page px-3.5 py-2.5 text-[14px]">
+      {ok ? (
+        <CircleCheck
+          aria-hidden="true"
+          className="mt-0.5 size-4 shrink-0 text-progress"
+          strokeWidth={2}
+        />
+      ) : (
+        <CircleAlert
+          aria-hidden="true"
+          className="mt-0.5 size-4 shrink-0 text-weak"
+          strokeWidth={2}
+        />
       )}
-    >
-      <span className="block text-muted tabular-nums">{label}</span>
-      <span className="font-semibold text-ink-strong">{ok ? 'Within range' : review}</span>
+      <span className="min-w-0">
+        <span className="block text-muted tabular-nums">{label}</span>
+        <span className="font-semibold text-ink-strong">{ok ? 'Within range' : review}</span>
+      </span>
     </li>
   )
 }

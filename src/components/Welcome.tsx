@@ -372,6 +372,7 @@ function NameForm({
       <input
         id="learner-name"
         type="text"
+        // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- "given-name" is a valid token (HTML autofill)
         autoComplete="given-name"
         aria-describedby="learner-name-hint"
         autoFocus

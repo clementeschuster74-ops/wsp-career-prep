@@ -13,7 +13,8 @@ export function ResumePopover({ onClose }: { onClose: (picked?: Resume) => void 
   const [resumes, setResumes] = useState<Resume[] | null | undefined>(undefined)
   const [query, setQuery] = useState('')
   useEffect(() => {
-    void loadResumes().then(setResumes)
+    // A failure reads as Resume Builder not connected, never as loading forever.
+    loadResumes().then(setResumes, () => setResumes(null))
   }, [])
   const q = normalize(query.trim())
   const found = (resumes ?? []).filter(

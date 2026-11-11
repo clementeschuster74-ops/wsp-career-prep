@@ -13,6 +13,7 @@ import { brandButton, quietButton } from '@/components/shared/buttons'
 import { OWNER_FLAG } from '@/lib/analytics'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
+import { saveFile } from '@/lib/saveFile'
 import { cn } from '@/lib/utils'
 import {
   ago,
@@ -31,7 +32,7 @@ import {
   type Report,
   type Summary,
 } from './data'
-import { change, chatBrief, download, exportJson, localZone, studentsCsv } from './insights'
+import { change, chatBrief, exportJson, localZone, studentsCsv } from './insights'
 import { StudentPage } from './StudentPage'
 import {
   AudienceCard,
@@ -179,13 +180,13 @@ export function CommandCenter() {
                   icon: FileJson,
                   label: 'Download all data (JSON)',
                   onSelect: () =>
-                    download(`${fileName(summary)}.json`, exportJson(summary), 'application/json'),
+                    saveFile(exportJson(summary), `${fileName(summary)}.json`, 'application/json'),
                 },
                 {
                   icon: Sheet,
                   label: 'Download students (CSV)',
                   onSelect: () =>
-                    download(`${fileName(summary)}-students.csv`, studentsCsv(summary), 'text/csv'),
+                    saveFile(studentsCsv(summary), `${fileName(summary)}-students.csv`, 'text/csv'),
                 },
                 {
                   icon: ClipboardCopy,

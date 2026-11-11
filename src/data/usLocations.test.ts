@@ -12,6 +12,11 @@ test('the tracker keeps US postings and drops those abroad', () => {
     'Los Angeles, CA - Century City',
     'Washington, DC',
     'Bellevue, WA',
+    // A US city that shares a name with one abroad stays in the US
+    'Dublin, OH',
+    'Manchester, NH',
+    'Dublin, CA',
+    'Paris, IL',
   ])
     expect(where(us)).toBe(us)
   for (const abroad of [
@@ -24,6 +29,10 @@ test('the tracker keeps US postings and drops those abroad', () => {
     'Luxembourg',
     'Toronto, Ontario, Canada',
     'Birmingham, United Kingdom',
+    'Frankfurt, DE',
+    'Mumbai, IN',
+    'Toronto, CA',
+    'Tel Aviv, IL',
   ])
     expect(where(abroad)).toBeNull()
   // Several places: only the US ones show
