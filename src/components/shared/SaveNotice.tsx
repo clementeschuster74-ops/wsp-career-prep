@@ -1,6 +1,13 @@
 import { useState } from 'react'
-import { backupText, discardUnreadableCopy, unreadableCopy, useSaveFailed } from '@/data/progress'
+import {
+  backupText,
+  dayKey,
+  discardUnreadableCopy,
+  unreadableCopy,
+  useSaveFailed,
+} from '@/data/progress'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
+import { saveFile } from '@/lib/saveFile'
 import { cn } from '@/lib/utils'
 
 // Says when progress can't be saved in this browser (storage full or blocked) or saved progress
@@ -8,19 +15,6 @@ import { cn } from '@/lib/utils'
 // top, under the phone's top bar, clear of every composer and the phone's bottom bar, and covers
 // nothing it would block: it isn't a dialog.
 const DISMISSED = 'question-progress-unreadable-dismissed'
-const today = () => new Date().toISOString().slice(0, 10)
-
-function saveFile(text: string, name: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  // Attached while clicked and revoked later: Safari and some Firefox builds lose the file otherwise
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 
 function dismissedThisVisit() {
   try {
@@ -66,7 +60,7 @@ export function SaveNotice() {
               onClick={() =>
                 saveFile(
                   backupText(),
-                  `wall-street-prep-interview-progress-${today()}.json`,
+                  `wall-street-prep-interview-progress-${dayKey(Date.now())}.json`,
                   'application/json',
                 )
               }
@@ -90,7 +84,11 @@ export function SaveNotice() {
               type="button"
               className={action}
               onClick={() => {
-                saveFile(copy, `wall-street-prep-unreadable-progress-${today()}.txt`, 'text/plain')
+                saveFile(
+                  copy,
+                  `wall-street-prep-unreadable-progress-${dayKey(Date.now())}.txt`,
+                  'text/plain',
+                )
                 discardUnreadableCopy()
                 setCopy(null)
               }}

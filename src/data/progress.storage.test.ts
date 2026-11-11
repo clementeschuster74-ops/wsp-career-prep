@@ -610,6 +610,17 @@ test('practice is counted by day as it happens, merged across tabs, validated an
   expect(a.currentProgress().activity).toEqual({ [today]: { answered: 2, concepts: 1 } })
 })
 
+test('a concept counts once a day, however often the tutor updates it', async () => {
+  const p = await import('./progress')
+  const today = p.dayKey(Date.now())
+  p.recordSessionConcept('lesson', 'concept', 'shaky')
+  p.recordSessionConcept('lesson', 'concept', 'shaky')
+  p.recordSessionConcept('lesson', 'concept', 'understood')
+  expect(p.currentProgress().activity).toEqual({ [today]: { answered: 0, concepts: 1 } })
+  p.recordSessionConcept('lesson', 'other', 'understood')
+  expect(p.currentProgress().activity).toEqual({ [today]: { answered: 0, concepts: 2 } })
+})
+
 test('a stored mock needs at least one round', async () => {
   const p = await import('./progress')
   const mock = {

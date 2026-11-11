@@ -704,6 +704,7 @@ STATES = {
     'VA': 'virginia', 'WA': 'washington', 'WV': 'west virginia', 'WI': 'wisconsin', 'WY': 'wyoming',
 }
 STATE_NAMES = set(STATES.values())
+CITY_NAMED_STATES = {'new york', 'washington'}  # Alone, bank boards mean the city, not the state.
 
 
 def state_of(part):
@@ -718,7 +719,7 @@ def same_place(a, b):
     other, or when either is missing. Later parts that name a state ('NY', 'New York') count only as the
     state: 'Albany, New York' is not New York City, and two states that differ are two places. A shared
     state or word alone ('North Carolina', 'New') is not enough; a location that is only a state matches
-    any city in it."""
+    any city in it, except 'New York' and 'Washington' alone, which name the city."""
     places = []
     for x in (a, b):
         parts = [p for p in re.split(r'[,;|]', x) if p.strip()]
@@ -727,7 +728,7 @@ def same_place(a, b):
         rest = [p for i, p in enumerate(parts) if i != first]
         states = {state_of(p) for p in rest} - {None}
         words = [w for p in rest if not state_of(p) for w in place_words(p)]
-        only_state = city in STATE_NAMES and not rest
+        only_state = city in STATE_NAMES - CITY_NAMED_STATES and not rest
         places.append((city, f' {" ".join([city, *words])} ', states, only_state))
     (city_a, all_a, states_a, only_a), (city_b, all_b, states_b, only_b) = places
     if not city_a or not city_b:

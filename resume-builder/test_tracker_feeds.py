@@ -544,6 +544,15 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(len(json.loads(tracker.response())['jobs']), 2)
         self.assertFalse(tf.same_place('Portland, OR', 'Portland, ME'))
 
+    def test_new_york_or_washington_alone_is_the_city_not_the_state(self):
+        for other in ('New York, NY', 'New York, New York', 'NEW YORK, New York, United States'):
+            self.assertTrue(tf.same_place('New York', other))
+        for other in ('Albany, NY', 'Buffalo, New York'):
+            self.assertFalse(tf.same_place('New York', other))
+        self.assertTrue(tf.same_place('Washington', 'Washington, DC'))
+        self.assertFalse(tf.same_place('Washington', 'Seattle, WA'))
+        self.assertTrue(tf.same_place('Texas', 'Austin, TX'))  # Other states alone still match any city in them.
+
     def test_one_city_with_its_state_spelled_two_ways_is_one_place(self):
         self.posts = [lever_post('a', 'Summer Analyst 2028', 'New York, NY'), lever_post('b', 'Summer Analyst 2028', 'New York, New York')]
         tracker = self.tracker()

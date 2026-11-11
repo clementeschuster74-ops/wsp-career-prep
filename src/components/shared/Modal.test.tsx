@@ -46,3 +46,35 @@ test('a dialog with no form (it saves as you type) closes at once after typing',
   await waitFor(() => expect(close).toHaveBeenCalled())
   confirm.mockRestore()
 })
+
+test('a field shown after opening counts from its text when first seen, not as typed', async () => {
+  const user = userEvent.setup()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const close = vi.fn()
+  function Later() {
+    const [shown, setShown] = useState(false)
+    return (
+      <Modal label="Application" onClose={close}>
+        <form>
+          <button type="button" onClick={() => setShown(true)}>
+            Add a link
+          </button>
+          {shown && <input aria-label="Link" defaultValue="https://example.com" />}
+        </form>
+      </Modal>
+    )
+  }
+  render(<Later />)
+  const dialog = screen.getByRole('dialog', { name: 'Application' })
+  await user.click(screen.getByRole('button', { name: 'Add a link' }))
+  // Prefilled, never focused: nothing was typed
+  fireEvent.pointerDown(dialog)
+  expect(confirm).not.toHaveBeenCalled()
+  await waitFor(() => expect(close).toHaveBeenCalledTimes(1))
+  // Focused, then typed in: it asks
+  await user.type(screen.getByLabelText('Link'), '/jobs')
+  fireEvent.pointerDown(dialog)
+  expect(confirm).toHaveBeenCalledTimes(1)
+  expect(close).toHaveBeenCalledTimes(1)
+  confirm.mockRestore()
+})

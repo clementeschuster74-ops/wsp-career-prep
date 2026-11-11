@@ -4,6 +4,28 @@ import { DEFAULT_SETUP, startMock } from '@/data/mock'
 import { mockById, resetProgress, saveMock } from '@/data/progress'
 import { InterviewRunner } from './InterviewRunner'
 
+// Voice, when a test sets `fakeVoice.status`: the real composer hook with the call in that state,
+// and what the student typed collected in `sent`.
+const fakeVoice = vi.hoisted(() => ({ status: null as string | null, sent: [] as string[] }))
+vi.mock('@/lib/liveVoice', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/liveVoice')>()
+  return {
+    ...real,
+    useLiveComposer: (...args: Parameters<typeof real.useLiveComposer>) => {
+      const live = real.useLiveComposer(...args)
+      const status = fakeVoice.status as typeof live.snapshot.status | null
+      if (!status) return live
+      return {
+        ...live,
+        voiceActive: true,
+        snapshot: { ...live.snapshot, status },
+        status: status === 'connecting' ? 'Connecting voice…' : null,
+        send: (text: string) => void fakeVoice.sent.push(text),
+      }
+    },
+  }
+})
+
 // A fake interviewer standing in for server/interview.ts: every answer hits every key point, with
 // no follow-ups, and the summary comes back at the end.
 const kinds: string[] = []
@@ -400,4 +422,33 @@ test('a Superday breaks between rounds instead of ending after the first', async
   // Only the whole mock's average is a number
   expect(howItWent.getByText('10.0/10')).toBeInTheDocument()
   expect(howItWent.getByText(/Round 1: Nailed It · Round 2: —$/)).toBeInTheDocument()
+})
+
+test('while voice connects, Send waits and keeps the typed answer; once live, it goes to the interviewer', async () => {
+  const user = userEvent.setup()
+  const m = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', length: 'quick' },
+    'Investment Banking',
+    empty,
+  )
+  saveMock(m)
+  fakeVoice.status = 'connecting'
+  fakeVoice.sent = []
+  try {
+    const { rerender } = render(<InterviewRunner id={m.id} onNew={() => {}} />)
+    // The call's own line says why; with voice on, mute and end stand where Send was.
+    expect(screen.getByText('Connecting voice…').closest('[role="status"]')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument()
+    await user.type(answerBox(), 'Revenue first.{Enter}')
+    expect(answerBox()).toHaveValue('Revenue first.')
+    expect(fakeVoice.sent).toEqual([])
+
+    fakeVoice.status = 'listening'
+    rerender(<InterviewRunner id={m.id} onNew={() => {}} />)
+    await user.type(answerBox(), '{Enter}')
+    expect(fakeVoice.sent).toEqual(['Revenue first.'])
+    expect(answerBox()).toHaveValue('')
+  } finally {
+    fakeVoice.status = null
+  }
 })

@@ -108,6 +108,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       .join(' ')
   })
   const view = live.voiceActive && !between ? 'voice' : 'chat'
+  // Voice takes text only once it's live; while connecting or closing, Send waits and the draft stays.
+  const voiceWaiting =
+    live.voiceActive && !['listening', 'speaking', 'thinking'].includes(live.snapshot.status)
   const dictating = !live.voiceActive && speech.listening
   // Turns fade in as they arrive (as in a drill); opening the chat, or a round, shows it as it stands.
   const [chatFrom, setChatFrom] = useState({ at: `${view} ${round}`, after: turns.length })
@@ -437,8 +440,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               }}
               onSend={() => {
                 if (!live.voiceActive) return void send()
-                // Voice takes text only once it's live; while connecting or closing, keep the draft.
-                if (!['listening', 'speaking', 'thinking'].includes(live.snapshot.status)) return
+                if (voiceWaiting) return
                 live.send(draft.trim())
                 setDraft('')
               }}

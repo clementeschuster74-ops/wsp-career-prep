@@ -320,17 +320,32 @@ class AdmissionTests(unittest.TestCase):
             for _ in range(8):  # A DOCX with a photo goes with every render and check.
                 self.assertEqual(call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '203.0.113.7'})[0], 200)
                 self.assert_upload_slot_free(server)
+            charged = server.windows['upload-seconds']['203.0.113.7'][1]
+            self.assertGreater(charged, 0)  # Each body read is charged, and quick ones cost next to nothing.
+            self.assertLess(charged, 2)
+
+    def test_a_slow_upstream_call_is_not_charged_to_the_address(self):
+        class SlowEngine(Handler):
+            def proxy(self, port=None, path=None):
+                time.sleep(.5)  # The Resume engine rendering, which the visitor doesn't control.
+                self.respond(200, b'{"ok":true}')
+        body = b'{"backup":"' + b'x' * (1024 * 1024) + b'"}'
+        with patch('server.UPLOAD_SECONDS', .25), listener({'RENDER': 'true'}, SlowEngine) as server:
+            for _ in range(2):  # Charging the whole request would refuse the second with 429.
+                self.assertEqual(call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '203.0.113.7'})[0], 200)
+                self.assert_upload_slot_free(server)
+            self.assertLess(server.windows['upload-seconds']['203.0.113.7'][1], .25)
 
     def test_an_address_that_held_the_slot_its_seconds_waits(self):
         body = b'{"backup":"' + b'x' * (2 * 1024 * 1024 - 14) + b'"}'
         refused = {'Content-Length': str(len(body))}  # Refused before the body is read, so only its length is declared.
         with patch('server.UPLOAD_SECONDS', .25), listener({'RENDER': 'true'}, EchoHandler) as server:
-            # A complete upload that took longer than the budget.
+            # A complete upload whose body took longer than the budget to send.
             parts = [body[:1024], body[1024:2048], body[2048:3072], body[3072:]]
             self.assertIn(b' 200 ', self.slow_upload(server, '203.0.113.7', parts))
             self.assert_upload_slot_free(server)
             self.assertEqual(call(server, '/api/validate-backup', headers={**refused, 'CF-Connecting-IP': '203.0.113.7'})[0], 429)
-            # One that arrived too slowly is charged the same.
+            # One that arrived too slowly is charged its read time the same.
             with patch('server.BODY_GRACE', .3), patch('server.BODY_RATE', 10 ** 9):
                 self.assertIn(b' 408 ', self.slow_upload(server, '203.0.113.9', [b' '] * 8, 2 * 1024 * 1024))
             self.assert_upload_slot_free(server)
@@ -348,6 +363,7 @@ class AdmissionTests(unittest.TestCase):
                     self.assertEqual(call(server, '/api/validate-backup', headers={**one, 'Content-Length': str(len(body))})[0], 503)
             finally:
                 server.controls.upload_slot.release()
+            self.assertEqual(server.windows['upload-seconds']['203.0.113.7'][1], 0)  # Checked, never charged.
             self.assertEqual(call(server, '/api/validate-backup', body, one)[0], 200)
             self.assert_upload_slot_free(server)
 

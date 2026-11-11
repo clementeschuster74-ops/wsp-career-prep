@@ -242,8 +242,9 @@ function readMine(x: unknown): Record<string, MyQuestion> {
   return out
 }
 // A typed note is capped at LIMITS.note, but merged questions' notes are joined whole (up to six
-// questions' worth), so a saved note may run longer.
-const NOTE_KEPT = LIMITS.note * 10
+// questions' worth), so a saved note may run longer: up to the server's limit for a note sent
+// with a drill (server/validation.ts), since drillAI sends it whole.
+const NOTE_KEPT = 16_000
 const readNotes = (x: unknown) =>
   Object.fromEntries(
     Object.entries(record(x))
@@ -1033,13 +1034,15 @@ export function recordReveal(id: string) {
 export function recordSessionConcept(lessonId: string, concept: string, status: SessionStatus) {
   track({ name: 'concept', target: lessonId, detail: status, label: concept })
   const was = progress.sessions[lessonId] ?? {}
+  // A repeated update for a concept already counted today doesn't count again.
+  const counted = was[concept] && dayKey(was[concept].at) === dayKey(Date.now())
   update({
     ...progress,
     sessions: {
       ...progress.sessions,
       [lessonId]: { ...was, [concept]: { status, at: Date.now() } },
     },
-    ...practiced('concepts'),
+    ...(counted ? {} : practiced('concepts')),
   })
 }
 
