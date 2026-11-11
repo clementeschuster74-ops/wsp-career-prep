@@ -11,6 +11,7 @@ import { LEVELS, type TopicGrade } from '@/data/readiness'
 import { bandLabel, bandOf } from '@/data/questionMeta'
 import { ScoreDot, Tooltip } from '@/components/questions/MetaIcons'
 import { navigateFromHome } from '@/lib/router'
+import { makeRoomBelow } from '@/lib/dropDown'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -191,14 +192,21 @@ export function HowItWorks({ role }: { role: Role }) {
   const open = at !== null
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  // Near the window's bottom, the page scrolls to make room first (lib/dropDown); it's placed a
+  // frame later, once that scroll has landed (so it doesn't close it), with at least a usable height.
   const show = () => {
-    const r = rootRef.current!.getBoundingClientRect()
-    const width = Math.min(PANEL_WIDTH, window.innerWidth - 32)
-    setAt({
-      top: r.bottom + 6,
-      left: Math.max(16, Math.min(r.left, window.innerWidth - width - 16)),
-      width,
-      maxHeight: window.innerHeight - r.bottom - 22,
+    // Never more room than the window has, so the scroll can't carry the button off its top.
+    makeRoomBelow(rootRef.current!, Math.min(280, window.innerHeight - 64), 22)
+    requestAnimationFrame(() => {
+      if (!rootRef.current) return // Gone within the frame
+      const r = rootRef.current.getBoundingClientRect()
+      const width = Math.min(PANEL_WIDTH, window.innerWidth - 32)
+      setAt({
+        top: r.bottom + 6,
+        left: Math.max(16, Math.min(r.left, window.innerWidth - width - 16)),
+        width,
+        maxHeight: Math.max(120, window.innerHeight - r.bottom - 22),
+      })
     })
   }
   // It fades out before it unmounts.

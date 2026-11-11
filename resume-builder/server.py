@@ -35,7 +35,9 @@ PROJECT = ROOT.parent
 WORKSPACE_ID = sha256(str(PROJECT.resolve()).encode()).hexdigest()[:16]
 MAX_BODY = 32 * 1024 * 1024
 VISITOR_KEY = os.urandom(32)  # Keys the visitor hash sent to the Resume engine, so it can't be reversed to an address.
-BODY_GRACE = 30  # seconds a request body may take beyond its size at 16 KiB/s
+BODY_GRACE = 30  # seconds a request body may take beyond its size at BODY_RATE
+BODY_RATE = 128 * 1024  # bytes per second a request body must keep up after BODY_GRACE
+UPLOAD_SECONDS = 300  # seconds each visitor address may hold the large-upload slot (body read plus upstream call) per 10 minutes
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
 # The exact pre-paint theme script in index.html; test_delivery verifies the built bytes.
@@ -196,7 +198,8 @@ def body_limit(path):
         return 1024 * 1024
     # Resume permits 26,990,508-byte JSON envelopes (base64 source plus library/metadata).
     # Keep complete native documents and escaped backups valid; one large upload at a time.
-    return MAX_BODY
+    # Only the API takes large bodies: anything else is refused before it can take the upload slot.
+    return MAX_BODY if path.startswith('/api/') else 1024 * 1024
 
 
 def trusted_ip(peer, forwarded, networks):
@@ -252,6 +255,12 @@ class GatewayControls:
         self.held = {}  # Request slots each visitor address holds now.
         self.day, self.spent = int(wall() // 86400), 0
         self.ai_slots = BoundedSemaphore(setting(environment, 'WSP_MAX_AI_REQUESTS', 4, maximum=32))
+        # One body over 1 MiB at a time, held through the upstream call to bound memory and temp files. Each
+        # visitor address may hold it UPLOAD_SECONDS (300 s) in any 10 minutes, checked on arrival (read_body)
+        # and charged on release (dispatch) for the whole hold, from acquiring it in read_body to the release:
+        # body read plus upstream call. So one address keeps it busy about half the window plus at most one
+        # more request. A request refused before taking the slot spends nothing. Many addresses at once are
+        # out of scope.
         self.upload_slot = BoundedSemaphore(1)
 
     def hold(self, ip):
@@ -428,17 +437,21 @@ class Handler(BaseHTTPRequestHandler):
         if length > body_limit(path):
             self.error(413, 'Request exceeds the local service limit.')
             return False
-        if length > 1024 * 1024:
+        large = length > 1024 * 1024
+        if large:
+            if self.address_limited('upload-seconds', UPLOAD_SECONDS, 0):  # See GatewayControls.upload_slot.
+                self.admission_error(429, 60)
+                return False
             if not self.server.controls.upload_slot.acquire(blocking=False):
                 self.admission_error(503, 1)
                 return False
-            self.upload_admitted = True
+            self.upload_admitted, self.upload_since = True, time.monotonic()
         # Large binary/backup envelopes stream through a disposable file, not a 160 MiB byte copy.
-        spooled = length > 1024 * 1024 and path != '/api/import'
+        spooled = large and path != '/api/import'
         sink = tempfile.TemporaryFile() if spooled else bytearray()
         # The socket timeout only bounds each read, so a trickled body could hold its slot forever:
-        # the whole body must arrive at no less than about 16 KiB/s after a 30 s grace.
-        deadline = time.monotonic() + BODY_GRACE + length / (16 * 1024)
+        # the whole body must arrive at no less than BODY_RATE (128 KiB/s) after a 30 s grace.
+        deadline = time.monotonic() + BODY_GRACE + length / BODY_RATE
         remaining = length
         while remaining:
             if time.monotonic() > deadline:
@@ -487,6 +500,7 @@ class Handler(BaseHTTPRequestHandler):
         self.request_id, self.response_status = uuid.uuid4().hex, 500
         self.request_body = None
         self.ai_admitted = self.upload_admitted = self.slot_admitted = False
+        self.upload_since = 0
         self.client_held = None
         self.retry_after = 0
         self.provider = None
@@ -503,6 +517,8 @@ class Handler(BaseHTTPRequestHandler):
             if hasattr(self.request_body, 'close'):
                 self.request_body.close()
             if self.upload_admitted:
+                # Charged before the release, so the next large request from this address already sees it.
+                self.address_limited('upload-seconds', UPLOAD_SECONDS, time.monotonic() - self.upload_since)
                 self.server.controls.upload_slot.release()
             if self.ai_admitted:
                 self.server.controls.ai_slots.release()
@@ -892,7 +908,9 @@ class Handler(BaseHTTPRequestHandler):
             report = parse_report(self.request_body, self.headers.get('User-Agent', ''))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected","code":"validation"}')
-        if self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300) or self.address_limited('reports-ip', 40):
+        # The address first, so a refused request never spends the shared count; no pseudonym goes by address.
+        if (self.address_limited('reports-ip', 40)
+                or self.limited('reports', report['pseudonym'] or self.client_key() or 'anonymous', 20, 300)):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             outcome, received = store.add_report(report)
@@ -900,12 +918,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(503, retryable)
         self.respond(201 if outcome == 'accepted' else 409, json.dumps({'status': outcome, 'acceptedAt': received}).encode())
 
-    def limited(self, kind, key, each, overall):
-        """Counts one more for this key (a browser, or for sign-in an address) and for everyone; True past
-        either share of the last 10 minutes. Usage and reports go by browser, not IP: on Render every
-        student arrives from the proxy's address. Each kind keeps its own counts, and a full table
-        sheds only expired ones, so a flood of made-up browsers never resets anyone's count."""
-        moment, over = time.monotonic(), False
+    def limited(self, kind, key, each, overall, weight=1):
+        """Counts `weight` more (0 only checks) for this key (a browser, or for sign-in an address); True
+        past its share or everyone's share of the last 10 minutes. Only a call within its key's share
+        counts toward everyone's, so one key past its own cap can't use up the overall one. Usage and
+        reports go by browser, not IP: on Render every student arrives from the proxy's address. Each
+        kind keeps its own counts, and a full table sheds only expired ones, so a flood of made-up
+        browsers never resets anyone's count."""
+        moment = time.monotonic()
         with self.server.controls.lock:
             windows = self.server.windows.setdefault(kind, {})
             if key not in windows and len(windows) >= 20000:
@@ -916,14 +936,15 @@ class Handler(BaseHTTPRequestHandler):
                 start, count = windows.get(slot, (moment, 0))
                 if moment - start > 600:
                     start, count = moment, 0
-                windows[slot] = (start, count + 1)
-                over = over or count >= cap
-        return over
+                windows[slot] = (start, count + weight)
+                if count >= cap:
+                    return True
+        return False
 
-    def address_limited(self, kind, each):
+    def address_limited(self, kind, each, weight=1):
         """The same count by visitor address, so made-up browser ids don't each get a fresh allowance."""
         key = self.client_key()
-        return key is not None and self.limited(kind, key, each, 10 ** 9)
+        return key is not None and self.limited(kind, key, each, 10 ** 9, weight)
 
     def events(self, store):
         # Usage is best effort: the browser backs off on a refusal rather than retry.
@@ -933,7 +954,7 @@ class Handler(BaseHTTPRequestHandler):
             rows, browser = parse_events(json.loads(self.request_body))
         except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected"}')
-        if self.limited('events', browser['visitor'], 60, 6000) or self.address_limited('events-ip', 180):
+        if self.address_limited('events-ip', 180) or self.limited('events', browser['visitor'], 60, 6000):
             return self.respond(429, b'{"status":"rate_limited"}')
         try:
             change = store.add_events(rows, browser)
@@ -997,7 +1018,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
             return self.proxy(self.server.interview_port)
-        if path in DOC_RENDERS and (self.limited('render', 'all', 600, 600) or self.address_limited('render-ip', 60)):
+        if path in DOC_RENDERS and (self.address_limited('render-ip', 60) or self.limited('render', 'all', 600, 600)):
             return self.admission_error(429, 60)
         # A refresh fetches every firm's job board, so visitors share a small allowance of them.
         if (path == '/api/jobs' and self.command == 'POST' and body_field(self.request_body, 'refresh') is True

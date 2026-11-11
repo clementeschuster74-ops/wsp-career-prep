@@ -1,3 +1,4 @@
+import { act, renderHook } from '@testing-library/react'
 import type { Progress } from './progress'
 
 afterEach(() => Object.defineProperty(navigator, 'locks', { configurable: true, value: undefined }))
@@ -283,26 +284,365 @@ test('six-attempt cap appends the newest attempt rather than dropping it at capa
   ])
 })
 
-test('a quota-rejected tab stays in memory instead of overwriting a later remote write', async () => {
-  const p = await import('./progress')
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+const quotaFull = () =>
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new DOMException('full', 'QuotaExceededError')
   })
+const disk = () => JSON.parse(localStorage.getItem(KEY)!)
+
+test('after a failed write the next one saves everything since, and says so until then', async () => {
+  const p = await import('./progress')
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const hook = renderHook(() => p.useSaveFailed())
+  const write = quotaFull()
+  expect(hook.result.current).toBe(false)
+  act(() => p.setNote('a', 'while full'))
+  expect(hook.result.current).toBe(true)
+  act(() => p.toggleStar('a'))
+  expect(p.saveFailed()).toBe(true)
+  expect(localStorage.getItem(KEY)).toBeNull()
+  write.mockRestore()
+  act(() => p.toggleStar('b'))
+  expect(hook.result.current).toBe(false)
+  hook.unmount()
+  expect(disk().notes).toEqual({ a: 'while full' })
+  expect(disk().starred).toEqual({ a: true, b: true })
+  // A reload reads it all back
+  vi.resetModules()
+  expect((await import('./progress')).currentProgress().starred).toEqual({ a: true, b: true })
+})
+
+test('recovery keeps what another tab saved during the failure, and its storage events show here', async () => {
+  const p = await import('./progress')
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const write = quotaFull()
   p.setNote('local', 'kept this visit')
+  write.mockRestore()
+  const remote = {
+    ...empty(),
+    notes: { remote: 'durable other tab' },
+    v: 2,
+    _sync: { revision: 5, reset: 0, deleted: {} },
+  }
+  localStorage.setItem(KEY, JSON.stringify(remote))
+  // Still failing here: the other tab's save shows, with this tab's unsaved note on it
+  const again = quotaFull()
+  window.dispatchEvent(new StorageEvent('storage', { key: KEY }))
+  expect(p.currentProgress().notes).toEqual({
+    remote: 'durable other tab',
+    local: 'kept this visit',
+  })
+  again.mockRestore()
+  p.toggleStar('local')
+  expect(disk().notes).toEqual({ remote: 'durable other tab', local: 'kept this visit' })
+  expect(disk().starred).toEqual({ local: true })
+  expect(p.saveFailed()).toBe(false)
+})
+
+test('a reset and a delete made while writes fail still hold after recovery', async () => {
+  const p = await import('./progress')
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  p.setNote('q', 'old')
+  p.toggleStar('before')
+  const mine = await p.saveMine({ q: 'one', a: 'answer', keyPoints: [], difficulty: 'easy' })
+  const stale = p.progressWriteGuard('conversation')
+  const write = quotaFull()
+  p.resetProgress()
+  p.toggleStar('after reset')
+  const fresh = p.progressWriteGuard('conversation-new')
+  // (A new own question needs a working write; one saved by id is kept to replay like the rest)
+  const kept = await p.saveMine({
+    id: 'my-5',
+    q: 'two',
+    a: 'answer',
+    keyPoints: [],
+    difficulty: 'easy',
+  })
+  expect(p.currentProgress().mine).toHaveProperty('my-5')
+  p.setNote('q', 'gone')
+  p.setNote('q', '')
+  p.setNote('q', 'replacement')
+  p.deleteMine(kept.id)
+  write.mockRestore()
+  p.toggleStar('recovered')
+  const saved = disk()
+  expect(saved.starred).toEqual({ 'after reset': true, recovered: true })
+  expect(saved.notes).toEqual({ q: 'replacement' })
+  expect(saved.mine).toEqual({})
+  expect(saved.mine).not.toHaveProperty(mine.id)
+  expect(saved._sync.reset).toBeGreaterThan(0)
+  expect(saved._sync.deleted).toHaveProperty(`mine:${kept.id}`)
+  expect(stale()).toBe(false)
+  expect(fresh()).toBe(true)
+  // Later work counts as having seen both
+  p.setNote('q', 'later')
+  p.toggleStar(kept.id)
+  expect(disk().notes.q).toBe('later')
+  expect(disk().starred[kept.id]).toBe(true)
+})
+
+test('with nothing readable on disk and a full storage, this tab keeps going, then saves it all', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  localStorage.setItem(KEY, '{not json')
+  const p = await import('./progress')
+  const write = quotaFull()
+  for (let i = 0; i < 30; i++) p.toggleStar(`q-${i}`)
+  expect(Object.keys(p.currentProgress().starred)).toHaveLength(30)
+  expect(p.saveFailed()).toBe(true)
+  write.mockRestore()
+  p.toggleStar('last')
+  expect(Object.keys(disk().starred)).toHaveLength(31)
+  expect(p.saveFailed()).toBe(false)
+  // The unreadable text was set aside first
+  expect(p.unreadableCopy()).toBe('{not json')
+})
+
+test('nothing readable on disk, storage full: work since then survives another tab saving first', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  localStorage.setItem(KEY, '{not json')
+  const p = await import('./progress')
+  const write = quotaFull()
+  for (let i = 0; i < 5; i++) p.toggleStar(`q-${i}`)
   write.mockRestore()
   localStorage.setItem(
     KEY,
     JSON.stringify({
       ...empty(),
-      notes: { remote: 'durable other tab' },
-      v: 1,
-      _sync: { revision: 5, reset: 0, deleted: {} },
+      starred: { remote: true },
+      v: 2,
+      _sync: { revision: 1, reset: 0, deleted: {} },
     }),
   )
-  p.toggleStar('local')
-  expect(p.currentProgress().notes.local).toBe('kept this visit')
-  expect(JSON.parse(localStorage.getItem(KEY)!).notes.remote).toBe('durable other tab')
+  p.toggleStar('last')
+  const want = ['last', 'q-0', 'q-1', 'q-2', 'q-3', 'q-4', 'remote']
+  expect(Object.keys(disk().starred).sort()).toEqual(want)
+  expect(Object.keys(p.currentProgress().starred).sort()).toEqual(want)
+  expect(p.saveFailed()).toBe(false)
+})
+
+test('a new own question exists only once written; with nothing readable on disk it stays in memory', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const p = await import('./progress')
+  const write = quotaFull()
+  await expect(
+    p.saveMine({ q: 'A question', a: 'answer', keyPoints: [], difficulty: 'easy' }),
+  ).rejects.toThrow('This question couldn’t be saved: this browser’s storage is full.')
+  expect(p.currentProgress().mine).toEqual({})
+  expect(p.saveFailed()).toBe(true)
+  // Another tab saves its own my-1 meanwhile; nothing of ours lands on it
+  write.mockRestore()
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      ...empty(),
+      mine: {
+        'my-1': { id: 'my-1', q: 'B question', a: 'b', keyPoints: [], difficulty: 'easy', at: 1 },
+      },
+      v: 2,
+      _sync: { revision: 3, reset: 0, deleted: {} },
+    }),
+  )
+  p.toggleStar('x')
+  expect(p.saveFailed()).toBe(false)
+  expect(Object.keys(disk().mine)).toEqual(['my-1'])
+  expect(disk().mine['my-1'].q).toBe('B question')
+  expect(p.currentProgress().mine['my-1'].q).toBe('B question')
+
+  // Storage blocked and unreadable for every tab: created here as before
+  localStorage.setItem(KEY, '{not json')
+  vi.resetModules()
+  const blocked = await import('./progress')
+  const again = quotaFull()
+  const mine = await blocked.saveMine({
+    q: 'C question',
+    a: 'c',
+    keyPoints: [],
+    difficulty: 'easy',
+  })
+  expect(blocked.currentProgress().mine[mine.id].q).toBe('C question')
+  again.mockRestore()
+})
+
+test('a failing visit replays its unsaved changes only when the disk has moved', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const p = await import('./progress')
+  const write = quotaFull()
+  // An own-question edit reads draft.id each time it is applied: a counter for its replays
+  let applied = 0
+  const draft = {
+    q: 'edited',
+    a: 'answer',
+    keyPoints: [],
+    difficulty: 'easy' as const,
+    get id() {
+      applied++
+      return 'my-1'
+    },
+  }
+  await p.saveMine(draft)
+  const once = applied
+  for (let i = 0; i < 20; i++) p.toggleStar(`q-${i}`)
+  expect(applied).toBe(once)
+  // Another tab saved: the next commit replays the list on it once
+  write.mockRestore()
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      ...empty(),
+      starred: { remote: true },
+      v: 2,
+      _sync: { revision: 4, reset: 0, deleted: {} },
+    }),
+  )
+  const again = quotaFull()
+  p.toggleStar('after remote')
+  const replayed = applied
+  expect(replayed).toBeGreaterThan(once)
+  p.toggleStar('one more')
+  expect(applied).toBe(replayed)
+  again.mockRestore()
+  p.toggleStar('saved')
+  expect(disk().mine['my-1'].q).toBe('edited')
+  expect(Object.keys(disk().starred)).toHaveLength(24)
+})
+
+test('a rejected lock request still writes', async () => {
+  const p = await import('./progress')
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: { request: () => Promise.reject(new Error('locks disabled')) },
+  })
+  await new Promise<void>((done) => {
+    p.toggleStar('x')
+    setTimeout(done)
+  })
+  expect(disk().starred).toEqual({ x: true })
+  expect(p.saveFailed()).toBe(false)
+  p.toggleStar('y')
+  await Promise.resolve()
+  await Promise.resolve()
+  expect(disk().starred).toEqual({ x: true, y: true })
+})
+
+test('unreadable saved progress is kept once, reported, and can be discarded', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  localStorage.setItem(KEY, '{not json')
+  const p = await import('./progress')
+  expect(p.currentProgress()).toEqual(empty())
+  expect(p.unreadableCopy()).toBe('{not json')
+  // A second bad read doesn't replace the first copy
+  localStorage.setItem(KEY, '{also bad')
+  vi.resetModules()
+  await import('./progress')
+  expect(p.unreadableCopy()).toBe('{not json')
+  p.discardUnreadableCopy()
+  expect(p.unreadableCopy()).toBeNull()
+})
+
+test('a backup file with no progress in it is refused, not restored as a reset', async () => {
+  const p = await import('./progress')
+  p.toggleStar('kept')
+  for (const progress of [undefined, null, [], 'x'])
+    expect(() =>
+      p.restoreBackup(
+        JSON.stringify({ kind: 'wsp-interview-prep-progress', version: 1, progress }),
+      ),
+    ).toThrow('This file isn’t a backup')
+  expect(p.currentProgress().starred).toEqual({ kept: true })
+  expect(() => p.restoreBackup(backup({}))).not.toThrow()
+})
+
+test('notes of two merged questions are joined whole, read back whole, and an edit keeps them', async () => {
+  // acc-advanced-002 was merged into acc-advanced-001.
+  const [kept, merged] = ['k'.repeat(1500), 'm'.repeat(900)]
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({ ...empty(), notes: { 'acc-advanced-001': kept, 'acc-advanced-002': merged } }),
+  )
+  const p = await import('./progress')
+  const joined = `${kept}\n\n${merged}`
+  expect(p.noteOf('acc-advanced-001')).toBe(joined)
+  p.toggleStar('x')
+  vi.resetModules()
+  const reloaded = await import('./progress')
+  expect(reloaded.noteOf('acc-advanced-001')).toBe(joined)
+  // Editing it (the field lets the student shorten a long note, not lengthen it) keeps the rest
+  reloaded.setNote('acc-advanced-001', joined.slice(1))
+  expect(reloaded.noteOf('acc-advanced-001')).toBe(joined.slice(1))
+  // What the student types is still capped
+  reloaded.setNote('new', 'x'.repeat(3000))
+  expect(reloaded.noteOf('new')).toHaveLength(2000)
+})
+
+test('practice is counted by day as it happens, merged across tabs, validated and reset', async () => {
+  const lock = locks()
+  const a = await import('./progress')
+  vi.resetModules()
+  const b = await import('./progress')
+  const today = a.dayKey(Date.now())
+  a.recordDrill('q', { verdict: 'ready', points: ['hit'] })
+  b.recordDrill('r', { verdict: 'ready', points: ['hit'] })
+  // Not scored: not counted
+  a.recordDrill('s', { verdict: 'ready' })
+  b.recordSessionConcept('lesson', 'concept', 'understood')
+  await lock.settle()
+  expect(disk().activity).toEqual({ [today]: { answered: 2, concepts: 1 } })
+  lock.remove()
+  // The tab that saved last has both tabs' practice
+  const text = b.backupText()
+  a.restoreBackup(
+    backup({
+      ...empty(),
+      activity: {
+        '2026-10-01': { answered: 3, concepts: 0 },
+        '2026-13-45': { answered: 1, concepts: 0 },
+        today: { answered: 1, concepts: 0 },
+        '2026-10-02': { answered: -1, concepts: 0 },
+        '2026-10-03': { answered: 1.5, concepts: 0 },
+        '2026-10-04': { answered: 1 },
+      },
+    }),
+  )
+  expect(a.currentProgress().activity).toEqual({ '2026-10-01': { answered: 3, concepts: 0 } })
+  a.resetProgress()
+  expect(a.currentProgress().activity).toBeUndefined()
+  a.restoreBackup(text)
+  expect(a.currentProgress().activity).toEqual({ [today]: { answered: 2, concepts: 1 } })
+})
+
+test('a concept counts once a day, however often the tutor updates it', async () => {
+  const p = await import('./progress')
+  const today = p.dayKey(Date.now())
+  p.recordSessionConcept('lesson', 'concept', 'shaky')
+  p.recordSessionConcept('lesson', 'concept', 'shaky')
+  p.recordSessionConcept('lesson', 'concept', 'understood')
+  expect(p.currentProgress().activity).toEqual({ [today]: { answered: 0, concepts: 1 } })
+  p.recordSessionConcept('lesson', 'other', 'understood')
+  expect(p.currentProgress().activity).toEqual({ [today]: { answered: 0, concepts: 2 } })
+})
+
+test('a stored mock needs at least one round', async () => {
+  const p = await import('./progress')
+  const mock = {
+    id: 'm',
+    role: 'Investment Banking',
+    setup: { mix: 'full', topics: [], source: 'all', difficulty: 'standard', length: 'quick' },
+    startedAt: 1,
+    updatedAt: 1,
+    done: true,
+    target: 'easy',
+    rounds: [],
+  }
+  p.restoreBackup(backup({ ...empty(), mocks: { m: mock } }))
+  expect(p.currentProgress().mocks).toEqual({})
+  // An unknown mix or length still has a name
+  expect(
+    p.mockTitle({ ...mock, setup: { ...mock.setup, mix: 'odd', length: 'constructor' } } as never),
+  ).toBe('Full interview · Standard length')
+  p.restoreBackup(
+    backup({ ...empty(), mocks: { m: { ...mock, rounds: [{ turns: [], answers: [] }] } } }),
+  )
+  expect(Object.keys(p.currentProgress().mocks)).toEqual(['m'])
 })
 
 test('late placement scoring increments apply to the latest saved test across tabs', async () => {

@@ -108,11 +108,12 @@ const planOf = (questions: string[], mocks: ('behavioral' | 'technical' | 'final
 
 test('a mock is done once a finished mock of its kind is saved after the plan was made', async () => {
   const { weekItems, itemTitle, itemPath } = await import('./plan')
-  const mock = (updatedAt: number, mix = 'behavioral', done = true) =>
+  const mock = (updatedAt: number, mix = 'behavioral', done = true, answers = 1) =>
     ({
       done,
       updatedAt,
       setup: { mix, topics: [], difficulty: 'standard', length: 'interview' },
+      rounds: [{ turns: [], answers: Array.from({ length: answers }, () => ({ score: 6 })) }],
     }) as never
   const items = (mocks: Record<string, never>) =>
     weekItems(planOf([], ['behavioral', 'technical']), 0, {
@@ -130,6 +131,8 @@ test('a mock is done once a finished mock of its kind is saved after the plan wa
     false,
   ])
   expect(items({ a: mock(200) }).map((i) => i.done)).toEqual([true, false])
+  // Ended before any answer: not done
+  expect(items({ a: mock(200, 'behavioral', true, 0) }).map((i) => i.done)).toEqual([false, false])
   expect(itemTitle({ kind: 'mock', id: 'technical', done: false })).toBe('A technical mock')
   expect(itemPath({ kind: 'mock', id: 'technical', done: false })).toBe('/mock-interviews')
 })

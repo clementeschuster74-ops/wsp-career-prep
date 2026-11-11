@@ -130,10 +130,15 @@ export const DIFFICULTIES: Record<Difficulty, { label: string; detail: string }>
   advanced: { label: 'Advanced', detail: 'Tougher questions, with follow-ups' },
   adaptive: { label: 'Adaptive', detail: 'Adjusts to how you’re doing' },
 }
-// Saved mocks keep legacy setup strings (difficulty 'mixed'); reading one falls back to the default
-// instead of crashing the page that shows it.
-export const difficultyOf = (d: string) => DIFFICULTIES[d as Difficulty] ?? DIFFICULTIES.standard
-const lengthOf = (l: string) => LENGTHS[l as Length] ?? LENGTHS.interview
+// Saved mocks keep legacy or unknown setup strings (difficulty 'mixed'); a table read with one
+// falls back to the default instead of crashing the page that shows it.
+const known = <K extends string>(
+  table: Record<K, unknown>,
+  key: string,
+  fallback: NoInfer<K>,
+): K => (Object.hasOwn(table, key) ? (key as K) : fallback)
+export const difficultyOf = (d: string) => DIFFICULTIES[known(DIFFICULTIES, d, 'standard')]
+const lengthOf = (l: string) => LENGTHS[known(LENGTHS, l, 'interview')]
 export const SOURCES: Record<Source, { label: string; detail: string; empty: string }> = {
   all: {
     label: 'Your list',
@@ -165,7 +170,8 @@ const TIER_WEIGHT: Record<AskTier, number> = { always: 3, usually: 1.5, sometime
 // The topics an interview draws from.
 function topicsFor(setup: MockSetup): readonly Chapter[] {
   if (setup.mix === 'behavioral') return [BEHAVIORAL]
-  const chosen = setup.topics.length ? setup.topics : CHAPTERS
+  const topics = setup.topics.filter((c) => CHAPTERS.includes(c))
+  const chosen = topics.length ? topics : CHAPTERS
   return setup.mix === 'technical' ? chosen.filter((c) => c !== BEHAVIORAL) : chosen
 }
 
@@ -207,7 +213,8 @@ export function interviewPool(setup: MockSetup, role: Role, lists: Lists) {
     return { pool: own, toppedUp: 0, own }
   }
   const topics = topicsFor(setup)
-  const own = sourceQuestions(setup.source, role, lists, topics)
+  const source = known(SOURCES, setup.source, 'all')
+  const own = sourceQuestions(source, role, lists, topics)
   const { rounds: r, perRound: per } = shapeOf(setup)
   const needed = r * per
   if (own.length >= needed) return { pool: own, toppedUp: 0, own }
@@ -216,7 +223,7 @@ export function interviewPool(setup: MockSetup, role: Role, lists: Lists) {
   const onList = rest.filter((x) => inPrep(role, x))
   const extra = own.length + onList.length >= needed ? onList : rest
   // Picking from everything isn't a top-up of a list of your own.
-  const toppedUp = setup.source === 'all' ? 0 : Math.min(extra.length, needed - own.length)
+  const toppedUp = source === 'all' ? 0 : Math.min(extra.length, needed - own.length)
   return { pool: [...own, ...extra], toppedUp, own }
 }
 
@@ -267,8 +274,8 @@ export function pickNext(opts: {
     if (own.length) candidates = own
   }
   if (!candidates.length) return undefined
-  const weight = (x: Question) =>
-    TIER_WEIGHT[askTierOf(role, x)] * DIFFICULTY_PREF[target][x.difficulty]
+  const prefer = DIFFICULTY_PREF[known(DIFFICULTY_PREF, target, 'medium')]
+  const weight = (x: Question) => TIER_WEIGHT[askTierOf(role, x)] * prefer[x.difficulty]
   const total = candidates.reduce((n, x) => n + weight(x), 0)
   let r = random() * total
   for (const x of candidates) {
@@ -279,21 +286,19 @@ export function pickNext(opts: {
 }
 
 // A short line naming a setup, e.g. "Full interview · Adaptive · Interview length".
-export const setupLine = (s: MockSetup) =>
-  s.format
-    ? FORMATS[s.format].label
-    : [
-        s.list
-          ? s.list.name
-          : s.topics.length
-            ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}`
-            : MIXES[s.mix].label,
-        s.source !== 'all' && SOURCES[s.source].label,
-        difficultyOf(s.difficulty).label,
-        lengthLabel(s).label,
-      ]
-        .filter(Boolean)
-        .join(' · ')
+export function setupLine(s: MockSetup) {
+  if (s.format) return FORMATS[s.format].label
+  const mix = MIXES[known(MIXES, s.mix, 'full')].label
+  const source = known(SOURCES, s.source, 'all')
+  return [
+    s.list ? s.list.name : s.topics.length ? `${mix}: ${s.topics.join(', ')}` : mix,
+    source !== 'all' && SOURCES[source].label,
+    difficultyOf(s.difficulty).label,
+    lengthLabel(s).label,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
 
 // The whole setup in one sentence, for the coordinator to confirm: "a technical-heavy Investment
 // Banking interview on LBO / Sponsors, about 15 questions from your starred questions, adaptive
@@ -308,23 +313,23 @@ export function setupSentence(s: MockSetup, role: Role) {
       : `${s.count} of its ${n} questions`
     return `“${s.list.name}” for ${role}, ${size}, ${difficultyOf(s.difficulty).label.toLowerCase()} difficulty`
   }
-  const kind = { full: 'full', technical: 'technical-heavy', behavioral: 'behavioral-heavy' }[s.mix]
+  const mix = known(MIXES, s.mix, 'full')
+  const kind = { full: 'full', technical: 'technical-heavy', behavioral: 'behavioral-heavy' }[mix]
   const what = s.length === 'superday' && !s.count ? 'Superday' : 'interview'
-  const on = s.mix !== 'behavioral' && s.topics.length ? ` on ${s.topics.join(', ')}` : ''
+  const on = mix !== 'behavioral' && s.topics.length ? ` on ${s.topics.join(', ')}` : ''
+  const { rounds, perRound } = lengthOf(s.length)
   const size = s.count
     ? `${s.whole ? 'all' : 'about'} ${s.count} ${s.count === 1 ? 'question' : 'questions'}`
-    : {
-        quick: 'about 8 questions',
-        interview: 'about 15 questions',
-        superday: '4 rounds of 12 questions',
-      }[s.length]
+    : rounds > 1
+      ? `${rounds} rounds of ${perRound} questions`
+      : `about ${perRound} questions`
   const from: Record<Source, string> = {
     all: '',
     'needs-work': ' on what needs work',
     starred: ' from your starred questions',
     'not-tried': ' you haven’t tried yet',
   }
-  return `a ${kind} ${role} ${what}${on}, ${size}${from[s.source]}, ${difficultyOf(s.difficulty).label.toLowerCase()} difficulty`
+  return `a ${kind} ${role} ${what}${on}, ${size}${from[known(SOURCES, s.source, 'all')]}, ${difficultyOf(s.difficulty).label.toLowerCase()} difficulty`
 }
 
 // Each round of a Superday is a different interviewer, more senior as the day goes on.

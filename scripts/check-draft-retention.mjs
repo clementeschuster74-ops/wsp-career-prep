@@ -2,8 +2,13 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
-assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname))
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 const { chromium } = await import(
   pathToFileURL(
     resolve(

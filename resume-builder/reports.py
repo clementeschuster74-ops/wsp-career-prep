@@ -36,7 +36,8 @@ def parse(body, user_agent=''):
             or not isinstance(details, str) or len(details) > MAX_DETAILS or CONTROL.search(details)
             or (kind == 'app' and not details.strip())
             or (pseudonym is not None and not (isinstance(pseudonym, str) and ID.fullmatch(pseudonym)))
-            or (catalog is not None and not (isinstance(catalog, str) and len(catalog) <= 80))):
+            # A one-line label: a control character or lone surrogate would fail the insert, so it's a 400.
+            or (catalog is not None and not (isinstance(catalog, str) and len(catalog) <= 80 and catalog.isprintable()))):
         raise ValueError('invalid report')
     return {'id': report['clientSubmissionId'], 'type': kind, 'target': target, 'reason': reason,
             'details': details.strip(), 'pseudonym': pseudonym, 'catalog': catalog,

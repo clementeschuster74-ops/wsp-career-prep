@@ -108,6 +108,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       .join(' ')
   })
   const view = live.voiceActive && !between ? 'voice' : 'chat'
+  // Voice takes text only once it's live; while connecting or closing, Send waits and the draft stays.
+  const voiceWaiting =
+    live.voiceActive && !['listening', 'speaking', 'thinking'].includes(live.snapshot.status)
   const dictating = !live.voiceActive && speech.listening
   // Turns fade in as they arrive (as in a drill); opening the chat, or a round, shows it as it stands.
   const [chatFrom, setChatFrom] = useState({ at: `${view} ${round}`, after: turns.length })
@@ -437,6 +440,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               }}
               onSend={() => {
                 if (!live.voiceActive) return void send()
+                if (voiceWaiting) return
                 live.send(draft.trim())
                 setDraft('')
               }}
@@ -519,10 +523,8 @@ function RoundBreak({
       <p className="text-[13px] text-muted">
         Round {round + 1} of {rounds} done
       </p>
-      <p className="mt-1 text-[26px] font-semibold text-ink-strong tabular-nums">{outOf(avg)}</p>
-      <p className="mt-1 text-[13px] text-card-body">
-        Average score across {answers.length} questions
-      </p>
+      <p className="mt-1 text-[26px] font-semibold text-ink-strong">{bandLabel(avg)}</p>
+      <p className="mt-1 text-[13px] text-card-body">Average across {answers.length} questions</p>
       <p className="mt-6 text-[14px] text-ink">
         Next up: {INTERVIEWERS[round + 1]}, round {round + 2} of {rounds}.
       </p>
@@ -586,7 +588,10 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
             Average across {answers.length} {answers.length === 1 ? 'question' : 'questions'}
             {m.rounds.length > 1 &&
               ` · ${m.rounds
-                .map((r, i) => `Round ${i + 1}: ${outOf(average(r.answers.map((x) => x.score)))}`)
+                .map(
+                  (r, i) =>
+                    `Round ${i + 1}: ${r.answers.length ? bandLabel(average(r.answers.map((x) => x.score))) : '—'}`,
+                )
                 .join(' · ')}`}
           </p>
         </div>

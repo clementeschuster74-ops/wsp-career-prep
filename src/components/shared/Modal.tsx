@@ -1,12 +1,13 @@
 import { X } from 'lucide-react'
-import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type FormEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 // Native modality keeps background controls inert and restores focus on dismissal; while it's open
 // the page doesn't scroll (index.css). `drawer` docks
 // it to the right edge (it slides in from there); otherwise it rises into place. Escape and the
-// backdrop play its exit before `onClose`, as does any button inside marked `data-close`.
+// backdrop play its exit before `onClose`, as does any button inside marked `data-close`; the
+// backdrop asks first when a form's text has changed (a stray tap shouldn't lose it).
 export function Modal({
   children,
   label,
@@ -22,6 +23,29 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const close = (dialog: HTMLDialogElement) => exit(dialog, onClose)
+  // Each field's text just before the student first edits it (a key, paste, cut or drop), not at
+  // opening, so a field the dialog fills in after opening isn't counted as typed. A tap outside
+  // after typing in a form asks before losing it (a dialog that saves as you type, like a note, has
+  // no form and closes at once). A field never edited wasn't typed in. Spaces and bullets alone
+  // aren't typing: a key-points field starts with "• " on focus.
+  const opened = useRef(new Map<Element, string>())
+  const firstEdit = ({ target: f }: SyntheticEvent) => {
+    if (
+      (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) &&
+      !opened.current.has(f)
+    )
+      opened.current.set(f, f.value)
+  }
+  const words = (text = '') => text.replace(/[•\s]+/g, ' ').trim()
+  const fields = (dialog: HTMLDialogElement) =>
+    dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      'textarea, input:not([type=checkbox], [type=radio], [type=button], [type=submit])',
+    )
+  const typed = (dialog: HTMLDialogElement) =>
+    !!dialog.querySelector('form') &&
+    [...fields(dialog)].some(
+      (f) => opened.current.has(f) && words(f.value) !== words(opened.current.get(f)),
+    )
   useLayoutEffect(() => {
     const dialog = ref.current!
     const previous = document.activeElement as HTMLElement | null
@@ -61,6 +85,10 @@ export function Modal({
           first?.focus()
         }
       }}
+      onKeyDownCapture={firstEdit}
+      onPasteCapture={firstEdit}
+      onCutCapture={firstEdit}
+      onDropCapture={firstEdit}
       onCancel={(event) => {
         event.preventDefault()
         close(event.currentTarget)
@@ -68,7 +96,8 @@ export function Modal({
       onPointerDown={(event) => {
         if (event.target !== event.currentTarget) return
         event.preventDefault()
-        close(event.currentTarget)
+        const dialog = event.currentTarget
+        if (!typed(dialog) || window.confirm('Discard what you typed?')) close(dialog)
       }}
       onClick={(event) => {
         if ((event.target as Element).closest('[data-close]')) close(event.currentTarget)

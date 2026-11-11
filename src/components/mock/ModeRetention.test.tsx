@@ -47,15 +47,13 @@ test('back from setup opens Study with Mock picked; the old address lists all in
 
 test('pending setup can resolve while Ask is open without starting an interview or stealing the route', async () => {
   let resolve!: (value: unknown) => void
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(
-      () =>
-        new Promise((done) => {
-          resolve = done
-        }),
-    ),
+  const fetch = vi.fn(
+    () =>
+      new Promise((done) => {
+        resolve = done
+      }),
   )
+  vi.stubGlobal('fetch', fetch)
   window.history.replaceState(null, '', '/mock-interviews/new')
   const user = userEvent.setup()
   render(<App />)
@@ -64,6 +62,8 @@ test('pending setup can resolve while Ask is open without starting an interview 
     'Start a technical interview{Enter}',
   )
   act(() => navigate('/ask'))
+  // The request goes out only after the lazy question and learner imports
+  await waitFor(() => expect(fetch).toHaveBeenCalled())
   await act(async () =>
     resolve({
       ok: true,
@@ -122,6 +122,7 @@ test('pending scoring stays single, cannot be ended concurrently and does not st
   )
   await user.click(screen.getByRole('button', { name: 'Chat focus' }))
   fireEvent.keyDown(screen.getByRole('textbox', { name: 'Your answer' }), { key: 'Enter' })
+  await waitFor(() => expect(fetch).toHaveBeenCalled())
   await act(async () =>
     resolve({
       ok: true,

@@ -207,6 +207,194 @@
     {
       "path": "variants/val-theory.json",
       "sha256": "f53b81b13ccd9a187c3cfdcb62816fcf96100e84509be243a07a1b5c5097c4a2"
+    },
+    {
+      "path": "askTiers/accounting.json",
+      "sha256": "d84d58c710dd83bd42cfe578ff8b8dee04fdf6b113ba658094ab3bc53aca82bd"
+    },
+    {
+      "path": "askTiers/behavioral.json",
+      "sha256": "912eeef3c36ee0efa53b86bf3da76f737f9a1bd6554812ea565f2bc026875aff"
+    },
+    {
+      "path": "askTiers/brainteasers.json",
+      "sha256": "738d9c3e526dbbb962633ab895895f2d68a64a7294402da91efa9e0f1224dc23"
+    },
+    {
+      "path": "askTiers/ev.json",
+      "sha256": "b6bccad152ad30eac8d04f11428e9344c2eb04b724195b39a8ff702d2d73c3f9"
+    },
+    {
+      "path": "askTiers/industry.json",
+      "sha256": "c7cfc7a2834d74bf8b9d36d948f17625aee5c93758d1e31ea443c0326e458a97"
+    },
+    {
+      "path": "askTiers/lbo.json",
+      "sha256": "f1c043c03068d8ba98987b6dd40d8fff08514601277fa9514881b8d63ac633ba"
+    },
+    {
+      "path": "askTiers/ma.json",
+      "sha256": "554d4df8c7798cb976918104ed1764f8398790e5e63749d3aeef15d2abe62bcd"
+    },
+    {
+      "path": "askTiers/markets.json",
+      "sha256": "72da669c0c4ab4f9db6041c67efe9b0ed1bd1d229ad2bbf07183c1c5b4130c11"
+    },
+    {
+      "path": "askTiers/modeling.json",
+      "sha256": "29683a868af4395b9f190fd912f3c88609a254bf93a415c5d6d234c88dff0d22"
+    },
+    {
+      "path": "askTiers/valuation.json",
+      "sha256": "8c9a6341babffd57b0470273d1332de55c9522c1d55a9188a00fc3e16fad7a08"
+    },
+    {
+      "path": "concepts/accounting.json",
+      "sha256": "117a720e4a22dd5f548a906763051d88ce07c45e37da1877481e08a0f1fb3ec1"
+    },
+    {
+      "path": "concepts/behavioral.json",
+      "sha256": "68b875a12a98115abfd759285d828b21376f458180be09a439b2a26e44f23d56"
+    },
+    {
+      "path": "concepts/brainteasers.json",
+      "sha256": "ce662ddbd2543672471e29dedfb8cc43e0d4c4fa075312fb7ed5094a903252d8"
+    },
+    {
+      "path": "concepts/ev.json",
+      "sha256": "07276ca614486650e63bb93af05d1197e7eba9aced47c8cc35ad33a2356726e7"
+    },
+    {
+      "path": "concepts/industry.json",
+      "sha256": "84dafe39f6aaf5c8c6e0da770dcac052578b1cf5e354edd132cbc02a89c7d89d"
+    },
+    {
+      "path": "concepts/lbo.json",
+      "sha256": "641c0ce42ccd3db97faaa0666bbdf59ec4e19f306f0c8279755f405732bd584f"
+    },
+    {
+      "path": "concepts/ma.json",
+      "sha256": "cf3b27a75a18a76fa35fe5994881621a7d175ec3585d68bed55c140cb40f4883"
+    },
+    {
+      "path": "concepts/markets.json",
+      "sha256": "9ba5ab3c6b32a31f075bbabe72f7fffdd36d11b86a5861d6413d1d85e6ba58de"
+    },
+    {
+      "path": "concepts/modeling.json",
+      "sha256": "d384e91a1c49cdadfbc6d735c7a41d5377b5c73aeb2888d5d0f2e797b686b64e"
+    },
+    {
+      "path": "concepts/valuation.json",
+      "sha256": "dafb04432c114d2dc8c3cb25f429a755a7e6a1217867c415a8b9a1ad92276204"
+    },
+    {
+      "path": "placement/acc-advanced.json",
+      "sha256": "beeeeea38ed548050b6f3495d508ee56f5d6b773d3d1d7af0f97be6e9efff5c1"
+    },
+    {
+      "path": "placement/acc-analysis.json",
+      "sha256": "f32d1e40781dfbc6e959deeea7782b9d48b959511fa58832aae71fdaa782a45c"
+    },
+    {
+      "path": "placement/acc-statements.json",
+      "sha256": "12eac86f4568a51946ddc480cfb8fec444a21399d5d872f769c68f0de7f1015b"
+    },
+    {
+      "path": "placement/bh-judgment.json",
+      "sha256": "fa22be3db5a388c9018355f4ebc58fec859da733940aa8501862e9ecd078dbbc"
+    },
+    {
+      "path": "placement/bh-story.json",
+      "sha256": "9ed45e618d47037075956b41233f43df583cdb80043c1c4278fe470d667e9c00"
+    },
+    {
+      "path": "placement/bt-estimation.json",
+      "sha256": "fd0b0ddd6983c7fbcb24560d41e57b9b0c044a55a77496739dcb5193f1ba5f14"
+    },
+    {
+      "path": "placement/bt-logic.json",
+      "sha256": "a59f5ad7c7d4f0be9a26d0f9064bb281eb17ec591ac06169e6086a6fa5e483d6"
+    },
+    {
+      "path": "placement/bt-math.json",
+      "sha256": "e7e61cf15e99eb3c7f24f48a52dbfeaf8c5f2d5d20c2b6fbb1406216508b3a49"
+    },
+    {
+      "path": "placement/cm-debt.json",
+      "sha256": "5a13b547d1eeebcb593c91bca7b74b9dda4b335c70092f5d185518566190c66b"
+    },
+    {
+      "path": "placement/cm-equity.json",
+      "sha256": "56ff3ed8aae97d7b5755d4a2576e58fc5177fe30c2c72368fedfe01bbd728b6e"
+    },
+    {
+      "path": "placement/cm-hedge-funds.json",
+      "sha256": "52ae5b1161ad6dbaa18c18166bf8960bf2b45d1839dac73c0699b4d4333d58b7"
+    },
+    {
+      "path": "placement/cm-macro.json",
+      "sha256": "0fbb10a10fa8481fbdf3f966d1fce55050ef65efd6ab92eefac152461704144b"
+    },
+    {
+      "path": "placement/cm-trading.json",
+      "sha256": "3b1117949850ba85cdd8e41f01b330c8f93de002f26d2fa25b61358a27251936"
+    },
+    {
+      "path": "placement/ev-bridge.json",
+      "sha256": "35b78621325282277de641e099c989fbae92ebd65859bfb38448e0bcce48460a"
+    },
+    {
+      "path": "placement/ev-capital-structure.json",
+      "sha256": "d9598f745d05a2ef004d091e379f2f78e42edc872c04ae055b036e3d880e438f"
+    },
+    {
+      "path": "placement/fm-excel.json",
+      "sha256": "32816283096a1dde111524e3241928665818f321da2443cc75e0e1dcefd11cca"
+    },
+    {
+      "path": "placement/fm-three-statement.json",
+      "sha256": "4c7816c62bbced6643d12c53857c57880c5ebffe9b3124ba5c677986afb6e7a2"
+    },
+    {
+      "path": "placement/ind-coverage.json",
+      "sha256": "7adaf45a9b8a918e0cc4d7aa39d0b26f237d46770c29f1c99034c20bfe998102"
+    },
+    {
+      "path": "placement/ind-judgment.json",
+      "sha256": "d7037b73d2efb63b6bb1c8d34ed1b12b707dd824b6dc13bd70249b056315f833"
+    },
+    {
+      "path": "placement/lbo-investing.json",
+      "sha256": "7b252ae814b9096936788cb12da6b7a5839636af3637226497041099088d7e3f"
+    },
+    {
+      "path": "placement/lbo-modeling.json",
+      "sha256": "446d7a62f95f111a6c19aff233ae6cfa81faf3af2b70da8cf175028af306b2d7"
+    },
+    {
+      "path": "placement/ma-accretion.json",
+      "sha256": "0bc20e2d9def09a896b0e2f462ff124c7444f12a5cc8558736400d67a09d9511"
+    },
+    {
+      "path": "placement/ma-concepts.json",
+      "sha256": "d5deab6f444298c5a4252fdae098b10ac9231cac8dfda3ad117bc025d515444f"
+    },
+    {
+      "path": "placement/val-intrinsic.json",
+      "sha256": "3c8bce13ee946e9d1e3cdc6ebdc45e9a8c90c3f6b8ce43663aff85ffa800d31f"
+    },
+    {
+      "path": "placement/val-relative.json",
+      "sha256": "9c5cff1efad1007b4aec5ef2428eb084a143599c9e339c86a91e2ba1afc02ebd"
+    },
+    {
+      "path": "placement/val-theory.json",
+      "sha256": "25fc72333740b86d425fee7cf12010d04a451fa1e8fe54182ff586741a9ff8c7"
+    },
+    {
+      "path": "merged.json",
+      "sha256": "d90c1fbf39f3806205a269aacf5e6e11dd88d08b915a1ef0e58c16776597d0c2"
     }
   ]
 }

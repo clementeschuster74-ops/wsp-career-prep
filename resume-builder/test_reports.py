@@ -13,7 +13,7 @@ import unittest
 import uuid
 
 from server import owner_session
-from store import Store
+from store import Store, Unavailable, parse_events
 from test_gateway_controls import call, listener
 
 
@@ -386,6 +386,36 @@ class SqliteStoreTests(unittest.TestCase):
                                              b'"name": "\\ud800", "events": [{"id": "e-00000001", "page": "report-card", "name": "reveal", "target": "ACC-3"}]}')[0]
         self.assertEqual(status, 202)
         self.assertEqual(get(server, '/api/owner/summary', self.owner)[1]['students'][0]['name'], None)
+
+    def test_a_catalog_version_that_cannot_be_stored_is_a_400(self):
+        server = self.serve()
+        for catalog in ['v1\x00', 'v1\n', '\ud800']:
+            with self.subTest(catalog=catalog):
+                self.assertEqual(call(server, '/api/reports', report(reportCatalogVersion=catalog))[0], 400)
+        self.assertEqual(call(server, '/api/reports', report(reportCatalogVersion='2026-11-01'))[0], 201)
+
+    def test_marked_weak_counts_who_has_it_weak_now_not_every_mark(self):
+        server = self.serve()
+        weak = lambda value, age: {'name': 'mark', 'target': 'ACC-3', 'detail': 'weak', 'value': value, 'age': age}
+        call(server, '/api/events', batch(weak(1, 3000), weak(0, 2000), weak(1, 1000)))  # On again: counts once.
+        call(server, '/api/events', batch(weak(1, 2000), weak(0, 1000), {'name': 'mark', 'target': 'ACC-3', 'detail': 'mastered', 'value': 1},
+                                          visitor='feed0000-0000-4000-8000-000000000003'))  # Switched to Mastered.
+        questions = get(server, '/api/owner/summary', self.owner)[1]['questions']
+        self.assertEqual([(q['target'], q['markedWeak']) for q in questions], [('ACC-3', 1)])
+
+    def test_an_events_batch_is_stored_whole_or_not_at_all(self):
+        store = Store(self.store_url())
+        self.addCleanup(store.close)
+        rows, browser = parse_events(json.loads(batch({'name': 'reveal', 'target': 'ACC-3'}, {'name': 'reveal', 'target': 'VAL-7'})))
+        rows[1]['at'] = None  # The second insert fails (NOT NULL).
+        with mock.patch('builtins.print'), self.assertRaises(Unavailable):
+            store.add_events(rows, browser)
+        self.assertEqual(store.run('SELECT COUNT(*) FROM events')[0][0], 0)
+
+    def test_an_unsupported_database_url_fails_at_once(self):
+        with self.assertRaisesRegex(ValueError, 'postgres://'):
+            Store('mysql://owner:secret@db.example/wsp')
+        Store(self.store_url()).close()  # A local file path still works.
 
 
 @unittest.skipUnless(os.environ.get('WSP_TEST_DATABASE_URL'), 'set WSP_TEST_DATABASE_URL to a disposable Postgres database')

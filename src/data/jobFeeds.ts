@@ -159,6 +159,9 @@ type Source = { firm: string; company: string; at: number; ok: boolean }
 const REQUEST_TIMEOUT_MS = 30_000
 const RETRY_BASE_MS = 10_000
 const WARMING_MS = 20_000
+// About 5 minutes of asking a gateway that hasn't read a board yet; then it waits for the tab's
+// next visit or a refresh.
+const WARMING_TRIES = 15
 const RETRY_MAX_MS = 5 * 60_000
 const CLOCK_SKEW_MS = 5 * 60_000
 
@@ -307,6 +310,7 @@ let started = false
 let lastAttempt = 0
 let retryDelay = 0
 let retryTimer: ReturnType<typeof setTimeout> | undefined
+let warming = 0
 const listeners = new Set<() => void>()
 const set = (patch: Partial<JobFeedSnapshot>) => {
   state = { ...state, ...patch }
@@ -337,9 +341,10 @@ async function load() {
     // Just after a deploy the gateway hasn't read any board yet (every updatedAt 0) and fills in
     // within a minute: keep what's shown and ask again shortly, rather than show nothing.
     if (data.sources.length && rows(data.sources).every((x) => !x.updatedAt)) {
-      retryTimer = setTimeout(() => void load(), WARMING_MS)
+      if (++warming < WARMING_TRIES) retryTimer = setTimeout(() => void load(), WARMING_MS)
       return set({ isRefreshing: false })
     }
+    warming = 0
     const feeds = readFeeds(data)
     const lastFetchedAt = Date.now()
     retryDelay = 0
@@ -385,7 +390,12 @@ function start() {
   void load()
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return clearTimeout(retryTimer)
-    if (state.refreshError || Date.now() - lastAttempt > STALE_MS) void load()
+    // Back on the tab: ask again if the last try failed or was still waiting for a warming gateway
+    // (the timer was cleared while hidden), or the postings are old.
+    if (state.refreshError || warming || Date.now() - lastAttempt > STALE_MS) {
+      warming = 0
+      void load()
+    }
   })
 }
 

@@ -20,7 +20,16 @@ import {
   secondaryButton,
 } from '@/components/shared/buttons'
 import { Confirm } from '@/components/report/ProgressMenu'
-import { LIMITS, deleteSet, saveSet, setsByDate, toggleInSet, useProgress } from '@/data/progress'
+import { randomId } from '@/lib/analytics'
+import {
+  LIMITS,
+  deleteSet,
+  progressWriteGuard,
+  saveSet,
+  setsByDate,
+  toggleInSet,
+  useProgress,
+} from '@/data/progress'
 import { numberOf, questionByNumber, questionsByIds, type Question } from '@/data/questions'
 import { ownerFetch } from '@/lib/ownerFetch'
 import { useRole } from '@/lib/role'
@@ -65,7 +74,7 @@ export function StudySets({ setId }: { setId: string }) {
   const [dialog, setDialog] = useState<'new' | 'ai' | 'rename' | 'delete' | null>(null)
   const [quickId, setQuickId] = useState<string | null>(null)
   const sets = setsByDate(progress)
-  const set = setId ? progress.sets[setId] : undefined
+  const set = setId && Object.hasOwn(progress.sets, setId) ? progress.sets[setId] : undefined
   const close = () => setDialog(null)
   const dialogs = (
     <>
@@ -412,7 +421,7 @@ async function generateSet(
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({
         schemaVersion: 1,
-        requestId: crypto.randomUUID(),
+        requestId: randomId(),
         description,
         count,
         shape: { kind },
@@ -461,8 +470,11 @@ function AISetDialog({ onClose }: { onClose: () => void }) {
         setBusy(true)
         setError('')
         request.current = new AbortController()
+        // The request can take minutes; a reset meanwhile must not be undone by the save.
+        const valid = progressWriteGuard()
         try {
           const made = await generateSet(description.trim(), count, mix, request.current.signal)
+          if (!valid()) return onClose()
           const set = saveSet({ ...made, by: 'ai' })
           onClose()
           navigate(setsUrl(set.id))

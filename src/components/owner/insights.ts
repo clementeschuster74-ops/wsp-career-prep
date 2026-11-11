@@ -54,9 +54,12 @@ export function localHours(cells: Summary['hours'], offset: number) {
 // Weeks as "Oct 20"
 export const weekName = (iso: string) => day(iso)
 
-const csvCell = (v: unknown) => {
-  const s = v === null || v === undefined ? '' : String(v)
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+// A text cell a spreadsheet would read as a formula (a name typed as "=HYPERLINK(...)") gets a
+// leading apostrophe, so it opens as text. Numbers stay numbers.
+export const csvCell = (v: unknown) => {
+  let s = v === null || v === undefined ? '' : String(v)
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 export function studentsCsv(summary: Summary) {
   const head = [
@@ -238,16 +241,4 @@ export function chatBrief(
     ...Object.entries(DEFINITIONS).map(([k, v]) => `- ${k}: ${v}`),
   )
   return lines.join('\n') + '\n'
-}
-
-export function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  // Attached while clicked and revoked later: Safari and some Firefox builds lose the file otherwise
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
