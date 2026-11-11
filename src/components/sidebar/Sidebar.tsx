@@ -28,6 +28,7 @@ import { DemoMenu, showDemo } from './DemoMenu'
 import { ProfileMenu } from './ProfileMenu'
 import { PAGE_PATH } from '@/lib/routes'
 import { useRole } from '@/lib/role'
+import { clearComposerDraft, COACH_START_DRAFT } from '@/lib/composerDraft'
 
 // The search shortcut (App.tsx takes ⌘K or Ctrl+K), labelled for this platform.
 const SEARCH_KEYS = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
@@ -62,12 +63,13 @@ function HistoryRow({
         aria-current={row.active || undefined}
         onClick={onChoose}
         className={cn(
-          'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[14px] transition-colors hover:bg-row',
+          'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors hover:bg-row',
           row.active ? 'bg-row font-medium text-ink-strong' : 'text-ink hover:text-ink-strong',
         )}
       >
         <Icon className="size-4 shrink-0 text-icon-muted" strokeWidth={1.75} aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{row.title}</span>
+        {/* A long title wraps rather than being cut off */}
+        <span className="min-w-0 flex-1 break-words">{row.title}</span>
         <span className="shrink-0 text-[13px] text-muted">{relativeDay(row.at)}</span>
       </button>
     </li>
@@ -229,12 +231,13 @@ function ListRow({ row }: { row: Row }) {
         aria-current={row.active || undefined}
         onClick={row.open}
         className={cn(
-          'sidebar-row flex h-11 w-full items-center rounded-lg px-4 text-left text-[14px] transition-colors hover:bg-row hover:text-ink-strong',
+          'sidebar-row flex min-h-11 w-full items-center rounded-lg px-4 py-2 text-left text-[14px] transition-colors hover:bg-row hover:text-ink-strong',
           row.pin && 'pr-11',
           row.active ? 'bg-row font-medium text-ink-strong' : 'text-ink',
         )}
       >
-        <span className="truncate">{row.title}</span>
+        {/* A long title wraps; the fit above counts each row's own height */}
+        <span className="min-w-0 break-words">{row.title}</span>
       </button>
       {row.pin && (
         <>
@@ -448,6 +451,11 @@ export function Sidebar({
   // The chat controls (Search, Pinned, History) show on every page; only the phone's closed-bar
   // New conversation is the AI Coach's.
   const coach = page === 'coaching'
+  // A fresh start: what was typed on the AI Coach start screen goes too.
+  const newConversation = () => {
+    clearComposerDraft(COACH_START_DRAFT)
+    onNewConversation()
+  }
   const chatRows = (pinned: boolean): Row[] =>
     chats
       .filter((c) => c.pinned === pinned)
@@ -651,7 +659,7 @@ export function Sidebar({
           <button
             type="button"
             aria-label="New conversation"
-            onClick={onNewConversation}
+            onClick={newConversation}
             className="sidebar-brand-action"
           >
             <SquarePen className="size-5" strokeWidth={1.75} aria-hidden="true" />
@@ -722,7 +730,7 @@ export function Sidebar({
               <ChatControl
                 icon={SquarePen}
                 label="New conversation"
-                onClick={() => openFromSidebar(onNewConversation)}
+                onClick={() => openFromSidebar(newConversation)}
               />
             )}
             <ChatControl

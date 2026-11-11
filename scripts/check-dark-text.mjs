@@ -3,9 +3,14 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
-assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname), 'Local verification only')
 const source =
   process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
 const { chromium } = await import(
@@ -95,7 +100,7 @@ try {
         'questions',
         'questions/ACC-1?drill=1',
         'paper-lbo',
-        'progress',
+        'home',
         'books',
         'applications',
         'resume-builder',
@@ -106,7 +111,7 @@ try {
         await page.locator('.app-sidebar').waitFor()
         await page.getByText('Loading…', { exact: true }).waitFor({ state: 'hidden' })
         if (route === 'questions')
-          await page.getByRole('heading', { name: 'Question Bank', exact: true }).waitFor()
+          await page.getByRole('heading', { name: 'Questions', exact: true }).waitFor()
         let content = page
         if (['coach', 'resume-builder', 'networking'].includes(route)) {
           const iframe = page.locator('iframe:not([aria-hidden="true"])').first()
@@ -149,7 +154,7 @@ try {
         })
         const expected =
           theme === 'dark'
-            ? { page: '#0f1216', card: '#181c21', row: '#222830', sidebar: '#15191e' }
+            ? { page: '#0b1424', card: '#101c31', row: '#172741', sidebar: '#0d1729' }
             : {
                 page: '#f6f8f9',
                 card: '#ffffff',

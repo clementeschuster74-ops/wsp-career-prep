@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
 
-// What the student asked to be called, remembered in this browser only: their name, or that they
+// What the student asked to be called, remembered in this browser: their name, or that they
 // skipped the question (so the welcome screen asks just once). The welcome screen greets them
-// with it.
+// with it, and usage batches carry it to Wall Street Prep's owner page (lib/analytics), as the
+// name step tells them.
 export type Learner = { name: string; declined: boolean }
 
 const KEY = 'learner'

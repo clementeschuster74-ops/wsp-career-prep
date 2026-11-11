@@ -256,8 +256,9 @@ export function FilterMenu({
         data-facet={key}
         aria-haspopup="menu"
         aria-expanded={sub === key}
+        // A click opens it (after a hover had already opened it, a toggle would shut it).
         onMouseEnter={() => setSub(key)}
-        onClick={() => setSub(sub === key ? null : key)}
+        onClick={() => setSub(key)}
         className={cn(row, sub === key && 'bg-row')}
       >
         <span
@@ -309,7 +310,8 @@ export function FilterMenu({
     </div>
   )
 
-  const on = chips.length
+  // What's on: the chips, and Starred (a menu item, with no chip of its own).
+  const on = chips.length + (starred ? 1 : 0)
   return (
     <div data-filter-menu className="flex flex-wrap items-center gap-2">
       <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>

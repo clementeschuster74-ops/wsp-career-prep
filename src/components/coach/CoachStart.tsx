@@ -18,6 +18,7 @@ import {
   type CoachTab,
   type SessionType,
 } from '@/lib/coachMode'
+import { COACH_START_DRAFT, useComposerDraft } from '@/lib/composerDraft'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { useSpeech } from '@/lib/speech'
@@ -55,7 +56,8 @@ const AttachedQuestion = lazy(() =>
 export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
   const [tab, setTab] = useState<CoachTab>(coachTab.get)
   const [type, setType] = useState<SessionType>(sessionType.get)
-  const [draft, setDraft] = useState('')
+  // Kept for the tab, so leaving the page and coming back finds the message; sending clears it.
+  const [draft, setDraft] = useComposerDraft(COACH_START_DRAFT)
   const [notice, setNotice] = useState('')
   // The picker open over the composer: Attach question's or Attach your resume's
   const [picking, setPicking] = useState<'question' | 'resume' | null>(null)
@@ -100,10 +102,8 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   const ask = (message: string) => openCoach({ kind: 'ask', text: message })
   const send = () => {
     speech.abort()
-    if (talking) {
-      live.send(text)
-      return setDraft('')
-    }
+    // Typed while voice is still connecting, it goes in writing instead.
+    if (talking && live.send(text)) return setDraft('')
     if (mode === 'ask') {
       if (attached && !text && files.length === 0) {
         openCoach({ kind: 'question', id: attached.question.id, answerShown: attached.shown })
@@ -114,10 +114,14 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
         .join('\n\n')
       if (tooLarge(message, files)) return setNotice(TOO_LARGE)
       openCoach({ kind: 'ask', text: message, ...(files.length > 0 && { files }) })
+      setDraft('')
       setAttached(null)
       return staged.clear()
     }
-    if (mode === 'mock') return openMockSetup(undefined, text)
+    if (mode === 'mock') {
+      setDraft('')
+      return openMockSetup(undefined, text)
+    }
     study()
   }
   // Study: the best matching session, or the attached question's. In voice it opens talking, with
@@ -129,14 +133,19 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
       if (!text) return setNotice('Type a topic to study, or pick a session above.')
       if (tooLarge(text, files)) return setNotice(TOO_LARGE)
       openCoach({ kind: 'ask', text, ...(files.length > 0 && { files }) })
+      setDraft('')
       return staged.clear()
     }
     if (files.length === 0 && !attached && !(voice && text)) {
-      if (!voice) return onOpenLesson(lesson)
+      if (!voice) {
+        setDraft('')
+        return onOpenLesson(lesson)
+      }
       return navigate(`/sessions/${lesson}`, { state: { voice } })
     }
     if (tooLarge(text, files)) return setNotice(TOO_LARGE)
     openStudy(lesson, text, files, attached, voice)
+    setDraft('')
     setAttached(null)
     staged.clear()
   }
@@ -240,7 +249,10 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
               speech.abort()
               if (mode === 'ask') talk()
               else if (mode === 'study') study(true)
-              else openMockSetup(undefined, text || undefined, true)
+              else {
+                setDraft('')
+                openMockSetup(undefined, text || undefined, true)
+              }
             }}
             onDictate={() => {
               if (speech.listening) void speech.stop().then(setDraft)

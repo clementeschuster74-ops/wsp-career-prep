@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev
 COPY . .
+# The demo-progress menu is for reviewing the prototype, not for students.
+ENV VITE_HIDE_DEMO=true
 RUN npm run build && npm run build:single && npm run build:api
 
 FROM python:3.12-slim-bookworm

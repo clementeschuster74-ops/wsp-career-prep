@@ -30,10 +30,10 @@ export function bundleSizes(manifest, read) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
   const sizes = bundleSizes(manifest, (file) => readFileSync(resolve('dist', file)))
-  // Wave0 measured gzip bytes; the target remains separate from the 5% regression gate. allGzip
-  // was re-measured after the upstream content merge (84 questions, frameworks, coaching tips),
-  // which load lazily with the answers; the initial load grew 0.1% (the eager question index).
-  const baseline = { initialGzip: 911956, allGzip: 1151748 }
+  // Gzip bytes measured by `npm run build` on 2026-11-10 (the old Wave0 initial baseline, 911,956,
+  // let the first load triple unnoticed). A build more than 5% over either fails; rebaseline only
+  // for an intended growth, with the new measurement.
+  const baseline = { initialGzip: 293478, allGzip: 1173634 }
   console.log(
     JSON.stringify({
       ...sizes,
@@ -45,6 +45,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   for (const key of Object.keys(baseline))
     assert(
       sizes[key] <= Math.floor(baseline[key] * 1.05),
-      `${key} exceeds the Wave0 baseline by more than 5%`,
+      `${key} exceeds the baseline by more than 5%`,
     )
 }

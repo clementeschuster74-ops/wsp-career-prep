@@ -103,10 +103,23 @@ export type Scenario = {
   record: string
 }
 
-export const majors = (s: Scenario) => [
-  ...s.checks.filter((i) => i.severity === 'major'),
-  ...s.verdict.issues.filter((i) => i.severity === 'major'),
-]
+// A failing verdict fails the scenario even when the judge listed no major issue.
+export const majors = (s: Scenario): Issue[] => {
+  const found = [
+    ...s.checks.filter((i) => i.severity === 'major'),
+    ...s.verdict.issues.filter((i) => i.severity === 'major'),
+  ]
+  return found.length || s.verdict.pass
+    ? found
+    : [
+        {
+          where: 'verdict',
+          rule: 'judge',
+          detail: s.verdict.summary || 'Failed.',
+          severity: 'major',
+        },
+      ]
+}
 
 // One markdown report per suite: a summary table, then each scenario's findings and transcript.
 export function writeReport(suite: string, scenarios: Scenario[]) {
@@ -119,8 +132,8 @@ export function writeReport(suite: string, scenarios: Scenario[]) {
     '| Scenario | Result | Major | Minor |',
     '| --- | --- | --- | --- |',
     ...scenarios.map((s) => {
-      const all = [...s.checks, ...s.verdict.issues]
-      return `| ${s.name} | ${ok(s) ? 'pass' : '**FAIL**'} | ${all.filter((i) => i.severity === 'major').length} | ${all.filter((i) => i.severity === 'minor').length} |`
+      const minor = [...s.checks, ...s.verdict.issues].filter((i) => i.severity === 'minor')
+      return `| ${s.name} | ${ok(s) ? 'pass' : '**FAIL**'} | ${majors(s).length} | ${minor.length} |`
     }),
     '',
     ...scenarios.flatMap((s) => [

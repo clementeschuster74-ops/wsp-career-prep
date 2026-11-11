@@ -649,8 +649,9 @@ export function useConversationVoice(
       }
     },
     onChange: (value: string) => {
-      // Typing takes over: words still on their way would overwrite it.
-      if (live.current && speech.listening) speech.abort()
+      // Typing takes over, and Cancel puts the draft back: words still on their way would
+      // overwrite it.
+      if (speech.listening) speech.abort()
       setDraft(value)
     },
     onDictate: () => {

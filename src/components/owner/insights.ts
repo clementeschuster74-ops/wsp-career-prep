@@ -54,9 +54,12 @@ export function localHours(cells: Summary['hours'], offset: number) {
 // Weeks as "Oct 20"
 export const weekName = (iso: string) => day(iso)
 
-const csvCell = (v: unknown) => {
-  const s = v === null || v === undefined ? '' : String(v)
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+// A text cell a spreadsheet would read as a formula (a name typed as "=HYPERLINK(...)") gets a
+// leading apostrophe, so it opens as text. Numbers stay numbers.
+export const csvCell = (v: unknown) => {
+  let s = v === null || v === undefined ? '' : String(v)
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 export function studentsCsv(summary: Summary) {
   const head = [

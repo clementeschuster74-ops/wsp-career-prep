@@ -166,3 +166,30 @@ test('with nothing on, the trigger is just Filters and Clear filters is disabled
   await user.click(screen.getByRole('button', { name: 'Filters' }))
   expect(screen.getByRole('menuitem', { name: 'Clear filters' })).toBeDisabled()
 })
+
+test('a click after hover keeps a facet open, and Starred counts as on', async () => {
+  const user = userEvent.setup()
+  render(
+    <FilterMenu
+      facets={[
+        {
+          key: 'status',
+          label: 'Status',
+          icon: null,
+          selected: [],
+          options: [{ id: 'complete', label: 'Complete' }],
+        },
+      ]}
+      starred
+      onStarred={() => {}}
+      chips={[]}
+      onToggle={() => {}}
+      onClear={() => {}}
+    />,
+  )
+  await user.click(screen.getByRole('button', { name: 'Filters, 1 on' }))
+  const status = screen.getByRole('menuitem', { name: 'Status' })
+  await user.hover(status)
+  await user.click(status)
+  expect(screen.getByRole('menu', { name: 'Status' })).toBeInTheDocument()
+})

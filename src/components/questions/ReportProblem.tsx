@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { DialogCard } from '@/components/shared/Modal'
 import { numberOf } from '@/data/questionCatalog'
 import type { Question } from '@/data/questionMeta'
-import { visitorId } from '@/lib/analytics'
+import { randomId, visitorId } from '@/lib/analytics'
 import { REASONS } from './reportReasons'
 import { cn } from '@/lib/utils'
 import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
@@ -125,8 +125,7 @@ export function ReportDialog({ question, onClose }: { question?: Question; onClo
             e.preventDefault()
             if (!reason || state === 'sending') return
             const key = `${reason}\n${note}`
-            if (submission.current?.key !== key)
-              submission.current = { key, id: crypto.randomUUID() }
+            if (submission.current?.key !== key) submission.current = { key, id: randomId() }
             setState('sending')
             setState(await sendReport(question, reason, note.trim(), submission.current.id))
           }}

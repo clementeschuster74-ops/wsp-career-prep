@@ -30,7 +30,7 @@ export type Resume = { id: string; title: string; sections: Part[] }
 // Every resume in the Builder's library, the student's own before its examples; null when Resume
 // Builder can't be reached.
 export async function loadResumes(): Promise<Resume[] | null> {
-  let library: { resumes?: Resume[] } | undefined
+  let library: { resumes?: unknown } | undefined
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved) library = JSON.parse(saved)
@@ -49,9 +49,20 @@ export async function loadResumes(): Promise<Resume[] | null> {
       return null
     }
   }
-  const all = library?.resumes ?? []
+  // Another build's or a damaged library reads as no resumes, rather than breaking the picker.
+  const all = Array.isArray(library?.resumes) ? library.resumes.filter(isResume) : []
   return [...all.filter((r) => !isExample(r)), ...all.filter(isExample)]
 }
+
+const isPart = (x: unknown): x is Part => !!x && typeof x === 'object'
+const isResume = (x: unknown): x is Resume =>
+  isPart(x) &&
+  typeof (x as Resume).id === 'string' &&
+  typeof (x as Resume).title === 'string' &&
+  Array.isArray((x as Resume).sections)
+// A list's parts that are shown: hidden ones and anything that isn't a part left out.
+const shown = (parts: unknown) =>
+  Array.isArray(parts) ? parts.filter((part): part is Part => isPart(part) && !part.hidden) : []
 
 // The Builder's starting resumes, which it badges "Example".
 export const isExample = (resume: Resume) => resume.id.startsWith('demo-')
@@ -59,20 +70,18 @@ export const isExample = (resume: Resume) => resume.id.startsWith('demo-')
 // What tells one resume from another in a list: the school and the latest firm.
 export function resumeSummary(resume: Resume) {
   const first = (type: string) =>
-    resume.sections
-      .find((section) => section.type === type && !section.hidden)
-      ?.entries?.find((entry) => !entry.hidden)?.organization
+    shown(shown(resume.sections).find((section) => section.type === type)?.entries)[0]?.organization
   return [first('education'), first('experience')].filter(Boolean).join(' · ')
 }
 
-// The resume as the page shows it, in plain text: contact lines, then each section's entries,
-// details and bullets (hidden parts left out).
+// The resume as the page shows it, in plain text: each section's entries, details and bullets
+// (hidden parts left out). The contact entry (name, address, phone, email, website) is left out
+// too: it goes to the AI with the message and teaches it nothing.
 export function resumeText(resume: Resume) {
-  const shown = (parts: Part[] = []) => parts.filter((part) => !part.hidden)
   const join = (...values: (string | undefined)[]) => values.filter(Boolean).join(' | ')
   const labeled = (part: Part) =>
     part.label && part.value ? `${part.label}: ${part.value}` : part.value || part.label
-  const bullets = (parts?: Part[]): (string | undefined)[] =>
+  const bullets = (parts: unknown): (string | undefined)[] =>
     shown(parts).flatMap((part) =>
       part.type === 'transaction'
         ? [part.title, ...bullets(part.bullets)]
@@ -84,7 +93,7 @@ export function resumeText(resume: Resume) {
         section.type !== 'personal' && section.title,
         ...shown(section.entries).flatMap((entry) =>
           entry.type === 'personal'
-            ? [entry.name, join(entry.address, entry.phone, entry.email, entry.website)]
+            ? []
             : entry.type === 'labeled'
               ? [labeled(entry)]
               : entry.type === 'transaction'

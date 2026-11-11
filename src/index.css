@@ -1454,6 +1454,10 @@ select {
   text-align: left;
   transition: background-color var(--motion-feedback);
 }
+/* The list clips its corners, so a row's focus ring sits inside the row */
+.study-row:focus-visible {
+  outline-offset: -2px;
+}
 .study-row:hover,
 .study-card:hover {
   background: var(--color-row);

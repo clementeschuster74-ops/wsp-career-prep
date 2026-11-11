@@ -1,10 +1,40 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  // Vendored, minified SuperDoc release (byte-pinned, never edited); its internal `use` helper trips rules-of-hooks.
-  "ignorePatterns": ["**/assets/superdoc/**"],
+  "plugins": ["react", "typescript", "oxc", "jsx-a11y"],
+  "ignorePatterns": [
+    // Vendored, minified SuperDoc release (byte-pinned, never edited); its internal `use` helper trips rules-of-hooks.
+    "**/assets/superdoc/**",
+    // Generated, or packaged from pinned upstream (CLAUDE.md "Generated, never hand-edit"): lint is
+    // about hand-written code.
+    "dist/**",
+    "dist-api/**",
+    "output/**",
+    ".workspace-runtime/**",
+    "resume-builder/app/**",
+    "runtime/**"
+  ],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    // jsx-a11y's checks for real defects (alt text, ARIA names and values, roles' required props,
+    // labels, headings, positive tabindex...) stay on. These flag patterns the app uses on purpose,
+    // each reviewed when the plugin was turned on:
+    // role="status" / "group" / "dialog" on a styled element is valid ARIA; the native tag would
+    // change behavior (dialog modality, fieldset and output semantics).
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // Only where a dialog or a one-question step opens on its field.
+    "jsx-a11y/no-autofocus": "off",
+    // Menus, tab lists and the search listbox move focus among their items (roving focus or
+    // aria-activedescendant); the container itself isn't a stop.
+    "jsx-a11y/interactive-supports-focus": "off",
+    // tabIndex={0} on scrollable regions (WCAG 2.1.1) and on tooltip triggers.
+    "jsx-a11y/no-noninteractive-tabindex": "off",
+    // Native <dialog> light-dismiss (Escape is native), containers catching bubbled keys for roving
+    // focus or Escape, and the listbox's pointer handlers (its keys are on the search field).
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-static-element-interactions": "off",
+    // Misfires on empty table cells and on buttons whose text comes from props.
+    "jsx-a11y/control-has-associated-label": "off"
   }
 }

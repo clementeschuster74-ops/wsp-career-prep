@@ -2,9 +2,12 @@
 from http.client import HTTPConnection
 from contextlib import closing
 import os
+import sys
 from urllib.parse import urlsplit
 
-ORIGIN = urlsplit(os.environ.get('WSP_WORKSPACE_ORIGIN', 'http://127.0.0.1:18897'))
+ORIGIN = urlsplit(os.environ.get('WSP_WORKSPACE_ORIGIN', ''))
+if ORIGIN.hostname not in ('localhost', '127.0.0.1', '::1'):
+    sys.exit('Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>')
 
 
 def request(path, headers=None, body=None):

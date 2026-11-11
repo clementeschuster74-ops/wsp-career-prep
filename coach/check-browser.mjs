@@ -2,9 +2,15 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
+const workspaceOrigin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(workspaceOrigin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 const source =
   process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
-const workspaceOrigin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18897'
 const { chromium } = await import(
   pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs'))
 )
@@ -50,7 +56,7 @@ try {
   await frame.locator('.coach-composer-input').first().waitFor()
   const menu = lifecyclePage.getByRole('button', { name: /^(Menu|Expand sidebar)$/ })
   if (await menu.isVisible()) await menu.click()
-  await lifecyclePage.getByRole('button', { name: 'Question Bank', exact: true }).click()
+  await lifecyclePage.getByRole('button', { name: 'Questions', exact: true }).click()
   await lifecyclePage.locator('iframe[title="Coach workspace"]').waitFor({ state: 'hidden' })
   await lifecyclePage.evaluate(() => {
     location.hash = '#/ask'

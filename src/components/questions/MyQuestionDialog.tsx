@@ -2,13 +2,15 @@ import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from
 import { DialogCard } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { CHAPTERS, type Chapter } from '@/data/curriculum'
+import { isWatchOut } from '@/data/drill'
 import { LIMITS, saveMine, type MyQuestion } from '@/data/progress'
 import { DIFFICULTIES, type Difficulty } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 
-// Key points as the field shows them: one "• " line each. Saved, they're plain strings.
+// Key points as the field shows them: one "• " line each. Saved, they're plain strings. A typed
+// "-" or "*" is a bullet only before a space, so "-5% revenue" keeps its minus.
 const BULLET = '• '
-const unbullet = (line: string) => line.replace(/^\s*[•*-]\s*/, '')
+const unbullet = (line: string) => line.replace(/^\s*(?:•\s*|[*-](?:\s+|$))/, '')
 const bulleted = (text: string) =>
   text &&
   text
@@ -22,8 +24,8 @@ const pointsOf = (text: string) =>
     .filter(Boolean)
 
 // Add question (or Edit question on one's card): the student's own question, over the page like
-// Leave a note. The wording and an answer are needed; key points (a bulleted list, up to five),
-// the difficulty and a topic shape how it's drilled and where else it's listed.
+// Leave a note. The wording, an answer and key points (a bulleted list, one to five: drills score
+// on them) are needed; the difficulty and a topic shape how it's drilled and where else it's listed.
 export function MyQuestionDialog({
   question,
   onClose,
@@ -37,6 +39,7 @@ export function MyQuestionDialog({
   const [difficulty, setDifficulty] = useState<Difficulty>(question?.difficulty ?? 'medium')
   const [topic, setTopic] = useState<Chapter | ''>(question?.topic ?? '')
   const [errors, setErrors] = useState<Partial<Record<'q' | 'a' | 'points', string>>>({})
+  const [failed, setFailed] = useState('')
   const id = useId()
   const title = question ? `Edit ${question.number}` : 'Add a question'
 
@@ -47,19 +50,28 @@ export function MyQuestionDialog({
     const found = {
       ...(!q.trim() && { q: 'Write the question.' }),
       ...(!a.trim() && { a: 'Write the answer you’d want to give.' }),
-      ...(keyPoints.length > LIMITS.keyPoints
-        ? { points: `Up to ${LIMITS.keyPoints} key points, one per bullet.` }
-        : keyPoints.some((p) => p.length > LIMITS.point) && {
-            points: `Keep each key point under ${LIMITS.point} characters.`,
-          }),
+      // Drills score the answer on its key points, so one that isn't a "Watch out:" is needed.
+      ...(!keyPoints.some((p) => !isWatchOut(p))
+        ? { points: 'Add at least one key point: drills score your answer on them.' }
+        : keyPoints.length > LIMITS.keyPoints
+          ? { points: `Up to ${LIMITS.keyPoints} key points, one per bullet.` }
+          : keyPoints.some((p) => p.length > LIMITS.point) && {
+              points: `Keep each key point under ${LIMITS.point} characters.`,
+            }),
     }
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first) return document.getElementById(`${id}-${first}`)?.focus()
     saving.current = true
+    setFailed('')
     try {
       await saveMine({ id: question?.id, q, a, keyPoints, difficulty, ...(topic && { topic }) })
       onClose()
+    } catch (e) {
+      // The fields keep what was typed, so trying again needs nothing retyped.
+      setFailed(
+        e instanceof Error && e.message ? e.message : 'This question couldn’t be saved. Try again.',
+      )
     } finally {
       saving.current = false
     }
@@ -151,7 +163,7 @@ export function MyQuestionDialog({
         </div>
         <div>
           <label htmlFor={`${id}-points`} className={label}>
-            Key points <span className="font-normal text-muted">(optional)</span>
+            Key points
           </label>
           <textarea
             id={`${id}-points`}
@@ -168,7 +180,8 @@ export function MyQuestionDialog({
             className={cn('question-note', field, border(errors.points))}
           />
           <p id={`${id}-points-hint`} className="sr-only">
-            Up to {LIMITS.keyPoints}, one per bullet. Drills score your answer on them.
+            At least one and up to {LIMITS.keyPoints}, one per bullet. Drills score your answer on
+            them.
           </p>
           {error('points')}
         </div>
@@ -211,6 +224,11 @@ export function MyQuestionDialog({
         </div>
       </div>
 
+      {failed && (
+        <p role="alert" className="mt-4 text-[13px] break-words text-weak">
+          {failed}
+        </p>
+      )}
       <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
