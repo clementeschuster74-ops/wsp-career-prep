@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (origin && !['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin)?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 
 const source =
   process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
@@ -66,11 +73,10 @@ try {
       )
     }
   }
-  if (process.env.WSP_WORKSPACE_ORIGIN) {
+  if (origin) {
     // Isolated synthetic history exercises the real UI without provider calls or user storage.
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
     const app = await context.newPage()
-    const origin = process.env.WSP_WORKSPACE_ORIGIN
     await app.goto(`${origin}/resume-builder/?theme=dark`)
     await app.locator('#startup-status').waitFor({ state: 'hidden', timeout: 30000 })
     await app.waitForFunction(() => localStorage.getItem('ai-resume-builder:team-demo:v1') !== null)
@@ -122,8 +128,9 @@ try {
         }
       })
       assert.ok(message.text.includes('Please help improve'))
-      // Row Tint and Ink from src/index.css (embedded.css mirrors them; check-design-tokens.mjs).
-      assert.equal(message.background, theme === 'dark' ? 'rgb(42, 48, 55)' : 'rgb(238, 241, 244)')
+      // Light Row Tint, dark Tab (#23324d) and Ink from src/index.css (embedded.css mirrors them;
+      // check-design-tokens.mjs).
+      assert.equal(message.background, theme === 'dark' ? 'rgb(35, 50, 77)' : 'rgb(238, 241, 244)')
       assert.equal(message.ink, theme === 'dark' ? 'rgb(230, 233, 237)' : 'rgb(31, 36, 43)')
       assert.equal(await app.locator('#coach-input').inputValue(), 'Unsent draft remains here.')
       await app.screenshot({ path: `/tmp/wsp-contrast-${theme}.png` })

@@ -262,6 +262,23 @@ describe('the store', () => {
     expect(result.current.postings.map((p) => p.firm)).toEqual(['Citi'])
   })
 
+  test('a warming gateway is asked at most 15 times, then again when the tab comes back', async () => {
+    const warming = () =>
+      new Response(JSON.stringify({ sources: [source('Citi', { updatedAt: 0 })], jobs: [] }))
+    const fetch = vi.fn().mockImplementation(async () => warming())
+    vi.stubGlobal('fetch', fetch)
+    const { useJobFeeds } = await load()
+    renderHook(() => useJobFeeds())
+    await act(() => vi.advanceTimersByTimeAsync(20 * 20_000))
+    expect(fetch).toHaveBeenCalledTimes(15)
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(fetch).toHaveBeenCalledTimes(16)
+  })
+
   test('a failed request is reported, keeps a valid cache and is retried', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const good = readFeeds(response, now).postings[0]

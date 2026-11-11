@@ -232,15 +232,16 @@ export function SearchDialog({
             aria-label="Results"
             className="min-h-0 overflow-y-auto overscroll-contain p-2"
           >
-            {groups.map(([label, group]) => (
+            {groups.map(([label, group], g) => (
+              // By index: a label like "Study sessions" has a space, which would split the reference
               <div
                 key={label}
                 role="group"
-                aria-labelledby={`${id}-${label}`}
+                aria-labelledby={`${id}-group-${g}`}
                 className="not-first:mt-2"
               >
                 <div
-                  id={`${id}-${label}`}
+                  id={`${id}-group-${g}`}
                   className="flex items-baseline gap-1.5 px-2.5 pt-1.5 pb-1 text-[13px] font-medium text-muted"
                 >
                   {label}

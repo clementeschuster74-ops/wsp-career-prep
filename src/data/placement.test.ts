@@ -67,6 +67,12 @@ describe('placement test', () => {
     expect(rest.every((x) => of(x.id).dropped)).toBe(true)
     expect(items.filter((i) => chapterOf(i.question) !== topic).some((i) => i.dropped)).toBe(false)
   })
+
+  it("doesn't count answers given after the test ended", () => {
+    const test: Placement = { role: ROLE, items: ids, startedAt: 1, finishedAt: 5, byRules: 0 }
+    const items = testItems(test, { [ids[0]]: wrong(9) })
+    expect(items[0].result).toBeNull()
+  })
 })
 
 describe('placement labels', () => {

@@ -69,7 +69,7 @@ export const PLAN_PATH = `${PAGE_PATH['report-card']}?plan`
 
 // Home's old addresses (it was Progress, and before that the Report Card and Focus Areas), each
 // with what came after it: /progress/test is /home/test. Home's old Your path is Path now.
-const OLD_HOME = /^\/(?:progress|report-card|focus-areas)(?=\/|$)/
+const OLD_HOME = /^\/(?:progress|report-card|focus-areas)(?=[/?#]|$)/
 const OLD_PATH = /^\/home\/path(?=[?#]|$)/
 export function movedHome(url: string) {
   const moved = url.replace(OLD_HOME, PAGE_PATH['report-card']).replace(OLD_PATH, PATH_PATH)
@@ -113,7 +113,7 @@ const SLUG_TOPIC = Object.fromEntries(
 
 export const topicSlug = (t: Chapter | 'all') => (t === 'all' ? 'all' : TOPIC_SLUG[t])
 export const topicFromSlug = (slug: string | null): Chapter | 'all' | null =>
-  slug === 'all' ? 'all' : (slug && SLUG_TOPIC[slug]) || null
+  slug === 'all' ? 'all' : slug && Object.hasOwn(SLUG_TOPIC, slug) ? SLUG_TOPIC[slug] : null
 
 // What the Question Bank list is showing. A bare /questions opens on All questions: there `topic` is the topic shown (null when the URL doesn't say, so a question link without
 // one can default to the question's own topic).

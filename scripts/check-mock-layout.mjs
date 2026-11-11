@@ -2,9 +2,14 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
-assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname), 'Local verification only')
 const source =
   process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
 const { chromium } = await import(
@@ -88,8 +93,8 @@ try {
       const background = () => card.evaluate((el) => getComputedStyle(el).backgroundColor)
       assert.equal(
         await background(),
-        theme === 'dark' ? 'rgb(34, 40, 48)' : 'rgba(0, 0, 0, 0)',
-        'Dark recommendations are visible before hover; light styling stays unchanged',
+        theme === 'dark' ? 'rgb(16, 28, 49)' : 'rgb(255, 255, 255)',
+        'Recommendations are Card-token cards before hover in both themes',
       )
       if (theme === 'dark') {
         const a = await box(card),
@@ -110,7 +115,7 @@ try {
       )
       assert.equal(
         await background(),
-        theme === 'dark' ? 'rgb(42, 48, 55)' : 'rgb(238, 241, 244)',
+        theme === 'dark' ? 'rgb(23, 39, 65)' : 'rgb(238, 241, 244)',
         'Hover retains distinct feedback',
       )
       await page.mouse.move(0, 0)
@@ -139,8 +144,8 @@ try {
       const answer = page.getByRole('textbox', { name: 'Your answer', exact: true })
       await answer.fill('Synthetic unsent saved interview draft')
       const mockUrl = page.url()
-      // Back lands on Sessions with Mock interview picked, where Jump back in reopens it
-      await page.getByRole('button', { name: 'Back to Sessions', exact: true }).click()
+      // Back lands on Study with Mock interview picked, where Jump back in reopens it
+      await page.getByRole('button', { name: 'Back to Study', exact: true }).click()
       await page.getByRole('button', { name: 'Session type: Mock interview' }).waitFor()
       const resume = page
         .getByRole('region', { name: 'Jump back in' })
@@ -192,7 +197,7 @@ try {
       )
       await noOverflow(page)
       if (width === 896) await page.screenshot({ path: `${output}/ask-${label}.png` })
-      for (const route of ['questions', 'progress']) {
+      for (const route of ['questions', 'home']) {
         await page.goto(`${app}#/${route}`)
         const sharedRole = await roleControl(page)
         await sharedRole.selectOption(selected)

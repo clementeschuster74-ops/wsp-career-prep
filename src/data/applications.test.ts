@@ -142,6 +142,21 @@ test("a change starts from what's saved, so another tab's entries stay", async (
   expect(currentApplications().map((a) => a.firm)).toEqual(['Goldman Sachs', 'Lazard', 'Evercore'])
 })
 
+test("after a failed save the next change keeps the one that wasn't saved, and says so", async () => {
+  localStorage.removeItem(KEY)
+  const { saveApplication, currentApplications, applicationsSaved } = await load()
+  const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('QuotaExceededError')
+  })
+  saveApplication(draft)
+  expect(applicationsSaved()).toBe(false)
+  setItem.mockRestore()
+  saveApplication({ ...draft, firm: 'Evercore' })
+  expect(applicationsSaved()).toBe(true)
+  expect(currentApplications().map((a) => a.firm)).toEqual(['Goldman Sachs', 'Evercore'])
+  expect(JSON.parse(localStorage.getItem(KEY)!).items).toHaveLength(2)
+})
+
 test('a star is kept when on; old entries load without one and a malformed one is dropped, not the entry', async () => {
   localStorage.setItem(
     KEY,

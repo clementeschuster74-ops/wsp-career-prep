@@ -2,14 +2,19 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 
 const source =
   process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
 const { chromium } = await import(
   pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs'))
 )
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
-assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname))
 function contrast(first, second) {
   const luminance = (color) => {
     assert.match(color, /^rgb\(/, 'Contrast check expects opaque computed RGB colors')

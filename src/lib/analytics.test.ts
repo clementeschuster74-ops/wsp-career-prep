@@ -96,3 +96,19 @@ test('a refusal rests sending for 10 minutes', async () => {
   flush()
   expect(fetch).toHaveBeenCalledTimes(2)
 })
+
+test('tracking still works over plain http, where crypto.randomUUID is missing', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 202 }))
+  vi.stubGlobal('fetch', fetch)
+  vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) })
+  const { track, flush } = await tracker()
+  expect(() => track({ name: 'ai', detail: 'study' })).not.toThrow()
+  flush()
+  const body = JSON.parse(
+    (fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string,
+  )
+  expect(body.visitor).toMatch(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+  )
+  expect(body.events[0].id).toBeTruthy()
+})

@@ -19,6 +19,8 @@
     document.querySelector('.coach-stop:not(:disabled)')?.click()
     if (now) voiceUnsubscribe?.()
     if (voice && voice.getSnapshot().status !== 'closing') voice.end('hidden', now)
+    // A reply being read aloud stops too: it mustn't play on after leaving the Coach.
+    window.speechSynthesis?.cancel()
   }
   // The recorder (dictation) as in the app's own composer (src/components/shared/AIComposer.tsx): it
   // takes the whole bar (coach/embedded.css) with Cancel at its left and the app's waveform, Stop
@@ -336,31 +338,39 @@
     await wait(() => !document.querySelector('.coach-session .coach-stop'), 120000)
     const draft = composerField()?.value ?? ''
     const before = last('user')
-    fill(composerField(), said)
-    ;(
-      await wait(() => {
-        const send = composerSend()
-        return send && !send.disabled && send
-      }, 2000)
-    ).click()
-    // The answer to this message only: if the student opens another chat, voice says it couldn't
-    // reach the Coach rather than that chat's answer.
-    const asked = await wait(() => last('user') !== before && last('user'), 5000)
-    const reply = await wait(() => {
-      if (!asked.isConnected) return 'gone'
-      const answer = last('assistant')
-      return (
-        answer &&
-        asked.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING &&
-        answer.dataset.status !== 'streaming' &&
-        !document.querySelector('.coach-session .coach-stop') &&
-        answer
-      )
-    }, 120000)
-    // The draft comes back, ahead of anything typed meanwhile (not into another chat's field).
-    const field = composerField()
-    if (draft && field && reply !== 'gone')
-      fill(field, field.value.trim() ? `${draft} ${field.value.trim()}` : draft)
+    let reply = null
+    try {
+      fill(composerField(), said)
+      ;(
+        await wait(() => {
+          const send = composerSend()
+          return send && !send.disabled && send
+        }, 2000)
+      ).click()
+      // The answer to this message only: if the student opens another chat, voice says it couldn't
+      // reach the Coach rather than that chat's answer.
+      const asked = await wait(() => last('user') !== before && last('user'), 5000)
+      reply = await wait(() => {
+        if (!asked.isConnected) return 'gone'
+        const answer = last('assistant')
+        return (
+          answer &&
+          asked.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING &&
+          answer.dataset.status !== 'streaming' &&
+          !document.querySelector('.coach-session .coach-stop') &&
+          answer
+        )
+      }, 120000)
+    } finally {
+      // The draft comes back, ahead of anything typed meanwhile (not into another chat's field),
+      // whether the turn went through or was cut off (voice ended, no answer in time). A turn that
+      // never sent leaves the spoken words in the field: they give way to the draft.
+      const field = composerField()
+      const typed = field?.value.trim() ?? ''
+      const rest = typed === said.trim() ? '' : typed
+      const back = draft && rest ? `${draft} ${rest}` : draft || rest
+      if (field && reply !== 'gone' && back !== field.value) fill(field, back)
+    }
     return reply === 'gone'
       ? ''
       : (reply.querySelector('.coach-rich-text') ?? reply).innerText.trim()

@@ -119,14 +119,19 @@ export async function endpoint<T>(
         ? error(413, 'bad_request')
         : error(502, 'ai_unavailable')
   }
-  if (!response.ok && !response.headers.has('X-Request-Id')) {
-    const value = (await response.json()) as Record<string, unknown>
-    response = new Response(JSON.stringify({ ...value, requestId: id }), {
-      status: response.status,
-      headers: response.headers,
-    })
+  // Nothing here may skip finish(), which frees the in-flight slot.
+  try {
+    if (!response.ok && !response.headers.has('X-Request-Id')) {
+      const value = (await response.clone().json()) as Record<string, unknown>
+      response = new Response(JSON.stringify({ ...value, requestId: id }), {
+        status: response.status,
+        headers: response.headers,
+      })
+    }
+    response.headers.set('X-Request-Id', id)
+  } catch {
+    // A body that isn't JSON, or headers that can't change: it goes as it is.
   }
-  response.headers.set('X-Request-Id', id)
   finish(response.status)
   return response
 }
@@ -144,5 +149,6 @@ export function failureReason(cause: unknown): string {
   const code = (cause.cause as { code?: unknown } | undefined)?.code
   if (typeof code === 'string') return `network ${code}`
   if (cause instanceof SyntaxError) return 'invalid reply'
-  return cause.message.slice(0, 120)
+  // The error's kind, never its message: an invalid Authorization header is quoted in it, key too.
+  return cause.name.slice(0, 40)
 }

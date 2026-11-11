@@ -392,7 +392,7 @@ export function QuestionBank({
   const browsingFor = (set: (patch: Partial<QuestionView>) => void): Browsing => ({
     scope: chapter ?? ALL,
     filters: [
-      ...(view.concept && CONCEPTS[view.concept]
+      ...(view.concept && Object.hasOwn(CONCEPTS, view.concept)
         ? [
             {
               key: 'concept',
@@ -480,6 +480,20 @@ export function QuestionBank({
 
   const listFor = (t: Chapter) => topicQuestions(t).filter((x) => matches(x) && visible(x))
 
+  // From All questions, the topic as filtered when the question opened, frozen while questions are
+  // open: drilling or starring under a filter (say Shaky) doesn't reshuffle Previous and Next. A new
+  // filter, sort or topic rebuilds it.
+  const browseParams = new URLSearchParams(params)
+  browseParams.delete('drill')
+  const browseKey = browseParams.toString()
+  const browsed = useMemo(
+    () => (open ? chapters.flatMap((c) => order(listFor(c))) : []),
+    // Frozen: only a new list rebuilds it. `own`: an own question edited while open is a new
+    // object, so the list takes the new one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [!!open, browseKey, role, own],
+  )
+
   // A sealed drill (opened from somewhere, `from`): just its set, in the order it started in,
   // whatever filters the address carries.
   const sealedList = run?.numbers
@@ -514,20 +528,15 @@ export function QuestionBank({
   }
 
   if (open) {
-    // From All questions, Previous and Next walk the topic as filtered. The open question stays
-    // in its own list, even if it no longer matches (say it was unstarred while browsing starred
-    // ones), so they keep their place.
+    // From All questions, Previous and Next walk the topic as filtered when the question opened
+    // (`browsed`), so they keep their place even when a question stops matching.
     // From a study set, they walk the set in its order (unless the question has left it).
-    const set = view.set ? progress.sets[view.set] : undefined
+    const set =
+      view.set && Object.hasOwn(progress.sets, view.set) ? progress.sets[view.set] : undefined
     const inSet = set ? questionsByIds(set.items) : []
     const fromSet = inSet.some((x) => x.id === open.id)
-    const keep = (x: Question) => x.id === open.id || (matches(x) && visible(x))
     const fromMine = !fromSet && mineView
-    const listed = fromSet
-      ? inSet
-      : fromMine
-        ? own
-        : chapters.flatMap((c) => order(topicQuestions(c).filter(keep)))
+    const listed = fromSet ? inSet : fromMine ? own : browsed
     // A link whose topic isn't the question's own (a weak spot's concept spans topics) still opens it.
     const list = listed.includes(open) ? listed : [open, ...listed]
     const go = (x: Question, patch: Partial<QuestionView> = {}, keepState = true) => {

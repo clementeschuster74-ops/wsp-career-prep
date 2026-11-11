@@ -62,6 +62,8 @@ describe('session limits', () => {
     vi.advanceTimersByTime(13 * 60_000 + 1000)
     expect(voice.getSnapshot().notice).toBe('About 2 minutes left in this voice session')
     vi.advanceTimersByTime(2 * 60_000)
+    expect(voice.getSnapshot()).toMatchObject({ status: 'closing', endReason: 'limit' })
+    vi.advanceTimersByTime(15_000)
     expect(voice.getSnapshot()).toMatchObject({ status: 'ended', endReason: 'limit' })
   })
 
@@ -69,7 +71,12 @@ describe('session limits', () => {
     const voice = started()
     vi.advanceTimersByTime(4 * 60_000)
     expect(voice.getSnapshot().status).toBe('listening')
-    vi.advanceTimersByTime(IDLE_SECONDS * 1000)
+    vi.advanceTimersByTime(IDLE_SECONDS * 1000 - 4 * 60_000 + 200)
+    // A graceful close: the timer ticking on doesn't cut its 15 seconds short.
+    expect(voice.getSnapshot()).toMatchObject({ status: 'closing', endReason: 'idle' })
+    vi.advanceTimersByTime(14_000)
+    expect(voice.getSnapshot().status).toBe('closing')
+    vi.advanceTimersByTime(1_000)
     expect(voice.getSnapshot()).toMatchObject({ status: 'ended', endReason: 'idle' })
   })
 })
@@ -471,7 +478,7 @@ describe('a live session', () => {
     expect(voice.getSnapshot().status).toBe('listening')
     voice.setMuted(false)
     vi.advanceTimersByTime(IDLE_SECONDS * 1000 + 500)
-    expect(voice.getSnapshot()).toMatchObject({ status: 'ended', endReason: 'idle' })
+    expect(voice.getSnapshot()).toMatchObject({ status: 'closing', endReason: 'idle' })
   })
 
   test('unmounting releases the microphone at once', () => {

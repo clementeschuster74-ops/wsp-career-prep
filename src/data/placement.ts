@@ -91,7 +91,7 @@ export function selectTest(role: Role, drills: Record<string, DrillRecord>, size
 export type TestItem = {
   question: Question
   topic: Chapter
-  // How its answer went, once it's scored (the first drill since the test started).
+  // How its answer went, once it's scored (the first drill while the test was open).
   result: TestResult | null
   // Dropped: the topic's first two answers were both wrong, so it needs studying, not more testing.
   dropped: boolean
@@ -101,7 +101,10 @@ export function testItems(test: Placement, drills: Record<string, DrillRecord>):
   const items = test.items.flatMap((id) => {
     const question = questionById(id)
     if (!question) return []
-    const answer = drills[id]?.attempts?.find((a) => a.at >= test.startedAt)
+    // Answers after the test ended are practice, not the test's.
+    const answer = drills[id]?.attempts?.find(
+      (a) => a.at >= test.startedAt && (!test.finishedAt || a.at <= test.finishedAt),
+    )
     return [
       { question, topic: chapterOf(question), result: answer ? resultOf(answer.verdict) : null },
     ]
