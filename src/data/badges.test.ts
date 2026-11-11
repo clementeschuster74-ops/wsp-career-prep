@@ -71,7 +71,12 @@ test('a recorded badge stays earned when its check no longer passes', () => {
 test('streaks count practice, finished mocks and finished games on consecutive days', () => {
   const now = new Date(2026, 9, 8, 9).getTime()
   const at = (day: number) => new Date(2026, 9, day, 10).getTime()
-  const mock = { done: true, updatedAt: at(6), rounds: [], setup: {} } as unknown as MockInterview
+  const mock = {
+    done: true,
+    updatedAt: at(6),
+    rounds: [{ turns: [], answers: [{ score: 6 }] }],
+    setup: {},
+  } as unknown as MockInterview
   const p: Progress = {
     ...blank,
     drills: {
@@ -176,4 +181,30 @@ test('Superday Survivor and Flawless Mock come from finished mocks', () => {
   expect(short).toContain('first-mock')
   expect(short).not.toContain('superday')
   expect(short).not.toContain('flawless-mock')
+  // Ended before any answer: nothing earned
+  const empty = ids({ ...blank, mocks: { m: mock({}, []) } })
+  expect(empty).not.toContain('first-mock')
+  expect(empty).not.toContain('superday')
+  const days = badgeStatus({ ...blank, mocks: { m: mock({}, []) } }, IB, 1).find(
+    (b) => b.id === 'streak-3',
+  )!
+  expect(days.have).toBe(0)
+})
+
+test('7-Day Puzzler counts the days played, not the puzzles’ dates', () => {
+  const played = (day: number, puzzle: string) => [
+    `group-it:${puzzle}`,
+    { at: new Date(2026, 8, day, 10).getTime(), solved: true, mistakes: 1 },
+  ]
+  // Seven old puzzles caught up in one day is one day played
+  const oneDay = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((d) => played(10, `2026-09-0${d}`)))
+  const now = new Date(2026, 8, 11).getTime()
+  const puzzler = (games: Progress['games']) =>
+    badgeStatus({ ...blank, games }, IB, now).find((b) => b.id === 'daily-puzzler')!
+  expect(puzzler(oneDay)).toMatchObject({ earned: false, have: 1 })
+  // Seven days in a row, each on a puzzle from a month apart
+  const week = Object.fromEntries(
+    [3, 4, 5, 6, 7, 8, 9].map((d, i) => played(d, `2026-0${i + 1}-15`)),
+  )
+  expect(puzzler(week).earned).toBe(true)
 })

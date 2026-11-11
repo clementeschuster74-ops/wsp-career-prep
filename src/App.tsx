@@ -10,7 +10,9 @@ import { Applications } from '@/components/applications/Applications'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
 import { CoachStart } from '@/components/coach/CoachStart'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
+import { secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
+import { SaveNotice } from '@/components/shared/SaveNotice'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
@@ -27,6 +29,7 @@ import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
 import { navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
+import { cn } from '@/lib/utils'
 
 // The Question Bank carries ~2,000 questions, so it loads only when opened.
 const QuestionBank = lazy(() =>
@@ -121,7 +124,8 @@ export default function App() {
     setSessionKey((k) => k + 1)
     window.scrollTo(0, 0)
   }
-  const current = PAGES.find((p) => p.id === sidebarPage)!
+  // Undefined on a page outside the sidebar (Path, the owner's Command Center)
+  const current = PAGES.find((p) => p.id === sidebarPage)
   // /sessions is the study library: what's in progress, For you and finished, then every session a
   // topic at a time, with a Status filter. An older link's show=in-progress (etc.) is that status.
   const statusFilter: LessonStatus | null =
@@ -181,9 +185,47 @@ export default function App() {
       play(main.current, [{ opacity: 0 }, { opacity: 1 }])
     shown.current = view
   }, [view])
+  // Each sidebar page names the tab; Home (and a page outside the sidebar) is the app's own name.
+  const title =
+    current && sidebarPage !== 'report-card'
+      ? `${current.label} · Wall Street Prep Interview Prep`
+      : 'Wall Street Prep Interview Prep'
+  useEffect(() => {
+    document.title = title
+  }, [title])
+  // A move to another sidebar page is read out by name, as a page load would be. Focus stays put:
+  // pages take focus themselves when nothing has it (document.body), which moving it would stop.
+  const announcer = useRef<HTMLParagraphElement>(null)
+  const announcedPage = useRef(sidebarPage)
+  useEffect(() => {
+    if (announcedPage.current === sidebarPage) return
+    announcedPage.current = sidebarPage
+    if (announcer.current) announcer.current.textContent = current?.label ?? ''
+  }, [sidebarPage, current])
+  // "Skip to content" focuses <main>, which is focusable only until focus leaves it: a <main> that
+  // stayed focusable would take focus on every click inside it.
+  const skip = () => {
+    const el = main.current
+    if (!el) return
+    el.tabIndex = -1
+    el.addEventListener('blur', () => el.removeAttribute('tabindex'), { once: true })
+    el.focus()
+  }
 
   return (
     <div className="app-shell flex min-h-screen">
+      {/* Focuses the workspace rather than linking to #main: the single-file build routes by hash */}
+      <button
+        type="button"
+        onClick={skip}
+        className={cn(
+          secondaryButton,
+          // not-sr-only clears padding; the pill's comes back on focus
+          'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3.5',
+        )}
+      >
+        Skip to content
+      </button>
       <Sidebar
         page={sidebarPage}
         // AI Coach always opens on its start screen; the other pages pick up where you were.
@@ -193,6 +235,8 @@ export default function App() {
         onNewConversation={newConversation}
       />
       <BadgeWatcher />
+      <SaveNotice />
+      <p ref={announcer} aria-live="polite" className="sr-only" />
       {searching && (
         <SearchDialog
           onClose={() => setSearching(false)}
@@ -216,7 +260,8 @@ export default function App() {
       )}
       <main
         ref={main}
-        className="app-workspace relative min-w-0 flex-1 px-6"
+        id="main"
+        className="app-workspace relative min-w-0 flex-1 px-6 outline-none!"
         data-ask={askActive || undefined}
       >
         {mockVisited && (
@@ -277,8 +322,8 @@ export default function App() {
           )
         ) : page !== 'coaching' ? (
           <PlaceholderPage
-            title={current.label}
-            icon={current.icon}
+            title={current!.label}
+            icon={current!.icon}
             message={page === 'books' ? 'No books loaded' : undefined}
           />
         ) : (

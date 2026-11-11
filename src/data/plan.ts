@@ -1,7 +1,7 @@
 import { ownerFetch } from '@/lib/ownerFetch'
 import { withLearner } from '@/lib/withLearner'
 import { useSyncExternalStore } from 'react'
-import { dayKey, startOfDay } from './activity'
+import { dayKey, mockFinished, startOfDay } from './activity'
 import { MOCKS, mockKindOf, mockProgress, MOCK_NAME, setQuestions } from './behavioral'
 import { CHAPTER_SHORT, technicalChaptersFor, type Chapter, type Role } from './curriculum'
 import { focusAreas } from './focus'
@@ -328,7 +328,7 @@ export function weekItems(plan: StudyPlan, week: number, progress: Progress): Pl
       kind: 'mock' as const,
       id: k,
       done: Object.values(progress.mocks).some(
-        (m) => m.done && mockKindOf(m) === k && since(m.updatedAt),
+        (m) => mockFinished(m) && mockKindOf(m) === k && since(m.updatedAt),
       ),
     })),
   ]

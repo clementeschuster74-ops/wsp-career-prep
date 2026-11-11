@@ -71,6 +71,10 @@ export type Progress = {
   // Daily brain teasers finished, keyed "<game>:<YYYY-MM-DD>" (data/games); the first result for a
   // day stays.
   games: Record<string, GameResult>
+  // How much was practiced each local day ("YYYY-MM-DD"), counted as it happens: drills and quick
+  // checks keep only their latest times, so the days can't all be worked out from those later
+  // (data/activity). Missing from progress saved before it was counted.
+  activity?: Record<string, { answered: number; concepts: number }>
 }
 export type GameResult = { at: number; solved: boolean; mistakes: number }
 
@@ -237,10 +241,13 @@ function readMine(x: unknown): Record<string, MyQuestion> {
   }
   return out
 }
+// A typed note is capped at LIMITS.note, but merged questions' notes are joined whole (up to six
+// questions' worth), so a saved note may run longer.
+const NOTE_KEPT = LIMITS.note * 10
 const readNotes = (x: unknown) =>
   Object.fromEntries(
     Object.entries(record(x))
-      .map(([id, n]) => [id, text(n, LIMITS.note)])
+      .map(([id, n]) => [id, text(n, NOTE_KEPT)])
       .filter(([, n]) => n.trim()),
   )
 function readSets(x: unknown): Record<string, StudySet> {
@@ -367,6 +374,9 @@ const mock = (raw: unknown): raw is MockInterview => {
         optional(c.at, number)
       )
     }) &&
+    // The interview page reads the last round.
+    Array.isArray(x.rounds) &&
+    x.rounds.length > 0 &&
     list(x.rounds, (v) => {
       const r = record(v)
       return (
@@ -501,10 +511,7 @@ function moveMerged(p: Progress): Progress {
     if (p.tags[id]) tags[to] ??= p.tags[id]
     if (p.focus[id]) focus[to] = Math.max(focus[to] ?? 0, p.focus[id])
     const note = p.notes[id]
-    if (note) {
-      const joined = notes[to] ? `${notes[to]}\n\n${note}` : note
-      notes[to] = joined.length > LIMITS.note ? `${joined.slice(0, LIMITS.note - 1)}…` : joined
-    }
+    if (note) notes[to] = notes[to] ? `${notes[to]}\n\n${note}` : note
     for (const field of [starred, tags, focus, notes]) delete field[id]
   }
   return {
@@ -561,7 +568,20 @@ function readRaw(saved: Record<string, unknown>): Progress {
     log: readLog(saved.log),
     badges: keyed(saved.badges, badgeId, badge),
     games: keyed(saved.games, gameKey, gameResult),
+    ...activityOf(saved.activity),
   }
+}
+// Each day's counts, keeping only well-formed days; none at all leaves the field out.
+function activityOf(x: unknown): Pick<Progress, 'activity'> {
+  const activity = keyed(x, day, (raw): raw is { answered: number; concepts: number } => {
+    const d = record(raw)
+    return revision(d.answered) && revision(d.concepts)
+  })
+  const days = Object.entries(activity).map(([key, d]) => [
+    key,
+    { answered: d.answered, concepts: d.concepts },
+  ])
+  return days.length ? { activity: Object.fromEntries(days) } : {}
 }
 
 type Sync = { revision: number; reset: number; deleted: Record<string, number> }
@@ -591,9 +611,10 @@ function load(): Store | undefined {
     }
   } catch {
     // Text that won't parse is set aside before the next write replaces it, as applications.ts does.
+    // The first copy stays: a later bad read must not replace it.
     if (raw)
       try {
-        localStorage.setItem(`${KEY}-unreadable`, raw)
+        if (localStorage.getItem(UNREADABLE) === null) localStorage.setItem(UNREADABLE, raw)
       } catch {
         // Nowhere to keep it.
       }
@@ -601,7 +622,27 @@ function load(): Store | undefined {
     return undefined
   }
 }
+// The copy of saved progress that couldn't be read, until the student downloads or discards it.
+const UNREADABLE = `${KEY}-unreadable`
+export function unreadableCopy(): string | null {
+  try {
+    return localStorage.getItem(UNREADABLE)
+  } catch {
+    return null
+  }
+}
+export function discardUnreadableCopy() {
+  try {
+    localStorage.removeItem(UNREADABLE)
+  } catch {
+    // Storage is blocked: there is no copy to remove.
+  }
+}
 let committed = load() ?? { progress: EMPTY, sync: freshSync() }
+// The latest state read from or written to disk (or the empty one, when nothing readable was
+// there): what the next write builds on when nothing readable is on disk, and the revision new
+// changes have seen.
+let basis = committed
 let progress = committed.progress
 const listeners = new Set<() => void>()
 type Change = {
@@ -611,8 +652,18 @@ type Change = {
   deleteStamps?: Map<string, { revision?: number }>
   apply: (p: Progress, sync: Sync, seen: number) => Progress
   reset?: boolean
+  // Kept only once written (a new own question takes its id from what's on disk then); a failed
+  // write over a readable disk drops it instead of keeping it to replay.
+  mustSave?: boolean
+  dropped?: boolean
 }
 const pending: Change[] = []
+// Changes committed here whose write failed, oldest first. A later commit or another tab's save
+// replays them on the disk's new state, so a write that works saves them too without losing
+// another tab's. Invariant, kept by commit and storageChanged: while the disk's revision is still
+// basis's, `committed` is this list replayed on `basis`, so a commit then needn't replay it.
+const unsaved: Change[] = []
+let failed = false
 let lastReset: { revision?: number } | undefined
 const deletedEntities = new Map<string, { revision?: number }>()
 const entityFields = ['mine', 'conversations', 'mocks', 'sets'] as const
@@ -632,7 +683,6 @@ const recordFields = [
 const localDeletions = new Map<string, { revision?: number }>()
 const deletedSince = (sync: Sync, path: string, seen: number, observed: typeof localDeletions) =>
   (sync.deleted[path] ?? 0) > Math.max(seen, observed.get(path)?.revision ?? 0)
-let memoryOnly = false
 const notify = () => listeners.forEach((l) => l())
 const seenBy = (change: Change) => Math.max(change.base, change.afterReset?.revision ?? 0)
 function apply(change: Change, store: Store): Store {
@@ -648,6 +698,15 @@ function apply(change: Change, store: Store): Store {
     sync.deleted = {}
   }
   return { progress: change.apply(store.progress, sync, seen), sync }
+}
+// Applies a change for a write, stamping the revisions its reset and deletions got. A replay after
+// a failed write stamps them again, so the changes after it still count as having seen them.
+function stamped(store: Store, change: Change): Store {
+  const next = apply(change, store)
+  if (change.resetStamp) change.resetStamp.revision = next.sync.revision
+  for (const [path, stamp] of change.deleteStamps ?? [])
+    if (next.sync.deleted[path] === next.sync.revision) stamp.revision = next.sync.revision
+  return next
 }
 // Reader memoization (including own-question identity and weak lessons) depends on unchanged
 // branches retaining their references across optimistic updates and storage-event reloads.
@@ -675,6 +734,7 @@ function share(next: Progress): Progress {
     'log',
     'badges',
     'games',
+    'activity',
   ] as const)
     keep(key)
   return same ? progress : out
@@ -696,21 +756,26 @@ function transact(change: Change, optimistic = true): Promise<void> {
   const commit = () => {
     // The lock covers read, conflict resolution, ID allocation and the single durable write.
     const disk = load()
-    const current = memoryOnly ? committed : (disk ?? committed)
-    committed = apply(change, current)
-    if (change.resetStamp) change.resetStamp.revision = committed.sync.revision
-    for (const [path, stamp] of change.deleteStamps ?? [])
-      if (committed.sync.deleted[path] === committed.sync.revision)
-        stamp.revision = committed.sync.revision
+    const moved = !!disk && disk.sync.revision !== basis.sync.revision
+    if (disk) basis = disk
+    const before = moved ? unsaved.reduce(stamped, basis) : unsaved.length ? committed : basis
+    committed = stamped(before, change)
     try {
-      // After a rejected write, keep this tab's memory rather than overwrite another tab on recovery.
-      if (!memoryOnly)
-        localStorage.setItem(
-          KEY,
-          JSON.stringify({ ...committed.progress, v: 2, _sync: committed.sync }),
-        )
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({ ...committed.progress, v: 2, _sync: committed.sync }),
+      )
+      unsaved.length = 0
+      basis = committed
+      failed = false
     } catch {
-      memoryOnly = true
+      // Kept to replay on the disk's next state. A new own question is dropped unless nothing on
+      // disk is readable (storage blocked for every tab): then it is kept like the rest.
+      if (disk && change.mustSave) {
+        committed = before
+        change.dropped = true
+      } else unsaved.push(change)
+      failed = true
       unavailable()
     }
     pending.splice(pending.indexOf(change), 1)
@@ -720,11 +785,9 @@ function transact(change: Change, optimistic = true): Promise<void> {
     commit()
     return Promise.resolve()
   }
+  // A disabled lock API writes unlocked, as without one.
   return navigator.locks.request(KEY, commit).catch(() => {
-    // A disabled lock API has the same in-tab fallback as unavailable storage.
-    memoryOnly = true
-    unavailable()
-    commit()
+    if (pending.includes(change)) commit()
   })
 }
 const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b)
@@ -749,7 +812,7 @@ function update(next: Progress, reset = false, deletedMine?: string) {
   }
   const change: Change = {
     deleteStamps,
-    base: committed.sync.revision,
+    base: basis.sync.revision,
     afterReset: lastReset,
     reset,
     apply: (latest, sync, seen) => {
@@ -863,6 +926,20 @@ function update(next: Progress, reset = false, deletedMine?: string) {
         return !field || !blocked(path) || accepted.has(path)
       })
       out.log = [...latest.log, ...added].slice(-KEEP_LOG)
+      // Practice counts add up: this tab's new practice goes on top of another tab's.
+      const activity = { ...latest.activity }
+      for (const [key, d] of Object.entries(next.activity ?? {})) {
+        const was = before.activity?.[key],
+          have = activity[key]
+        const answered = d.answered - (was?.answered ?? 0),
+          concepts = d.concepts - (was?.concepts ?? 0)
+        if (answered || concepts)
+          activity[key] = {
+            answered: Math.max(0, (have?.answered ?? 0) + answered),
+            concepts: Math.max(0, (have?.concepts ?? 0) + concepts),
+          }
+      }
+      out.activity = activity
       if (deletedMine) {
         sync.deleted[`mine:${deletedMine}`] = sync.revision
         for (const field of ['mine', 'notes', 'starred', 'tags', 'drills', 'focus']) {
@@ -884,12 +961,13 @@ function update(next: Progress, reset = false, deletedMine?: string) {
   void transact(change)
 }
 
+// Another tab saved: show its state, with this tab's unsaved changes replayed on it.
 function storageChanged(event: StorageEvent) {
   if (event.key !== KEY && event.key !== null) return
-  if (memoryOnly) return
   const disk = load()
-  if (!disk || disk.sync.revision < committed.sync.revision) return
-  committed = disk
+  if (!disk || disk.sync.revision < basis.sync.revision) return
+  basis = disk
+  committed = unsaved.reduce(stamped, disk)
   publish()
 }
 if (typeof window !== 'undefined') {
@@ -901,6 +979,18 @@ if (typeof window !== 'undefined') {
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
+}
+
+// A local calendar day as YYYY-MM-DD (data/activity counts practice by it).
+export const dayKey = (t: number) => {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+// The day counts with one more answer or concept today.
+function practiced(kind: 'answered' | 'concepts') {
+  const key = dayKey(Date.now())
+  const today = progress.activity?.[key] ?? { answered: 0, concepts: 0 }
+  return { activity: { ...progress.activity, [key]: { ...today, [kind]: today[kind] + 1 } } }
 }
 
 // The log with one more action.
@@ -949,6 +1039,7 @@ export function recordSessionConcept(lessonId: string, concept: string, status: 
       ...progress.sessions,
       [lessonId]: { ...was, [concept]: { status, at: Date.now() } },
     },
+    ...practiced('concepts'),
   })
 }
 
@@ -990,6 +1081,7 @@ export function recordDrill(
   update({
     ...progress,
     drills: { ...progress.drills, [id]: { verdict: result.verdict, at, asked, attempts } },
+    ...(attempt.points.length ? practiced('answered') : {}),
   })
 }
 
@@ -1035,7 +1127,8 @@ export function readBackup(json: string): { progress: Progress; savedAt?: string
   } catch {
     file = {}
   }
-  if (file.kind !== BACKUP || file.version !== 1)
+  // A file with no progress in it would restore as a reset.
+  if (file.kind !== BACKUP || file.version !== 1 || record(file.progress) !== file.progress)
     throw new Error('This file isn’t a backup from Wall Street Prep Interview Prep.')
   return { progress: read(record(file.progress)), savedAt: text(file.savedAt, 40) || undefined }
 }
@@ -1046,7 +1139,8 @@ export const noteOf = (id: string): string | undefined => progress.notes[id]
 // A private note on a question; an empty one is removed.
 export function setNote(id: string, note: string) {
   const { [id]: _was, ...rest } = progress.notes
-  const kept = note.slice(0, LIMITS.note)
+  // The limit is for typing: a longer saved note (merged questions' notes, joined) isn't cut.
+  const kept = note.slice(0, Math.max(LIMITS.note, progress.notes[id]?.length ?? 0))
   update({
     ...progress,
     notes: kept.trim() ? { ...rest, [id]: kept } : rest,
@@ -1065,7 +1159,7 @@ export function saveMine(
   let saved = checked
   const observed = new Map(localDeletions)
   const change: Change = {
-    base: committed.sync.revision,
+    base: basis.sync.revision,
     afterReset: lastReset,
     apply: (latest, sync, seen) => {
       const next = Math.max(0, ...Object.keys(latest.mine).map((id) => Number(id.slice(3)))) + 1
@@ -1074,8 +1168,16 @@ export function saveMine(
       if (draft.id && deletedSince(sync, `mine:${id}`, seen, observed)) return latest
       return { ...latest, mine: { ...latest.mine, [id]: saved } }
     },
+    // A new one's id must not move once given: it exists once it's written.
+    ...(draft.id ? {} : { mustSave: true }),
   }
-  return transact(change, false).then(() => saved)
+  return transact(change, false).then(() => {
+    if (change.dropped)
+      throw new Error(
+        'This question couldn’t be saved: this browser’s storage is full. Download a backup, free some space and try again.',
+      )
+    return saved
+  })
 }
 
 // The student's own questions as bank questions (no study session covers them), by number. The
@@ -1218,14 +1320,16 @@ const LENGTH_NAME: Record<string, string> = {
   interview: 'Standard length',
   superday: 'Superday',
 }
-export const mockTitle = (m: MockInterview) =>
-  m.setup.format
-    ? FORMAT_NAME[m.setup.format]
-    : m.setup.list
-      ? m.setup.list.name
-      : m.setup.length === 'superday'
-        ? `Superday · ${MIX_NAME[m.setup.mix]}`
-        : `${m.setup.topics.length ? m.setup.topics.join(', ') : MIX_NAME[m.setup.mix]} · ${LENGTH_NAME[m.setup.length]}`
+// A saved setup may hold an unknown value: it reads as the default.
+const named = (names: Record<string, string>, key: string, fallback: string) =>
+  Object.hasOwn(names, key) ? names[key] : names[fallback]
+export function mockTitle(m: MockInterview) {
+  const mix = named(MIX_NAME, m.setup.mix, 'full')
+  if (m.setup.format) return FORMAT_NAME[m.setup.format]
+  if (m.setup.list) return m.setup.list.name
+  if (m.setup.length === 'superday') return `Superday · ${mix}`
+  return `${m.setup.topics.length ? m.setup.topics.join(', ') : mix} · ${named(LENGTH_NAME, m.setup.length, 'interview')}`
+}
 
 // A new conversation's id and start time.
 export const newConversation = () => ({
@@ -1239,10 +1343,11 @@ export const newConversation = () => ({
 export function progressWriteGuard(id?: string): () => boolean {
   const reset = lastReset,
     deletion = id ? deletedEntities.get(id) : undefined,
-    base = committed.sync.revision
+    base = basis.sync.revision
   return () => {
     if (lastReset !== reset || (id && deletedEntities.get(id) !== deletion)) return false
-    const sync = (memoryOnly ? committed : (load() ?? committed)).sync
+    // While writes fail, this tab's state is the disk's with its unsaved changes replayed on it.
+    const sync = (failed ? committed : (load() ?? committed)).sync
     const seen = Math.max(base, reset?.revision ?? 0)
     return (
       sync.reset <= seen &&
@@ -1257,6 +1362,9 @@ export function progressWriteGuard(id?: string): () => boolean {
 
 export const currentProgress = () => progress
 export const useProgress = () => useSyncExternalStore(subscribe, currentProgress)
+// Whether the latest write failed (storage full or blocked), until one works again.
+export const saveFailed = () => failed
+export const useSaveFailed = () => useSyncExternalStore(subscribe, saveFailed)
 
 // The latest drill's score out of 10, when there is one.
 export function lastScore(record?: DrillRecord) {

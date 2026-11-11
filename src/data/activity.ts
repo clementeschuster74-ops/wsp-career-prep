@@ -1,17 +1,22 @@
 import { outOf10 } from './drill'
-import type { Progress } from './progress'
+import { dayKey, type MockInterview, type Progress } from './progress'
 
-// Practice over time, from the timestamps already saved with progress: every question answered
-// (drills, and mock interview answers, which are saved as drill attempts) and every study concept
-// worked through. Days are local calendar days.
+// Practice over time: every question answered (drills, and mock interview answers, which are saved
+// as drill attempts) and every study concept worked through, by local calendar day. Each day is
+// worked out from the timestamps saved with progress and from the day counts saved as practice
+// happens (progress.activity), whichever is larger: a question keeps only its last few attempts and
+// a concept its latest check, so the timestamps alone lose days, and days from before the counts
+// were saved have only the timestamps.
 
 export type Day = { answered: number; concepts: number }
 
 const DAY = 86_400_000
-export const dayKey = (t: number) => {
-  const d = new Date(t)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+export { dayKey }
+
+// A mock interview that counts as practice: finished, with at least one answer. Ending one before
+// answering anything saves it as done, but nothing was practiced.
+export const mockFinished = (m: Pick<MockInterview, 'done' | 'rounds'>) =>
+  m.done && m.rounds.some((r) => r.answers.length > 0)
 
 // Every practice event: when, and what kind.
 type Event = { at: number; kind: keyof Day }
@@ -34,6 +39,14 @@ function activityByDay(p: Progress) {
     day[e.kind]++
     days.set(key, day)
   }
+  for (const [key, saved] of Object.entries(p.activity ?? {})) {
+    const day = days.get(key) ?? { answered: 0, concepts: 0 }
+    const most = {
+      answered: Math.max(day.answered, saved.answered),
+      concepts: Math.max(day.concepts, saved.concepts),
+    }
+    if (total(most)) days.set(key, most)
+  }
   return days
 }
 
@@ -43,7 +56,7 @@ export const total = (d?: Day) => (d ? d.answered + d.concepts : 0)
 // finished daily game (data/games), as YYYY-MM-DD keys.
 export function practiceDays(p: Progress) {
   const days = new Set(activityByDay(p).keys())
-  for (const m of Object.values(p.mocks)) if (m.done) days.add(dayKey(m.updatedAt))
+  for (const m of Object.values(p.mocks)) if (mockFinished(m)) days.add(dayKey(m.updatedAt))
   for (const g of Object.values(p.games)) days.add(dayKey(g.at))
   return days
 }
@@ -101,30 +114,33 @@ export function streaks(days: ReadonlySet<string>, now = Date.now(), freeze = tr
   return { current, longest }
 }
 
-const rangeStart = (days: number | null, now: number) =>
-  days === null ? -Infinity : startOfDay(now) - (days - 1) * DAY
-const count = (list: Event[], kind: keyof Day) => list.filter((e) => e.kind === kind).length
+// The practice days from `from` (a day key) on, with their counts.
+const daysFrom = (p: Progress, from: string) =>
+  [...activityByDay(p)].filter(([key]) => key >= from).map(([, day]) => day)
+const sum = (days: Day[], kind: keyof Day) => days.reduce((n, d) => n + d[kind], 0)
+// A day `back` calendar days before `t`'s, as a key.
+const keyBefore = (t: number, back: number) => {
+  const d = new Date(t)
+  return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime())
+}
 
 // The figures for a range: the last `days` days including today, or everything when null.
 export function practiceStats(p: Progress, days: number | null, now = Date.now()) {
-  const all = events(p)
-  const inRange = all.filter((e) => e.at >= rangeStart(days, now))
+  const inRange = daysFrom(p, days === null ? '' : keyBefore(now, days - 1))
+  const last = [...activityByDay(p).keys()].sort().at(-1)
   return {
-    answered: count(inRange, 'answered'),
-    concepts: count(inRange, 'concepts'),
-    activeDays: new Set(inRange.map((e) => dayKey(e.at))).size,
+    answered: sum(inRange, 'answered'),
+    concepts: sum(inRange, 'concepts'),
+    activeDays: inRange.length,
     streak: streaks(practiceDays(p), now).current,
     // Whole days since the last practice of any kind, or null if there's none.
-    sinceLast: all.length
-      ? Math.round((startOfDay(now) - startOfDay(Math.max(...all.map((e) => e.at)))) / DAY)
-      : null,
+    sinceLast: last ? Math.round((startOfDay(now) - startOfKey(last)) / DAY) : null,
   }
 }
 
 // Practice so far this week (Sunday to today), the unit of the weekly goal.
 export function practiceThisWeek(p: Progress, now = Date.now()) {
-  const from = startOfWeek(now)
-  return events(p).filter((e) => e.at >= from).length
+  return daysFrom(p, keyBefore(now, new Date(now).getDay())).reduce((n, d) => n + total(d), 0)
 }
 
 // Average drill score (out of 10) for each of the last `weeks` weeks, oldest first, with how many
@@ -152,6 +168,11 @@ export function scoreByWeek(p: Progress, weeks = 12, now = Date.now()) {
 }
 
 const startOfWeek = (t: number) => startOfDay(t) - new Date(t).getDay() * DAY
+
+const startOfKey = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d).getTime()
+}
 
 export function startOfDay(t: number) {
   const d = new Date(t)

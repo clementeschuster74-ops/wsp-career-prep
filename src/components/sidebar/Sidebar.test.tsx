@@ -309,7 +309,7 @@ test('History lists study sessions, mocks and unpinned chats, newest first, live
       startedAt: 4_000,
       done: false,
       target: 'medium',
-      rounds: [],
+      rounds: [{ turns: [], answers: [] }],
     }),
   )
   expect(titles('Mock interviews')).toEqual(['Technical · Quick round'])

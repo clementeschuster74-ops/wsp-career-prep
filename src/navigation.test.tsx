@@ -69,3 +69,38 @@ it('keeps the questions outside the role shown through opening a question outsid
     screen.getByText('Not asked for Investment Banking', { selector: '.sr-only' }),
   ).toBeInTheDocument()
 })
+
+it('names the tab after the page and reads a sidebar move out, leaving focus where it is', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/books')
+  render(<App />)
+  expect(document.title).toBe('Books · Wall Street Prep Interview Prep')
+  const nav = within(screen.getByRole('navigation', { name: 'Main' }))
+  await user.click(nav.getByRole('button', { name: 'Applications' }))
+  expect(document.title).toBe('Applications · Wall Street Prep Interview Prep')
+  expect(screen.getByText('Applications', { selector: 'p[aria-live]' })).toBeInTheDocument()
+  // <main> is never focusable: pages take focus themselves only while nothing else has it
+  expect(screen.getByRole('main')).not.toHaveAttribute('tabindex')
+  expect(nav.getByRole('button', { name: 'Applications' })).toHaveFocus()
+  await user.click(nav.getByRole('button', { name: 'Home' }))
+  expect(document.title).toBe('Wall Street Prep Interview Prep')
+  expect(screen.getByText('Home', { selector: 'p[aria-live]' })).toBeInTheDocument()
+})
+
+it('starts with a skip link that focuses the workspace without changing the address', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/books')
+  render(<App />)
+  await user.tab()
+  const skip = screen.getByRole('button', { name: 'Skip to content' })
+  expect(skip).toHaveFocus()
+  await user.keyboard('{Enter}')
+  const main = screen.getByRole('main')
+  expect(main).toHaveFocus()
+  expect(window.location.pathname).toBe('/books')
+  expect(window.location.hash).toBe('')
+  // Focusable only until focus moves on
+  await user.tab()
+  expect(main).not.toHaveFocus()
+  expect(main).not.toHaveAttribute('tabindex')
+})

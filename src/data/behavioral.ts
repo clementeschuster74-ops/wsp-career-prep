@@ -1,3 +1,4 @@
+import { mockFinished } from './activity'
 import { BEHAVIORAL_CHAPTER, type Role } from './curriculum'
 import { lastScore, type MockInterview, type Progress } from './progress'
 import { questionByNumber, TOPIC_QUESTIONS } from './questionIndex'
@@ -176,7 +177,7 @@ export function mockResult(role: Role, m: MockInterview) {
 // One kind of mock so far: whether it's passed, and the best finished try (by share of good answers).
 export function mockProgress(role: Role, progress: Progress, kind: MockKind) {
   const tries = Object.values(progress.mocks)
-    .filter((m) => m.done && mockKindOf(m) === kind)
+    .filter((m) => mockFinished(m) && mockKindOf(m) === kind)
     .map((m) => mockResult(role, m))
   const passed = tries.some((t) => t.passed)
   const best = [...tries].sort((a, b) => b.good / (b.answers || 1) - a.good / (a.answers || 1))[0]

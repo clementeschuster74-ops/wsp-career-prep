@@ -387,7 +387,17 @@ test('a Superday breaks between rounds instead of ending after the first', async
   render(<InterviewRunner id={m.id} onNew={() => {}} />)
   for (let i = 0; i < 6; i++)
     await user.type(screen.getByRole('textbox', { name: 'Your answer' }), `Answer ${i + 1}{Enter}`)
-  expect(await screen.findByRole('region', { name: 'Between rounds' })).toBeInTheDocument()
+  const between = await screen.findByRole('region', { name: 'Between rounds' })
   expect(mockById(m.id)?.done).toBeFalsy()
   expect(kinds).not.toContain('summary')
+  // A round's result is its band, never a number
+  expect(within(between).getByText('Nailed It')).toBeInTheDocument()
+  expect(within(between).queryByText(/\/10/)).not.toBeInTheDocument()
+
+  await user.click(within(between).getByRole('button', { name: 'Start round 2' }))
+  await user.click(screen.getByRole('button', { name: 'End interview' }))
+  const howItWent = within(await screen.findByRole('region', { name: 'How it went' }))
+  // Only the whole mock's average is a number
+  expect(howItWent.getByText('10.0/10')).toBeInTheDocument()
+  expect(howItWent.getByText(/Round 1: Nailed It · Round 2: —$/)).toBeInTheDocument()
 })
