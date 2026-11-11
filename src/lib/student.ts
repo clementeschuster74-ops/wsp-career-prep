@@ -1,12 +1,9 @@
 import { useLearner } from './learner'
 
-// The student: the name they gave on the welcome screen (a placeholder when they skipped it),
-// a placeholder school until sign-in carries their own, and when they joined: their first visit
-// in this browser. Progress's greeting and the sidebar's profile show them.
-const PLACEHOLDER_NAME = 'John Doe'
-export const STUDENT_SCHOOL = 'Wall Street Prep University'
-
-export const useStudentName = () => useLearner().name || PLACEHOLDER_NAME
+// The student: the name they gave on the welcome screen (empty when they skipped it: no stand-in
+// person is ever shown), and when they joined: their first visit in this browser. Home's greeting
+// and the sidebar's profile show them. Their school waits for sign-in to carry it.
+export const useStudentName = () => useLearner().name
 export const initials = (name: string) =>
   Array.from(name.split(' ').filter(Boolean), (w) => Array.from(w)[0])
     .slice(0, 2)

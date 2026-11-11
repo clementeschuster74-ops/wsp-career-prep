@@ -4,10 +4,13 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import sys
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-ORIGIN = urlsplit(os.environ.get('WSP_WORKSPACE_ORIGIN', 'http://127.0.0.1:18897'))
+ORIGIN = urlsplit(os.environ.get('WSP_WORKSPACE_ORIGIN', ''))
+if ORIGIN.hostname not in ('localhost', '127.0.0.1', '::1'):
+    sys.exit('Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>')
 
 
 def request(path, headers=None):

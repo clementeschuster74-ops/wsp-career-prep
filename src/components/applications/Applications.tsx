@@ -11,6 +11,7 @@ import {
   openStatus,
   placesOf,
   PROGRAMS,
+  applicationsSaved,
   recentlyOpened,
   blankApplication,
   removeApplication,
@@ -436,6 +437,11 @@ export function Applications() {
       <h1 className="page-display text-center text-[32px] leading-10 font-semibold tracking-[-0.035em] text-ink-strong">
         Applications Tracker
       </h1>
+      {/* Always there, so screen readers announce the line when it appears */}
+      <p role="status" className="text-center text-[13px] leading-snug text-card-body empty:hidden">
+        {!applicationsSaved() &&
+          "Your latest change isn't saved: this browser's storage is blocked or full. It stays only until you close this tab."}
+      </p>
 
       {/* The programs: pill tabs, the open one standing out. */}
       <div className="mt-3">

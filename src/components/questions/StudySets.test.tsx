@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '@/App'
 import { resetProgress, saveSet, setsByDate, useProgress } from '@/data/progress'
@@ -191,6 +191,32 @@ test('Make a set with AI says plainly when the Coach can’t be reached or is of
   await user.click(screen.getByRole('button', { name: 'Make set' }))
   await waitFor(() =>
     expect(screen.getByRole('alert')).toHaveTextContent(/AI isn’t available right now/),
+  )
+  expect(sets()).toHaveLength(0)
+  vi.unstubAllGlobals()
+})
+
+test('Make a set with AI saves nothing when progress is reset while the Coach is answering', async () => {
+  const user = userEvent.setup()
+  let answer!: (r: Response) => void
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))),
+  )
+  await askCoach(user)
+  await waitFor(() => expect(answer).toBeDefined())
+  act(() => resetProgress())
+  answer(
+    Response.json({
+      schemaVersion: 1,
+      title: 'LBO basics',
+      questionIds: ['LBO-2', 'ACC-1'],
+      expandedBeyondDirectMatches: false,
+      expansionSummary: null,
+    }),
+  )
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: 'Make set' })).not.toBeInTheDocument(),
   )
   expect(sets()).toHaveLength(0)
   vi.unstubAllGlobals()

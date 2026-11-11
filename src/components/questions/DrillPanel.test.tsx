@@ -170,3 +170,22 @@ test('an answer typed while the interviewer is speaking stops that line from ope
     fetch.mockRestore()
   }
 }, 15_000)
+
+test('Cancel dictation brings back the typed draft, not the words that were still arriving', async () => {
+  recognizers.length = 0
+  const { DrillPanel } = await import('./DrillPanel')
+  const { questionByNumber } = await import('@/data/questions')
+  const user = userEvent.setup()
+  render(<DrillPanel question={questionByNumber('ACC-5')!} startMode="chat" onClose={() => {}} />)
+  const field = await screen.findByRole('textbox', { name: 'Message' })
+  await user.type(field, 'My own start')
+  await user.click(screen.getByRole('button', { name: 'Start dictation' }))
+  await waitFor(() => expect(recognizers).toHaveLength(1))
+  const r = recognizers[0]
+  act(() => r.say('words to throw away'))
+  // A real recognizer's last words come a moment after stop.
+  r.stop = () => void setTimeout(() => r.onend?.(), 20)
+  await user.click(screen.getByRole('button', { name: 'Cancel dictation' }))
+  await act(() => new Promise((done) => setTimeout(done, 60)))
+  expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('My own start')
+})

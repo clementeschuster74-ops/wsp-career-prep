@@ -474,3 +474,16 @@ test('Chat voice: the orb and the live transcript above the composer; typing goe
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
+
+test('the message typed on the start screen is still there after leaving the page', async () => {
+  const user = userEvent.setup()
+  const first = render(<App />)
+  await user.type(field(), 'Why does EBITDA ignore capex?')
+  first.unmount()
+  render(<App />)
+  expect(field()).toHaveValue('Why does EBITDA ignore capex?')
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  takeCoachRequest()
+  await user.click(screen.getByRole('button', { name: 'Back to Chat' }))
+  expect(field()).toHaveValue('')
+})

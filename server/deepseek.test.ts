@@ -594,17 +594,24 @@ test.each(TURNS)(
     const without = await prompts()
     const withModel = await prompts(LEARNER)
     expect(without.system + without.input).not.toMatch(/saved practice|silently/)
-    expect(withModel.input).toContain(`${HEADING}\n${JSON.stringify(LEARNER)}`)
+    expect(withModel.input).toContain(
+      `${HEADING}\n<learner_data>${JSON.stringify(LEARNER)}</learner_data>`,
+    )
     expect(withModel.system).toContain(SILENT)
+    // The plan states the bands rule whether or not the student model is there.
+    if (name === 'study plan') expect(without.system).toMatch(/bands \(Shaky, Almost There/)
     expect(withModel.system + withModel.input).not.toMatch(/\/10/)
     // Nothing already there was reworded: take the added paragraph and block out and the base
     // prompt is what is left (the tutor and plan add theirs in place, so they aren't held to this).
     if (/drill|mock/.test(name)) {
       const added = /\n\nYou are also given what is known[^\n]*/
       expect(withModel.system.replace(added, '')).toBe(without.system)
-      expect(withModel.input.replace(`\n\n${HEADING}\n${JSON.stringify(LEARNER)}`, '')).toBe(
-        without.input,
-      )
+      expect(
+        withModel.input.replace(
+          `\n\n${HEADING}\n<learner_data>${JSON.stringify(LEARNER)}</learner_data>`,
+          '',
+        ),
+      ).toBe(without.input)
       expect(withModel.system).toContain('never changes how an answer is scored')
     }
   },

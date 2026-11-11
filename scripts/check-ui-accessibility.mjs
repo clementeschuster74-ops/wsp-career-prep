@@ -4,9 +4,14 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
-assert(['localhost', '127.0.0.1'].includes(new URL(origin).hostname), 'Local verification only')
 const source =
   process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
 const { chromium } = await import(
@@ -57,14 +62,14 @@ try {
       page.on('pageerror', (error) => failures.push(`${width}/${theme}: ${error.message}`))
       try {
         await page.goto(`${origin}/WSP%20Interview%20Prep.html#/questions`)
-        await page.getByRole('heading', { name: 'Question Bank', exact: true }).waitFor()
+        await page.getByRole('heading', { name: 'Questions', exact: true }).waitFor()
         if (width <= 430) {
           const targets = []
           for (const [route, name, search] of [
-            ['questions', 'Clear search', 'Search your list'],
+            ['questions', 'Clear search', 'Search all questions'],
             ['sessions', 'Clear search', 'Search all sessions'],
-            ['progress', 'How your level is worked out'],
-            ['mock-interviews/new', 'Back to Sessions'],
+            ['home', 'How your level is worked out'],
+            ['mock-interviews/new', 'Back to Study'],
           ]) {
             await page.goto(`${origin}/WSP%20Interview%20Prep.html#/${route}`)
             if (search)
@@ -147,5 +152,5 @@ try {
 }
 assert.deepEqual(failures, [], 'UI accessibility regressions')
 console.log(
-  'PASS: 320/390/430 search-clear, Report info and Mock Back targets/focus; 720/844/1024 filter containment; reduced-motion Study status, both themes.',
+  'PASS: 320/390/430 search-clear, Home level info and Mock Back targets/focus; 720/844/1024 filter containment; reduced-motion Study status, both themes.',
 )

@@ -3,11 +3,11 @@ import {
   CalendarDays,
   ChartColumn,
   ChevronUp,
-  GraduationCap,
   MessageSquareText,
   Moon,
   Sun,
   Briefcase,
+  UserRound,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -21,13 +21,13 @@ import { PAGE_PATH } from '@/lib/routes'
 import { interviewLine, useGoals } from '@/lib/goals'
 import { exit } from '@/lib/motion'
 import { setRole, useRole } from '@/lib/role'
-import { initials, STUDENT_JOINED, STUDENT_SCHOOL, useStudentName } from '@/lib/student'
+import { initials, STUDENT_JOINED, useStudentName } from '@/lib/student'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 // The student at the foot of the sidebar: their initials, name and role. It opens a card above it,
 // as wide as the sidebar (on phones, the whole screen, with its own Close), with what they're preparing for (the role, and the interview once it's set
-// on Progress), when they joined and their school, the role
+// on Progress) and when they joined, the role
 // to switch to (the app's one role setting, as on Progress), the theme, and Send feedback (about
 // anything in the app; a question's Report a problem is on its card), whose dialog opens over the card,
 // with what usage is recorded; for the owner (a browser that signed in to it, or their own computer),
@@ -36,6 +36,8 @@ export function ProfileMenu() {
   const role = useRole()
   const goals = useGoals()
   const name = useStudentName()
+  // With no name given, a generic label (and an icon for initials), never a stand-in person
+  const shown = name || 'Your profile'
   const [open, setOpen] = useState(false)
   const [reporting, setReporting] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -58,13 +60,13 @@ export function ProfileMenu() {
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={`${name}, ${role}: profile and settings`}
+        aria-label={`${shown}, ${role}: profile and settings`}
         onClick={() => (open ? close(false) : setOpen(true))}
         className="profile-button"
       >
         <Avatar name={name} />
         <span className="min-w-0 flex-1 text-left">
-          <span className="block truncate text-[13px] font-medium text-ink-strong">{name}</span>
+          <span className="block text-[13px] font-medium break-words text-ink-strong">{shown}</span>
         </span>
         <ChevronUp
           aria-hidden="true"
@@ -94,7 +96,7 @@ export function ProfileMenu() {
           </button>
           <div className="flex items-center gap-3">
             <Avatar name={name} large />
-            <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">{name}</p>
+            <p className="min-w-0 text-[16px] font-semibold break-words text-ink-strong">{shown}</p>
           </div>
           <ul className="mt-3.5 space-y-2 text-[14px] text-card-body">
             <Detail icon={Briefcase}>Preparing for {role}</Detail>
@@ -102,7 +104,6 @@ export function ProfileMenu() {
               <Detail icon={CalendarClock}>{interviewLine(goals.interviewDate, goals.bank)}</Detail>
             )}
             <Detail icon={CalendarDays}>Joined {STUDENT_JOINED}</Detail>
-            <Detail icon={GraduationCap}>{STUDENT_SCHOOL}</Detail>
           </ul>
           <div
             role="radiogroup"
@@ -202,7 +203,11 @@ function Avatar({ name, large = false }: { name: string; large?: boolean }) {
         large ? 'size-10 text-[14px]' : 'size-8 text-[12px]',
       )}
     >
-      {initials(name)}
+      {name ? (
+        initials(name)
+      ) : (
+        <UserRound className={large ? 'size-5' : 'size-4'} strokeWidth={1.75} />
+      )}
     </span>
   )
 }

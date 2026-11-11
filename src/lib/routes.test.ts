@@ -8,6 +8,7 @@ import {
   questionsUrl,
   readQuestionView,
   setsUrl,
+  topicFromSlug,
   type DrillSet,
   type QuestionView,
 } from './routes'
@@ -178,4 +179,13 @@ test('an old list=drills link is All questions, keeping its topic; Brain Teasers
   // A game that does not exist is ignored
   expect(read('list=teasers&game=nope').teasers?.game).toBeUndefined()
   expect(read('topic=ma').teasers).toBeNull()
+})
+
+test("old Home addresses with a query move too, and built-in object names aren't topics", () => {
+  expect(movedHome('/progress?plan')).toBe('/home?plan')
+  expect(movedHome('/report-card#x')).toBe('/home#x')
+  expect(movedHome('/progressive')).toBeNull()
+  for (const name of ['constructor', 'toString', 'valueOf', '__proto__'])
+    expect(topicFromSlug(name)).toBeNull()
+  expect(topicFromSlug('lbo')).toBe('LBO / Sponsors')
 })

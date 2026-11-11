@@ -27,13 +27,20 @@ const loadCatalog = () =>
     import('../src/data/concepts/markets.json', { with: { type: 'json' } }),
     import('../src/data/concepts/modeling.json', { with: { type: 'json' } }),
     import('../src/data/concepts/valuation.json', { with: { type: 'json' } }),
-  ]).then((files) => {
-    const maps: ConceptFile[] = files.map((f) => f.default)
-    return {
-      numbers: new Set(maps.flatMap((c) => Object.keys(c.tags))),
-      sessions: new Set(maps.flatMap((c) => Object.keys(c.syllabus))),
-    }
-  }))
+  ]).then(
+    (files) => {
+      const maps: ConceptFile[] = files.map((f) => f.default)
+      return {
+        numbers: new Set(maps.flatMap((c) => Object.keys(c.tags))),
+        sessions: new Set(maps.flatMap((c) => Object.keys(c.syllabus))),
+      }
+    },
+    (cause: unknown) => {
+      // A failed load isn't kept: the next plan request tries again.
+      catalog = undefined
+      throw cause
+    },
+  ))
 
 export async function offersOnlyReal(req: PlanRequest) {
   const { numbers, sessions } = await loadCatalog()
@@ -54,7 +61,8 @@ const instructions = (req: PlanRequest) => {
 - Order, across the whole plan: every "story" question in week 1 or 2, and the study sessions for weak concepts in week 1 or 2; then every question the placement test got wrong or partly right; then untested "core" questions, weakest topic on the test first; then "core" ones scoring under 8; then the "stories" questions; only then "depth" questions. No "depth" question may come in a week before a "core" or missed one. Within that order, keep a week's questions to a few topics. Topics come in the order given, most important first.
 - Mock interviews: the "behavioral" mock in a week no earlier than the last week with a "story" or "stories" question; the "technical" mock in a week no earlier than the last week with a "core" question; the "final" mock only in the last week. Put each after the work it follows if there's room, and mention a mock in that week's focus, like "Valuation, then a mock interview".
 - "summary": at most 2 sentences and 45 words, plain and direct, to the candidate ("you"). Say what the plan does first and why, from the test results. Don't give counts or say whether the weekly goal is enough; the app adds that. Never promise readiness or results.
-- Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. Always write Wall Street Prep in full, never WSP.${
+- Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. Always write Wall Street Prep in full, never WSP.
+- Scores in the data are out of 10, for ordering only. In the summary, say how answers went in bands (Shaky, Almost There, Nailed It), never as numbers, scores or percentages.${
     req.learner
       ? `
 - After the data comes what is known about the candidate's saved practice. Use it as context for the summary and for ordering within the rules above; it never overrides a rule. ${USE_LEARNER}`

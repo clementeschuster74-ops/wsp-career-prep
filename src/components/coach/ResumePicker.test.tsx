@@ -79,10 +79,10 @@ test('Attach your resume says so when Resume Builder is not reachable', async ()
   vi.unstubAllGlobals()
 })
 
-test('A resume goes to the Coach as its text, hidden parts left out', () => {
+test('A resume goes to the Coach as its text, hidden parts and contact details left out', () => {
   const text = resumeText(resume('r1', 'Banking', 'Harrowgate Partners'))
   expect(text).toBe(
-    'Avery Lin\navery@example.com\n\nEducation\nHalbrook University\nBS Finance\n\nExperience\nHarrowgate Partners\nSummer Analyst\n- Built a DCF',
+    'Education\nHalbrook University\nBS Finance\n\nExperience\nHarrowgate Partners\nSummer Analyst\n- Built a DCF',
   )
   // A label with no value yet is kept as is, never left as "Skills:"
   const skills: Resume = {
