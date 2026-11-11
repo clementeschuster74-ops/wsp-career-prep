@@ -3,7 +3,9 @@ export const CRM_LIMIT_BYTES = 5 * 1024 * 1024;
 export const CONTACT_STATUSES = ['To contact', 'Contacted', 'Replied', 'Meeting scheduled', 'Keep in touch'];
 export const FIRM_TYPES = ['Investment banking', 'Private equity', 'Asset management', 'Other'];
 export const ACTIVITY_TYPES = ['Email', 'LinkedIn', 'Call', 'Meeting', 'Note'];
+// Caps apply to active records; archived ones do not count (the 5 MB size limit still bounds the total).
 const limits = { firms: 500, contacts: 1000, activities: 10000, tasks: 5000 };
+const activeCount = rows => rows.filter(row => !row?.archived).length;
 const fields = {
   firms: ['name', 'type', 'website', 'notes'],
   contacts: ['name', 'role', 'email', 'phone', 'linkedin', 'firmId', 'status', 'notes', 'jobId', 'resumeId'],
@@ -43,7 +45,7 @@ export function validateCrm(data) {
   if (!exactKeys(data, ['version', 'revision', ...Object.keys(fields)]) || data.version !== 1 || !Number.isSafeInteger(data.revision) || data.revision < 0) fail('This CRM backup has an unsupported or invalid format.');
   const allIds = new Set();
   for (const [kind, names] of Object.entries(fields)) {
-    if (!Array.isArray(data[kind]) || data[kind].length > limits[kind]) fail(`CRM supports up to ${limits[kind]} ${kind}. Archive data in a backup before reducing its size.`);
+    if (!Array.isArray(data[kind]) || activeCount(data[kind]) > limits[kind]) fail(`CRM supports up to ${limits[kind].toLocaleString()} active ${kind}. Archive records you no longer need.`);
     for (const row of data[kind]) {
       const keys = [...meta, ...names, ...(kind === 'activities' && object(row) && Object.hasOwn(row, 'gmail') ? ['gmail'] : [])];
       if (!exactKeys(row, keys) || !text(row.id, 100, true) || allIds.has(row.id) || !stamp(row.createdAt) || !stamp(row.updatedAt) || row.updatedAt < row.createdAt || typeof row.archived !== 'boolean') fail(`Invalid ${kind} record. The stored data has been kept.`);
@@ -65,7 +67,7 @@ export function validateCrm(data) {
       if (kind === 'activities' && row.gmail !== undefined) {
         if (!exactKeys(row.gmail, ['account', 'messageId', 'threadId']) || !text(row.gmail.account, 320, true)
           || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.gmail.account)
-          || ![row.gmail.messageId, row.gmail.threadId].every(id => typeof id === 'string' && /^[a-f0-9]{1,100}$/i.test(id))) fail('Invalid Gmail source in the activity history.');
+          || ![row.gmail.messageId, row.gmail.threadId].every(id => typeof id === 'string' && /^[a-f0-9]{1,100}$/i.test(id))) fail('Invalid email source in the activity history.');
       }
       if (kind === 'tasks' && (!validDay(row.dueDate) || (row.completedAt !== '' && !stamp(row.completedAt)))) fail('Choose a valid follow-up date.');
     }
@@ -79,8 +81,9 @@ export function validateCrm(data) {
     if (email) emails.add(email);
   }
   for (const kind of ['activities', 'tasks']) for (const row of data[kind]) if (!contacts.has(row.contactId)) fail('The linked contact is missing. Select an existing contact.');
+  // Older backups may carry an imported-email source on activities; it is read and kept, never created.
   const gmailIds = data.activities.filter(row => row.gmail).map(row => `${row.contactId}:${row.gmail.account.toLowerCase()}:${row.gmail.messageId}`);
-  if (new Set(gmailIds).size !== gmailIds.length) fail('The backup contains duplicate Gmail history for a contact.');
+  if (new Set(gmailIds).size !== gmailIds.length) fail('The backup contains duplicate email history for a contact.');
   if (size(JSON.stringify(data)) > CRM_LIMIT_BYTES) fail('CRM data exceeds the 5 MB limit. Export a backup before reducing its size.');
   return data;
 }
@@ -177,23 +180,6 @@ export class CrmStore {
     }, expected);
   }
   restore(raw, expected) { const data = parseBackup(raw); return this.write(() => data, expected, { restore: true }); }
-  async importGmail(contactId, preview, ids, expected = this.raw) {
-    if (!object(preview) || !text(preview.account, 320, true) || !Array.isArray(preview.messages) || preview.messages.length > 25 || !Array.isArray(ids)) fail('Open the Gmail preview again.');
-    let added = 0;
-    await this.write(data => {
-      const contact = data.contacts.find(row => row.id === contactId && !row.archived);
-      if (!contact) fail('Open an active contact before importing Gmail history.');
-      for (const item of preview.messages.filter(row => ids.includes(row.id))) {
-        if (data.activities.some(row => row.contactId === contactId && row.gmail?.account.toLowerCase() === preview.account.toLowerCase() && row.gmail?.messageId === item.id)) continue;
-        if (![item.subject, item.from, item.to].every(value => text(value, 2000))) fail('Google returned invalid message headers. Open the preview again.');
-        const row = makeRow('activities', { contactId, kind: 'Email', date: localDay(new Date(item.date)),
-          note: `${item.subject || '(No subject)'}\nFrom: ${item.from}\nTo: ${item.to}` });
-        row.gmail = { account: preview.account, messageId: item.id, threadId: item.threadId };
-        data.activities.push(row); added++;
-      }
-    }, expected);
-    return added;
-  }
 }
 
 export const CSV_FIELDS = ['name', 'firm', 'role', 'email', 'phone', 'linkedin', 'status', 'notes'];
@@ -244,6 +230,12 @@ export function previewContacts(csv, mapping, data) {
     candidate.contacts.push(contact);
     preview.push({ row: index + 2, name: value.name, result: 'Add contact' });
   }
+  const fit = (kind, label, wanted) => {
+    const room = Math.max(0, limits[kind] - activeCount(data[kind]));
+    if (wanted > room) fail(`This file has ${csv.rows.length.toLocaleString()} rows and would add ${wanted.toLocaleString()} new ${label}, but only ${room.toLocaleString()} more active ${label} fit (the limit is ${limits[kind].toLocaleString()}; archived records do not count). Import fewer rows or archive ${label} you no longer need.`);
+  };
+  fit('contacts', 'contacts', candidate.contacts.length - data.contacts.length);
+  fit('firms', 'firms', candidate.firms.length - data.firms.length);
   validateCrm(candidate);
   return { candidate, preview, added: candidate.contacts.length - data.contacts.length };
 }

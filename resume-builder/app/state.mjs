@@ -13,6 +13,8 @@ export function configureStateLimits(value) {
 const codepoints = value => [...value].length;
 const bytes = value => new TextEncoder().encode(value).byteLength;
 function stateError(code, message) { return Object.assign(new Error(message), {code}); }
+// Example resumes ("demo-" ids, the same marker app.js uses) do not count against the resume limit.
+export const ownResumeCount = resumes => resumes.filter(resume => !String(resume?.id).startsWith("demo-")).length;
 export const validDocumentRef = ref => isObject(ref) && ref.schemaVersion === 1
   && typeof ref.documentId === "string" && ref.documentId.length > 0 && ref.documentId.length <= 512
   && Number.isSafeInteger(ref.revision) && ref.revision > 0
@@ -293,7 +295,7 @@ function hex64(value) {
 export function validLibraryNotes(data) {
   if (data.defaultResumeId !== undefined && !data.resumes.some(resume => resume.id === data.defaultResumeId)) return false;
   if (data.notes === undefined) return true;
-  if (!isObject(data.notes) || Object.keys(data.notes).length > limits.maxResumes) return false;
+  if (!isObject(data.notes) || Object.keys(data.notes).filter(id => !id.startsWith("demo-")).length > limits.maxResumes) return false;
   return Object.entries(data.notes).every(([resumeId, notes]) => data.resumes.some(resume => resume.id === resumeId)
     && Array.isArray(notes) && notes.length <= limits.maxNotesPerResume && new Set(notes.map(note => note?.id)).size === notes.length
     && notes.every(note => isObject(note) && ["id", "text", "nodeId", "field", "createdAt", "resolved"].every(key => Object.hasOwn(note, key))
@@ -317,7 +319,7 @@ export function migrateLibrary(value, raw) {
   if (raw !== undefined && bytes(raw) > limits.maxBackupBytes) throw stateError("limit-exceeded", "Backup exceeds the size limit.");
   if (!safeJson(value)) throw stateError("invalid-library", "Library metadata is not safe JSON.");
   const data = deepClone(value);
-  if (!isObject(data) || data.schemaVersion !== 1 || !Array.isArray(data.resumes) || !data.resumes.length || data.resumes.length > limits.maxResumes) throw stateError("invalid-library", "Backup library is invalid.");
+  if (!isObject(data) || data.schemaVersion !== 1 || !Array.isArray(data.resumes) || !data.resumes.length || ownResumeCount(data.resumes) > limits.maxResumes) throw stateError("invalid-library", "Backup library is invalid.");
   if (data.libraryRevision === undefined) data.libraryRevision = 0;
   if (data.revisions === undefined) data.revisions = {};
   if (!Number.isSafeInteger(data.libraryRevision) || data.libraryRevision < 0 || !isObject(data.revisions)) throw stateError("invalid-library", "Library revision is invalid.");
@@ -350,6 +352,15 @@ export function migrateLibrary(value, raw) {
   }
   if (bytes(JSON.stringify(data)) > limits.maxBackupBytes) throw stateError("limit-exceeded", "Library exceeds the backup size limit.");
   return data;
+}
+
+// Newest first. Over the cap, the oldest automatic version goes first; named ones go only when every version is named.
+function addVersion(list, version) {
+  list.unshift(version);
+  while (list.length > limits.maxRevisions) {
+    const index = list.findLastIndex(item => item.auto);
+    list.splice(index < 0 ? list.length - 1 : index, 1);
+  }
 }
 
 export class ResumeStore {
@@ -433,8 +444,7 @@ export class ResumeStore {
     }
     const next = deepClone(this.data), index = next.resumes.findIndex(resume => resume.id === current.id);
     // The full edited DOCX stays in version history and library backups.
-    next.revisions[current.id].push({ id: uid('version'), label: 'Document edits', createdAt: now(), resume: deepClone(current) });
-    next.revisions[current.id] = next.revisions[current.id].slice(-limits.maxRevisions);
+    addVersion(next.revisions[current.id], { id: uid('version'), label: 'Document edits', createdAt: now(), resume: deepClone(current) });
     next.resumes[index] = { ...deepClone(candidate), revision: current.revision + 1, updatedAt: now() };
     await this.persist(next, { replace: true });
     this.pushUndo(deepClone(original));
@@ -453,7 +463,7 @@ export class ResumeStore {
     this.pushUndo();
     callback(this.current());
     this.touch();
-    if (versionLabel) this.saveVersion(versionLabel);
+    if (versionLabel) this.saveVersion(versionLabel, { auto: true });
     return this.current();
   }
 
@@ -733,7 +743,7 @@ export class ResumeStore {
   }
 
   addResume(resume, { activate = true } = {}) {
-    if (this.data.resumes.length >= limits.maxResumes) throw stateError("limit-exceeded", "The resume library is full.");
+    if (ownResumeCount(this.data.resumes) >= limits.maxResumes) throw stateError("limit-exceeded", "The resume library is full.");
     if (!resume?.id || !Array.isArray(resume.sections)) throw new Error("Imported resume is invalid.");
     const value = deepClone(resume);
     if (value.presentation === undefined) normalizePresentation(value);
@@ -986,11 +996,10 @@ export class ResumeStore {
     });
   }
 
-  saveVersion(label = "Manual version") {
+  saveVersion(label = "Manual version", { auto = false } = {}) {
     const resume = this.current();
     const list = this.data.revisions[resume.id] ||= [];
-    list.unshift({ id: uid("version"), createdAt: now(), label, resume: snapshot(resume) });
-    if (list.length > limits.maxRevisions) list.length = limits.maxRevisions;
+    addVersion(list, { id: uid("version"), createdAt: now(), label, resume: snapshot(resume), ...(auto && { auto: true }) });
     this.dirty = true;
   }
 
@@ -999,7 +1008,7 @@ export class ResumeStore {
     const current = this.current();
     const version = (this.data.revisions[current.id] || []).find((item) => item.id === versionId);
     if (!version) throw new Error("Version not found.");
-    this.saveVersion("Before restore");
+    this.saveVersion("Before restore", { auto: true });
     this.pushUndo();
     const restored = snapshot(version.resume);
     restored.id = current.id;
@@ -1144,7 +1153,11 @@ export class ResumeStore {
       staged.libraryRevision = (reset ? 0 : staged.libraryRevision) + 1;
       const raw = JSON.stringify(staged);
       if (bytes(raw) > limits.maxBackupBytes) throw stateError("limit-exceeded", "The library exceeds the backup size limit.");
-      this.storage.setItem(STORAGE_KEY, raw);
+      try { this.storage.setItem(STORAGE_KEY, raw); }
+      catch (error) {
+        if (error?.name === "QuotaExceededError" || error?.code === 22 || error?.code === 1014) throw stateError("storage-full", "Your browser's storage for this site is full. Download a backup, then delete old resumes to free space.");
+        throw error;
+      }
       if (replace) this.install(staged, raw);
       else if (external) this.acceptSync(staged, raw);
       else { this.data.libraryRevision = staged.libraryRevision; this.loadedText = raw; this.dirty = false; this.conflict = false; }

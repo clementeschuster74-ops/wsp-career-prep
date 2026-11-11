@@ -3,7 +3,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import json
 import time
-from urllib.request import Request, urlopen
+from urllib.request import Request
 import re
 from urllib.parse import urlsplit
 
@@ -168,12 +168,13 @@ class _NextData(HTMLParser):
 
 
 def _goldman_detail(job):
-    from job_catalog import description_text
+    from job_catalog import _OPENER, description_text
     url = job.get("url", "") if isinstance(job, dict) else ""
     if not re.fullmatch(r"https://higher\.gs\.com/roles/\d+", url):
         raise ValueError("Choose a Goldman Sachs opening from the list.")
     request = Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
-    with urlopen(request, timeout=8) as response:
+    # The catalog's opener follows only same-host HTTPS redirects.
+    with _OPENER.open(request, timeout=8) as response:
         if urlsplit(response.url).netloc != "higher.gs.com" or urlsplit(response.url).scheme != "https":
             raise ValueError("Unexpected job posting redirect.")
         body = response.read(4_000_001)

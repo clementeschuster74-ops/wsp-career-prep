@@ -15,6 +15,7 @@ npm run build:single # the Dockerfile builds it too
 node -e "const {createHash} = require('node:crypto'), {readFileSync} = require('node:fs');
 const stale = require('./runtime/manifest.json').files.filter((f) => createHash('sha256').update(readFileSync('runtime/' + f.path)).digest('hex') !== f.packagedSha256);
 if (stale.length) { console.error('Stale packagedSha256:', stale.map((f) => f.path)); process.exit(1) }"
+node scripts/check-resume-app.mjs # generated Resume frontend matches its manifest
 node scripts/check-api.mjs
 node scripts/question-hashes.mjs # question data unchanged
 # Whitespace in every tracked file as it is on disk; patches, PDFs and the generated, hash-pinned

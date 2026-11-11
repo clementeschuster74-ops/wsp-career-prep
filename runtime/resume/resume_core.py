@@ -214,7 +214,7 @@ def _validate_text(value: Any, label: str, *, required: bool = False, limit: int
         raise ValueError(f"{label} is required.")
     if len(value) > limit:
         raise ValueError(f"{label} is too long.")
-    if any(ord(char) < 9 or 13 < ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in value):
+    if any(ord(char) < 9 or 10 < ord(char) < 13 or 13 < ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in value):
         raise ValueError(f"{label} contains unsupported control characters.")
 
 

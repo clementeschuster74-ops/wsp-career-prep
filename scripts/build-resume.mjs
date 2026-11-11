@@ -172,6 +172,16 @@ await writeFile(
   resolve(target, 'app.js'),
   patched.replaceAll('!bootstrap.voice?.configured', '!voiceSupported()'),
 )
+// The November 2026 review fixes (Resume score as a band, a confirmed restore with a safety copy, Networking
+// without the Gmail import, version, storage and accessibility fixes), made against the files packaged above;
+// fails closed if they moved.
+execFileSync(
+  'git',
+  ['apply', '--directory=resume-builder/app', 'scripts/resume-app-review.patch'],
+  {
+    cwd: root,
+  },
+)
 const manifest = []
 async function inventory(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

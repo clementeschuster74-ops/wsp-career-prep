@@ -348,6 +348,37 @@ class SqliteStoreTests(unittest.TestCase):
         self.assertNotIn('account', json.loads(body))
         self.assertEqual(get(server, f'/api/owner/visitor?id={visitor}', self.owner)[1]['name'], 'Ada')
 
+    def test_an_account_change_lands_whole_or_not_at_all(self):
+        import store as module
+        owner = Store(self.store_url())
+        self.addCleanup(owner.close)
+        visitor = 'c0ffee00-0000-4000-8000-000000000002'
+        owner.run("INSERT INTO visitors (visitor, first_at, last_at, name) VALUES (:visitor, :at, :at, 'Ada')", visitor=visitor, at='2026-01-05T00:00:00Z')
+        owner.close()
+        real, connects = module.connect, []
+        def failing_at(statement):
+            def connect(url):
+                connects.append(url)
+                execute, close = real(url)
+                def run(sql, params):
+                    if sql.startswith(statement):
+                        raise OSError('dropped')
+                    return execute(sql, params)
+                return run, close
+            return connect
+        for statement, tries in (('UPDATE visitors SET name', 2), ('COMMIT', 1)):  # A failed commit may have landed: never retried.
+            connects.clear()
+            with self.subTest(statement=statement), mock.patch.object(module, 'connect', failing_at(statement)):
+                with self.assertRaises(module.Unavailable):
+                    owner.set_account(visitor, 'Ada L.', 'Sales & Trading')
+                self.assertEqual(len(connects), tries)
+            self.assertEqual(owner.run('SELECT COUNT(*) FROM account_changes')[0][0], 0)
+            self.assertEqual(owner.run('SELECT name FROM visitors WHERE visitor = :visitor', visitor=visitor)[0][0], 'Ada')
+            owner.close()
+        self.assertTrue(owner.set_account(visitor, 'Ada L.', 'Sales & Trading'))
+        self.assertEqual(owner.run('SELECT COUNT(*) FROM account_changes')[0][0], 1)
+        self.assertFalse(owner.set_account('feed0000-0000-4000-8000-000000000003', 'Nobody', None))
+
     def test_hosted_without_a_database_says_unavailable(self):
         server = self.serve()
         server.store = None

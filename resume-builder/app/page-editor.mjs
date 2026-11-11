@@ -184,7 +184,8 @@ export function bindPageEditor(paper, toolbar, { enabled, save, replaceBullet, r
     if (!input?.matches('.bullet-text') || !/[\r\n]/.test(text)) return;
     event.preventDefault(); event.stopImmediatePropagation();
     const split = pieces(); if (!split) return;
-    const lines = text.replace(/\r\n?/g,'\n').split('\n');
+    const lines = text.replace(/\r\n?/g,'\n').split('\n').filter(line => line.trim());
+    if (!lines.length) return; // Only blank lines: nothing to paste.
     const join = (prefix, value, suffix) => {
       const span = document.createElement('span');
       span.style.textAlign = input.style.textAlign;

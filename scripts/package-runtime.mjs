@@ -268,6 +268,12 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-scor
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-banker.patch'], {
   cwd: root,
 })
+// The November 2026 review fixes: uploads are bounded before they are built in memory, the Coach routes and
+// deletes more carefully, DOCX import and export lose nothing, job feeds keep a firm when one posting is odd,
+// the Gemini openings watch runs only with RESUME_JOB_WATCH=1, and the renderer recovers and states fixed limits.
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-review-fixes.patch'], {
+  cwd: root,
+})
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
 for (const file of [
@@ -331,6 +337,7 @@ await writeFile(
         'Bounded paid transports, redacted request logs and background Gemini admission',
         'Resume Arial falls back to Liberation Sans where Arial is not installed',
         'Resume lockfile takes source-map-js 1.2.2',
+        'Bounded upload parsing, safer Coach routing and section deletion, DOCX import and export fixes, job feed and renderer recovery, and the openings watch opt-in (resume-review-fixes.patch)',
       ],
       files: inventory,
     },

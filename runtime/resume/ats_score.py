@@ -488,25 +488,31 @@ READ_SHARE = 0.2  # of the ring's score; the banker's read of content and layout
 RING_EXPLANATION = ("A fifth of the Resume score is what an applicant tracking system reads: the parse check and keywords, scored the way "
                     "the open-source Resume-Matcher scores a resume. Four fifths is a banker's read of the page: experience, education, "
                     "structure (white space at the bottom, roles with uneven bullets), polish (typos, bullets that stop partway along a "
-                    "line), skills, and how cleanly it reads back. A resume can't score high on keywords alone. Each part shows its "
-                    "share of the 100 points.")
+                    "line), skills, and how cleanly it reads back. A resume can't score high on keywords alone. Each part is rated "
+                    "Nailed It, Almost There or Shaky, and so is the whole resume.")
 
 
 def ring_score(ats: dict, banker: dict) -> dict:
-    """The number on the ring. A real ATS reads text and keywords, never layout or writing, so this module's score is a fifth
+    """The score behind the ring and its band. A real ATS reads text and keywords, never layout or writing, so this module's score is a fifth
     of it and the banker's read (banker_score: content, white space, even bullets, bullets that end on a full line) is the
     rest. The ATS read keeps its own score and parts in readScore and readComponents."""
     if ats["score"] is None or banker.get("score") is None:
         return ats
+    from banker_score import band  # imported here: banker_score imports this module
     read = "; ".join(f"{c['label']} {c['earned']}/{c['max']}" for c in ats["components"])
     parts = [_component("read", "ATS keywords and parsing", READ_SHARE * ats["score"], round(READ_SHARE * 100), read)]
     parts += [_component(c["id"], c["label"], (1 - READ_SHARE) * c["earned"], round((1 - READ_SHARE) * c["max"]), c["summary"]) for c in banker["components"]]
-    score = round(READ_SHARE * ats["score"] + (1 - READ_SHARE) * banker["score"])
+    for part in parts:
+        part["band"] = band(round(100 * part["earned"] / part["max"]))
+    # The score is the sum of the parts shown, and a critical problem holds the ring itself below Nailed It
+    # (holding only the banker's four fifths let a strong ATS read lift it back over the line).
+    total = sum(part["earned"] for part in parts)
+    held = banker["ceiling"] is not None and total > banker["ceiling"]
+    score = banker["ceiling"] if held else total
     critical = next((f for f in banker["findings"] if f["severity"] == "critical"), None)
-    note = (f"Held to {score} by a critical problem: {critical['problem']}" if critical and banker["ceiling"] is not None
-            and banker["score"] < sum(c["earned"] for c in banker["components"]) else None)
-    return {**ats, "score": score, "readScore": ats["score"], "components": parts, "readComponents": ats["components"], "note": note,
-            "explanation": RING_EXPLANATION}
+    note = f"Held below Nailed It by a critical problem: {critical['problem']}" if held and critical else None
+    return {**ats, "score": score, "band": band(score), "readScore": ats["score"], "components": parts, "readComponents": ats["components"],
+            "note": note, "explanation": RING_EXPLANATION}
 
 
 def readback(resume: dict) -> dict:

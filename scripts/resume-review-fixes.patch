@@ -1,0 +1,527 @@
+diff --git a/ai_service.py b/ai_service.py
+index b5849d59..86cdd26f 100644
+--- a/ai_service.py
++++ b/ai_service.py
+@@ -122,2 +122,3 @@ COACH_CONTEXT_POLICY = """You are a concise resume coach for finance recruiting.
+
++Always write "Wall Street Prep" in full, never "WSP".
+ The latest user request defines the task within these rules and the app's
+@@ -1653,3 +1654,7 @@ def coach_context(data: dict) -> tuple:
+         else:
+-            mode, references = _coach_request_mode(normalized_messages)
++            try:
++                mode, references = _coach_request_mode(normalized_messages)
++            except AIError:
++                # A failed or slow router is not a failed turn: answer as ordinary chat from the latest message.
++                mode, references = "chat", []
+             normalized_messages = [normalized_messages[index] for index in references] + [normalized_messages[-1]]
+@@ -1765,3 +1770,6 @@ def _coach_web_query(data: dict, text: str):
+     query = text.strip()
+-    if re.search(r"\bsearch for\b.*\b(?:in|within)\s+(?:my|the)\s+resume\b", query, re.I):
++    # Research only when the request names the web or names no part of the resume; "search for typos in my
++    # experience" is an ordinary editing request for the Coach.
++    if not re.search(r"\b(?:web|internet|online)\b|https?://|www\.", query, re.I) and re.search(
++            r"\b(?:bullets?|sections?|experience|education|skills?|resume|résumé|cv|typos?|wording|spelling|grammar)\b", query, re.I):
+         return None
+@@ -1887,3 +1895,6 @@ def coach_direct_request(data: dict) -> dict | None:
+         return {"reply": "Ask for web research or a resume edit one at a time.", "context": context}
+-    return {"reply": coach_web_research(query), "context": context}
++    # The query leaves for a search provider, so contact details leave only as masks, like every other provider call.
++    with ai_privacy.scope(resume):
++        reply = ai_privacy.restore(coach_web_research(ai_privacy.scrub(query)))
++    return {"reply": reply, "context": context}
+
+diff --git a/bb_job_feeds.py b/bb_job_feeds.py
+index e8bcf14a..e4dfd243 100644
+--- a/bb_job_feeds.py
++++ b/bb_job_feeds.py
+@@ -5,3 +5,3 @@ import json
+ import time
+-from urllib.request import Request, urlopen
++from urllib.request import Request
+ import re
+@@ -170,3 +170,3 @@ class _NextData(HTMLParser):
+ def _goldman_detail(job):
+-    from job_catalog import description_text
++    from job_catalog import _OPENER, description_text
+     url = job.get("url", "") if isinstance(job, dict) else ""
+@@ -175,3 +175,4 @@ def _goldman_detail(job):
+     request = Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
+-    with urlopen(request, timeout=8) as response:
++    # The catalog's opener follows only same-host HTTPS redirects.
++    with _OPENER.open(request, timeout=8) as response:
+         if urlsplit(response.url).netloc != "higher.gs.com" or urlsplit(response.url).scheme != "https":
+diff --git a/coach_edits.py b/coach_edits.py
+index eb7b9e03..7e41641e 100644
+--- a/coach_edits.py
++++ b/coach_edits.py
+@@ -507,4 +507,5 @@ def rename_section(resume: dict, raw: dict, notes: str, used: set[str]) -> dict:
+
+-def delete_section(resume: dict, raw: dict, used: set[str], named: set[str] | None = None) -> dict:
+-    """named: on a Fix request, the items its finding says to remove; it may delete only a section holding just those."""
++def delete_section(resume: dict, raw: dict, used: set[str], named: set[str] | None = None, request: str = "") -> dict:
++    """named: on a Fix request, the items its finding says to remove; it may delete only a section holding just those.
++    Any other request must itself ask for a removal. The personal section is never deleted."""
+     if set(raw) != {"kind", "target_id", "rationale"} or raw.get("kind") != "delete_section" or not isinstance(raw["target_id"], str):
+@@ -514,2 +515,6 @@ def delete_section(resume: dict, raw: dict, used: set[str], named: set[str] | No
+         raise ValueError("Only a whole resume section can be deleted.")
++    if section.get("type") == "personal":
++        raise ValueError("Personal information cannot be deleted. Clear its fields there instead.")
++    if named is None and not re.search(r"\b(?:remove|delete|drop|cut|get rid of)\b", request, re.I):
++        raise ValueError("Ask me to remove the section by name before I delete it.")
+     if named is not None and not (section.get("entries") and {entry["id"] for entry in section["entries"]} <= named):
+@@ -1002,3 +1007,3 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
+                "latest_user_notes": notes, "user_note_sources": note_sources, "evidence": evidence_records, "groups": groups,
+-               "deletable_sections": [{"id": section["id"], "title": section["title"], "hidden": bool(section.get("hidden"))} for section in resume["sections"]],
++               "deletable_sections": [{"id": section["id"], "title": section["title"], "hidden": bool(section.get("hidden"))} for section in resume["sections"] if section.get("type") != "personal"],
+                "allowed_formatting": {key: {**rule, "currentValue": current_format[key]} for key, rule in FORMATTING_FIELDS.items()},
+@@ -1052,3 +1057,3 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
+                     elif raw.get("kind") == "delete_section":
+-                        change = delete_section(resume, raw, used, removal_findings(envelope))
++                        change = delete_section(resume, raw, used, removal_findings(envelope), envelope["recent_messages"][-1]["content"])
+                     elif raw.get("kind") == "remove_item":
+@@ -1135,3 +1140,3 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
+         except (ai.AIError, ValueError) as error:
+-            if isinstance(error, ai.AIError) and error.code in {"AI_MARGIN_MISS", "AI_FORMAT_LAYOUT_MISS"}:
++            if isinstance(error, ai.AIError) and error.code in {"AI_MARGIN_MISS", "AI_FORMAT_LAYOUT_MISS", "AI_RENDERER_BUSY"}:
+                 raise
+diff --git a/coach_run.py b/coach_run.py
+index 9301af64..95bb492c 100644
+--- a/coach_run.py
++++ b/coach_run.py
+@@ -309,3 +309,3 @@ def _advance(run):
+                       "allowed_operations": edits.SUPPORTED_OPERATIONS,
+-                      "deletable_sections": [{"id": s["id"], "title": s["title"]} for s in data["resume"]["sections"]],
++                      "deletable_sections": [{"id": s["id"], "title": s["title"]} for s in data["resume"]["sections"] if s.get("type") != "personal"],
+                       "proposed_reply": run.get("reply", ""),
+diff --git a/docs_service.py b/docs_service.py
+index 9c4f4d9b..7d5a7746 100644
+--- a/docs_service.py
++++ b/docs_service.py
+@@ -16,3 +16,3 @@ from threading import Lock
+ from resume_vision import _RENDER_SLOTS as SLOTS
+-from render_process import run_renderer
++from render_process import renderer_env, run_renderer
+ from zipfile import BadZipFile, ZipFile
+@@ -147,2 +147,10 @@ def finish_text_edit(data):
+
++# Fixed limits snapshot_document.mjs reports as {"error": CODE}: retrying cannot help.
++RENDER_LIMITS = {
++    'PAGE_LIMIT': 'This document is longer than the 20 pages the renderer supports. Your complete document is kept unchanged.',
++    'MIXED_PAGE_SIZES': 'This document mixes page sizes or orientations, which the renderer cannot print as one PDF. Your complete document is kept unchanged.',
++    'IMAGE_TOO_LARGE': 'This document is too large for Coach to review as one image. Your complete document is kept unchanged.',
++}
++
++
+ def render_document(document, *, pdf=False, image=False, edits=None):
+@@ -155,3 +163,2 @@ def render_document(document, *, pdf=False, image=False, edits=None):
+     try:
+-        environment = {key: value for key, value in os.environ.items() if key not in {'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'}}
+         process = run_renderer([node, '--max-old-space-size=64', '--max-semi-space-size=4', str(ROOT / 'snapshot_document.mjs')],
+@@ -160,6 +167,12 @@ def render_document(document, *, pdf=False, image=False, edits=None):
+                                                   'pdf': pdf, 'image': image, 'edits': edits or []}),
+-                                 timeout=80, env=environment, cwd=ROOT)
++                                 timeout=80, env=renderer_env(), cwd=ROOT)
+         if process.returncode:
+             # Do not return worker logs or document text through an exception.
+-            raise ValueError('The complete document could not be rendered. Keep your draft and retry; no content was truncated.')
++            try:
++                refusal = json.loads(process.stdout or 'null')
++            except json.JSONDecodeError:
++                refusal = None
++            code = refusal.get('error') if isinstance(refusal, dict) else None
++            raise ValueError(isinstance(code, str) and RENDER_LIMITS.get(code)
++                             or 'The complete document could not be rendered. Keep your draft and retry; no content was truncated.')
+         result = json.loads(process.stdout)
+@@ -168,3 +181,3 @@ def render_document(document, *, pdf=False, image=False, edits=None):
+         return result
+-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
++    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, RuntimeError) as error:
+         raise ValueError('The complete document renderer is unavailable. Keep your draft and retry.') from error
+diff --git a/document_io.py b/document_io.py
+index dfdc0451..ba4f035e 100644
+--- a/document_io.py
++++ b/document_io.py
+@@ -3,3 +3,3 @@ from __future__ import annotations
+ from base64 import b64decode
+-from contextlib import suppress
++from contextlib import contextmanager, suppress
+ from copy import deepcopy
+@@ -15,2 +15,3 @@ import threading
+ import unicodedata
++import zlib
+ from zipfile import BadZipFile, ZipFile
+@@ -19,2 +20,3 @@ from docx import Document
+ from docx.opc.exceptions import PackageNotFoundError
++from lxml.etree import LxmlError
+ from docx.opc.constants import RELATIONSHIP_TYPE
+@@ -36,2 +38,5 @@ from reportlab.platypus import Paragraph as PdfParagraph
+ import pdfplumber
++from pdfminer import pdftypes
++from pdfminer.pdfdevice import PDFDevice
++from pdfminer.pdfinterp import PDFPageInterpreter
+
+@@ -503,4 +508,5 @@ def build_docx(resume: dict, *, check_fit=True) -> bytes:
+                     paragraph.paragraph_format.space_before = Pt(spacing["detailGapPt"])
+-                    run = paragraph.add_run(f"{detail.get('label', '')}: ")
+-                    _docx_font(run, roles["detail"], bold=True)
++                    if detail.get("label"):  # an imported line such as "Dean's List" has none: no stray ": "
++                        run = paragraph.add_run(f"{detail['label']}: ")
++                        _docx_font(run, roles["detail"], bold=True)
+                     run = paragraph.add_run(detail.get("value", ""))
+@@ -1075,2 +1081,5 @@ def _validate_docx(raw: bytes) -> None:
+                 raise ImportUploadError("FILE_TOO_LARGE", "The DOCX file expands beyond the safe parsing limit.", 413)
++            # Each XML element becomes objects many times its size, so 20 MB of empty paragraphs is gigabytes.
++            if archive.read("word/document.xml").count(b"<w:") > DOCX_ELEMENT_LIMIT:
++                raise ImportUploadError("FILE_TOO_LARGE", "The DOCX file has more content than the safe parsing limit.", 413)
+     except BadZipFile as exc:
+@@ -1335,2 +1344,9 @@ def _fit_import_presentation(resume: dict) -> dict:
+
++def _docx_header_lines(doc: Document) -> list[str]:
++    """Header and footer text, each distinct line once: Word templates often keep the name and contact there."""
++    lines = dict.fromkeys(p.text for section in doc.sections for part in (section.header, section.footer) for p in part.paragraphs
++                          if p.text.strip() and not re.fullmatch(r"(?:page\s*)?\d+(?:\s*(?:of|/)\s*\d+)?", p.text.strip(), re.I))
++    return list(lines)
++
++
+ def import_docx(raw: bytes, filename: str) -> dict:
+@@ -1340,5 +1356,3 @@ def import_docx(raw: bytes, filename: str) -> dict:
+     if not styled:
+-        # Word headers often hold the name and contact line.
+-        header = dict.fromkeys(p.text for section in doc.sections for p in section.header.paragraphs if p.text.strip())
+-        text = "\n".join([*header, _docx_source_text(doc, for_import=True)])
++        text = "\n".join([*_docx_header_lines(doc), _docx_source_text(doc, for_import=True)])
+         return _fit_import_presentation(import_text(text, filename, source_kind="docx-import", preserve_unmapped=True))
+@@ -1452,3 +1466,5 @@ def import_docx(raw: bytes, filename: str) -> dict:
+     if unparsed:
+-        resume["reviewFlags"].append({"id": new_id("review"), "severity": "major", "message": f"{unparsed} imported line(s) could not be mapped confidently. Compare the preserved source text before approval."})
++        # Text in another style (a line added in Word, a table) is kept for placement, not dropped or refused.
++        preserve_unmapped_text(resume, "\n".join([*_docx_header_lines(doc), _docx_source_text(doc, for_import=True)]),
++                               heading_lines={section["title"] for section in resume["sections"]})
+         resume["source"]["needsReview"] = True
+@@ -1606,2 +1622,88 @@ def _pdf_page_text(page) -> tuple[str, str]:
+
++# What one uploaded file may become in memory. A 250 KB PDF can inflate to gigabytes, and every glyph or path
++# becomes an object of about a kilobyte, so both are counted before anything is built. A 50-page text document
++# has about 150,000 characters and a resume's DOCX a few thousand elements.
++PDF_INFLATE_LIMIT = 32 * 1024 * 1024
++PDF_CONTENT_LIMIT = 250_000
++DOCX_ELEMENT_LIMIT = 150_000
++_pdf_budget = threading.local()
++_upload_slots = threading.BoundedSemaphore(2)
++
++
++@contextmanager
++def _upload_slot():
++    """At most two uploads parse at once: each may hold tens of megabytes, and the server has a thread per request."""
++    if not _upload_slots.acquire(timeout=20):
++        raise ImportUploadError("IMPORT_BUSY", "The importer is busy. Try again in a moment.", 503)
++    try:
++        yield
++    finally:
++        _upload_slots.release()
++
++
++def _too_large(what: str) -> ImportUploadError:
++    return ImportUploadError("FILE_TOO_LARGE", f"The PDF {what} beyond the safe parsing limit.", 413)
++
++
++class _BoundedZlib:
++    """zlib for pdfminer: every inflate is charged to the PDF being parsed on this thread, and stops at its limit."""
++    error = zlib.error
++
++    @staticmethod
++    def _charge(size: int) -> None:
++        if getattr(_pdf_budget, "inflate", None) is not None:
++            _pdf_budget.inflate -= size
++            if _pdf_budget.inflate < 0:
++                raise _too_large("expands")
++
++    @classmethod
++    def decompress(cls, data: bytes) -> bytes:
++        left = getattr(_pdf_budget, "inflate", None)
++        if left is None:
++            return zlib.decompress(data)
++        inflater = zlib.decompressobj()
++        output = inflater.decompress(data, max(left, 0) + 1)
++        cls._charge(len(output))
++        if not inflater.eof:
++            raise zlib.error("incomplete or truncated stream")  # as zlib.decompress does; pdfminer then salvages it
++        return output
++
++    @classmethod
++    def decompressobj(cls):
++        inflater = zlib.decompressobj()
++
++        class Charged:
++            def decompress(self, data: bytes) -> bytes:
++                output = inflater.decompress(data)
++                cls._charge(len(output))
++                return output
++
++        return Charged()
++
++
++pdftypes.zlib = _BoundedZlib
++
++
++class _ContentBudget(PDFDevice):
++    """Counts what a page would put in memory, a glyph or a path segment at a time, without building any of it."""
++
++    def __init__(self, resources, left: int):
++        super().__init__(resources)
++        self.left = left
++
++    def spend(self, amount: int) -> None:
++        self.left -= amount
++        if self.left < 0:
++            raise _too_large("has more content")
++
++    def render_string(self, textstate, seq, ncs, graphicstate) -> None:
++        self.spend(sum(len(item) for item in seq if isinstance(item, bytes)))
++
++    def paint_path(self, graphicstate, stroke, fill, evenodd, path) -> None:
++        self.spend(max(1, len(path)))
++
++    def render_image(self, name, stream) -> None:
++        self.spend(1)
++
++
+ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, str]:
+@@ -1610,2 +1712,3 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, st
+         raise ImportUploadError("CORRUPT_FILE", "The PDF file is corrupt or has an invalid PDF signature.", 422)
++    _pdf_budget.inflate = PDF_INFLATE_LIMIT
+     try:
+@@ -1616,2 +1719,6 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, st
+                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
++            budget = _ContentBudget(pdf.rsrcmgr, PDF_CONTENT_LIMIT)
++            counter = PDFPageInterpreter(pdf.rsrcmgr, budget)
++            for page in pdf.pages:
++                counter.process_page(page.page_obj)
+             # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
+@@ -1622,3 +1729,9 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, st
+     except Exception as exc:
++        if _pdf_budget.inflate < 0:  # the limit was reached inside a library that caught the error
++            raise _too_large("expands") from exc
+         raise ImportUploadError("CORRUPT_FILE", "The PDF could not be opened because it is corrupt, encrypted, or incomplete.", 422) from exc
++    finally:
++        over, _pdf_budget.inflate = _pdf_budget.inflate < 0, None
++    if over:
++        raise _too_large("expands")
+     if not text.strip():
+@@ -1638,3 +1751,3 @@ def _parse_docx(raw: bytes, filename: str) -> tuple[dict, str, list[dict]]:
+         doc = Document(BytesIO(raw))
+-        text = _docx_source_text(doc)
++        text = "\n".join([*_docx_header_lines(doc), _docx_source_text(doc)])
+         if not text.strip():
+@@ -1746,3 +1859,4 @@ def import_audit_upload(data: dict) -> dict:
+     if suffix == ".pdf":
+-        imported, parsed_text = _parse_pdf(raw, filename)
++        with _upload_slot():
++            imported, parsed_text = _parse_pdf(raw, filename)
+         source_kind = "pdf-import"
+@@ -1751,3 +1865,4 @@ def import_audit_upload(data: dict) -> dict:
+     else:
+-        imported, parsed_text, typography_flags = _parse_docx(raw, filename)
++        with _upload_slot():
++            imported, parsed_text, typography_flags = _parse_docx(raw, filename)
+         source_kind = "docx-import"
+@@ -1851,5 +1966,14 @@ def import_upload(data: dict) -> dict:
+     if suffix == ".pdf" and mime in {PDF_MIME, "application/octet-stream", ""}:
+-        return _parse_pdf(raw, filename)[0]
++        with _upload_slot():
++            return _parse_pdf(raw, filename)[0]
+     if suffix == ".docx" and mime in {DOCX_MIME, "application/octet-stream", ""}:
+-        return import_docx(raw, filename)
++        with _upload_slot():
++            try:
++                return import_docx(raw, filename)
++            except (BadZipFile, PackageNotFoundError, KeyError, LxmlError) as exc:
++                raise ImportUploadError("CORRUPT_FILE", "The DOCX file is corrupt or incomplete.", 422) from exc
++            except ValueError:
++                raise  # the importer's own plain-language refusals
++            except Exception as exc:
++                raise ImportUploadError("PARSE_ERROR", "The DOCX text could not be classified.", 422) from exc
+     if suffix == ".txt" and mime in {"text/plain", "application/octet-stream", ""}:
+diff --git a/job_catalog.py b/job_catalog.py
+index 2cabc8d1..d340b9c5 100644
+--- a/job_catalog.py
++++ b/job_catalog.py
+@@ -11,3 +11,3 @@ import sqlite3
+ import ssl
+-from threading import Lock
++from threading import Event, Lock, Thread
+ import time
+@@ -230,3 +230,3 @@ class JobCatalog:
+                 path, title = row.get("externalPath", ""), row.get("title", "")
+-                if not isinstance(path, str) or not re.fullmatch(r"/job/[A-Za-z0-9_/-]+", path) or ".." in path or len(path) > 2000 or not isinstance(title, str) or not 1 <= len(title.strip()) <= 200:
++                if not isinstance(path, str) or not re.fullmatch(r"/job/[A-Za-z0-9_.~%/-]+", path) or ".." in path or len(path) > 2000 or not isinstance(title, str) or not 1 <= len(title.strip()) <= 200:
+                     raise ValueError("The firm returned an unreadable posting.")
+@@ -257,3 +257,5 @@ class JobCatalog:
+
+-    def listing(self, refresh=False):
++    def listing(self, refresh=False, wait=30):
++        """Refreshes due boards, waiting up to `wait` seconds (None: until done) so a slow board can't
++        outlast the browser's 45 s; the refresh carries on and the next listing reads it."""
+         # The lock only claims due sources (their attempt time), so a slow feed never blocks other requests:
+@@ -267,5 +269,13 @@ class JobCatalog:
+         if due:
+-            # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
+-            with ThreadPoolExecutor(max_workers=2) as workers:
+-                list(workers.map(self.refresh_source, due))
++            done = Event()
++
++            def run():
++                try:
++                    # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
++                    with ThreadPoolExecutor(max_workers=2) as workers:
++                        list(workers.map(self.refresh_source, due))
++                finally:
++                    done.set()
++            Thread(target=run, name="job-refresh", daemon=True).start()
++            done.wait(wait)
+         with closing(self.connect()) as db:
+@@ -295,3 +305,10 @@ class JobCatalog:
+         if source[0] in EXTERNAL_FEEDS:
+-            return {"job": EXTERNAL_FEEDS[source[0]].detail(source[0], job, self.fetch)}
++            try:
++                return {"job": EXTERNAL_FEEDS[source[0]].detail(source[0], job, self.fetch)}
++            except HTTPError as exc:
++                if exc.code in {404, 410}:
++                    raise ValueError("This opening has closed. Refresh and choose another role.") from exc
++                raise ValueError("The firm could not return this job description. Try again or open the original posting.") from exc
++            except OSError as exc:  # URLError and timeouts
++                raise ValueError("The firm could not return this job description. Try again or open the original posting.") from exc
+         try:
+diff --git a/public_job_feeds.py b/public_job_feeds.py
+index 488eb1eb..c15b1eaf 100644
+--- a/public_job_feeds.py
++++ b/public_job_feeds.py
+@@ -102,3 +102,3 @@ def fetch_source(source_id, fetch):
+             "location": _text(location, 300, True), "posted": posted,
+-            "url": url, "jobText": description_text(content),
++            "url": url, "jobText": _description_or_none(content),
+         })
+@@ -107,2 +107,12 @@ def fetch_source(source_id, fetch):
+
++def _description_or_none(content):
++    # One posting with a short or odd description must not fail the firm's whole list;
++    # picking it says why it can't be imported (detail below).
++    from job_catalog import description_text
++    try:
++        return description_text(content)
++    except ValueError:
++        return None
++
++
+ def detail(source_id, job, fetch):
+@@ -111,2 +121,4 @@ def detail(source_id, job, fetch):
+         if current["id"] == job.get("id") and current["url"] == job.get("url"):
++            if current["jobText"] is None:
++                raise ValueError("This posting's description cannot be imported. Paste its responsibilities and requirements into Create new job.")
+             return current
+diff --git a/resume_core.py b/resume_core.py
+index 210277ab..e1769b7e 100644
+--- a/resume_core.py
++++ b/resume_core.py
+@@ -216,3 +216,3 @@ def _validate_text(value: Any, label: str, *, required: bool = False, limit: int
+         raise ValueError(f"{label} is too long.")
+-    if any(ord(char) < 9 or 13 < ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in value):
++    if any(ord(char) < 9 or 10 < ord(char) < 13 or 13 < ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in value):
+         raise ValueError(f"{label} contains unsupported control characters.")
+diff --git a/resume_guidance.md b/resume_guidance.md
+index 7a58f8b1..db30bc8a 100644
+--- a/resume_guidance.md
++++ b/resume_guidance.md
+@@ -2,3 +2,3 @@
+
+-This is an adapted reading guide, not an official WSP scoring formula. The app's weights and 0–4 ratings are implementation choices. Page numbers below are PDF page numbers (matching the printed numbers where present).
++This is an adapted reading guide, not an official Wall Street Prep scoring formula. The app's weights and 0–4 ratings are implementation choices. Page numbers below are PDF page numbers (matching the printed numbers where present).
+
+diff --git a/resume_vision.py b/resume_vision.py
+index 4b3c8d59..40c2a7d9 100644
+--- a/resume_vision.py
++++ b/resume_vision.py
+@@ -9,3 +9,3 @@ from threading import BoundedSemaphore, Lock
+ from deployment import app_port
+-from render_process import run_renderer
++from render_process import renderer_env, run_renderer
+
+@@ -51,5 +51,6 @@ def capture_resume(resume: dict) -> dict:
+         raise ValueError('Node.js is required to render the resume for Coach.')
+-    environment = {key: value for key, value in os.environ.items() if key not in {'DEEPSEEK_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY'}}
+     if not _RENDER_SLOTS.acquire(timeout=5):
+-        raise ValueError('Coach is rendering another resume. Try again shortly.')
++        # Typed, so Coach does not spend another paid redraft on a busy browser.
++        from ai_service import AIError  # ai_service imports this module at load.
++        raise AIError('AI_RENDERER_BUSY', 'Coach is rendering another resume. Try again shortly.', 503)
+     try:
+@@ -58,3 +59,3 @@ def capture_resume(resume: dict) -> dict:
+             input=json.dumps({'resume': resume, 'port': app_port()}),
+-            timeout=30, env=environment,
++            timeout=30, env=renderer_env(),
+         )
+@@ -66,3 +67,3 @@ def capture_resume(resume: dict) -> dict:
+         return image
+-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, ValueError) as exc:
++    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, ValueError, RuntimeError) as exc:
+         raise ValueError('The current resume preview could not be rendered. Reopen the app and try again.') from exc
+diff --git a/watch_jobs.py b/watch_jobs.py
+index 1fcd00ba..fd9f698d 100644
+--- a/watch_jobs.py
++++ b/watch_jobs.py
+@@ -42,5 +42,9 @@ def update_watch(catalog, state):
+ class JobWatch:
+-    """One bounded daily worker for this local server, with a durable baseline."""
+-    def __init__(self, path=STATE_PATH, catalog=CATALOG, search=None):
++    """One bounded daily worker for this local server, with a durable baseline.
++
++    It searches the web with Gemini, and app AI is DeepSeek only, so it is off unless the server
++    is started with RESUME_JOB_WATCH=1; even then it starts paused until it is turned on."""
++    def __init__(self, path=STATE_PATH, catalog=CATALOG, search=None, allowed=None):
+         self.path, self.catalog, self.search = Path(path), catalog, search
++        self.allowed = os.environ.get("RESUME_JOB_WATCH") == "1" if allowed is None else allowed
+         self.lock, self.wake, self.stop = RLock(), Event(), Event()
+@@ -57,3 +61,5 @@ class JobWatch:
+             self.storage_error = "The saved watch could not be read. Its file has been kept."
+-        self.state.setdefault("enabled", True)
++        self.state.setdefault("enabled", False)
++        if not self.allowed:
++            self.state["enabled"] = False
+         self.state.setdefault("webResults", {})
+@@ -70,2 +76,5 @@ class JobWatch:
+     def status(self):
++        if not self.allowed:
++            return {"enabled": False, "running": False, "checkAvailableAt": 0, "lastChecked": 0, "nextCheck": 0,
++                    "error": "", "progress": "", "newIds": [], "webJobs": [], "searchSources": []}
+         with self.lock:
+@@ -87,2 +96,4 @@ class JobWatch:
+             raise ValueError("Watch enabled must be true or false.")
++        if not self.allowed:
++            raise ValueError("The openings watch is off on this workspace.")
+         with self.lock:
+@@ -94,2 +105,4 @@ class JobWatch:
+     def request_check(self):
++        if not self.allowed:
++            return self.status()
+         with self.lock:
+@@ -102,2 +115,4 @@ class JobWatch:
+     def acknowledge(self):
++        if not self.allowed:
++            return self.status()
+         with self.lock:
+@@ -108,3 +123,3 @@ class JobWatch:
+     def start(self):
+-        if self.thread is None:
++        if self.allowed and self.thread is None:
+             self.thread = Thread(target=self._loop, name="job-watch", daemon=True)
+@@ -123,3 +138,3 @@ class JobWatch:
+         with self.lock:
+-            if self.running or self.storage_error:
++            if not self.allowed or self.running or self.storage_error:
+                 return
+@@ -142,3 +157,3 @@ class JobWatch:
+                     return
+-                catalog = self.catalog.listing(refresh=True)
++                catalog = self.catalog.listing(refresh=True, wait=None)
+                 with self.lock:

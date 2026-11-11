@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import sqlite3
 import ssl
-from threading import Lock
+from threading import Event, Lock, Thread
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -228,7 +228,7 @@ class JobCatalog:
                 raise ValueError("The firm returned an incomplete list of openings.")
             for row in rows:
                 path, title = row.get("externalPath", ""), row.get("title", "")
-                if not isinstance(path, str) or not re.fullmatch(r"/job/[A-Za-z0-9_/-]+", path) or ".." in path or len(path) > 2000 or not isinstance(title, str) or not 1 <= len(title.strip()) <= 200:
+                if not isinstance(path, str) or not re.fullmatch(r"/job/[A-Za-z0-9_.~%/-]+", path) or ".." in path or len(path) > 2000 or not isinstance(title, str) or not 1 <= len(title.strip()) <= 200:
                     raise ValueError("The firm returned an unreadable posting.")
                 job_id = sha256((source[0] + path).encode()).hexdigest()[:24]
                 if job_id in jobs:
@@ -255,7 +255,9 @@ class JobCatalog:
             with closing(self.connect()) as db, db:
                 db.execute("INSERT INTO sources (id, attempt, error) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt, error=excluded.error", (source[0], now, "Could not refresh this firm's openings."))
 
-    def listing(self, refresh=False):
+    def listing(self, refresh=False, wait=30):
+        """Refreshes due boards, waiting up to `wait` seconds (None: until done) so a slow board can't
+        outlast the browser's 45 s; the refresh carries on and the next listing reads it."""
         # The lock only claims due sources (their attempt time), so a slow feed never blocks other requests:
         # they read the cache while this request refreshes.
         with self.refresh_lock:
@@ -265,9 +267,17 @@ class JobCatalog:
                 due = [source for source in SOURCES if (now - states.get(source[0], {}).get("success", 0) >= TTL or refresh) and now - states.get(source[0], {}).get("attempt", 0) >= RETRY_AFTER]
                 db.executemany("INSERT INTO sources (id, attempt) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt", [(source[0], now) for source in due])
         if due:
-            # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
-            with ThreadPoolExecutor(max_workers=2) as workers:
-                list(workers.map(self.refresh_source, due))
+            done = Event()
+
+            def run():
+                try:
+                    # ponytail: bounded feed/TLS buffers on 512 MB; expand only with measured headroom.
+                    with ThreadPoolExecutor(max_workers=2) as workers:
+                        list(workers.map(self.refresh_source, due))
+                finally:
+                    done.set()
+            Thread(target=run, name="job-refresh", daemon=True).start()
+            done.wait(wait)
         with closing(self.connect()) as db:
             states = {row["id"]: dict(row) for row in db.execute("SELECT * FROM sources")}
             jobs = [json.loads(row[0]) for row in db.execute("SELECT payload FROM jobs ORDER BY source, id")]
@@ -293,7 +303,14 @@ class JobCatalog:
             raise JobGone("This opening is no longer in the job list. Refresh and choose another role.")
         job = json.loads(row["payload"])
         if source[0] in EXTERNAL_FEEDS:
-            return {"job": EXTERNAL_FEEDS[source[0]].detail(source[0], job, self.fetch)}
+            try:
+                return {"job": EXTERNAL_FEEDS[source[0]].detail(source[0], job, self.fetch)}
+            except HTTPError as exc:
+                if exc.code in {404, 410}:
+                    raise ValueError("This opening has closed. Refresh and choose another role.") from exc
+                raise ValueError("The firm could not return this job description. Try again or open the original posting.") from exc
+            except OSError as exc:  # URLError and timeouts
+                raise ValueError("The firm could not return this job description. Try again or open the original posting.") from exc
         try:
             for attempt in range(2):
                 try:

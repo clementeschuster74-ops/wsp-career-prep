@@ -282,6 +282,17 @@ describe('the store', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
+  test('a cache older than six hours names no firm as read, so none shows as not open', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    cache([readFeeds(response, now).postings[0]]) // Saved long ago (fetchedAt 1).
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    const { useJobFeeds } = await load()
+    const { result } = renderHook(() => useJobFeeds())
+    await waitFor(() => expect(result.current.refreshError).toBe('offline'))
+    expect(result.current.postings).toHaveLength(1)
+    expect([...result.current.firms]).toEqual([])
+  })
+
   test('a damaged cache and an unreadable response are both reported, showing nothing', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     localStorage.setItem('job-feeds', '{not json')

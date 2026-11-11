@@ -10,20 +10,55 @@ const MATCH_LABELS = {
 }
 const IMPORTANCE = { required: 'Required', preferred: 'Preferred' }
 
-// The Resume score's named parts under the score ring, one compact row each, the ones that lost the most points first
-// (data-full once every point is earned). The scoring method stays one tap away.
-export function scorePartsMarkup(ats, { escapeHtml }) {
+// The app's bands for a 0-100 result; the engine draws the same lines (banker_score NAILED and ALMOST).
+export const scoreBand = (score) =>
+  score === null || score === undefined
+    ? ''
+    : score >= 80
+      ? 'Nailed It'
+      : score >= 60
+        ? 'Almost There'
+        : 'Shaky'
+const bandTone = (band) =>
+  band === 'Nailed It' ? 'good' : band === 'Almost There' ? 'okay' : 'poor'
+
+// The Resume score's named parts under the score ring, one compact row each, the weakest first: the part and its
+// band. "What lowered your score" under them lists, part by part, the problems that cost points, in the engine's
+// own words (banker findings; for the ATS read, its parts that fell short); tips cost nothing and say so.
+// resolveAction(finding) is the control that opens the place to fix; whyOpen keeps that list open across
+// re-renders. The scoring method stays one tap away.
+export function scorePartsMarkup(
+  ats,
+  { escapeHtml, findings = [], resolveAction = () => '', whyOpen = false },
+) {
   const parts = Array.isArray(ats?.components) ? ats.components : []
   if (!parts.length) return ''
-  const lost = (part) => Number(part.max) - Number(part.earned)
+  const share = (part) => Number(part.earned) / Number(part.max)
   const note = ats.note ? `<p class="ats-note">${escapeHtml(ats.note)}</p>` : ''
-  return `${note}<dl class="ats-parts">${[...parts]
-    .sort((a, b) => lost(b) - lost(a))
-    .map(
-      (part) =>
-        `<div${lost(part) > 0 ? '' : ' data-full'}><dt>${escapeHtml(part.label)}</dt><dd class="ats-points">${Number(part.earned)} / ${Number(part.max)}</dd></div>`,
-    )
+  const reasons = (part) =>
+    part.id === 'read'
+      ? (ats.readComponents || [])
+          .filter((item) => Number(item.earned) < Number(item.max) && item.summary)
+          .map((item) => `<li>${escapeHtml(inFull(`${item.label}: ${item.summary}`))}</li>`)
+      : findings
+          .filter((finding) => finding.component === part.id)
+          .map(
+            (finding) =>
+              `<li>${finding.severity === 'tip' ? '<strong>Tip:</strong> ' : ''}${escapeHtml(inFull(finding.problem))}${finding.nodeId && finding.field ? ` ${resolveAction(finding)}` : ''}</li>`,
+          )
+  const sorted = [...parts].sort((a, b) => share(a) - share(b))
+  const why = sorted
+    .map((part) => [part, reasons(part)])
+    .filter(([, list]) => list.length)
+    .map(([part, list]) => `<h5>${escapeHtml(part.label)}</h5><ul>${list.join('')}</ul>`)
+    .join('')
+  return `${note}<dl class="ats-parts">${sorted
+    .map((part) => {
+      const band = part.band || scoreBand(Math.round(100 * share(part)))
+      return `<div data-tone="${bandTone(band)}"><dt>${escapeHtml(part.label)}</dt><dd class="ats-band">${band}</dd></div>`
+    })
     .join('')}</dl>
+    ${why ? `<details class="ats-read ats-why"${whyOpen ? ' open' : ''}><summary>What lowered your score</summary>${why}</details>` : ''}
     ${ats.explanation ? `<details class="ats-read"><summary>How it’s scored</summary><p class="ats-note">${escapeHtml(ats.explanation)}</p></details>` : ''}`
 }
 
@@ -78,6 +113,8 @@ export function sectionChecks(resume, analysis, review) {
   const stepOf = (nodeId) => steps.find((step) => step.id === home.get(nodeId)) || page
   const rows = new Map()
   for (const issue of analysis?.issues || []) {
+    // The older engine's "score is capped at 59" row is about its own number, which is not the Resume score.
+    if (issue.rule === 'readiness-ceiling') continue
     const step = stepOf(issue.nodeId)
     const key = `${step.id} ${issue.rule}`
     if (rows.has(key)) rows.get(key).count += 1
@@ -352,14 +389,20 @@ export function qualityMarkup(review, { escapeHtml, fieldName }) {
   return `<section class="ats-section" aria-labelledby="quality-title">
     <h4 id="quality-title">AI quality review</h4>
     <p class="ats-note">Rated against good ${escapeHtml(fieldName || 'Finance')} resumes at your stage. This grade is separate from your Resume score.</p>
-    <dl class="ats-parts"><div><dt>Quality grade</dt><dd class="ats-points">${Number(review.quality)} / 100</dd></div>${Object.entries(
-      CRITERIA,
-    )
-      .filter(([id]) => review.ratings[id])
+    <dl class="ats-parts">${[['Quality grade', scoreBand(Number(review.quality)), '']]
+      .concat(
+        Object.entries(CRITERIA)
+          .filter(([id]) => review.ratings[id])
+          // A 1 to 5 rating on the same lines as the bands: 4 and 5, 3, then 1 and 2.
+          .map(([id, label]) => [
+            label,
+            scoreBand(Number(review.ratings[id].rating) * 20),
+            review.ratings[id].reason,
+          ]),
+      )
       .map(
-        ([id, label]) => `<div>
-      <dt>${label}</dt><dd class="ats-points">${Number(review.ratings[id].rating)} / 5</dd>
-      <dd class="ats-part-summary">${escapeHtml(review.ratings[id].reason)}</dd></div>`,
+        ([label, band, reason]) =>
+          `<div data-tone="${bandTone(band)}"><dt>${label}</dt><dd class="ats-band">${band}</dd>${reason ? `<dd class="ats-part-summary">${escapeHtml(reason)}</dd>` : ''}</div>`,
       )
       .join('')}</dl>
   </section>`

@@ -1,7 +1,10 @@
+import json
+import os
 import unittest
 import subprocess
+from contextlib import redirect_stderr
 from unittest.mock import patch
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -50,6 +53,53 @@ class WorkspacePortTests(unittest.TestCase):
             launch, 'port_in_use', side_effect=lambda port: port == 18898
         ):
             self.assertEqual(launch.choose_workspace_port(first=18897, end=18900), 18898)
+
+
+class StaleServiceTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        state = patch.object(launch, 'RUN_DIR', Path(directory.name))
+        state.start()
+        self.addCleanup(state.stop)
+        self.stamp = Path(directory.name) / 'wsp-workspace-18895.json'
+
+    def start(self, healthy=(True,)):
+        with patch.object(launch, 'healthy', side_effect=list(healthy)), patch.object(launch, 'port_in_use', return_value=False), \
+                patch.object(launch.subprocess, 'Popen') as popen, redirect_stderr(StringIO()) as errors:
+            popen.return_value.pid = 4242
+            launch.start_if_missing(18895, '/api/bootstrap', 'canonicalResume', ['engine'], Path('.'), name='Resume engine', build='b1')
+        return popen, errors.getvalue()
+
+    def test_a_started_service_is_stamped_and_reused_when_it_matches(self):
+        popen, _ = self.start(healthy=(False, True))
+        popen.assert_called_once()
+        self.assertEqual(json.loads(self.stamp.read_text()), {'pid': 4242, 'root': str(launch.ROOT.parent), 'build': 'b1'})
+        self.stamp.write_text(json.dumps({'pid': os.getpid(), 'root': str(launch.ROOT.parent), 'build': 'b1'}))
+        popen, errors = self.start()
+        popen.assert_not_called()
+        self.assertEqual(errors, '')
+
+    def test_another_checkout_or_build_stops_the_launch_and_leaves_the_process(self):
+        for root, build in [('/elsewhere', 'b1'), (str(launch.ROOT.parent), 'b0')]:
+            self.stamp.write_text(json.dumps({'pid': os.getpid(), 'root': root, 'build': build}))
+            with self.subTest(root=root), patch.object(launch.os, 'kill', wraps=os.kill) as kill:
+                with self.assertRaisesRegex(RuntimeError, 'Port 18895 runs the Resume engine from another checkout or an older build'):
+                    self.start()
+                kill.assert_called_once_with(os.getpid(), 0)
+
+    def test_an_unconfirmed_service_is_reused_with_a_warning(self):
+        ended = subprocess.Popen(['true'])
+        ended.wait()
+        for stamp in (None, {'pid': ended.pid, 'root': '/elsewhere', 'build': 'b0'}, {'pid': 0}):
+            if stamp is None:
+                self.stamp.unlink(missing_ok=True)
+            else:
+                self.stamp.write_text(json.dumps(stamp))
+            with self.subTest(stamp=stamp):
+                popen, errors = self.start()
+                popen.assert_not_called()
+                self.assertIn("Port 18895: reusing a running service this launcher can't confirm is this build.", errors)
 
 
 class PackagedCoachTests(unittest.TestCase):

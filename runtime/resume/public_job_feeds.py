@@ -100,14 +100,26 @@ def fetch_source(source_id, fetch):
             "id": sha256((source_id + ":" + identifier).encode()).hexdigest()[:24],
             "role": title, "company": source["company"], "firmType": source["firmType"],
             "location": _text(location, 300, True), "posted": posted,
-            "url": url, "jobText": description_text(content),
+            "url": url, "jobText": _description_or_none(content),
         })
     return jobs
+
+
+def _description_or_none(content):
+    # One posting with a short or odd description must not fail the firm's whole list;
+    # picking it says why it can't be imported (detail below).
+    from job_catalog import description_text
+    try:
+        return description_text(content)
+    except ValueError:
+        return None
 
 
 def detail(source_id, job, fetch):
     """Recheck the live board before returning a cached job for import."""
     for current in fetch_source(source_id, fetch):
         if current["id"] == job.get("id") and current["url"] == job.get("url"):
+            if current["jobText"] is None:
+                raise ValueError("This posting's description cannot be imported. Paste its responsibilities and requirements into Create new job.")
             return current
     raise ValueError("This opening is no longer accepting applications. Refresh and choose another role.")

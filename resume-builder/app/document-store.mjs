@@ -169,7 +169,8 @@ export class DocumentStore {
     return draft.savedRef;
   }
 
-  async acknowledge(ref) {
+  // With the saved library, also drops this document's older revisions that nothing references any more.
+  async acknowledge(ref, library) {
     if (!validDocumentRef(ref)) throw fail('invalid-document-reference', 'Invalid document reference.');
     const draft = this.drafts.get(ref.documentId);
     if (draft?.savedRef?.revision !== ref.revision) return false;
@@ -180,6 +181,37 @@ export class DocumentStore {
     lookup.onsuccess = () => { if (lookup.result?.createdAt === draft.createdAt) tx.objectStore('drafts').delete(draft.id); };
     await done;
     if (this.drafts.get(ref.documentId) === draft) this.drafts.delete(ref.documentId);
+    if (library) await this.prune(ref.documentId, library).catch(() => {}); // Cleanup never fails a save.
+    return true;
+  }
+
+  // Keeps the head, every revision the library (including its saved versions) points at, and named document versions.
+  async prune(documentId, library) {
+    const keep = new Set([...libraryReferences(library), ...await this.versions(documentId)].filter(item => item.documentId === documentId).map(item => item.revision));
+    const db = await this.open();
+    const tx = db.transaction(['heads', 'documents'], 'readwrite');
+    const done = completed(tx);
+    const lookup = tx.objectStore('heads').get(documentId);
+    lookup.onsuccess = () => {
+      for (let revision = 1; revision < (lookup.result?.revision || 0); revision++) if (!keep.has(revision)) tx.objectStore('documents').delete([documentId, revision]);
+    };
+    await done;
+  }
+
+  // For a deleted resume: removes the whole document unless the saved library still references it.
+  async remove(documentId, library) {
+    if (libraryReferences(library).some(item => item.documentId === documentId)) return false;
+    const db = await this.open();
+    const names = ['heads', 'documents', 'versions', 'originals'];
+    const tx = db.transaction(names, 'readwrite');
+    const done = completed(tx);
+    tx.objectStore('heads').delete(documentId);
+    tx.objectStore('originals').delete(documentId);
+    tx.objectStore('documents').delete(IDBKeyRange.bound([documentId, 0], [documentId, Number.MAX_SAFE_INTEGER]));
+    const versions = tx.objectStore('versions').getAll();
+    versions.onsuccess = () => { for (const version of versions.result) if (version.documentId === documentId) tx.objectStore('versions').delete(version.id); };
+    await done;
+    this.drafts.delete(documentId);
     return true;
   }
 

@@ -1,0 +1,714 @@
+diff --git a/app.js b/app.js
+index 6e93cce1..3a4b897e 100644
+--- a/app.js
++++ b/app.js
+@@ -1,3 +1,3 @@
+ import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
+-import { fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreFindings, scorePartsMarkup, sectionChecks, sectionGuidanceMarkup, sectionStepMarkup } from "./wsp-ats-score.mjs";
++import { fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreBand, scoreFindings, scorePartsMarkup, sectionChecks, sectionGuidanceMarkup, sectionStepMarkup } from "./wsp-ats-score.mjs";
+ import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
+@@ -6,3 +6,3 @@ import { CoachStorage } from "./coach-storage.mjs";
+ import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
+-import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
++import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, ownResumeCount, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
+ import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
+@@ -328,2 +328,3 @@ async function api(path, body, { signal } = {}) {
+ function toast(message, state = "") {
++  els.toast.setAttribute("role", state === "error" ? "alert" : "status");
+   els.toast.textContent = message;
+@@ -333,4 +334,11 @@ function toast(message, state = "") {
+   toast.at = performance.now();
+-  toast.timer = setTimeout(() => { els.toast.hidden = true; }, 5000);
++  // An error stays until it is dismissed (click, Escape) or replaced; other messages fade after 5 s.
++  if (state !== "error") toast.timer = setTimeout(() => { els.toast.hidden = true; }, 5000);
+ }
++document.addEventListener("keydown", event => {
++  if (event.key === "Escape" && els.toast && !els.toast.hidden && els.toast.dataset.state === "error") els.toast.hidden = true;
++});
++document.addEventListener("click", event => {
++  if (event.target.closest?.("#toast")) els.toast.hidden = true;
++});
+
+@@ -492,3 +500,3 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
+     ${allowHide ? itemVisibility(node) : ""}
+-    <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
++    <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-expanded="false" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
+     <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
+@@ -716,3 +724,3 @@ function renderResumeLibrary() {
+         <button type="button" class="secondary library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+-        <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
++        <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-expanded="false" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+         <div id="library-actions-${id}" class="item-action-menu library-action-menu" popover role="group" aria-label="More actions for ${title}">
+@@ -846,3 +854,3 @@ async function duplicateInLibrary(resumeId) {
+     if (!source) throw new Error("That resume is no longer in the library.");
+-    if (store.data.resumes.length >= bootstrap.limits.maxResumes) throw new Error("The resume library is full. Remove a resume before creating another copy.");
++    if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) throw new Error("The resume library is full. Remove a resume before creating another copy.");
+     let skip = false;
+@@ -971,2 +979,3 @@ async function downloadLibraryPreview(format) {
+     }
++    if (textToReview(resume)) throw new Error("Open this resume and move each line in Text to review to the right section, or delete it, before downloading.");
+     const lineageKey = importLineageKey(resume);
+@@ -1161,3 +1170,4 @@ function renderDesignControls() {
+   const labels = { paper: "Paper", fontSize: "Font size", marginX: "Side margins", marginY: "Top & bottom", accentColor: "Accent color", linkColor: "Link color", nameCase: "Name case", delimiter: "Contact separator", dateStyle: "Date format", sectionGap: "Between sections", contactGap: "Name to contact details", sectionAfter: "Section title to content", entryGap: "Between entries", detailGap: "Between details", roleGap: "Role to bullet points", bulletGap: "Between bullet points", contactSpacing: "Between contact details" };
+-  const colors = [["#303030", "Ink"], ["#0b8ecc", "Blue"], ["#203766", "Navy"], ["#22384e", "Slate"], ["#7c3aed", "Purple"], ["#27c9bf", "Teal"], ["#22b783", "Green"], ["#f5a623", "Amber"], ["#ff501a", "Orange"], ["#ff5661", "Coral"], ["#f9394b", "Red"]];
++  // A banking resume takes a dark neutral or one restrained blue; a colour saved earlier stays on the resume.
++  const colors = [["#303030", "Ink"], ["#22384e", "Slate"], ["#203766", "Navy"], ["#0b8ecc", "Blue"]];
+   const groups = [
+@@ -1197,3 +1207,3 @@ function renderDesignControls() {
+   };
+-  $("#design-controls").innerHTML = groups.map(([name, keys], index) => `<details class="design-group"${index < 6 ? " open" : ""}><summary>${name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div>${keys.map(fieldMarkup).join("")}</div></details>`).join("");
++  $("#design-controls").innerHTML = groups.map(([name, keys], index) => `<details class="design-group"${index ? "" : " open"}><summary>${name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div>${keys.map(fieldMarkup).join("")}</div></details>`).join("");
+   const commit = (key, value, input) => {
+@@ -2065,3 +2075,3 @@ function handlePreviewSelection(event) {
+
+-function nodeName(nodeId) {
++function nodeName(nodeId, { full = false } = {}) {
+   const found = findNode(store.current(), nodeId);
+@@ -2075,3 +2085,3 @@ function nodeName(nodeId) {
+   if (!/[\p{L}\p{N}]/u.test(text)) return `${parentLabel || "Resume"} bullet`;
+-  const excerpt = `${text.slice(0, 48)}${text.length > 48 ? "…" : ""}`;
++  const excerpt = full || text.length <= 48 ? text : `${text.slice(0, 48)}…`;
+   return parentLabel ? `${parentLabel}: ${excerpt}` : excerpt;
+@@ -2576,9 +2586,9 @@ function coachDraftStale(message) {
+ function coachChangeDescription(change) {
+-  if (change.kind === "delete-section") return `Delete ${change.sectionTitle || nodeName(change.targetId)}${change.hidden ? " (hidden section)" : ""}`;
++  if (change.kind === "delete-section") return `Delete ${change.sectionTitle || nodeName(change.targetId, { full: true })}${change.hidden ? " (hidden section)" : ""}`;
+   if (change.kind === "add-section") return `Add ${change.sectionTitle}`;
+   if (change.kind === "add-entry") return `Add ${change.fields?.organization || change.fields?.label || "entry"}`;
+-  if (change.kind === "remove-item") return `Remove ${change.itemTitle || nodeName(change.targetId)}`;
+-  if (change.kind === "set-visibility") return `${change.visible ? "Show" : "Hide"} ${change.itemTitle || nodeName(change.targetId)}`;
++  if (change.kind === "remove-item") return `Remove ${change.itemTitle || nodeName(change.targetId, { full: true })}`;
++  if (change.kind === "set-visibility") return `${change.visible ? "Show" : "Hide"} ${change.itemTitle || nodeName(change.targetId, { full: true })}`;
+   if (change.kind === "set-formatting") return `${change.field.startsWith("role") ? "Role text · " : ""}${DESIGN_FIELDS[change.field]?.label || change.field}`;
+-  const name = id => id === store.current().id ? "Resume" : findNode(store.current(), id) ? nodeName(id) : "Resume item";
++  const name = id => id === store.current().id ? "Resume" : findNode(store.current(), id) ? nodeName(id, { full: true }) : "Resume item";
+   if (change.kind === "reorder") return `${name(change.targetId)}: ${change.orderedIds.map(name).join(" → ")}`;
+@@ -2843,3 +2853,3 @@ function coachDraftMarkup(message, index) {
+   const changeMarkup = shownChanges.map((change, changeIndex) => {
+-      const label = escapeHtml(change.kind === "replace-field" ? nodeName(change.targetId) : coachChangeDescription(change));
++      const label = escapeHtml(change.kind === "replace-field" ? nodeName(change.targetId, { full: true }) : coachChangeDescription(change));
+       const excluded = message.excludedChanges.includes(change.id);
+@@ -3620,3 +3630,3 @@ function jobMatchScore() {
+
+-// The number shown is the Resume score (content, layout and the ATS read of the PDF), with AI on or off. The AI
++// The Resume score (content, layout and the ATS read of the PDF), with AI on or off, shown as its band. The AI
+ // quality grade is shown beside it and never changes it.
+@@ -3627,2 +3637,7 @@ function displayedScore() {
+
++// Results are bands, never numbers: the ring fills by the score and the band is the word shown and spoken.
++function displayedBand() {
++  return analysis?.ats?.band || scoreBand(displayedScore());
++}
++
+ function scoreUpdating() {
+@@ -3706,7 +3721,8 @@ function renderScoreShortcut({ failed = false } = {}) {
+   const match = jobMatchScore();
+-  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
+-  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
++  const band = score === null ? "" : displayedBand();
++  const scope = updating ? "Updating…" : [band || reason?.scope, match === null ? "" : `Skill match ${match}`].filter(Boolean).join(" · ");
++  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : band}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
+   button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
+   button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
+-  button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
++  button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}${score === null ? "<span>—</span>" : ""}`;
+   // Phones hide the preview shortcut; the Review tab carries the number instead.
+@@ -3828,3 +3844,3 @@ function renderScoreHeader() {
+   const rings = {
+-    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
++    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : displayedBand()}`],
+     job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
+@@ -3835,3 +3851,4 @@ function renderScoreHeader() {
+     button.setAttribute("aria-label", name);
+-    button.firstElementChild.innerHTML = `${scoreRingSvg(value)}<strong>${value ?? "—"}</strong>`;
++    button.firstElementChild.innerHTML = `${scoreRingSvg(value)}${view === "job" || value === null ? `<strong>${value ?? "—"}</strong>` : ""}`;
++    if (view === "resume") button.lastElementChild.innerHTML = `Resume score${value === null ? "" : `<small class="score-band">${displayedBand()}</small>`}`;
+   }
+@@ -3850,3 +3867,3 @@ function renderScoreHeader() {
+     : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
+-    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
++    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment: ${scoreBand(aiScore)}`
+     : score === null ? "Score unavailable. Check again."
+@@ -3856,9 +3873,6 @@ function renderScoreHeader() {
+     : qualityStateToken !== store.stateToken() ? `${ATS_CAPTION}. AI quality review not run yet.`
+-    : `${ATS_CAPTION} · AI quality grade ${qualityReview.quality}`;
++    : `${ATS_CAPTION} · AI quality: ${scoreBand(qualityReview.quality)}`;
+   const parts = $("#review-score-parts");
+-  parts.innerHTML = scoreView === "resume" && !documentMode && !reason && current && score !== null ? scorePartsMarkup(analysis.ats, { escapeHtml }) : "";
++  parts.innerHTML = scoreView === "resume" && !documentMode && !reason && current && score !== null ? scorePartsMarkup(analysis.ats, { escapeHtml, findings: analysis.banker?.findings, whyOpen: Boolean(parts.querySelector(".ats-why")?.open), resolveAction: finding => issueAction({ ...finding, title: finding.problem }, { askAi: false, resolve: true }) }) : "";
+   parts.hidden = !parts.innerHTML;
+-  const fieldPicker = $("#resume-field");
+-  fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
+-  fieldPicker.value = resume.target.field || "finance";
+ }
+@@ -4124,3 +4138,3 @@ function scheduleAnalysis() {
+   clearTimeout(analysisTimer);
+-  analysisTimer = setTimeout(runAnalysis, 250);
++  analysisTimer = setTimeout(runAnalysis, 1200);
+ }
+@@ -4263,2 +4277,3 @@ function selectWorkspaceMode(mode, { focus = false } = {}) {
+     else button.removeAttribute("aria-current");
++    if (["preview", "inspector"].includes(button.dataset.workspaceView)) button.setAttribute("aria-pressed", String(active));
+     if (active && focus) button.focus({ preventScroll: true });
+@@ -5147,5 +5162,6 @@ function clearTransientResults() {
+ function deleteCurrentResume() {
+-  const id = store.current().id;
++  const { id, documentRef } = store.current();
+   if (coachResumeId && coachThreads.has(coachResumeId)) stopCoachForNavigation(coachResumeId);
+   store.deleteCurrent();
++  void docsWorkspace.discard(documentRef).catch(() => {}); // Cleanup only: the resume is already gone.
+   void coachArchive(id).persistence.remove();
+@@ -5275,2 +5291,3 @@ function renderSavedJobs() {
+   $("#clone-job-count").textContent = `${visible.length} ${visible.length === 1 ? "job" : "jobs"}${jobScope === "saved" ? " saved" : location ? ` · ${location}` : " · All cities"}`;
++  const catalogFailed = Boolean(jobCatalogError) && !catalogController && jobScope !== "saved" && !visible.length && !jobs.length;
+   $("#clone-job-list").innerHTML = visible.length ? visible.map(job => `<article class="tailor-job-row">
+@@ -5282,3 +5299,3 @@ function renderSavedJobs() {
+     ${stages ? jobStageMarkup(job, stages) : ""}
+-  </article>`).join("") : `<div class="tailor-jobs-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v4"/></svg><h3>${catalogController && jobScope !== "saved" ? "Loading openings" : jobs.length || query || filter.value ? "No matching jobs" : jobScope === "saved" ? "Choose the job you want" : "No openings available"}</h3><p>${jobs.length || query || filter.value ? "Try a different title, company or location." : jobScope === "saved" ? "Save a job description, then use it to tailor a copy of your resume." : "You can also add a job description from any firm."}</p>${jobs.length || query || filter.value ? '<button type="button" class="secondary" data-clear-job-search>Clear filters</button>' : '<button type="button" class="secondary" data-create-job>Add a job</button>'}</div>`;
++  </article>`).join("") : `<div class="tailor-jobs-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v4"/></svg><h3>${catalogController && jobScope !== "saved" ? "Loading openings" : catalogFailed ? "Openings couldn’t be loaded" : jobs.length || query || filter.value ? "No matching jobs" : jobScope === "saved" ? "Choose the job you want" : "No openings available"}</h3><p>${catalogFailed ? "Check your connection and try again, or add a job description instead." : jobs.length || query || filter.value ? "Try a different title, company or location." : jobScope === "saved" ? "Save a job description, then use it to tailor a copy of your resume." : "You can also add a job description from any firm."}</p>${catalogFailed ? '<button type="button" class="secondary" data-retry-jobs>Try again</button><button type="button" class="secondary" data-create-job>Add a job</button>' : jobs.length || query || filter.value ? '<button type="button" class="secondary" data-clear-job-search>Clear filters</button>' : '<button type="button" class="secondary" data-create-job>Add a job</button>'}</div>`;
+   if (selectedSource && !visible.length && !query && !location && !level && !catalogController && jobScope !== "saved") {
+@@ -5316,3 +5333,3 @@ async function loadJobCatalog(refresh = false) {
+   try {
+-    const data = await api("/api/jobs", { refresh }, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]) });
++    const data = await api("/api/jobs", { refresh }, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
+     if (controller.signal.aborted) return;
+@@ -5321,3 +5338,3 @@ async function loadJobCatalog(refresh = false) {
+   } catch (error) {
+-    if (!controller.signal.aborted) jobCatalogError = "Couldn't load firm openings. Refresh to try again, or use a saved job.";
++    if (!controller.signal.aborted) jobCatalogError = "Openings couldn’t be loaded. Try again, or add a job description.";
+   } finally {
+@@ -5589,3 +5606,3 @@ async function tailorResume(event) {
+     if (!source) throw new Error("This resume is no longer in the library.");
+-    if (store.data.resumes.length >= bootstrap.limits.maxResumes) throw new Error("The library is full. Remove a copy before tailoring another.");
++    if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) throw new Error("The library is full. Remove a copy before tailoring another.");
+     if (saveBeforeTailoring) await saveTailorJob();
+@@ -6132,3 +6149,3 @@ async function standardizeResumeFile(file, { title = standardizationTitle } = {}
+   }
+-  if (store.data.resumes.length >= bootstrap.limits.maxResumes) {
++  if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) {
+     setStatus(els.standardizeState, "Your resume library is full. Remove an unused copy before uploading another.", "error");
+@@ -6217,2 +6234,4 @@ async function downloadResume(format) {
+   syncExportControls();
++  const controller = new AbortController();
++  const timeout = setTimeout(() => controller.abort(new Error("The download took too long. Please try again.")), 60000);
+   try {
+@@ -6222,2 +6241,3 @@ async function downloadResume(format) {
+       body: JSON.stringify({ resume }),
++      signal: controller.signal,
+     });
+@@ -6238,5 +6258,6 @@ async function downloadResume(format) {
+   } catch (error) {
+-    toast(`${format.toUpperCase()} export failed: ${error.message}`, "error");
++    toast(`${format.toUpperCase()} export failed: ${controller.signal.aborted ? controller.signal.reason.message : error.message}`, "error");
+     if (error.details?.nodeId && stateIsCurrent(stateToken)) focusField(error.details.nodeId, error.details.field);
+   } finally {
++    clearTimeout(timeout);
+     exporting.delete(format);
+@@ -6268,2 +6289,6 @@ async function importResume(payload) {
+   }
++  if (ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) {
++    setStatus(els.importState, "Your resume library is full. Remove a resume before creating another. Your pasted text is still here.", "error");
++    return;
++  }
+   const controller = new AbortController();
+@@ -6916,3 +6941,3 @@ function bindStaticEvents() {
+       if (action === "delete" && !confirm(`Delete “${resume.title}” and its saved chats from this browser? This cannot be undone. Back up your library first if you may need the resume later.`)) { returnFocus.focus(); return; }
+-      if ((action === "copy" || action === "tailor") && store.data.resumes.length >= bootstrap.limits.maxResumes) {
++      if ((action === "copy" || action === "tailor") && ownResumeCount(store.data.resumes) >= bootstrap.limits.maxResumes) {
+         setStatus(els.resumeLibraryState, `The library limit is ${bootstrap.limits.maxResumes} resumes. Back up the library, then remove a resume before creating another copy.`, "error");
+@@ -7130,3 +7155,4 @@ function bindStaticEvents() {
+     const button = event.target.closest("button[data-workspace-view]");
+-    if (button) navigate(button.dataset.workspaceView);
++    // Review is a toggle: a second click returns to the editing view you came from.
++    if (button) navigate(button.dataset.workspaceView === "inspector" && document.body.dataset.workspaceMode === "inspector" ? lastEditorTool : button.dataset.workspaceView);
+   });
+@@ -7225,2 +7251,7 @@ function bindStaticEvents() {
+     }, true);
++  // The menu button reports its menu's state on every open and close path (button, Escape, outside click).
++  document.addEventListener("toggle", (event) => {
++    if (!event.target.matches?.(".item-action-menu")) return;
++    $(`[popovertarget="${selectorValue(event.target.id)}"]`)?.setAttribute("aria-expanded", String(event.newState === "open"));
++  }, true);
+   els.editorPanels.addEventListener("scroll", () => $$(".item-action-menu:popover-open").forEach(positionItemMenu), { passive: true });
+@@ -7539,2 +7570,3 @@ function bindStaticEvents() {
+   $("#clone-job-list").addEventListener("click", event => {
++    if (event.target.closest("[data-retry-jobs]")) { loadJobCatalog(true); return; }
+     if (event.target.closest("[data-create-job]")) { showTailorJobForm({ fresh: Boolean(els.cloneDialog.dataset.jobId || tailorPosting) }); return; }
+@@ -7653,3 +7685,3 @@ function bindStaticEvents() {
+       downloadBlob(blob, `resume-library-backup-${new Date().toISOString().slice(0, 10)}.json`);
+-    } catch (error) { storageFailure(error); }
++    } catch (error) { toast(`Backup failed: ${error.message}`, "error"); }
+   });
+@@ -7664,2 +7696,5 @@ function bindStaticEvents() {
+       const backup = JSON.parse(await file.text());
++      // Restore replaces the whole library, so it asks first and downloads the current one as a safety copy.
++      if (!confirm("Replace every resume in this browser with this backup? Your current library downloads first as a safety copy.")) return;
++      const safetyCopy = new Blob([JSON.stringify(await docsWorkspace.backup())], { type: "application/json" });
+       if (requestId !== backupValidationRequestId || !stateIsCurrent(stateToken)) {
+@@ -7668,2 +7703,3 @@ function bindStaticEvents() {
+       }
++      downloadBlob(safetyCopy, `resume-library-before-restore-${new Date().toISOString().slice(0, 10)}.json`);
+       await docsWorkspace.restoreBackup(backup);
+@@ -7674,3 +7710,2 @@ function bindStaticEvents() {
+     } catch (error) {
+-      storageFailure(error);
+       toast(`Restore failed: ${error.message}`, "error");
+@@ -7686,4 +7721,2 @@ function bindStaticEvents() {
+   $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+-  $("#resume-field").append(...[...RESUME_FIELDS].map(([value, label]) => new Option(label, value)));
+-  $("#resume-field").addEventListener("change", event => updateInput(event.target, () => store.setTarget("field", event.target.value)));
+   for (const view of ["resume", "job"]) $(`#score-view-${view}`).addEventListener("click", () => { scoreView = view; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+@@ -7970,5 +8003,4 @@ function bindStaticEvents() {
+     if (button.hasAttribute("data-coach-tailor")) { openCloneDialog(store.current().id, { browse: true, coach: true }); return; }
+-    els.coachInput.value = button.dataset.coachPrompt;
+-    els.coachInput.dispatchEvent(new Event("input"));
+-    els.coachInput.focus();
++    // A starter sends at once through the Send path (same busy and AI-off guards) and never fills the composer.
++    sendCoachMessage({ prompt: button.dataset.coachPrompt });
+   });
+@@ -8328,3 +8360,8 @@ export async function init() {
+       onProjection: () => { renderHeader(); invalidateDerivedResults(); },
+-      onFinish: () => { renderAll(); selectTab(lastEditorTool); $("#preview-edit").focus({ preventScroll: true }); },
++      onFinish: () => {
++        // Opening the document editor and finishing without a change must leave Undo as it was.
++        const stable = value => JSON.stringify(value, (key, item) => key === "revision" || key === "updatedAt" ? undefined
++          : item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1)) : item);
++        if (store.undoStack.length && stable(store.undoStack.at(-1)) === stable(store.current())) store.undoStack.pop();
++        renderAll(); selectTab(lastEditorTool); $("#preview-edit").focus({ preventScroll: true }); },
+       onStatus: (message, state) => setStatus(els.saveState, message, state),
+diff --git a/crm-state.mjs b/crm-state.mjs
+index 694aeb64..7a03fdd7 100644
+--- a/crm-state.mjs
++++ b/crm-state.mjs
+@@ -5,3 +5,5 @@ export const FIRM_TYPES = ['Investment banking', 'Private equity', 'Asset manage
+ export const ACTIVITY_TYPES = ['Email', 'LinkedIn', 'Call', 'Meeting', 'Note'];
++// Caps apply to active records; archived ones do not count (the 5 MB size limit still bounds the total).
+ const limits = { firms: 500, contacts: 1000, activities: 10000, tasks: 5000 };
++const activeCount = rows => rows.filter(row => !row?.archived).length;
+ const fields = {
+@@ -45,3 +47,3 @@ export function validateCrm(data) {
+   for (const [kind, names] of Object.entries(fields)) {
+-    if (!Array.isArray(data[kind]) || data[kind].length > limits[kind]) fail(`CRM supports up to ${limits[kind]} ${kind}. Archive data in a backup before reducing its size.`);
++    if (!Array.isArray(data[kind]) || activeCount(data[kind]) > limits[kind]) fail(`CRM supports up to ${limits[kind].toLocaleString()} active ${kind}. Archive records you no longer need.`);
+     for (const row of data[kind]) {
+@@ -67,3 +69,3 @@ export function validateCrm(data) {
+           || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.gmail.account)
+-          || ![row.gmail.messageId, row.gmail.threadId].every(id => typeof id === 'string' && /^[a-f0-9]{1,100}$/i.test(id))) fail('Invalid Gmail source in the activity history.');
++          || ![row.gmail.messageId, row.gmail.threadId].every(id => typeof id === 'string' && /^[a-f0-9]{1,100}$/i.test(id))) fail('Invalid email source in the activity history.');
+       }
+@@ -81,4 +83,5 @@ export function validateCrm(data) {
+   for (const kind of ['activities', 'tasks']) for (const row of data[kind]) if (!contacts.has(row.contactId)) fail('The linked contact is missing. Select an existing contact.');
++  // Older backups may carry an imported-email source on activities; it is read and kept, never created.
+   const gmailIds = data.activities.filter(row => row.gmail).map(row => `${row.contactId}:${row.gmail.account.toLowerCase()}:${row.gmail.messageId}`);
+-  if (new Set(gmailIds).size !== gmailIds.length) fail('The backup contains duplicate Gmail history for a contact.');
++  if (new Set(gmailIds).size !== gmailIds.length) fail('The backup contains duplicate email history for a contact.');
+   if (size(JSON.stringify(data)) > CRM_LIMIT_BYTES) fail('CRM data exceeds the 5 MB limit. Export a backup before reducing its size.');
+@@ -179,19 +182,2 @@ export class CrmStore {
+   restore(raw, expected) { const data = parseBackup(raw); return this.write(() => data, expected, { restore: true }); }
+-  async importGmail(contactId, preview, ids, expected = this.raw) {
+-    if (!object(preview) || !text(preview.account, 320, true) || !Array.isArray(preview.messages) || preview.messages.length > 25 || !Array.isArray(ids)) fail('Open the Gmail preview again.');
+-    let added = 0;
+-    await this.write(data => {
+-      const contact = data.contacts.find(row => row.id === contactId && !row.archived);
+-      if (!contact) fail('Open an active contact before importing Gmail history.');
+-      for (const item of preview.messages.filter(row => ids.includes(row.id))) {
+-        if (data.activities.some(row => row.contactId === contactId && row.gmail?.account.toLowerCase() === preview.account.toLowerCase() && row.gmail?.messageId === item.id)) continue;
+-        if (![item.subject, item.from, item.to].every(value => text(value, 2000))) fail('Google returned invalid message headers. Open the preview again.');
+-        const row = makeRow('activities', { contactId, kind: 'Email', date: localDay(new Date(item.date)),
+-          note: `${item.subject || '(No subject)'}\nFrom: ${item.from}\nTo: ${item.to}` });
+-        row.gmail = { account: preview.account, messageId: item.id, threadId: item.threadId };
+-        data.activities.push(row); added++;
+-      }
+-    }, expected);
+-    return added;
+-  }
+ }
+@@ -246,2 +232,8 @@ export function previewContacts(csv, mapping, data) {
+   }
++  const fit = (kind, label, wanted) => {
++    const room = Math.max(0, limits[kind] - activeCount(data[kind]));
++    if (wanted > room) fail(`This file has ${csv.rows.length.toLocaleString()} rows and would add ${wanted.toLocaleString()} new ${label}, but only ${room.toLocaleString()} more active ${label} fit (the limit is ${limits[kind].toLocaleString()}; archived records do not count). Import fewer rows or archive ${label} you no longer need.`);
++  };
++  fit('contacts', 'contacts', candidate.contacts.length - data.contacts.length);
++  fit('firms', 'firms', candidate.firms.length - data.firms.length);
+   validateCrm(candidate);
+diff --git a/crm.mjs b/crm.mjs
+index 92fb0a2e..ce0ec18c 100644
+--- a/crm.mjs
++++ b/crm.mjs
+@@ -13,3 +13,2 @@ const icons = {
+   data: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',
+-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+ };
+@@ -17,3 +16,3 @@ const icon = name => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidde
+ const dayLabel = value => new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: value.slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined });
+-// Shared by record editing, CSV mapping, and Gmail review. Native form ownership stays intact.
++// Shared by record editing and CSV mapping. Native form ownership stays intact.
+ const formMarkup = (id, content, actions) => `<form id="${id}"><div class="crm-form-content">${content}</div><footer>${actions}</footer></form>`;
+@@ -21,24 +20,2 @@ const button = (action, label, attrs = '', style = 'secondary') => `<button type
+
+-// Codex exports headers only; this validates the handoff before any review or write.
+-export function parseGmailExport(raw, contactEmail) {
+-  const fail = message => { throw new Error(message); };
+-  if (typeof raw !== 'string' || new TextEncoder().encode(raw).length > 131072) fail('Choose a Gmail export smaller than 128 KB.');
+-  let data; try { data = JSON.parse(raw); } catch { fail('This file is not valid JSON. Choose the Gmail export from Codex.'); }
+-  const keys = (value, names) => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === names.length && names.every(name => Object.hasOwn(value, name));
+-  const email = value => typeof value === 'string' && value.length <= 320 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value);
+-  if (!keys(data, ['version', 'account', 'contactEmail', 'messages']) || data.version !== 1 || !email(data.account) || !email(data.contactEmail) || !Array.isArray(data.messages) || data.messages.length > 25) fail('Choose a version 1 Gmail export with up to 25 messages and headers only.');
+-  if (!email(contactEmail) || data.contactEmail.toLowerCase() !== contactEmail.toLowerCase()) fail('This export belongs to a different contact. Choose the matching contact or export again.');
+-  const contains = (header, address) => (header.match(/[^\s<>(),;:\"]+@[^\s<>(),;:\"]+/g) || []).some(value => value.toLowerCase() === address.toLowerCase());
+-  const ids = new Set();
+-  for (const row of data.messages) {
+-    if (!keys(row, ['id', 'threadId', 'date', 'subject', 'from', 'to']) || ![row.id, row.threadId].every(value => typeof value === 'string' && /^[a-f0-9]{1,100}$/i.test(value)) || ![row.subject, row.from, row.to].every(value => typeof value === 'string' && value.length <= 2000 && !/[\u0000-\u001f\u007f]/.test(value))) fail('The export contains invalid message headers. Export again from Codex.');
+-    if (ids.has(row.id.toLowerCase())) fail('The export repeats a message. Ask Codex for unique messages.');
+-    ids.add(row.id.toLowerCase());
+-    if (typeof row.date !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(row.date) || !Number.isFinite(Date.parse(row.date)) || Number(row.date.slice(0, 4)) < 1900 || new Date(row.date).toISOString().replace('.000Z', 'Z') !== row.date.replace('.000Z', 'Z')) fail('A message date is invalid. Use an ISO timestamp in UTC.');
+-    if (!(contains(row.from, data.account) && contains(row.to, contactEmail)) && !(contains(row.from, contactEmail) && contains(row.to, data.account))) fail('A message is not between this contact and the exported Gmail account.');
+-    row.id = row.id.toLowerCase(); row.threadId = row.threadId.toLowerCase();
+-  }
+-  return { account: data.account.toLowerCase(), messages: data.messages, nextPageToken: '' };
+-}
+-
+ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, openTailor, showResumes }) {
+@@ -53,3 +30,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+   let dialogState = null, dialogSnapshot = '', returnFocus = null, csv = null, importPlan = null, restoreRaw = '';
+-  let gmailTimer = null, fileRead = 0, historyLimit = 50, taskLimit = 30;
++  let fileRead = 0, historyLimit = 50, taskLimit = 30;
+   let firmDirectory = [], directoryState = 'loading';
+@@ -90,3 +67,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+       </nav>
+-      <div class="crm-utilities" role="group" aria-label="Networking utilities">${button('gmail', `${icon('mail')}<span>Import Gmail</span>`, '', 'quiet')}${button('data', `${icon('data')}<span>Manage data</span>`, '', 'quiet')}</div>
++      <div class="crm-utilities" role="group" aria-label="Networking utilities">${button('data', `${icon('data')}<span>Manage data</span>`, '', 'quiet')}</div>
+     </header>
+@@ -240,3 +217,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+       const activities = store.data.activities.filter(item => item.contactId === row.id && !item.archived).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+-      $('#crm-detail-content').innerHTML = `<span class="crm-relationship">${esc(row.status)}${row.archived ? ' · Archived' : ''}</span><dl class="crm-contact-info">${row.email ? `<dt>Email</dt><dd><a href="mailto:${esc(encodeURIComponent(row.email))}">${esc(row.email)}</a></dd>` : ''}${row.phone ? `<dt>Phone</dt><dd>${esc(row.phone)}</dd>` : ''}${row.linkedin ? `<dt>Profile</dt><dd>${link(row.linkedin, 'Open profile')}</dd>` : ''}</dl>${row.notes ? `<section class="crm-detail-section"><h4>Notes</h4><p class="crm-note">${esc(row.notes)}</p></section>` : ''}<section class="crm-detail-section"><header><h4>Follow-ups</h4>${!row.archived ? button('new-task', 'Add', attrs('contact', row.id), 'quiet') : ''}</header>${tasksFor(row.id).length ? tasksFor(row.id).slice(0, taskLimit).map(taskMarkup).join('') + (tasksFor(row.id).length > taskLimit ? button('more-tasks', 'Show more follow-ups', '', 'quiet') : '') : '<p class="crm-secondary">No next step scheduled.</p>'}</section><section class="crm-detail-section"><header><h4>Conversation history</h4>${!row.archived ? `<div>${draftButton(row, { disabled: !row.email })}${button('new-activity', 'Log activity', attrs('contact', row.id), 'quiet')}</div>` : ''}</header>${!row.archived && !row.email ? '<p id="crm-draft-hint" class="crm-secondary">Add an email address to draft an email.</p>' : ''}${!row.archived && row.email ? button('gmail-preview', 'Import Gmail history', attrs('contact', row.id), 'quiet crm-text-action') : ''}${activities.length ? `<ol class="crm-timeline">${activities.slice(0, historyLimit).map(item => `<li><div><strong>${esc(item.kind)}</strong><time datetime="${esc(item.date)}">${esc(dayLabel(item.date))}</time>${button('edit', 'Edit', `${attrs('kind', 'activities')} ${attrs('id', item.id)} aria-label="Edit ${esc(item.kind)} from ${esc(dayLabel(item.date))}"`, 'quiet')}</div><p>${esc(item.note)}</p>${item.gmail ? link(`https://mail.google.com/mail/?authuser=${encodeURIComponent(item.gmail.account)}#all/${item.gmail.threadId}`, "Open in Gmail") : ""}</li>`).join('')}</ol>` : '<p class="crm-secondary">Log a message, meeting, or note to keep the context.</p>'}${activities.length > historyLimit ? button('more-history', 'Show older activity', '', 'quiet') : ''}</section><section class="crm-detail-section"><header><h4>Recruiting links</h4>${button('edit', 'Edit links', editAttrs, 'quiet')}</header><p>${resume ? button('resume', esc(resume.title), attrs('id', resume.id), 'quiet crm-text-action') : row.resumeId ? 'Linked resume is no longer available.' : 'No resume linked.'}</p><p>${job ? `<strong>${esc(job.role)}</strong>${stageMap ? ` <span class="crm-relationship">${esc(jobStage(stageMap, job.id))}</span>` : ''}<br>${esc(job.company)} ${button('tailor', 'Tailor a resume', `${attrs('job', job.id)} ${attrs('resume', resume?.id || '')}`, 'quiet crm-text-action')}` : row.jobId ? 'Linked job is no longer available.' : 'No saved job linked.'}</p></section>`;
++      $('#crm-detail-content').innerHTML = `<span class="crm-relationship">${esc(row.status)}${row.archived ? ' · Archived' : ''}</span><dl class="crm-contact-info">${row.email ? `<dt>Email</dt><dd><a href="mailto:${esc(encodeURIComponent(row.email))}">${esc(row.email)}</a></dd>` : ''}${row.phone ? `<dt>Phone</dt><dd>${esc(row.phone)}</dd>` : ''}${row.linkedin ? `<dt>Profile</dt><dd>${link(row.linkedin, 'Open profile')}</dd>` : ''}</dl>${row.notes ? `<section class="crm-detail-section"><h4>Notes</h4><p class="crm-note">${esc(row.notes)}</p></section>` : ''}<section class="crm-detail-section"><header><h4>Follow-ups</h4>${!row.archived ? button('new-task', 'Add', attrs('contact', row.id), 'quiet') : ''}</header>${tasksFor(row.id).length ? tasksFor(row.id).slice(0, taskLimit).map(taskMarkup).join('') + (tasksFor(row.id).length > taskLimit ? button('more-tasks', 'Show more follow-ups', '', 'quiet') : '') : '<p class="crm-secondary">No next step scheduled.</p>'}</section><section class="crm-detail-section"><header><h4>Conversation history</h4>${!row.archived ? `<div>${draftButton(row, { disabled: !row.email })}${button('new-activity', 'Log activity', attrs('contact', row.id), 'quiet')}</div>` : ''}</header>${!row.archived && !row.email ? '<p id="crm-draft-hint" class="crm-secondary">Add an email address to draft an email.</p>' : ''}${activities.length ? `<ol class="crm-timeline">${activities.slice(0, historyLimit).map(item => `<li><div><strong>${esc(item.kind)}</strong><time datetime="${esc(item.date)}">${esc(dayLabel(item.date))}</time>${button('edit', 'Edit', `${attrs('kind', 'activities')} ${attrs('id', item.id)} aria-label="Edit ${esc(item.kind)} from ${esc(dayLabel(item.date))}"`, 'quiet')}</div><p>${esc(item.note)}</p></li>`).join('')}</ol>` : '<p class="crm-secondary">Log a message, meeting, or note to keep the context.</p>'}${activities.length > historyLimit ? button('more-history', 'Show older activity', '', 'quiet') : ''}</section><section class="crm-detail-section"><header><h4>Recruiting links</h4>${button('edit', 'Edit links', editAttrs, 'quiet')}</header><p>${resume ? button('resume', esc(resume.title), attrs('id', resume.id), 'quiet crm-text-action') : row.resumeId ? 'Linked resume is no longer available.' : 'No resume linked.'}</p><p>${job ? `<strong>${esc(job.role)}</strong>${stageMap ? ` <span class="crm-relationship">${esc(jobStage(stageMap, job.id))}</span>` : ''}<br>${esc(job.company)} ${button('tailor', 'Tailor a resume', `${attrs('job', job.id)} ${attrs('resume', resume?.id || '')}`, 'quiet crm-text-action')}` : row.jobId ? 'Linked job is no longer available.' : 'No saved job linked.'}</p></section>`;
+     } else if (view === 'firms') {
+@@ -261,5 +238,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+   function openDialog(title, body, state) {
+-    clearTimeout(gmailTimer);
+     returnFocus = document.activeElement;
+-    $('#crm-dialog-body').dataset.gmailState = '';
+     dialogState = { ...state, expected: store.raw };
+@@ -276,3 +251,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+     if (!force && snapshotForm() !== dialogSnapshot && !confirm('Discard the changes in this form? Your saved records will stay unchanged.')) return;
+-    clearTimeout(gmailTimer); fileRead++;
++    fileRead++;
+     $('#crm-dialog').close(); dialogState = null; csv = null; importPlan = null; restoreRaw = '';
+@@ -360,65 +335,2 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+   }
+-  async function gmailRequest(action, data = {}) {
+-    const response = await fetch(`/api/crm/gmail/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM-Request': '1' }, body: JSON.stringify(data), signal: AbortSignal.timeout(action === 'preview' ? 600000 : 30000) });
+-    const result = await response.json();
+-    if (!response.ok) throw new Error(result.error?.message || 'Gmail could not complete this request. Try again.');
+-    return result;
+-  }
+-  function gmailDialog(contactId = selected) {
+-    const contacts = store.data.contacts.filter(row => !row.archived && row.email);
+-    const contact = contacts.find(row => row.id === contactId) || contacts[0];
+-    const request = contact ? `Use the Gmail connector to find up to 25 recent messages between my Gmail account and ${contact.email}. Export only verified message headers to a downloadable JSON file: {"version":1,"account":"my actual Gmail address","contactEmail":${JSON.stringify(contact.email)},"messages":[{"id":"actual Gmail message ID","threadId":"actual Gmail thread ID","date":"UTC ISO timestamp","subject":"subject header","from":"From header","to":"To header"}]}. Use the actual hexadecimal Gmail IDs, unique messages, UTC dates, and single-line headers. Include only messages whose From and To headers contain both addresses. Do not include bodies, snippets, attachments, or extra fields, and do not invent missing information. Do not send or modify email. If the connector cannot provide these fields, explain the limitation instead of creating a file.` : '';
+-    openDialog('Import Gmail export', `<p class="crm-form-hint">Requires a connected Gmail app in Codex and a contact email.</p>${contact ? `<label for="crm-gmail-contact">Contact<select id="crm-gmail-contact">${options(contacts.map(row => [row.id, `${row.name} · ${row.email}`]), contact.id)}</select></label><section class="crm-data-section"><h3>Get an export</h3><p>Copy this request into your Codex conversation.</p>${button('gmail-copy', 'Copy request')}<details><summary>View request</summary><textarea id="crm-gmail-request" aria-label="Request for Codex" rows="5" readonly>${esc(request)}</textarea></details><p id="crm-gmail-copy-status" role="status"></p></section><section class="crm-data-section"><h3>Import the file</h3><label class="crm-file-label" for="crm-gmail-export">Choose the JSON file from Codex<input id="crm-gmail-export" type="file" accept=".json,application/json"></label><p>Headers only. Nothing is added until you choose messages.</p></section>` : `<p>Add a contact with an email address first.</p>${button('new-contact', 'Add contact', '', 'primary')}`}<footer>${button('gmail-direct', 'Connect with your Google OAuth client', attrs('contact', contact?.id || ''), 'quiet')}</footer>`, { type: 'gmail-assisted', contactId: contact?.id || '' });
+-  }
+-  async function gmailDirect(contactId = '') {
+-    openDialog('Connect your Gmail OAuth client', '<p class="crm-form-hint" role="status">Checking the local Gmail connection…</p>', { type: 'gmail', contactId });
+-    await gmailStatus();
+-  }
+-  async function gmailStatus() {
+-    const state = dialogState;
+-    try {
+-      const result = await gmailRequest('status');
+-      if (dialogState !== state || state?.type !== 'gmail') return;
+-      gmailSettings(result);
+-      if (result.pending) gmailTimer = setTimeout(gmailStatus, 2000);
+-    } catch (error) { if (dialogState === state) $('#crm-dialog-error').textContent = error.message; }
+-  }
+-  function gmailSettings(result) {
+-    const body = $('#crm-dialog-body');
+-    // Keep the focused controls intact while waiting for Google's callback.
+-    const stateKey = `${result.connected}:${result.pending}:${result.error}`;
+-    if (body.dataset.gmailState === stateKey) return;
+-    body.dataset.gmailState = stateKey;
+-    if (result.connected) {
+-      body.innerHTML = `<p class="crm-form-hint" role="status">Connected as <strong>${esc(result.email)}</strong>.</p><p class="crm-secondary">Review selected email headers before adding them to a contact. Bodies and attachments stay in Gmail.</p><p class="crm-secondary">Access is kept in this local server’s memory until ${esc(new Date(result.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}, or until the server stops. Imported history stays in this browser.</p><footer>${dialogState.contactId ? button('gmail-direct-preview', 'Review Gmail history', attrs('contact', dialogState.contactId), 'primary') : ''}${button('gmail-disconnect', 'Disconnect locally')}${button('close-dialog', 'Done', '', 'primary')}</footer>`;
+-    } else if (result.pending) {
+-      body.innerHTML = `<p class="crm-form-hint" role="status">Finish signing in with Google in your default browser. Then return here.</p><p class="crm-secondary">The request expires after five minutes. Only approve an account you want to connect to this CRM.</p>${dialogState.authorizationUrl ? `<p><a href="${esc(dialogState.authorizationUrl)}" target="_blank" rel="noopener noreferrer">Open Google sign-in</a></p><p class="crm-secondary">If an embedded browser is blocked by Google, copy that link into your normal browser.</p>` : ''}<footer>${button('gmail-disconnect', 'Cancel sign-in')}</footer>`;
+-    } else {
+-      body.innerHTML = `<p class="crm-form-hint">Bring email history into your contact records. You choose the messages to import.</p><p class="crm-secondary">Google requires your own Desktop OAuth client file. It is generated in your Google Cloud project; there is no shared public file.</p><ol class="crm-setup-steps"><li>In <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener noreferrer">Google Cloud</a>, enable Gmail API.</li><li>Configure the OAuth consent screen and add your Gmail address as a test user.</li><li>Create an OAuth client of type <strong>Desktop app</strong> and download its JSON.</li></ol><label class="crm-file-label" for="crm-gmail-client">Choose Desktop OAuth client JSON<input type="file" id="crm-gmail-client" accept=".json,application/json"></label><p class="crm-secondary">The file stays in local server memory. Google asks for read-only mailbox access so the app can search by contact. The app fetches headers and dates; it cannot send, delete, or label mail.</p><p class="crm-secondary">Codex’s Gmail connector is separate from this app connection.</p>`;
+-    }
+-    $('#crm-dialog-error').textContent = result.error || '';
+-    dialogSnapshot = '';
+-  }
+-  async function gmailPreview(contactId, pageToken = '') {
+-    const contact = record('contacts', contactId);
+-    if (!contact?.email) throw new Error('Add an email address to this contact first.');
+-    if (!pageToken) openDialog(`Gmail history · ${contact.name}`, '<p class="crm-form-hint" role="status">Loading email headers from Gmail…</p>', { type: 'gmail-preview', contactId });
+-    else $('#crm-dialog-body').innerHTML = '<p class="crm-form-hint" role="status">Loading the next page…</p>';
+-    const state = dialogState;
+-    try {
+-      const preview = await gmailRequest('preview', { email: contact.email, pageToken });
+-      if (dialogState !== state) return;
+-      state.preview = preview; state.expected = store.raw;
+-      renderGmailReview(contactId, preview);
+-    } catch (error) {
+-      if (dialogState === state) { $('#crm-dialog-body').innerHTML = `${button('gmail', 'Manage Gmail connection')}`; $('#crm-dialog-error').textContent = error.message; }
+-    }
+-  }
+-  function renderGmailReview(contactId, preview) {
+-    const contact = record('contacts', contactId);
+-    const imported = id => store.data.activities.some(row => row.contactId === contactId && row.gmail?.account.toLowerCase() === preview.account.toLowerCase() && row.gmail?.messageId === id);
+-    const fresh = preview.messages.filter(row => !imported(row.id));
+-    $('#crm-dialog-body').innerHTML = `<p class="crm-form-hint">Mail between <strong>${esc(preview.account)}</strong> and <strong>${esc(contact.email)}</strong>. Choose messages to add. Bodies and attachments are not imported.</p>${preview.messages.length ? formMarkup('crm-gmail-import', `<div class="crm-gmail-messages">${preview.messages.map(row => `<label class="crm-gmail-message"><input type="checkbox" name="message" value="${esc(row.id)}"${imported(row.id) ? ' disabled' : ''}><span><strong>${esc(row.subject || '(No subject)')}</strong><small>${esc(new Date(row.date).toLocaleString())}</small><small>From: ${esc(row.from)}</small><small>To: ${esc(row.to)}</small>${imported(row.id) ? '<small>Already imported</small>' : ''}</span></label>`).join('')}</div>`, `${button('close-dialog', 'Close')}${dialogState.type === 'gmail-preview' ? button('gmail-next', 'Next page', preview.nextPageToken ? '' : 'disabled') : ''}<button type="submit" class="primary"${fresh.length ? '' : ' disabled'}>Import selected</button>`) : '<p>No messages found for this contact.</p>'}<p class="crm-secondary">Nothing changes in Gmail. Imported entries become part of your local CRM and its backups.</p>`;
+-    dialogSnapshot = snapshotForm(); $('#crm-dialog-body input:not(:disabled), #crm-dialog-body button')?.focus();
+-  }
+   function mappingForm() {
+@@ -444,13 +356,2 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+     }
+-    if (event.target.id === 'crm-gmail-import') {
+-      const ids = new FormData(event.target).getAll('message');
+-      if (!ids.length) { $('#crm-dialog-error').textContent = 'Select at least one message to import.'; return; }
+-      busy = true; const save = event.target.querySelector('[type=submit]'); save.disabled = true;
+-      try {
+-        const count = await store.importGmail(dialogState.contactId, dialogState.preview, ids, dialogState.expected);
+-        busy = false; closeDialog(true); renderDetail(); announce(`${count} email${count === 1 ? '' : 's'} added to conversation history.`);
+-      } catch (error) { $('#crm-dialog-error').textContent = error.message; }
+-      finally { busy = false; save.disabled = false; }
+-      return;
+-    }
+     if (event.target.id === 'crm-draft-form') {
+@@ -507,19 +408,2 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+       }
+-      if (name === 'gmail') { await gmailDialog(); return; }
+-      if (name === 'gmail-preview') { gmailDialog(contact); return; }
+-      if (name === 'gmail-direct') { await gmailDirect(contact); return; }
+-      if (name === 'gmail-direct-preview') { await gmailPreview(contact); return; }
+-      if (name === 'gmail-copy') {
+-        const state = dialogState, text = $('#crm-gmail-request').value;
+-        try { await navigator.clipboard.writeText(text); if (dialogState !== state) return; $('#crm-gmail-copy-status').textContent = 'Request copied. Paste it into Codex.'; }
+-        catch { if (dialogState !== state) return; $('#crm-gmail-request').closest('details').open = true; $('#crm-gmail-request').focus(); $('#crm-gmail-request').select(); $('#crm-gmail-copy-status').textContent = 'Select and copy the request below.'; }
+-        return;
+-      }
+-      if (name === 'gmail-next') {
+-        if (snapshotForm() !== dialogSnapshot && !confirm('Go to the next page without importing these selections?')) return;
+-        await gmailPreview(dialogState.contactId, dialogState.preview.nextPageToken); return;
+-      }
+-      if (name === 'gmail-disconnect') {
+-        clearTimeout(gmailTimer); const contactId = dialogState.contactId; await gmailRequest('disconnect'); await gmailDirect(contactId); return;
+-      }
+       if (name === 'close-dialog') { closeDialog(); return; }
+@@ -579,4 +463,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+   root.addEventListener('change', async event => {
+-    if (event.target.id === 'crm-gmail-contact') { gmailDialog(event.target.value); return; }
+-    if (!['crm-import-file', 'crm-restore-file', 'crm-gmail-client', 'crm-gmail-export'].includes(event.target.id)) return;
++    if (!['crm-import-file', 'crm-restore-file'].includes(event.target.id)) return;
+     const file = event.target.files[0], state = dialogState;
+@@ -585,4 +468,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+     try {
+-      if (event.target.id === 'crm-gmail-export' && file.size > 131072) throw new Error('Choose a Gmail export smaller than 128 KB.');
+-      if (file.size > (event.target.id === 'crm-gmail-client' ? 16384 : CRM_LIMIT_BYTES)) throw new Error(event.target.id === 'crm-gmail-client' ? 'Choose the small Desktop OAuth JSON downloaded from Google Cloud.' : 'Choose a file smaller than 5 MB.');
++      if (file.size > CRM_LIMIT_BYTES) throw new Error('Choose a file smaller than 5 MB.');
+       const raw = await file.text();
+@@ -590,18 +472,3 @@ export function mountCrm({ storage, escapeHtml: esc, getResumes, openResume, ope
+       $('#crm-dialog-error').textContent = '';
+-      if (event.target.id === 'crm-gmail-export') {
+-        const contact = record('contacts', state.contactId);
+-        const preview = parseGmailExport(raw, contact?.email);
+-        state.preview = preview;
+-        $('#crm-dialog-title').textContent = `Review Gmail history · ${contact.name}`;
+-        renderGmailReview(state.contactId, preview);
+-      }
+-      else if (event.target.id === 'crm-gmail-client') {
+-        event.target.disabled = true;
+-        let client; try { client = JSON.parse(raw); } catch { throw new Error('This file is not valid JSON. Choose the Desktop OAuth client file from Google Cloud.'); }
+-        const result = await gmailRequest('connect', { client });
+-        if (dialogState !== state) return;
+-        state.authorizationUrl = result.authorizationUrl; $('#crm-dialog-body').dataset.gmailState = ''; gmailSettings(result);
+-        gmailTimer = setTimeout(gmailStatus, 2000);
+-      }
+-      else if (event.target.id === 'crm-import-file') { csv = parseCsv(raw); mappingForm(); }
++      if (event.target.id === 'crm-import-file') { csv = parseCsv(raw); mappingForm(); }
+       else {
+diff --git a/docs-editor.mjs b/docs-editor.mjs
+index 30df3362..847cc63d 100644
+--- a/docs-editor.mjs
++++ b/docs-editor.mjs
+@@ -127,2 +127,8 @@ export async function createDocsEditor({ host, toolbar, docx, textOnly = false,
+       }
++      // A short changed span ("a" in "Led a team", "d" in "build") occurs many times in its block. Widen it one
++      // code point at a time, to the right and then to the left, until it is the block's only occurrence.
++      while (block.text.indexOf(before) !== block.text.lastIndexOf(before) && (from > 0 || from + before.length < block.text.length)) {
++        if (from + before.length < block.text.length) { const next = Array.from(block.text.slice(from + before.length))[0]; before += next; text += next; }
++        else { const previous = Array.from(block.text.slice(0, from)).at(-1); before = previous + before; text = previous + text; from -= previous.length; }
++      }
+       const matches = await api().query.match({ select: { type: 'text', pattern: before, caseSensitive: true }, within: { kind: 'block', nodeType: block.type, nodeId: edit.blockId } });
+diff --git a/docs-workspace.mjs b/docs-workspace.mjs
+index 49e427e7..d247fd67 100644
+--- a/docs-workspace.mjs
++++ b/docs-workspace.mjs
+@@ -129,3 +129,3 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
+       await store.saveNow();
+-      await documents.acknowledge(nextRef);
++      await documents.acknowledge(nextRef, store.data);
+       dirty = draftRevision !== epoch;
+@@ -346,2 +346,8 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
+   }
++  // After a resume is deleted: save the library first, then drop that resume's stored documents.
++  async function discard(ref) {
++    if (!ref) return;
++    await store.saveNow();
++    await documents.remove(ref.documentId, store.data);
++  }
+   async function showHistory() {
+@@ -507,3 +513,3 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
+         ref = await documents.restoreVersion({ schemaVersion: 1, documentId: ref.documentId, revision: version.revision }, ref.revision);
+-        try { store.commitDocumentRef(ref); await store.saveNow(); await documents.acknowledge(ref); }
++        try { store.commitDocumentRef(ref); await store.saveNow(); await documents.acknowledge(ref, store.data); }
+         catch (problem) { store.commitDocumentRef(previous); dirty = true; throw problem; }
+@@ -566,3 +572,3 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
+   window.addEventListener('beforeunload', event => { if (dirty || pending || fieldDrafts.size || error) { event.preventDefault(); event.returnValue = ''; } });
+-  return { documents, active, open, editText, switchMode, flush, navigate, exportFile, backup, recoveryBackup, restoreBackup, duplicate, showHistory, historyStep, snapshot, payload, applyCandidate, discoverDrafts, previewResume, thumbnail,
++  return { documents, active, open, editText, switchMode, flush, navigate, exportFile, backup, recoveryBackup, restoreBackup, duplicate, discard, showHistory, historyStep, snapshot, payload, applyCandidate, discoverDrafts, previewResume, thumbnail,
+     get dirty() { return dirty || Boolean(pending); }, get error() { return error; }, get editor() { return editor; }, get mapping() { return mapping; }, get inspection() { return inspection; },
+diff --git a/document-store.mjs b/document-store.mjs
+index 41b9e793..b7cd56a4 100644
+--- a/document-store.mjs
++++ b/document-store.mjs
+@@ -171,3 +171,4 @@ export class DocumentStore {
+
+-  async acknowledge(ref) {
++  // With the saved library, also drops this document's older revisions that nothing references any more.
++  async acknowledge(ref, library) {
+     if (!validDocumentRef(ref)) throw fail('invalid-document-reference', 'Invalid document reference.');
+@@ -182,2 +183,33 @@ export class DocumentStore {
+     if (this.drafts.get(ref.documentId) === draft) this.drafts.delete(ref.documentId);
++    if (library) await this.prune(ref.documentId, library).catch(() => {}); // Cleanup never fails a save.
++    return true;
++  }
++
++  // Keeps the head, every revision the library (including its saved versions) points at, and named document versions.
++  async prune(documentId, library) {
++    const keep = new Set([...libraryReferences(library), ...await this.versions(documentId)].filter(item => item.documentId === documentId).map(item => item.revision));
++    const db = await this.open();
++    const tx = db.transaction(['heads', 'documents'], 'readwrite');
++    const done = completed(tx);
++    const lookup = tx.objectStore('heads').get(documentId);
++    lookup.onsuccess = () => {
++      for (let revision = 1; revision < (lookup.result?.revision || 0); revision++) if (!keep.has(revision)) tx.objectStore('documents').delete([documentId, revision]);
++    };
++    await done;
++  }
++
++  // For a deleted resume: removes the whole document unless the saved library still references it.
++  async remove(documentId, library) {
++    if (libraryReferences(library).some(item => item.documentId === documentId)) return false;
++    const db = await this.open();
++    const names = ['heads', 'documents', 'versions', 'originals'];
++    const tx = db.transaction(names, 'readwrite');
++    const done = completed(tx);
++    tx.objectStore('heads').delete(documentId);
++    tx.objectStore('originals').delete(documentId);
++    tx.objectStore('documents').delete(IDBKeyRange.bound([documentId, 0], [documentId, Number.MAX_SAFE_INTEGER]));
++    const versions = tx.objectStore('versions').getAll();
++    versions.onsuccess = () => { for (const version of versions.result) if (version.documentId === documentId) tx.objectStore('versions').delete(version.id); };
++    await done;
++    this.drafts.delete(documentId);
+     return true;
+diff --git a/index.html b/index.html
+index 6b113032..0dc38eb1 100644
+--- a/index.html
++++ b/index.html
+@@ -354,3 +354,2 @@
+                 <div id="review-score-parts" class="review-score-parts" hidden></div>
+-                <label class="review-field" for="resume-field">Judged as <select id="resume-field"></select></label>
+               </div>
+diff --git a/page-editor.mjs b/page-editor.mjs
+index d84201c6..667fcf8a 100644
+--- a/page-editor.mjs
++++ b/page-editor.mjs
+@@ -186,3 +186,4 @@ export function bindPageEditor(paper, toolbar, { enabled, save, replaceBullet, r
+     const split = pieces(); if (!split) return;
+-    const lines = text.replace(/\r\n?/g,'\n').split('\n');
++    const lines = text.replace(/\r\n?/g,'\n').split('\n').filter(line => line.trim());
++    if (!lines.length) return; // Only blank lines: nothing to paste.
+     const join = (prefix, value, suffix) => {
+diff --git a/startup.mjs b/startup.mjs
+index e79a9e59..c073edab 100644
+--- a/startup.mjs
++++ b/startup.mjs
+@@ -24,3 +24,4 @@ try {
+   await document.fonts.ready;
+-  await new Promise(requestAnimationFrame);
++  // A background tab runs no animation frames; don't let that hold startup.
++  await new Promise(resolve => { requestAnimationFrame(resolve); setTimeout(resolve, 100); });
+   if (!startupFailed) {
+diff --git a/state.mjs b/state.mjs
+index e2b9e145..665af040 100644
+--- a/state.mjs
++++ b/state.mjs
+@@ -15,2 +15,4 @@ const bytes = value => new TextEncoder().encode(value).byteLength;
+ function stateError(code, message) { return Object.assign(new Error(message), {code}); }
++// Example resumes ("demo-" ids, the same marker app.js uses) do not count against the resume limit.
++export const ownResumeCount = resumes => resumes.filter(resume => !String(resume?.id).startsWith("demo-")).length;
+ export const validDocumentRef = ref => isObject(ref) && ref.schemaVersion === 1
+@@ -295,3 +297,3 @@ export function validLibraryNotes(data) {
+   if (data.notes === undefined) return true;
+-  if (!isObject(data.notes) || Object.keys(data.notes).length > limits.maxResumes) return false;
++  if (!isObject(data.notes) || Object.keys(data.notes).filter(id => !id.startsWith("demo-")).length > limits.maxResumes) return false;
+   return Object.entries(data.notes).every(([resumeId, notes]) => data.resumes.some(resume => resume.id === resumeId)
+@@ -319,3 +321,3 @@ export function migrateLibrary(value, raw) {
+   const data = deepClone(value);
+-  if (!isObject(data) || data.schemaVersion !== 1 || !Array.isArray(data.resumes) || !data.resumes.length || data.resumes.length > limits.maxResumes) throw stateError("invalid-library", "Backup library is invalid.");
++  if (!isObject(data) || data.schemaVersion !== 1 || !Array.isArray(data.resumes) || !data.resumes.length || ownResumeCount(data.resumes) > limits.maxResumes) throw stateError("invalid-library", "Backup library is invalid.");
+   if (data.libraryRevision === undefined) data.libraryRevision = 0;
+@@ -354,2 +356,11 @@ export function migrateLibrary(value, raw) {
+
++// Newest first. Over the cap, the oldest automatic version goes first; named ones go only when every version is named.
++function addVersion(list, version) {
++  list.unshift(version);
++  while (list.length > limits.maxRevisions) {
++    const index = list.findLastIndex(item => item.auto);
++    list.splice(index < 0 ? list.length - 1 : index, 1);
++  }
++}
++
+ export class ResumeStore {
+@@ -435,4 +446,3 @@ export class ResumeStore {
+     // The full edited DOCX stays in version history and library backups.
+-    next.revisions[current.id].push({ id: uid('version'), label: 'Document edits', createdAt: now(), resume: deepClone(current) });
+-    next.revisions[current.id] = next.revisions[current.id].slice(-limits.maxRevisions);
++    addVersion(next.revisions[current.id], { id: uid('version'), label: 'Document edits', createdAt: now(), resume: deepClone(current) });
+     next.resumes[index] = { ...deepClone(candidate), revision: current.revision + 1, updatedAt: now() };
+@@ -455,3 +465,3 @@ export class ResumeStore {
+     this.touch();
+-    if (versionLabel) this.saveVersion(versionLabel);
++    if (versionLabel) this.saveVersion(versionLabel, { auto: true });
+     return this.current();
+@@ -735,3 +745,3 @@ export class ResumeStore {
+   addResume(resume, { activate = true } = {}) {
+-    if (this.data.resumes.length >= limits.maxResumes) throw stateError("limit-exceeded", "The resume library is full.");
++    if (ownResumeCount(this.data.resumes) >= limits.maxResumes) throw stateError("limit-exceeded", "The resume library is full.");
+     if (!resume?.id || !Array.isArray(resume.sections)) throw new Error("Imported resume is invalid.");
+@@ -988,7 +998,6 @@ export class ResumeStore {
+
+-  saveVersion(label = "Manual version") {
++  saveVersion(label = "Manual version", { auto = false } = {}) {
+     const resume = this.current();
+     const list = this.data.revisions[resume.id] ||= [];
+-    list.unshift({ id: uid("version"), createdAt: now(), label, resume: snapshot(resume) });
+-    if (list.length > limits.maxRevisions) list.length = limits.maxRevisions;
++    addVersion(list, { id: uid("version"), createdAt: now(), label, resume: snapshot(resume), ...(auto && { auto: true }) });
+     this.dirty = true;
+@@ -1001,3 +1010,3 @@ export class ResumeStore {
+     if (!version) throw new Error("Version not found.");
+-    this.saveVersion("Before restore");
++    this.saveVersion("Before restore", { auto: true });
+     this.pushUndo();
+@@ -1146,3 +1155,7 @@ export class ResumeStore {
+       if (bytes(raw) > limits.maxBackupBytes) throw stateError("limit-exceeded", "The library exceeds the backup size limit.");
+-      this.storage.setItem(STORAGE_KEY, raw);
++      try { this.storage.setItem(STORAGE_KEY, raw); }
++      catch (error) {
++        if (error?.name === "QuotaExceededError" || error?.code === 22 || error?.code === 1014) throw stateError("storage-full", "Your browser's storage for this site is full. Download a backup, then delete old resumes to free space.");
++        throw error;
++      }
+       if (replace) this.install(staged, raw);

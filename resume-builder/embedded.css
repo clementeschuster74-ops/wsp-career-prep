@@ -1531,39 +1531,6 @@ button.secondary,
 #panel-score .review-score-copy select {
   background-color: var(--color-surface-subordinate);
 }
-/* The field the Resume score is judged against: one quiet line under the caption ("Judged as Finance"). */
-#panel-score .review-field {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0 0 -6px;
-  color: var(--color-muted-foreground);
-  font-size: 0.9375rem;
-}
-#panel-score :is(.review-field[hidden], [data-score-view='job'] .review-field) {
-  display: none;
-}
-#panel-score .review-field select {
-  width: auto;
-  min-height: 44px;
-  padding-inline: 6px 28px;
-  border-color: transparent;
-  background-color: transparent;
-  color: var(--color-strong-foreground);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-#panel-score .review-field select:hover {
-  background-color: var(--color-surface-subordinate);
-}
-/* Its list is as wide as its longest option ("Software engineering"), not the short select, so no option wraps. */
-#panel-score .review-field select::picker(select) {
-  width: max-content;
-  min-width: anchor-size(width);
-}
-#panel-score .review-field option {
-  white-space: nowrap;
-}
 #panel-score .score-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1744,8 +1711,41 @@ button.secondary,
   font-weight: 400;
   color: var(--color-foreground);
 }
-#panel-score .review-score-parts .ats-parts > [data-full] .ats-points {
+/* A band, never a number: the word carries the result, the colour only repeats it. */
+#panel-score .ats-band,
+#panel-score .score-band {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-danger);
+}
+#panel-score :is([data-tone='good'] .ats-band, .score-view:has([data-tone='good']) .score-band) {
   color: var(--color-success);
+}
+#panel-score :is([data-tone='okay'] .ats-band, .score-view:has([data-tone='okay']) .score-band) {
+  color: var(--color-warning);
+}
+#panel-score .score-band {
+  display: block;
+  font-size: 0.9375rem;
+}
+/* "What lowered your score": the engine's findings part by part, each with the place to fix it. */
+#panel-score .ats-why h5 {
+  margin: 8px 0 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-strong-foreground);
+}
+#panel-score .ats-why ul {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding-left: 18px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+#panel-score .ats-why .text-button {
+  min-height: 44px;
+  padding-inline: 4px;
 }
 #panel-score .review-score-parts .ats-read > summary {
   min-height: 44px;
@@ -1877,19 +1877,19 @@ button.secondary,
 .section-check-count[data-passed] {
   color: var(--color-success);
 }
-/* Phones: the whole review panel scrolls, and the Review tab shows the resume score where its icon was. */
-@media (max-width: 700px) {
-  #inspector-panels:has(> #panel-score:not([hidden])) {
-    overflow-y: auto;
-  }
-  #panel-score {
-    flex: 0 0 auto;
-    overflow: visible;
-  }
-  #panel-score #review-detail-scroll {
-    flex: 0 0 auto;
-    overflow: visible;
-  }
+/* The whole review panel scrolls as one column at every size: with the score header fixed above
+   it, the issue list was 0px tall on a 720px-high laptop and could not be reached. */
+#inspector-panels:has(> #panel-score:not([hidden])) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#panel-score {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+#panel-score #review-detail-scroll {
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 /* ===== Networking (#crm-workspace) =====
@@ -2101,9 +2101,6 @@ button.secondary,
   margin: 0;
   padding: 0;
   gap: 0;
-}
-#crm-workspace .crm-utilities > [data-crm-action='gmail'] {
-  display: none;
 }
 #crm-workspace .crm-utilities > button.quiet {
   justify-content: center;
@@ -2507,8 +2504,7 @@ button.secondary,
   }
 }
 /* Less small text: hints a form or dialog makes plain on its own stay for screen readers only (the
-   firm hint is still the select's description). Status lines, the Gmail steps and Restore's warning
-   stay in view. */
+   firm hint is still the select's description). Status lines and Restore's warning stay in view. */
 #crm-workspace
   :is(#crm-record-form, #crm-draft-form)
   .crm-form-content
@@ -3371,4 +3367,76 @@ button.secondary,
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ===== Editor column: full-width text, one level of card =====
+   In a 347px panel a bullet had 185px for its text inside three nested boxes. A bullet is now a row under a
+   divider, its text takes the whole width (clicking it opens the editor, as the pencil does) and all of its
+   actions share one row below it. Contact fields put the label above the value so an email is never cut off. */
+.section-editor-row > .editor-disclosure > .editor-disclosure-content {
+  padding-inline: 12px;
+}
+.entries > .entry-editor.draggable {
+  margin-inline-start: 0;
+}
+.bullet-editor {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-block: 0;
+  border: 0;
+  border-top: 1px solid var(--color-divider);
+  border-radius: 0;
+}
+.bullet-editor > .editor-disclosure {
+  grid-column: 1 / -1;
+}
+.bullet-editor > .editor-disclosure:not([open]) > .editor-disclosure-summary {
+  padding: 12px 4px 0;
+  border-radius: 0;
+}
+.bullet-editor > .editor-disclosure:not([open]) > .editor-disclosure-summary::before,
+.bullet-editor > .editor-disclosure:not([open]) > .editor-disclosure-summary > .disclosure-chevron {
+  display: none;
+}
+.bullet-editor[data-selection-node] > .editor-disclosure[open] > .editor-disclosure-summary {
+  padding-inline: 4px 48px;
+}
+.bullet-editor[data-selection-node] > .item-actions {
+  grid-area: 2 / 2;
+  margin-top: 0;
+}
+.bullet-editor > .bullet-quick-actions {
+  grid-area: 2 / 1;
+  padding: 0;
+}
+.personal-editor .field {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-items: start;
+  padding-block: 10px;
+}
+
+/* Review follow-ups. Startup shows its message only, never placeholder pages. Library titles and the Coach's
+   focus line wrap in full; library controls are 44px for every pointer. */
+.startup-skeleton {
+  display: none;
+}
+.resume-library-card-copy > strong,
+.resume-library-card-copy .library-target {
+  display: block;
+  min-height: 0;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.coach-current-focus {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.resume-library-search input {
+  height: 44px;
+}
+.resume-library-create button,
+.resume-library-toolbar button {
+  min-height: 44px;
 }

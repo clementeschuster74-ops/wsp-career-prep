@@ -1,6 +1,6 @@
 # Resume Coach source guidance
 
-This is an adapted reading guide, not an official WSP scoring formula. The app's weights and 0–4 ratings are implementation choices. Page numbers below are PDF page numbers (matching the printed numbers where present).
+This is an adapted reading guide, not an official Wall Street Prep scoring formula. The app's weights and 0–4 ratings are implementation choices. Page numbers below are PDF page numbers (matching the printed numbers where present).
 
 ## Bluebook: writing and layout
 

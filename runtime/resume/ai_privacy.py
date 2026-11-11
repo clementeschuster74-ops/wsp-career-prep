@@ -80,7 +80,10 @@ def _scrub_text(text: str) -> str:
         hidden.setdefault(mask(value), set()).add(value)
         return mask(value)
     for value in values:
-        text = re.sub(re.escape(value), lambda m: hide(m[0]), text, flags=re.I)
+        # Whole values only, like name words: a one-word name ("Ana") is not masked inside "Analyzed". An edge that
+        # is punctuation, such as a phone number's bracket, needs no boundary.
+        bounded = (r"(?<![^\W_])" if value[0].isalnum() else "") + re.escape(value) + (r"(?![^\W_])" if value[-1].isalnum() else "")
+        text = re.sub(bounded, lambda m: hide(m[0]), text, flags=re.I)
     if words:
         # Node ids ("demo-07-cody-harmon") are references, not text: only capitalized words change there.
         ident = re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)+", text)

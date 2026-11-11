@@ -479,7 +479,8 @@ def atsondemand(src, c):
     if 'id="psjobstable"' not in html:
         raise FeedError('The board changed format.')
     rows = []
-    for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', html.split('id="psjobstable"', 1)[1], re.S):
+    # Split rather than match <tr>…</tr>: a page without </tr> made that regex quadratic.
+    for tr in (part.split('</tr>', 1)[0] for part in html.split('id="psjobstable"', 1)[1].split('<tr')[1:]):
         if '<th' in tr:
             continue
         link = re.search(r'JID=(\d+)"\s+title="([^"]*)"\s+class="joblink"', tr)
@@ -531,7 +532,7 @@ def goldman(src, c):
         found = need(need(data.get('data'), dict).get('roleSearch'), dict)
         return need(found.get('items'), list), need(found.get('totalCount'), int)
     rows = []
-    for p in paged(page, step=100):
+    for p in paged(page, step=1):  # pageNumber counts pages from 0, not rows.
         p = need(p, dict)
         if p.get('status') != 'POSTED':
             continue
@@ -806,8 +807,10 @@ class Tracker:
                 by_title.setdefault(norm(job['role']), []).append(jid)
         seen = set()
         for r in rows:
-            # The same posting on another board has another link and may word its location differently.
-            jid = by_url.get(r['url']) or next((j for j in by_title.get(norm(r['role']), []) if same_place(jobs[j]['location'], r['location'])), r['id'])
+            # The same posting on another board has another link and may word its location differently;
+            # one this board already listed in this read is another posting.
+            jid = by_url.get(r['url']) or next((j for j in by_title.get(norm(r['role']), [])
+                                                if j not in seen and same_place(jobs[j]['location'], r['location'])), r['id'])
             job = jobs.get(jid)
             if job is None:
                 job = jobs[jid] = {'firm': firm, 'role': r['role'], 'location': r['location'], 'url': r['url'], 'posted': r['posted'],

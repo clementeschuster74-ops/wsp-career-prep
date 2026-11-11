@@ -317,7 +317,7 @@ turn carries.
 | DeepSeek (Resume) | Resume AI, contact details masked                                                                                                         | `runtime/resume/ai_service.py`, `runtime/resume/ai_privacy.py` |
 | OpenAI GPT-Live   | Live voice (`gpt-live-1`)                                                                                                                 | `resume-builder/live_voice.py`                                 |
 | OpenAI speech     | Every spoken line (`gpt-4o-mini-tts`, voice `marin`) and all dictation (`gpt-4o-mini-transcribe`)                                         | `resume-builder/live_voice.py`, `src/lib/openaiVoice.ts`       |
-| Google Gemini     | Job search                                                                                                                                | `runtime/resume/job_web_search.py`                             |
+| Google Gemini     | Job search (Coach research; the openings watch runs only where the engine has `RESUME_JOB_WATCH=1`, and starts paused)                    | `runtime/resume/job_web_search.py`                             |
 | Brave Search      | Coach web search                                                                                                                          | `runtime/coach/scripts/coach-web-search.mjs`                   |
 
 - **One checked JSON reply.** Every Interview API turn asks for one JSON object, checks it, retries

@@ -9,11 +9,18 @@ import socket
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 import time
 
 CANCELLED = ContextVar('render_cancelled', default=lambda: False)
-_cleanup_failed = False
+# Descendants that outlived a teardown, pid -> (ppid, pgid, start); the next
+# render or health probe kills and re-checks them instead of poisoning forever.
+_leftovers = {}
+_leftovers_lock = Lock()
+# The renderers parse untrusted documents in an unsandboxed Chromium: pass only
+# what Node, chromium-renderer.mjs (PLAYWRIGHT_BROWSERS_PATH, HOME) and the
+# locale need, never the server's keys or other secrets.
+_RENDERER_ENV = ('PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'PLAYWRIGHT_BROWSERS_PATH', 'RESUME_NODE', 'PORT', 'RESUME_APP_PORT')
 
 if sys.platform == 'linux':
     # Reap Chromium if its Node leader dies before browser.close(). The browser
@@ -43,6 +50,43 @@ def _processes():
     return result
 
 
+def renderer_env():
+    return {key: os.environ[key] for key in _RENDERER_ENV if key in os.environ}
+
+
+def _alive(rows):
+    current = _processes()
+    return {pid: row for pid, row in rows.items() if pid in current and current[pid][2] == row[2]}
+
+
+def _release_leftovers(grace):
+    """Kill and reap identity-checked leftovers; True once none remain."""
+    with _leftovers_lock:
+        until = time.monotonic() + grace
+        while live := _alive(_leftovers):
+            for pid in live:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                try:
+                    os.waitpid(pid, os.WNOHANG)  # Only reaps our own (subreaped) children.
+                except ChildProcessError:
+                    pass
+            if time.monotonic() >= until:
+                live = _alive(live)
+                break
+            time.sleep(.02)
+        _leftovers.clear()
+        _leftovers.update(live)
+        return not live
+
+
+def healthy() -> bool:
+    """False while descendants of an earlier render are still alive."""
+    return _release_leftovers(0)
+
+
 def run_renderer(command, *, input, timeout, env, cwd=None):
     # Own disk buffers too: a killed Node process cannot close its Chrome profile.
     with TemporaryDirectory(prefix='wsp-render-') as directory:
@@ -51,8 +95,7 @@ def run_renderer(command, *, input, timeout, env, cwd=None):
 
 
 def _run_renderer(command, *, input, timeout, env, cwd=None):
-    global _cleanup_failed
-    if _cleanup_failed:
+    if not _release_leftovers(2):
         raise RuntimeError('Render cleanup failed; restart the service before rendering again')
     # Callers hold the shared render slot until this entire tree is released.
     before = _processes()
@@ -130,6 +173,7 @@ def _run_renderer(command, *, input, timeout, env, cwd=None):
         worker.join(timeout=2)
         for stream in (process.stdin, process.stdout, process.stderr):
             stream.close()
-        if collect():
-            _cleanup_failed = True
+        if live := collect():
+            with _leftovers_lock:
+                _leftovers.update(live)
             raise RuntimeError('Render descendants did not exit; browser budget cannot be safely reused')

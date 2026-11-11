@@ -127,7 +127,7 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
       if (store.current().id !== id) throw new Error('The active resume changed during saving. Reopen this document to finish saving.');
       store.commitDocumentRef(nextRef);
       await store.saveNow();
-      await documents.acknowledge(nextRef);
+      await documents.acknowledge(nextRef, store.data);
       dirty = draftRevision !== epoch;
       clearError(); status(dirty ? 'Saving…' : 'Saved', dirty ? 'saving' : 'ok');
       if (dirty) timer = setTimeout(() => flush().catch(fail), 650);
@@ -344,6 +344,12 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
     await store.saveNow(); await documents.acknowledge(copy.documentRef);
     return added;
   }
+  // After a resume is deleted: save the library first, then drop that resume's stored documents.
+  async function discard(ref) {
+    if (!ref) return;
+    await store.saveNow();
+    await documents.remove(ref.documentId, store.data);
+  }
   async function showHistory() {
     await flush();
     $('#docs-history-dialog').showModal();
@@ -505,7 +511,7 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
         await documents.saveVersion(ref, 'Before restore');
         const previous = deepClone(current().documentRef);
         ref = await documents.restoreVersion({ schemaVersion: 1, documentId: ref.documentId, revision: version.revision }, ref.revision);
-        try { store.commitDocumentRef(ref); await store.saveNow(); await documents.acknowledge(ref); }
+        try { store.commitDocumentRef(ref); await store.saveNow(); await documents.acknowledge(ref, store.data); }
         catch (problem) { store.commitDocumentRef(previous); dirty = true; throw problem; }
         editor.destroy(); editor = null; resumeId = ''; dirty = false; $('#docs-history-dialog').close(); await open();
       });
@@ -564,7 +570,7 @@ export function createDocumentWorkspace({ store, api, download, notify, onProjec
     renderMessages(); dirty = true; await flush();
   }
   window.addEventListener('beforeunload', event => { if (dirty || pending || fieldDrafts.size || error) { event.preventDefault(); event.returnValue = ''; } });
-  return { documents, active, open, editText, switchMode, flush, navigate, exportFile, backup, recoveryBackup, restoreBackup, duplicate, showHistory, historyStep, snapshot, payload, applyCandidate, discoverDrafts, previewResume, thumbnail,
+  return { documents, active, open, editText, switchMode, flush, navigate, exportFile, backup, recoveryBackup, restoreBackup, duplicate, discard, showHistory, historyStep, snapshot, payload, applyCandidate, discoverDrafts, previewResume, thumbnail,
     get dirty() { return dirty || Boolean(pending); }, get error() { return error; }, get editor() { return editor; }, get mapping() { return mapping; }, get inspection() { return inspection; },
     reportError: fail,
   };

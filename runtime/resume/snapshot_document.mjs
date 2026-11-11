@@ -2,6 +2,9 @@
 import { openRenderer } from './chromium-renderer.mjs';
 import { createHash } from 'node:crypto';
 
+// A fixed limit retrying cannot fix: docs_service maps its code to a plain cause.
+class Refusal extends Error {}
+
 const chunks = [];
 for await (const chunk of process.stdin) chunks.push(chunk);
 const input = JSON.parse(Buffer.concat(chunks).toString());
@@ -25,8 +28,9 @@ try {
   const totalHeight = dimensions.reduce((sum, size) => sum + size.height + 32, 0);
   // ponytail: one viewport materializes up to 20 resume pages; a paged capture
   // pipeline is needed for longer documents, which are retained without truncation.
-  if (!dimensions.length || dimensions.length > 20 || totalHeight > 30000 || dimensions.some(size => size.width < 100 || size.height < 100)) throw new Error('Local rendering supports up to 20 pages. The complete DOCX is preserved.');
-  if (dimensions.some(size => size.width !== dimensions[0].width || size.height !== dimensions[0].height)) throw new Error('PDF needs pages with one paper size. The complete DOCX is preserved.');
+  if (!dimensions.length || dimensions.some(size => size.width < 100 || size.height < 100)) throw new Error('The document pages did not render.');
+  if (dimensions.length > 20 || totalHeight > 30000) throw new Refusal('PAGE_LIMIT');
+  if (dimensions.some(size => size.width !== dimensions[0].width || size.height !== dimensions[0].height)) throw new Refusal('MIXED_PAGE_SIZES');
   await page.setViewport({ width: Math.ceil(Math.max(...dimensions.map(size => size.width)) + 200), height: Math.ceil(totalHeight + 100) });
   await page.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
   await page.waitFor(() => [...document.querySelectorAll('.superdoc-page')].every(node => node.querySelector('[data-page-paint-root]') || node.childElementCount > 0));
@@ -43,9 +47,13 @@ try {
   const result = { documentHash, revision: input.revision, pageCount: dimensions.length, width, height, inspection };
   if (input.image) {
     const image = await page.screenshot('[data-v2-paint-wrapper]');
-    if (image.length > 3_000_000) throw new Error('The document image is too large for Coach. The complete DOCX is preserved.');
+    if (image.length > 3_000_000) throw new Refusal('IMAGE_TOO_LARGE');
     result.image = `data:image/png;base64,${image.toString('base64')}`;
   }
   if (input.pdf) result.pdf = (await page.pdf()).toString('base64');
   process.stdout.write(JSON.stringify(result));
+} catch (error) {
+  if (!(error instanceof Refusal)) throw error;
+  process.stdout.write(JSON.stringify({ error: error.message }));
+  process.exitCode = 1;
 } finally { await page.close(); }

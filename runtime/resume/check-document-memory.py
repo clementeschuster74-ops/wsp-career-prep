@@ -16,6 +16,7 @@ from zipfile import ZipFile, ZIP_STORED
 
 import ai_service as ai
 import docs_service as docs
+import render_process
 from resume_core import canonical_resume, find_node, iter_nodes
 
 
@@ -55,11 +56,16 @@ def renderer(command, **options):
     assert payload['data'] == document['data'] and payload['revision'] == '7'
     assert options['timeout'] == 80
     assert not {'OPENAI_API_KEY', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY'}.intersection(options['env'])
+    assert set(options['env']) <= set(render_process._RENDERER_ENV), 'The unsandboxed browser gets only allowlisted variables'
     payloads.append(payload)
     if outcome == 'cancel':
         raise InterruptedError('Render request cancelled')
     if outcome == 'timeout':
         raise subprocess.TimeoutExpired(command, 80)
+    if outcome == 'poisoned':
+        raise RuntimeError('Render descendants did not exit; browser budget cannot be safely reused')
+    if outcome in {'limit', 'unknown-code'}:
+        return subprocess.CompletedProcess(command, 1, json.dumps({'error': 'PAGE_LIMIT' if outcome == 'limit' else 'SOMETHING_ELSE'}), 'Synthetic Candidate stack')
     result = {'documentHash': document['sha256'], 'revision': '7', 'pageCount': 1,
               'width': 816, 'height': 1056, 'inspection': {'blocks': [{'id': 'p1', 'text': 'Synthetic Candidate'}]}}
     if outcome == 'revision':
@@ -108,6 +114,9 @@ with patch.object(docs, 'run_renderer', renderer), patch.object(docs.shutil, 'wh
     for outcome, message in [('cancel', 'The complete document renderer is unavailable. Keep your draft and retry.'),
                              ('timeout', 'The complete document renderer is unavailable. Keep your draft and retry.'),
                              ('exit', 'The complete document could not be rendered. Keep your draft and retry; no content was truncated.'),
+                             ('poisoned', 'The complete document renderer is unavailable. Keep your draft and retry.'),
+                             ('limit', docs.RENDER_LIMITS['PAGE_LIMIT']),
+                             ('unknown-code', 'The complete document could not be rendered. Keep your draft and retry; no content was truncated.'),
                              ('revision', 'The renderer returned a different document revision.')]:
         try:
             docs.render_document(document)

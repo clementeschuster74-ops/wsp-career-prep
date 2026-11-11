@@ -125,6 +125,12 @@ export async function createDocsEditor({ host, toolbar, docx, textOnly = false, 
         if (from < block.text.length) { before = Array.from(block.text.slice(from))[0]; text += before; }
         else { before = Array.from(block.text.slice(0, from)).at(-1); if (!before) throw failure('An empty paragraph has no safe AI text anchor.', 'AMBIGUOUS_MAPPING'); from -= before.length; text = before + text; }
       }
+      // A short changed span ("a" in "Led a team", "d" in "build") occurs many times in its block. Widen it one
+      // code point at a time, to the right and then to the left, until it is the block's only occurrence.
+      while (block.text.indexOf(before) !== block.text.lastIndexOf(before) && (from > 0 || from + before.length < block.text.length)) {
+        if (from + before.length < block.text.length) { const next = Array.from(block.text.slice(from + before.length))[0]; before += next; text += next; }
+        else { const previous = Array.from(block.text.slice(0, from)).at(-1); before = previous + before; text = previous + text; from -= previous.length; }
+      }
       const matches = await api().query.match({ select: { type: 'text', pattern: before, caseSensitive: true }, within: { kind: 'block', nodeType: block.type, nodeId: edit.blockId } });
       const candidates = matches.items.filter(item => item.blocks?.length === 1 && item.blocks[0].blockId === edit.blockId && item.blocks[0].range.start === from && item.blocks[0].range.end === from + before.length);
       if (candidates.length !== 1 || matches.total !== 1) throw failure('The selected text has no unique document anchor.', 'AMBIGUOUS_MAPPING');
