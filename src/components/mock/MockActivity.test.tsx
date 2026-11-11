@@ -128,6 +128,35 @@ test('in voice, typing goes through sendText; mute is mic-only; the notice shows
   ).toHaveClass('wsp-composer-status')
 })
 
+test('text typed while voice is connecting stays in the field and is sent once voice is live', async () => {
+  fakeLiveVoice()
+  vi.spyOn(LiveVoice.prototype, 'start').mockImplementation(async function (this: LiveVoice) {
+    live.voice = this
+    this['send'] = (type: string, fields: Record<string, unknown> = {}) =>
+      void live.sent.push({ type, ...fields })
+    this['set']({ status: 'connecting' })
+  })
+  const mock = startMock(DEFAULT_SETUP, 'Investment Banking', { drills: {}, starred: {} })
+  saveMock(mock)
+  render(<InterviewRunner id={mock.id} onNew={() => {}} />)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Start voice conversation' }))
+  expect(screen.getByText('Connecting voice…')).toBeInTheDocument()
+  const box = screen.getByRole('textbox', { name: 'Your answer' })
+  await user.type(box, 'Typed while connecting{Enter}')
+  expect(box).toHaveValue('Typed while connecting')
+  expect(mockById(mock.id)!.rounds[0].turns).toHaveLength(1)
+  event({ type: 'session.started' })
+  await user.type(box, '{Enter}')
+  expect(box).toHaveValue('')
+  await waitFor(() =>
+    expect(mockById(mock.id)!.rounds[0].turns).toContainEqual({
+      from: 'student',
+      text: 'Typed while connecting',
+    }),
+  )
+})
+
 test('voice that is not set up says so, and typing still works', async () => {
   fakeLiveVoice()
   vi.spyOn(LiveVoice.prototype, 'start').mockImplementation(async function (this: LiveVoice) {

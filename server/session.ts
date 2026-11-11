@@ -158,9 +158,15 @@ Return: reply (what you say), current (the concept id you're on after this reply
 }
 
 // A reply's closing question, normalized, so a tutor stuck in a loop is caught and asked again.
-// Short ones ("Sound good?", "Does that make sense?") may repeat.
-function lastQuestion(text: string) {
-  const q = (/[^.!?]*\?\s*$/.exec(text)?.[0] ?? '')
+// Short ones ("Sound good?", "Does that make sense?") may repeat. Found by index, not by a regex:
+// one that backtracks takes seconds on a long turn with no sentence end, for every request in line.
+export function lastQuestion(text: string) {
+  const end = text.trimEnd()
+  if (!end.endsWith('?')) return null
+  const body = end.slice(0, -1)
+  const start = Math.max(body.lastIndexOf('.'), body.lastIndexOf('!'), body.lastIndexOf('?')) + 1
+  const q = body
+    .slice(start)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()

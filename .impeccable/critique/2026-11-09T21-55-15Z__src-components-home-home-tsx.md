@@ -2,7 +2,7 @@
 target: Home screen
 total_score: 27
 max_score: 40
-na_heuristics: 
+na_heuristics:
 p0_count: 0
 p1_count: 2
 timestamp: 2026-11-09T21-55-15Z

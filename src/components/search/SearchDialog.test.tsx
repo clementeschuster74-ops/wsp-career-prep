@@ -15,7 +15,7 @@ test('a mock interview is found by its name, not only by what was said', async (
     startedAt: 1,
     done: false,
     target: 'medium',
-    rounds: [],
+    rounds: [{ turns: [], answers: [] }],
   })
   const openMock = vi.fn()
   render(

@@ -5,6 +5,8 @@ services:
     plan: free
     region: ohio
     branch: career-workspace-release
+    # Deploy a pushed commit only after its CI run passes (.github/workflows/ci.yml).
+    autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     envVars:

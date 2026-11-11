@@ -1,4 +1,4 @@
-import { practiceDays, streaks } from './activity'
+import { dayKey, mockFinished, practiceDays, streaks } from './activity'
 import { mockKindOf } from './behavioral'
 import { ROLES, technicalChaptersFor, type Chapter, type Role } from './curriculum'
 import { outOf10 } from './drill'
@@ -125,7 +125,7 @@ export function badgesFor(role: Role, progress?: Progress): Badge[] {
       name: 'First Mock Interview',
       detail: 'Finish a mock interview.',
       kind: 'first',
-      check: ({ progress }) => ({ earned: Object.values(progress.mocks).some((m) => m.done) }),
+      check: ({ progress }) => ({ earned: Object.values(progress.mocks).some(mockFinished) }),
     },
   ]
   const levels: Badge[] = ROLES.flatMap((r) => {
@@ -213,7 +213,9 @@ export function badgesFor(role: Role, progress?: Progress): Badge[] {
       kind: 'mock',
       // The final-round mock: the Superday for Investment Banking, the Advanced Interview elsewhere
       check: ({ progress }) => ({
-        earned: Object.values(progress.mocks).some((m) => m.done && mockKindOf(m) === 'final'),
+        earned: Object.values(progress.mocks).some(
+          (m) => mockFinished(m) && mockKindOf(m) === 'final',
+        ),
       }),
     },
     {
@@ -250,9 +252,10 @@ export function badgesFor(role: Role, progress?: Progress): Badge[] {
       name: '7-Day Puzzler',
       detail: 'Play a daily brain teaser 7 days in a row.',
       kind: 'game',
+      // The days played, as the Home streak counts them (not the puzzles' own dates).
       check: ({ progress, now }) =>
         count(
-          streaks(new Set(Object.keys(progress.games).map((k) => k.slice(-10))), now, false)
+          streaks(new Set(Object.values(progress.games).map((g) => dayKey(g.at))), now, false)
             .longest,
           7,
         ),
