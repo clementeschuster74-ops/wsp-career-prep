@@ -394,9 +394,10 @@ export function SessionView({
     const sent = attached
     setAttached(null)
     staged.clear()
-    // Voice says the reply; a turn with an attachment goes to the tutor directly, in writing.
-    if (live.voiceActive && !sent && files.length === 0) live.send(text)
-    else void respond(text, sent, files)
+    // Voice says the reply; a turn with an attachment, or one typed while voice is still
+    // connecting, goes to the tutor directly, in writing.
+    const spoken = live.voiceActive && !sent && files.length === 0 && live.send(text)
+    if (!spoken) void respond(text, sent, files)
   }
 
   // A picked question is attached, and the field gets focus once the picker has handed it back.

@@ -180,7 +180,9 @@ function Overview() {
             className="page-greeting min-w-0 text-[clamp(28px,3.4vw,36px)] leading-tight tracking-tight text-ink-strong outline-none"
           >
             <Sparkle left />
-            {returning ? 'Welcome back' : 'Welcome'}, {first}
+            {/* With no name given, the greeting has none */}
+            {returning ? 'Welcome back' : 'Welcome'}
+            {first && `, ${first}`}
             <Sparkle />
           </h1>
           <div className="flex items-center gap-2 max-[700px]:w-full">
@@ -554,7 +556,10 @@ function StatStrip({
   const sessions = chaptersFor(role)
     .flatMap((c) => CURRICULA[c].flatMap((s) => s.lessons))
     .filter((l) => sessionStatus(l, progress) === 'complete').length
-  const passed = Object.values(progress.mocks).filter((m) => mockResult(role, m).passed).length
+  // Only the kinds that count toward Ready, as the mock rows and Path count them.
+  const passed = Object.values(progress.mocks).filter(
+    (m) => mockKindOf(m) !== null && mockResult(role, m).passed,
+  ).length
   const { technical } = r
   const more = questionsToNext(technical)
   const nextLevel = LEVELS[technical.levelIndex + 1]

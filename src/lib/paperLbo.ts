@@ -269,9 +269,14 @@ export function lboSensitivity(c: LboCase) {
   }
 }
 
-// "2.1", "2.1x", "15", "15%", ".5": null when it isn't a number (MOIC ≥ 0, IRR ≥ −100%).
+// "2.1", "2.1x", "15", "15%", ".5", "−5" (a typographic minus), "2,5" (a decimal comma): null when
+// it isn't a number (MOIC ≥ 0, IRR ≥ −100%).
 export function parseEstimate(raw: string, kind: 'moic' | 'irr'): number | null {
-  let text = raw.trim()
+  let text = raw
+    .trim()
+    .replace(/^\u2212/, '-')
+    // One or two decimals after a comma; "1,000" is a thousands separator and reads as no number
+    .replace(/^([+-]?\d*),(\d{1,2})(?!\d)/, '$1.$2')
   if ((kind === 'moic' ? /[x×]$/i : /%$/).test(text)) text = text.slice(0, -1).trimEnd()
   const sign = kind === 'moic' ? '\\+?' : '[+-]?'
   if (!new RegExp(`^${sign}(?:\\d+(?:\\.\\d*)?|\\.\\d+)$`).test(text)) return null

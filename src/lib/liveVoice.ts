@@ -344,9 +344,10 @@ export class LiveVoice {
 
   // Typed text while voice is on: with client delegation it goes straight to our backend, and
   // the answer comes back as speakable commentary (live-delegation guide, "Accept typed input").
+  // False when nothing went (voice still connecting or closing): the screen sends it in writing.
   sendText(text: string) {
     const typed = text.trim().slice(0, 1500)
-    if (!typed || !this.live) return
+    if (!typed || !this.live) return false
     this.set({ transcript: [...this.snap.transcript, { role: 'user', text: typed }] })
     this.send('session.thinking.append', {
       delegation_id: null,
@@ -354,6 +355,7 @@ export class LiveVoice {
     })
     this.markHeard()
     void this.answer(null, typed)
+    return true
   }
 
   // Graceful close: send session.close and keep everything open until session.closed.
@@ -361,6 +363,8 @@ export class LiveVoice {
   end(reason: LiveVoiceEndReason = 'user', now = false) {
     if (this.snap.status === 'ended' || this.snap.status === 'error' || this.snap.status === 'idle')
       return
+    // Already closing (a time-limit or idle end, then the timer ticks again): keep its grace.
+    if (this.snap.status === 'closing') return void (now && this.finish())
     this.set({ endReason: reason })
     if (!this.live) return this.finish()
     this.set({ status: 'closing' })

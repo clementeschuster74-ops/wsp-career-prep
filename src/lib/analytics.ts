@@ -23,15 +23,26 @@ export type UsageEvent = {
   label?: string
 }
 
+// A random v4 UUID. crypto.randomUUID needs a secure page (https or localhost); over plain http
+// elsewhere it's missing (tracking must never throw into the progress update that called it), but
+// getRandomValues works everywhere.
+export const randomId = (): string =>
+  crypto.randomUUID?.() ??
+  '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
+    (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(
+      16,
+    ),
+  )
+
 // Reports already carry this ID; the same one ties a report to that browser's usage.
 const VISITOR_KEY = 'wsp-report-pseudonym'
 let visitor = '' // Blocked storage keeps one ID for the whole visit.
 export function visitorId() {
   try {
     visitor ||= localStorage.getItem(VISITOR_KEY) ?? ''
-    if (!visitor) localStorage.setItem(VISITOR_KEY, (visitor = crypto.randomUUID()))
+    if (!visitor) localStorage.setItem(VISITOR_KEY, (visitor = randomId()))
   } catch {
-    visitor ||= crypto.randomUUID()
+    visitor ||= randomId()
   }
   return visitor
 }
@@ -85,7 +96,7 @@ let page = 'report-card'
 
 export function track(event: UsageEvent) {
   if (isOff() || Date.now() < pausedUntil) return
-  queue.push({ id: crypto.randomUUID(), at: Date.now(), ...event, page: event.page ?? page })
+  queue.push({ id: randomId(), at: Date.now(), ...event, page: event.page ?? page })
   if (queue.length >= 50) flush()
   else if (!timer) timer = window.setTimeout(flush, 15_000)
 }
@@ -117,7 +128,7 @@ export function flush() {
     keepalive: true, // Lets a batch sent as the tab closes still arrive.
     body: JSON.stringify({
       visitor: visitorId(),
-      session: (session ||= crypto.randomUUID()),
+      session: (session ||= randomId()),
       name: currentLearner().name || undefined,
       role: currentRole(),
       device: innerWidth < 600 ? 'phone' : innerWidth < 1024 ? 'tablet' : 'desktop',

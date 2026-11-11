@@ -3,8 +3,13 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
-assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname))
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 const { chromium } = await import(
   pathToFileURL(
     resolve(
@@ -75,7 +80,7 @@ try {
     await page.keyboard.press('Escape')
     assert.equal(await row.getAttribute('aria-expanded'), 'false')
     await page.getByRole('button', { name: 'Open question ACC-1', exact: true }).click()
-    const back = page.getByRole('button', { name: 'Back to Question Bank', exact: true })
+    const back = page.getByRole('button', { name: 'Back to Questions', exact: true })
     await back.waitFor()
     await shot('question')
     await fits()
@@ -174,8 +179,8 @@ try {
     await page.getByRole('button', { name: 'Check answer', exact: true }).click()
     await shot('paper-lbo-answer')
     await fits()
-    await page.getByRole('button', { name: 'Question Bank', exact: true }).click()
-    await page.getByRole('heading', { name: 'Question Bank', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Questions', exact: true }).click()
+    await page.getByRole('heading', { name: 'Questions', exact: true }).waitFor()
 
     await open('networking')
     await frame()

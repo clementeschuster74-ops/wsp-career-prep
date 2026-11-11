@@ -296,10 +296,17 @@ def risk(first_seen, last_seen, days, recent_days, scores):
 
 class Store:
     def __init__(self, url):
+        # Any other database URL fails at startup rather than quietly becoming a local file named after it.
+        if re.match(r'[A-Za-z][A-Za-z0-9+.-]*://', url) and not url.startswith(('postgres://', 'postgresql://')):
+            raise ValueError('DATABASE_URL must start with postgres:// or postgresql://')
         self.url, self.lock, self.db = url, Lock(), None
         self.down_until = 0.0  # After a failed connect, requests fail at once for 30 seconds.
 
     def run(self, sql, **params):
+        return self.transaction([(sql, params)])[0]
+
+    def transaction(self, statements):
+        """Each statement's rows, for [(sql, params)]; several run as one transaction, all or none."""
         # Never queue behind a slow database for long: the caller holds one of the gateway's slots.
         if not self.lock.acquire(timeout=2):
             raise Unavailable('busy')
@@ -316,7 +323,19 @@ class Store:
                         except Exception:
                             self.down_until = time.monotonic() + 30
                             raise
-                    return self.db[0](sql, params)
+                    if len(statements) == 1:
+                        return [self.db[0](*statements[0])]
+                    self.db[0]('BEGIN', {})
+                    try:
+                        results = [self.db[0](sql, params) for sql, params in statements]
+                        self.db[0]('COMMIT', {})
+                    except Exception:
+                        try:
+                            self.db[0]('ROLLBACK', {})
+                        except Exception:
+                            pass  # The connection is closed below, which rolls back too.
+                        raise
+                    return results
                 except Exception as error:
                     if self.db is not None:
                         try:
@@ -355,19 +374,20 @@ class Store:
 
     def add_events(self, rows, browser):
         """Stores the batch; returns the owner's change to this student's name and role that their app
-        hasn't taken yet, or None."""
-        for row in rows:
-            self.run('INSERT INTO events (id, at, day, hour, weekday, visitor, session, name, page, target, value, detail, points, label) '
-                     'VALUES (:id, :at, :day, :hour, :weekday, :visitor, :session, :name, :page, :target, :value, :detail, :points, :label) '
-                     'ON CONFLICT (id) DO NOTHING', **row)
+        hasn't taken yet, or None. The batch is stored whole or not at all."""
+        insert = ('INSERT INTO events (id, at, day, hour, weekday, visitor, session, name, page, target, value, detail, points, label) '
+                  'VALUES (:id, :at, :day, :hour, :weekday, :visitor, :session, :name, :page, :target, :value, :detail, :points, :label) '
+                  'ON CONFLICT (id) DO NOTHING')
         # Until the student's app has taken the owner's change, the owner's name and role stand.
         kept = 'visitors.changed_at > :applied'
-        self.run('INSERT INTO visitors (visitor, first_at, last_at, role, device, name) VALUES (:visitor, :at, :at, :role, :device, :name) '
-                 'ON CONFLICT (visitor) DO UPDATE SET last_at = excluded.last_at, device = COALESCE(excluded.device, visitors.device), '
-                 f'role = CASE WHEN {kept} THEN visitors.role ELSE COALESCE(excluded.role, visitors.role) END, '
-                 f'name = CASE WHEN {kept} THEN visitors.name ELSE COALESCE(excluded.name, visitors.name) END', **browser)
-        change = self.run('SELECT name, role, changed_at FROM visitors WHERE visitor = :visitor AND changed_at > :applied',
-                          visitor=browser['visitor'], applied=browser['applied'])
+        change = self.transaction([(insert, row) for row in rows] + [
+            ('INSERT INTO visitors (visitor, first_at, last_at, role, device, name) VALUES (:visitor, :at, :at, :role, :device, :name) '
+             'ON CONFLICT (visitor) DO UPDATE SET last_at = excluded.last_at, device = COALESCE(excluded.device, visitors.device), '
+             f'role = CASE WHEN {kept} THEN visitors.role ELSE COALESCE(excluded.role, visitors.role) END, '
+             f'name = CASE WHEN {kept} THEN visitors.name ELSE COALESCE(excluded.name, visitors.name) END',
+             browser),
+            ('SELECT name, role, changed_at FROM visitors WHERE visitor = :visitor AND changed_at > :applied',
+             {'visitor': browser['visitor'], 'applied': browser['applied']})])[-1]
         return dict(zip(('name', 'role', 'at'), change[0])) if change else None
 
     def set_account(self, visitor, name, role):
@@ -431,6 +451,10 @@ class Store:
                 "ON f.visitor = e.visitor AND f.target = e.target WHERE e.name = 'drill' ORDER BY e.at"):
             drills[target][visitor].append((value, detail, points or ''))
         metrics = learning(drills)
+        # Per question, the students who have it marked Weak now: their latest Weak mark in the range turned it on.
+        weak = dict(run('SELECT target, COUNT(*) FROM (SELECT target, value, ROW_NUMBER() OVER (PARTITION BY visitor, target ORDER BY at DESC, id DESC) AS k '
+                        "FROM events WHERE name = 'mark' AND detail = 'weak' AND target IS NOT NULL AND day >= :since {scope}) t "
+                        'WHERE k = 1 AND value = 1 GROUP BY target'))
         # For the at-risk reasons: each student's days active, ever and in the last 14, and last 10 scores.
         everyone = 'visitor IN (SELECT visitor FROM events WHERE day >= :since {scope})'
         activity = {v: (n(d), n(r)) for v, d, r in run(
@@ -470,15 +494,14 @@ class Store:
             # Every question practiced in the range; the command center groups them by topic.
             'questions': [{'target': t, 'seconds': n(s), 'views': n(v), 'students': n(st), 'reveals': n(r), 'drills': n(d),
                            'averageScore': round(float(a), 1) if a is not None else None,
-                           'bands': {'Shaky': n(b0), 'Almost There': n(b1), 'Nailed It': n(b2)}, 'markedWeak': n(w),
+                           'bands': {'Shaky': n(b0), 'Almost There': n(b1), 'Nailed It': n(b2)}, 'markedWeak': n(weak.get(t)),
                            'learning': metrics.get(t)}
-                          for t, s, v, st, r, d, a, b0, b1, b2, w in run(
+                          for t, s, v, st, r, d, a, b0, b1, b2 in run(
                 "SELECT target, SUM(CASE WHEN name = 'view' THEN value ELSE 0 END) AS seconds, "
                 "SUM(CASE WHEN name = 'view' THEN 1 ELSE 0 END), COUNT(DISTINCT visitor), SUM(CASE WHEN name = 'reveal' THEN 1 ELSE 0 END), "
                 "SUM(CASE WHEN name = 'drill' THEN 1 ELSE 0 END), AVG(CASE WHEN name = 'drill' THEN value END), "
                 "SUM(CASE WHEN detail = 'Shaky' THEN 1 ELSE 0 END), SUM(CASE WHEN detail = 'Almost There' THEN 1 ELSE 0 END), "
-                "SUM(CASE WHEN detail = 'Nailed It' THEN 1 ELSE 0 END), "
-                "SUM(CASE WHEN name = 'mark' AND detail = 'weak' AND value = 1 THEN 1 ELSE 0 END) "
+                "SUM(CASE WHEN detail = 'Nailed It' THEN 1 ELSE 0 END) "
                 "FROM events WHERE day >= :since {scope} AND name IN ('view', 'reveal', 'drill', 'mark') AND target IS NOT NULL "
                 'GROUP BY target ORDER BY seconds DESC LIMIT 2000')],
             'bands': {band: n(bands.get(band)) for band in BANDS},

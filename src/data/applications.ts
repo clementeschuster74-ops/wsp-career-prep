@@ -246,22 +246,31 @@ if (typeof window !== 'undefined') {
   items = fromDisk()
   window.addEventListener('storage', (event) => {
     if (event.key !== KEY && event.key !== null) return
+    // Another tab saved: its list is what's kept now, and nothing here is pending.
+    unsaved = false
     items = fromDisk()
     listeners.forEach((l) => l())
   })
 }
 
-// Saves the whole list. Each change builds it from fromDisk(), not this tab's copy, so two open
-// tabs each keep the other's entries.
+// Saves the whole list. Each change builds it from what's saved (`latest`), not this tab's copy, so
+// two open tabs each keep the other's entries; after a failed save, from this tab's copy, so the
+// change that wasn't saved isn't lost by the next one.
+let unsaved = false
+const latest = () => (unsaved ? items : fromDisk())
 function write(list: Application[]) {
   items = list
   try {
     localStorage.setItem(KEY, JSON.stringify({ v: 2, items }))
+    unsaved = false
   } catch {
-    // Storage can be blocked; the change still holds in this tab.
+    // Storage can be blocked or full; the change still holds in this tab, and the page says so.
+    unsaved = true
   }
   listeners.forEach((l) => l())
 }
+// False while the last change couldn't be saved in this browser.
+export const applicationsSaved = () => !unsaved
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
@@ -273,14 +282,14 @@ export function saveApplication(draft: ApplicationDraft, now = Date.now()): Appl
   if (link === null) return null
   const saved = readItem({ ...draft, link, id: draft.id ?? newId(), updated: now })
   if (!saved) return null
-  const list = fromDisk()
+  const list = latest()
   if (list.some((a) => a.id === saved.id)) write(list.map((a) => (a.id === saved.id ? saved : a)))
   else if (list.length < FIELD_LIMITS.count) write([...list, saved])
   else return null
   return saved
 }
 
-export const removeApplication = (id: string) => write(fromDisk().filter((a) => a.id !== id))
+export const removeApplication = (id: string) => write(latest().filter((a) => a.id !== id))
 
 // Follows a firm in a program, or stops; its entry is made when the student has none yet. `app` is
 // the entry itself, for a row of a firm that has several in the program.

@@ -751,7 +751,14 @@ export function DrillPanel({
           label="Message"
           placeholder={stage.kind === 'answer' ? 'Type your answer…' : undefined}
           value={shown}
-          onChange={setDraft}
+          onChange={(value) => {
+            // Cancel puts the draft back: words still on their way must not overwrite it.
+            if (dictating) {
+              speech.abort()
+              setDictating(false)
+            }
+            setDraft(value)
+          }}
           onSend={view === 'voice' ? () => endTurn(draft.trim()) : send}
           busy={busy}
           dictating={dictating}

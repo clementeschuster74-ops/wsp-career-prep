@@ -123,6 +123,14 @@ test('new-question Save stays open until its coordinated write and ignores doubl
   await user.type(screen.getByLabelText('Question'), 'Synthetic question')
   await user.type(screen.getByLabelText('Answer'), 'Synthetic answer')
   const save = screen.getByRole('button', { name: 'Add question' })
+  // Drills score on key points, so one is needed; a typed "-" before a number is a minus, not a bullet.
+  await user.click(save)
+  expect(screen.getByLabelText('Key points')).toHaveAccessibleDescription(
+    /Add at least one key point/,
+  )
+  expect(request).not.toHaveBeenCalled()
+  await user.type(screen.getByLabelText('Key points'), '-5% revenue decline')
+  expect(screen.getByLabelText('Key points')).toHaveValue('• -5% revenue decline')
   await user.click(save)
   await user.click(save)
   expect(request).toHaveBeenCalledTimes(1)

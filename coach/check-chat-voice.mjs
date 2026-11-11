@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
 
 // The AI Coach Chat composer inside the app (/ask): the recorder takes the whole bar with Cancel at
 // its left, ChatGPT's waveform (faint Muted dots across the bar from the first frame, Ink marks once
@@ -17,8 +24,6 @@ const source =
 const { chromium } = await import(
   pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs'))
 )
-const origin = process.env.WSP_WORKSPACE_ORIGIN || 'http://127.0.0.1:18898'
-assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname))
 const output = resolve('output/chat-composer/polish')
 await mkdir(output, { recursive: true })
 const UNAVAILABLE = "Voice isn't available right now. You can keep typing."
