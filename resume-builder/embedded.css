@@ -96,6 +96,29 @@
   --input-border: var(--color-control-border);
   --color-modal-overlay: rgb(15 19 24 / 30%);
 }
+/* Icons: one Lucide outline set (24px grid, 1.75 stroke, round caps) drawn as masks, as Networking's,
+   so each takes its control's ink: Muted at rest, Ink Strong on hover or when selected. */
+html {
+  --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --icon-user: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E");
+  --icon-graduation-cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z'/%3E%3Cpath d='M22 10v6'/%3E%3Cpath d='M6 12.5V16a6 3 0 0 0 12 0v-3.5'/%3E%3C/svg%3E");
+  --icon-briefcase: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3Crect width='20' height='14' x='2' y='6' rx='2'/%3E%3C/svg%3E");
+  --icon-users: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
+  --icon-list-checks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 17 2 2 4-4'/%3E%3Cpath d='m3 7 2 2 4-4'/%3E%3Cpath d='M13 6h8'/%3E%3Cpath d='M13 12h8'/%3E%3Cpath d='M13 18h8'/%3E%3C/svg%3E");
+  --icon-file-text: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+  --icon-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E");
+  --icon-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --icon-eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E");
+  --icon-ellipsis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E");
+  --icon-ellipsis-vertical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='12' cy='5' r='1'/%3E%3Ccircle cx='12' cy='19' r='1'/%3E%3C/svg%3E");
+  --icon-undo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E");
+  --icon-redo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 14 5-5-5-5'/%3E%3Cpath d='M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13'/%3E%3C/svg%3E");
+  --icon-arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 19-7-7 7-7'/%3E%3Cpath d='M19 12H5'/%3E%3C/svg%3E");
+  --icon-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M12 15V3'/%3E%3C/svg%3E");
+  --icon-square-pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'/%3E%3Cpath d='M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z'/%3E%3C/svg%3E");
+  --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
 /* The outer WSP shell owns product navigation; document geometry stays untouched. */
 .app-header {
   display: none;
@@ -110,15 +133,45 @@ body[data-app-section='crm'] #docs-workspace {
 html {
   scrollbar-color: var(--color-icon-faint) transparent;
 }
+/* The app's chrome reads at 14px (upstream sizes nearly every label, button and field in rem); the
+   paper sets its own pt sizes, and Networking keeps its own scale. */
+html:not(:has(> body[data-app-section='crm'])) {
+  font-size: 14px;
+}
+/* Touch keyboards zoom into fields under 16px, so touch keeps 16px field text, and every control the
+   mouse layout draws at 36px keeps upstream's 44px. */
+@media (pointer: coarse) {
+  :root :is(input:not([type='range']), select, textarea) {
+    font-size: max(16px, 1em);
+  }
+  :root
+    :is(
+      .section-editor-row > .editor-disclosure > .editor-disclosure-summary,
+      button.add-section-bottom,
+      :is(.add-bullet-controls, .add-row) > button,
+      .coach-starters button,
+      #panel-score
+        :is(
+          #review-with-ai,
+          #review-assess,
+          .check-actions button,
+          .review-detail-tabs button,
+          .ats-read > summary
+        ),
+      .design-segments button
+    ) {
+    min-height: 44px;
+  }
+}
 html,
 body {
   min-width: 0;
 }
-/* One neutral boundary and one keyboard ring for each AI entry surface. */
+/* One hairline boundary at rest and the brand ring while typing, for each AI entry surface. */
 :root .coach-composer,
 :root #docs-coach-form,
 :root .new-resume-composer {
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-card-border);
   border-radius: 22px;
   box-shadow: none;
   background: var(--color-surface-subordinate);
@@ -133,7 +186,7 @@ body {
   gap: 8px;
 }
 :root .coach-composer:focus-within {
-  border-color: var(--color-border);
+  border-color: var(--color-card-border);
 }
 :root .coach-composer :is(#coach-send, #coach-mic, #coach-permission) {
   width: 44px;
@@ -168,18 +221,12 @@ body {
 :root .coach-composer #coach-permission {
   color: var(--color-ink-strong);
 }
-/* The Coach header tools and the Resume and Design tabs draw their icons in their labels' ink (Ink Strong, Foreground),
-   not dark's shared icon grey, which read dimmer than the words beside them. */
+/* The Coach header tools draw their icons in Ink Strong, not dark's shared icon grey, which read
+   dimmer than the words beside them. */
 :root[data-wsp-theme='dark']
   :is(.coach-composer :is(#coach-mic, #coach-live), .coach-header .coach-toolbar-action)
   .figma-icon {
   filter: brightness(0) invert(0.96);
-}
-:root[data-wsp-theme='dark']
-  .workspace-navigation
-  > button:not([aria-current='page'])
-  > .figma-icon {
-  filter: brightness(0) invert(0.91);
 }
 /* Chat lists fade out over their own padding instead of slicing a line of text at an invisible edge. */
 :root :is(#coach-messages, #docs-messages) {
@@ -342,8 +389,8 @@ body {
   }
 }
 :root :is(.coach-composer, #docs-coach-form, .new-resume-composer):has(textarea:focus-visible) {
-  outline: 2px solid var(--color-muted-foreground);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 :root .coach-composer #coach-input,
 :root #docs-coach-input,
@@ -452,9 +499,6 @@ body {
 }
 #download-menu {
   color: var(--color-foreground);
-}
-.personal-editor .field > span {
-  color: var(--color-muted-foreground);
 }
 /* Library: the WSP page column and title (the gutter follows the window, as Networking's does),
    pill buttons, underline tabs with Ink Strong selection, a Control Border search, neutral actions. */
@@ -582,7 +626,7 @@ body {
   border-radius: 12px 12px 0 0;
 }
 .resume-library-card-copy > strong {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 .resume-library-card-copy > span,
@@ -674,9 +718,48 @@ body {
 .resume-library-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
+/* The bar: the resume's title on one line where there is room (whole words wrap only when the bar
+   runs out), one outlined group (Preview | Review) and one primary (Download); everything else quiet. */
 .workspace-bar {
+  min-height: 64px;
   padding-inline: 20px;
   box-shadow: none;
+}
+.workspace-bar .resume-library-trigger {
+  max-width: 100%;
+  padding-block: 2px;
+}
+.workspace-bar .resume-library-trigger-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.workspace-bar .resume-library-trigger-copy > span {
+  font-size: 13px;
+  font-weight: 400;
+}
+.workspace-bar #preview-edit {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-ink-strong);
+}
+.workspace-bar #preview-edit:is(:hover, [aria-pressed='true']):not(:disabled) {
+  border-color: transparent;
+  background: var(--color-row);
+  color: var(--color-ink-strong);
+}
+.export-controls .workspace-edit-actions button,
+.export-controls .workspace-edit-actions button:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+}
+.export-controls .workspace-edit-actions button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--color-row);
+  color: var(--color-ink-strong);
+}
+.export-controls .workspace-edit-actions button:disabled {
+  opacity: 0.5;
 }
 button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
   border-color: var(--color-ink);
@@ -705,8 +788,29 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
   outline-width: 2px;
   outline-offset: 3px;
 }
+/* The stage behind the paper: in dark it is Page, darker than the Surface panels, so the white page
+   is the brightest thing on screen. One hairline parts it from each panel: the resizer's, at the
+   panel's edge (the panels draw none of their own). */
 .paper-stage {
   background: var(--color-preview);
+}
+:root[data-wsp-theme='dark'] :is(.preview-pane, .pane-resizer, #docs-workspace) {
+  --color-preview: var(--color-page);
+}
+:root :is(.editor-pane, .inspector) {
+  border-inline: 0;
+}
+.pane-resizer {
+  background: var(--color-preview);
+}
+.pane-resizer::before {
+  background: var(--color-card-border);
+}
+.pane-resizer-editor::before {
+  left: 0;
+}
+.pane-resizer-inspector::before {
+  right: 0;
 }
 /* Pointer/keyboard selection follows the target immediately; pane motion moves both together. */
 #preview-selection-frame {
@@ -732,25 +836,31 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
     border: 0;
     background: transparent;
   }
+  /* 36px to see, 44px to tap (its ::before); "Updating…" or the skill match beside the label fits
+     inside the same height, so the bar never grows and the page below it never jumps or re-fits
+     while the score refreshes. */
   .preview-score {
+    position: relative;
     width: auto;
-    min-height: 44px;
-    flex-direction: row;
-    padding: 4px 12px;
-    gap: 8px;
-    font-size: 13px;
-  }
-  /* 36px leaves room for "100" inside the stroke at any zoom. */
-  .preview-score .score-gauge {
-    width: 36px;
     height: 36px;
-    flex-basis: 36px;
-    font-size: 12px;
+    min-height: 36px;
+    flex-direction: row;
+    padding: 0 12px 0 3px;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
   }
-  /* "Updating…" or the skill match under the label fits inside the same 44px, so the bar never grows and the page
-     below it never jumps or re-fits while the score refreshes. */
-  .preview-score {
-    height: 44px;
+  .preview-score::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  /* 30px leaves room for "100" inside the stroke at any zoom. */
+  .preview-score .score-gauge {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    font-size: 12px;
   }
   .preview-score .score-scope {
     margin-top: 0;
@@ -1008,7 +1118,7 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
 .resume-library-trigger-copy strong {
   white-space: normal;
   text-overflow: clip;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 /* Upstream's refresh artwork ends its arcs in square stubs, which read as broken; a plain
    two-arrow refresh instead, tinted like every icon. */
@@ -1028,29 +1138,92 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   color: var(--button-primary-fg);
 }
 :root[data-wsp-theme='dark']
-  :is(
-    .section-editor-row,
-    .detail-editor.draggable,
-    .design-group,
-    .header-tools-menu,
-    #clone-dialog[data-coach='true']
-  ) {
+  :is(.section-editor-row, .design-group, .header-tools-menu, #clone-dialog[data-coach='true']) {
   background: var(--color-surface);
 }
-:root
-  :is(
-    .workspace-navigation,
-    .workspace-bar > .workspace-view-switcher,
-    .workspace-edit-actions button,
-    .coach-starters button,
-    #download-menu .header-menu-action
-  ) {
+:root #download-menu .header-menu-action {
   background: var(--color-surface-subordinate);
 }
+/* Segmented switches (Resume | Coach | Design, Preview | Review) are the app's Chat | Study switch
+   (src/index.css .coach-switch): a Row Tint track ringed in Control Border, the selected tab raised
+   on Surface with a hairline ring in Ink Strong, the rest Card Body. No cyan: that is for focus. */
+:root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) {
+  background: var(--color-row);
+  box-shadow: inset 0 0 0 1px var(--color-control-border);
+  backdrop-filter: none;
+}
+:root :is(.workspace-navigation, .workspace-view-switcher) button {
+  border-color: transparent;
+  color: var(--color-card-body);
+  font-weight: 500;
+}
+:root :is(.workspace-navigation, .workspace-view-switcher) button:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-ink-strong);
+}
 :root :is(.workspace-navigation, .workspace-view-switcher) button[aria-current='page'] {
-  background: var(--color-selected-surface);
-  color: var(--color-brand-strong);
-  box-shadow: none;
+  border-color: transparent;
+  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px var(--color-card-border),
+    0 1px 2px rgb(0 0 0 / 8%);
+}
+/* With a mouse the bar's and rail's controls are 36px to see and 44px to tap (an ::after reaching 4px
+   above and below; icon buttons draw their hover 4px inside); touch keeps upstream's 44px. */
+@media (pointer: fine) and (min-width: 701px) {
+  :root
+    :is(
+      .workspace-bar #preview-edit,
+      #toggle-download,
+      :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
+    ) {
+    position: relative;
+    height: 36px;
+    min-height: 36px;
+    padding-block: 0;
+  }
+  :root
+    :is(
+      .workspace-bar #preview-edit,
+      #toggle-download,
+      :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
+    )::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  :root .workspace-navigation {
+    min-height: 44px;
+  }
+  :root .export-controls :is(.workspace-edit-actions button, > .icon-button) {
+    padding: 4px;
+    background-clip: content-box;
+  }
+}
+/* Their icons in the label's ink: Card Body, Ink Strong when selected. */
+:root :is(.workspace-navigation, .workspace-view-switcher) button > img.figma-icon {
+  filter: brightness(0) invert(0.36);
+}
+:root
+  :is(.workspace-navigation, .workspace-view-switcher)
+  button:is([aria-current='page'], :hover)
+  > img.figma-icon {
+  filter: brightness(0);
+}
+:root[data-wsp-theme='dark']
+  :is(.workspace-navigation, .workspace-view-switcher)
+  button
+  > img.figma-icon {
+  filter: brightness(0) invert(0.79);
+}
+:root[data-wsp-theme='dark']
+  :is(.workspace-navigation, .workspace-view-switcher)
+  button:is([aria-current='page'], :hover)
+  > img.figma-icon {
+  filter: brightness(0) invert(0.95);
 }
 :root[data-wsp-theme='dark']
   :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) {
@@ -1083,42 +1256,445 @@ summary::-webkit-details-marker {
 summary::marker {
   content: '';
 }
+/* Rows and Design groups open with one chevron (Lucide, as a mask in Muted ink) that turns when open. */
 :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor)
   > .editor-disclosure
   > .editor-disclosure-summary::before {
-  content: '+';
-  width: 16px;
-  height: 16px;
-  top: calc(var(--disclosure-icon-y) - 8px);
+  content: '';
+  width: 18px;
+  height: 18px;
+  inset-inline-end: 3px;
+  top: calc(var(--disclosure-icon-y) - 9px);
   border: 0;
   transform: none;
-  line-height: 16px;
-  text-align: center;
-  font-size: 18px;
-  font-weight: 400;
+  background: var(--color-muted);
+  mask: var(--icon-chevron-down) center / 18px no-repeat;
 }
 :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor)
   > .editor-disclosure[open]
   > .editor-disclosure-summary::before {
-  content: '−';
-  transform: none;
-  top: calc(var(--disclosure-icon-y) - 8px);
+  top: calc(var(--disclosure-icon-y) - 9px);
+  transform: rotate(180deg);
 }
-/* Design panel groups toggle with the same plus/minus as the Resume tab's rows. */
 .design-group > summary > svg {
   display: none;
 }
 .design-group > summary::after {
-  content: '+';
-  width: 16px;
-  flex: 0 0 16px;
-  line-height: 16px;
-  text-align: center;
-  font-size: 18px;
-  font-weight: 400;
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  background: var(--color-muted);
+  mask: var(--icon-chevron-down) center / 18px no-repeat;
 }
 .design-group[open] > summary::after {
-  content: '−';
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.editor-disclosure-summary::before, .design-group > summary::after) {
+    transition: transform var(--motion-disclosure, 200ms) ease-out;
+  }
+}
+/* The Resume rail: a section is the only card, one line when closed (its kind's icon, title, status,
+   then its actions). Entries, labeled rows and bullets inside it are rows on hairlines, not boxes;
+   field pairs share a row. The whole summary toggles a row, so its chevron is drawn 24px wide. */
+:root .editor-sections {
+  gap: 6px;
+}
+:root .section-editor-row > .editor-disclosure > .editor-disclosure-summary {
+  --disclosure-icon-y: 21px;
+  min-height: 42px;
+  padding-block: 10px;
+  padding-inline-start: 40px;
+}
+:root .section-editor-row > .item-actions {
+  margin-top: 0;
+}
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .item-actions {
+  margin-inline-end: 24px;
+}
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) {
+  grid-template-columns: minmax(0, 1fr) 72px;
+}
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):has(
+  > .item-actions > .item-visibility
+) {
+  grid-template-columns: minmax(0, 1fr) 112px;
+}
+:root .section-editor-row:has(> .item-actions > .section-rename) {
+  grid-template-columns: minmax(0, 1fr) 156px;
+}
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor)
+  > .editor-disclosure
+  > .editor-disclosure-summary {
+  padding-inline-end: 76px;
+}
+:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):has(
+    > .item-actions > .item-visibility
+  )
+  > .editor-disclosure
+  > .editor-disclosure-summary {
+  padding-inline-end: 116px;
+}
+:root
+  .section-editor-row:has(> .item-actions > .section-rename)
+  > .editor-disclosure
+  > .editor-disclosure-summary {
+  padding-inline-end: 160px;
+}
+.editor-disclosure-summary > .disclosure-chevron {
+  width: 24px;
+}
+/* Title and status share the line while it has room ("Passed" drops under only when it must). */
+:root .section-disclosure-summary > strong {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  font-size: 15px;
+  line-height: 21px;
+}
+:root .section-disclosure-summary > strong > .section-check-count {
+  margin-top: 0;
+}
+/* The section's kind, from its entries' markup (leadership by title, tagged by embedded.mjs). */
+:root .section-disclosure-summary > strong::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: -26px;
+  width: 16px;
+  height: 16px;
+  background: var(--color-muted);
+  mask: var(--section-icon, var(--icon-file-text)) center / 16px no-repeat;
+}
+.section-editor-row:has(.personal-editor) {
+  --section-icon: var(--icon-user);
+}
+.section-editor-row:has([data-field='degree']) {
+  --section-icon: var(--icon-graduation-cap);
+}
+.section-editor-row:has(.bullet-list) {
+  --section-icon: var(--icon-briefcase);
+}
+.section-editor-row[data-wsp-leadership]:has(.bullet-list) {
+  --section-icon: var(--icon-users);
+}
+.section-editor-row:has(.entries > .detail-editor) {
+  --section-icon: var(--icon-list-checks);
+}
+:root .editor-disclosure-summary strong:not(.section-disclosure-summary > strong) {
+  font-weight: 500;
+}
+:root .bullet-editor > details[open] > summary strong {
+  font-weight: 500;
+}
+.section-editor-row > .editor-disclosure > .editor-disclosure-content {
+  padding: 0 8px 8px;
+}
+/* Upstream boxes a labeled row (.detail-editor.draggable) as a white card; :root outranks it in both themes. */
+.entries > .entry-editor.draggable,
+:root :is(.detail-editor.draggable, .detail-editor, .bullet-editor) {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-divider);
+  border-radius: 0;
+  background: transparent;
+}
+.entry-disclosure > .editor-disclosure-summary,
+:is(.detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary {
+  min-height: 44px;
+  padding-block: 8px;
+  padding-inline-start: 8px;
+  border-radius: 8px;
+}
+.entry-editor > .editor-disclosure > .editor-disclosure-content {
+  padding: 4px 8px 12px;
+}
+:root .editor-disclosure-content > :is(.bullet-list, .detail-list) {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+.add-row {
+  padding-top: 8px;
+}
+/* Fields: the label 12px medium Muted, 4px above its input; 8px between rows; side by side in pairs
+   (Organization | Location, Role | Date) once the rail has the room. Inputs are 36px with a mouse
+   (the label around each is part of its target), 44px at 16px to touch. */
+:root .field {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+:root .field > span {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+:root .field-grid {
+  gap: 8px 12px;
+}
+@container editor-fields (min-width: 340px) {
+  :root .field-grid.two:not(.personal-editor *, :has(textarea)) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  /* Role is the long one: it takes the whole row, and Date sits under it in the first column; any
+     other field whose value a half row would cut takes the whole row too (embedded.mjs). */
+  :root .field-grid.two > :is(.field:has(> [data-field='role']), .field-wide) {
+    grid-column: 1 / -1;
+  }
+}
+@media (pointer: fine) {
+  :root .field input {
+    min-height: 36px;
+    height: 36px;
+    padding-block: 0;
+  }
+}
+/* Bullets: compact rows of their text; their actions show on hover or keyboard focus in the row (always
+   to touch, and a hidden bullet's show control always), over the row's end. */
+:root .bullet-editor > details:not([open]) > summary {
+  padding-block: 8px;
+}
+:root .bullet-editor > details:not([open]) > summary strong {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.bullet-quick-actions .bullet-quick-ai {
+  color: inherit;
+}
+@media (pointer: fine) {
+  :root .bullet-editor > .bullet-quick-actions {
+    position: absolute;
+    top: 0;
+    right: 68px;
+    z-index: 2;
+    padding: 0;
+    border-radius: 9999px;
+  }
+  :root .bullet-editor:is(:hover, :focus-within) > .bullet-quick-actions {
+    background: var(--color-row);
+  }
+  :root
+    .bullet-editor:not(:hover, :focus-within)
+    > .bullet-quick-actions
+    > :not(.item-visibility[aria-label^='Show']) {
+    display: none;
+  }
+}
+/* An open bullet's editor is a field: one Control Border box around its toolbar and text. */
+.bullet-editor > details > .editor-disclosure-content > .bullet-rich-editor {
+  margin: 0 0 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+/* Row actions: 36px to see, 44px to tap, side by side; Muted ink, Ink Strong on hover. */
+:root [data-selection-node] > .item-actions {
+  gap: 0;
+}
+:root [data-selection-node] > .item-actions > button,
+.bullet-quick-actions > .icon-button {
+  padding: 4px;
+  border-radius: 12px;
+  background-clip: content-box;
+  color: var(--color-muted);
+}
+:root [data-selection-node] > .item-actions > button:hover:not(:disabled),
+.bullet-quick-actions > .icon-button:hover:not(:disabled) {
+  color: var(--color-ink-strong);
+}
+/* With a mouse, a row's Rename and Show/Hide appear on hover or keyboard focus in the row ("…" and the
+   chevron always; a hidden item's eye-off always). They keep their place and stay in the Tab order;
+   at rest the title and its status use that room, and on hover the actions sit over it on Row Tint. */
+@media (pointer: fine) {
+  :root
+    [data-selection-node]:not(:hover, :focus-within)
+    > .item-actions
+    > :is(.section-rename, .item-visibility:not([aria-label^='Show'])) {
+    opacity: 0;
+  }
+  :root [data-selection-node]:is(:hover, :focus-within) > .item-actions {
+    border-radius: 12px;
+    background: var(--color-row);
+  }
+  :root
+    :is(.section-editor-row, .entry-editor, .detail-editor):is(
+      *,
+      :has(> .item-actions > .item-visibility),
+      :has(> .item-actions > .section-rename)
+    )
+    > .editor-disclosure
+    > .editor-disclosure-summary {
+    padding-inline-end: 76px;
+  }
+}
+/* Add section: a plain full-width quiet button on a hairline, not a dashed drop zone. */
+:root button.add-section-bottom {
+  position: relative;
+  min-height: 36px;
+  margin-top: 12px;
+  border: 1px solid var(--color-card-border-hover);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-ink-strong);
+}
+:root button.add-section-bottom::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+:root button.add-section-bottom:hover:not(:disabled) {
+  border-color: var(--color-card-border-hover);
+  background: var(--color-row);
+}
+/* An entry's and a section's add actions (Add bullet, Write with AI, Add transaction experience; Add
+   experience, Write with AI; Add detail under a school) share one wrapping row of compact quiet buttons: icon and label in Ink
+   Strong, 36px to see and 44px to tap, a Row Tint on hover. Write with AI is not cyan. */
+:root :is(.add-bullet-controls, .add-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 4px;
+}
+:root :is(.add-bullet-controls, .add-row) > button,
+:root .editor-disclosure-content > button[data-action='add-detail'] {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-ink-strong);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: start;
+  white-space: normal;
+}
+:root :is(.add-bullet-controls, .add-row) > button::after,
+:root .editor-disclosure-content > button[data-action='add-detail']::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+:root :is(.add-bullet-controls, .add-row) > button:hover:not(:disabled),
+:root .editor-disclosure-content > button[data-action='add-detail']:hover:not(:disabled) {
+  border: 0;
+  background: var(--color-row);
+  color: var(--color-ink-strong);
+}
+:root :is(.add-bullet-controls, .add-row) > button > :is(svg, .workspace-coach-icon) {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+/* Row actions, the bar's buttons and Back draw the Lucide set over upstream's mixed artwork. The
+   copy action keeps its check while "Copied" shows; a hidden item's show control is eye-off. */
+:root
+  :is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )
+  > :is(img.figma-icon, svg) {
+  display: none;
+}
+:root
+  :is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: var(--icon) center / 18px no-repeat;
+}
+:root .section-rename,
+:root .bullet-quick-actions > [data-action='edit-bullet'] {
+  --icon: var(--icon-pencil);
+}
+:root .item-visibility {
+  --icon: var(--icon-eye);
+}
+:root .item-visibility[aria-label^='Show'] {
+  --icon: var(--icon-eye-off);
+}
+:root [data-selection-node] > .item-actions > [data-action='item-options'] {
+  --icon: var(--icon-ellipsis);
+}
+:root .bullet-quick-actions > [data-action='copy-bullet'] {
+  --icon: var(--icon-copy);
+}
+:root .bullet-quick-actions > [data-action='copy-bullet'][data-copied] {
+  --icon: var(--icon-check);
+}
+:root #undo {
+  --icon: var(--icon-undo);
+}
+:root #redo {
+  --icon: var(--icon-redo);
+}
+:root #toggle-header-tools {
+  --icon: var(--icon-ellipsis-vertical);
+  color: var(--color-muted);
+}
+:root #toggle-header-tools:is(:hover, [aria-expanded='true']) {
+  color: var(--color-ink-strong);
+}
+:root .workspace-bar #preview-edit {
+  --icon: var(--icon-square-pen);
+}
+:root #toggle-download {
+  --icon: var(--icon-download);
+}
+:root #workspace-tab-preview {
+  --icon: var(--icon-eye);
+}
+:root #workspace-tab-inspector {
+  --icon: var(--icon-list-checks);
+}
+.resume-library-trigger > img.figma-icon {
+  display: none;
+}
+.resume-library-trigger::before {
+  content: '';
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  background: var(--color-muted);
+  mask: var(--icon-arrow-left) center / 18px no-repeat;
+}
+.resume-library-trigger:hover::before {
+  background: var(--color-ink-strong);
 }
 /* Row icons stay on the title line at every editor width. Upstream drops them under a long title
    (over 24 characters) in an editor under 336px; here that title wraps beside them. */
@@ -1127,10 +1703,10 @@ summary::marker {
     .section-editor-row[data-long-title]:has(> .item-actions > .section-rename)
     > .editor-disclosure
     > .editor-disclosure-summary {
-    --disclosure-icon-y: 22px;
-    min-height: 56px;
+    --disclosure-icon-y: 21px;
+    min-height: 42px;
     align-items: center;
-    padding: 10px 184px 10px 16px;
+    padding: 10px 160px 10px 40px;
   }
   :root
     .section-editor-row[data-long-title]
@@ -1140,7 +1716,7 @@ summary::marker {
     border-start-end-radius: inherit;
   }
   :root .section-editor-row[data-long-title] > .item-actions {
-    margin-top: 6px;
+    margin-top: 0;
   }
   :root .section-editor-row[data-long-title] > .section-name-field {
     grid-column: 1;
@@ -1151,11 +1727,14 @@ summary::marker {
    shadow), a selected row keeps its Row Tint, the dragged item is a faded ghost, the drop point is a
    solid 2px line with a ring at its start, and the paper's selection frame (also its keyboard focus
    indicator) is a solid rounded hairline. */
-:root :is(.section-editor-row, .detail-editor).is-selected {
+:root .section-editor-row.is-selected {
   border-color: var(--color-card-border-hover);
   box-shadow:
     0 1px 2px rgb(15 19 24 / 4%),
     0 4px 14px rgb(15 19 24 / 7%);
+}
+:root .detail-editor.is-selected {
+  border-color: var(--color-divider);
 }
 :root [data-selection-node].is-selected > details > summary {
   outline: 0;
@@ -1206,6 +1785,134 @@ summary::marker {
   border-color: var(--color-control-border);
   background-color: var(--color-surface);
 }
+/* Design: each group's title 15px; a slider row is one line (label, slider, number); a select sits
+   beside its label and drops under it, full width, only in a rail too narrow for its longest value. */
+:root .design-group > summary {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 15px;
+}
+:root .design-group > div {
+  container-type: inline-size;
+  gap: 12px;
+  padding: 4px 16px 16px;
+}
+:root .design-field:has(> select),
+:root .design-field:has(> .design-slider-field) {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+:root .design-slider-field {
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 12px;
+}
+:root .design-number {
+  height: 36px;
+  padding-right: 8px;
+}
+:root .design-number input {
+  padding-inline: 8px 2px;
+}
+/* Name case and the other choice rows are segmented switches too: the bar's recipe, no cyan. */
+:root .design-segments {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--color-row);
+  box-shadow: inset 0 0 0 1px var(--color-control-border);
+}
+:root .design-segments button {
+  min-height: 36px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-card-body);
+  font-size: 14px;
+  font-weight: 500;
+}
+:root .design-segments button:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-ink-strong);
+}
+:root .design-segments button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px var(--color-card-border),
+    0 1px 2px rgb(0 0 0 / 8%);
+}
+@container (max-width: 300px) {
+  :root .design-field:has(> select) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+:root .design-swatch[aria-pressed='true'] span {
+  outline-color: var(--color-ink-strong);
+}
+/* Selects with a mouse: 36px to see (an inset Control Border ring inside a transparent 4px border),
+   44px to tap; on touch they keep upstream's 44px. */
+@media (pointer: fine) {
+  :root
+    :is(
+      .preview-zoom select,
+      .design-group select,
+      #panel-score .review-selector select,
+      #panel-score .review-field select
+    ) {
+    height: 44px;
+    min-height: 44px;
+    margin-block: -4px;
+    border: 4px solid transparent;
+    border-radius: 12px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 1px var(--color-control-border);
+  }
+  :root
+    :is(
+      .preview-zoom select,
+      .design-group select,
+      #panel-score .review-selector select,
+      #panel-score .review-field select
+    ):is(:hover, :focus, :open) {
+    border-color: transparent;
+  }
+  :root :is(.preview-zoom select, .design-group select):hover {
+    box-shadow: inset 0 0 0 1px var(--color-muted);
+  }
+  :root #panel-score :is(.review-selector, .review-field) select {
+    box-shadow: none;
+  }
+  :root .design-number input {
+    height: 44px;
+    min-height: 44px;
+    margin-block: -4px;
+  }
+}
+/* The stage's toolbar: Zoom and the Resume score chip on one 36px line at the right, the page close
+   under it. */
+:root .preview-pane {
+  padding-top: 12px;
+}
+:root .preview-header {
+  min-height: 36px;
+  margin-bottom: 0;
+}
+:root .paper-stage {
+  padding-top: 12px;
+}
+:root .preview-zoom {
+  font-size: 14px;
+  font-weight: 500;
+}
+:root .preview-zoom select {
+  width: 124px;
+  padding-inline: 12px;
+  font-weight: 400;
+}
 /* Selects: one chevron drawn in the muted token, so it follows the theme (no icon file with a fixed hex). */
 select:not([multiple]):not([size]),
 #clone-dialog select {
@@ -1243,10 +1950,51 @@ select:not([multiple]):not([size]),
 /* ===== Resume Builder: buttons and editor cues (DESIGN.md) =====
    Scoped away from Networking with :where(), so each rule keeps the specificity of the upstream rule it
    adjusts and every more specific upstream shape still wins. */
-/* Text buttons are full pills (src/components/shared/buttons.ts); the resume picker is a row. */
+/* Text buttons are full pills (src/components/shared/buttons.ts) in medium weight; the resume picker
+   is a row. */
 :where(body:not([data-app-section='crm'])) button:where(:not(.resume-library-trigger)),
 :where(body:not([data-app-section='crm'])) .tailor-posting-link {
   border-radius: 9999px;
+  font-weight: 500;
+}
+/* Titles are 600, never upstream's 650 (its own type scale), so one heading weight runs through the
+   app. The size of each title is set where its block is styled. */
+:root
+  :is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ) {
+  font-weight: 600;
+}
+:root :is(#delete-section-dialog h2, #coach-voice-feedback-title, #selection-refine),
+#panel-score .issue-list-heading {
+  font-weight: 600;
 }
 /* Multi-line option cards are rounded rectangles, so their preview text never meets a curved edge. */
 :root .design-grouping-options button {
@@ -1274,6 +2022,7 @@ select:not([multiple]):not([size]),
 }
 .export-controls > #toggle-download {
   order: -1;
+  font-weight: 500;
 }
 /* Short landscape windows: one bar row (the resume title truncates) and an icon-only Download (as on
    phones), so Coach keeps its composer in view. */
@@ -1446,6 +2195,34 @@ button.secondary,
   padding: 0;
   border: 0;
 }
+/* Starters: 14px medium on a hairline, a Row Tint on hover; the focus line is a neutral 13px chip. */
+:root .coach-starters button {
+  position: relative;
+  min-height: 36px;
+  padding-block: 6px;
+  border-color: var(--color-card-border-hover);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-ink-strong);
+}
+:root .coach-starters button::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+:root .coach-starters button:is(:hover, :active):not(:disabled) {
+  border-color: var(--color-card-border-hover);
+  background: var(--color-row);
+}
+:root .coach-starters strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+:root .coach-current-focus {
+  background: var(--color-row);
+  color: var(--color-ink);
+  font-size: 13px;
+}
 .coach-starters:disabled button {
   color: var(--color-muted-foreground);
   cursor: not-allowed;
@@ -1500,9 +2277,42 @@ button.secondary,
 [data-tone='okay'] .score-progress {
   stroke: var(--color-warning);
 }
+/* The Review panel: "Resume checks" is a plain panel title, then an 8/12/16 rhythm down to the tabs. */
+#inspector .inspector-tabs {
+  padding-inline: 16px;
+}
+#inspector .inspector-tabs button,
+#inspector .inspector-tabs button[aria-selected='true'],
+#inspector .inspector-tabs button:hover:not(:disabled) {
+  min-height: 44px;
+  border-bottom-color: transparent;
+  background: transparent;
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: default;
+}
 #panel-score .review-score-card {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  padding: 12px 16px 16px;
+}
+#panel-score .review-score-copy {
+  display: grid;
+  gap: 8px;
+}
+#panel-score .review-selector select {
+  font-weight: 500;
+}
+#panel-score :is(#review-with-ai, #review-assess) {
+  position: relative;
+  min-height: 36px;
+  padding-block: 6px;
+}
+#panel-score :is(#review-with-ai, #review-assess)::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 /* Caption and action notes share one left edge and one text rhythm. */
 #panel-score .review-fix-action {
@@ -1510,13 +2320,17 @@ button.secondary,
   gap: 8px;
 }
 #panel-score #review-with-ai {
-  margin-top: 8px;
+  margin-top: 0;
 }
 #panel-score :is(#review-score-caption, #review-assess-help, #review-fix-help) {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 14px;
   line-height: 1.5;
   text-align: start;
+}
+#panel-score #review-score-caption {
+  color: var(--color-muted);
+  font-size: 13px;
 }
 /* The line under Assess resume with AI speaks only when there's news (assessing, a retry); at rest the
    button says it all. It stays in the page for screen readers. */
@@ -1536,9 +2350,10 @@ button.secondary,
   display: flex;
   align-items: center;
   gap: 2px;
-  margin: 0 0 -6px;
+  margin: 0;
   color: var(--color-muted-foreground);
-  font-size: 0.9375rem;
+  font-size: 14px;
+  font-weight: 400;
 }
 #panel-score :is(.review-field[hidden], [data-score-view='job'] .review-field) {
   display: none;
@@ -1550,8 +2365,8 @@ button.secondary,
   border-color: transparent;
   background-color: transparent;
   color: var(--color-strong-foreground);
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 #panel-score .review-field select:hover {
   background-color: var(--color-surface-subordinate);
@@ -1564,10 +2379,15 @@ button.secondary,
 #panel-score .review-field option {
   white-space: nowrap;
 }
+/* Resume score | Skill match: the segmented switch of the bar and rail, two tiles on one track. */
 #panel-score .score-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--color-row);
+  box-shadow: inset 0 0 0 1px var(--color-control-border);
 }
 #panel-score .score-view {
   display: flex;
@@ -1575,12 +2395,12 @@ button.secondary,
   gap: 10px;
   min-width: 0;
   min-height: 44px;
-  padding: 8px 12px 8px 8px;
-  border: 1px solid var(--color-divider);
+  padding: 4px 12px 4px 4px;
+  border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--color-foreground);
-  font-size: 1rem;
+  color: var(--color-card-body);
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.3;
   text-align: start;
@@ -1588,24 +2408,28 @@ button.secondary,
   box-shadow: none;
   transform: none;
 }
-#panel-score .score-view:hover {
-  background: var(--color-surface-subordinate);
+#panel-score .score-view:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-ink-strong);
 }
 #panel-score .score-view[aria-pressed='true'] {
-  border-color: var(--color-brand-strong);
-  background: var(--color-selected-surface);
-  color: var(--color-brand-strong);
+  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px var(--color-card-border),
+    0 1px 2px rgb(0 0 0 / 8%);
 }
 #panel-score .score-view:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 #panel-score .score-view .review-score-ring {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   color: var(--color-strong-foreground);
-  font-size: 1.125rem;
+  font-size: 16px;
 }
 #panel-score .score-view .review-score-ring svg {
   stroke-width: 4;
@@ -1679,7 +2503,7 @@ button.secondary,
 }
 #panel-score .ats-section h4 {
   margin: 0 0 12px;
-  font-size: 1.0625rem;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1732,26 +2556,48 @@ button.secondary,
 }
 /* The score's named parts under the ring: compact rows, each with its thin bar. */
 #panel-score .review-score-parts {
-  margin-top: 8px;
+  margin-top: 0;
 }
 #panel-score .review-score-parts .ats-parts > div {
+  align-items: center;
   gap: 12px;
-  padding: 3px 0;
+  min-height: 28px;
+  padding: 0;
   border-top: 0;
-  font-size: 0.875rem;
+  font-size: 14px;
 }
 #panel-score .review-score-parts .ats-parts dt {
   font-weight: 400;
   color: var(--color-foreground);
 }
+/* A part's points: Progress Green at full marks, Shaky amber under 60% (embedded.mjs marks data-low),
+   Ink otherwise. */
 #panel-score .review-score-parts .ats-parts > [data-full] .ats-points {
   color: var(--color-success);
 }
+#panel-score .review-score-parts .ats-parts > [data-low] .ats-points {
+  color: var(--color-warning);
+}
+/* "How it's scored" and "Judged as": compact 32px rows, 44px to tap (a reach 6px above and below). */
 #panel-score .review-score-parts .ats-read > summary {
-  min-height: 44px;
-  padding-block: 12px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding-block: 0;
   font-weight: 500;
   color: var(--color-muted-foreground);
+}
+#panel-score .review-score-parts .ats-read > summary::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+@media (pointer: fine) {
+  :root #panel-score .review-field select {
+    margin-block: -6px;
+    border-width: 6px 0;
+  }
 }
 /* Resume checks, one section at a time: Prev / section / Next, then issue rows, then passed rows. */
 #panel-score .check-steps {
@@ -1759,7 +2605,7 @@ button.secondary,
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 12px 0;
+  padding: 4px 0;
   border-bottom: 1px solid var(--color-divider);
 }
 #panel-score .check-steps p {
@@ -1770,18 +2616,27 @@ button.secondary,
 }
 #panel-score .check-steps strong {
   display: block;
-  font-size: 1.0625rem;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-strong-foreground);
 }
 #panel-score .check-steps span {
-  font-size: 0.875rem;
+  font-size: 13px;
   color: var(--color-muted-foreground);
 }
+/* Prev / Next: quiet Ink buttons, a Row Tint on hover. */
 #panel-score .check-steps button {
   min-width: 44px;
   min-height: 44px;
-  padding-inline: 4px;
+  padding-inline: 10px;
+  border-radius: 9999px;
+  color: var(--color-ink-strong);
+  font-weight: 500;
+  text-decoration: none;
+}
+#panel-score .check-steps button:hover:not(:disabled) {
+  background: var(--color-row);
+  color: var(--color-ink-strong);
 }
 #panel-score .check-steps button:disabled {
   background: none;
@@ -1797,8 +2652,8 @@ button.secondary,
 #panel-score .check-row {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
-  gap: 4px 12px;
-  padding: 14px 0;
+  gap: 2px 12px;
+  padding: 10px 0 6px;
   border-bottom: 1px solid var(--color-divider);
 }
 #panel-score .check-row > :not(.check-icon) {
@@ -1850,27 +2705,48 @@ button.secondary,
   display: none;
 }
 #panel-score .check-actions button {
-  min-height: 44px;
+  position: relative;
+  min-height: 36px;
   padding-inline: 0;
-  font-weight: 600;
+  font-weight: 500;
+}
+#panel-score .check-actions button::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+/* Analysis | Guidance | Consistency: underline tabs, the selected one Ink Strong over a 2px cyan line. */
+#panel-score .review-detail-tabs button {
+  min-height: 40px;
+  padding-block: 8px;
+  color: var(--color-card-body);
+  font-weight: 500;
+}
+#panel-score .review-detail-tabs button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-ink-strong);
+}
+#panel-score .review-detail-tabs button[aria-selected='true'] {
+  color: var(--color-ink-strong);
+}
+#panel-score .review-detail-tabs button[aria-selected='true']::after {
+  background: var(--color-brand);
 }
 #panel-score .check-heading {
   margin: 20px 0 0;
-  font-size: 0.875rem;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-muted-foreground);
 }
 /* The same count on each section's editor card, under its name. The name wraps in full (upstream clamps it to
    two lines), so the count line always shows. */
 :root .section-disclosure-summary > strong {
-  display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
 }
 .section-check-count {
   display: block;
-  margin-top: 2px;
-  font-size: 0.8125rem;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-warning);
 }
@@ -1889,6 +2765,121 @@ button.secondary,
   #panel-score #review-detail-scroll {
     flex: 0 0 auto;
     overflow: visible;
+  }
+}
+
+/* Write with AI for a whole job or section: one row per bullet, Now above Rewrite, a hairline between rows
+   (rows, not cards); rows stack at every width. */
+#write-ai-dialog {
+  width: min(720px, calc(100vw - 28px));
+}
+#write-ai-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.write-ai-shell {
+  min-height: 0;
+}
+/* The title takes focus when the dialog opens so a screen reader starts there; it is not a control, so no ring. */
+#write-ai-title:focus {
+  outline: none;
+}
+#write-ai-target {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+}
+.write-ai-again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.write-ai-again > .field {
+  flex: 1 1 240px;
+  margin: 0;
+}
+.write-ai-again > .field input {
+  width: 100%;
+}
+#write-ai-progress {
+  margin: 16px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.write-ai-rows,
+.write-ai-group {
+  display: grid;
+}
+.write-ai-group > h3 {
+  margin: 16px 0 0;
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+.write-ai-row {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.write-ai-label {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.write-ai-now {
+  margin: 0 0 8px;
+  color: var(--color-card-body);
+}
+.write-ai-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+.write-ai-text {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--color-ink-strong);
+}
+/* The words the rewrite changed, so a small edit is still easy to see. */
+.write-ai-text mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--color-row);
+  color: inherit;
+  font-weight: 600;
+}
+.write-ai-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: auto;
+  cursor: pointer;
+}
+.write-ai-use > input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--color-ink-strong);
+}
+/* The footer stays in view while the rows scroll, so Use N rewrites is always one Tab away. */
+.write-ai-shell > footer {
+  position: sticky;
+  bottom: -24px;
+  margin: 0 -24px -24px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-surface);
+}
+@media (max-width: 700px) {
+  .write-ai-shell > footer {
+    bottom: -16px;
+    margin: 0 -16px -16px;
+    padding: 12px 16px 16px;
   }
 }
 
@@ -3014,7 +4005,7 @@ button.secondary,
   border-bottom: 1px solid var(--color-card-border);
 }
 .copilot-dialog h2 {
-  font-size: 1.25rem;
+  font-size: 20px;
   letter-spacing: -0.01em;
 }
 /* The original bullet: always open, a label over a quote (embedded.mjs keeps it open) */
@@ -3033,7 +4024,7 @@ button.secondary,
   display: none;
 }
 .copilot-dialog :is(.copilot-source > summary, .proposal-list::before, .evidence-questions h3) {
-  font-size: 0.875rem;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-muted);
@@ -3117,13 +4108,13 @@ button.secondary,
   grid-column: 2;
   gap: 8px;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-muted);
 }
 .copilot-dialog .proposal-versions select {
   min-width: 96px;
-  font-size: 0.9375rem;
+  font-size: 14px;
 }
 .copilot-dialog .proposal > textarea {
   margin-top: 8px;
@@ -3210,7 +4201,7 @@ button.secondary,
   box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
 }
 .preview-refine-tools button {
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 600;
 }
 .preview-refine-tools #selection-refine {
@@ -3252,7 +4243,7 @@ button.secondary,
   align-items: center;
   gap: 2px;
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .copilot-versions span {
@@ -3306,7 +4297,7 @@ button.secondary,
   border-radius: 999px;
   background: transparent;
   color: var(--color-ink);
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 500;
 }
 /* 44px to tap, 36px to see */
@@ -3368,7 +4359,7 @@ button.secondary,
   border: 0;
   background: transparent;
   color: inherit;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

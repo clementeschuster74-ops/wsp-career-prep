@@ -2574,3 +2574,280 @@ diff --git a/index.html b/index.html
                  <label class="review-field" for="resume-field">Judged as <select id="resume-field"></select></label>
                </div>
                <div class="review-fix-action">
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@ -614,7 +614,8 @@ function sectionEditor(section) {
+     return experienceEditor(entry);
+   }).join("");
+   const addLabel = { experience: "Add experience", education: "Add school", skills: "Add labeled row" }[section.type];
+-  const addControls = addLabel ? `<button type="button" class="secondary full" data-action="add-entry" data-node-id="${escapeHtml(section.id)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>${addLabel}</button>` : "";
++  const writeControls = section.type === "experience" && bootstrap.ai.configured ? `<button type="button" class="quiet compact" data-action="write-section" data-node-id="${escapeHtml(section.id)}" aria-label="Write with AI for ${escapeHtml(section.title || "Untitled section")}"><span class="workspace-coach-icon" aria-hidden="true"></span>Write with AI</button>` : "";
++  const addControls = (addLabel ? `<button type="button" class="secondary full" data-action="add-entry" data-node-id="${escapeHtml(section.id)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>${addLabel}</button>` : "") + writeControls;
+   return editorDisclosure(section, `
+       <div class="entries">${entries || `<p class="empty-state">No entries yet.</p>`}</div>
+       ${addControls ? `<div class="add-row">${addControls}</div>` : ""}
+@@ -3208,7 +3209,7 @@ function openCoachConversation() {
+   syncCoachContext();
+ }
+
+-function prepareCoachRequest(prompt, nodeId = selectedPreviewNodeId || RESUME_ROOT_ID) {
++function prepareCoachRequest(prompt, nodeId = selectedPreviewNodeId || RESUME_ROOT_ID, { send = false } = {}) {
+   if (coachController || activeDictation) {
+     toast("Finish the current Coach response or recording first.", "warn");
+     return;
+@@ -3221,6 +3222,7 @@ function prepareCoachRequest(prompt, nodeId = selectedPreviewNodeId || RESUME_RO
+     return;
+   }
+   selectPreviewNode(nodeId);
++  if (send) { void sendCoachMessage({ prompt }); return; } // Starters send at once.
+   els.coachInput.value = prompt;
+   els.coachInput.dispatchEvent(new Event("input"));
+   els.coachInput.focus({ preventScroll: true });
+@@ -4727,6 +4729,183 @@ function openBulletCoach(nodeId, { fillMargin = false, generate = true } = {}) {
+   if (generate) void generateProposals({ rewriteInstruction: REWRITE_GOALS[goal] });
+ }
+
++// Write with AI on a job or section: one /api/proposals call per bullet, as Rewrite with AI makes,
++// two at a time. Not a Coach turn: a Coach edit of many bullets fails its validation.
++let writeAi = null;
++
++function openWriteWithAi(nodeId, opener) {
++  const node = findNode(store.current(), nodeId)?.node;
++  if (!node) return;
++  // A hidden job or section (or one inside a hidden section) isn't on the page: nothing to rewrite or ask about.
++  for (let found = findNode(store.current(), nodeId); found; found = found.parent && findNode(store.current(), found.parent.id)) {
++    if (found.node.hidden) { toast("This is hidden on your resume. Show it first to use Write with AI.", "warn"); return; }
++  }
++  const section = Array.isArray(node.entries), rows = [];
++  const walk = (items, groupId, group) => {
++    for (const item of items || []) {
++      if (item.hidden) continue;
++      if (item.type !== "bullet") walk(item.bullets, groupId, group);
++      else if (item.text?.trim() && !isBulletGuide(item.text)) {
++        rows.push({ nodeId: item.id, groupId, group, source: item.text, targetLines: aiTargetLines(item.id), instruction: "", status: "queued", text: "", use: true, run: 0, controller: null });
++      }
++    }
++  };
++  if (section) node.entries.forEach(entry => { if (!entry.hidden) walk(entry.bullets, entry.id, cleanInline(entry.organization || entry.title || "") || "New experience"); });
++  else walk(node.bullets, "", "");
++  if (!rows.length) {
++    prepareCoachRequest(`Help me write bullets for ${nodeName(nodeId)}. Ask for the details of my work and results, then draft from the facts I provide.`, nodeId, { send: true });
++    return;
++  }
++  if (proposalController || proposalValidationController || coachController || writeAi) {
++    toast("Wait for the current AI rewrite or Coach reply to finish.", "warn");
++    return;
++  }
++  if (!coachEditsAllowed()) return;
++  writeAi = { opener: { action: opener.dataset.action, nodeId }, rows, stateToken: store.stateToken() };
++  $("#write-ai-target").textContent = nodeName(nodeId);
++  $("#write-ai-instruction").value = "";
++  let html = "", groupId = null;
++  rows.forEach((row, index) => {
++    if (section && row.groupId !== groupId) {
++      html += `${groupId === null ? "" : "</section>"}<section class="write-ai-group" aria-labelledby="write-ai-group-${index}"><h3 id="write-ai-group-${index}">${escapeHtml(row.group)}</h3>`;
++      groupId = row.groupId;
++    }
++    html += `<div class="write-ai-row"><span class="write-ai-label">Now</span><p id="write-ai-now-${index}" class="write-ai-now">${escapeHtml(row.source)}</p>
++      <span class="write-ai-label">Rewrite</span><div class="write-ai-result" data-write-ai-result="${index}" tabindex="-1"></div></div>`;
++  });
++  $("#write-ai-rows").innerHTML = html + (groupId === null ? "" : "</section>");
++  rows.forEach(paintWriteAiRow);
++  syncWriteAi();
++  $("#write-ai-dialog").showModal();
++  $("#write-ai-title").focus();
++  pumpWriteAi();
++}
++
++// The rewrite's words that aren't in the current bullet, in <mark> (word-level LCS; punctuation stays on its word).
++function markedRewrite(before, after) {
++  const a = before.split(/\s+/).filter(Boolean), b = after.split(/\s+/).filter(Boolean);
++  const lcs = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
++  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
++  const words = [];
++  for (let i = 0, j = 0; j < b.length;) {
++    if (i < a.length && a[i] === b[j]) { words.push([b[j], false]); i++; j++; }
++    else if (i < a.length && lcs[i + 1][j] >= lcs[i][j + 1]) i++;
++    else words.push([b[j++], true]);
++  }
++  return words.map(([word, added], index) => `${added && !words[index - 1]?.[1] ? "<mark>" : ""}${escapeHtml(word)}${added && !words[index + 1]?.[1] ? "</mark>" : ""}`).join(" ");
++}
++
++function paintWriteAiRow(row) {
++  const index = writeAi.rows.indexOf(row), slot = $(`[data-write-ai-result="${index}"]`);
++  const focused = slot.contains(document.activeElement) && document.activeElement !== slot;
++  const retry = `<button type="button" class="quiet compact" data-write-ai-retry="${index}" aria-describedby="write-ai-now-${index}">Try again</button>`;
++  slot.innerHTML = row.status === "done" ? `<p id="write-ai-text-${index}" class="write-ai-text">${markedRewrite(row.source, row.text)}</p><label class="write-ai-use"><input type="checkbox" data-write-ai-use="${index}"${row.use ? " checked" : ""} aria-describedby="write-ai-text-${index}" /><span>Use this rewrite</span></label>${retry}`
++    : row.status === "same" ? `<p class="write-ai-text">Already strong. No change.</p>${retry}`
++    : row.status === "failed" ? `<p class="write-ai-text">This one didn’t work.</p>${retry}`
++    : `<p class="write-ai-text">Writing…</p>`;
++  if (focused) slot.focus({ preventScroll: true });
++}
++
++function syncWriteAi() {
++  const rows = writeAi.rows, count = rows.filter(row => row.status === "done" && row.use).length;
++  setStatus($("#write-ai-progress"), `${rows.filter(row => !["queued", "running"].includes(row.status)).length} of ${rows.length} written`);
++  $("#write-ai-apply").textContent = `Use ${count} ${count === 1 ? "rewrite" : "rewrites"}`;
++  $("#write-ai-apply").disabled = !count;
++}
++
++function pumpWriteAi() {
++  for (const row of writeAi?.rows || []) {
++    if (writeAi.rows.filter(item => item.controller).length >= 2) return;
++    if (row.status === "queued") void writeAiRewrite(row);
++  }
++}
++
++async function writeAiRewrite(row) {
++  const session = writeAi, run = ++row.run, controller = new AbortController();
++  Object.assign(row, { controller, status: "running" });
++  const timeout = setTimeout(() => controller.abort(new DOMException("This rewrite took too long.", "TimeoutError")), 45_000);
++  const current = () => writeAi === session && row.run === run;
++  try {
++    const result = await api("/api/proposals", {
++      resume: store.current(),
++      nodeId: row.nodeId,
++      field: "text",
++      rewriteInstruction: [REWRITE_GOALS.improve, row.instruction].filter(Boolean).join(" "),
++      sourceDraft: "", feedback: "",
++      evidence: "",
++      jobText: store.current().target.jobText || "",
++      fitMode: "lines",
++      targetLines: row.targetLines,
++    }, { signal: controller.signal });
++    const text = cleanInline(result.options?.[0]?.text || "");
++    if (!current()) return;
++    if (!text) throw new Error("No rewrite came back.");
++    Object.assign(row, { text, use: true, status: text === cleanInline(row.source) ? "same" : "done" });
++    bootstrap.ai.status = "Request succeeded";
++    bootstrap.ai.code = null;
++    syncCoachContext();
++  } catch {
++    if (current()) row.status = "failed";
++  } finally {
++    clearTimeout(timeout);
++    if (current()) {
++      row.controller = null;
++      paintWriteAiRow(row);
++      syncWriteAi();
++      pumpWriteAi();
++    }
++  }
++}
++
++function rewriteWithAiAgain(rows) {
++  const instruction = $("#write-ai-instruction").value.trim();
++  for (const row of rows) {
++    row.run += 1;
++    row.controller?.abort();
++    Object.assign(row, { controller: null, status: "queued", instruction });
++    paintWriteAiRow(row);
++  }
++  syncWriteAi();
++  pumpWriteAi();
++}
++
++function applyWriteAi() {
++  if (!writeAi || !coachEditsAllowed()) return;
++  const chosen = writeAi.rows.filter(row => row.status === "done" && row.use);
++  if (!chosen.length) return;
++  if (!stateIsCurrent(writeAi.stateToken)) {
++    toast("The resume changed while rewriting. Nothing was changed.", "warn");
++    $("#write-ai-dialog").close();
++    return;
++  }
++  // As Rewrite with AI applies one bullet: plain text, inline formatting dropped, line target kept.
++  store.mutate(resume => {
++    for (const row of chosen) {
++      const node = findNode(resume, row.nodeId)?.node;
++      if (node?.type !== "bullet") continue;
++      node.text = row.text;
++      delete node.formatting;
++      node.fitMode = "lines";
++      node.targetLines = row.targetLines;
++    }
++  }, { versionLabel: "Rewrote bullets with AI" });
++  $("#write-ai-dialog").close();
++  renderAll({ preserveFocus: false });
++  scheduleSave();
++  scheduleAnalysis();
++  const count = chosen.length;
++  toast(`${count} ${count === 1 ? "bullet" : "bullets"} rewritten. Undo brings ${count === 1 ? "it" : "them"} back.`, "ok");
++}
++
++function closeWriteAi() {
++  if (!writeAi) return;
++  const { opener, rows } = writeAi;
++  writeAi = null;
++  rows.forEach(row => row.controller?.abort());
++  $("#write-ai-rows").replaceChildren();
++  requestAnimationFrame(() => $(`[data-action="${opener.action}"][data-node-id="${selectorValue(opener.nodeId)}"]`)?.focus({ preventScroll: true }));
++}
++
+ function refineProposal(optionId, regenerate = false) {
+   const option = proposalBundle?.options.find(item => item.id === optionId);
+   if (!option || proposalIsStale() || proposalController) return;
+@@ -5909,11 +6088,11 @@ async function handleEditorAction(event) {
+     addChildAndFocus(parentId, "bullets", () => store.groupBullet(nodeId));
+   }
+   else if (action === "add-bullet") addChildAndFocus(nodeId, "bullets", () => store.addBullet(nodeId));
+-  else if (action === "write-bullets") {
++  else if (action === "write-bullets" || action === "write-section") {
+     const token = store.stateToken();
+     if (bulletEditors && !await bulletEditors.flush({ wait: true })) return;
+     if (!stateIsCurrent(token)) return;
+-    prepareCoachRequest(`Help me write bullets for ${nodeName(nodeId)}. Ask for the details of my work and results, then draft from the facts I provide.`, nodeId);
++    openWriteWithAi(nodeId, button);
+   }
+   else if (action === "add-detail") addChildAndFocus(nodeId, "details", () => store.addDetail(nodeId));
+   else if (action === "ai-target") {
+@@ -8082,6 +8261,20 @@ function bindStaticEvents() {
+     $("#copilot-advanced > summary").focus();
+   });
+   $("#bullet-copilot").addEventListener("cancel", event => { event.preventDefault(); closeProposalPanel(); });
++  const writeAiDialog = $("#write-ai-dialog");
++  writeAiDialog.addEventListener("close", closeWriteAi); // Cancel, Esc and Close stop every rewrite.
++  $("#write-ai-close").addEventListener("click", () => writeAiDialog.close());
++  $("#write-ai-cancel").addEventListener("click", () => writeAiDialog.close());
++  $("#write-ai-apply").addEventListener("click", applyWriteAi);
++  $("#write-ai-again").addEventListener("click", () => { if (writeAi) rewriteWithAiAgain(writeAi.rows); });
++  $("#write-ai-rows").addEventListener("click", event => {
++    const retry = event.target.closest("[data-write-ai-retry]");
++    if (retry && writeAi) rewriteWithAiAgain([writeAi.rows[retry.dataset.writeAiRetry]]);
++  });
++  $("#write-ai-rows").addEventListener("change", event => {
++    const use = event.target.closest("[data-write-ai-use]");
++    if (use && writeAi) { writeAi.rows[use.dataset.writeAiUse].use = use.checked; syncWriteAi(); }
++  });
+   $("#copilot-evidence").addEventListener("input", event => {
+     els.aiEvidence.value = event.target.value;
+     evidenceInputVersion += 1;
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -776,6 +776,24 @@
+         <button type="submit" class="primary full">Move item</button>
+       </form>
+     </dialog>
++    <dialog id="write-ai-dialog" class="resume-dialog" aria-labelledby="write-ai-title" aria-describedby="write-ai-target">
++      <div class="dialog-shell write-ai-shell">
++        <header>
++          <div>
++            <h2 id="write-ai-title" tabindex="-1">Write with AI</h2>
++            <p id="write-ai-target"></p>
++          </div>
++          <button id="write-ai-close" type="button" class="quiet icon-button" aria-label="Close Write with AI" title="Close Write with AI"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
++        </header>
++        <div class="write-ai-again">
++          <label class="field" for="write-ai-instruction"><span>What should change? (optional)</span><input id="write-ai-instruction" type="text" autocomplete="off" maxlength="1000" /></label>
++          <button id="write-ai-again" type="button" class="secondary">Rewrite again</button>
++        </div>
++        <p id="write-ai-progress" class="inline-status" role="status" aria-live="polite"></p>
++        <div id="write-ai-rows" class="write-ai-rows"></div>
++        <footer><button id="write-ai-cancel" type="button" class="secondary">Cancel</button><button id="write-ai-apply" type="button" class="primary" disabled>Use 0 rewrites</button></footer>
++      </div>
++    </dialog>
+     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+     <div id="resume-drop-indicator" hidden aria-hidden="true"></div>
+     <div id="resume-drag-label" hidden aria-hidden="true"></div>

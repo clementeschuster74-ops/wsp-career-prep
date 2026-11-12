@@ -26,6 +26,8 @@ COMPONENTS = (("experience", "Experience", 35), ("education", "Education", 15), 
               ("polish", "Polish", 20), ("skills", "Skills and interests", 5), ("ats", "Readable by ATS", 10))
 NAILED, ALMOST = 80, 60  # the bands the app shows: Nailed It, Almost There, Shaky
 CRITICAL_CEILING = NAILED - 1  # a critical error (no email, dates that run backwards) is never Nailed It
+HEADING_CEILING = ALMOST - 1  # two or more headings that don't match the page stop a banker at a glance
+HEADING_RULES = ("casual-heading", "heading-case")
 SLOPE = 2  # a bullet check loses every point once half the bullets fail it; a 'Responsible for' opener counts twice
 SEVERITY = {"critical": 0, "major": 1, "minor": 2, "tip": 3}
 # rule: (component, severity, points per finding, most points the rule can cost). Points of None are set per finding.
@@ -40,7 +42,7 @@ RULES = {
     "graduation-date": ("education", "major", 2, 2), "gpa": ("education", "tip", 0, 0), "honors": ("education", "tip", 0, 0),
     "coursework": ("education", "minor", 1, 1), "education-first": ("education", "major", 3, 3), "high-school": ("education", "minor", 2, 2),
     "summary-section": ("structure", "major", None, 10), "references": ("structure", "major", 3, 3), "personal-details": ("structure", "major", 3, 3),
-    "casual-heading": ("structure", "major", 3, 6), "nonstandard-heading": ("structure", "minor", 1, 2), "interests-section": ("structure", "minor", 2, 2),
+    "casual-heading": ("structure", "major", 3, 6), "heading-case": ("structure", "major", 3, 6), "nonstandard-heading": ("structure", "minor", 1, 2), "interests-section": ("structure", "minor", 2, 2),
     "coursework-section": ("structure", "minor", 2, 2), "long-coursework": ("structure", "minor", 1, 1), "section-order": ("structure", "minor", 2, 2),
     "empty-section": ("structure", "major", 2, 4), "one-page": ("structure", "major", 5, 5), "unplaced-text": ("structure", "major", 5, 5),
     "no-contact": ("polish", "critical", 8, 8), "no-name": ("polish", "critical", 6, 6), "no-email": ("polish", "critical", 6, 6),
@@ -71,7 +73,7 @@ FIN_ORG = re.compile(r"capital|partners|\bbank|credit union|securities|advisors|
                      r"|\bbaird\b|stifel|harris williams|lincoln international|blackstone|\bkkr\b|carlyle|\btpg\b|warburg|citadel|bridgewater"
                      r"|two sigma|millennium management|d\.\s?e\.\s?shaw|point72|blackrock|fidelity|vanguard"
                      r"|mckinsey|boston consulting|\bbcg\b|\bbain\b|deloitte|\bpwc\b|pricewaterhouse|ernst|\bkpmg\b|alvarez", re.I)
-FIN_CONCEPT = re.compile(r"\b(?:DCF|discounted cash flows?|LBOs?|leveraged buyouts?|M&A|mergers? (?:and|&) acquisitions|trading comps|comparable compan(?:y|ies)"
+FIN_CONCEPT = re.compile(r"\b(?:DCFs?|discounted cash flows?|LBOs?|leveraged buyouts?|M&A|mergers? (?:and|&) acquisitions|(?:trading )?comps|comparable compan(?:y|ies)"
                          r"|precedent transactions?|accretion(?:/dilution)?|merger models?|three-statement|3-statement|valuations?|financial model(?:s|ing|ling)?)\b", re.I)
 # A deal-led bullet ('Sell-side, $1.1B sale of …: built the model') opens with its action after the colon; a line that is
 # only the deal ('$2.3 billion sale of Larkspur Home Brands') names it and has no opener to judge.
@@ -418,6 +420,15 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
                          else "work" if s["type"] == "experience" else "skills")
         if not any(f["nodeId"] in {n["id"] for n in _subtree(s)} for f in fragments if f["nodeId"] != s["id"]):
             add("empty-section", f"The “{heading or 'untitled'}” section is empty. Fill it or remove it.", s["id"], "title")
+    # A heading in capitals beside headings that aren't stands out at a glance; so does a capitalized deal-list label.
+    # When every section title is in capitals (typed, or a template that prints them so) capitals match the page.
+    caps = lambda text: len(re.findall(r"[A-Za-z]", text)) >= 8 and not re.search(r"[a-z]", text)
+    mixed = fmt["headingCase"] != "upper" and any(re.search(r"[a-z]", title(s)) for s in sections)  # "upper" prints every section title in capitals
+    groups = [n for s in sections for n in _subtree(s) if n.get("type") == "transaction" and n["id"] in visible]
+    for heading_node in (sections + groups if mixed else []):
+        if caps(heading := title(heading_node)) and _title_case(heading) != heading:  # all acronyms: nothing to rewrite
+            add("heading-case", f"“{heading}” is in capitals. Write it as “{_title_case(heading)}” so it matches your other headings.",
+                heading_node["id"], "title")
     lines = issues.get("references-line", [])
     if lines or "references" in kinds:
         node = lines[0] if lines else {"nodeId": next(s["id"] for s, k in zip(sections, kinds) if k == "references"), "field": "title"}
@@ -565,7 +576,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
             soft[0]["id"], "value")
     # Finance concepts belong in the experience that used them; listed alone (say under "Deal Skills") they read as padding.
     concept = lambda found: next(key for key, pattern in CONCEPT_KEYS if re.search(pattern, found, re.I))
-    shown = " ".join(b.get("text", "") for _, b in bullets)
+    shown = " ".join(b.get("text", "") for b in [b for _, b in bullets] + [b for n in groups for b in visible_bullets(n) if b["id"] in visible])
     backed = {concept(m.group(0)) for m in FIN_CONCEPT.finditer(shown)} | ({"financial modeling"} if re.search(r"\bmodel", shown, re.I) else set())
     listed = {}  # each concept the skills list names that no bullet shows, as first written
     for m in FIN_CONCEPT.finditer(text):
@@ -623,6 +634,8 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         spent[item["rule"]] = spent.get(item["rule"], 0) + item["points"]
         item["points"] = int(item["points"] + 0.5)
     found = [item for item in found if item["points"] > 0 or item["severity"] in ("critical", "tip")]
+    held = {item["nodeId"] for item in found if item["rule"] in HEADING_RULES}
+    headings = [f"“{title(n)}”" for n in sections + groups if n["id"] in held]  # the note names them, so the student knows which to fix
     found.sort(key=lambda item: (SEVERITY[item["severity"]], -item["points"], item["id"]))
     components = []
     for cid, label, maximum in COMPONENTS:
@@ -637,15 +650,32 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
             item.pop("nodeId")
             item.pop("field")
     total = sum(c["earned"] for c in components)
-    ceiling = CRITICAL_CEILING if any(item["severity"] == "critical" for item in found) else None
+    ceiling = HEADING_CEILING if len(headings) >= 2 else CRITICAL_CEILING if any(item["severity"] == "critical" for item in found) else None
     not_scored = analysis.get("notScored")
     return {"score": None if not_scored else total if ceiling is None else min(total, ceiling), "notScored": not_scored,
-            "ceiling": ceiling, "components": components, "findings": found, "explanation": EXPLANATION}
+            "ceiling": ceiling, "ceilingReason": f"{', '.join(headings[:-1])} and {headings[-1]} don't match the rest of the page" if len(headings) >= 2 else None,
+            "components": components, "findings": found, "explanation": EXPLANATION}
 
 
 def _label(entry: dict) -> str:
     """The entry as its line reads: “Member, Easton Hill Marketing Club”."""
     return "“" + (", ".join(filter(None, (entry.get("role", "").strip(), entry.get("organization", "").strip()))) or entry.get("degree", "").strip() or "This entry") + "”"
+
+
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"}
+ACRONYMS = {"EBITDA", "SPAC", "SPACS", "WACC", "CAPM", "GAAP", "IFRS", "FP&A", "CIMS", "REIT", "REITS"}
+
+
+def _title_case(text: str) -> str:
+    """“SELECTED MODELING AND EXECUTION” as “Selected Modeling and Execution”; short words such as M&A or LBO stay as written."""
+    def word(i: int, w: str) -> str:
+        if i and w.lower() in SMALL_WORDS:
+            return w.lower()
+        if len(re.findall(r"[A-Za-z]", w)) <= 3 or re.sub(r"[^A-Za-z&]", "", w) in ACRONYMS:
+            return w
+        first = re.search(r"[A-Za-z]", w).start()  # “(SELECTED)” keeps its bracket and its capital
+        return w[:first + 1] + w[first + 1:].lower()
+    return " ".join(word(i, w) for i, w in enumerate(text.split()))
 
 
 def _verb(count: int, one: str, many: str) -> str:

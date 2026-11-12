@@ -138,6 +138,11 @@ try {
           .querySelector(':scope > details > summary > strong')
           .getBoundingClientRect()
         const actions = row.querySelector(':scope > .item-actions').getBoundingClientRect()
+        // With a mouse, Rename and Show/Hide show only on hover or focus, over the title line's end,
+        // so there "…" (always shown) is what must sit beside the title.
+        const more = row
+          .querySelector(':scope > .item-actions > [data-action="item-options"]')
+          .getBoundingClientRect()
         const icons = [...row.querySelectorAll(':scope > .item-actions > button')]
           .map((button) => button.dataset.action)
           .join()
@@ -146,6 +151,7 @@ try {
           titleTop: title.top,
           actionsTop: actions.top,
           beside: actions.left >= title.right,
+          moreBeside: more.left >= title.right,
           icons,
         }
       }),
@@ -157,7 +163,7 @@ try {
         `"${row.title}" shows Rename, Show/Hide and "…"`,
       )
       assert.ok(
-        row.beside && row.actionsTop - row.titleTop < 24,
+        (layout.touch ? row.beside : row.moreBeside) && row.actionsTop - row.titleTop < 24,
         `${JSON.stringify(layout)}: "${row.title}" actions stay on its title line`,
       )
     }
