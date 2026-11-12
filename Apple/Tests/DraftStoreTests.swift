@@ -7,14 +7,6 @@ import Testing
 /// Each test uses its own suite, never the real one.
 @MainActor
 struct DraftStoreTests {
-    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
-    private func withSuite(_ body: (UserDefaults) throws -> Void) rethrows {
-        let name = "DraftStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        try body(defaults)
-    }
-
     @Test func draftsSurviveRemountsIsolateIdentitiesAndClearOnlyTheirOwnKey() {
         withSuite { defaults in
             let first = DraftStore(defaults: defaults)

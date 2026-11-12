@@ -3,8 +3,10 @@ import SwiftUI
 // Upcoming dates (src/components/home/Upcoming.tsx), in the order that matters: the interview the
 // study plan works toward (the bank, the day, the countdown and the plan under it), then the banks
 // the Applications tracker has at an interview stage, opening and closing, the starred with no
-// date after. Each is a row in one tile: a date tile (the month over the day) for a firm
-// date, the calendar glyph in the tile for a bank at an interview stage, the stage in Prep Cyan.
+// date after. Each is a row in one tile, every row led by the same 54 pt date tile: the month over
+// the day for a firm date; for a bank with no date yet (at an interview stage, or starred) the same
+// tile empty, a dashed hairline round a plus, since the row adds one (owner, 2026-11-11: one row
+// shape). The stage is in Prep Cyan; a date within a week says how soon in Ink Strong.
 // Every date is added and edited in one small form (what, when, and the firm): an interview sets
 // the study plan's, the others go in the tracker. Without an interview there is no row: the
 // heading's Add starts with one. With no banks the list sends the student to the tracker to star some.
@@ -22,6 +24,7 @@ struct UpcomingSection: View {
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var form: UpcomingRules.Draft?
     @State private var saves = 0
 
@@ -44,17 +47,20 @@ struct UpcomingSection: View {
             .accessibilityLabel("Add a date")
         } content: {
             // The hairlines start at the names, which sit under their tiles at accessibility sizes.
-            HomeRowGroup(inset: typeSize.isAccessibilitySize ? Space.base : 74) {
+            HomeRowGroup(inset: typeSize.isAccessibilitySize ? Space.base : Space.base + DateRow.tileSize + 14) {
                 interview(goals: goals, days: days)
                 ForEach(listed) { b in
                     // The program only tells two entries of one bank apart.
                     let twice = all.filter { UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(b.firm) }.count > 1
                     DateRow(
-                        face: face(of: b), title: b.firm + (twice ? " · \(b.program.label)" : ""),
-                        detail: UpcomingRules.line(b), accent: b.interviewing != nil
+                        date: b.interviewing == nil ? b.next?.date : nil, title: b.firm + (twice ? " · \(b.program.label)" : ""),
+                        detail: UpcomingRules.line(b), accent: b.interviewing != nil,
+                        soon: b.interviewing == nil && b.next.map { GoalsStore.daysUntil($0.date) <= 7 } == true
                     ) {
                         form = UpcomingRules.draft(for: b)
                     }
+                    // A row a saved date adds arrives as the app's list rows do.
+                    .transition(Motion.transition(reduceMotion: reduceMotion))
                 }
                 // With no banks, the way to star some.
                 if listed.isEmpty {
@@ -88,13 +94,6 @@ struct UpcomingSection: View {
         .sensoryFeedback(.success, trigger: saves)
     }
 
-    /// A bank's tile: its next date, else a calendar glyph (the clock for a bank at an interview stage).
-    private func face(of b: UpcomingRules.Bank) -> DateRow.Face {
-        if b.interviewing != nil { return .glyph("lucide.calendar-clock") }
-        if let next = b.next { return .date(next.date) }
-        return .glyph("lucide.calendar-days")
-    }
-
     /// The interview the plan works toward: the bank (or "Your interview"), how long until it, and
     /// the plan's row under a hairline; or the words to update the date once it has passed.
     @ViewBuilder private func interview(goals: GoalsStore.Goals, days: Int?) -> some View {
@@ -103,7 +102,7 @@ struct UpcomingSection: View {
             let when = UpcomingRules.day(date, weekday: true)
             VStack(spacing: 0) {
                 // The tile shows the day; the line only how soon.
-                DateRow(face: .date(date), title: name, detail: days < 2 ? UpcomingRules.countdown(days) : "In \(days) days") {
+                DateRow(date: date, title: name, detail: days < 2 ? UpcomingRules.countdown(days) : "In \(days) days", soon: days <= 7) {
                     form = UpcomingRules.Draft(source: .interview, kind: .interview, firm: goals.bank, date: date)
                 }
                 .accessibilityLabel("\(name), \(when), \(UpcomingRules.countdown(days))")
@@ -112,10 +111,11 @@ struct UpcomingSection: View {
                 PlanLine(showsPlan: Bindable(router).showsPlan)
                     .padding(.horizontal, Space.base)
             }
+            .transition(Motion.transition(reduceMotion: reduceMotion))
         } else if let date = goals.interviewDate, days != nil {
             // The interview has passed.
             DateRow(
-                face: .glyph("lucide.calendar-clock"), title: "Your interview on \(UpcomingRules.day(date)) has passed",
+                date: date, title: "Your interview on \(UpcomingRules.day(date)) has passed",
                 detail: "Update the date", accent: true
             ) {
                 form = UpcomingRules.Draft(source: .interview, kind: .interview, firm: goals.bank, date: date)
@@ -137,6 +137,12 @@ struct UpcomingSection: View {
     /// Upcoming.tsx's `onSave`: moving a date between the interview and the tracker clears where it
     /// was; an interview sets the study plan's, the others go in the tracker.
     private func save(_ was: UpcomingRules.Draft, _ next: UpcomingRules.Draft) {
+        // The row it adds or moves eases into the list.
+        withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { apply(was, next) }
+        saves += 1
+    }
+
+    private func apply(_ was: UpcomingRules.Draft, _ next: UpcomingRules.Draft) {
         if was.source == .interview && next.kind != .interview { setInterview("", nil) }
         if case .entry(let id, let kind) = was.source, next.kind == .interview { tracker.clearDate(kind, entry: id) }
         if let kind = next.kind.tracker {
@@ -146,7 +152,6 @@ struct UpcomingSection: View {
         } else {
             setInterview(next.firm, next.date)
         }
-        saves += 1
     }
 
     private func delete(_ was: UpcomingRules.Draft) {
@@ -159,28 +164,31 @@ struct UpcomingSection: View {
 }
 
 /// A dated row (Figma "Row v2" with a date tile): the tile, the name in Title 2, one Callout line
-/// under it, in Prep Cyan when it says where the interview stands. The row is the button.
+/// under it, in Prep Cyan when it says where the interview stands and in Ink Strong when the date is
+/// within a week. The row is the button.
 private struct DateRow: View {
-    enum Face {
-        /// A firm date: the month over the day.
-        case date(String)
-        /// No date to show: a calendar glyph.
-        case glyph(String)
-    }
+    /// The tile's side at the usual sizes; it grows with its words at larger ones.
+    static let tileSize: CGFloat = 54
 
-    let face: Face
+    /// The firm date, or nil: no date yet, so the row adds one.
+    let date: String?
     let title: String
     let detail: String?
     var accent = false
+    /// Within seven days.
+    var soon = false
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .headline) private var plusSize: CGFloat = 20
 
     var body: some View {
         // At accessibility sizes the tile (which grows with its words) goes over the text.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.tight))
             : AnyLayout(HStackLayout(spacing: 14))
+        // A firm at an interview stage has no date to add: its line says the stage.
+        let label = [title, detail, date == nil && !accent ? "no date yet, add one" : nil].compactMap { $0 }.joined(separator: ", ")
         Button(action: action) {
             layout {
                 tile
@@ -190,9 +198,9 @@ private struct DateRow: View {
                         .foregroundStyle(.inkStrong)
                     if let detail {
                         Text(verbatim: detail)
-                            .textStyle(accent ? .calloutMedium : .callout)
+                            .textStyle(accent || soon ? .calloutMedium : .callout)
                             .monospacedDigit()
-                            .foregroundStyle(accent ? Color.brand : Color.muted)
+                            .foregroundStyle(accent ? Color.brand : soon ? .inkStrong : .muted)
                     }
                 }
                 .multilineTextAlignment(.leading)
@@ -209,37 +217,53 @@ private struct DateRow: View {
         .hoverEffect(.highlight)
         #endif
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+        .accessibilityLabel(label)
         .accessibilityAddTraits(.isButton)
     }
 
-    /// 44 by 48 at the usual sizes; it grows with its words at larger ones.
+    /// "NOV" over "15".
+    private func face(month: String, day: String) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: month)
+                .textStyle(.label)
+                .textCase(.uppercase)
+                .foregroundStyle(.muted)
+            Text(verbatim: day)
+                .textStyle(.title)
+                .monospacedDigit()
+                .foregroundStyle(.inkStrong)
+        }
+    }
+
+    /// The month over the day on the row fill; with no date, the same tile empty: a dashed hairline
+    /// round a plus.
     private var tile: some View {
-        Group {
-            switch face {
-            case .date(let date):
-                if let tile = UpcomingRules.tile(date) {
-                    VStack(spacing: 0) {
-                        Text(verbatim: tile.month)
-                            .textStyle(.label)
-                            .textCase(.uppercase)
-                            .foregroundStyle(.muted)
-                        Text(verbatim: tile.day)
-                            .textStyle(.title)
-                            .monospacedDigit()
-                            .foregroundStyle(.inkStrong)
+        let shape = RoundedRectangle(cornerRadius: Space.snug, style: .continuous)
+        return Group {
+            if let date, let tile = UpcomingRules.tile(date) {
+                face(month: tile.month, day: tile.day)
+            } else {
+                // A date's words, unseen, keep it the size of the others at every text size.
+                face(month: "Nov", day: "30")
+                    .hidden()
+                    .overlay {
+                        // No date: a plus to add one; at an interview stage, the calendar clock.
+                        Image(icon: accent ? "lucide.calendar-clock" : "lucide.plus")
+                            .font(.system(size: plusSize))
+                            .foregroundStyle(accent ? Color.brand : Color.muted)
                     }
-                }
-            case .glyph(let name):
-                Image(icon: name)
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.iconMuted)
                     .accessibilityHidden(true)
             }
         }
         .padding(Space.hair)
-        .frame(minWidth: 44, minHeight: 48)
-        .background(Color.row, in: .rect(cornerRadius: Space.snug, style: .continuous))
+        .frame(minWidth: Self.tileSize, minHeight: Self.tileSize)
+        .background {
+            if date == nil, !accent {
+                shape.strokeBorder(Color.controlBorder, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            } else {
+                shape.fill(Color.row)
+            }
+        }
     }
 }
 

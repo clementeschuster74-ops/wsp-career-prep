@@ -140,7 +140,7 @@ struct AppCommands: Commands {
 extension FocusedValues {
     /// The focused window's New conversation (App.tsx `newConversation`): the AI Coach start on its
     /// last tab, fresh. The shell publishes it with `.focusedSceneValue(\.newConversation, …)`.
-    @Entry var newConversation: (@MainActor () -> Void)?
+    @Entry var newConversation: EnvAction<Void>?
     /// The focused window shows the app, past the welcome (AppShell).
     @Entry var shellRevealed: Bool?
 }

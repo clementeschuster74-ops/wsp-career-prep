@@ -547,6 +547,7 @@ private struct ResumeJobForm: View {
     @State private var tailoring = false
     @State private var started = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.isRegularWidth) private var regular
 
     init(draft: ResumeJobDraft, resumeID: String, onSaved: @escaping () -> Void, onTailored: @escaping (String) -> Void) {
         self.draft = draft
@@ -572,7 +573,9 @@ private struct ResumeJobForm: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .navigationBarBackButtonHidden(tailoring)
+        // No Back while tailoring; iPhone's Back is otherwise `plainBack`'s.
+        .navigationBarBackButtonHidden(tailoring || !regular)
+        .plainBack(shown: !tailoring)
         .interactiveDismissDisabled(tailoring)
         .safeAreaBar(edge: .bottom) {
             Group { if !tailoring { bar } }
@@ -590,7 +593,7 @@ private struct ResumeJobForm: View {
             if posting, let url = URL(string: draft.url) {
                 Section {
                     Button { openURL(url) } label: {
-                        Text("View original posting") + Text(verbatim: draft.location.isEmpty ? "" : " · \(draft.location)").foregroundStyle(Color.muted)
+                        Text("View original posting\(Text(verbatim: draft.location.isEmpty ? "" : " · \(draft.location)").foregroundStyle(Color.muted))")
                     }
                     .frame(minHeight: 44)
                 }

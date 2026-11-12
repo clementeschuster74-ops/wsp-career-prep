@@ -8,14 +8,6 @@ import Testing
 /// real one.
 @MainActor
 struct LearnerStoreTests {
-    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
-    private func withSuite(_ body: (UserDefaults) throws -> Void) rethrows {
-        let name = "LearnerStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        try body(defaults)
-    }
-
     private func stored(_ defaults: UserDefaults) throws -> [String: Any] {
         let text = try #require(defaults.string(forKey: "learner"))
         return try #require(try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])

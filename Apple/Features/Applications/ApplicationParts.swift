@@ -38,7 +38,7 @@ struct ApplicationStatusMenu: View {
     var body: some View {
         ActionMenu(
             title: "My status, \(name)",
-            items: ActionMenuItem.choices(ApplicationStage.allCases.map { ($0, $0.label) }, Binding(get: { stage }, set: set))
+            items: ActionMenuItem.choices(ApplicationStage.allCases.map { ($0, $0.label) }, Binding(get: { stage }, set: { set($0) }))
         ) {
             HStack(spacing: 6) {
                 Text(stage.label)

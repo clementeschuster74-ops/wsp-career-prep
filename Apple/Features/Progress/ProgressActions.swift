@@ -68,9 +68,9 @@ struct ProgressActions: View {
         // backup can go straight to another device (FEATURES SYS-02).
         ShareLink(
             item: ProgressBackup(store: progress),
-            preview: SharePreview(Self.fileStem(at: .now) + ".json", image: Image(systemName: "doc.text"))
+            preview: SharePreview(Self.fileStem(at: .now) + ".json", image: Image("lucide.file-text"))
         ) {
-            row("Share backup…", icon: "square.and.arrow.up")
+            row("Share backup…", icon: "lucide.share")
         }
         Button {
             importing = true

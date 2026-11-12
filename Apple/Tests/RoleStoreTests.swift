@@ -7,14 +7,6 @@ import Testing
 /// own UserDefaults suite, never the real one.
 @MainActor
 struct RoleStoreTests {
-    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
-    private func withSuite(_ body: (UserDefaults) throws -> Void) rethrows {
-        let name = "RoleStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        try body(defaults)
-    }
-
     @Test func defaultsToInvestmentBankingAndNotChosen() {
         withSuite { defaults in
             let store = RoleStore(defaults: defaults)

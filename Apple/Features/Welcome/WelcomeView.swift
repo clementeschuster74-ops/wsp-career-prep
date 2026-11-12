@@ -1381,8 +1381,9 @@ private struct WelcomeNav<Trailing: View>: View {
         HStack(spacing: Space.tight) {
             if let back {
                 Button(action: back) {
-                    Image(icon: "lucide.arrow-left")
-                        .font(.system(size: 20, weight: .semibold))
+                    // The app's one Back glyph (`BackItem`).
+                    Image(icon: "lucide.chevron-left")
+                        .font(.system(size: 19, weight: .semibold))
                         .foregroundStyle(.inkStrong)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)

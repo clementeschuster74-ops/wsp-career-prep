@@ -266,9 +266,12 @@ struct QuestionDetailView: View {
             }
             if let sealed = walk.sealed {
                 // A sealed drill has no list to filter or browse: Back to where it was opened, and,
-                // on the last question, Finish (iPad has it in the card's foot too).
-                ToolbarItem(placement: .navigation) { sealedBack(sealed) }
-                .sharedBackgroundVisibility(.hidden)
+                // on the last question, Finish (iPad has it in the card's foot too). iPhone's Back is
+                // `plainBack`'s, below.
+                if regular {
+                    ToolbarItem(placement: .navigation) { sealedBack(sealed) }
+                    .sharedBackgroundVisibility(.hidden)
+                }
                 if !regular && walk.neighbor(1) == nil {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Finish") { finishing = true }
@@ -289,7 +292,14 @@ struct QuestionDetailView: View {
                 }
             }
         }
-        .navigationBarBackButtonHidden(walk.sealed != nil)
+        // iPad hides the system's Back for a sealed drill; iPhone always (`plainBack`).
+        .navigationBarBackButtonHidden(walk.sealed != nil || !regular)
+        // iPhone: the plain chevron; a sealed drill's goes back to where it was opened, named for the
+        // place, with no swipe (it would skip leaving the drill).
+        .plainBack(
+            walk.sealed.map { "Back to \($0.back)" } ?? "Back",
+            action: walk.sealed.map { sealed in { leaveSealed(sealed, finished: false) } }
+        )
         .sheet(isPresented: Binding(get: { finishing && walk.sealed != nil }, set: { finishing = $0 })) {
             if let sealed = walk.sealed {
                 FinishSheet(
@@ -304,6 +314,13 @@ struct QuestionDetailView: View {
         // closes it.
         .fullScreenCover(isPresented: Binding(get: { drillModel != nil && !regular }, set: { if !$0, !regular { drillMode = nil } })) {
             if let drillModel { drillPanel(walk, drillModel) }
+        }
+        // A link, widget or quick action to another screen closes the cover, as leaving for the
+        // Chat does, instead of hiding the page it opened (its typed answer stays a draft). One that
+        // names this screen is the route's own change (`onChange(of: route)`).
+        .onChange(of: router.navigations) {
+            guard !regular, drillMode != nil, router.paths[router.page]?.last != route else { return }
+            drillMode = nil
         }
         #endif
         // The note is a sheet at every width, as the web's is a modal drawer: an inspector on this
@@ -427,7 +444,7 @@ struct QuestionDetailView: View {
             guard !live else { return }
             Task { @MainActor in
                 guard !dragging, !flying, drag != 0 else { return }
-                withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
+                withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) { drag = 0 }
             }
         }
         .simultaneousGesture(
@@ -455,8 +472,8 @@ struct QuestionDetailView: View {
         .task {
             guard !hasSwiped, !reduceMotion, walk.neighbor(1) != nil else { return }
             do { try await Task.sleep(for: .seconds(0.5)) } catch { return }
-            withAnimation(.easeOut(duration: 0.25)) { nudge = -46 } completion: {
-                withAnimation(.spring(duration: 0.5, bounce: 0.35)) { nudge = 0 }
+            withAnimation(Motion.disclosure) { nudge = -46 } completion: {
+                withAnimation(Motion.grow) { nudge = 0 }
             }
         }
     }
@@ -473,17 +490,17 @@ struct QuestionDetailView: View {
             if past || abs(t) > 32, let note = DeckNote.edge(beforeFirst: walk.neighbor(-1) == nil ? t : 0, pastLast: walk.neighbor(1) == nil ? -t : 0) {
                 show(note)
             }
-            withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
+            withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) { drag = 0 }
             return
         }
         swiped = true
         hasSwiped = true
         if reduceMotion {
-            withAnimation(.easeInOut(duration: 0.25)) { go(walk, to: target) }
+            withAnimation(Motion.crossfade) { go(walk, to: target) }
             return
         }
         flying = true
-        withAnimation(.easeIn(duration: 0.2)) { drag = (t > 0 ? 1 : -1) * deckWidth * 1.5 } completion: {
+        withAnimation(Motion.disclosure) { drag = (t > 0 ? 1 : -1) * deckWidth * 1.5 } completion: {
             var still = Transaction()
             still.disablesAnimations = true
             withTransaction(still) {
@@ -1372,6 +1389,7 @@ private struct MoreActionsMenu: View {
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.isRegularWidth) private var regular
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let hasNote = progress.noteOf(question.id)?.isEmpty == false
@@ -1391,8 +1409,9 @@ private struct MoreActionsMenu: View {
             Image(icon: "lucide.ellipsis")
                 // The web's 34 px dots, sized as MetaSymbol maps a web box.
                 .font(.system(size: 27, weight: .semibold))
-                // Prep Cyan, as Ask Coach beside it (owner, 2026-10-24).
-                .foregroundStyle(.brand)
+                // Prep Cyan, as Ask Coach beside it (owner, 2026-10-24); in dark the marks' quiet
+                // outline (owner, 2026-11-11: dark's bright cyan fought Reveal answer).
+                .foregroundStyle(QuestionCard.actionTint(scheme))
                 .frame(width: side, height: side)
                 .contentShape(Circle())
         }
@@ -1457,6 +1476,7 @@ private struct QuestionCard: View {
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var scheme
     @State private var stageWidth: CGFloat = 300
     @State private var headerWidth: CGFloat = 320
     @State private var showLastResult = false
@@ -1470,6 +1490,8 @@ private struct QuestionCard: View {
     @State private var pullFromEnd = false
     /// iPhone: the drag began with the question and answer at their top.
     @State private var pullFromTop = false
+    /// iPhone: how far a drag that began at an edge is pulled past it, for the pull-to-mark cue.
+    @State private var pull: PullCue.Pull?
     /// iPhone: the card's turn about its vertical axis while it flips, in degrees (`flip`).
     @State private var turn: Double = 0
     /// iPhone: VoiceOver's place on the answer side (its first label), as the question gives way.
@@ -1495,14 +1517,13 @@ private struct QuestionCard: View {
                     .padding(.top, 16)
             } else {
                 revealRow.padding(.top, 4)
-                marks
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                marks(spread: true)
                     .padding(.top, 4)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.horizontal, regular ? 32 : 20)
-        .padding(.top, regular ? 14 : 6)
+        .padding(.top, regular ? 14 : 4)
         .padding(.bottom, regular ? 20 : 16)
         .modifier(CardSurface())
         // iPhone: a tap anywhere on the card turns it over; its buttons and rows keep their own
@@ -1568,16 +1589,20 @@ private struct QuestionCard: View {
             if dynamicTypeSize.isAccessibilitySize {
                 // Large text: two rows, so nothing is cut off.
                 VStack(alignment: .leading, spacing: 0) {
-                    number
+                    // As far from the card's top edge as from its side, as at the usual sizes.
+                    number.padding(.top, Space.tight)
                     HStack(spacing: 6) { lastResult; Spacer(minLength: 0); noteChip }
                 }
             } else {
+                // Always the chips' 44 pt line, so the number sits as far from the card's top
+                // edge as from its side, with or without a last result or a note.
                 HStack(spacing: 8) {
                     number
                     lastResult
                     Spacer(minLength: 0)
                     noteChip
                 }
+                .frame(minHeight: 44)
             }
         }
         .accessibilityElement(children: .contain)
@@ -1719,6 +1744,10 @@ private struct QuestionCard: View {
             .multilineTextAlignment(.center)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
+            // iPhone: the 32 pt prompt grows to AX1's 43 pt and no further, so a word as long as
+            // "depreciation" still fits the card's line whole instead of breaking mid-word; a long
+            // prompt scrolls inside the card, as the answer does.
+            .dynamicTypeSize(...(regular ? .accessibility5 : .accessibility1))
             .frame(maxWidth: 620)
             .padding(.horizontal, min(24, max(0, w * 0.03)))
             .frame(maxWidth: .infinity)
@@ -1782,18 +1811,35 @@ private struct QuestionCard: View {
                     }
                     pullFromEnd = false
                     pullFromTop = false
+                    // Released: the cue fades whether it marked or not.
+                    withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) { pull = nil }
                 }
             }
+            // The cue follows the finger while a drag that began at an edge pulls past it.
+            .onScrollGeometryChange(for: PullCue.Pull?.self) { g in
+                PullCue.Pull.of(top: Self.pastTop(g), end: Self.pastEnd(g))
+            } action: { _, now in
+                guard !regular, pullFromTop || pullFromEnd else { return }
+                pull = now.flatMap { ($0.top ? pullFromTop : pullFromEnd) ? $0 : nil }
+            }
+            .overlay(alignment: pull?.top == false ? .bottom : .top) {
+                if let pull {
+                    let starred = progress.state.starred[x.id] == true
+                    let weak = progress.state.tags[x.id] == .weak
+                    PullCue(pull: pull, marked: pull.top ? weak : starred)
+                }
+            }
+            .sensoryFeedback(.impact(weight: .light), trigger: pull?.armed == true) { _, armed in armed }
         }
     }
 
     /// How far the scroll view is pulled down past the top of its content (negative below it).
-    private static func pastTop(_ g: ScrollGeometry) -> CGFloat {
+    nonisolated private static func pastTop(_ g: ScrollGeometry) -> CGFloat {
         -(g.contentOffset.y + g.contentInsets.top)
     }
 
     /// How far the scroll view is pulled past the end of its content (negative short of it).
-    private static func pastEnd(_ g: ScrollGeometry) -> CGFloat {
+    nonisolated private static func pastEnd(_ g: ScrollGeometry) -> CGFloat {
         let end = max(0, g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height)
         return g.contentOffset.y + g.contentInsets.top - end
     }
@@ -1923,11 +1969,11 @@ private struct QuestionCard: View {
             HStack(spacing: 8) {
                 revealButton
                 Spacer(minLength: 0)
-                marks
+                marks(spread: false)
             }
             VStack(alignment: .leading, spacing: 6) {
                 revealButton
-                marks.frame(maxWidth: .infinity, alignment: .trailing)
+                marks(spread: false).frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
     }
@@ -1972,30 +2018,40 @@ private struct QuestionCard: View {
         .accessibilityInputLabels([Text(verbatim: "Reveal answer"), Text(verbatim: "Hide answer"), Text(verbatim: "Tap to see the answer")])
     }
 
-    /// iPhone: the card turns over on its vertical axis to the other side (0.5 s): a quarter turn,
-    /// the side swaps edge-on, then the quarter turn back, so neither side shows mirrored. With
-    /// Reduce Motion the reveal's own short cross-fade instead.
+    /// iPhone: the card turns over on its vertical axis to the other side: a quarter turn, the side
+    /// swaps edge-on, then the quarter turn back, so neither side shows mirrored; each quarter on
+    /// the disclosure spring. With Reduce Motion the reveal's own short cross-fade instead.
     private func flip(to show: Bool) {
         guard !reduceMotion else { return onReveal(show) }
-        withAnimation(.easeIn(duration: 0.25)) { turn = 90 } completion: {
+        withAnimation(Motion.disclosure) { turn = 90 } completion: {
             var still = Transaction()
             still.disablesAnimations = true
             withTransaction(still) { turn = -90 }
             onReveal(show)
-            withAnimation(.easeOut(duration: 0.25)) { turn = 0 }
+            withAnimation(Motion.disclosure) { turn = 0 }
         }
     }
 
     /// Crown, star, triangle: the student's original platform's order, then the Coach and the menu, at
-    /// the web's 34 px on every width.
-    private var marks: some View {
+    /// the web's 34 px on every width. A mark that is off is a quiet Icon Muted outline, as on the
+    /// rows and the filter row (2026-11-11; it was the web's silver gradient).
+    /// `spread` (iPhone) puts them in two groups under the button, one optical size (28 pt glyphs,
+    /// the Coach's bubble drawn to match): the three study marks from its left edge, Ask Coach and
+    /// the menu at its right edge (owner, 2026-11-11: bunched at the right at three sizes they read
+    /// as shifted; five equal shares made one set of two kinds of thing). Otherwise they sit
+    /// together at the right.
+    /// Ask Coach's and the menu's colour: Prep Cyan in light, the marks' Icon Muted in dark.
+    static func actionTint(_ scheme: ColorScheme) -> Color { scheme == .dark ? .iconMuted : .brand }
+
+    private func marks(spread: Bool) -> some View {
         HStack(spacing: 0) {
             ForEach(QuestionMeta.TAGS, id: \.id) { option in
                 tagButton(option.id)
                 if option.id == .mastered { starButton }
             }
+            if spread { Spacer(minLength: 0) }
             MarkButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, action: onCoach) {
-                CoachMark(size: 34).foregroundStyle(.brand)
+                CoachMark(size: spread ? 30 : 34).foregroundStyle(Self.actionTint(scheme))
             }
             .focused(focus, equals: .coach)
             .accessibilityValue(Text(verbatim: drilling ? "Expanded" : ""))
@@ -2003,7 +2059,9 @@ private struct QuestionCard: View {
         }
         // The web's 34 px card icons at a 1.75 stroke, as its glyphs at 32 pt, regular, scaling as
         // the title does.
-        .font(.inter(.regular, size: 32, relativeTo: .title))
+        .font(.inter(.regular, size: spread ? 28 : 32, relativeTo: .title))
+        // The outer glyphs meet the button's edges: each sits centred in a 44 pt target.
+        .padding(.leading, spread ? -8 : 0)
         .padding(.trailing, -10)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -2015,7 +2073,7 @@ private struct QuestionCard: View {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleTag(x.id, id) }
         } icon: {
             ui.icon.image(filled: on && ui.filled)
-                .foregroundStyle(MarkStyle.of(on, Color(ui.mark)))
+                .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
         }
     }
 
@@ -2025,15 +2083,8 @@ private struct QuestionCard: View {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
         } icon: {
             StudyMark.star.image(filled: starred)
-                .foregroundStyle(MarkStyle.of(starred, .markStar))
+                .foregroundStyle(starred ? Color.markStar : .iconMuted)
         }
-    }
-}
-
-/// A mark's color: its own once set, the silver gradient until then (index.css `--color-mark-silver-*`).
-private enum MarkStyle {
-    static func of(_ on: Bool, _ color: Color) -> AnyShapeStyle {
-        on ? AnyShapeStyle(color) : AnyShapeStyle(LinearGradient.markSilver)
     }
 }
 
@@ -2831,12 +2882,77 @@ enum CoachWidth {
 /// iPhone: when a pull on the card stars its question. `past` is how far the scroll view is pulled
 /// past the end of its content (negative short of it).
 enum StarPull {
+    /// How far past the edge a pull must go to mark.
+    static let distance: CGFloat = 64
+
     /// The drag began at the end (within a point), so a further pull is meant.
     static func atEnd(_ past: CGFloat) -> Bool { past >= -1 }
 
     /// Released 64 pt past the end, from a drag that began there: a drag that only scrolled to
     /// the end never stars. The top works the same way for Weak (pulled down past it).
-    static func stars(fromEnd: Bool, released past: CGFloat) -> Bool { fromEnd && past > 64 }
+    static func stars(fromEnd: Bool, released past: CGFloat) -> Bool { fromEnd && past > distance }
+}
+
+/// iPhone: what a pull past the card's edge is about to do, in the gap it opens: Weak's triangle at
+/// the top, the star at the end, Icon Muted and growing from 60% to full size with the pull; past
+/// the mark distance it takes its colour (the star filled) with "Release to …" beside it. Under
+/// Reduce Motion it doesn't grow, only shows and changes colour. VoiceOver has the mark buttons.
+private struct PullCue: View {
+    struct Pull: Equatable {
+        /// Pulled down past the top (Weak), else up past the end (Star).
+        let top: Bool
+        let past: CGFloat
+        var armed: Bool { past > StarPull.distance }
+
+        /// The edge pulled past, if either is.
+        static func of(top: CGFloat, end: CGFloat) -> Pull? {
+            top > 0 ? Pull(top: true, past: top) : end > 0 ? Pull(top: false, past: end) : nil
+        }
+    }
+
+    let pull: Pull
+    /// The question already has the mark, so releasing takes it off.
+    let marked: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let grown = min(pull.past / StarPull.distance, 1)
+        HStack(spacing: Space.tight) {
+            icon
+            if pull.armed {
+                Text(verbatim: label)
+                    .textStyle(.calloutMedium)
+                    .foregroundStyle(.muted)
+                    .fixedSize()
+                    .transition(.opacity)
+            }
+        }
+        .scaleEffect(reduceMotion ? 1 : 0.6 + 0.4 * grown)
+        .opacity(reduceMotion ? 1 : grown)
+        .motion(Motion.reveal, value: pull.armed)
+        // Centred in the gap the pull opens; it never takes a touch.
+        .frame(maxWidth: .infinity)
+        .frame(height: pull.past)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var icon: some View {
+        Group {
+            if pull.top {
+                Image(icon: StudyMark.weak.symbol)
+                    .foregroundStyle(pull.armed ? Color.markWeak : .iconMuted)
+            } else {
+                StarMark(on: pull.armed, offStyle: AnyShapeStyle(Color.iconMuted))
+            }
+        }
+        .font(.system(size: 28, weight: .regular))
+    }
+
+    private var label: String {
+        pull.top ? (marked ? "Release to unmark" : "Release to mark Weak") : (marked ? "Release to unstar" : "Release to star")
+    }
 }
 
 /// The question's … menu, in the web's order: Add note (Edit note once there is one), Add

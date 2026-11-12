@@ -940,7 +940,7 @@ private struct LboFigure: View {
                 .monospacedDigit()
                 .foregroundStyle(.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.numericText())
+                .rollingNumber()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

@@ -621,7 +621,7 @@ private struct SearchEmptyView: View {
     var body: some View {
         let copy = SearchResults.empty(query)
         VStack(spacing: Space.snug) {
-            Image(systemName: "magnifyingglass")
+            Image(icon: "lucide.search")
                 .font(.system(size: 48, weight: .medium))
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)

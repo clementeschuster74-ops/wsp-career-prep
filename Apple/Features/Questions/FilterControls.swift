@@ -90,9 +90,9 @@ enum FilterControls {
         }
     }
 
-    /// The button's accessible name: "Filters", or "Filters, 2 on".
+    /// The button's accessible name: "Filters", or "Filters, 2 active".
     static func buttonLabel(on: Int) -> String {
-        on > 0 ? "Filters, \(on) on" : "Filters"
+        on > 0 ? "Filters, \(on) active" : "Filters"
     }
 
     static func removeLabel(_ label: String) -> String { "Remove \(label)" }
@@ -179,20 +179,19 @@ struct FilterMenu: View {
         }
     }
 
-    /// The web's icon Filters button (FilterControls.tsx:316-347): SlidersHorizontal alone in a
-    /// Control Border box, no fill; Ink Strong with On Ink while its list is open. A Prep Cyan dot
-    /// says something is on; the words are its tooltip and name.
+    /// The Filters button: SlidersHorizontal alone, a plain glyph in a 44 pt target (no box: the
+    /// owner bans boxed icons, 2026-11-11), Ink; with filters on, Prep Cyan with how many beside it.
+    /// It looks the same while its list is open. The words are its tooltip and name.
     private var filtersButton: some View {
         let on = chips.count
         return Button { open.toggle() } label: {
             filtersGlyph(on: on)
         }
         #if os(iOS)
-        // The redesign's 44 pt tile (radius 14), the same height as the search field beside it.
         .buttonStyle(.borderless)
         #else
-        // Page at rest, the web's no fill.
-        .outlineButton(.box, fill: open ? .inkStrong : .page, border: open ? .inkStrong : .controlBorder)
+        // The Mac's toolbar keeps the web's Control Border box, page at rest.
+        .outlineButton(.box, fill: .page, border: .controlBorder)
         #endif
         .help("Filters")
         // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
@@ -207,34 +206,29 @@ struct FilterMenu: View {
                 onToggle: onToggle,
                 onClear: onClear)
                 .presentationCompactAdaptation(.sheet)
-                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
     }
 
-    /// The Filters glyph with its "something is on" dot, on the iPhone's tile or the Mac's box.
+    /// The Filters glyph, and with filters on how many, in Prep Cyan medium; the count rolls to
+    /// its new number (a fade with Reduce Motion). Both scale with the text, the glyph square.
     private func filtersGlyph(on: Int) -> some View {
-        let glyph = MetaSymbol("lucide.sliders-horizontal", size: 18, weight: .semibold)
-            .foregroundStyle(open ? Color.onInk : .ink)
-            .overlay(alignment: .topTrailing) {
-                if on > 0 {
-                    Circle()
-                        .fill(Color.brand)
-                        .frame(width: 10, height: 10)
-                        .overlay(Circle().strokeBorder(open ? Color.inkStrong : .page, lineWidth: 2))
-                        .offset(x: 7, y: -7)
-                        .transition(.opacity)
-                }
+        HStack(spacing: Space.hair) {
+            MetaSymbol("lucide.sliders-horizontal", size: 20, weight: .regular)
+            if on > 0 {
+                Text(verbatim: on.formatted())
+                    .font(.inter(.medium, size: 15, relativeTo: .callout))
+                    .monospacedDigit()
+                    .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(on)))
+                    .transition(.opacity)
             }
+        }
+        .foregroundStyle(on > 0 ? Color.brand : .ink)
+        .motion(Motion.control, value: on)
         #if os(iOS)
-        let tile = RoundedRectangle(cornerRadius: Corner.tile, style: .continuous)
-        return glyph
-            .frame(width: 44, height: 44)
-            .background(open ? Color.inkStrong : .surface, in: tile)
-            .overlay(tile.strokeBorder(open ? Color.inkStrong : .controlBorder))
-            .contentShape(tile)
-        #else
-        return glyph
+        .padding(.horizontal, on > 0 ? Space.tight : 0)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(.rect)
         #endif
     }
 }
@@ -291,8 +285,11 @@ struct FilterChipButton: View {
 }
 
 /// The Filters list, the same in the iPhone sheet and the iPad and Mac popover: a title row with the
-/// close circle, then one grouped card per facet (Frequency, Difficulty, Score) and Sort by, then
-/// Clear filters. An option that's on is bold Prep Cyan on Brand Soft, with no check.
+/// close circle, then each facet (Frequency, Difficulty, Score) and Sort by under its heading,
+/// set apart by space alone (no card inside the sheet), then Clear filters once anything is on.
+/// An option that's on is bold Prep Cyan on Brand Soft, with no check (the Chosen Option Rule);
+/// its glyph is drawn at the row text's size. The sheet opens as tall as it all is when that fits
+/// in half the screen, else down to the end of the last group that does, never through a row.
 private struct FilterList: View {
     let facets: [FilterControls.Facet]
     let sort: FilterControls.SortMenu?
@@ -301,45 +298,83 @@ private struct FilterList: View {
     let onClear: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// The glyph column, as wide as the row text's glyphs, so every label starts at one edge.
+    @ScaledMetric(relativeTo: .footnote) private var glyphColumn: CGFloat = 22
+
+    /// The screen's height (the sheet's bottom edge, whatever its detent), the sheet's height and
+    /// the list's, whose difference is the header over the list.
+    @State private var screen: CGFloat = 0
+    @State private var sheet: CGFloat = 0
+    /// The sheet's bottom safe area: a height detent leaves it out, and the list shows through it.
+    @State private var bottom: CGFloat = 0
+    @State private var viewport: CGFloat = 0
+    /// Where each group ends in the list, and the list's whole height.
+    @State private var ends: [Int: CGFloat] = [:]
+    @State private var content: CGFloat = 0
+    @State private var detent: PresentationDetent = .medium
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.section) {
-                    ForEach(facets) { f in
-                        SheetGroup(title: f.label) {
+                VStack(alignment: .leading, spacing: Space.loose) {
+                    ForEach(Array(facets.enumerated()), id: \.element.id) { i, f in
+                        group(f.label, index: i) {
                             ForEach(f.options) { o in
                                 row(o.label, icon: o.icon, on: f.selected.contains(o.id)) { onToggle(f.key, o.id) }
                             }
                         }
                     }
                     if let sort {
-                        SheetGroup(title: "Sort by") {
+                        group("Sort by", index: facets.count) {
                             ForEach(sort.options) { o in
                                 row(o.label, icon: o.icon, on: o.id == sort.value) { sort.onChange(o.id) }
                             }
                         }
                     }
-                    Button(role: .destructive, action: onClear) {
-                        Text(verbatim: "Clear filters")
-                            .foregroundStyle(anyOn ? Color.weak : .mutedFaint)
+                    if anyOn {
+                        Button(role: .destructive, action: onClear) {
+                            Text(verbatim: "Clear filters").foregroundStyle(Color.weak)
+                        }
+                        .pillButton(.quiet)
+                        .frame(maxWidth: .infinity)
                     }
-                    .pillButton(.quiet)
-                    .disabled(!anyOn)
-                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, Space.gutter)
-                .padding(.top, Space.snug)
+                .padding(.top, Space.tight)
                 .padding(.bottom, Space.loose)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { content = $0 }
+                .coordinateSpace(.named(Self.space))
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewport = $0 }
             .background(.page)
             .sheetHeader("Filters") { dismiss() }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheet = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { screen = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottom = $0 }
         // The popover's size on iPad and the Mac; the sheet ignores it.
         .frame(idealWidth: 340, idealHeight: 560)
+        .presentationDetents(detents, selection: $detent)
+        .onChange(of: fitted) { detent = fitted }
         // A pick re-renders the list in the button row's chip animation; rows change in place.
         .transaction { $0.animation = nil }
         .sensoryFeedback(.selection, trigger: picks)
+    }
+
+    nonisolated private static let space = "filter-list"
+
+    /// The first detent: everything when it fits in half the screen; else down to the end of the
+    /// last group that does, a little space under it. Medium until the sheet has been measured.
+    private var fitted: PresentationDetent {
+        let room = screen / 2, chrome = sheet - viewport
+        guard room > 0, viewport > 0, content > 0 else { return .medium }
+        let all = chrome + content - bottom
+        if all <= room { return .height(all) }
+        return ends.values.filter { chrome + $0 + Space.base <= room }.max().map { .height(chrome + $0 + Space.base - bottom) } ?? .medium
+    }
+
+    /// The first detent and the full height, or the first alone when it holds everything.
+    private var detents: Set<PresentationDetent> {
+        fitted == .height(sheet - viewport + content - bottom) ? [fitted] : [fitted, .large]
     }
 
     /// What's picked, so a change taps.
@@ -347,27 +382,39 @@ private struct FilterList: View {
         facets.flatMap(\.selected) + [sort?.value ?? ""]
     }
 
-    /// An option: its icon and label; when it's on, bold Prep Cyan on Brand Soft, no check (the
-    /// app's chosen-option style).
+    /// A facet's heading over its options, its end measured for the first detent.
+    private func group<Rows: View>(_ title: String, index: Int, @ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: Space.hair) {
+            Text(verbatim: title)
+                .textStyle(.title1)
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, Space.gutter)
+            VStack(spacing: 0) { rows() }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.space)).maxY } action: { ends[index] = $0 }
+    }
+
+    /// An option: its glyph and label across the sheet; when it's on, bold Prep Cyan on a Brand Soft
+    /// band, no check (the app's chosen-option style, as `ChoiceRow`).
     private func row(_ title: String, icon: AnyView?, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 14) {
+            HStack(spacing: Space.snug) {
                 Group {
                     if let icon { icon } else { Color.clear }
                 }
-                .frame(width: 22)
+                .frame(width: glyphColumn)
                 .accessibilityHidden(true)
                 Text(verbatim: title)
-                    .textStyle(.title)
-                    .fontWeight(on ? .bold : .semibold)
+                    .textStyle(on ? .title : .bodyMedium)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(on ? Color.brand : .inkStrong)
-            .padding(.horizontal, Space.base)
-            .padding(.vertical, Space.snug)
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .padding(.horizontal, Space.gutter)
+            .padding(.vertical, Space.tight)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .background(on ? Color.brandSoft : .clear, in: Rectangle())
             .contentShape(Rectangle())
         }

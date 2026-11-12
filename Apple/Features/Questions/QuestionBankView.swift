@@ -26,8 +26,8 @@ import SwiftUI
 //
 // iPhone (the web at 375 px, shots mobile/*/20-questions, 22-questions-mine, 24-paper-lbo), what
 // moved and why:
-// - The h1 "Questions" is not shown: the tab names the page, so the view tabs start under the bar
-//   (clemente, 2026-10-16); the title stays for VoiceOver and back buttons. "Preparing for [role]"
+// - The h1 "Questions" is the bar's large title beside the profile chip, as Explore's (2026-11-11;
+//   it was hidden from 2026-10-16), the view tabs pinned under it. "Preparing for [role]"
 //   is set in Profile and settings, not on this page (clemente, 2026-10-15).
 // - The search box stays where the web's phone has it: full width under the Topic select, 44 pt
 //   tall with 16 pt text, scrolling with the page, with the web's × clear button inside it. It is
@@ -513,6 +513,11 @@ struct QuestionBankView: View {
     /// The one row whose answer is open (the web's `quickId`).
     @State private var quickId: String?
     @State private var adding = false
+    /// My questions' start: the Add a question form in place, until it saves.
+    @State private var draft = MyQuestionModel()
+    @FocusState private var draftFocus: MyQuestionModel.Field?
+    @State private var draftSaves = 0
+    @State private var draftFailures = 0
     @State private var width: CGFloat = 0
     @State private var visible = VisibleRows()
     @State private var haystacks = SearchTexts()
@@ -536,10 +541,12 @@ struct QuestionBankView: View {
     var body: some View {
         Group {
             switch scope.tab {
+            // These two scroll under the bar from its edge, so the bar is the page's own colour
+            // with the hairline once scrolled; the others keep their tabs pinned above the list.
             case .lbo:
-                lboPage
+                lboPage.solidBar()
             case .sets:
-                StudySetsView { header(.sets, inList: true) }
+                StudySetsView { header(.sets, inList: true) }.solidBar()
             case .teasers:
                 TeasersTab { header(.teasers) }
             case .all, .mine:
@@ -557,11 +564,11 @@ struct QuestionBankView: View {
         .sensoryFeedback(.selection, trigger: picks)
         .navigationTitle("Questions")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        // iPhone: no visible title (clemente, 2026-10-16: "its obvious"); the tab names the page and
-        // the title stays for VoiceOver and back buttons, so the view tabs start under the bar.
-        .toolbar(removing: isRegularWidth ? nil : .title)
-        // The tab root's profile initials on iPhone.
+        // iPhone: the tab root's large title beside the profile chip, as Explore's (2026-11-11),
+        // on the page's colour with no scroll edge blur, so no row ever shows through the band.
+        .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
+        .scrollEdgeEffectHidden(true, for: .top)
+        .toolbarBackground(Color.page, for: .navigationBar)
         .toolbar {
             if !isRegularWidth {
                 ProfileBarItem()
@@ -620,15 +627,20 @@ struct QuestionBankView: View {
             // than the phone even where the names fit, so `ViewThatFits` would always pick the menu. The
             // page's own width decides: 56 pt a segment holds "Teasers", with the page margins.
             if !isRegularWidth {
-                // iPhone: the redesign's underline tabs, which scroll at large text.
+                // iPhone: the redesign's underline tabs in equal shares, so nothing shifts as the
+                // selection moves; at large text they scroll, the selected one in view. The row runs
+                // to the screen's edges (the page gutter is its inset), so a scrolled tab slides off
+                // the screen rather than being cut at the gutter.
                 UnderlineTabs(
                     tabs: QuestionBank.ViewTab.allCases.map { (value: $0, title: $0.short ?? $0.label) },
                     selection: picked,
                     label: "Questions",
                     spoken: Dictionary(uniqueKeysWithValues: QuestionBank.ViewTab.allCases.map { ($0, $0.label) }),
-                    inset: 0,
-                    bleed: 48
+                    inset: Space.gutter,
+                    bleed: 48,
+                    fitted: true
                 )
+                .padding(.horizontal, -Space.gutter)
             } else {
                 ViewThatFits(in: .horizontal) {
                     // The web's tabs keep their own widths at the column's leading edge.
@@ -676,8 +688,14 @@ struct QuestionBankView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, gutter)
                 .padding(.bottom, 8)
-            listBody(lists, ids)
+            if lists.scope.tab == .mine && lists.own.isEmpty {
+                mineStart
+            } else {
+                listBody(lists, ids)
+            }
         }
+        .sensoryFeedback(.error, trigger: draftFailures)
+        .sensoryFeedback(.success, trigger: draftSaves)
     }
 
     private func listBody(_ lists: QuestionBank.Lists, _ ids: [String]) -> some View {
@@ -685,7 +703,7 @@ struct QuestionBankView: View {
             List {
                 VStack(alignment: .leading, spacing: 0) {
                     if lists.scope.tab == .mine {
-                        mineTop(lists.own.count)
+                        mineTop
                     } else {
                         topics(lists)
                             .padding(.top, isRegularWidth ? 20 : 8)
@@ -744,25 +762,7 @@ struct QuestionBankView: View {
     @ViewBuilder private func listContent(_ lists: QuestionBank.Lists) -> some View {
         switch lists.scope.tab {
         case .mine:
-            if lists.own.isEmpty {
-                ContentUnavailableView {
-                    Label {
-                        Text(verbatim: "No questions of your own yet")
-                            .textStyle(.title1)
-                            .foregroundStyle(.inkStrong)
-                    } icon: {
-                        Image(icon: "lucide.file-plus-2").foregroundStyle(.muted)
-                    }
-                } actions: {
-                    addButton.padding(.top, Space.snug)
-                }
-                .frame(maxWidth: 448)
-                // About where the middle of the screen sits (Figma 11).
-                .padding(.top, isRegularWidth ? 0 : Space.stage * 2)
-                .modifier(BankColumn(gutter: gutter))
-            } else {
-                rows(lists.own, lists.scope)
-            }
+            rows(lists.own, lists.scope)
         default:
             drillStarred(lists)
             if lists.groups.isEmpty {
@@ -951,10 +951,11 @@ struct QuestionBankView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Mastered, Starred and Weak as the rows' marks alone at every width, 44 pt toggles: Icon Muted when
-    /// off; on, the mark's colour (the crown and star filled, as on the rows), a size bigger, with no
-    /// circle behind it (owner, 2026-10-23: "make them bigger when selected, not those spheres"). The
-    /// 44 pt box stays put, so nothing around it moves. Each keeps its name and hint.
+    /// Mastered, Starred and Weak as the rows' marks alone at every width, 44 pt toggles, drawn as
+    /// the rows and the card draw them: Icon Muted at the regular stroke when off; on, the mark's
+    /// colour (the crown and star filled) and a little bigger (`markGrow`), with no circle behind it
+    /// (owner, 2026-10-23: "make them bigger when selected, not those spheres"). The 44 pt box stays
+    /// put, so nothing around it moves. Each keeps its name and hint.
     @ViewBuilder private var tagIcons: some View {
         // Mastered, Starred, Weak: the order the web's group has them.
         tagIcon(.mastered)
@@ -991,10 +992,11 @@ struct QuestionBankView: View {
         })) {
             Label { Text(verbatim: label) } icon: {
                 image
-                    .font(.system(size: tagGlyph, weight: .semibold))
+                    // The rows' mark weight (`RowType.markWeight`).
+                    .font(.system(size: tagGlyph, weight: .medium))
                     .foregroundStyle(on ? color : Color.iconMuted)
-                    .scaleEffect(on ? 1.25 : 1)
-                    .animation(reduceMotion ? nil : Motion.control, value: on)
+                    .contentTransition(.symbolEffect(.replace))
+                    .markGrow(pressed: on)
                     .frame(width: max(44, tagBox), height: max(44, tagBox))
                     .contentShape(.rect)
             }
@@ -1011,25 +1013,28 @@ struct QuestionBankView: View {
         .accessibilityHint(Text(verbatim: hint))
     }
 
+    /// The Filters sheet's option glyphs at its 17 pt row text's size (they scale with it).
+    private static let optionGlyph: CGFloat = 18
+
     private func filterMenu(lead: AnyView? = nil, beside: AnyView? = nil) -> some View {
         typealias Option = FilterControls.FacetOption
         let facets = [
             FilterControls.Facet(
                 key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("lucide.flame", size: 16, weight: .semibold)),
                 options: QuestionMeta.LIST_TIERS.map { t in
-                    Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id)))
+                    Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id, size: Self.optionGlyph)))
                 },
                 selected: view.tiers.map(\.rawValue)),
             FilterControls.Facet(
                 key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .semibold)),
                 options: QuestionMeta.DIFFICULTIES.map { d in
-                    Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id)))
+                    Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id, size: Self.optionGlyph)))
                 },
                 selected: view.difficulties.map(\.rawValue)),
             FilterControls.Facet(
                 key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .semibold)),
                 options: QuestionMeta.SCORE_BANDS.map { b in
-                    Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id)))
+                    Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id, size: Self.optionGlyph)))
                 },
                 selected: view.scores.map(\.rawValue)),
         ]
@@ -1129,14 +1134,12 @@ struct QuestionBankView: View {
 
     // MARK: My questions
 
-    /// Add question alone at the right, the one way to add more; nothing over the empty state.
-    @ViewBuilder private func mineTop(_ count: Int) -> some View {
-        if count > 0 {
-            addButton
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.top, 20)
-                .padding(.bottom, 20)
-        }
+    /// Add question alone at the right, the one way to add more.
+    private var mineTop: some View {
+        addButton
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.top, 20)
+            .padding(.bottom, 20)
     }
 
     /// The web's primary pill with its plus, its Label `.chip` as in `stateToggle` (it sits in a
@@ -1144,6 +1147,55 @@ struct QuestionBankView: View {
     private var addButton: some View {
         Button("Add question") { adding = true }
             .pillButton(.primary)
+    }
+
+    /// No questions of their own yet: the Add a question form is the screen (`MyQuestionFields`,
+    /// the sheet's own fields and model), under its heading, with Add question as the 3D primary
+    /// at its end. Nothing to search or filter yet, so no toolbar. Once saved, the list shows it.
+    private var mineStart: some View {
+        MyQuestionFields(model: draft, focus: $draftFocus) {
+            SwiftUI.Section {
+                Text("Add a question an interviewer asked you")
+                    .textStyle(.title1)
+                    .foregroundStyle(.inkStrong)
+                    .accessibilityAddTraits(.isHeader)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // In line with the fields' labels.
+                    .listRowBackground(Color.clear)
+            }
+        } bottom: {
+            SwiftUI.Section {
+                Button(action: saveDraft) {
+                    Text(verbatim: MyQuestionForm.submitLabel(nil)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ChunkyButtonStyle())
+                .disabled(draft.saving || draft.saved)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+        }
+        // A fresh form for each draft, so its fields start from the new model.
+        .id(ObjectIdentifier(draft))
+        // Tighter than the sheet, so the first screen ends with Difficulty and Topic.
+        .listSectionSpacing(.compact)
+        .hidesTabBarOnScroll()
+    }
+
+    private func saveDraft() {
+        switch draft.save(to: progress, in: content) {
+        case .saved(let mine):
+            draftSaves += 1
+            draftFocus = nil
+            // The list takes the form's place; a later start begins blank.
+            draft = MyQuestionModel()
+            AccessibilityNotification.Announcement("Added \(mine.number)").post()
+        case .invalid(let key):
+            draftFailures += 1
+            draftFocus = draft.flag(key)
+        case .busy:
+            break
+        }
     }
 
     // MARK: Empty

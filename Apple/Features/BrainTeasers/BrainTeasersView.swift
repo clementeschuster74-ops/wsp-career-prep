@@ -137,12 +137,17 @@ private struct WeekView: View {
         }
     }
 
+    /// A week arrow: a 22 pt chevron in a 44 pt target; disabled it stays legible in Muted, and
+    /// VoiceOver hears it dimmed (the button's own disabled trait).
     private func arrow(_ icon: String, _ label: String, disabled: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(icon: icon).font(.system(size: 16, weight: .semibold)).frame(width: 44, height: 44).contentShape(.rect)
+            Image(icon: icon)
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(disabled ? Color.muted : .inkStrong)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
         .buttonStyle(.borderless)
-        .tint(.inkStrong)
         .disabled(disabled)
         .accessibilityLabel(label)
     }

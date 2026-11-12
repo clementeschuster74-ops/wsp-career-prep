@@ -70,7 +70,8 @@ struct FilterControlsTests {
     @Test func buttonAndChips() throws {
         for c in try Self.golden().cases {
             let on = c.chips.count
-            #expect(FilterControls.buttonLabel(on: on) == c.button.name, "\(c.name)")
+            // The web's "Filters, 2 on" reads "Filters, 2 active" here (2026-11-11).
+            #expect(FilterControls.buttonLabel(on: on) == c.button.name.replacingOccurrences(of: " on", with: " active"), "\(c.name)")
             // The badge is a dot with no number; there is no inline Clear all.
             #expect((on > 0 ? "" : nil) == c.button.badge, "\(c.name)")
             #expect(!c.inlineClear, "\(c.name)")

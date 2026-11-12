@@ -188,18 +188,32 @@ private struct ProgramPill: View {
 private struct ApplicationFilters: View {
     @Binding var view: ApplicationsLogic.Query
     let places: [String]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let count = view.status.count + view.places.count + (view.open == nil ? 0 : 1) + (view.cover == nil ? 0 : 1)
         // The web's panel (no Liquid Glass, owner 2026-10-31): each filter a group under its name,
         // the ones on in bold Prep Cyan, staying open so several can be set in a row.
         ActionMenu(title: "Filters", items: items(count: count)) {
-            Label("Filters", systemImage: count > 0 ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                .labelStyle(.iconOnly)
-                .frame(width: 44, height: 44)
-                .contentShape(.rect)
+            // The Questions filter button's glyph and count (FilterMenu), no circle or box.
+            HStack(spacing: Space.hair) {
+                MetaSymbol("lucide.sliders-horizontal", size: 20, weight: .regular)
+                if count > 0 {
+                    Text(verbatim: count.formatted())
+                        .font(.inter(.medium, size: 15, relativeTo: .callout))
+                        .monospacedDigit()
+                        .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(count)))
+                        .transition(.opacity)
+                }
+            }
+            .foregroundStyle(count > 0 ? Color.brand : .ink)
+            .motion(Motion.control, value: count)
+            .padding(.horizontal, count > 0 ? Space.tight : 0)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
         }
         .buttonStyle(.borderless)
+        .accessibilityLabel("Filters")
         .accessibilityValue(count > 0 ? "\(count) on" : "")
     }
 }

@@ -71,9 +71,8 @@ struct PlanTests {
     /// study plan from a finished placement test, so Progress keeps showing one.
     @Test func savingANewInterviewDateRebuildsThePlanForIt() async throws {
         let catalog = try await ContentStore.shared.content()
-        let name = "PlanTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let (defaults, name) = makeSuite()
+        defer { removeSuite(name) }
         let goals = GoalsStore(defaults: defaults)
         let progress = ProgressStore(fileURL: nil)
         let now = Progress.now()

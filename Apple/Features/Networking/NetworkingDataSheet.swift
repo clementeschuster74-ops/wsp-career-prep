@@ -92,11 +92,14 @@ struct CrmDataSheet: View {
             #endif
             .toolbar { SheetClose { dismiss() } }
             .navigationDestination(for: Step.self) { step in
-                switch step {
-                case .mapping: mappingForm
-                case .review: review
-                case .restore: restoreReview
+                Group {
+                    switch step {
+                    case .mapping: mappingForm
+                    case .review: review
+                    case .restore: restoreReview
+                    }
                 }
+                .plainBack()
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {

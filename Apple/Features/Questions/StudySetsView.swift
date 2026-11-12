@@ -29,8 +29,9 @@ import SwiftUI
 // Native touches:
 // - A set row has a trailing swipe "Delete…" and a context menu Rename… / Delete…, the same actions
 //   as the set's own Set actions menu (gestures add to it, never replace it).
-// - Set actions is the web's `ActionMenu` (`ellipsis`), not the system's glass menu; empty and missing states are a
-//   centred empty state (`SetsEmpty`) with the web's copy and buttons.
+// - Set actions is the web's `ActionMenu` (`ellipsis`), not the system's glass menu; with no sets the
+//   tab is a start composition (`start`); a set's empty and missing states are a centred empty
+//   state (`SetsEmpty`) with the web's copy and buttons.
 // - Add to set's sets are system toggles: the switch on iPhone and iPad, a checkbox on the Mac; the
 //   per-set count rolls with `.numericText()` (a fade with Reduce Motion), with a selection haptic.
 // - Sheets can't be swiped away while they hold an edit (`interactiveDismissDisabled`); Cancel
@@ -44,6 +45,7 @@ struct StudySetsView<Header: View>: View {
     }
 
     @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roleStore
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
     @Environment(\.isRegularWidth) private var isRegularWidth
@@ -87,11 +89,7 @@ struct StudySetsView<Header: View>: View {
             SwiftUI.Section {
                 header.modifier(SetsColumn(gutter: gutter))
                 if sets.isEmpty {
-                    SetsEmpty(icon: "lucide.list-plus", title: "No study sets yet") {
-                        aiButton
-                        newSetButton
-                    }
-                    .modifier(SetsColumn(gutter: gutter))
+                    start
                 } else {
                     setsActions
                         .padding(.vertical, 20)
@@ -104,24 +102,83 @@ struct StudySetsView<Header: View>: View {
                     ForEach(sets) { s in setRow(s) }
                 }
                 .listSectionSeparator(.hidden)
+                // The ready-made sets not made yet, so a tab with one set isn't an empty screen.
+                SwiftUI.Section {
+                    ready(without: Set(sets.map(\.name)))
+                }
+                .listSectionSeparator(.hidden)
             }
         }
+    }
+
+    /// No sets yet: the two ways to make one, Make a set with AI as the 3D primary and New set
+    /// under it as the outline secondary, then ready-made sets from the student's own marks and
+    /// the role's topics (`StudySetStarts`), each made and opened at a tap. Separate List rows, so
+    /// one tap never runs two buttons (a List row runs its button).
+    @ViewBuilder private var start: some View {
+        Button { dialog = .ai } label: {
+            Label { Text("Make a set with AI") } icon: { CoachMark(size: 20) }
+                .labelStyle(.chip)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(ChunkyButtonStyle())
+        .frame(maxWidth: 560)
+        // As far under the tabs as My questions' start (its pinned tabs bring 8 pt of their own).
+        .padding(.top, Space.loose)
+        .modifier(SetsColumn(gutter: gutter))
+        Button { dialog = .new } label: { Text("New set").frame(maxWidth: .infinity) }
+            .pillButton(.secondary, size: .large)
+            .frame(maxWidth: 560)
+            .padding(.top, Space.snug)
+            .modifier(SetsColumn(gutter: gutter))
+        ready(without: [])
+    }
+
+    /// "Ready to study": the ready-made sets, but those whose name a set of the student's has.
+    @ViewBuilder private func ready(without taken: Set<String>) -> some View {
+        let starts = StudySetStarts.starts(roleStore.role, progress.state, in: content).filter { !taken.contains($0.name) }
+        if !starts.isEmpty {
+            Text("Ready to study")
+                .textStyle(.title1)
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 560, alignment: .leading)
+                .padding(.top, Space.section)
+                .modifier(SetsColumn(gutter: gutter))
+            // The rows lead with a 20 pt icon, so the hairlines start at their titles.
+            HomeRowGroup(inset: Space.base + 20 + Space.snug) {
+                ForEach(starts) { s in StartRow(start: s) { make(s) } }
+            }
+            .homeGroupCard(.plain)
+            .motion(Motion.disclosure, value: starts)
+            .frame(maxWidth: 560)
+            .padding(.top, Space.snug)
+            .modifier(SetsColumn(gutter: gutter))
+        }
+    }
+
+    /// A ready-made set, made as New set makes one (with its questions) and opened the same way.
+    private func make(_ s: StudySetStarts.Start) {
+        guard let made = try? progress.saveSet(name: s.name, items: s.ids) else { return }
+        open(made.id)
     }
 
     private var newSetButton: some View {
         Button { dialog = .new } label: { Text("New set").pillLabel(size: 13.5, sides: 2) }
             .pillButton(.secondary)
-            .fixedSize()
     }
 
     /// `flex flex-wrap items-center justify-end gap-2`: New set, then Make a set with AI.
     private var setsActions: some View {
         let newSet = newSetButton
+        // On one line when the words fit; else one under the other, their words wrapping at the
+        // largest text sizes (fixed, they ran off the screen).
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
-                newSet
-                aiButton
+                newSet.fixedSize()
+                aiButton.fixedSize()
             }
             VStack(alignment: .trailing, spacing: 8) {
                 newSet
@@ -139,7 +196,6 @@ struct StudySetsView<Header: View>: View {
                 .pillLabel(.medium, size: 13.5, sides: 0)
         }
         .pillButton(.primary)
-        .fixedSize()
     }
 
     /// One set, laid out like a question's row: its name, its meta line, the chevron (`px-3`,
@@ -225,6 +281,77 @@ extension StudySetsView where Header == EmptyView {
 }
 
 // MARK: - Shared layout
+
+/// A ready-made set's row, Home's list row with a lead: the set's icon (Icon Muted, 20 pt), its
+/// name, how many questions, then Home's chevron. At accessibility sizes the name gets the width
+/// after the icon and the count ends a line under it, as `HomeRow` stacks.
+private struct StartRow: View {
+    let start: StudySetStarts.Start
+    let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .title3) private var glyph: CGFloat = 20
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: typeSize.isAccessibilitySize ? .firstTextBaseline : .center, spacing: Space.snug) {
+                icon
+                    .font(.system(size: glyph))
+                    .foregroundStyle(.iconMuted)
+                    .frame(width: glyph)
+                    .accessibilityHidden(true)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Space.tight) {
+                        title
+                        HStack(spacing: Space.tight) {
+                            count
+                            Spacer(minLength: 0)
+                            HomeChevron()
+                        }
+                    }
+                } else {
+                    title.frame(maxWidth: .infinity, alignment: .leading)
+                    count
+                    HomeChevron()
+                }
+            }
+            .padding(.horizontal, Space.base)
+            .padding(.vertical, Space.snug)
+            .frame(minHeight: 52)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(start.name), \(StudySets.countLabel(start.ids.count))")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder private var icon: some View {
+        switch start.kind {
+        case .weak: Image(icon: StudyMark.weak.symbol)
+        case .starred: Image(icon: StudyMark.star.symbol)
+        case .topic(let topic): Image(icon: TopicIcon.name(topic))
+        }
+    }
+
+    private var title: some View {
+        Text(verbatim: start.name)
+            .textStyle(.title)
+            .foregroundStyle(.inkStrong)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var count: some View {
+        Text(verbatim: start.ids.count.formatted())
+            .textStyle(.callout)
+            .monospacedDigit()
+            .foregroundStyle(.muted)
+    }
+}
 
 /// The empty state's `h2` (15 pt semibold, ink-strong) and its line (13.5 pt, card-body).
 /// An empty state in the web's words: a line icon, the title, the text, then its buttons at their

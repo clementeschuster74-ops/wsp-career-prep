@@ -150,7 +150,7 @@ extension View {
     /// `.controlSize(.small)`. The circle is 44 pt everywhere with no fill unless given, and
     /// disabled it is the web's Muted icon with no fill (AIComposer.css:109), not half opacity.
     ///
-    ///     Toggle(isOn: $weak) { Label("Weak", systemImage: "triangle") }
+    ///     Toggle(isOn: $weak) { Label("Weak", icon: "web.weak") }
     ///         .toggleStyle(.button)
     ///         .outlineButton(.box, fill: weak ? .weak.opacity(0.1) : nil, border: .controlBorder)
     func outlineButton(

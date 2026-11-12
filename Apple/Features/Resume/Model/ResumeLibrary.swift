@@ -19,7 +19,14 @@ import os
 /// switch of resume ends it (`beginTextEdit` and `endTextEdit`). The web's cross-tab merge
 /// (sync.mjs) isn't needed: one process owns the one file.
 @MainActor @Observable final class ResumeLibrary {
-    static let shared = ResumeLibrary(folder: StoreFiles.folder)
+    static let shared: ResumeLibrary = {
+        opened = true
+        return ResumeLibrary(folder: StoreFiles.folder)
+    }()
+
+    /// Whether this run opened the shared library, so the shell's flush doesn't open it (which
+    /// reads and checks its files) only to find nothing to write.
+    private(set) static var opened = false
 
     enum Phase: Equatable {
         /// Asking the gateway for the engine's setup (no library saved yet, or no setup kept).

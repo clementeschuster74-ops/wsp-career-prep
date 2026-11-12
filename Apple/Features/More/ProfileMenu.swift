@@ -118,7 +118,7 @@ struct ProfileButton: View {
         // the bar's own buttons do.
         .accessibilityLabel(label)
         .accessibilityShowsLargeContentViewer {
-            Label(label, systemImage: "person.crop.circle")
+            Label(label, icon: "lucide.circle-user-round")
         }
         // The bar sits behind the welcome until the student goes in: out of reach until then, as
         // the rest of the app is (AppShell's `shellRevealed`).
@@ -269,7 +269,7 @@ struct ProfileSections: View {
         // Native only: the gateway's settings, pushed in this list's own stack.
         SwiftUI.Section {
             NavigationLink {
-                GatewaySettingsView(paintsPage: gatewayPaintsPage)
+                GatewaySettingsView(paintsPage: gatewayPaintsPage).plainBack()
             } label: {
                 // The connection as the row's value (P-74), so it shows without opening Gateway:
                 // "Not set up" with no address, "Connected" when the Coach answers with its AI
@@ -286,7 +286,7 @@ struct ProfileSections: View {
                             .textStyle(.title)
                             .foregroundStyle(.inkStrong)
                     } icon: {
-                        Image(systemName: "network")
+                        Image(icon: "lucide.network")
                             .foregroundStyle(.muted)
                     }
                 }

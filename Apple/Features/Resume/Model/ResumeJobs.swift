@@ -164,6 +164,9 @@ import OSLog
     }
 
     private func persist() { writer?.save(stored) }
+
+    /// Writes any save still on its way (the shell's scene-phase flush).
+    func flush() { writer?.flush() }
 }
 
 /// The job catalog's rules (app.js `jobCityFilters`, `jobCities`, `jobTitleLevel`, `renderSavedJobs`).

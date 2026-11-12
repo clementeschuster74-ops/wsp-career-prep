@@ -139,11 +139,11 @@ struct StudyLibraryView: View {
     }
 
     /// Each status's mark in the list, as the web draws it: the curriculum's mark at 14 pt, and for
-    /// Not started the system circle in the status colour. The row's label already names it.
+    /// Not started a plain circle in the status colour. The row's label already names it.
     @ViewBuilder private static func mark(_ status: SessionStatus.LessonStatus) -> some View {
         SwiftUI.Group {
             if status == .notStarted {
-                Image(systemName: "circle").font(.system(size: 12)).foregroundStyle(.status)
+                Image(icon: "lucide.circle").font(.system(size: 12)).foregroundStyle(.status)
             } else {
                 StatusIcon(status: status, size: 14)
             }

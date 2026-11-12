@@ -212,20 +212,6 @@ struct MarkIcon: View {
     }
 }
 
-extension ShapeStyle where Self == LinearGradient {
-    /// A mark that isn't set, on the study card (index.css `.mark-silver-*`, SilverDefs): a cool silver
-    /// running top-left to bottom-right, brightest a fifth of the way along. The web's glint on hover
-    /// has no native counterpart; the pressed grow (`markGrow`) answers a touch instead.
-    static var markSilver: LinearGradient {
-        LinearGradient(
-            stops: [
-                .init(color: .markSilverMid, location: 0), .init(color: .markSilverHi, location: 0.22),
-                .init(color: .markSilverMid, location: 0.58), .init(color: .markSilverLo, location: 1),
-            ],
-            startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-}
-
 extension View {
     /// `.mark-icon`: a pressed mark grows a little (1.18), a pointed-at or open one less (1.12),
     /// easing with the feedback motion. As on the web, where the hover rule wins on specificity, a
@@ -513,12 +499,13 @@ struct Wordings: View {
         if open {
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
+                    let lift = dotLift
                     ForEach(Array(variants.enumerated()), id: \.offset) { _, variant in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Circle()
                                 .fill(.iconMuted)
                                 .frame(width: dot, height: dot)
-                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + dotLift }
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + lift }
                                 .accessibilityHidden(true)
                             Text(verbatim: variant)
                                 .font(Self.variantFont)

@@ -10,7 +10,9 @@ import SwiftUI
 // navigation bar, centred; on iPad and Mac it hangs from the trailing edge. It dismisses itself
 // after six seconds or at the 44 pt Dismiss button; its text is a 44 pt button that opens
 // Achievements. The toast is announced to VoiceOver when it appears (the web's polite live region);
-// under Reduce Motion it fades instead of sliding.
+// under Reduce Motion it fades instead of sliding. An achievement earned while the app shows is felt:
+// a success haptic, and the emblem scales in from 80% (only the fade with Reduce Motion); the ones a
+// launch finds already earned only show.
 
 extension View {
     /// Mounts the watcher and its toast over the shell. `active` is false while the welcome covers
@@ -25,6 +27,15 @@ struct BadgeToast: Equatable, Identifiable {
     let id = UUID()
     let text: String
     let badge: Badges.Status?
+    /// Earned while the app showed, not found already earned by the first check after launch.
+    let felt: Bool
+
+    /// The toast for what a check newly found, if anything; `firstCheck` is the first check since
+    /// the app opened, whose finds were earned before it.
+    static func make(_ won: [Badges.Status], firstCheck: Bool) -> BadgeToast? {
+        guard !won.isEmpty else { return nil }
+        return BadgeToast(text: HomeRules.toast(won), badge: won.count == 1 ? won[0] : nil, felt: !firstCheck)
+    }
 }
 
 private struct BadgeWatcher: ViewModifier {
@@ -39,6 +50,8 @@ private struct BadgeWatcher: ViewModifier {
     /// Where the streak toast (StreakMoments.swift) ends, while it shows: this toast starts below it.
     @Environment(\.streakToastInset) private var streakToastInset
     @State private var toast: BadgeToast?
+    /// A check has finished since the app opened.
+    @State private var checked = false
 
     /// What a check reads: progress and the role, while the app shows.
     private struct Key: Equatable {
@@ -55,6 +68,8 @@ private struct BadgeWatcher: ViewModifier {
                         self.toast = nil
                         router.open(.achievements)
                     })
+                    // A new toast is a new view, so its emblem scales in again.
+                    .id(toast.id)
                     .padding(.top, max(52, streakToastInset))
                     .padding(.horizontal, isRegularWidth ? 20 : 12)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
@@ -73,10 +88,13 @@ private struct BadgeWatcher: ViewModifier {
                 }.value
                 guard !Task.isCancelled else { return }
                 let won = statuses.filter { $0.earned && $0.at == nil }
-                guard !won.isEmpty else { return }
+                let firstCheck = !checked
+                checked = true
+                guard let made = BadgeToast.make(won, firstCheck: firstCheck) else { return }
                 progress.awardBadges(won.map(\.id))
-                toast = BadgeToast(text: HomeRules.toast(won), badge: won.count == 1 ? won[0] : nil)
+                toast = made
             }
+            .sensoryFeedback(.success, trigger: toast?.id) { _, _ in toast?.felt == true }
             // Dismissed by itself after six seconds.
             .task(id: toast?.id) {
                 guard let shown = toast else { return }
@@ -93,15 +111,23 @@ private struct ToastView: View {
     let dismiss: () -> Void
     let open: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The emblem's scale: from 80% as a felt toast comes in.
+    @State private var landed = false
+
     var body: some View {
         HStack(spacing: 10) {
-            if let badge = toast.badge {
-                BadgeEmblem(id: badge.id, kind: badge.kind, earned: true, size: 24)
-            } else {
-                Image(icon: "lucide.award")
-                    .font(.system(size: 16, weight: .semibold))
-                    .accessibilityHidden(true)
+            SwiftUI.Group {
+                if let badge = toast.badge {
+                    BadgeEmblem(id: badge.id, kind: badge.kind, earned: true, size: 24)
+                } else {
+                    Image(icon: "lucide.award")
+                        .font(.system(size: 16, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
             }
+            .scaleEffect(landed || !toast.felt || reduceMotion ? 1 : 0.8)
+            .onAppear { withAnimation(Motion.grow) { landed = true } }
             Button(action: open) {
                 Text(verbatim: toast.text)
                     .textStyle(.calloutMedium)

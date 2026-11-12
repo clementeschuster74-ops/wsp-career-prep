@@ -71,7 +71,7 @@ enum StreakMoment: Equatable, Identifiable {
     }
 }
 
-private struct StreakWatcher: ViewModifier {
+struct StreakWatcher: ViewModifier {
     let active: Bool
 
     @Environment(ProgressStore.self) private var progress
@@ -89,8 +89,9 @@ private struct StreakWatcher: ViewModifier {
     private let settings = ReminderSettings.shared
     private static let celebratedKey = "streak:celebrated-day"
 
-    /// Whether a cover or sheet is up over the window (the check WSPPrepApp's commands use).
-    @MainActor private static var presenting: Bool {
+    /// Whether a cover or sheet is up over the window (the check WSPPrepApp's commands use); the
+    /// progress moments wait on it too.
+    @MainActor static var presenting: Bool {
         #if os(macOS)
         NSApp.keyWindow?.sheetParent != nil || NSApp.keyWindow?.attachedSheet != nil
         #else
@@ -116,6 +117,8 @@ private struct StreakWatcher: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // The progress moments follow a streak sheet due from the same answer.
+            .preference(key: StreakSheetDue.self, value: pending != nil || sheet != nil)
             .environment(\.streakToastInset, toast == nil ? 0 : toastHeight + 12)
             .overlay(alignment: .top) {
                 if case .toast(let n) = toast {
@@ -214,30 +217,15 @@ private struct StreakSheet: View {
     let moment: StreakMoment
     let dismiss: () -> Void
 
-    @State private var fitted: CGFloat = 380
     private let settings = ReminderSettings.shared
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                switch moment {
-                case .milestone(let n): milestone(n)
-                default: offer
-                }
+        MomentSheet {
+            switch moment {
+            case .milestone(let n): milestone(n)
+            default: offer
             }
-            .padding(.horizontal, Space.gutter)
-            .padding(.top, 36)
-            .padding(.bottom, Space.loose)
-            .frame(maxWidth: .infinity)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        #if os(macOS)
-        .frame(width: 380)
-        #endif
-        .presentationDetents([.height(fitted), .large])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(.page)
     }
 
     private func flame(_ size: CGFloat) -> some View {
@@ -305,5 +293,36 @@ private struct StreakSheet: View {
                 .pillButton(.tertiary)
                 .padding(.top, Space.tight)
         }
+    }
+}
+
+/// The moments' sheet (the streak's, the weekly goal's and a new level's): the content centred on
+/// Page, as tall as it is on iPhone, scrolling from the large detent at the largest text sizes.
+struct MomentSheet<Content: View>: View {
+    let content: Content
+
+    @State private var fitted: CGFloat = 380
+
+    // Explicit: the private state would make the memberwise init file-private.
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) { content }
+                .padding(.horizontal, Space.gutter)
+                .padding(.top, 36)
+                .padding(.bottom, Space.loose)
+                .frame(maxWidth: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        #if os(macOS)
+        .frame(width: 380)
+        #endif
+        .presentationDetents([.height(fitted), .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(.page)
     }
 }

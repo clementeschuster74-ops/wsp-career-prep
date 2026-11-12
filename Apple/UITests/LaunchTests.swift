@@ -1,18 +1,25 @@
 import XCTest
 
-/// Launches the app, waits for the bundled bank to load into the shell and keeps a screenshot of the
-/// app's window only, then opens a question from the list (on iPad no question page ever showed).
-/// `TEST_RUNNER_WSP_DARK=1` runs the Mac app in dark appearance.
+/// Launches the app as a fresh install (`-UITestFreshStore`, so it never reads or changes the
+/// student's real progress or settings), logs in, walks the welcome, waits for the bundled bank to load into
+/// the shell and keeps a screenshot of the app's window only, then opens a question from the list
+/// (on iPad no question page ever showed). `TEST_RUNNER_WSP_DARK=1` runs the Mac app in dark appearance.
 final class LaunchTests: XCTestCase {
     @MainActor
     func testLaunchShowsTheQuestionBank() {
         let app = XCUIApplication()
+        app.launchArguments += ["-UITestFreshStore"]
         #if os(macOS)
         if ProcessInfo.processInfo.environment["WSP_DARK"] == "1" {
             app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
         }
         #endif
         app.launch()
+
+        // A fresh install logs in first: the device's mock log-in, which lets anyone in and sends
+        // nothing.
+        let logIn = app.buttons.matching(NSPredicate(format: "label IN {'Log in', 'Sign up'}")).firstMatch
+        if logIn.waitForExistence(timeout: 10) { logIn.tap() }
 
         let started = app.buttons["Get started"]
         if started.waitForExistence(timeout: 10) {
@@ -37,7 +44,10 @@ final class LaunchTests: XCTestCase {
         if enter.waitForExistence(timeout: 30) { enter.tap() }
         // The app's own tab bar (PhoneTabBar.swift) on iPhone; the sidebar's row on iPad.
         let tab = app.otherElements["Tab bar"].buttons["Questions"]
-        (tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch).tap()
+        let questions = tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch
+        // The shell is inert until the welcome has faded out; a tap before that does nothing.
+        wait(for: [expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: questions)], timeout: 10)
+        questions.tap()
         let all = app.buttons.matching(NSPredicate(format: "label IN {'All questions', 'All'}")).firstMatch
         XCTAssertTrue(all.waitForExistence(timeout: 10), "Questions never showed its tabs.")
         all.tap()
@@ -49,7 +59,15 @@ final class LaunchTests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
 
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch.tap()
+        // As a student does: a tap on a question opens its answer (the row's button, the one that
+        // reads Collapsed; the list's first cell is its filters); on iPhone the open answer holds
+        // Open question, on iPad the row has its own "Open question <number>".
+        let row = app.cells.buttons.matching(NSPredicate(format: "value == 'Collapsed'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "The list showed no question.")
+        row.tap()
+        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "The row offered no Open question.")
+        open.tap()
         XCTAssertTrue(app.buttons["Reveal answer"].waitForExistence(timeout: 10), "The question page never showed.")
     }
 }

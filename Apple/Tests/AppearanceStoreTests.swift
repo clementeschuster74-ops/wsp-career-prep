@@ -8,14 +8,6 @@ import Testing
 /// web's key `theme`, and System removes it. Each test uses its own UserDefaults suite.
 @MainActor
 struct AppearanceStoreTests {
-    /// A throwaway suite, removed when the test ends.
-    private func withSuite(_ body: (UserDefaults) -> Void) {
-        let name = "AppearanceStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        body(defaults)
-    }
-
     @Test func followsTheSystemUntilChosen() {
         withSuite { defaults in
             let store = AppearanceStore(defaults: defaults)

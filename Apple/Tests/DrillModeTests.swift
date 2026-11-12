@@ -6,14 +6,6 @@ import Testing
 /// device can talk, the chat where it can't, a saved "voice" still needs voice to be available,
 /// and legacy saves ("type", "dictate") read as the chat. Each test uses its own UserDefaults suite.
 struct DrillModeTests {
-    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
-    private func withSuite(_ body: (UserDefaults) -> Void) {
-        let name = "DrillModeTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        body(defaults)
-    }
-
     @Test func nothingSavedStartsInVoiceWhereTheDeviceCanTalk() {
         withSuite { defaults in
             #expect(DrillMode.loadDrillMode(defaults, voiceAvailable: true) == .voice)

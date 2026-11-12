@@ -12,8 +12,8 @@ import SwiftUI
 //   Shortcuts        Ask your coach beside Practice questions, then the level with its bar (the
 //                    owner's mockup, 2026-11-01).
 //   Up next          one card, the plan's next other step with a picture; the first screen ends here.
-//   Pick up where you left off (Quick actions), Upcoming dates, the four counts, Score trend, Weak
-//   spots, Mock interviews, By topic, Achievements: full-width tiles.
+//   Pick up where you left off (Quick actions) and By topic: a heading over a grid of tiles.
+//   Upcoming dates, Score trend, Weak spots, Mock interviews, Achievements: full-width tiles.
 // Tiles sit 12 pt apart on iPhone, 16 on iPad and Mac. iPhone: one column in that order, 20 pt
 // margins. iPad and Mac, where the main column keeps at least 380 pt: it (the hero, Up next, Pick up
 // where you left off, the progress tiles, By topic) runs beside a 340 pt rail (the shortcuts and
@@ -121,16 +121,26 @@ struct HomeView: View {
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
     @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.scenePhase) private var scenePhase
+    /// When Home last looked at the clock: again on coming back to the app and at midnight.
+    @State private var now = Progress.now()
 
     /// Home's data and what it was worked out from. After the first time it's worked out off the main
     /// thread: with every question drilled it took 200 ms (Debug) per saved answer, and Home stays
     /// live under a drill. The page shows the last data until the new one lands.
     @State private var shown: (key: Key, data: HomeData, tiles: HomeTilesData)?
 
-    private struct Key: Equatable, Sendable {
+    struct Key: Equatable, Sendable {
         let state: Progress.State
         let role: String
         let catalog: ObjectIdentifier
+        /// The day: the streak, this week and the countdown move on at midnight with nothing saved.
+        let day: String
+
+        init(state: Progress.State, role: String, catalog: ObjectIdentifier, now: Double) {
+            (self.state, self.role, self.catalog) = (state, role, catalog)
+            day = Activity.dayKey(now)
+        }
     }
 
     // Explicit: the environment values are private.
@@ -139,7 +149,7 @@ struct HomeView: View {
     var body: some View {
         let progress = progressStore.state
         let role = roles.role
-        let key = Key(state: progress, role: role, catalog: ObjectIdentifier(content))
+        let key = Key(state: progress, role: role, catalog: ObjectIdentifier(content), now: now)
         let (data, tiles) = shown.map { ($0.data, $0.tiles) } ?? Self.work(progress, role, content)
         let first = HomeRules.firstName(Student.studentName(learnerStore.learner.name))
         let greeting = HomeRules.greeting(returning: HomeRules.returning(progress), first: first)
@@ -154,6 +164,10 @@ struct HomeView: View {
                 let fresh = await Task.detached(priority: .userInitiated) { Self.work(progress, role, catalog) }.value
                 guard !Task.isCancelled else { return }
                 shown = (key, fresh.data, fresh.tiles)
+            }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { now = Progress.now() } }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+                now = Progress.now()
             }
             .background(.page)
             // Leaving Home leaves /home?plan on the web: a plan dialog asked for and not shown yet
@@ -185,6 +199,8 @@ struct HomeView: View {
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .primaryAction) {
                     StreakBarItem(progress: progress, next: data.nextItem)
+                        // Default size at larger text sizes, as the bar's other items.
+                        .dynamicTypeSize(...DynamicTypeSize.large)
                 }
                 .sharedBackgroundVisibility(.hidden)
                 #if os(iOS)
@@ -314,6 +330,7 @@ private struct HomePage: View {
             if next != scrolled { scrolled = next }
         }
         .hidesTabBarOnScroll()
+        .solidBar()
         // Laid out inside the safe area: the first screen's height, then what the page runs on under.
         // Measured at the top only: the tab bar hiding as the page scrolls changes what lies under.
         .onGeometryChange(for: Fold.self) {
@@ -323,7 +340,7 @@ private struct HomePage: View {
         }
     }
 
-    private static let page = "home.page"
+    private nonisolated static let page = "home.page"
 
     private var hero: some View {
         HomeHero(data: data)
@@ -345,7 +362,7 @@ private struct HomePage: View {
     }
 
     private var pickUp: some View {
-        PickUpSection(data: data, quick: tiles.quick.filter { $0 != jump }, others: tiles.others)
+        PickUpSection(data: data, quick: tiles.quick.filter { $0 != jump }, others: tiles.others, spacing: tileGap)
     }
 
     private var progress: some View {
@@ -353,7 +370,7 @@ private struct HomePage: View {
     }
 
     private var topics: some View {
-        ByTopic(topics: data.report.card.topics, progress: data.progress)
+        ByTopic(topics: data.report.card.topics, progress: data.progress, spacing: tileGap)
     }
 
     // MARK: The First Screen Rule

@@ -197,7 +197,7 @@ struct ResumeLibraryViewRulesTests {
         ])
     }
 
-    @Test func ordersExamplesLastThenDefaultThenLatestAndSearchesRoleToo() {
+    @Test func ordersTheDefaultThenLatestAndSearchesRoleToo() {
         let resumes = [
             Self.resume("demo-01", "Avery Lin", updated: "2026-10-16T00:00:00Z"),
             Self.resume("r-old", "Old copy", updated: "2026-10-01T00:00:00Z"),
@@ -205,16 +205,79 @@ struct ResumeLibraryViewRulesTests {
             Self.resume("r-tailored", "For Lazard", kind: "tailored", updated: "2026-10-12T00:00:00Z"),
         ]
         let base = ResumeLibraryView.shown(resumes, kind: .base, query: "", defaultID: "r-old")
-        #expect(base.map(\.nodeID) == ["r-old", "r-new", "demo-01"])
+        #expect(base.map(\.nodeID) == ["r-old", "r-new"])
         #expect(ResumeLibraryView.shown(resumes, kind: .base, query: " summer analyst ", defaultID: nil).map(\.nodeID) == ["r-new"])
         #expect(ResumeLibraryView.shown(resumes, kind: .tailored, query: "", defaultID: nil).map(\.nodeID) == ["r-tailored"])
     }
 
+    /// The student's own first: examples, tailored ones included, only under Examples, so Base and
+    /// Job tailored count only the student's resumes.
+    @Test func filesEachResumeUnderOneOfThreeKinds() {
+        let resumes = [
+            Self.resume("demo-01", "Avery Lin", updated: "2026-10-16T00:00:00Z"),
+            Self.resume("demo-02", "Mei Tanaka for Evercore", kind: "tailored", updated: "2026-10-15T00:00:00Z"),
+            Self.resume("r-copy", "My resume", kind: "copy", updated: "2026-10-01T00:00:00Z"),
+            Self.resume("r-tailored", "For Lazard", kind: "tailored", updated: "2026-10-12T00:00:00Z"),
+        ]
+        #expect(ResumeLibraryView.Kind.allCases == [.base, .tailored, .examples])
+        #expect(ResumeLibraryView.Kind.allCases.map(\.title) == ["Base", "Job tailored", "Examples"])
+        let ids = ResumeLibraryView.Kind.allCases.map { kind in
+            ResumeLibraryView.shown(resumes, kind: kind, query: "", defaultID: nil).map(\.nodeID)
+        }
+        #expect(ids == [["r-copy"], ["r-tailored"], ["demo-01", "demo-02"]])
+        #expect(resumes.map { ResumeLibraryView.kind(of: $0) } == [.examples, .examples, .base, .tailored])
+    }
+
     @Test func wordsTheResultLineAndEditDateAsTheWeb() {
         #expect(ResumeLibraryView.resultLine(1, kind: .base, query: "") == "1 base resume.")
-        #expect(ResumeLibraryView.resultLine(0, kind: .tailored, query: " IB ") == "0 tailored resumes match “IB”.")
+        #expect(ResumeLibraryView.resultLine(0, kind: .tailored, query: " IB ") == "0 job tailored resumes match “IB”.")
+        #expect(ResumeLibraryView.resultLine(2, kind: .examples, query: "") == "2 example resumes.")
         #expect(ResumeLibraryView.edited("not a date") == "Edited recently")
         #expect(ResumeLibraryView.edited("2026-10-16T12:00:00.250Z").hasPrefix("Edited Oct 1"))
+    }
+
+    /// A tab shows its count only when there is one; VoiceOver hears it either way.
+    @Test func labelsTheTabsWithoutAZeroCount() {
+        #expect(ResumeLibraryView.tabTitle(.base, count: 0) == "Base")
+        #expect(ResumeLibraryView.tabTitle(.base, count: 1) == "Base 1")
+        #expect(ResumeLibraryView.tabTitle(.tailored, count: 0) == "Job tailored")
+        #expect(ResumeLibraryView.tabTitle(.examples, count: 20) == "Examples 20")
+        #expect(ResumeLibraryView.tabValue(0) == "no resumes")
+        #expect(ResumeLibraryView.tabValue(1) == "1 resume")
+        #expect(ResumeLibraryView.tabValue(20) == "20 resumes")
+    }
+
+    /// The New resume tile ends Base only, once there is a resume there, and not in a search.
+    @Test func showsTheNewResumeTileOnBaseWithAResumeWhenNotSearching() {
+        #expect(ResumeLibraryView.showsNewTile(kind: .base, baseCount: 1, query: ""))
+        #expect(ResumeLibraryView.showsNewTile(kind: .base, baseCount: 3, query: "  "))
+        #expect(!ResumeLibraryView.showsNewTile(kind: .base, baseCount: 0, query: ""))
+        #expect(!ResumeLibraryView.showsNewTile(kind: .base, baseCount: 2, query: "lazard"))
+        #expect(!ResumeLibraryView.showsNewTile(kind: .tailored, baseCount: 2, query: ""))
+        #expect(!ResumeLibraryView.showsNewTile(kind: .examples, baseCount: 2, query: ""))
+    }
+
+    /// A tile shows a title's name, and what follows its first spaced dash as the line under it.
+    @Test func splitsATileTitleAtItsFirstSpacedDash() {
+        let parts = { (title: String) in [ResumeLibraryView.titleParts(title).name, ResumeLibraryView.titleParts(title).rest] }
+        #expect(parts("Avery Lin — Investment Banking Summer Analyst") == ["Avery Lin", "Investment Banking Summer Analyst"])
+        #expect(parts("My resume - Lazard — final") == ["My resume", "Lazard — final"])
+        #expect(parts("Untitled Resume") == ["Untitled Resume", ""])
+        #expect(parts("Full-time resume") == ["Full-time resume", ""])
+        #expect(parts(" — draft") == [" — draft", ""])
+    }
+
+    /// The New resume sheet's one button follows the source, then the work and its failure.
+    @Test func namesTheSheetsButtonForEachSourceAndState() {
+        let label = ResumeImportSheet.createLabel
+        #expect(label(.upload, false, false) == "Import resume")
+        #expect(label(.paste, false, false) == "Import resume")
+        #expect(label(.blank, false, false) == "Create blank resume")
+        #expect(label(.paste, true, false) == "Organizing your resume…")
+        #expect(label(.upload, false, true) == "Try again")
+        #expect(Set(ResumeImportSheet.Source.allCases.flatMap { source in
+            [false, true].flatMap { working in [false, true].map { label(source, working, $0) } }
+        }) == Set(ResumeImportSheet.createLabels))
     }
 }
 
@@ -334,18 +397,9 @@ struct ResumeDesignRulesTests {
 
 @MainActor
 struct ResumeEditorPolishTests {
-    @Test func namesTheBarAndSummarizesSections() {
+    @Test func namesTheBar() {
         #expect(ResumeEditorView.name(.object(["title": .string("Avery Lin — IB 2026")])) == "Avery Lin")
         #expect(ResumeEditorView.name(.object(["title": .string("")])) == "Untitled resume")
-        let jobs: JSONValue = .object(["type": .string("experience"), "entries": .array([
-            .object(["organization": .string("Harrowgate Partners, LLC")]), .object(["organization": .string("Bank")]),
-            .object(["organization": .string("Fund")]),
-        ])])
-        #expect(ResumeOutlineView.contents(jobs) == "Harrowgate Partners +2")
-        let skills: JSONValue = .object(["type": .string("skills"), "entries": .array([
-            .object(["label": .string("Languages")]), .object(["label": .string("Tools")]),
-        ])])
-        #expect(ResumeOutlineView.contents(skills) == "Languages, Tools")
     }
 }
 
@@ -712,7 +766,8 @@ struct ResumeCoachTests {
 
     @Test func keepsThePermissionAndMatchesOnlyTheCheckedSelection() throws {
         let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
-        let defaults = try #require(UserDefaults(suiteName: "resume-coach-\(UUID().uuidString)"))
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let coach = ResumeCoach(library: library, defaults: defaults, store: ResumeChatStore(folder: nil))
         #expect(coach.permission == .ask)
         coach.setPermission(.auto)
@@ -738,7 +793,8 @@ struct ResumeCoachTests {
     @Test func savesEachResumesChatsInTheWebsShape() throws {
         let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
         let store = ResumeChatStore(folder: nil)
-        let defaults = try #require(UserDefaults(suiteName: "resume-coach-\(UUID().uuidString)"))
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let coach = ResumeCoach(library: library, defaults: defaults, store: store)
         coach.load(library.activeID)
         coach.newChat()

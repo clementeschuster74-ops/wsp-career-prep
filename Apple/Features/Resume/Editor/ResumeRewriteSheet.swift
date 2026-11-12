@@ -96,10 +96,16 @@ struct ResumeRewriteSheet: View {
     @ViewBuilder private var statusRow: some View {
         if working != nil {
             HStack(spacing: 10) {
-                Circle().fill(Color.brand).frame(width: 8, height: 8)
-                    .phaseAnimator(reduceMotion ? [1.0] : [1.0, 0.35]) { dot, opacity in dot.opacity(opacity) }
-                        animation: { _ in .easeInOut(duration: 0.8) }
-                    .accessibilityHidden(true)
+                // The pulse shows work in progress and goes with this row when the work ends; with
+                // Reduce Motion a plain spinner instead.
+                if reduceMotion {
+                    ProgressView().controlSize(.small).tint(.brand).accessibilityHidden(true)
+                } else {
+                    Circle().fill(Color.brand).frame(width: 8, height: 8)
+                        .phaseAnimator([1.0, 0.35]) { dot, opacity in dot.opacity(opacity) }
+                            animation: { _ in .easeInOut(duration: 0.8) }
+                        .accessibilityHidden(true)
+                }
                 Text("Writing your suggestion…").foregroundStyle(.cardBody)
                 Spacer(minLength: 8)
                 Button("Cancel") {
@@ -167,7 +173,7 @@ struct ResumeRewriteSheet: View {
             Text("\(index + 1) of \(options.count)")
                 .monospacedDigit()
                 .textCase(nil)
-                .contentTransition(.numericText())
+                .rollingNumber()
             Button { index += 1 } label: { Image(icon: "lucide.chevron-right").frame(width: 44, height: 44) }
                 .disabled(index >= options.count - 1 || busy)
                 .accessibilityLabel("Next version")

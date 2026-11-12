@@ -33,7 +33,8 @@ struct KeyPointList: View {
     }
 
     private func row(_ point: (warn: Bool, text: String)) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: markerGap) {
+        let lift = dotLift
+        return HStack(alignment: .firstTextBaseline, spacing: markerGap) {
             Group {
                 if point.warn {
                     Image(icon: "lucide.triangle-alert")
@@ -43,7 +44,7 @@ struct KeyPointList: View {
                     Circle()
                         .fill(.brand)
                         .frame(width: dot, height: dot)
-                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] + dotLift }
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] + lift }
                 }
             }
             .frame(width: markerWidth)

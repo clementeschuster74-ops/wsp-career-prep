@@ -130,6 +130,22 @@ struct ActivityTests {
         #expect(Activity.streaks(days, now: now, freeze: false) == (current: 2, longest: 7))
     }
 
+    /// Week and range starts step calendar days, so the US clock change on Sunday 2026-11-01 (the
+    /// simulator keeps the Mac's time zone) can't move them by an hour.
+    @Test func weeksAndRangesStartAtMidnightAcrossAClockChange() {
+        func answered(_ t: Double) -> Progress.State {
+            var p = Progress.State()
+            p.drills = ["ACC-1": Progress.DrillRecord(verdict: .ready, at: t, attempts: [Progress.Attempt(at: t, verdict: .ready, points: [.hit])])]
+            return p
+        }
+        let now = at(2026, 11, 4, 12)
+        let sunday = answered(at(2026, 11, 1, 0, 30))
+        #expect(Activity.practiceThisWeek(sunday, now: now) == 1)
+        #expect(Activity.weekByDay(sunday, now: now)[0] == 1)
+        // The last 7 days, 2026-10-29 to today.
+        #expect(Activity.practiceStats(answered(at(2026, 10, 29, 0, 30)), 7, now: now).answered == 1)
+    }
+
     @Test func thisWeekCountsFromSundayAndTheScoreTrendAveragesEachWeek() async throws {
         let catalog = try await ContentStore.shared.content()
         let p = try Self.fixture(catalog)

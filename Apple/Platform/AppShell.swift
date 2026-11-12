@@ -93,6 +93,8 @@ struct AppShell: View {
     @State private var welcome: Bool?
     @AppStorage(SignIn.signedInKey) private var signedIn = false
     @State private var showingSplash = true
+    /// Holds New conversation for the menu command (EnvAction).
+    @State private var newConversationBox = ActionBox<Void>()
 
     private var revealed: Bool { !showingSplash && signedIn && welcome == false }
 
@@ -141,6 +143,7 @@ struct AppShell: View {
         // The achievements earned while the app shows: one toast for any batch (BadgeWatcher.swift).
         .badgeToasts(active: revealed)
         .streakMoments(active: revealed)
+        .progressMoments(active: revealed)
         .onChange(of: isRegularWidth) { _, regular in
             if regular { sidebarShown = true }
         }
@@ -224,9 +227,15 @@ struct AppShell: View {
     /// App.tsx `newConversation`: the AI Coach start on its last tab, remounted so an unsent
     /// message there is cleared (nothing saved is touched), with its composer focused on the Mac.
     private func newConversation() {
+        Self.startConversation(router, $startKey, $focusKey)
+    }
+
+    /// New conversation from its parts, so the menu command's box holds no view (a closure over
+    /// `self` would keep this view's state alive through its own box).
+    private static func startConversation(_ router: Router, _ startKey: Binding<Int>, _ focusKey: Binding<Int?>) {
         CoachMode.goToStart(router)
-        startKey += 1
-        focusKey = startKey
+        startKey.wrappedValue += 1
+        focusKey.wrappedValue = startKey.wrappedValue
     }
 
     private func enterApp() {
@@ -235,9 +244,11 @@ struct AppShell: View {
         applyPendingLink()
     }
 
-    /// New conversation for the menu command, once the app shows.
-    private var newConversationCommand: (@MainActor () -> Void)? {
-        revealed ? newConversation : nil
+    /// New conversation for the menu command, once the app shows; puts this body's action in the box.
+    private var newConversationCommand: EnvAction<Void>? {
+        let (coach, start, focus) = (self.router, $startKey, $focusKey)
+        newConversationBox.run = { _ in Self.startConversation(coach, start, focus) }
+        return revealed ? EnvAction(newConversationBox) : nil
     }
 
     /// Opens the link RootView held, once.
@@ -404,11 +415,21 @@ private struct RouteDestination: View {
 
     @Environment(\.content) private var content
     @Environment(Router.self) private var router
+    @Environment(\.isRegularWidth) private var regular
 
     var body: some View {
         // A link to the route this screen was pushed with, after it moved on in place, rebuilds it.
         // The system's glass bar stays hidden on pushed screens too; the app's bar keeps its room.
-        withTabBarRule.tabBarSpace().systemTabBarHidden().id(router.rebuilds[route, default: 0])
+        withBack.tabBarSpace().systemTabBarHidden().id(router.rebuilds[route, default: 0])
+    }
+
+    /// The app's plain Back (`plainBack`). The question page and the Chat place their own: theirs can
+    /// lead somewhere other than one screen back. A route never changes, so neither does the branch.
+    @ViewBuilder private var withBack: some View {
+        switch route {
+        case .question, .chat: withTabBarRule
+        default: withTabBarRule.plainBack()
+        }
     }
 
     @ViewBuilder private var withTabBarRule: some View {
@@ -430,10 +451,18 @@ private struct RouteDestination: View {
         switch route {
         case .question(let number, let list, let drill):
             // `drill` is the web's ?drill=1: the question opens with its drill started.
-            QuestionDetailView(number: number, list: list, drill: drill)
-                #if os(iOS)
-                .navigationTransition(.zoom(sourceID: number, in: zoom))
-                #endif
+            let page = QuestionDetailView(number: number, list: list, drill: drill)
+            #if os(iOS)
+            // The zoom's own back gestures stop while the system's Back is hidden, which the
+            // iPhone's `plainBack` does: there the page pushes plainly and the edge swipe pops it.
+            if regular {
+                page.navigationTransition(.zoom(sourceID: number, in: zoom))
+            } else {
+                page
+            }
+            #else
+            page
+            #endif
         case .studySet(let id):
             StudySetScreen(id: id)
         case .placementTest(let new):
@@ -622,6 +651,8 @@ private struct CompactShell: View {
     @State private var explorePage: Page?
     /// That Back's own navigation, which must not leave Explore.
     @State private var holding = false
+    /// Holds New conversation for the AI Coach toolbar (EnvAction).
+    @State private var newConversationBox = ActionBox<Void>()
 
     var body: some View {
         // The AI Coach's Chats drawer (CoachDrawer.swift) over the whole shell, the tab bar too, as
@@ -795,8 +826,11 @@ private struct CompactShell: View {
 
     /// AI Coach with New conversation in its toolbar (the web's phone top bar, SH-13).
     private var coachStack: some View {
-        stack(.coach)
-            .environment(\.shellNewConversation, newConversation)
+        // The passed-in action only, not `self` (no cycle through the box).
+        let start = newConversation
+        newConversationBox.run = { _ in start() }
+        return stack(.coach)
+            .environment(\.shellNewConversation, EnvAction(newConversationBox))
     }
 
     // MARK: Explore
@@ -824,14 +858,14 @@ private struct CompactShell: View {
         NavigationStack(path: explorePath) {
             ExploreView()
                 .tabBarSpace()
-                .navigationDestination(for: Page.self) { page in root(page) }
+                .navigationDestination(for: Page.self) { page in root(page).plainBack() }
         }
     }
 }
 
 extension EnvironmentValues {
     /// The shell's New conversation, for the AI Coach tab's toolbar on iPhone; nil elsewhere.
-    @Entry var shellNewConversation: (() -> Void)? = nil
+    @Entry var shellNewConversation: EnvAction<Void>? = nil
     /// The app is showing, not behind the welcome: a screen that moves VoiceOver focus as it first
     /// opens (Progress's greeting, P-03) waits for this.
     @Entry var shellRevealed: Bool = true

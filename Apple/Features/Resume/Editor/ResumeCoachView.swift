@@ -220,7 +220,7 @@ struct ResumeCoachView: View {
                     Text(coach.permission.label)
                 }
             } icon: {
-                Image(systemName: coach.permission.symbol)
+                Image(icon: coach.permission.symbol)
             }
             .textStyle(.calloutMedium)
             .foregroundStyle(.muted)

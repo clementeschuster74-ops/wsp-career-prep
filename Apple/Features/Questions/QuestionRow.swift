@@ -34,8 +34,8 @@ import SwiftUI
 //   actions in their order (HIG: match top menu actions to swipe actions), then Open question
 //   after a divider. On iOS its preview is the row as the web's quick open shows it (the tinted
 //   question with its marks and meta line over the Ideal answer and note), up to the phone's
-//   375 pt. VoiceOver gets the same three as actions on the row. Every one of these stays a
-//   visible button on the row.
+//   375 pt. VoiceOver gets the same three as actions on the row (and Open question on the stacked
+//   row, whose Open button is in its open answer). Every one of these stays a visible button.
 // - One `.sensoryFeedback(.selection)` per mark the student changes, from the button, the swipe or
 //   the menu alike (a tap counter, so a change made elsewhere, or a second trigger, never buzzes).
 // - A mark's symbol fills in with `.symbolEffect(.replace)`, and a pressed mark is a little larger
@@ -44,7 +44,8 @@ import SwiftUI
 //   (`dropReveal`); the wordings grow open and shut, the rows below sliding with them
 //   (`disclosure`; owner, 2026-10-23: no "kickback"); a mark changes with the snappy control spring;
 //   with Reduce Motion all of them only fade.
-// - The row is the `navigationTransition(.zoom)` source of its page on iPhone (`\.questionZoom`).
+// - The row is the `navigationTransition(.zoom)` source of its page on iPad (`\.questionZoom`); the
+//   iPhone pushes the page plainly (`plainBack`).
 //
 // In a `List` the row draws its own insets, page-colored background and full-width `.cardBorder`
 // divider (the web's `divide-y`); the list gives the page gutter (BankColumn's padding) and the
@@ -232,11 +233,15 @@ struct QuestionRow: View {
         #endif
         .focused($rowFocused)
         .accessibilityValue(Text(verbatim: quickOpen ? "Expanded" : "Collapsed"))
-        // The swipe actions and the context menu's marks, for VoiceOver.
+        // The swipe actions and the context menu's marks, for VoiceOver. The stacked row has no
+        // Open button (only its open answer does), so VoiceOver opens the page from the row too.
         .accessibilityActions {
             starAction
             tagAction(.mastered)
             tagAction(.weak)
+            if stacked {
+                Button("Open question \(x.number)") { openQuestion() }
+            }
         }
     }
 
@@ -303,7 +308,7 @@ struct QuestionRow: View {
         let on = tag == id
         let ui = TagUI.of(id)
         return MarkButton(label: ui.icon.accessibilityLabel(on: on), tooltip: ui.icon.tooltip(on: on), toggle: on) {
-            toggleTag(id)
+            toggleTag(id, tick: false)
         } icon: {
             RowMarks.tag(id, on: on)
         }
@@ -311,7 +316,7 @@ struct QuestionRow: View {
 
     private var starButton: some View {
         MarkButton(label: StudyMark.star.accessibilityLabel(on: starred), tooltip: StudyMark.star.tooltip(on: starred), toggle: starred) {
-            toggleStar()
+            toggleStar(tick: false)
         } icon: {
             RowMarks.star(on: starred)
         }
@@ -379,13 +384,14 @@ struct QuestionRow: View {
         Motion.instantly { onQuickToggle(open) }
     }
 
-    private func toggleTag(_ id: QuestionMeta.Tag) {
-        markChanges += 1
+    /// `tick`: the row's own haptic, for the menu and VoiceOver; a mark button ticks itself.
+    private func toggleTag(_ id: QuestionMeta.Tag, tick: Bool = true) {
+        if tick { markChanges += 1 }
         withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleTag(x.id, id) }
     }
 
-    private func toggleStar() {
-        markChanges += 1
+    private func toggleStar(tick: Bool = true) {
+        if tick { markChanges += 1 }
         withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
     }
 
@@ -419,9 +425,11 @@ private enum RowType {
     static let mark = Font.custom(TextStyle.Weight.regular.postScriptName, size: 28, relativeTo: .title2)
     /// The redesign's 22 pt marks on iPhone (Figma 10), each in a 44 pt target.
     static let markPhone = Font.custom(TextStyle.Weight.regular.postScriptName, size: 24, relativeTo: .title3)
-    /// The marks' stroke: semibold, a step above lucide's 2 px, so the outlines hold up beside the question's text
-    /// (owner, 2026-11-07: "a little stronger").
-    static let markWeight = Font.Weight.semibold
+    /// The marks' stroke: medium, a step above lucide's regular so the outlines hold up beside the
+    /// question's text (owner, 2026-11-07: "a little stronger"). Off they are Icon Muted outlines,
+    /// so an unmarked list reads as its questions and a marked row stands out (2026-11-11; they
+    /// were semibold Ink, which outweighed the text).
+    static let markWeight = Font.Weight.medium
     /// `text-[15px] leading-relaxed`: the answer and the note.
     static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
     static let answerLineSpacing: CGFloat = 6
@@ -555,18 +563,18 @@ private struct RowAnswer: View {
     }
 }
 
-/// The row's mark symbols, drawn the same on the row and in its peek: a tag in its mark colour
-/// when on (the crown filled), else Ink; the star gold when on (`StarMark`); the chevron in Icon
-/// Muted.
+/// The row's mark symbols, drawn the same on the row and in its peek, as the filter row and the
+/// card draw them: a tag in its mark colour when on (the crown filled), else Icon Muted; the star
+/// gold when on (`StarMark`), else Icon Muted; the chevron in Icon Muted.
 @MainActor private enum RowMarks {
     static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
         return ui.icon.image(filled: on && ui.filled)
-            .foregroundStyle(on ? Color(ui.mark) : .ink)
+            .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
     }
 
     static func star(on: Bool) -> some View {
-        StarMark(on: on).foregroundStyle(.ink)
+        StarMark(on: on, offStyle: AnyShapeStyle(Color.iconMuted))
     }
 
     /// lucide ChevronRight at a 1.75 stroke (regular), 22 pt beside the 28 pt marks.
@@ -653,8 +661,9 @@ private struct QuickOpenPeek: View {
 }
 
 /// One of the row's 44 pt buttons, and the question card's: a mark (a toggle, with its pressed
-/// state), Open or Ask Coach. A pressed mark is a little larger (`markGrow`) and its symbol fills in
-/// with the system's replace effect.
+/// state), Open or Ask Coach. A pressed mark is a little larger (`markGrow`, none with Reduce
+/// Motion) and its symbol fills in with the system's replace effect; each press of a mark ticks
+/// once (a selection haptic), on the rows and the card alike.
 struct MarkButton<Icon: View>: View {
     let label: String
     let tooltip: String
@@ -663,8 +672,14 @@ struct MarkButton<Icon: View>: View {
     let action: () -> Void
     @ViewBuilder let icon: () -> Icon
 
+    /// The student's presses of a mark, so a change made elsewhere (a pull, a menu) never ticks here.
+    @State private var presses = 0
+
     var body: some View {
-        Button(action: action) {
+        Button {
+            if toggle != nil { presses += 1 }
+            action()
+        } label: {
             icon()
                 .contentTransition(.symbolEffect(.replace))
                 .markGrow(pressed: toggle == true)
@@ -672,6 +687,7 @@ struct MarkButton<Icon: View>: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.borderless)
+        .sensoryFeedback(.selection, trigger: presses)
         .help(tooltip)
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityAddTraits(toggle == nil ? [] : toggle == true ? [.isToggle, .isSelected] : .isToggle)

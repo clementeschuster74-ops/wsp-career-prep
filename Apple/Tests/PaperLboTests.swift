@@ -111,9 +111,8 @@ struct PaperLboTests {
     }
 
     @Test func savedDraftsRoundTripAndRejectBadSaves() throws {
-        let suite = "PaperLboTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
 
         #expect(PaperLbo.readDraft(from: defaults) == PaperLbo.newDraft())
         #expect(PaperLbo.newDraft().caseId == "baseline")

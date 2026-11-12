@@ -150,9 +150,8 @@ import Testing
     /// it on the place and type of the screen above it, as the web's Back (`openStart`) does. One
     /// level down, the AI Coach tab (`goToStart`) and another destination's Back leave them.
     @Test func aBackOntoTheCoachStartRemembersThePlace() throws {
-        let name = "RouterTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let (defaults, name) = makeSuite()
+        defer { removeSuite(name) }
         let router = Router(defaults: defaults)
         let saved = { [defaults.string(forKey: "coach-tab"), defaults.string(forKey: "coach-session-type")] }
 

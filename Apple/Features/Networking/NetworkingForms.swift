@@ -21,8 +21,8 @@ struct CrmFormSheet: View {
 
     var body: some View {
         switch form {
-        case .contact(let id, let firmId): CrmContactForm(id: id, firmId: firmId, screen: screen)
-        case .firm(let id): CrmFirmForm(id: id, screen: screen)
+        case .contact(let id, let firmId, let firmName): CrmContactForm(id: id, firmId: firmId, firmName: firmName, screen: screen)
+        case .firm(let id, let name): CrmFirmForm(id: id, name: name, screen: screen)
         case .activity(let id, let contactId): CrmActivityForm(id: id, contactId: contactId, screen: screen)
         case .followUp(let id, let contactId): CrmFollowUpForm(id: id, contactId: contactId, screen: screen)
         case .draft(let contactId): CrmDraftSheet(contactId: contactId, screen: screen)
@@ -154,18 +154,28 @@ private struct CrmContactForm: View {
     @State private var jobs = ResumeSavedJobs.shared
     @Environment(\.dismiss) private var dismiss
 
-    init(id: String, firmId: String, screen: CrmScreen) {
+    init(id: String, firmId: String, firmName: String = "", screen: CrmScreen) {
         self.screen = screen
         let start = CrmStore.shared.contact(id) ?? CrmContact(firmId: firmId)
         initial = start
         _row = State(initialValue: start)
-        _firmChoice = State(initialValue: start.firmId)
+        // A firm from the Applications tracker: the saved firm of that name, else a new one that
+        // is added when the contact is saved (as a directory firm is).
+        let name = firmName.trimmed
+        let match = name.isEmpty ? nil : CrmStore.shared.data.firms.first { !$0.archived && $0.name.lowercased() == name.lowercased() }
+        let choice = match?.id ?? (name.isEmpty ? start.firmId : Self.newChoice)
+        newFirm = match == nil ? name : ""
+        initialChoice = choice
+        _firmChoice = State(initialValue: choice)
         self.id = id
     }
 
     private let id: String
+    private let newFirm: String
+    private let initialChoice: String
+    private static let newChoice = "new"
 
-    private var changed: Bool { row != initial || firmChoice != initial.firmId }
+    private var changed: Bool { row != initial || firmChoice != initialChoice }
 
     var body: some View {
         CrmFormScaffold(title: id.isEmpty ? "Add contact" : "Edit contact", saveTitle: "Save", changed: changed,
@@ -213,7 +223,7 @@ private struct CrmContactForm: View {
     /// Prep Cyan on Brand Soft, each group under its heading (as CrmContactPicker's SelectRow).
     private var firmPicker: some View {
         let saved = store.data.firms.filter { !$0.archived || $0.id == initial.firmId }
-        let names = Set(saved.map { $0.name.lowercased() })
+        let names = Set(saved.map { $0.name.lowercased() } + [newFirm.lowercased()])
         let indexed = Array(screen.directory.firms.enumerated())
         var items: [ActionMenuItem] = []
         var labels: [String: String] = ["": "No firm linked"]
@@ -225,6 +235,7 @@ private struct CrmContactForm: View {
         for (index, firm) in saved.enumerated() {
             add(firm.name, firm.id, heading: index == 0 ? "Your firms" : nil, startsGroup: index == 0)
         }
+        if !newFirm.isEmpty { add(newFirm, Self.newChoice, startsGroup: true) }
         if !initial.firmId.isEmpty, !saved.contains(where: { $0.id == initial.firmId }) {
             add("Unavailable link — select a replacement", initial.firmId, startsGroup: true)
         }
@@ -244,6 +255,10 @@ private struct CrmContactForm: View {
             if firmChoice.hasPrefix("directory:"), let index = Int(firmChoice.dropFirst(10)), screen.directory.firms.indices.contains(index) {
                 let entry = screen.directory.firms[index]
                 saved = try store.saveContact(next, directoryFirm: (entry.name, entry.type, entry.website))
+            } else if firmChoice == Self.newChoice {
+                // The directory's type and website when it knows the firm, else a new firm's defaults.
+                let entry = screen.directory.firms.first { $0.name.lowercased() == newFirm.lowercased() }
+                saved = try store.saveContact(next, directoryFirm: (newFirm, entry?.type ?? CrmFirm().type, entry?.website ?? ""))
             } else {
                 next.firmId = firmChoice
                 saved = try store.save(next, in: \.contacts)
@@ -268,10 +283,10 @@ private struct CrmFirmForm: View {
     @State private var error = ""
     @Environment(\.dismiss) private var dismiss
 
-    init(id: String, screen: CrmScreen) {
+    init(id: String, name: String = "", screen: CrmScreen) {
         self.id = id
         self.screen = screen
-        let start = CrmStore.shared.firm(id) ?? CrmFirm()
+        let start = CrmStore.shared.firm(id) ?? CrmFirm(name: name)
         initial = start
         _row = State(initialValue: start)
     }
@@ -449,8 +464,8 @@ private struct CrmDraftSheet: View {
                         .accessibilityHint("Nothing is sent from here. Copy the message or open it in your mail app, then log it as sent.")
                 }
                 Section {
-                    Button { copy() } label: { Label("Copy", systemImage: "doc.on.doc") }
-                    Button { openMail(contact) } label: { Label("Open in mail app", systemImage: "envelope") }
+                    Button { copy() } label: { Label("Copy", icon: "lucide.copy") }
+                    Button { openMail(contact) } label: { Label("Open in mail app", icon: "lucide.mail") }
                     Button { logSent() } label: { Label("Log as sent", icon: "lucide.check") }
                         .disabled(subject.trimmed.isEmpty)
                     Button("Discard", role: .destructive) { confirmingDiscard = true }

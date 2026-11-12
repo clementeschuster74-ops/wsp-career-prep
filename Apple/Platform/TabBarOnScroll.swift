@@ -3,6 +3,7 @@ import SwiftUI
 // iPhone: scrolling down a long page hides the tab bar entirely, so the page has the whole screen;
 // scrolling back up, or reaching the top, brings it back (owner, 2026-10-23: "remove the bottom
 // bar" as the page scrolls; the system's minimized bar left a button floating over the page).
+// Never under VoiceOver, whose swipes scroll the page without the student seeing the bar go.
 // iPad and the Mac have a sidebar and no tab bar.
 
 /// When the bar hides and shows, as plain values.
@@ -40,6 +41,7 @@ extension View {
 private struct TabBarOnScroll: ViewModifier {
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var hidden = false
     @State private var turn: CGFloat = 0
 
@@ -51,7 +53,8 @@ private struct TabBarOnScroll: ViewModifier {
                 guard next.hidden != hidden else { return }
                 withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) { hidden = next.hidden }
             }
-            .tabBarHidden(!regular && hidden)
+            // Under VoiceOver the bar stays: a scroll it can't see shouldn't take the tabs away.
+            .tabBarHidden(!regular && hidden && !voiceOver)
     }
 }
 #endif

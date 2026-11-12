@@ -10,14 +10,6 @@ import Testing
 /// UserDefaults suite, never the real one.
 @MainActor
 struct ApplicationsStoreTests {
-    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
-    private func withSuite(_ body: (UserDefaults) throws -> Void) rethrows {
-        let name = "ApplicationsStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        try body(defaults)
-    }
-
     /// The web test's `draft`.
     private let draft = ApplicationDraft(
         firm: "Goldman Sachs", program: .sa2028, role: "Investment Banking Summer Analyst", stage: .applied,

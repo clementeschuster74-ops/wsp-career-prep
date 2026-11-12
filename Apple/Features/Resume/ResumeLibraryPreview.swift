@@ -115,8 +115,7 @@ struct ResumeLibraryPreview: View {
                     Text(actualSize ? "Fit width" : "Actual size")
                 }
             } icon: {
-                // The web's corner-arrows glyph has no symbol yet; the system's matches it.
-                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                Image(icon: "lucide.maximize-2")
             }
         }
         .pillButton(.quiet)

@@ -230,6 +230,9 @@ struct LevelBarItem: View {
     let report: Readiness.Report
 
     @State private var open = false
+    /// The bar grows with the words beside it (the bar's text grows less than the page's), up to
+    /// half again, so at the largest sizes it isn't a stub beside them and still leaves the bar room.
+    @ScaledMetric(relativeTo: .subheadline) private var barWidth: CGFloat = 32
 
     var body: some View {
         let line = HomeRules.levelLine(report)
@@ -248,7 +251,7 @@ struct LevelBarItem: View {
                     .fixedSize()
                 ProgressView(value: share)
                     .progressViewStyle(MeterStyle(track: Color.progress.opacity(0.18), height: 8, fill: .progress))
-                    .frame(width: 32)
+                    .frame(width: min(barWidth, 48))
                 if let next {
                     Text(verbatim: next)
                         .font(.inter(.medium, size: 15, relativeTo: .subheadline))
@@ -263,6 +266,11 @@ struct LevelBarItem: View {
         .buttonStyle(.plain)
         // Its whole width: the bar would otherwise squeeze it and cut the name.
         .fixedSize()
+        // A bar item keeps its default size at larger text sizes, as the profile's and the system's
+        // do (a long press shows it large): grown, the four pushed the profile into the system's
+        // overflow button.
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .accessibilityShowsLargeContentViewer { Text(verbatim: line.label) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(line.label)
         .accessibilityHint("Shows how your level is worked out")
@@ -289,16 +297,8 @@ struct WeeklyGoalBarItem: View {
             editing = true
         } label: {
             HStack(spacing: 6) {
-                ZStack {
-                    Circle().stroke(Color.ink.opacity(0.12), lineWidth: 4)
-                    Circle()
-                        .trim(from: 0, to: part)
-                        .stroke(reached ? Color.progress : Color.meter, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .opacity(part > 0 ? 1 : 0)
-                }
-                .frame(width: 24, height: 24)
-                .animation(reduceMotion ? nil : Motion.control, value: part)
+                WeeklyRing(part: part, reached: reached, size: 24, lineWidth: 4)
+                    .animation(reduceMotion ? nil : Motion.control, value: part)
                 Text(verbatim: "\(done)/\(goal)")
                     .font(.inter(.bold, size: 17, relativeTo: .headline))
                     .monospacedDigit()
@@ -311,6 +311,10 @@ struct WeeklyGoalBarItem: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .accessibilityShowsLargeContentViewer {
+            Text(verbatim: "Weekly goal, \(GoalRing.sentence(done: done, goal: goal))")
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Weekly goal, \(GoalRing.sentence(done: done, goal: goal))")
         .accessibilityValue(WeekDots.summary(Activity.weekByDay(progress)))
@@ -319,6 +323,27 @@ struct WeeklyGoalBarItem: View {
         .sheet(isPresented: $editing) {
             WeeklyGoalSheet(progress: progress)
         }
+    }
+}
+
+/// The week's ring, filled to `part`: Meter while the goal is ahead, Progress Green once reached. The
+/// bar's, the drill result's and the goal moment's (ProgressMoments.swift).
+struct WeeklyRing: View {
+    let part: Double
+    let reached: Bool
+    let size: CGFloat
+    let lineWidth: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color.ink.opacity(0.12), lineWidth: lineWidth)
+            Circle()
+                .trim(from: 0, to: part)
+                .stroke(reached ? Color.progress : Color.meter, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .opacity(part > 0 ? 1 : 0)
+        }
+        .frame(width: size, height: size)
     }
 }
 

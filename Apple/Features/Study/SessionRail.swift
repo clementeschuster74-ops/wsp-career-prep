@@ -158,7 +158,7 @@ struct SessionRailButton: View {
                 .textStyle(.label)
                 .monospacedDigit()
                 .foregroundStyle(.inkStrong)
-                .contentTransition(.numericText())
+                .rollingNumber()
                 .motion(Motion.control, value: n)
         }
         .accessibilityLabel(label)

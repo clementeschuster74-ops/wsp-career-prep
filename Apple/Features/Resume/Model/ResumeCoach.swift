@@ -45,12 +45,12 @@ final class ResumeCoach {
             }
         }
 
-        /// The web's hand, shield and lock glyphs have no symbols yet; the system's match them.
+        /// The web's hand, shield and lock glyphs.
         var symbol: String {
             switch self {
-            case .ask: "hand.raised"
-            case .auto: "checkmark.shield"
-            case .readOnly: "lock"
+            case .ask: "lucide.hand"
+            case .auto: "lucide.shield-check"
+            case .readOnly: "lucide.lock"
             }
         }
     }
@@ -171,6 +171,15 @@ final class ResumeCoach {
         let first = Chat.new()
         chats = [first]
         activeChatID = first.id
+        Self.live.add(self)
+    }
+
+    /// The open editors' coaches, so the shell's flush can save their chats, unsent draft included.
+    private static let live = NSHashTable<ResumeCoach>.weakObjects()
+
+    /// Saves every open editor's chats (the shell's scene-phase flush).
+    static func saveOpen() {
+        for coach in live.allObjects { coach.save() }
     }
 
     // MARK: Chats (coachArchive, startCoachConversation, selectCoachConversation)
@@ -743,7 +752,7 @@ final class ResumeCoach {
     // MARK: App actions (executeCoachAppAction)
 
     static let views = [
-        "resume": "Resume", "coach": "Coach", "design": "Design", "preview": "Preview", "review": "Review",
+        "resume": "Edit", "coach": "Coach", "design": "Design", "preview": "Preview", "review": "Review",
         "document": "document editor", "library": "resume library", "jobs": "Jobs", "contacts": "Contacts",
         "firms": "Firms", "follow-ups": "Follow-ups", "settings": "Coach settings", "history": "chat history",
         "versions": "version history", "download": "download formats",

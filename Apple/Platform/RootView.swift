@@ -92,6 +92,14 @@ struct RootView: View {
     static func flushStores() {
         ProgressStore.shared.flush()
         ChatStore.shared.flush()
+        // Resume's stores once this run has opened them; the open editors' Coach chats, with
+        // their unsent drafts, are saved first.
+        if ResumeLibrary.opened {
+            ResumeCoach.saveOpen()
+            ResumeLibrary.shared.flush()
+            ResumeChatStore.shared.flush()
+            ResumeSavedJobs.shared.flush()
+        }
     }
 }
 
