@@ -200,7 +200,7 @@ function Overview() {
             Where you stand this week sits in a narrow rail at the right. The step's card takes
             the height the rail leaves over, so both columns end on one line. Narrower, the rail
             goes under; on a phone, one column in that order. */}
-        <div className="mt-3 grid gap-3 @4xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
+        <div className="home-tiles mt-3 grid gap-3 @4xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
           <div className="grid min-w-0 gap-3 @4xl:grid-rows-[1fr_auto]">
             <NextStep
               stage={here}
@@ -260,7 +260,8 @@ function useFitZoom(
     // step or two rather than going back and forth between two sizes.
     const fit = (grow: boolean) => {
       const last = first.lastElementChild
-      if (!last) return
+      // A date form open in Upcoming runs the rail longer for a moment; the page keeps its zoom
+      if (!last || first.querySelector('[data-dates-form]')) return
       // Rects are as drawn, so the cards' own height is theirs divided by the zoom they're at
       const top = el.getBoundingClientRect().top + window.scrollY
       const cards = (last.getBoundingClientRect().bottom + window.scrollY - top) / zoom
@@ -276,7 +277,14 @@ function useFitZoom(
     }
     const resized = () => fit(true)
     resized()
-    const frameWatch = new ResizeObserver(resized)
+    // The frame's height follows the cards (and so the zoom), so only its width counts as a resize;
+    // reacting to its height made a new zoom grow it, shrink it and grow it again, without end
+    let frameWidth = frame.clientWidth
+    const frameWatch = new ResizeObserver(() => {
+      if (frame.clientWidth === frameWidth) return
+      frameWidth = frame.clientWidth
+      resized()
+    })
     frameWatch.observe(frame)
     const cardsWatch = new ResizeObserver(() => fit(false))
     cardsWatch.observe(first)
