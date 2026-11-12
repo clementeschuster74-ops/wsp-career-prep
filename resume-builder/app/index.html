@@ -776,6 +776,24 @@
         <button type="submit" class="primary full">Move item</button>
       </form>
     </dialog>
+    <dialog id="write-ai-dialog" class="resume-dialog" aria-labelledby="write-ai-title" aria-describedby="write-ai-target">
+      <div class="dialog-shell write-ai-shell">
+        <header>
+          <div>
+            <h2 id="write-ai-title" tabindex="-1">Write with AI</h2>
+            <p id="write-ai-target"></p>
+          </div>
+          <button id="write-ai-close" type="button" class="quiet icon-button" aria-label="Close Write with AI" title="Close Write with AI"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+        </header>
+        <div class="write-ai-again">
+          <label class="field" for="write-ai-instruction"><span>What should change? (optional)</span><input id="write-ai-instruction" type="text" autocomplete="off" maxlength="1000" /></label>
+          <button id="write-ai-again" type="button" class="secondary">Rewrite again</button>
+        </div>
+        <p id="write-ai-progress" class="inline-status" role="status" aria-live="polite"></p>
+        <div id="write-ai-rows" class="write-ai-rows"></div>
+        <footer><button id="write-ai-cancel" type="button" class="secondary">Cancel</button><button id="write-ai-apply" type="button" class="primary" disabled>Use 0 rewrites</button></footer>
+      </div>
+    </dialog>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="resume-drop-indicator" hidden aria-hidden="true"></div>
     <div id="resume-drag-label" hidden aria-hidden="true"></div>

@@ -319,3 +319,31 @@ valued = lambda r: (r["sections"].append(skills_section("Deal Skills", "Valuatio
                     first_bullet(r).update(text="Supported valuation work for two sell-side clients"))
 hit = finding(edited(valued, DEMOS["demo-03-brandon-mills"]), "unbacked-skills")
 assert "DCF" in hit["problem"] and "LBO" in hit["problem"] and "Valuation" not in hit["problem"], hit
+# Plurals and deal bullets back a listed concept: "DCFs" in a bullet, or an LBO bullet under a deal, isn't padding.
+deal = lambda text: {"id": "tx-deal", "type": "transaction", "title": "Sale of a regional distributor | $200 million", "hidden": False,
+                     "bullets": [{"id": "tx-deal-b1", "type": "bullet", "text": text, "level": 0, "hidden": False}]}
+work_section = lambda r: next(s for s in r["sections"] if s["type"] == "experience")
+plural = lambda r: (r["sections"].append(skills_section("Deal Skills", "DCF")), first_bullet(r).update(text="Built DCFs for two sell-side clients"))
+in_deal = lambda r: (r["sections"].append(skills_section("Deal Skills", "LBO")), work_section(r)["entries"].append(deal("Built the LBO model for the sponsor buyer")))
+for change, name in ((plural, "DCF"), (in_deal, "LBO")):
+    assert all(name not in f["problem"] for f in edited(change, DEMOS["demo-03-brandon-mills"])["findings"] if f["rule"] == "unbacked-skills"), name
+
+# A heading in capitals beside headings that aren't costs its points; a capitalized deal-list label too. Two headings that
+# don't match hold the score, and the ring, to 59 (below a critical problem's 79), with a note that says why.
+capitals = set_field("sec-skills", "title", "SKILLS AND INTERESTS")
+label = lambda r: node(r, "sec-professional")["entries"].append(dict(deal("x"), id="tx-label", title="SELECTED TRANSACTION EXPERIENCE", bullets=[]))
+one, hit = flags(capitals, "heading-case", "structure", node_id="sec-skills")
+assert "“Skills and Interests”" in hit["problem"] and hit["field"] == "title" and one["ceiling"] is None, (hit, one["ceiling"])
+assert finding(edited(label), "heading-case")["nodeId"] == "tx-label"
+assert "heading-case" not in {f["rule"] for f in edited(lambda r: [s.update(title=s["title"].upper()) for s in r["sections"]])["findings"]}  # all in capitals match
+assert "heading-case" not in {f["rule"] for f in edited(lambda r: ([s.update(title=s["title"].upper()) for s in r["sections"]], label(r)))["findings"]}  # a capitalized label matches them too
+assert "heading-case" not in {f["rule"] for f in edited(set_field("sec-skills", "title", "LBO / DCF / M&A"))["findings"]}  # all acronyms: nothing to rewrite
+assert "“Selected SPAC and EBITDA Work”" in finding(edited(set_field("sec-skills", "title", "SELECTED SPAC AND EBITDA WORK")), "heading-case")["problem"]
+two = edited(lambda r: (capitals(r), label(r)))
+assert two["ceiling"] == ALMOST - 1 and two["score"] <= ALMOST - 1, two["score"]
+assert ring_score(run.ats, two)["score"] == ALMOST - 1 and ring_score(run.ats, two)["note"] == "Held to 59: “SKILLS AND INTERESTS” and “SELECTED TRANSACTION EXPERIENCE” don't match the rest of the page. Fix them first."
+both = edited(lambda r: (capitals(r), label(r), node(r, PERSONAL).update(email="")))
+assert both["ceiling"] == ALMOST - 1 and "don't match the rest of the page" in ring_score(run.ats, both)["note"]
+critical_only = edited(set_field(PERSONAL, "email", ""))
+assert critical_only["ceiling"] == NAILED - 1 and "by a critical problem" in ring_score(run.ats, critical_only)["note"]
+print("heading checks passed")

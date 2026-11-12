@@ -300,8 +300,8 @@
     },
     {
       "path": "resume/ats_score.py",
-      "sourceSha256": "e6de9f157d1d00d5bae52c9b3ca134ab1e84322d1473f7a04a68f35b1c7998bc",
-      "packagedSha256": "e6de9f157d1d00d5bae52c9b3ca134ab1e84322d1473f7a04a68f35b1c7998bc"
+      "sourceSha256": "66db9b31760bd3324f631bbf064d4fb441152e7a792e7fa0afcdf22e1274b58c",
+      "packagedSha256": "66db9b31760bd3324f631bbf064d4fb441152e7a792e7fa0afcdf22e1274b58c"
     },
     {
       "path": "resume/resume_import.py",
@@ -320,8 +320,8 @@
     },
     {
       "path": "resume/banker_score.py",
-      "sourceSha256": "c8f2df28fd0bc1ab4165a72b921da2996486112af674230fb1e2556d0670340a",
-      "packagedSha256": "c8f2df28fd0bc1ab4165a72b921da2996486112af674230fb1e2556d0670340a"
+      "sourceSha256": "9cbcd44d3a5b7d945a25621d13f9444196a94a8704c08c702c34c89a9689ced5",
+      "packagedSha256": "9cbcd44d3a5b7d945a25621d13f9444196a94a8704c08c702c34c89a9689ced5"
     },
     {
       "path": "resume/quality_review.py",

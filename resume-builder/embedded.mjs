@@ -26,6 +26,18 @@ window.fetch = (input, options) => {
   return nativeFetch(input, options)
 }
 
+// The Resume rail opens at 456px (app.js's default is 380px), so section titles keep one line beside
+// their row actions and a long Role ("Investment Banking Summer Analyst, Industrials Group") fits. This runs before app.js reads the layout; a width the student
+// already has (dragged or saved) stays theirs.
+try {
+  const layoutKey = 'ai-resume-builder:layout:v1'
+  const layout = JSON.parse(localStorage.getItem(layoutKey) || 'null')
+  if (!Number.isFinite(layout?.editor))
+    localStorage.setItem(layoutKey, JSON.stringify({ ...layout, editor: 456 }))
+} catch {
+  /* Layout preferences are optional. */
+}
+
 const parentOrigin = document.referrer ? new URL(document.referrer).origin : null
 const allowedOrigins = new Set([location.origin, 'http://127.0.0.1:5188', 'null'])
 const targetOrigin = parentOrigin && parentOrigin !== 'null' ? parentOrigin : '*'
@@ -534,4 +546,79 @@ if (copilot && proposalList) {
     event.preventDefault()
     replace.click()
   })
+}
+
+// Resume score parts under 60% of their points read in Shaky amber (embedded.css); the markup gives
+// the points only as text ("6 / 16"), and full marks already carry data-full.
+const scoreParts = document.getElementById('review-score-parts')
+if (scoreParts) {
+  const markLowParts = () => {
+    for (const row of scoreParts.querySelectorAll('.ats-parts > div')) {
+      const [earned, total] = (
+        row.querySelector('.ats-points')?.textContent.match(/\d+(?:\.\d+)?/g) ?? []
+      ).map(Number)
+      row.toggleAttribute('data-low', total > 0 && earned / total < 0.6)
+    }
+  }
+  new MutationObserver(markLowParts).observe(scoreParts, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  })
+  markLowParts()
+}
+
+// The rail's section icon (embedded.css) reads its kind from the entries' markup; leadership is an
+// experience section by type, told apart only by its title, as the Resume score's own check does.
+const editorSections = document.getElementById('editor-sections')
+if (editorSections) {
+  const tagLeadership = () => {
+    for (const row of editorSections.querySelectorAll(':scope > .section-editor-row')) {
+      const title =
+        row.querySelector(':scope > details > summary > strong')?.firstChild?.textContent ?? ''
+      row.toggleAttribute(
+        'data-wsp-leadership',
+        /leadership|activit|extracurricular|volunteer|involvement/i.test(title),
+      )
+    }
+  }
+  // A paired field whose value would be cut in a half-row input takes the whole row (.field-wide in
+  // embedded.css). Measured against the narrower half-row column, never its current width, so a
+  // field can't flip back and forth; DOM and tab order stay as they are.
+  const measure = document.createElement('canvas').getContext('2d')
+  const widenFields = () => {
+    for (const grid of editorSections.querySelectorAll('.field-grid.two')) {
+      if (grid.closest('.personal-editor') || !grid.clientWidth) continue
+      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0
+      const half = (grid.clientWidth - gap) / 2.2
+      for (const input of grid.querySelectorAll(':scope > .field > input')) {
+        const style = getComputedStyle(input)
+        measure.font = style.font
+        const room =
+          half -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight) -
+          parseFloat(style.borderLeftWidth) -
+          parseFloat(style.borderRightWidth)
+        input.parentElement.classList.toggle(
+          'field-wide',
+          measure.measureText(input.value).width > room,
+        )
+      }
+    }
+  }
+  let widenFrame = 0
+  const widenSoon = () => {
+    cancelAnimationFrame(widenFrame)
+    widenFrame = requestAnimationFrame(widenFields)
+  }
+  new MutationObserver(() => {
+    tagLeadership()
+    widenSoon()
+  }).observe(editorSections, { childList: true, subtree: true, characterData: true })
+  new ResizeObserver(widenSoon).observe(editorSections)
+  editorSections.addEventListener('input', widenSoon)
+  editorSections.addEventListener('toggle', widenSoon, true)
+  tagLeadership()
+  widenSoon()
 }
