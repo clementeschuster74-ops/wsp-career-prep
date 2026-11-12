@@ -92,7 +92,7 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
             ScreenControls { trailing }
         }
         if let newConversation, mode != .ask {
-            NewConversationItem(action: newConversation, spaced: hasTrailing)
+            NewConversationItem(action: { newConversation() }, spaced: hasTrailing)
         }
     }
 }

@@ -56,7 +56,6 @@ struct CoachStartView: View {
 
     @AppStorage(CoachMode.coachTab.key) private var tab: CoachMode.CoachTab = CoachMode.coachTab.fallback
     @AppStorage(CoachMode.sessionType.key) private var type: CoachMode.SessionType = CoachMode.sessionType.fallback
-    @State private var draft = ""
     @State private var notice = ""
     @State private var picking = false
     @State private var importing = false
@@ -97,6 +96,7 @@ struct CoachStartView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.shellNewConversation) private var newConversation
     @Environment(ChatModel.self) private var chat
+    @Environment(DraftStore.self) private var drafts
     #if os(iOS)
     @Environment(\.openCoachDrawer) private var openDrawer
     #endif
@@ -108,6 +108,15 @@ struct CoachStartView: View {
         case .mock: return .mock
         }
     }
+
+    /// The unsent text, the student's work: kept in `DraftStore` through a tab switch and a
+    /// relaunch, cleared by sending and by New conversation.
+    private var draft: String {
+        get { drafts[Self.draftKey] }
+        nonmutating set { drafts[Self.draftKey] = newValue }
+    }
+
+    static let draftKey = "coach-start"
 
     private var text: String {
         (speech.listening ? speech.transcript : draft).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -150,6 +159,12 @@ struct CoachStartView: View {
                 .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
                 .padding(.horizontal, gutter)
                 .frame(maxWidth: .infinity, alignment: .top)
+                #if os(iOS)
+                // A tap off the composer lets the field go, as a swipe down does, so the tab bar
+                // returns; the starters and switch are buttons and keep their own taps.
+                .contentShape(.rect)
+                .onTapGesture { field = false }
+                #endif
             }
             .onScrollGeometryChange(for: CGFloat.self) { $0.visibleHeight } action: { old, height in
                 viewport = max(0, height)
@@ -182,7 +197,7 @@ struct CoachStartView: View {
             if tab == .chat {
                 TemporaryChatItem(on: chat.temporary) { chat.setTemporary(!chat.temporary) }
             } else if let newConversation {
-                NewConversationItem(action: newConversation)
+                NewConversationItem(action: { newConversation() })
             }
             #if os(iOS)
             // iPhone: ChatGPT's sidebar button, opening the Chats drawer; iPad and Mac have the
@@ -204,6 +219,9 @@ struct CoachStartView: View {
         .task {
             if focusComposer, !focusUsed {
                 focusUsed = true
+                // New conversation remounts this screen with `focusComposer` (AppShell
+                // `startConversation`): it starts with no unsent text.
+                draft = ""
                 // The web focuses on the next frame, once the remounted composer is in place.
                 await Task.yield()
                 focusField()
@@ -212,15 +230,15 @@ struct CoachStartView: View {
             try? await Task.sleep(for: .milliseconds(400))
             rise = false
         }
-        // Leaving is the web's unmount: the mic stops, and coming back starts fresh on the
-        // remembered tab and type.
+        // Leaving is the web's unmount, except for the typed text, which stays (the student's work;
+        // the web drops it): the mic stops, and coming back starts on the remembered tab and type,
+        // with no file or question attached.
         .onDisappear {
             speech.stop()
             field = false
             rise = true
             visit += 1
             greeting = Int.random(in: 0..<5)
-            draft = ""
             notice = ""
             picking = false
             attached = nil
@@ -389,7 +407,10 @@ struct CoachStartView: View {
                 case .ask:
                     field = false
                     CoachMode.inPlace { bridge.openCoach(.voice) }
-                case .mock: CoachMode.openMockSetup(message: text.isEmpty ? nil : text, voice: true, router: router)
+                case .mock:
+                    // The typed message goes with it, so it is sent.
+                    if !text.isEmpty { draft = "" }
+                    CoachMode.openMockSetup(message: text.isEmpty ? nil : text, voice: true, router: router)
                 case .study: break
                 }
             },
@@ -480,7 +501,10 @@ struct CoachStartView: View {
         // A send that opens another screen lets go of the field first: a focus left set while the
         // Chat is pushed came back stale, and the next tap raised the keyboard without its inset
         // (P-85). A notice keeps the student typing here.
-        if case .notice = outcome {} else { field = false }
+        if case .notice = outcome {} else {
+            field = false
+            draft = ""
+        }
         switch outcome {
         case .notice(let message):
             notice = message
@@ -760,4 +784,5 @@ struct ActionRow: View {
     .environment(GoalsStore(defaults: nil))
     .environment(LearnerStore(defaults: nil))
     .environment(AppearanceStore(defaults: nil))
+    .environment(DraftStore(defaults: nil))
 }

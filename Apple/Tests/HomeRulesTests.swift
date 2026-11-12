@@ -195,7 +195,9 @@ struct HomeRulesTests {
     /// placement test a route; both land on Home and its test. The new screens round-trip too.
     @MainActor @Test func savedPlacesFromBeforeHomeStillDecode() throws {
         #expect(Page(rawValue: "report-card") == .progress)
-        let router = Router(defaults: UserDefaults(suiteName: "HomeRulesTests")!)
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
+        let router = Router(defaults: defaults)
         router.page = .progress
         router.paths[.progress] = [.placementTest(new: true), .yourPath(stage: "core"), .achievements]
         let place = DeepLinks.Place(router)
@@ -218,5 +220,24 @@ struct HomeRulesTests {
         #expect(HomeRules.readable("Then BEH-3.", title: { titles[$0] }) == "Then “Why investment banking?”.")
         #expect(HomeRules.readable("Retry ACC-99 next.", title: { titles[$0] }) == "Retry ACC-99 next.")
         #expect(HomeRules.readable("No numbers here.", title: { titles[$0] }) == "No numbers here.")
+    }
+
+    // MARK: By topic
+
+    /// Every topic in the bundled catalog (every role's list is drawn from it) has a glyph of its
+    /// own, none shared, and none falls back to the open book.
+    @Test func everyTopicHasItsOwnIcon() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let topics = catalog.chapters.map(\.name)
+        #expect(!topics.isEmpty)
+        for topic in topics {
+            #expect(TopicIcon.byTopic[topic] != nil, "no icon for \(topic)")
+        }
+        let roleTopics = Set(Curriculum.ROLES.flatMap { Curriculum.technicalChaptersFor($0, in: catalog) })
+        #expect(roleTopics.isSubset(of: Set(topics)))
+        #expect(Set(TopicIcon.byTopic.values).count == TopicIcon.byTopic.count)
+        #expect(!TopicIcon.byTopic.values.contains("book-open"))
+        #expect(TopicIcon.name("Accounting") == "lucide.receipt-text")
+        #expect(TopicIcon.name("Not a topic") == "lucide.book-open")
     }
 }

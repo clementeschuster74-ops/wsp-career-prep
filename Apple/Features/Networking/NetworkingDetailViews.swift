@@ -148,7 +148,7 @@ private struct CrmContactDetail: View {
             Section("Conversation history") {
                 if !contact.archived {
                     Button { screen.present(.draft(contactId: id), in: store) } label: {
-                        Label(draft == nil ? "Draft email" : "Edit draft", systemImage: "envelope")
+                        Label(draft == nil ? "Draft email" : "Edit draft", icon: "lucide.mail")
                     }
                     .disabled(contact.email.isEmpty)
                     if contact.email.isEmpty {
@@ -225,7 +225,7 @@ private struct CrmContactDetail: View {
         .frame(minHeight: 44)
         .swipeActions(edge: .leading) {
             if due {
-                Button { screen.present(.draft(contactId: id), in: store) } label: { Label("Draft email", systemImage: "envelope") }.tint(.brand)
+                Button { screen.present(.draft(contactId: id), in: store) } label: { Label("Draft email", icon: "lucide.mail") }.tint(.brand)
             }
         }
     }
@@ -390,7 +390,7 @@ private struct CrmFollowUpDetail: View {
                 }
                 if canDraft {
                     Button { screen.present(.draft(contactId: task.contactId), in: store) } label: {
-                        Label(store.draft(for: task.contactId) == nil ? "Draft email" : "Edit draft", systemImage: "envelope")
+                        Label(store.draft(for: task.contactId) == nil ? "Draft email" : "Edit draft", icon: "lucide.mail")
                     }
                 }
             }

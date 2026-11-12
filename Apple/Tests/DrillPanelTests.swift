@@ -78,7 +78,7 @@ import Testing
         let drafts = DraftStore(defaults: nil)
         let speech = FakeSpeech()
         let voice = FakeVoice()
-        let suite = "DrillPanelTests-\(UUID().uuidString)"
+        let suite = makeSuite().1
         var ai = DrillPanelTests.offline()
 
         var defaults: UserDefaults { UserDefaults(suiteName: suite)! }
@@ -89,7 +89,7 @@ import Testing
                 speech: speech, voice: voice, ai: ai, defaults: defaults, voiceAvailable: true)
         }
 
-        func clean() { UserDefaults().removePersistentDomain(forName: suite) }
+        func clean() { removeSuite(suite) }
     }
 
     /// No AI here (every call fails, the Coach doesn't answer), so this is the rule-based flow, as

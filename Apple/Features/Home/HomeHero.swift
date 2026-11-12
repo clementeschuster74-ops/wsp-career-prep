@@ -7,8 +7,8 @@ import SwiftUI
 // interview on what's left of the stage. What else to do (the web's "Or instead") is Up next. The AI's reason isn't shown (the
 // web's choice).
 //
-// Native touches: one accessibility name per button, Dynamic Type that wraps every line (the picture
-// goes under the name), the AI's pick asked once per change, a second after it settles.
+// Native touches: one accessibility name per button, Dynamic Type that wraps every line (no picture
+// at accessibility sizes), the AI's pick asked once per change, a second after it settles.
 
 extension ReadyPath.StageId {
     /// The stage's Phosphor glyph (stages.ts `STAGE_ICON`); Your Story is a plain person, since a
@@ -88,12 +88,10 @@ struct HomeHero: View {
     }
 
     /// "Your next step" over the step's name; the stage's picture, 80 pt tall, at the trailing edge
-    /// (under them at accessibility sizes, and none for a stage drawn with an icon).
+    /// (none for a stage drawn with an icon, and none at accessibility sizes, where it sat small and
+    /// alone in a band of its own under the words, as Up next's).
     private func stage(_ hero: HomeRules.Hero) -> some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.snug))
-        return layout {
+        HStack(alignment: .top, spacing: Space.snug) {
             VStack(alignment: .leading, spacing: Space.hair) {
                 header
                 Text(verbatim: hero.title)
@@ -104,7 +102,7 @@ struct HomeHero: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let art = data.here.flatMap({ PathArt.image(of: $0.id) }) {
+            if !typeSize.isAccessibilitySize, let art = data.here.flatMap({ PathArt.image(of: $0.id) }) {
                 Image(art)
                     .resizable()
                     .scaledToFit()

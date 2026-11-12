@@ -47,7 +47,7 @@ struct CoachDrawerItem: ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button(action: open) {
                 // Ink, as ChatGPT's bar: Prep Cyan stays for where you are and the key action.
-                Image(systemName: "sidebar.left").foregroundStyle(.inkStrong)
+                Image(icon: "lucide.panel-left").foregroundStyle(.inkStrong)
             }
             .accessibilityLabel("Show chats")
             .help("Show chats")
@@ -105,7 +105,10 @@ struct CoachDrawerHost<Content: View>: View {
                         .offset(x: reduceMotion ? 0 : -panel * (1 - progress))
                         .opacity(reduceMotion ? progress : 1)
                         .simultaneousGesture(closing)
-                        .transition(.identity)
+                        // The button and the scrim's tap put it in and take it out in one step, so
+                        // the slide is its transition (owner, 2026-11-11: it appeared with no
+                        // motion); a drag has it in the tree already and moves the offset above.
+                        .transition(reduceMotion ? .opacity : .move(edge: .leading))
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -117,7 +120,7 @@ struct CoachDrawerHost<Content: View>: View {
     private func set(_ open: Bool) {
         // The keyboard goes as the drawer comes, as in ChatGPT; the draft stays.
         if open { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
-        withAnimation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) {
+        withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) {
             isOpen = open
             drag = 0
         }
@@ -258,7 +261,7 @@ struct CoachDrawer: View {
                 close()
                 router.searching = true
             }
-            headerButton("sidebar.left", label: "Close chats", action: close)
+            headerButton("lucide.panel-left", label: "Close chats", action: close)
         }
         .padding(.leading, 22)
         .padding(.trailing, 8)

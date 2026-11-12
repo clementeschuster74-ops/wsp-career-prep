@@ -64,6 +64,10 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 - Always: a dashboard's first screen fits the viewport as a complete composition, ending at the end
   of a section, never cut off mid-tile at the bottom; scrolling after that is fine. Never clip
   text. Details in `Apple/DESIGN.md` (The First Screen Rule, The Whole Words Rule).
+- Few words on screen. Say a thing once: no line that describes what an icon, a title or an earlier
+  line already says, no helper sentence under a label that is clear alone, no paragraphs of
+  warnings under a field (show a short count that opens to the detail). Where a known glyph says
+  it (a plus for Add), use the glyph with an accessibility label, not the word.
 - AI model changes: compare with `npm run qa` first. App AI is DeepSeek only (`server/deepseek.ts`).
 - Subagents: cheapest model that does the job; avoid low effort on Opus/Sonnet.
 

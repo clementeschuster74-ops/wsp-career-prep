@@ -460,9 +460,12 @@ struct SelectButton<Value: Hashable>: View {
     let title: String
     @Binding var selection: Value
     let options: [(value: Value, label: String)]
+    /// What the button reads in place of the chosen option's label (the name without the count
+    /// the list shows beside it).
+    var shown: String?
 
     var body: some View {
-        let value = options.first { $0.value == selection }?.label ?? ""
+        let value = shown ?? options.first { $0.value == selection }?.label ?? ""
         ActionMenu(title: title, items: ActionMenuItem.choices(options, $selection)) {
             // A value that wraps at large text sizes reads flush left, the chevron on its first line.
             HStack(alignment: .firstTextBaseline, spacing: 4) {

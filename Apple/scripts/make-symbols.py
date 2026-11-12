@@ -49,8 +49,8 @@ LUCIDE = [
     "award", "book-marked", "book-open", "briefcase-business", "calendar-clock", "calendar-days",
     "chart-no-axes-column-increasing", "check", "chevron-down", "chevron-left", "chevron-right",
     "circle-alert", "circle-check", "circle-dashed", "circle-off", "clipboard-check",
-    "clipboard-list", "clock", "compass", "corner-down-left", "download", "ellipsis",
-    "external-link", "eye", "eye-off", "file-plus-2", "file-text", "filter-x", "flag", "flame",
+    "clipboard-list", "clipboard-paste", "clock", "compass", "corner-down-left", "download", "ellipsis",
+    "external-link", "eye", "eye-off", "file-plus-2", "file-text", "files", "filter-x", "flag", "flame",
     "gauge", "goal", "graduation-cap", "house", "info", "keyboard", "landmark", "library-big",
     "lightbulb", "list-checks", "list-ordered", "list-plus", "lock", "menu", "message-circle-check",
     "message-circle-dashed", "message-square-plus", "message-square-text", "messages-square", "mic",
@@ -58,6 +58,13 @@ LUCIDE = [
     "plus", "refresh-cw", "repeat", "rotate-ccw", "route", "save", "search", "search-x",
     "sliders-horizontal", "snowflake", "square", "square-pen", "star", "target", "trash", "trash-2",
     "triangle-alert", "trophy", "upload", "users-round", "x",
+    # Home's By topic tiles (TopicIcon.swift).
+    "receipt-text", "scale", "chart-candlestick", "merge", "layers", "table-2", "puzzle", "handshake",
+    # The last SF Symbols in the app's own screens, one line family (package I, 2026-11-11).
+    "mail", "copy", "archive", "archive-restore", "maximize-2", "panel-left", "circle-user-round",
+    "network", "circle", "arrow-down", "bold", "italic", "underline", "strikethrough",
+    "text-align-start", "text-align-center", "text-align-end", "text-align-justify",
+    "list-indent-increase", "hand", "shield-check", "wifi-off", "share",
 ]
 # Lucide glyphs the web also draws filled (`fill="currentColor"`: the composer's stop square), as a
 # `.fill` twin with the first element filled.

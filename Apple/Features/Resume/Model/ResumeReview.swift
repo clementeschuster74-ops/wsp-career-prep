@@ -26,14 +26,19 @@ import Foundation
     private(set) var reviewed: Int?
     private(set) var match: JSONValue?
     private(set) var matchError: String?
+    /// The resume as the last read-back and the last quality review saw it, so the editor's marks
+    /// apply only to that resume and to text unchanged since (`marks`).
+    private(set) var analyzedResume: JSONValue?
+    private(set) var reviewedResume: JSONValue?
 
     init() {}
 
     /// A review that already holds the answer to a check, for the generation it was asked at
     /// (what `refresh` leaves; previews and tests start here).
-    init(analysis: JSONValue, analyzed generation: Int) {
+    init(analysis: JSONValue, analyzed generation: Int, resume: JSONValue? = nil) {
         self.analysis = analysis
         analyzed = generation
+        analyzedResume = resume
     }
 
     /// Checks `resume` (at `generation`) after a pause, so typing checks once it settles. Run from
@@ -59,6 +64,7 @@ import Foundation
             analysis = value
             analysisError = nil
             analyzed = generation
+            analyzedResume = resume
         } else {
             analysisError = Self.message(checked)
             analyzed = nil
@@ -81,6 +87,7 @@ import Foundation
             quality = value
             qualityError = nil
             reviewed = generation
+            reviewedResume = resume
         } else {
             qualityError = Self.message(rated)
             reviewed = nil
@@ -241,6 +248,142 @@ import Foundation
         return Array(found.filter { !$0.text("problem").isEmpty }.prefix(24))
     }
 
+    // MARK: Problems (the editor's marks)
+
+    /// What the editor marks as something to fix, in the order its "To fix" lists them: the ATS
+    /// fields not read as written, the banker's findings under the parts they cost, the AI quality
+    /// findings and spelling (`quality`, nil with AI off), then the content checks that need work;
+    /// each in resume order. A content check is one problem per section it flags, holding every
+    /// field it flags there (owner, 2026-11-11: one per bullet made 70 problems of a one-page
+    /// resume); one that only asks for a review is not a problem (`reviewOnly`). The ATS, quality
+    /// and banker lists count only for a scorable resume, as Review shows them only then. The same
+    /// words on the same field count once. `findings()` stays Coach's list; a problem carries its
+    /// finding's id where Review offers Fix with AI for it.
+    static func problems(analysis: JSONValue?, quality: JSONValue?, resume: JSONValue) -> [ResumeProblem] {
+        let scorable = scorable(resume)
+        let ats = scorable ? analysis?["ats"] : nil
+        let quality = scorable ? quality : nil
+        let fixable = Set(findings(ats: ats, quality: quality).map { $0.text("id") })
+        let position = Dictionary(ResumeTree.all(resume).enumerated().map { ($0.element.node.nodeID, $0.offset) }) { first, _ in first }
+        let owner = sectionOwners(resume)
+        var found: [ResumeProblem] = []
+        var seen: Set<String> = []
+        var occurrences: [String: Int] = [:]
+        typealias Unit = ResumeProblem.Unit
+        func unit(_ node: String?, _ field: String?, _ problem: String) -> Unit {
+            Unit(nodeID: node ?? "", field: field ?? "", problem: problem.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        /// In resume order (a node no longer in it last), else as given.
+        func inOrder<T>(_ items: [T], _ node: (T) -> String) -> [T] {
+            items.enumerated().sorted { a, b in
+                let (pa, pb) = (position[node(a.element)] ?? .max, position[node(b.element)] ?? .max)
+                return pa != pb ? pa < pb : a.offset < b.offset
+            }.map(\.element)
+        }
+        /// The units with a node and words not already listed.
+        func fresh(_ units: [Unit]) -> [Unit] {
+            units.filter { !$0.nodeID.isEmpty && !$0.problem.isEmpty && seen.insert("\($0.nodeID)|\($0.field)|\($0.problem)").inserted }
+        }
+        func add(_ source: String, _ label: String, _ units: [Unit], id: String? = nil, fix: String? = nil) {
+            guard let first = units.first else { return }
+            let base = id ?? [source, first.nodeID, first.field, label, first.problem].joined(separator: "|")
+            let occurrence = occurrences[base, default: 0]
+            occurrences[base] = occurrence + 1
+            found.append(ResumeProblem(source: source, label: label, units: units,
+                                       findingID: fix.flatMap { fixable.contains($0) ? $0 : nil }, key: "\(base)#\(occurrence)"))
+        }
+        /// One source's single-field problems: label, unit and Fix id each.
+        func addEach(_ source: String, _ items: [(label: String, unit: Unit, fix: String?)]) {
+            for item in inOrder(items, { $0.unit.nodeID }) { add(source, item.label, fresh([item.unit]), fix: item.fix) }
+        }
+        addEach("ats", (ats?["fields"]?.items ?? []).enumerated().filter { $0.element["ok"] == .bool(false) }.map { index, field in
+            (field.text("label"), unit(field["nodeId"]?.textValue, field["field"]?.textValue,
+                                       field.text("cause").isEmpty ? ResumeReviewView.atsStatus(field) : field.text("cause")), "ats-\(index)")
+        })
+        if scorable, let banker = analysis?["banker"], banker.fields != nil {
+            addEach("banker", ResumeReviewView.bankerRows(banker).flatMap { component, findings in
+                findings.map { (component.text("label"), unit($0["nodeId"]?.textValue, $0["field"]?.textValue, $0.text("problem")), nil) }
+            })
+        }
+        addEach("quality", (quality?["findings"]?.items ?? []).enumerated().map { index, item in
+            (ResumeReviewView.criteria.first { $0.id == item.text("criterion") }?.label ?? "",
+             unit(item["nodeId"]?.textValue, item["field"]?.textValue, item.text("problem")), "quality-\(index)")
+        } + (quality?["spelling"]?.items ?? []).enumerated().map { index, typo in
+            ("Spelling", unit(typo["nodeId"]?.textValue, typo["field"]?.textValue,
+                              "“\(typo.text("word"))” should be “\(typo.text("correction"))”"), "spelling-\(index)")
+        })
+        // A content check's fields, grouped by the section that holds them; the groups in the
+        // resume order of their first field.
+        var groups: [(label: String, section: String, units: [Unit])] = []
+        for check in ResumeReviewView.validChecks(analysis?["checks"]?.items ?? []) where check.text("status") == "needs-work" {
+            let units = check["units"]?.items ?? []
+            let all = units.isEmpty
+                ? [unit(check["nodeId"]?.textValue, check["field"]?.textValue, check.text("message"))]
+                : units.map { unit($0["nodeId"]?.textValue, $0["field"]?.textValue, $0.text("message").isEmpty ? check.text("message") : $0.text("message")) }
+            var bySection: [(section: String, units: [Unit])] = []
+            for item in fresh(inOrder(all, \.nodeID)) {
+                let section = owner[item.nodeID] ?? ""
+                if let index = bySection.firstIndex(where: { $0.section == section }) { bySection[index].units.append(item) } else { bySection.append((section, [item])) }
+            }
+            groups += bySection.map { (check.text("title"), $0.section, $0.units) }
+        }
+        for group in inOrder(groups, { $0.units[0].nodeID }) {
+            add("check", group.label, group.units, id: ["check", group.section, group.label].joined(separator: "|"))
+        }
+        return found
+    }
+
+    /// The nodes a content check that only asks for a review flags (needs-review): never a
+    /// problem, but a section holding one doesn't earn the check (`ResumeMarks.clear`).
+    static func reviewOnly(_ analysis: JSONValue?) -> Set<String> {
+        Set(ResumeReviewView.validChecks(analysis?["checks"]?.items ?? []).filter { $0.text("status") == "needs-review" }.flatMap { check in
+            let units = check["units"]?.items ?? []
+            return units.isEmpty ? [check.text("nodeId")] : units.map { $0.text("nodeId") }
+        }.filter { !$0.isEmpty })
+    }
+
+    /// How many problems each section holds, keyed by section id: a problem counts for the section
+    /// whose subtree holds its node; a node no longer in the resume, or above the sections (the
+    /// page), counts nowhere.
+    static func counts(_ problems: [ResumeProblem], in resume: JSONValue) -> [String: Int] {
+        let owner = sectionOwners(resume)
+        return problems.reduce(into: [:]) { counts, problem in
+            if let section = owner[problem.nodeID] { counts[section, default: 0] += 1 }
+        }
+    }
+
+    /// Each node's section id.
+    static func sectionOwners(_ resume: JSONValue) -> [String: String] {
+        var owner: [String: String] = [:]
+        for section in resume["sections"]?.items ?? [] {
+            func walk(_ node: JSONValue) {
+                owner[node.nodeID] = section.nodeID
+                for key in ResumeTree.childKeys { (node[key]?.items ?? []).forEach(walk) }
+            }
+            walk(section)
+        }
+        return owner
+    }
+
+    /// The marks for `resume` from the last checks: their problems, kept while a newer check
+    /// runs, but only checks of this resume (a tailored copy opened in place or a restored backup
+    /// is a different one) and a quality review only while AI is on and its last try didn't fail.
+    static func marks(resume: JSONValue, aiOn: Bool, analysis: JSONValue?, analyzedResume: JSONValue?, analysisFailed: Bool,
+                      quality: JSONValue?, reviewedResume: JSONValue?, qualityFailed: Bool) -> ResumeMarks {
+        let analysis = analyzedResume?.nodeID == resume.nodeID ? analysis : nil
+        let quality = aiOn && !qualityFailed && reviewedResume?.nodeID == resume.nodeID ? quality : nil
+        let covered = analysis != nil && !analysisFailed && (!aiOn || quality != nil || qualityFailed)
+        let seen = [analysis.flatMap { _ in analyzedResume }, quality.flatMap { _ in reviewedResume }].compactMap { $0 }
+        return ResumeMarks(problems: problems(analysis: analysis, quality: quality, resume: resume), covered: covered, seen: seen,
+                           review: reviewOnly(analysis))
+    }
+
+    /// `marks` with this review's last checks.
+    func marks(for resume: JSONValue, aiOn: Bool) -> ResumeMarks {
+        Self.marks(resume: resume, aiOn: aiOn, analysis: analysis, analyzedResume: analyzed == nil ? nil : analyzedResume,
+                   analysisFailed: analysisError != nil, quality: quality, reviewedResume: reviewedResume, qualityFailed: qualityError != nil)
+    }
+
     /// A finding as the request carries it, without the panel's `id`.
     static func withoutID(_ finding: JSONValue) -> JSONValue {
         var fields = finding.fields ?? [:]
@@ -286,5 +429,69 @@ import Foundation
     /// maximum.
     static func band(_ earned: Double, of maximum: Double) -> String? {
         maximum > 0 ? band(Int((min(max(earned, 0), maximum) / maximum * 100).rounded())) : nil
+    }
+}
+
+/// One problem the editor marks on the resume (`ResumeReview.problems`).
+struct ResumeProblem: Equatable, Sendable {
+    /// One field it flags, with what is wrong there.
+    struct Unit: Equatable, Sendable {
+        let nodeID: String
+        let field: String
+        let problem: String
+    }
+
+    /// "ats", "quality", "check" or "banker".
+    let source: String
+    /// What Review heads it with: the field, the quality criterion, the check or the score's part.
+    let label: String
+    /// Where it is, never empty: one field, or for a content check every field it flags in one
+    /// section, in resume order.
+    let units: [Unit]
+    /// The finding Review's Fix with AI sends for it (`ResumeReview.findings`' id), or nil where
+    /// Review offers no Fix.
+    let findingID: String?
+    /// Its identity across checks, unique in the list.
+    let key: String
+
+    /// Its first field, which places it in a section and which Edit opens.
+    var nodeID: String { units.first?.nodeID ?? "" }
+    var field: String { units.first?.field ?? "" }
+    /// What its row says: its first field's problem.
+    var problem: String { units.first?.problem ?? "" }
+}
+
+extension ResumeProblem {
+    /// A problem on one field.
+    init(source: String, nodeID: String, field: String, label: String, problem: String, findingID: String?, key: String) {
+        self.init(source: source, label: label, units: [Unit(nodeID: nodeID, field: field, problem: problem)], findingID: findingID, key: key)
+    }
+}
+
+/// What the editor marks from the last checks of the open resume: the problems by section and
+/// field, and a section's check only where the checks covered it and its text is as they saw it.
+struct ResumeMarks: Equatable {
+    let problems: [ResumeProblem]
+    /// The checks have had their say: the read-back answered and, with AI on, the quality review
+    /// answered or failed (until then a clean section may only be unrated).
+    let covered: Bool
+    /// The resume as each counted check saw it.
+    let seen: [JSONValue]
+    /// The nodes a check flags only for a review (`ResumeReview.reviewOnly`).
+    var review: Set<String> = []
+
+    static let none = ResumeMarks(problems: [], covered: false, seen: [])
+
+    /// Whether the section reads now as every counted check saw it (a new section, an edit or an
+    /// Undo since then is unseen).
+    func unchanged(_ section: JSONValue) -> Bool {
+        !seen.isEmpty && seen.allSatisfy { ResumeTree.node($0, section.nodeID) == section }
+    }
+
+    /// Whether the section earns the check: covered, nothing flagged in it, not even for a review,
+    /// words in it, and unchanged since the checks.
+    @MainActor func clear(_ section: JSONValue, count: Int) -> Bool {
+        covered && count == 0 && ResumeReview.hasText(section["entries"] ?? .null) && unchanged(section)
+            && review.isDisjoint(with: ResumeTree.all(.object(["sections": .array([section])])).map(\.node.nodeID))
     }
 }

@@ -5,7 +5,7 @@ import Testing
 /// A Shortcut opens the app through an in-app address, as a link would.
 @Suite(.serialized) @MainActor struct AppShortcutsTests {
     @Test func openQuestionOpensItsQuestion() async throws {
-        var intent = OpenQuestionIntent()
+        let intent = OpenQuestionIntent()
         intent.number = " ACC-12\n"
         _ = try await intent.perform()
         #expect(QuickActions.shared.take() == SpotlightIndex.link(for: "ACC-12"))

@@ -249,7 +249,7 @@ struct GatewaySettingsView: View {
                     .foregroundStyle(.ink)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(systemName: result.symbol)
+                Image(icon: result.symbol)
                     .foregroundStyle(result.tint)
             }
             .frame(minHeight: 44, alignment: .leading)
@@ -261,11 +261,11 @@ struct GatewaySettingsView: View {
     static func result(_ status: GatewaySettingsModel.Status) -> (symbol: String, text: String, tint: Color)? {
         switch status {
         case .unchecked, .checking: nil
-        case .reached(ai: true, voice: true): ("checkmark.circle", "Connected. AI and voice are on.", Color.brand)
-        case .reached(ai: true, voice: false): ("exclamationmark.circle", "Connected. AI is on, but voice isn't set up on this gateway, so this device's own voice is used.", Color.shaky)
-        case .reached(ai: false, _): ("exclamationmark.circle", "Connected, but AI isn't set up on this gateway.", Color.shaky)
-        case .signInRequired: ("lock", "This gateway needs a sign-in. Enter its username and password above, then save.", Color.weak)
-        case .unreachable: ("wifi.exclamationmark", "Couldn't reach the gateway. The app works without AI until it's back.", Color.weak)
+        case .reached(ai: true, voice: true): ("lucide.circle-check", "Connected. AI and voice are on.", Color.brand)
+        case .reached(ai: true, voice: false): ("lucide.circle-alert", "Connected. AI is on, but voice isn't set up on this gateway, so this device's own voice is used.", Color.shaky)
+        case .reached(ai: false, _): ("lucide.circle-alert", "Connected, but AI isn't set up on this gateway.", Color.shaky)
+        case .signInRequired: ("lucide.lock", "This gateway needs a sign-in. Enter its username and password above, then save.", Color.weak)
+        case .unreachable: ("lucide.wifi-off", "Couldn't reach the gateway. The app works without AI until it's back.", Color.weak)
         }
     }
 

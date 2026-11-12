@@ -11,6 +11,7 @@ import SwiftUI
 struct ResumeBuilderView: View {
     @State private var editing = false
     @Environment(\.isRegularWidth) private var regular
+    @Environment(Router.self) private var router
 
     /// Explicit, because the private state above would make the memberwise init file-private.
     init() {}
@@ -24,6 +25,13 @@ struct ResumeBuilderView: View {
             }
             .navigationDestination(isPresented: Binding(get: { editing && regular }, set: { editing = $0 })) {
                 ResumeEditorView(onClose: nil)
+            }
+            // A link, widget or quick action goes where it points: the cover closes as its Back
+            // does (the text being typed kept), instead of hiding the page it opened.
+            .onChange(of: router.navigations) {
+                guard editing, !regular else { return }
+                ResumeLibrary.shared.endTextEdit()
+                editing = false
             }
         #else
             .navigationDestination(isPresented: $editing) {

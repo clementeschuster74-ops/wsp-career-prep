@@ -59,6 +59,7 @@ struct AchievementsView: View {
         }
         .background(.page)
         .navigationTitle("Achievements")
+        .solidBar()
     }
 }
 

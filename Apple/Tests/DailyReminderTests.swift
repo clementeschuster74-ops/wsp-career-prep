@@ -107,6 +107,28 @@ struct DailyReminderTests {
             == "Answer a question to start a streak")
     }
 
+    /// The run Home's flame shows: a week in a row earns a freeze, which carries the run over a
+    /// missed day, so the next day's reminder still speaks of it.
+    @Test func aFreezeKeepsTheRunTheReminderSpeaksOf() {
+        let practiced = Set((7...13).map(Self.key))
+        let streak = Activity.streakState(practiced, now: Self.at(15, 19).timeIntervalSince1970 * 1000, calendar: Self.calendar)
+        #expect(streak.current == 7 && streak.frozen == [Self.key(14)])
+        let words = DailyReminder.copy(on: Self.at(15, 19), practiced: practiced, next: nil, calendar: Self.calendar)
+        #expect(words.title == "Practice today to keep your streak")
+        #expect(words.body == "7 days in a row.")
+    }
+
+    @Test func laterRemindersSpendTheFreezesTheyWillNeed() {
+        // A week up to yesterday holds one freeze: tomorrow's reminder spends it on today, the day
+        // after has none left.
+        let requests = DailyReminder.requests(
+            practiced: Set((8...14).map(Self.key)), minutes: Self.evening, since: Self.at(1), next: nil, now: Self.at(15, 10),
+            calendar: Self.calendar
+        )
+        #expect(requests.map(\.content.body) == ["7 days in a row.", "7 days in a row.", ""])
+        #expect(requests.last?.content.title == "Answer a question to start a streak")
+    }
+
     @Test func aTitleThatEndsInAQuestionMarkKeepsItsOwn() {
         let words = DailyReminder.copy(on: Self.at(15, 19), practiced: [], next: "Why investment banking?", calendar: Self.calendar)
         #expect(words.body == "Up next: Why investment banking?")
@@ -137,9 +159,8 @@ struct DailyReminderTests {
     // MARK: Settings
 
     @Test @MainActor func settingsStartOffAtSevenAndAreKeptOnTheDevice() {
-        let suite = "DailyReminderTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let first = ReminderSettings(defaults)
         #expect(!first.on)
         #expect(first.minutes == 19 * 60)
@@ -156,9 +177,8 @@ struct DailyReminderTests {
     }
 
     @Test @MainActor func turningItOffClearsTheDeniedNote() {
-        let suite = "DailyReminderTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let settings = ReminderSettings(defaults)
         settings.turnOff()
         #expect(!settings.on && !settings.denied)

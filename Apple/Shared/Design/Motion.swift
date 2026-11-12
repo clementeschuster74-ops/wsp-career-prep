@@ -63,6 +63,20 @@ extension View {
     func motion(_ animation: Animation, value: some Equatable) -> some View {
         modifier(MotionModifier(animation: animation, value: value))
     }
+
+    /// A number that changes in place: its digits roll to the new value, or it only fades with
+    /// Reduce Motion on. Pair it with `.monospacedDigit()` so the width holds.
+    func rollingNumber() -> some View {
+        modifier(RollingNumber())
+    }
+}
+
+private struct RollingNumber: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.contentTransition(reduceMotion ? .opacity : .numericText())
+    }
 }
 
 private struct DropReveal: ViewModifier {

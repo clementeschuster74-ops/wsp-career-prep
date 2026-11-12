@@ -15,18 +15,11 @@ struct GatewayAuthTests {
         return request
     }
 
-    private static func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
-        let name = "GatewayAuthTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        try body(defaults)
-    }
-
     // MARK: The address
 
     @Test func aFreshInstallReachesTheLiveGatewayAndTheAddressCanBeChangedOrReset() throws {
         #expect(GatewaySettings.defaultOrigin.absoluteString == "https://resume-builder-mbce.onrender.com")
-        try Self.withDefaults { defaults in
+        try withSuite { defaults in
             #expect(GatewaySettings.savedOrigin(in: defaults) == nil)
 
             let own = try #require(GatewaySettings.origin("http://127.0.0.1:18990"))

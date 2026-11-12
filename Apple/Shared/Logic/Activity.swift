@@ -3,7 +3,8 @@ import Foundation
 /// Practice over time (src/data/activity.ts), from the timestamps already saved with progress: every
 /// question answered (drills, and mock interview answers, which are saved as drill attempts) and
 /// every study concept worked through. Days are local calendar days. Times are milliseconds since
-/// 1970, as the web stores them; day arithmetic keeps the web's fixed 24-hour steps.
+/// 1970, as the web stores them. Days and weeks start on the calendar (the web steps a fixed 24
+/// hours), so a daylight-saving change can't move a start by an hour.
 enum Activity {
     struct Day: Hashable, Sendable {
         var answered = 0
@@ -31,7 +32,7 @@ enum Activity {
 
     /// Built once (it was built on every call, once per attempt per pass); the time zone follows the
     /// device's as it changes.
-    private static let calendar: Calendar = {
+    static let calendar: Calendar = {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = .autoupdatingCurrent
         return c
@@ -43,10 +44,12 @@ enum Activity {
     private static func jsRound(_ x: Double) -> Double { (x + 0.5).rounded(.down) }
 
     /// "2026-10-09", the local calendar day of `t`.
-    static func dayKey(_ t: Double) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date(t))
-        let pad = { (n: Int) in n < 10 ? "0\(n)" : "\(n)" }
-        return "\(c.year ?? 0)-\(pad(c.month ?? 0))-\(pad(c.day ?? 0))"
+    static func dayKey(_ t: Double) -> String { dayKey(date(t), calendar) }
+
+    /// The day of `date` in `calendar`, as `dayKey`.
+    static func dayKey(_ date: Date, _ calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     static func startOfDay(_ t: Double) -> Double {
@@ -56,7 +59,13 @@ enum Activity {
     /// Sunday of `t`'s week, at midnight (the web's `startOfDay(t) - getDay() * DAY`).
     private static func startOfWeek(_ t: Double) -> Double {
         let weekday = calendar.component(.weekday, from: date(t)) - 1  // Sunday is 1 in Calendar.
-        return startOfDay(t) - Double(weekday) * DAY
+        return midnight(weekday, before: t)
+    }
+
+    /// Midnight `days` calendar days before `t`'s day.
+    private static func midnight(_ days: Int, before t: Double) -> Double {
+        let day = calendar.startOfDay(for: date(t))
+        return (calendar.date(byAdding: .day, value: -days, to: day) ?? day).timeIntervalSince1970 * 1000
     }
 
     // MARK: Events
@@ -88,7 +97,7 @@ enum Activity {
 
     private static func rangeStart(_ days: Int?, _ now: Double) -> Double {
         guard let days else { return -.infinity }
-        return startOfDay(now) - Double(days - 1) * DAY
+        return midnight(days - 1, before: now)
     }
 
     // MARK: Readers
@@ -141,11 +150,12 @@ enum Activity {
     /// counted on the calendar, so a daylight-saving change can't skip or repeat one. Streak freezes
     /// repair a break on their own: a missed day spends one and the run carries on over it (that
     /// day adds nothing). All of it is worked out from the practice days, so nothing more is saved.
-    /// `freeze` false counts plain runs (the daily puzzle).
-    static func streakState(_ days: Set<String>, now: Double = Progress.now(), freeze: Bool = true) -> Streak {
-        let cal = calendar
+    /// `freeze` false counts plain runs (the daily puzzle). `cal` is the device's but in tests.
+    static func streakState(
+        _ days: Set<String>, now: Double = Progress.now(), freeze: Bool = true, calendar cal: Calendar = Activity.calendar
+    ) -> Streak {
         let today = cal.startOfDay(for: date(now))
-        let todayKey = dayKey(now)
+        let todayKey = dayKey(date(now), cal)
         var state = Streak(current: 0, longest: 0, freezes: 0, frozen: [], toNext: 0)
         var earning = 0
         // Days after today don't count (saved data can't be ahead of now).
@@ -154,7 +164,7 @@ enum Activity {
             // Noon, so no daylight-saving gap can land on another day.
             var day = cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) ?? today
             while true {
-                let key = dayKey(day.timeIntervalSince1970 * 1000)
+                let key = dayKey(day, cal)
                 if key > todayKey { break }
                 if days.contains(key) {
                     state.current += 1

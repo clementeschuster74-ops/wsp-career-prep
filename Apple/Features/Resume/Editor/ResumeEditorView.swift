@@ -4,12 +4,13 @@ import UniformTypeIdentifiers
 // resume-builder/app/app.js's editor shell (index.html top bar, Resume actions menu, the rename,
 // duplicate, save-version and delete dialogs) for the open resume, as the design prototype draws
 // it (design/ResumeEditor.dc.html): the resume's title in the navigation bar, back to "Your
-// resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, all
-// three plain glyphs with no glass, each menu the web's panel (`ActionMenu`, owner 2026-10-31). Below, the editor's own
-// tabs (the web's phone tabs, as the redesign's brand underline tabs under the navigation bar): Resume (`ResumeOutlineView`), Coach (`ResumeCoachView`), Design
-// (`ResumeDesignView`), Preview (`ResumePreviewView`) and Review (`ResumeReviewView`). The checks
-// run here, shortly after each change, so the Review tab and the Preview's score agree; the tab
-// shows the web's Review glyph, not a score ring, and VoiceOver reads the score with it.
+// resumes" at its leading edge (the back chevron), and Download and Resume actions ("…") at its
+// trailing edge, all three plain glyphs with no glass, each menu the web's panel (`ActionMenu`,
+// owner 2026-10-31). Below, the editor's own tabs, four that share the width so none runs off or
+// shifts (2026-11-11): Edit (`ResumeOutlineView`), Preview (`ResumePreviewView`, with Design
+// over the page), Review (`ResumeReviewView`) and Coach (`ResumeCoachView`). The checks run
+// here, shortly after each change, so Review, the Edit tab's marks and the Preview's score agree;
+// VoiceOver reads the score with the Review tab.
 //
 // iPhone: presented full screen over the library, in one stack, so the editor has the whole screen;
 // a section opened on the Resume tab pushes over the tabs (and shows its own title), the system back
@@ -23,7 +24,7 @@ import UniformTypeIdentifiers
 // "PDF export failed: …".
 //
 // Tailor for job opens the job sheet (`ResumeJobsSheet`); its Check job match opens Review's Skill
-// match. Version history opens `ResumeVersionsSheet`. Coach's conversation (`ResumeCoach`) lives
+// match. Version history opens `ResumeVersionsSheet`, which also names and saves a version. Coach's conversation (`ResumeCoach`) lives
 // here, so Review's Fix resume with AI sends to it, and Full control's app actions open the tabs,
 // Version history and Jobs. Library & workspace holds Back up library and Restore backup. Not
 // built yet (Apple/FEATURES.md RB-32): Edit document.
@@ -38,17 +39,17 @@ struct ResumeEditorView: View {
     @State private var rewriting: String?
     @State private var renaming = false
     @State private var title = ""
-    @State private var naming = false
-    @State private var versionName = ""
     @State private var deleting = false
     @State private var duplicating = false
     @State private var findingJobs = false
     @State private var showingVersions = false
     @State private var restoring = false
     @State private var backingUp = false
-    @State private var tab: Tab = .resume
+    @State private var tab: Tab = .edit
     /// The tabs opened so far, which stay built.
-    @State private var visited: Set<Tab> = [.resume]
+    @State private var visited: Set<Tab> = [.edit]
+    /// Design is open over the Preview's page.
+    @State private var designing = false
     /// What the student last opened or typed in on the Resume tab, which Coach looks at.
     @State private var opened: String?
     @State private var review = ResumeReview()
@@ -60,20 +61,27 @@ struct ResumeEditorView: View {
     /// The format being built, while the engine makes it.
     @State private var building: ResumeFile.Format?
     @State private var exported: ResumeFile?
+    /// Download's and Resume actions' menus, opened once Design has closed (`closesDesignFirst`).
+    @State private var downloadPending = false
+    @State private var actionsPending = false
     @AppStorage("ai-resume-builder:skip-resume-duplicate-confirmation:v1") private var skipDuplicateConfirmation = false
     @Environment(\.dismiss) private var dismiss
+    /// What the editor's pages call back with (EnvAction).
+    @State private var reportBox = ActionBox<String>()
+    @State private var openedBox = ActionBox<String>()
+    @State private var rewriteBox = ActionBox<String>()
+    @State private var fixBox = ActionBox<JSONValue>()
 
-    /// The editor's tabs, in the web's order.
+    /// The editor's tabs: writing, the page, the checks, then Coach.
     enum Tab: Hashable, CaseIterable {
-        case resume, coach, design, preview, review
+        case edit, preview, review, coach
 
         var title: String {
             switch self {
-            case .resume: "Resume"
-            case .coach: "Coach"
-            case .design: "Design"
+            case .edit: "Edit"
             case .preview: "Preview"
             case .review: "Review"
+            case .coach: "Coach"
             }
         }
     }
@@ -84,7 +92,18 @@ struct ResumeEditorView: View {
 
     var body: some View {
         let aiOn = library.engine?.aiConfigured == true
-        shell
+        // The boxes hold bindings only: a closure over `self` would keep this view's state alive
+        // through its own box (box -> closure -> view -> box).
+        let (toastNow, openedNow, rewritingNow, tabNow, coachNow) = ($toast, $opened, $rewriting, $tab, coach)
+        reportBox.run = { toastNow.wrappedValue = ResumeToastMessage(text: $0) }
+        openedBox.run = { openedNow.wrappedValue = $0 }
+        rewriteBox.run = { rewritingNow.wrappedValue = $0 }
+        // A section's Fix with AI: what Review's Fix does (Coach, about the finding's item).
+        fixBox.run = { finding in
+            tabNow.wrappedValue = .coach
+            coachNow.fix(finding)
+        }
+        return shell
         // A short pause after each change (in `refresh`), so typing checks once it settles.
         // "Fix resume with AI" checks once, at its end (`runAnalysis` returns while it runs).
         .task(id: ReviewKey(generation: library.generation, checks: checks, aiOn: aiOn, fixing: coach.fixRun != nil)) {
@@ -93,9 +112,11 @@ struct ResumeEditorView: View {
             guard let resume = library.current else { return }
             await review.refresh(resume, generation: generation, aiOn: aiOn)
         }
-        .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
-        .environment(\.resumeOpened) { opened = $0 }
-        .environment(\.resumeRewrite) { rewriting = $0 }
+        .environment(\.resumeReport, EnvAction(reportBox))
+        .environment(\.resumeOpened, EnvAction(openedBox))
+        .environment(\.resumeRewrite, EnvAction(rewriteBox))
+        .environment(\.resumeFix, EnvAction(fixBox))
+        .environment(\.resumeFixBusy, coach.busy)
         .sheet(item: Binding(get: { rewriting.map(RewriteTarget.init) }, set: { rewriting = $0?.id })) { target in
             ResumeRewriteSheet(nodeID: target.id) { message in
                 // The web's toast after Replace bullet: Undo is the editor's, so ⌘Z agrees.
@@ -136,14 +157,6 @@ struct ResumeEditorView: View {
         } message: {
             Text("Changes save automatically.")
         }
-        .alert("Save named version", isPresented: $naming) {
-            TextField("Version name", text: $versionName)
-            Button("Cancel", role: .cancel) {}
-            Button("Save version") { saveVersion() }
-                .disabled(versionName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        } message: {
-            Text("Save a snapshot you can restore from Version history.")
-        }
         .alert("Delete resume?", isPresented: $deleting) {
             Button("Delete resume", role: .destructive) { deleteResume() }
             Button("Cancel", role: .cancel) {}
@@ -157,7 +170,7 @@ struct ResumeEditorView: View {
                     reviewKind = .job
                     tab = .review
                 } onTailored: { message in
-                    tab = .resume
+                    tab = .edit
                     toast = ResumeToastMessage(text: message)
                 }
             }
@@ -192,7 +205,8 @@ struct ResumeEditorView: View {
                 tabs: Tab.allCases.map { ($0, $0.title) },
                 selection: $tab,
                 label: "Editor sections",
-                values: [.review: ResumeReviewView.spoken(review, library.current ?? .null, generation: library.generation)]
+                values: [.review: ResumeReviewView.spoken(review, library.current ?? .null, generation: library.generation)],
+                fitted: true
             )
             .background(.page)
             ZStack {
@@ -226,6 +240,7 @@ struct ResumeEditorView: View {
         .onAppear { visited.insert(tab) }
         .onChange(of: tab) { _, now in
             visited.insert(now)
+            if now != .preview { designing = false }
             library.endTextEdit()
             #if os(iOS)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -249,10 +264,9 @@ struct ResumeEditorView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 switch which {
-                case .resume: ResumeOutlineView()
+                case .edit: ResumeOutlineView(review: review) { tab = .review }
                 case .coach: ResumeCoachView(nodeID: opened, coach: coach, active: tab == .coach)
-                case .design: ResumeDesignView()
-                case .preview: ResumePreviewView(review: review, active: tab == .preview) { tab = .review }
+                case .preview: ResumePreviewView(review: review, active: tab == .preview, designing: $designing) { tab = .review }
                 case .review:
                     ResumeReviewView(review: review, kind: $reviewKind, coach: coach) { checks += 1 } onCoach: { node in
                         // Fix with AI and Ask AI: Coach, about the item when there is one.
@@ -265,11 +279,10 @@ struct ResumeEditorView: View {
         .background(.page)
     }
 
-    /// The title before " — " (the web's "Avery Lin — IB 2026" names the person first).
+    /// The title before its first spaced dash (the web's "Avery Lin — IB 2026" names the person
+    /// first), as the library's tiles split it.
     static func name(_ resume: JSONValue) -> String {
-        let title = ResumeLibraryView.title(resume)
-        let name = title.components(separatedBy: " — ").first?.trimmingCharacters(in: .whitespaces) ?? ""
-        return name.isEmpty ? title : name
+        ResumeLibraryView.titleParts(ResumeLibraryView.title(resume)).name
     }
 
     /// The bar's three controls as plain glyphs, with no glass behind them (owner, 2026-10-31:
@@ -281,7 +294,8 @@ struct ResumeEditorView: View {
                     library.endTextEdit()
                     onClose()
                 } label: {
-                    Self.barGlyph("web.rb-back")
+                    // The back chevron, the shape of the system back button on the app's other screens.
+                    Self.barGlyph("lucide.chevron-left")
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Back to resumes")
@@ -306,11 +320,12 @@ struct ResumeEditorView: View {
     // MARK: Download (app.js downloadResume)
 
     private var download: some View {
-        ActionMenu(title: "Download", items: ResumeFile.Format.allCases.map { format in
+        let items = ResumeFile.Format.allCases.map { format in
             ActionMenuItem(label: format.menuLabel, icon: format == .pdf ? "web.rb-export-pdf" : "web.rb-export-docx") {
                 Task { await build(format) }
             }
-        }) {
+        }
+        return ActionMenu(title: "Download", items: items) {
             // The glyph keeps its frame while the file builds; the spinner sits over it.
             Self.barGlyph("web.rb-download", color: .brand)
                 .opacity(building == nil ? 1 : 0)
@@ -322,6 +337,8 @@ struct ResumeEditorView: View {
         }
         .buttonStyle(.borderless)
         .disabled(building != nil || library.current == nil)
+        .actionMenu(isPresented: $downloadPending, title: "Download", items: items)
+        .closesDesignFirst($designing, open: $downloadPending, label: "Download")
     }
 
     private func build(_ format: ResumeFile.Format) async {
@@ -348,7 +365,7 @@ struct ResumeEditorView: View {
     /// the library, then Delete in red. The web's Coach, Resume fields and Page setup are the tabs
     /// here; its Reset workspace layout resets panes the app doesn't have.
     private var actions: some View {
-        ActionMenu(title: "Resume actions", items: [
+        let items = [
             ActionMenuItem(label: "Undo", icon: "web.rb-undo", disabled: !library.canUndo) { undo(redo: false) },
             ActionMenuItem(label: "Redo", icon: "web.rb-redo", disabled: !library.canRedo) { undo(redo: true) },
             ActionMenuItem(label: "Rename resume", icon: "web.rb-menu-rename") {
@@ -368,11 +385,6 @@ struct ResumeEditorView: View {
                 library.endTextEdit()
                 showingVersions = true
             },
-            ActionMenuItem(label: "Save version", icon: "web.rb-menu-save-version") {
-                library.endTextEdit()
-                versionName = ""
-                naming = true
-            },
             // Library & workspace (index.html:92-101); also how work leaves the device when saving
             // has stopped.
             ActionMenuItem(label: "Back up library", icon: "lucide.download",
@@ -390,10 +402,13 @@ struct ResumeEditorView: View {
                 library.endTextEdit()
                 deleting = true
             },
-        ]) {
+        ]
+        return ActionMenu(title: "Resume actions", items: items) {
             Self.barGlyph("web.rb-more")
         }
         .buttonStyle(.borderless)
+        .actionMenu(isPresented: $actionsPending, title: "Resume actions", items: items)
+        .closesDesignFirst($designing, open: $actionsPending, label: "Resume actions")
     }
 
     /// Restore backup (app.js `#restore-file`): the engine checks the backup (`/api/validate-backup`),
@@ -444,9 +459,11 @@ struct ResumeEditorView: View {
         switch target {
         case "resume":
             if let nodeID { opened = nodeID }
-            tab = .resume
+            tab = .edit
         case "coach": tab = .coach
-        case "design": tab = .design
+        case "design":
+            tab = .preview
+            designing = true
         case "preview": tab = .preview
         case "review": tab = .review
         case "versions": showingVersions = true
@@ -469,17 +486,6 @@ struct ResumeEditorView: View {
         do {
             try library.setTitle(title.trimmingCharacters(in: .whitespacesAndNewlines))
             library.endTextEdit()
-        } catch {
-            toast = ResumeToastMessage(text: error.localizedDescription)
-        }
-    }
-
-    private func saveVersion() {
-        let name = String(versionName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
-        guard !name.isEmpty else { return }
-        do {
-            try library.saveVersion(name)
-            toast = ResumeToastMessage(text: "Version added. Saving…")
         } catch {
             toast = ResumeToastMessage(text: error.localizedDescription)
         }
@@ -516,7 +522,11 @@ struct ResumeEditorView: View {
 
 extension EnvironmentValues {
     /// Shows a Resume Builder message (an edit the library refused) in the editor's toast.
-    @Entry var resumeReport: @MainActor (String) -> Void = { _ in }
+    @Entry var resumeReport: EnvAction<String> = EnvAction()
+    /// Fix with AI on one finding from a section's To fix list: Coach, as Review's Fix.
+    @Entry var resumeFix: EnvAction<JSONValue> = EnvAction()
+    /// Coach is answering or fixing, so another Fix with AI waits.
+    @Entry var resumeFixBusy = false
 }
 
 /// The web's "Back up library" file (`resume-library-backup-{date}.json`), written when shared.

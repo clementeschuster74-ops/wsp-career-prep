@@ -58,6 +58,8 @@ struct InterviewRunnerView: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(MockRetention.self) private var retention
     @Environment(\.content) private var catalog
+    /// The interview ran on this screen, so its results arrive here rather than being reopened.
+    @State private var ranHere = false
 
     init(id: String, active: Bool = true, onNew: @escaping () -> Void) {
         self.id = id
@@ -70,6 +72,11 @@ struct InterviewRunnerView: View {
             content
         }
         .onAppear { retention.show(runner: id) }
+        .onChange(of: running, initial: true) { _, now in if now { ranHere = true } }
+        // Results arriving is felt once; reopening old results is not.
+        .sensoryFeedback(.success, trigger: running) { was, _ in
+            InterviewStage.resultsArrived(wasRunning: was, progress.mockById(id))
+        }
         // The run is a focus screen, so the tab bar hides; Results keep it.
         #if os(iOS)
         .tabBarHidden(running)
@@ -77,13 +84,13 @@ struct InterviewRunnerView: View {
     }
 
     private var running: Bool {
-        progress.mockById(id).map { !$0.done && !$0.rounds.isEmpty } ?? false
+        InterviewStage.running(progress.mockById(id))
     }
 
     @ViewBuilder private var content: some View {
         if let m = progress.mockById(id), !m.rounds.isEmpty {
             if m.done {
-                InterviewResults(m: m, onNew: onNew)
+                InterviewResults(m: m, arriving: ranHere, onNew: onNew)
                     .onAppear { retention.finished(m.id) }
             } else {
                 RunningInterview(model: runner(m.id), active: active)
@@ -139,6 +146,16 @@ struct InterviewStage: Equatable, Sendable {
         let asking = m.current.map { !$0.followUp } ?? false
         counter = (rounds > 1 ? "Round \(round + 1) of \(rounds) · " : "") + "\(min(done + (asking ? 1 : 0), total)) of \(total)"
         shortTitle = setup.topics.count == 1 ? setup.topics[0] : Mock.MIXES[setup.mix]!.label
+    }
+
+    /// Under way: started and not over.
+    static func running(_ m: Progress.MockInterview?) -> Bool {
+        m.map { !$0.done && !$0.rounds.isEmpty } ?? false
+    }
+
+    /// The results just arrived: the interview was running and is now done (not deleted).
+    static func resultsArrived(wasRunning: Bool, _ m: Progress.MockInterview?) -> Bool {
+        wasRunning && m?.done == true && !(m?.rounds.isEmpty ?? true)
     }
 
     /// The results card's line: "Average across 8 questions", with each round's average on a Superday.
@@ -921,7 +938,17 @@ private struct InterviewResults: View {
     @Environment(\.content) private var catalog
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var width: CGFloat = 0
+    /// How many of the average (0) and the question rows (1...) are in: as results arrive they
+    /// come in one after another; reopened, all at once.
+    @State private var landed: Int
+
+    init(m: Progress.MockInterview, arriving: Bool, onNew: @escaping () -> Void) {
+        self.m = m
+        self.onNew = onNew
+        _landed = State(initialValue: arriving ? 0 : .max)
+    }
 
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : Space.gutter }
 
@@ -962,6 +989,20 @@ private struct InterviewResults: View {
         }
         .background(.page)
         .coachBreadcrumb(.mock, current: "Results")
+        .task {
+            guard landed == 0 else { return }
+            for i in 1...(m.rounds.flatMap(\.answers).count + 1) {
+                withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) { landed = i }
+                do { try await Task.sleep(for: .milliseconds(70)) } catch { landed = .max; return }
+            }
+            landed = .max
+        }
+    }
+
+    /// The app's list insertion (`Motion.transition`) for the item at `index`: clear and 8 pt low
+    /// until it lands; only the fade with Reduce Motion.
+    private func arrival(_ index: Int) -> some ViewModifier {
+        Arrival(shown: index < landed, reduceMotion: reduceMotion)
     }
 
     /// The average, the verdict and the written assessment, one block after another (Figma 63):
@@ -970,6 +1011,7 @@ private struct InterviewResults: View {
         VStack(alignment: .leading, spacing: Space.section) {
             VStack(alignment: .leading, spacing: Space.tight) {
                 average
+                    .modifier(arrival(0))
                 Text(verbatim: InterviewStage.averageLine(m))
                     .textStyle(.callout)
                     .foregroundStyle(.muted)
@@ -1043,6 +1085,7 @@ private struct InterviewResults: View {
                         router.open(InterviewStage.questionRoute(a.number))
                     } label: {
                         ResultRow(answer: a, stacked: typeSize.isAccessibilitySize)
+                            .modifier(arrival(i + 1))
                     }
                     .buttonStyle(.borderless)
                     #if os(iOS)
@@ -1058,6 +1101,17 @@ private struct InterviewResults: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Each question")
+    }
+}
+
+private struct Arrival: ViewModifier {
+    let shown: Bool
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown || reduceMotion ? 0 : 8)
     }
 }
 

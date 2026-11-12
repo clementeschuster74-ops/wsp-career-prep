@@ -26,9 +26,8 @@ struct ReportProblemTests {
 
     /// A throwaway UserDefaults suite for `body`, removed when it ends.
     static func withFreshDefaults(_ body: (UserDefaults) async throws -> Void) async throws {
-        let name = "ReportProblemTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let (defaults, name) = makeSuite()
+        defer { removeSuite(name) }
         try await body(defaults)
     }
 

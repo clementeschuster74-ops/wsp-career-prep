@@ -48,10 +48,12 @@ struct NetworkingView: View {
                     .navigationDestination(item: $screen.selection) { id in
                         CrmDetailView(section: screen.section, id: id, screen: screen, showsHeading: false)
                             .tabBarSpace()
+                            .plainBack()
                     }
             }
         }
         .background(.page)
+        .solidBar()
         .navigationTitle("Networking")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -83,7 +85,7 @@ struct NetworkingView: View {
             if !scrolls { controls }
             if !store.error.isEmpty { problem }
             if emptyCollection, store.error.isEmpty {
-                emptyView
+                NetworkingStart(screen: screen, store: store)
             } else if items.isEmpty {
                 noMatches
             } else {
@@ -195,7 +197,7 @@ struct NetworkingView: View {
         Button {
             archive(item)
         } label: {
-            Label(item.archived ? "Restore" : "Archive", systemImage: item.archived ? "arrow.uturn.backward" : "archivebox")
+            Label(item.archived ? "Restore" : "Archive", icon: item.archived ? "lucide.archive-restore" : "lucide.archive")
         }
         .tint(item.archived ? .brand : .muted)
         .disabled(!store.error.isEmpty)
@@ -231,41 +233,6 @@ struct NetworkingView: View {
         .padding(.horizontal, Space.gutter)
         .padding(.bottom, 8)
         .accessibilityElement(children: .contain)
-    }
-
-    private var emptyView: some View {
-        let copy: (title: String, message: String) = switch screen.section {
-        case .contacts: ("Start with one connection", "Add a contact to keep their firm, conversations, and follow-ups in one place.")
-        case .firms: ("Keep your target firms together", "Add a firm, then connect the people you meet there.")
-        case .tasks: ("Give a conversation its next step", "Schedule a follow-up with a contact. You’ll see what’s due here when you return.")
-        }
-        let needsContact = screen.section == .tasks && !store.data.contacts.contains { !$0.archived }
-        // As Questions' empty lists (the web's crm-empty, 2026-10-28): a plain 40 pt icon, the title
-        // and the one way to fill it, Import contacts first beside Add contact; the line under the
-        // title is for VoiceOver only.
-        return EmptyState(copy.title) {
-            Image(icon: screen.section == .tasks ? "lucide.calendar-days" : "lucide.users-round")
-                .font(.system(size: 48, weight: .regular))
-                .foregroundStyle(.muted)
-        } detail: {
-            Color.clear.frame(width: 1, height: 1)
-                .accessibilityElement()
-                .accessibilityLabel(copy.message)
-        } actions: {
-            VStack(spacing: Space.snug) { emptyActions(needsContact) }
-        }
-    }
-
-    @ViewBuilder private func emptyActions(_ needsContact: Bool) -> some View {
-        Button(needsContact ? "Add a contact first" : screen.section.addTitle) {
-            if needsContact { screen.show(.contacts) }
-            screen.add(in: store)
-        }
-        .pillButton(.primary, size: .large)
-        if screen.section == .contacts {
-            Button("Import contacts") { screen.managingData = true }
-                .pillButton(.secondary, size: .large)
-        }
     }
 
     /// `empty('No matches here', …)` and the web's empty filtered states.

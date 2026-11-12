@@ -8,11 +8,6 @@ import Testing
 @MainActor struct CardRulesTests {
     // MARK: answerOpen
 
-    private func defaults() -> (UserDefaults, String) {
-        let suite = "CardRulesTests-\(UUID().uuidString)"
-        return (UserDefaults(suiteName: suite)!, suite)
-    }
-
     @Test func withKeyPointsNothingStartsOpenAndWithoutThemFullAnswerDoes() {
         let open = AnswerOpen()
         for part in AnswerOpen.Part.allCases {
@@ -22,8 +17,8 @@ import Testing
     }
 
     @Test func aChoiceOverridesTheDefaultAndSurvivesTheNextQuestion() {
-        let (store, suite) = defaults()
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
+        let (store, suite) = makeSuite()
+        defer { removeSuite(suite) }
         var open = AnswerOpen()
         // No key points: Full answer is open by default, so the first toggle closes it.
         open.toggle(.full, hasKeyPoints: false)
@@ -40,8 +35,8 @@ import Testing
     }
 
     @Test func theSavedValueIsTheWebsJSONAndJunkIsIgnored() throws {
-        let (store, suite) = defaults()
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
+        let (store, suite) = makeSuite()
+        defer { removeSuite(suite) }
         var open = AnswerOpen()
         open.toggle(.framework, hasKeyPoints: true)
         open.save(store)

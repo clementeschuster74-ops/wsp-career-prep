@@ -38,6 +38,9 @@ final class ResumeChatStore {
         writer?.save(.object(archives))
     }
 
+    /// Writes any save still on its way (the shell's scene-phase flush).
+    func flush() { writer?.flush() }
+
     /// Delete resume removes its chats too.
     func remove(_ resumeID: String) {
         guard archives[resumeID] != nil else { return }

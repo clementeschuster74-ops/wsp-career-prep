@@ -6,25 +6,26 @@ import SwiftUI
 // text… really rethink this"). The web's words and the engine's data, in cards at iOS sizes: body
 // 17, secondary 15, card titles 22. Nothing is clipped at first load; the page scrolls.
 //
-// - Score card (owner 2026-10-31: "Review needs some serious work"): the two scores as one switch
-//   (the web's two score buttons), the picked one as its band ("Almost There", Headline), never the
-//   number, as every result in the app (owner, 2026-10-23; the web shows "82 of 100"), beside the
-//   web's score ring in the band's tone with the score's glyph, and the web's caption. The band
-//   comes from the web's own score: the ATS score (the PDF read-back plus the content checks), with
-//   AI on or off; the AI quality grade sits beside it and never changes it. The parts, the quality
-//   grade and its ratings read as bands too. The ring is hidden from VoiceOver: the band and the
-//   caption say it all, as the web's ring is aria-hidden. Then the Checklist view and "Judged as" as
+// - Score card (owner 2026-10-31: "Review needs some serious work"; 2026-11-11: two levels, not
+//   three): each measure once, as two labelled values side by side (stacked when they don't fit):
+//   "Resume score" and, with AI on, "AI quality grade", each as its band in the band's tone, never
+//   the number, as every result in the app (owner, 2026-10-23; the web shows "82 of 100"), then
+//   the web's caption with no band repeated in it. The band comes from the web's own score: the
+//   ATS score (the PDF read-back plus the content checks), with AI on or off; the AI quality grade
+//   sits beside it and never changes it. The parts, the quality grade and its ratings read as bands
+//   too. Then the Checklist view and "Judged as" as
 //   menu rows opening the web's menu, and the AI actions: Assess resume with AI (Coach's grade run,
 //   kept in its chat), then Fix resume with AI, which takes the flagged findings one at a time
 //   through Coach and applies the changes it may (AI on); else the web's AI-off note. Every card
 //   below names itself inside, as Home's tiles do.
-// - Analysis | Guidance | Consistency as underline tabs, in a header (not a row). Analysis leads
+// - Analysis | Guidance | Consistency | Skill match as one row of underline tabs, in a header (not
+//   a row); the web's Resume score / Skill match switch is the last tab. Analysis leads
 //   with the content checks, each with its actions (Edit field, Fix with AI), as the owner-approved
 //   "Review rethought" order (commit 3bbe0fea, design/notes/improvements-resume.md), then what an
 //   ATS reads from the PDF, how the score adds up (each part with its meter), and the AI quality
 //   review (grade, ratings, what to fix, spelling). Guidance: the web's six tips, one card each. Consistency: the
 //   engine's findings with Apply change and Apply all.
-// - Skill match: the target fields in one card, the explanation, missing keywords as capsules, and
+// - Skill match: its band and counts, the target fields in one card, the explanation, missing keywords as capsules, and
 //   the requirements with their status in its tone (words first) and where each appears.
 // - About these assessments, Import details, then Check again.
 //
@@ -66,7 +67,7 @@ struct ResumeReviewView: View {
     enum Kind: Hashable { case resume, job }
     /// The web's Checklist view: Format & structure, or AI content & layout.
     enum Source: Hashable { case checks, ai }
-    enum Detail: Hashable { case analysis, guidance, consistency }
+    enum Detail: Hashable { case analysis, guidance, consistency, match }
 
     /// `REVIEW_CHECK_STATUSES`, in the web's group order.
     static let statuses: [(id: String, label: String)] = [
@@ -90,26 +91,27 @@ struct ResumeReviewView: View {
         let aiOn = library.engine?.aiConfigured == true
         let generation = library.generation
         let grade = review.latestGrade(in: coach.chats, resume: resume, bootstrap: library.engine?.bootstrap, generation: generation)
+        // Skill match is the last tab; the editor's `kind` (Check job match) selects it.
+        let shown = Binding<Detail>(get: { kind == .job ? .match : detail }, set: { picked in
+            if picked == .match { kind = .job } else { kind = .resume; detail = picked }
+        })
+        // `#score-view-job` is hidden for a document.
+        let tabs: [(Detail, String)] = [(.analysis, "Analysis"), (.guidance, "Guidance"), (.consistency, "Consistency")]
+            + (Self.isDocument(resume) ? [] : [(.match, "Skill match")])
         Form {
             scoreCard(resume, aiOn: aiOn, generation: generation, grade: grade)
-            switch kind {
-            case .resume:
-                // A header, not a row: in a row the tabs' strip sits inside the row's margins
-                // while its words don't, so the underline lands off its word.
-                Section {} header: {
-                    UnderlineTabs(
-                        tabs: [(Detail.analysis, "Analysis"), (.guidance, "Guidance"), (.consistency, "Consistency")],
-                        selection: $detail, label: "Review details", inset: 0)
-                        .textCase(nil)
-                        .resumeHeaderInset()
-                }
-                switch detail {
-                case .analysis: analysis(resume, aiOn: aiOn, generation: generation, grade: grade)
-                case .guidance: guidance
-                case .consistency: consistency(resume)
-                }
-            case .job:
-                skillMatch(resume)
+            // A header, not a row: in a row the tabs' strip sits inside the row's margins
+            // while its words don't, so the underline lands off its word.
+            Section {} header: {
+                UnderlineTabs(tabs: tabs, selection: shown, label: "Review details", inset: 0, fitted: true)
+                    .textCase(nil)
+                    .resumeHeaderInset()
+            }
+            switch shown.wrappedValue {
+            case .analysis: analysis(resume, aiOn: aiOn, generation: generation, grade: grade)
+            case .guidance: guidance
+            case .consistency: consistency(resume)
+            case .match: skillMatch(resume, aiOn: aiOn, generation: generation)
             }
             footer(resume)
         }
@@ -126,7 +128,7 @@ struct ResumeReviewView: View {
         .onChange(of: coach.graded) { source = .ai }
         .onChange(of: Self.isDocument(resume)) { _, document in if document { kind = .resume } }
         .sheet(item: Binding(get: { editing.map(EditTarget.init) }, set: { editing = $0?.id })) { target in
-            ResumeFieldSheet(nodeID: target.id)
+            ResumeFieldSheet(nodeID: target.id, review: review)
         }
         .sheet(item: Binding(get: { addingSection.map(EditTarget.init) }, set: { addingSection = $0?.id })) { target in
             ResumeAddSectionSheet(preset: target.id) { _ in addingSection = nil }
@@ -151,22 +153,16 @@ struct ResumeReviewView: View {
 
     // MARK: Score card
 
-    /// The score card: which score (the web's two score buttons, as one switch), its band beside
-    /// its ring with the caption, the checklist and field it is judged by, then the AI actions.
-    /// What the score is and what to do about it, in one card above the details.
+    /// The score card: the Resume score and the AI quality grade with the caption, the checklist
+    /// and field it is judged by, then the AI actions. What the score is and what to do about it,
+    /// in one card above the details; the same on every tab, so nothing shifts as they change.
     @ViewBuilder private func scoreCard(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
         let document = Self.isDocument(resume)
         Section {
             VStack(alignment: .leading, spacing: Space.base) {
-                // `#score-view-job` is hidden for a document.
-                if !document {
-                    ResumeScoreSwitch(selection: $kind, options: [(.resume, review.scoreName), (.job, "Skill match")])
-                }
                 figure(resume, aiOn: aiOn, generation: generation, grade: grade)
-                if kind == .resume {
-                    if !document { judging(resume, aiOn: aiOn) }
-                    aiActions(resume, aiOn: aiOn, generation: generation, grade: grade)
-                }
+                if !document { judging(resume, aiOn: aiOn) }
+                aiActions(resume, aiOn: aiOn, generation: generation, grade: grade)
             }
             .padding(.vertical, Space.base)
             // The cards' own 16 pt in, so it lines up with the cards under it.
@@ -175,39 +171,51 @@ struct ResumeReviewView: View {
         .listRowBackground(Color.card)
     }
 
-    /// The picked score: its ring in the band's tone, the band at Headline, and the web's caption.
-    /// The ring is hidden from VoiceOver: the band and the caption say it all, as the web's ring is
-    /// aria-hidden. At accessibility sizes the words go under the ring.
+    /// Each measure once: "Resume score" and (AI on, once rated) "AI quality grade", each a label
+    /// over its band in the band's tone, side by side, stacked at accessibility sizes or where they
+    /// don't fit; then the web's caption.
     @ViewBuilder private func figure(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
-        let value = Self.shown(review, resume, kind: kind)
-        let name = kind == .resume ? review.scoreName : "Skill match"
-        let caption = Self.caption(review, resume, kind: kind, aiOn: aiOn, generation: generation, source: source, grade: grade)
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.base))
-        layout {
-            ResumeScoreRing(score: value, tone: value.map { Self.color(ResumeReview.tone($0)) } ?? .muted,
-                            icon: kind == .resume ? "lucide.clipboard-check" : "lucide.briefcase-business")
-                .frame(width: 72, height: 72)
-            VStack(alignment: .leading, spacing: Space.hair) {
-                if let value {
-                    Text(verbatim: ResumeReview.band(value))
-                        .textStyle(.headline)
-                        .foregroundStyle(.inkStrong)
-                } else if kind == .job, Self.jobText(resume).isEmpty {
-                    Text("Add a job description")
-                        .textStyle(.title1)
-                        .foregroundStyle(.inkStrong)
-                }
-                Text(caption)
-                    .textStyle(.callout)
-                    .foregroundStyle(.muted)
+        let value = Self.shown(review, resume, kind: .resume)
+        let quality = aiOn && review.qualityError == nil && !Self.isDocument(resume) ? review.quality?["quality"]?.integerValue : nil
+        let caption = Self.caption(review, resume, kind: .resume, aiOn: aiOn, generation: generation, source: source, grade: grade)
+        VStack(alignment: .leading, spacing: Space.snug) {
+            let values = SwiftUI.Group {
+                measure(review.scoreName, value)
+                if let quality { measure("AI quality grade", quality) }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.snug) { values }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: Space.loose) { values }
+                    VStack(alignment: .leading, spacing: Space.snug) { values }
+                }
+            }
+            Text(caption)
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(value.map { "\(name): \(ResumeReview.band($0)). \(caption)" } ?? "\(name). \(caption)")
+    }
+
+    /// One labelled value: the measure's name over its band in the band's tone (the name alone
+    /// while there is no band).
+    private func measure(_ name: String, _ score: Int?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: name)
+                .textStyle(.callout)
+                .foregroundStyle(.muted)
+            if let score {
+                Text(verbatim: ResumeReview.band(score))
+                    .textStyle(.title1)
+                    .foregroundStyle(Self.color(ResumeReview.tone(score)))
+                    .contentTransition(.opacity)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 
     /// The Checklist view and "Judged as", as the web's two selects: rows under a hairline,
@@ -294,8 +302,9 @@ struct ResumeReviewView: View {
         let base = scoreCaption(review)
         if !aiOn { return "\(base). AI review is off." }
         if let error = review.qualityError { return "\(base). Couldn’t review quality. \(error)" }
-        guard review.reviewed == generation, let quality = review.quality?["quality"]?.integerValue else { return "\(base). Reviewing quality…" }
-        return "\(base) · AI quality grade: \(ResumeReview.band(quality))"
+        // The grade is shown beside the score, so the caption doesn't repeat it.
+        guard review.reviewed == generation, review.quality?["quality"]?.integerValue != nil else { return "\(base). Reviewing quality…" }
+        return base
     }
 
     /// `jobMatchCounts` ("Required 4/6 · Preferred 2/3"), else the three counts.
@@ -533,8 +542,13 @@ struct ResumeReviewView: View {
         return found
     }
 
+    /// The checks Review lists: a known status and a title.
+    static func validChecks(_ checks: [JSONValue]) -> [JSONValue] {
+        checks.filter { check in statuses.contains { $0.id == check.text("status") } && check["title"]?.textValue != nil }
+    }
+
     @ViewBuilder private func checksSection(_ checks: [JSONValue], title: String?, resume: JSONValue, aiOn: Bool) -> some View {
-        let valid = checks.filter { check in Self.statuses.contains { $0.id == check.text("status") } && check["title"]?.textValue != nil }
+        let valid = Self.validChecks(checks)
         Section {
             if let title { cardTitle(title) }
             if valid.isEmpty {
@@ -629,12 +643,16 @@ struct ResumeReviewView: View {
 
     /// How the Resume score adds up (`banker`): each part as a band with its meter, and under it what
     /// costs it, worst first, each with the Edit button of the field it names. No points are shown.
-    @ViewBuilder private func bankerSections(_ banker: JSONValue, resume: JSONValue, aiOn: Bool) -> some View {
+    /// The banker's parts, each with the findings Review lists under it.
+    static func bankerRows(_ banker: JSONValue) -> [(component: JSONValue, findings: [JSONValue])] {
         let findings = banker["findings"]?.items ?? []
+        return (banker["components"]?.items ?? []).map { component in (component, findings.filter { $0.text("component") == component.nodeID }) }
+    }
+
+    @ViewBuilder private func bankerSections(_ banker: JSONValue, resume: JSONValue, aiOn: Bool) -> some View {
         Section {
             cardTitle("How your Resume score adds up")
-            ForEach(banker["components"]?.items ?? [], id: \.nodeID) { component in
-                let mine = findings.filter { $0.text("component") == component.nodeID }
+            ForEach(Self.bankerRows(banker), id: \.component.nodeID) { component, mine in
                 part(component.text("label"),
                      earned: component["earned"].flatMap(ResumeReview.number),
                      maximum: component["max"].flatMap(ResumeReview.number),
@@ -946,8 +964,21 @@ struct ResumeReviewView: View {
 
     // MARK: Skill match
 
-    @ViewBuilder private func skillMatch(_ resume: JSONValue) -> some View {
+    @ViewBuilder private func skillMatch(_ resume: JSONValue, aiOn: Bool, generation: Int) -> some View {
         let limits = library.engine?.limits ?? ResumeLimits()
+        // The match's own measure, as the header shows the score: its band, then the counts.
+        Section {
+            let value = Self.shown(review, resume, kind: .job)
+            VStack(alignment: .leading, spacing: Space.tight) {
+                measure("Skill match", value)
+                Text(Self.caption(review, resume, kind: .job, aiOn: aiOn, generation: generation))
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
+            }
+            .padding(.vertical, Space.tight)
+            .accessibilityElement(children: .combine)
+        }
+        .listRowBackground(Color.card)
         Section {
             Text("Skill match compares a job description with your resume wording. Your resume stays unchanged.")
                 .foregroundStyle(.cardBody)
@@ -1298,15 +1329,21 @@ private struct ResumeTargetField: View {
 /// a section or the contact details, else the item, which lists its bullets).
 struct ResumeFieldSheet: View {
     let nodeID: String
+    /// The editor's checks, for the page's flagged fields.
+    let review: ResumeReview?
 
     @State private var library = ResumeLibrary.shared
     /// The sheet covers the editor's toast and Rewrite with AI sheet, so it carries its own.
     @State private var toast: ResumeToastMessage?
     @State private var rewriting: String?
     @Environment(\.dismiss) private var dismiss
+    /// What the sheet's pages call back with (EnvAction).
+    @State private var reportBox = ActionBox<String>()
+    @State private var rewriteBox = ActionBox<String>()
 
-    init(nodeID: String) {
+    init(nodeID: String, review: ResumeReview? = nil) {
         self.nodeID = nodeID
+        self.review = review
     }
 
     /// The top-level section holding `id`, and the item under it that holds `id` (nil for the section itself).
@@ -1328,10 +1365,18 @@ struct ResumeFieldSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        // Bindings only, as in ResumeEditorView (no cycle through the box).
+        let (toastNow, rewritingNow) = ($toast, $rewriting)
+        reportBox.run = { toastNow.wrappedValue = ResumeToastMessage(text: $0) }
+        rewriteBox.run = { rewritingNow.wrappedValue = $0 }
+        return NavigationStack {
             SwiftUI.Group {
                 if let resume = library.current, let target = Self.target(resume, nodeID) {
-                    if let entry = target.entry { ResumeEntryView(entryID: entry) } else { ResumeSectionView(sectionID: target.section) }
+                    if let entry = target.entry {
+                        ResumeEntryView(entryID: entry, review: review)
+                    } else {
+                        ResumeSectionView(sectionID: target.section, review: review)
+                    }
                 }
             }
             .toolbar {
@@ -1344,8 +1389,8 @@ struct ResumeFieldSheet: View {
                 .sharedBackgroundVisibility(.hidden)
             }
         }
-        .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
-        .environment(\.resumeRewrite) { rewriting = $0 }
+        .environment(\.resumeReport, EnvAction(reportBox))
+        .environment(\.resumeRewrite, EnvAction(rewriteBox))
         .sheet(item: Binding(get: { rewriting.map(RewriteTarget.init) }, set: { rewriting = $0?.id })) { target in
             ResumeRewriteSheet(nodeID: target.id) { message in
                 toast = ResumeToastMessage(text: message, action: .init(label: "Undo") {
@@ -1359,62 +1404,20 @@ struct ResumeFieldSheet: View {
     }
 }
 
-/// The two scores as one switch (the web's two score buttons): a Tab Tint track with the picked
-/// score on a Surface thumb that slides to it, a selection haptic on each change.
-private struct ResumeScoreSwitch: View {
-    @Binding var selection: ResumeReviewView.Kind
-    let options: [(kind: ResumeReviewView.Kind, title: String)]
-
-    @Namespace private var thumb
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(options, id: \.kind) { option in
-                let on = selection == option.kind
-                Button {
-                    withAnimation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) { selection = option.kind }
-                } label: {
-                    Text(verbatim: option.title)
-                        .textStyle(on ? .calloutMedium : .callout)
-                        .foregroundStyle(on ? Color.inkStrong : Color.muted)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Space.tight)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background {
-                            if on {
-                                Capsule()
-                                    .fill(Color.surface)
-                                    .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
-                                    .matchedGeometryEffect(id: "thumb", in: thumb)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .padding(4)
-        .background(Color.tab, in: Capsule())
-        .sensoryFeedback(.selection, trigger: selection)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Score")
-    }
-}
-
 /// The score's ring (the web's `score-ring`): a Tab Tint track and the score's share of it in the
-/// band's tone, drawn in from the top. Empty while there's no score.
-private struct ResumeScoreRing: View {
+/// band's tone, drawn in from the top, filling to a new score. Empty while there's no score.
+struct ResumeScoreRing: View {
     let score: Int?
     let tone: Color
     /// The score's own glyph at the centre: the checklist, or the job.
     let icon: String
+    var lineWidth: CGFloat = 7
+    var iconSize: CGFloat = 24
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let width: CGFloat = 7
+        let width = lineWidth
         ZStack {
             Circle().stroke(Color.tab, lineWidth: width)
             Circle()
@@ -1422,11 +1425,12 @@ private struct ResumeScoreRing: View {
                 .stroke(tone, style: StrokeStyle(lineWidth: width, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Image(icon: icon)
-                .font(.system(size: 24, weight: .semibold))
+                .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(score == nil ? Color.iconMuted : tone)
         }
         .padding(width / 2)
-        .animation(Motion.resolved(Motion.grow, reduceMotion: reduceMotion), value: score)
+        // Fills to a new score; with Reduce Motion it is simply there.
+        .animation(reduceMotion ? nil : Motion.grow, value: score)
         .accessibilityHidden(true)
     }
 }

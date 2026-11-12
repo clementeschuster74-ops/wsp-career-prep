@@ -17,8 +17,9 @@ import SwiftUI
 // diagrams; the role styles are button-style Toggles, Normal clearing them. The web's hidden hints
 // show as footnotes. Reset formatting resets at once, as on the web; Undo brings it back.
 //
-// Pinned at the top: the engine's own render of the page (`ResumeRenderedPage`), the template's
-// name, font and accent, and Templates, which opens the web's gallery as a sheet (a side sheet
+// Pinned at the top: the template's name, font and accent (the page itself is right behind:
+// Design only opens over the Preview tab's page), and Templates, which opens the web's gallery as
+// a sheet (a side sheet
 // on the web; HIG) of the four templates, each rendered with the student's resume, one render at a
 // time and the last few kept (`ResumePageRenders`).
 //
@@ -63,7 +64,7 @@ struct ResumeDesignView: View {
         "sectionAfter": "Space below a section heading.", "entryGap": "Space between activities or positions.",
         "detailGap": "Space between education or skills details.", "roleGap": "Space below a position title.",
         "bulletGap": "Space between bullet points.", "contactSpacing": "Extra space on each side of a header separator.",
-        "groupWorkPreferences": "Show work preferences on their own header line. Add them under Resume → Personal information.",
+        "groupWorkPreferences": "Show work preferences on their own header line. Add them under Edit → Personal information.",
         "educationCurrentDate": "Display the current month for ongoing education. Your saved dates stay unchanged.",
     ]
 
@@ -152,7 +153,12 @@ struct ResumeDesignView: View {
                     .listRowBackground(Color.card)
                 }
                 Section {
-                    Button("Reset formatting", role: .destructive) { change { try library.resetFormatting() } }
+                    Button("Reset formatting", role: .destructive) {
+                        change {
+                            try library.resetFormatting()
+                            report("Formatting reset.")
+                        }
+                    }
                         .font(.inter(.medium, size: 16, relativeTo: .body))
                         .listRowBackground(Color.card)
                 }
@@ -177,9 +183,8 @@ struct ResumeDesignView: View {
         let name = Self.templates.first(where: { $0.id == preset })?.name ?? "Wall Street Prep"
         let font = fields["font"]?["options"]?[format["font"]?.textValue ?? ""]?.textValue ?? ""
         let size = Self.display("fontSize", format["fontSize"], fields: fields)
+        // No page thumbnail: Design opens over the real page (the Preview tab), which shows each change.
         return HStack(spacing: 12) {
-            ResumeRenderedPage(resume: resume)
-                .frame(width: 72)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(name) template")
                     .font(.inter(.semibold, size: 16, relativeTo: .headline))
@@ -394,14 +399,18 @@ struct ResumeDesignView: View {
         if case .number(let number) = value { number } else { nil }
     }
 
-    /// `designDisplayValue` with its unit: spacing in inches (points / 72), the rest as stored.
+    /// `designDisplayValue` with its unit: spacing in inches (points / 72), the rest as stored; trailing
+    /// zeros dropped, the value unchanged. A spacing turned into inches keeps three decimals, so each
+    /// half-point step reads differently ("0.063 in" after "0.056 in"); the rest two ("1.13×").
     static func display(_ key: String, _ value: JSONValue?, fields: JSONValue) -> String {
         guard case .number(let number) = value else { return "" }
         let group = fields[key]?.text("group") ?? ""
         let inches = group.contains("Spacing") || group == "Horizontal spacing"
-        let shown = (inches ? number / 72 : number).formatted(.number.precision(.fractionLength(0...4)).grouping(.never).locale(Locale(identifier: "en_US")))
+        let shown = (inches ? number / 72 : number).formatted(.number.precision(.fractionLength(0...(inches ? 3 : 2)))
+            .rounded(rule: .toNearestOrAwayFromZero).grouping(.never).locale(Locale(identifier: "en_US")))
         let unit = inches ? "in" : fields[key]?.text("unit") ?? ""
-        return unit.isEmpty ? shown : "\(shown) \(unit)"
+        // A factor sits on its number ("1.13×"); a length has a space ("0.56 in").
+        return unit.isEmpty ? shown : unit == "×" ? "\(shown)×" : "\(shown) \(unit)"
     }
 }
 

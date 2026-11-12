@@ -146,12 +146,7 @@ enum Dictation {
         }
         let meter = self.meter, writer = self.writer
         meter.listen(true)
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-            guard let samples = buffer.floatChannelData else { return }
-            let level = Waveform.rms(UnsafeBufferPointer(start: samples[0], count: Int(buffer.frameLength)))
-            meter.hear(level)
-            writer.hear(buffer, level: level)
-        }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tap(meter: meter, writer: writer))
         engine.prepare()
         do {
             try engine.start()
@@ -170,6 +165,18 @@ enum Dictation {
                 try? await Task.sleep(for: .milliseconds(100))
                 self?.tick()
             }
+        }
+    }
+
+    /// The microphone's tap, which runs on the audio thread. Made outside the main actor: a closure
+    /// written in `start()` is isolated to it, and the runtime's isolation check then stops the app
+    /// on the first buffer (crash of 2026-11-11, `_swift_task_checkIsolatedSwift`).
+    private nonisolated static func tap(meter: MicMeter, writer: PieceWriter) -> AVAudioNodeTapBlock {
+        { buffer, _ in
+            guard let samples = buffer.floatChannelData else { return }
+            let level = Waveform.rms(UnsafeBufferPointer(start: samples[0], count: Int(buffer.frameLength)))
+            meter.hear(level)
+            writer.hear(buffer, level: level)
         }
     }
 

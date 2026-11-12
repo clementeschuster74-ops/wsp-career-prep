@@ -80,6 +80,8 @@ extension ConversationSpeech {
         let from: From
         let text: String
         var score: Drill.DrillScore? = nil
+        /// A result's: this week's practice before the answer was recorded (its line's ring starts there).
+        var weekBefore: Int? = nil
     }
 
     /// While answering: `attempt` 1, or 2 after coaching (`first` is how attempt 1 scored).
@@ -317,12 +319,12 @@ extension ConversationSpeech {
 
     // MARK: Turns
 
-    private func add(_ from: Message.From, _ text: String, score: Drill.DrillScore? = nil) {
+    private func add(_ from: Message.From, _ text: String, score: Drill.DrillScore? = nil, weekBefore: Int? = nil) {
         // Whatever comes next, a failed or unreachable study step is behind it.
         failedStudy = nil
         studyUnavailable = false
         nextId += 1
-        messages.append(Message(id: nextId, from: from, text: text, score: score))
+        messages.append(Message(id: nextId, from: from, text: text, score: score, weekBefore: weekBefore))
         persistStudy()
     }
 
@@ -455,6 +457,7 @@ extension ConversationSpeech {
         } else if s.hints > 0 {
             score = Drill.markHinted(score)
         }
+        let weekBefore = Activity.practiceThisWeek(progress.state)
         progress.recordDrill(
             x.id,
             Progress.DrillResult(
@@ -462,7 +465,7 @@ extension ConversationSpeech {
                 hinted: score.hinted, takeaway: score.takeaway, delivery: score.delivery?.result),
             wording: asked)
         let close = said ?? (s.helped || peeked ? "Good, that’s the answer in your own words." : "Here’s how you did.")
-        add(.result, close, score: score)
+        add(.result, close, score: score, weekBefore: weekBefore)
         move(to: .done(score: score, drift: 0))
         return Next(say: close, finished: true)
     }
@@ -953,6 +956,12 @@ struct DrillPanel: View {
                 try? await Task.sleep(for: DrillPanelModel.PAUSE)
                 if !Task.isCancelled { model.finishTurn() }
             }
+            // A reply that finished in the chat is read out by its first sentence (voice speaks its
+            // own; the student's own lines aren't).
+            .onChange(of: model.busy) { was, now in
+                guard was, !now, model.showing == .chat, let last = model.messages.last, last.from != .student else { return }
+                ReplyAnnouncement.post(last.text)
+            }
             // Nailed It is a success, Shaky a warning; Almost There is quiet.
             .sensoryFeedback(trigger: model.results) { _, _ in model.resultFeedback }
             // The picker presents its own sheet and hands the question back after it closes.
@@ -1177,6 +1186,7 @@ struct DrillPanel: View {
                 DrillResultCard(
                     score: score, debrief: m.text, ideal: model.x.a, framework: model.x.framework ?? [],
                     delivery: model.delivery(for: m.id),
+                    weekBefore: m.weekBefore,
                     onRetry: { model.retry() },
                     onStudy: model.lesson == nil ? nil : { _ = model.becomeStudy() },
                     onNext: onNext)
@@ -1354,6 +1364,8 @@ struct DrillResultCard: View {
     /// How the answer was built (against the framework) and the AI's one line on it; nil when no
     /// verdict was reached, which scores on content alone.
     var delivery: (result: Drill.Delivery, note: String)? = nil
+    /// This week's practice before the answer was recorded; nil for a result that wasn't (no week line).
+    var weekBefore: Int? = nil
     let onRetry: () -> Void
     let onStudy: (() -> Void)?
     let onNext: (() -> Void)?
@@ -1424,6 +1436,7 @@ struct DrillResultCard: View {
         let missed = Self.missed(score)
         VStack(alignment: .leading, spacing: regular ? 16 : 14) {
             scoreLine(ten)
+            if let weekBefore { DrillWeekLine(before: weekBefore) }
             Text(debrief)
             if let delivery, !delivery.note.isEmpty { deliveryBlock(delivery) }
             if !missed.isEmpty {
@@ -1567,6 +1580,42 @@ struct DrillResultCard: View {
     }
 }
 
+/// Under the band, what the answer moved: the weekly goal's ring growing from where it stood
+/// before, and "13 of 20 this week" (or "Weekly goal reached: 20 of 20"), the count rolling to new
+/// numbers. One static line for VoiceOver.
+private struct DrillWeekLine: View {
+    let before: Int
+
+    @Environment(ProgressStore.self) private var progress
+    @Environment(GoalsStore.self) private var goals
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = false
+
+    var body: some View {
+        let goal = goals.goals.weeklyGoal
+        let done = Activity.practiceThisWeek(progress.state)
+        let reached = done >= goal
+        let fill = { (n: Int) in min(1, Double(n) / Double(max(1, goal))) }
+        let words = reached ? "Weekly goal reached: \(done) of \(goal)" : "\(done) of \(goal) this week"
+        HStack(spacing: Space.tight) {
+            WeeklyRing(part: grown ? fill(done) : fill(before), reached: reached, size: 24, lineWidth: 4)
+                .animation(reduceMotion ? nil : Motion.morph, value: done)
+            Text(verbatim: words)
+                .textStyle(.callout)
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(done)))
+                .motion(Motion.control, value: done)
+        }
+        .onAppear {
+            if reduceMotion { grown = true } else { withAnimation(Motion.grow) { grown = true } }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(words)
+    }
+}
+
 // MARK: - Pieces
 
 /// The web's `.wsp-conversation-message`: 16 pt Inter, line height 1.68 (1.6 in the student's
@@ -1603,4 +1652,5 @@ private enum Inter {
         .environment(\.content, catalog)
         .environment(progress)
         .environment(drafts)
+        .environment(GoalsStore(defaults: nil))
 }

@@ -124,6 +124,11 @@ final class MyQuestionModel {
         case busy
     }
 
+    /// The form's focusable fields.
+    enum Field: Hashable {
+        case q, a, point(UUID)
+    }
+
     let editing: Progress.MyQuestion?
     private(set) var q: String
     private(set) var a: String
@@ -246,6 +251,16 @@ final class MyQuestionModel {
             return .invalid(.q)
         }
     }
+
+    /// After a save finds a wrong field: says its error to VoiceOver and gives the field to focus.
+    func flag(_ key: MyQuestionForm.Key) -> Field? {
+        if let message = errors[key] { AccessibilityNotification.Announcement(message).post() }
+        switch key {
+        case .q: return .q
+        case .a: return .a
+        case .points: return points.first.map { .point($0.id) }
+        }
+    }
 }
 
 
@@ -278,73 +293,27 @@ final class MyQuestionModel {
 ///   (`Motion.reveal`, `Motion.disclosure`); with Reduce Motion they only fade.
 /// - `.sensoryFeedback`: an error tap when a save finds a wrong field, a success tap once saved.
 struct MyQuestionSheet: View {
-    enum Field: Hashable {
-        case q, a, point(UUID)
-    }
-
     @Environment(\.dismiss) private var dismiss
     @Environment(\.content) private var content
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ProgressStore.self) private var progress
-    @Environment(\.isRegularWidth) private var regular
     @State private var model: MyQuestionModel
     @State private var failures = 0
     @State private var saves = 0
     @State private var confirmDiscard = false
-    @FocusState private var focus: Field?
-    /// The Answer's minimum height, the web's three-line `.question-note`.
-    @ScaledMetric(relativeTo: .body) private var answerHeight: CGFloat = 88
-
-    /// The fields' text: the web's 14 px, 16 px on phones.
-    private var fieldFont: Font { .inter(.regular, size: regular ? 14 : 16, relativeTo: regular ? .subheadline : .body) }
-
-    /// What the Question and Answer fields show, as typed. The model clamps; `.onChange` puts the
-    /// clamped text back in a later update, which the field shows (clamped in the same update, it
-    /// would equal the last render's text and the field would keep the extra characters).
-    @State private var qText: String
-    @State private var aText: String
+    @FocusState private var focus: MyQuestionModel.Field?
 
     init(question: Progress.MyQuestion? = nil) {
-        let model = MyQuestionModel(question: question)
-        _model = State(initialValue: model)
-        _qText = State(initialValue: model.q)
-        _aText = State(initialValue: model.a)
+        _model = State(initialValue: MyQuestionModel(question: question))
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                SwiftUI.Section {
-                    questionField
-                } header: {
-                    header("Question")
-                } footer: {
-                    errorText(.q)
-                }
-                SwiftUI.Section {
-                    answerField
-                } header: {
-                    header("Answer")
-                } footer: {
-                    errorText(.a)
-                }
-                pointsSection
-                SwiftUI.Section {
-                    difficultyPicker
-                    topicPicker
-                }
-            }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .background(.page)
-            .motion(Motion.reveal, value: model.errors)
-            .motion(Motion.disclosure, value: model.points.map(\.id))
-            .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(MyQuestionForm.title(model.editing))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { toolbar }
+            MyQuestionFields(model: model, focus: $focus)
+                .navigationTitle(MyQuestionForm.title(model.editing))
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .toolbar { toolbar }
         }
         .tint(.brand)
         #if os(iOS)
@@ -357,10 +326,6 @@ struct MyQuestionSheet: View {
         .sensoryFeedback(.success, trigger: saves)
         // The web's dialog focuses its first field when it opens.
         .task { if focus == nil { focus = .q } }
-        .onChange(of: focus) { old, new in
-            guard case .point(let id) = old else { return }
-            if case .point = new { model.leftPoint(id, toAnotherPoint: true) } else { model.leftPoint(id) }
-        }
         #if os(macOS)
         .frame(minWidth: 480, idealWidth: 560, minHeight: 560, idealHeight: 680)
         #endif
@@ -397,16 +362,88 @@ struct MyQuestionSheet: View {
             dismiss()
         case .invalid(let key):
             failures += 1
-            switch key {
-            case .q: focus = .q
-            case .a: focus = .a
-            case .points: focus = model.points.first.map { .point($0.id) }
-            }
-            if let message = model.errors[key] {
-                AccessibilityNotification.Announcement(message).post()
-            }
+            focus = model.flag(key)
         case .busy:
             break
+        }
+    }
+}
+
+/// The form's fields in the web's order (Question, Answer, Key points with its hint, Difficulty and
+/// Topic) as one grouped `Form`, between what the screen puts above and under them: nothing in
+/// the sheet (its bar holds the title and buttons); My questions' start puts its heading over
+/// them and its Add question under them. The screen owns the model, the focus and the save.
+struct MyQuestionFields<Top: View, Bottom: View>: View {
+    @Bindable var model: MyQuestionModel
+    @FocusState.Binding var focus: MyQuestionModel.Field?
+    @ViewBuilder let top: Top
+    @ViewBuilder let bottom: Bottom
+
+    @Environment(\.content) private var content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isRegularWidth) private var regular
+    /// The Answer's minimum height, the web's three-line `.question-note`.
+    @ScaledMetric(relativeTo: .body) private var answerHeight: CGFloat = 88
+
+    /// The fields' text: the web's 14 px, 16 px on phones.
+    private var fieldFont: Font { .inter(.regular, size: regular ? 14 : 16, relativeTo: regular ? .subheadline : .body) }
+
+    /// What the Question and Answer fields show, as typed. The model clamps; `.onChange` puts the
+    /// clamped text back in a later update, which the field shows (clamped in the same update, it
+    /// would equal the last render's text and the field would keep the extra characters).
+    @State private var qText: String
+    @State private var aText: String
+
+    init(
+        model: MyQuestionModel, focus: FocusState<MyQuestionModel.Field?>.Binding,
+        @ViewBuilder top: () -> Top, @ViewBuilder bottom: () -> Bottom
+    ) {
+        _model = Bindable(model)
+        _focus = focus
+        self.top = top()
+        self.bottom = bottom()
+        _qText = State(initialValue: model.q)
+        _aText = State(initialValue: model.a)
+    }
+
+    var body: some View {
+        Form {
+            top
+            SwiftUI.Section {
+                questionField
+            } header: {
+                header("Question")
+            } footer: {
+                errorText(.q)
+            }
+            .listRowBackground(Color.card)
+            SwiftUI.Section {
+                answerField
+            } header: {
+                header("Answer")
+            } footer: {
+                errorText(.a)
+            }
+            .listRowBackground(Color.card)
+            // The app's card on each field (the system's grey sat on the navy page in dark).
+            pointsSection
+                .listRowBackground(Color.card)
+            SwiftUI.Section {
+                difficultyPicker
+                topicPicker
+            }
+            .listRowBackground(Color.card)
+            bottom
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(.page)
+        .motion(Motion.reveal, value: model.errors)
+        .motion(Motion.disclosure, value: model.points.map(\.id))
+        .scrollDismissesKeyboard(.interactively)
+        .onChange(of: focus) { old, new in
+            guard case .point(let id) = old else { return }
+            if case .point = new { model.leftPoint(id, toAnotherPoint: true) } else { model.leftPoint(id) }
         }
     }
 
@@ -580,6 +617,12 @@ struct MyQuestionSheet: View {
                 .accessibilityHidden(true)
                 .transition(Motion.transition(reduceMotion: reduceMotion))
         }
+    }
+}
+
+extension MyQuestionFields where Top == EmptyView, Bottom == EmptyView {
+    init(model: MyQuestionModel, focus: FocusState<MyQuestionModel.Field?>.Binding) {
+        self.init(model: model, focus: focus, top: { EmptyView() }, bottom: { EmptyView() })
     }
 }
 

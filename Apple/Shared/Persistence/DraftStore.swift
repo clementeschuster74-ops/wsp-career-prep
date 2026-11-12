@@ -4,7 +4,8 @@ import Observation
 /// src/lib/composerDraft.ts. Unsent composer text, one draft per key, so leaving a drill, a study
 /// conversation or a mock round and coming back finds what the student had typed (S-27, X-42).
 /// Callers build the web's keys: `drill:<question id>`, `mock:<mock id>` and
-/// `study:<lesson or custom session id>:<conversation id or "new">:<focus>:<from>`.
+/// `study:<lesson or custom session id>:<conversation id or "new">:<focus>:<from>`; native only,
+/// `chat:<thread id or "new">` and the AI Coach start screen's `coach-start`.
 ///
 /// Read and write with the subscript (`drafts["drill:\(id)"] = text`); a view binds a field with
 /// `Binding(get: { drafts[key] }, set: { drafts[key] = $0 })`. A key with no draft reads as "".

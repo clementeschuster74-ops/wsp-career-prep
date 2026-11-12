@@ -1,88 +1,56 @@
 import SwiftUI
 
-/// The web's CSS grid for Home's cards (`grid gap-3 md:grid-cols-2 xl:grid-cols-12`): `columns`
-/// equal columns, each child spanning `gridSpan(_:)` of them (default 1), laid out in rows left to
-/// right. With `stretch` (the default) the cards of a row take the row's height, as grid items do;
-/// without it each keeps its own (`items-start`).
-///
-///     HomeGrid(columns: 12) {
-///         UpNextCard(…).gridSpan(7)
-///         StreakCard(…).gridSpan(5)
-///     }
+/// Home's tile grid (Quick actions, By topic): as many equal columns as fit tiles at least
+/// `minWidth` wide in the width given (two on iPhone, one at accessibility sizes, more in the wide
+/// layout's main column), filled left to right. Each row is as tall as its tallest tile and every
+/// tile in it is offered that height, so their edges line up; the last tile takes what its row
+/// leaves, so an odd one spans the row instead of leaving a hole.
 struct HomeGrid: Layout {
-    var columns: Int
-    var spacing: CGFloat = 12
-    var stretch = true
+    var minWidth: CGFloat
+    var spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 600
-        let heights = rowHeights(width: width, subviews: subviews)
+        // A stack measuring its children proposes an unbounded width: one column's then.
+        // (`minWidth` itself is unbounded at accessibility sizes: a phone's width stands in.)
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? (minWidth.isFinite ? minWidth : 320)
+        let heights = rows(subviews.count, width: width).map { height(of: $0, subviews, width: width) }
         return CGSize(width: width, height: heights.reduce(0, +) + spacing * CGFloat(max(0, heights.count - 1)))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let heights = rowHeights(width: bounds.width, subviews: subviews)
         var y = bounds.minY
-        for (r, row) in rows(subviews).enumerated() {
-            var column = 0
-            for i in row {
-                let span = self.span(subviews[i])
-                let w = width(span, in: bounds.width)
-                subviews[i].place(
-                    at: CGPoint(x: bounds.minX + CGFloat(column) * (columnWidth(bounds.width) + spacing), y: y),
-                    anchor: .topLeading,
-                    proposal: ProposedViewSize(width: w, height: stretch ? heights[r] : nil)
-                )
-                column += span
+        for row in rows(subviews.count, width: bounds.width) {
+            let h = height(of: row, subviews, width: bounds.width)
+            var x = bounds.minX
+            for cell in row {
+                let w = cellWidth(cell.span, in: bounds.width)
+                subviews[cell.index].place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: w, height: h))
+                x += w + spacing
             }
-            y += heights[r] + spacing
+            y += h + spacing
         }
     }
 
-    private func span(_ subview: LayoutSubview) -> Int {
-        min(columns, max(1, subview[GridSpan.self]))
+    func columns(_ width: CGFloat) -> Int {
+        guard width.isFinite else { return 1 }
+        return max(1, Int((width + spacing) / (minWidth + spacing)))
     }
 
-    private func columnWidth(_ total: CGFloat) -> CGFloat {
-        (total - spacing * CGFloat(columns - 1)) / CGFloat(columns)
+    private func cellWidth(_ span: Int, in width: CGFloat) -> CGFloat {
+        let n = columns(width)
+        let column = (width - spacing * CGFloat(n - 1)) / CGFloat(n)
+        return column * CGFloat(span) + spacing * CGFloat(span - 1)
     }
 
-    private func width(_ span: Int, in total: CGFloat) -> CGFloat {
-        columnWidth(total) * CGFloat(span) + spacing * CGFloat(span - 1)
-    }
-
-    /// The children's indices, row by row.
-    private func rows(_ subviews: Subviews) -> [[Int]] {
-        var rows: [[Int]] = []
-        var used = 0
-        for i in subviews.indices {
-            let span = self.span(subviews[i])
-            if rows.isEmpty || used + span > columns {
-                rows.append([])
-                used = 0
-            }
-            rows[rows.count - 1].append(i)
-            used += span
-        }
-        return rows
-    }
-
-    private func rowHeights(width total: CGFloat, subviews: Subviews) -> [CGFloat] {
-        rows(subviews).map { row in
-            row.map { i in
-                subviews[i].sizeThatFits(ProposedViewSize(width: width(span(subviews[i]), in: total), height: nil)).height
-            }.max() ?? 0
+    /// The tiles row by row, each with the columns it spans: one, but the last spans what's left.
+    private func rows(_ count: Int, width: CGFloat) -> [[(index: Int, span: Int)]] {
+        let n = columns(width)
+        return stride(from: 0, to: count, by: n).map { start in
+            (start..<min(start + n, count)).map { i in (i, i == count - 1 ? n - (i - start) : 1) }
         }
     }
-}
 
-private struct GridSpan: LayoutValueKey {
-    static let defaultValue = 1
-}
-
-extension View {
-    /// How many of a `HomeGrid`'s columns this child spans.
-    func gridSpan(_ columns: Int) -> some View {
-        layoutValue(key: GridSpan.self, value: columns)
+    private func height(of row: [(index: Int, span: Int)], _ subviews: Subviews, width: CGFloat) -> CGFloat {
+        row.map { subviews[$0.index].sizeThatFits(ProposedViewSize(width: cellWidth($0.span, in: width), height: nil)).height }.max() ?? 0
     }
 }

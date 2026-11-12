@@ -67,6 +67,7 @@ struct YourPathView: View {
             }
             .background(.page)
             .navigationTitle("Path")
+            .solidBar()
             .task {
                 // The stage a link names, else the step to do next, once the page has laid out.
                 try? await Task.sleep(for: .milliseconds(150))

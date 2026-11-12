@@ -260,7 +260,7 @@ struct StreakDetail: View {
                     .textStyle(.largeTitle)
                     .monospacedDigit()
                     .foregroundStyle(.inkStrong)
-                    .contentTransition(.numericText())
+                    .rollingNumber()
                 Text("\(HomeRules.streakUnit(streak.current)) in a row")
                     .textStyle(.body)
                     .foregroundStyle(.muted)
@@ -386,13 +386,9 @@ struct StreakBarItem: View {
         } label: {
             HStack(spacing: 4) {
                 // The fill is always there (Tab until lit), so the coral can come in. It keeps its
-                // 28 pt in the bar and draws bigger over it as the run grows; lit, it glows and flickers.
+                // 28 pt in the bar and draws bigger over it as the run grows; lit, it glows. It moves
+                // only as it lights (the pop below), then rests: no idle flicker.
                 DuotoneIcon("flame", fill: lit ? Color.tierAlways : Color.tab, outline: lit ? .inkStrong : .iconFaint, size: 28)
-                    .phaseAnimator(lit && !reduceMotion ? [0.0, 1.0] : [0.0]) { icon, phase in
-                        icon
-                            .scaleEffect(x: 1 - phase * 0.03, y: 1 + phase * 0.05, anchor: .bottom)
-                            .rotationEffect(.degrees(phase * 2 - 1), anchor: .bottom)
-                    } animation: { _ in .easeInOut(duration: 0.9) }
                     .shadow(color: lit ? Color.tierAlways.opacity(0.45) : .clear, radius: 4 + 4 * scale)
                     .scaleEffect(scale)
                     .keyframeAnimator(initialValue: 1.0, trigger: lights) { icon, pop in
@@ -405,7 +401,7 @@ struct StreakBarItem: View {
                 Text(String(streak.current))
                     .font(.inter(.bold, size: 17, relativeTo: .headline))
                     .monospacedDigit()
-                    .contentTransition(.numericText())
+                    .rollingNumber()
                     .foregroundStyle(lit ? Color.inkStrong : Color.muted)
             }
             .animation(reduceMotion ? nil : Motion.control, value: lit)
@@ -414,6 +410,10 @@ struct StreakBarItem: View {
         }
         .onChange(of: lit) { _, nowLit in
             if nowLit { lights += 1 }
+        }
+        // The bar's items keep their size at large text sizes (HomeView); a long press shows this.
+        .accessibilityShowsLargeContentViewer {
+            Text(verbatim: "Practice streak, " + HomeRules.streakValue(current: streak.current, doneToday: doneToday, freezes: streak.freezes))
         }
         .accessibilityLabel("Practice streak")
         .accessibilityValue(HomeRules.streakValue(current: streak.current, doneToday: doneToday, freezes: streak.freezes))

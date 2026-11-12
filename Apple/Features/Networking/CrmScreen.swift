@@ -5,17 +5,19 @@ import Observation
 // `dialogState` and the status line) and the firm directory its contact form offers.
 
 /// The form or sheet on top of Networking: a record to add (empty id) or edit, or a draft email.
+/// A new contact or firm can start from a firm's name in the Applications tracker (`firmName`,
+/// `name`), which the CRM may not have yet.
 enum CrmForm: Identifiable, Equatable {
-    case contact(id: String, firmId: String)
-    case firm(id: String)
+    case contact(id: String, firmId: String, firmName: String = "")
+    case firm(id: String, name: String = "")
     case activity(id: String, contactId: String)
     case followUp(id: String, contactId: String)
     case draft(contactId: String)
 
     var id: String {
         switch self {
-        case .contact(let id, let firm): "contact:\(id):\(firm)"
-        case .firm(let id): "firm:\(id)"
+        case .contact(let id, let firm, let name): "contact:\(id):\(firm):\(name)"
+        case .firm(let id, let name): "firm:\(id):\(name)"
         case .activity(let id, let contact): "activity:\(id):\(contact)"
         case .followUp(let id, let contact): "followUp:\(id):\(contact)"
         case .draft(let contact): "draft:\(contact)"

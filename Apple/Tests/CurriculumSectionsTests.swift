@@ -98,7 +98,9 @@ struct CurriculumSectionsTests {
 
     private static func status(_ raw: String?) throws -> SessionStatus.LessonStatus? {
         guard let raw else { return nil }
-        return try #require(SessionStatus.LessonStatus(rawValue: raw))
+        // Bound first, so #require unwraps (returned directly it matched the optional return type).
+        let status = try #require(SessionStatus.LessonStatus(rawValue: raw))
+        return status
     }
 
     @Test func libraryAndSearchMatchTheWeb() async throws {

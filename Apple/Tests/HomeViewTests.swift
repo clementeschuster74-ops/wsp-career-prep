@@ -227,4 +227,17 @@ struct HomeViewTests {
         #expect(steps[2].detail == "Summer Analyst 2027")
         #expect(steps[3].detail == "Your interview, Nov 20")
     }
+
+    /// Home works its data out again once the day changes, with nothing else changed.
+    @Test func theDataKeyChangesAtMidnight() {
+        let calendar = Calendar.current
+        func at(_ day: Int, _ hour: Int, _ minute: Int) -> Double {
+            calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute))!.timeIntervalSince1970 * 1000
+        }
+        func key(_ now: Double) -> HomeView.Key {
+            HomeView.Key(state: Progress.State(), role: "ib", catalog: ObjectIdentifier(HomeViewTests.self), now: now)
+        }
+        #expect(key(at(10, 0, 1)) == key(at(10, 23, 59)))
+        #expect(key(at(10, 23, 59)) != key(at(11, 0, 1)))
+    }
 }

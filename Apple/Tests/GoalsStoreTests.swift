@@ -8,14 +8,6 @@ import Testing
 /// the test runs, as the web reads them in the browser's time zone.
 @MainActor
 struct GoalsStoreTests {
-    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
-    private func withSuite(_ body: (UserDefaults) throws -> Void) rethrows {
-        let name = "GoalsStoreTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        try body(defaults)
-    }
-
     /// Milliseconds since 1970 at a local time on 2026-10-14.
     private func now(hour: Int = 12) -> Double {
         var calendar = Calendar(identifier: .gregorian)

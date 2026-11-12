@@ -736,8 +736,9 @@ private enum Native {
     }
 
     /// Feeds the microphone into the request, and its loudness into `meter`. The tap runs on the
-    /// audio thread.
-    static func feed(_ input: AVAudioInputNode, format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest, meter: MicMeter) {
+    /// audio thread, so this is outside the main actor: a closure made on it would carry its
+    /// isolation check and stop the app on the first buffer.
+    nonisolated static func feed(_ input: AVAudioInputNode, format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest, meter: MicMeter) {
         nonisolated(unsafe) let target = request
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             target.append(buffer)

@@ -63,11 +63,6 @@ struct CoachModeTests {
         golden = try MetaOrderGoldens.load(Golden.self, "coach-mode")
     }
 
-    private func suite() -> (UserDefaults, String) {
-        let name = "CoachModeTests-\(UUID().uuidString)"
-        return (UserDefaults(suiteName: name)!, name)
-    }
-
     @Test func copyMatchesTheWebForEveryRole() {
         #expect(golden.modes.map(\.mode) == CoachMode.allCases)
         // The redesign's Composer v2 field is narrower (Figma "Redesign · Coach"), so two
@@ -83,8 +78,8 @@ struct CoachModeTests {
     @Test func rememberedChoicesFallBackOnMissingOrUnknownValues() {
         #expect(golden.remembered.count == 12)
         for g in golden.remembered {
-            let (defaults, name) = suite()
-            defer { defaults.removePersistentDomain(forName: name) }
+            let (defaults, name) = makeSuite()
+            defer { removeSuite(name) }
             if let saved = g.saved { defaults.set(saved, forKey: g.key) }
             let value = g.key == CoachMode.coachTab.key
                 ? CoachMode.coachTab.get(defaults).rawValue
@@ -102,8 +97,8 @@ struct CoachModeTests {
             .mock: .mock(id: "m1"),
         ]
         for g in golden.starts {
-            let (defaults, name) = suite()
-            defer { defaults.removePersistentDomain(forName: name) }
+            let (defaults, name) = makeSuite()
+            defer { removeSuite(name) }
             // The web case starts from the other place and type, inside a conversation.
             CoachMode.coachTab.set(g.tab == .chat ? .sessions : .chat, defaults)
             CoachMode.sessionType.set(g.mode == .study ? .mock : .study, defaults)

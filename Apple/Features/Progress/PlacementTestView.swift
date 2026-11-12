@@ -809,7 +809,7 @@ private struct PlacementResults: View {
             .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(Color.cardBody)
             .monospacedDigit()
-            .contentTransition(.numericText())
+            .rollingNumber()
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(Text(verbatim: PlacementCopy.summary(tally)))
     }

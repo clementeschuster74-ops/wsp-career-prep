@@ -165,16 +165,14 @@ struct NextStepTests {
         return c.steps
     }
 
-    private static func suite() -> String { "NextStepTests-\(UUID().uuidString)" }
-
     private static func reply(_ id: String, _ reason: String) -> String {
         "{\"id\":\"\(id)\",\"reason\":\"\(reason)\"}"
     }
 
     /// nextStep.test.ts: the AI's pick is kept only if it names an offered step, and is cached.
     @Test func thePickIsKeptOnlyIfOfferedAndIsCached() async throws {
-        let suite = Self.suite()
-        defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+        let (_, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let offered = try await Self.steps()
         let body = NextStep.requestBody(offered, Self.learner())
         let server = Server([(Self.reply(offered[1].id, "Why."), 200), (Self.reply("made-up", "Why."), 200)])
@@ -211,9 +209,8 @@ struct NextStepTests {
     /// nextStep.test.ts: corrupt or future-dated cached picks are rejected instead of bypassing the
     /// reply's checks.
     @Test func corruptOrFutureCachedPicksAreRejected() async throws {
-        let suite = Self.suite()
-        defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
-        let defaults = try #require(UserDefaults(suiteName: suite))
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let offered = try await Self.steps()
         let body = NextStep.requestBody(offered, Self.learner())
         let key = NextStep.hash(body)
@@ -234,9 +231,8 @@ struct NextStepTests {
 
     /// A pick is kept a day, no pick ten minutes; a missing pick or another request's key is no hit.
     @Test func cachedPicksAge() throws {
-        let suite = Self.suite()
-        defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
-        let defaults = try #require(UserDefaults(suiteName: suite))
+        let (defaults, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let body = "{\"candidates\":[{\"id\":\"mock:new\",\"title\":\"t\",\"detail\":\"d\"}],\"learner\":{}}"
         let key = NextStep.hash(body)
         let save = { (pick: String, key: String) in
@@ -288,8 +284,8 @@ struct NextStepTests {
     /// A call whose screen went away (its task cancelled) returns no pick and caches nothing, even
     /// when the gateway's reply arrives afterwards.
     @Test func aCancelledAskCachesNothing() async throws {
-        let suite = Self.suite()
-        defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+        let (_, suite) = makeSuite()
+        defer { removeSuite(suite) }
         let offered = try await Self.steps()
         let body = NextStep.requestBody(offered, Self.learner())
         let gate = Gate()

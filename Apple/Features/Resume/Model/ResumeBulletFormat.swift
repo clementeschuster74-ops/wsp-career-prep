@@ -14,9 +14,9 @@ enum ResumeBulletFormat {
 
     /// The web's alignment choices, "default" being the document's.
     static let alignments: [(id: String, label: String, symbol: String)] = [
-        ("default", "Follow document", "doc.plaintext"), ("left", "Left", "text.alignleft"),
-        ("center", "Center", "text.aligncenter"), ("right", "Right", "text.alignright"),
-        ("justify", "Justify", "text.justify"),
+        ("default", "Follow document", "lucide.file-text"), ("left", "Left", "lucide.text-align-start"),
+        ("center", "Center", "lucide.text-align-center"), ("right", "Right", "lucide.text-align-end"),
+        ("justify", "Justify", "lucide.text-align-justify"),
     ]
 
     /// Each character's style.

@@ -110,6 +110,8 @@ import AppKit
     private(set) var notice: String?
     /// Counts sends, for the send haptic.
     private(set) var sent = 0
+    /// Counts complete replies, for VoiceOver's announcement of each.
+    private(set) var replied = 0
     /// Counts voice requests delivered (`CoachRequest.voice`); the Chat starts voice on each.
     private(set) var voiceRequests = 0
     /// Files staged for the open chat's next message (C-11), and why some couldn't be (C-12).
@@ -533,6 +535,7 @@ import AppKit
         if outcome == nil, !reply.isEmpty, let id = replyThread {
             let text = reply
             chats.update(id) { $0.messages.append(CoachChats.Message(id: UUID().uuidString.lowercased(), role: .assistant, content: text)) }
+            replied += 1
         } else {
             end = outcome ?? .failed(.malformed)
         }
@@ -626,6 +629,15 @@ struct ChatView: View {
     private var gutter: CGFloat { Space.gutter }
 
     var body: some View {
+        screen
+            // A complete reply is read out by its first sentence, while the Chat shows.
+            .onChange(of: model.replied) {
+                guard showing, let last = model.messages.last, last.role == .assistant else { return }
+                ReplyAnnouncement.post(last.content)
+            }
+    }
+
+    private var screen: some View {
         Group {
             switch model.status {
             case .loading: CoachLoading()
@@ -640,30 +652,20 @@ struct ChatView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .navigationBarBackButtonHidden(topLevel || bridge.returnPoint != nil)
-        .toolbar {
-            if let back = bridge.returnPoint {
-                ToolbarItem(placement: .cancellationAction) { backToQuestion(back) }
-                .sharedBackgroundVisibility(.hidden)
-            }
-            #if os(iOS)
-            if bridge.returnPoint == nil, topLevel, let openDrawer {
-                CoachDrawerItem(open: openDrawer.open)
-            }
-            #endif
-            if model.status != .loading && model.status != .unavailable {
-                ToolbarItem(placement: .primaryAction) { newChat }
-                .sharedBackgroundVisibility(.hidden)
-                if let chat = listedChat {
-                    ToolbarItem(placement: .primaryAction) { chatMenu(chat) }
-                    .sharedBackgroundVisibility(.hidden)
-                }
-            }
-        }
+        // iPad's own Back to the question is in the bar; iPhone's Back is always `plainBack`'s.
+        .navigationBarBackButtonHidden(topLevel || bridge.returnPoint != nil || !regular)
+        .toolbar { bar }
+        // iPhone: the plain chevron, back to the question when the Chat came from one (no swipe:
+        // that would pop instead), none where the Chat is the first screen.
+        .plainBack(
+            bridge.returnPoint.map { "Back to question \($0.title)" } ?? "Back",
+            shown: !topLevel || bridge.returnPoint != nil,
+            action: bridge.returnPoint.map { back in { router.page = back.page } }
+        )
         .chatActionDialogs(renaming: $renaming, deleting: $deleting)
         .task { await live.refreshAvailability() }
         .task {
-            live.delegate = { [weak model, catalog] said in try await Self.voiceTurn(said, model: model, catalog: catalog) }
+            live.delegate = { [weak model = self.model, catalog] said in try await Self.voiceTurn(said, model: model, catalog: catalog) }
             model.studentContext = { [progress, goals, learner, roles, catalog] in
                 CoachContext.coachContext(
                     progress: progress.state, goals: goals.goals, learner: learner.learner,
@@ -718,6 +720,28 @@ struct ChatView: View {
             if speech.listening { model.draft = speech.transcript }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: model.sent)
+    }
+
+    /// The bar: iPad's Back to the question (or the drawer where the Chat is the first screen), New
+    /// chat and "…".
+    @ToolbarContentBuilder private var bar: some ToolbarContent {
+        if let back = bridge.returnPoint, regular {
+            ToolbarItem(placement: .cancellationAction) { backToQuestion(back) }
+            .sharedBackgroundVisibility(.hidden)
+        }
+        #if os(iOS)
+        if bridge.returnPoint == nil, topLevel, let openDrawer {
+            CoachDrawerItem(open: openDrawer.open)
+        }
+        #endif
+        if model.status != .loading && model.status != .unavailable {
+            ToolbarItem(placement: .primaryAction) { newChat }
+            .sharedBackgroundVisibility(.hidden)
+            if let chat = listedChat {
+                ToolbarItem(placement: .primaryAction) { chatMenu(chat) }
+                .sharedBackgroundVisibility(.hidden)
+            }
+        }
     }
 
     /// Back to the question Ask Coach was opened from: its tab, still on the question.
@@ -955,7 +979,7 @@ struct ChatView: View {
                 ? (regular
                     ? "Work through \(roles.role) questions, strengthen an answer, or plan your prep."
                     : "Work through a concept, plan practice, or refine an answer.")
-                : "Use the attached canonical question to work through a precise interview answer.")
+                : "Answer out loud or in writing and Coach will show you where to tighten it.")
                 .textStyle(.body)
                 .foregroundStyle(.muted)
         }
@@ -1171,7 +1195,7 @@ struct MessageRow: View {
             let parts = CoachAPI.split(message.content)
             VStack(alignment: .trailing, spacing: 0) {
                 if !parts.files.isEmpty {
-                    Label(parts.files.map(\.name).joined(separator: ", "), systemImage: "paperclip")
+                    Label(parts.files.map(\.name).joined(separator: ", "), icon: "lucide.paperclip")
                         .textStyle(.caption)
                         .foregroundStyle(.muted)
                         .accessibilityLabel("Attached files: \(parts.files.map(\.name).joined(separator: ", "))")

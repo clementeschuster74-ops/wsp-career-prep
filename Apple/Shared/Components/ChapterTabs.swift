@@ -3,10 +3,9 @@ import SwiftUI
 /// The topic choice (src/components/home/ChapterTabs.tsx): a "Topic" select of every topic, the
 /// current one marked, as the web's phones show it. Options read "Accounting (120)".
 ///
-/// iPhone (the web at 375 px, its `max-width: 900px` `.mobile-topic-picker`): nothing moved. The
-/// web's "Topic" label, 13 px Muted, beside the select (named "Topic", 44 pt tall),
-/// whose list is the web's menu panel, not the system's glass menu. At accessibility sizes the
-/// label goes above the select so the topic's name keeps the width.
+/// iPhone (the web at 375 px, its `max-width: 900px` `.mobile-topic-picker`): the select alone
+/// (named "Topic", 44 pt tall), reading the topic's name without the web's "Topic" label or the
+/// count, whose list is the web's menu panel, not the system's glass menu.
 /// iPad and Mac: the same select, in place of the web's wrapping chip row (12 px, 34 px chips): the
 /// select replaces the hand-built chips, their roving arrow keys and focus ring (break-it
 /// round 1; clemente's 05:18Z rule), and eleven topics with counts don't fit a segmented control.
@@ -46,7 +45,6 @@ struct ChapterTabs: View {
     }
 
     @Environment(\.content) private var content
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var topics: [String] { order ?? content.chapters.map(\.name) }
 
@@ -96,24 +94,17 @@ struct ChapterTabs: View {
     /// selected it shows the first option, as a browser does.
     private var picker: some View {
         let shown = selected ?? choices.first ?? .all
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            // `.mobile-topic-picker`: 13 px Muted, regular weight. The select is named "Topic", so
-            // VoiceOver skips the words.
-            Text("Topic")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
-                .accessibilityHidden(true)
-            SelectButton(
-                title: "Topic",
-                selection: Binding(get: { shown }, set: { choice in
-                    if choice != selected { pick(choice) }
-                }),
-                options: choices.map { (value: $0, label: ChapterTabRules.optionLabel(label($0), count: number($0))) }
-            )
-        }
+        // The topic's name and the chevron say what it is: no "Topic" beside it, and no count on
+        // the button, which the list's own count line gives (owner, 2026-11-11: say a thing once).
+        // The select is still named "Topic" for VoiceOver, and its options keep their counts.
+        return SelectButton(
+            title: "Topic",
+            selection: Binding(get: { shown }, set: { choice in
+                if choice != selected { pick(choice) }
+            }),
+            options: choices.map { (value: $0, label: ChapterTabRules.optionLabel(label($0), count: number($0))) },
+            shown: label(shown)
+        )
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

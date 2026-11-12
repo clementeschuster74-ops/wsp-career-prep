@@ -7,13 +7,6 @@ import Testing
 /// read from or saved to UserDefaults `joined`. Each test uses its own UserDefaults suite.
 @MainActor
 struct StudentTests {
-    private func withSuite(_ body: (UserDefaults) -> Void) {
-        let name = "StudentTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
-        body(defaults)
-    }
-
     @Test func placeholderWhenNoName() {
         #expect(Student.studentName("") == "John Doe")
         #expect(Student.studentName("Mary Ann") == "Mary Ann")

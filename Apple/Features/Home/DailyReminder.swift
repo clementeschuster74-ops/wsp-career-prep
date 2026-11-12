@@ -19,12 +19,6 @@ enum DailyReminder {
 
     private static let prefix = "daily-reminder."
 
-    /// The local day as `Activity.dayKey`, for any calendar.
-    static func dayKey(_ date: Date, _ calendar: Calendar) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
-
     /// When to remind: at most one a day, on a day not yet practiced, today only while its time is
     /// still ahead, never more than three days after the last practice (or, with none, after the day
     /// before the reminder was turned on), which makes at most three.
@@ -33,7 +27,7 @@ enum DailyReminder {
     ) -> [Date] {
         let today = calendar.startOfDay(for: now)
         func day(_ offset: Int, from start: Date = today) -> Date { calendar.date(byAdding: .day, value: offset, to: start)! }
-        let practicedAgo = (0...patience).first { practiced.contains(dayKey(day(-$0), calendar)) }
+        let practicedAgo = (0...patience).first { practiced.contains(Activity.dayKey(day(-$0), calendar)) }
         let sinceAgo = calendar.dateComponents([.day], from: calendar.startOfDay(for: since), to: today).day ?? 0
         // Days since the clock started: the last practice, or the day before turning the reminder on.
         let ago = min(practicedAgo ?? .max, max(sinceAgo, 0) + 1)
@@ -49,13 +43,9 @@ enum DailyReminder {
     static func copy(
         on fire: Date, practiced: Set<String>, next: String?, calendar: Calendar
     ) -> (title: String, body: String) {
-        // The run that ends the day before: alive if that day was practiced.
-        var run = 0
-        var cursor = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: fire))!
-        while practiced.contains(dayKey(cursor, calendar)) {
-            run += 1
-            cursor = calendar.date(byAdding: .day, value: -1, to: cursor)!
-        }
+        // The run as Home's flame will count it that day: the days before it not practiced by then
+        // spend the freezes held (practice reschedules every reminder).
+        let run = Activity.streakState(practiced, now: fire.timeIntervalSince1970 * 1000, calendar: calendar).current
         let upNext = next.map { "Up next: \($0)\(".?!".contains($0.last ?? " ") ? "" : ".")" }
         guard run > 0 else {
             return ("Answer a question to start a streak", upNext ?? "")
@@ -76,7 +66,7 @@ enum DailyReminder {
             content.sound = .default
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
             return UNNotificationRequest(
-                identifier: prefix + dayKey(fire, calendar), content: content,
+                identifier: prefix + Activity.dayKey(fire, calendar), content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             )
         }
