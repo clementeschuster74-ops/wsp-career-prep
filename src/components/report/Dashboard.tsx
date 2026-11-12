@@ -1,8 +1,16 @@
 import { Check, Minus, Pencil, Plus } from 'lucide-react'
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { practiceThisWeek } from '@/data/activity'
 import { saveGoals } from '@/data/plan'
-import type { Progress } from '@/data/progress'
+import { dayKey, type Progress } from '@/data/progress'
 import { useGoals, WEEKLY_GOALS } from '@/lib/goals'
 import { useRole } from '@/lib/role'
 import { cn } from '@/lib/utils'
@@ -58,7 +66,7 @@ export function Bar({ value, className }: { value: number; className?: string })
 // practiced under it. The pencil at the card's top right turns into a check (Done) and puts − and +
 // either side of the ring: each steps the goal (5 to 50) and saves it at once, the ring easing to
 // it, so nothing on the card moves and nothing opens over it (the role is Home's top row, the bank
-// and date Upcoming's). Once the goal is reached the ring turns green with a check inside.
+// and date Upcoming's). Once the goal is reached the ring closes.
 export function WeeklyGoal({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
   const role = useRole()
@@ -111,10 +119,53 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
   )
 }
 
-// The goal as a ring that fills as the week adds up (easing to each new length), the count in its
-// middle. It takes the card's spare height, up to 160px across. While the goal is being changed, a
-// round − and + sit either side of it, the row centered so the ring keeps its place. Reached, it
-// turns Progress Green and a check sits over the count.
+// The week this goal is for, as its Sunday's YYYY-MM-DD.
+function thisWeek() {
+  const t = new Date()
+  return dayKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() - t.getDay()).getTime())
+}
+
+// Reaching the goal is celebrated once a week, the first time the full ring is on screen (on a
+// phone the card sits further down Home): the week is remembered in this browser, so a reload, a
+// later visit or lowering and raising the goal doesn't play it again. Storage blocked, it plays on
+// each visit while the goal stays met.
+const CELEBRATED = 'weekly-goal-celebrated'
+function useCelebrate(reached: boolean, ring: RefObject<HTMLElement | null>) {
+  const [celebrate, setCelebrate] = useState(false)
+  useEffect(() => {
+    const week = thisWeek()
+    if (!reached || !ring.current || typeof IntersectionObserver === 'undefined') return
+    try {
+      if (localStorage.getItem(CELEBRATED) === week) return
+    } catch {
+      // Storage can be blocked; the moment still plays.
+    }
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        seen.disconnect()
+        try {
+          localStorage.setItem(CELEBRATED, week)
+        } catch {
+          // As above
+        }
+        setCelebrate(true)
+      },
+      { threshold: 0.9 },
+    )
+    seen.observe(ring.current!)
+    return () => seen.disconnect()
+  }, [reached, ring])
+  return celebrate && reached
+}
+
+// The goal as a ring that fills as the week adds up (easing to each new length), blue into lime
+// like the path and earned achievements (--color-goal-*), the count in its middle. It takes the
+// card's spare height, up to 160px across. While the goal is being changed, a round − and + sit
+// either side of it, the row centered so the ring keeps its place. Reached, the ring is whole (no
+// check over the count: the closed ring says it); the first time that week, a soft lime ring
+// spreads from it and eight short strokes (the greeting's accent) flare once around it
+// (.goal-burst in index.css; nothing under reduced motion).
 function GoalRing({
   done,
   goal,
@@ -130,12 +181,15 @@ function GoalRing({
 }) {
   const part = Math.min(1, done / goal) * 100
   const reached = done >= goal
+  const ringRef = useRef<HTMLDivElement>(null)
+  const gradient = `goal-ring-${useId().replace(/:/g, '')}`
+  const celebrate = useCelebrate(reached, ringRef)
   const ring = {
     cx: 50,
     cy: 50,
-    r: 44,
+    r: 42,
     fill: 'none',
-    strokeWidth: 8,
+    strokeWidth: 12,
     transform: 'rotate(-90 50 50)',
   }
   const stepper = (by: -1 | 1) =>
@@ -155,33 +209,58 @@ function GoalRing({
       </button>
     )
   return (
-    <div className={cn('relative mt-1 flex-1', reached ? 'min-h-24' : 'min-h-20')}>
+    <div className="relative mt-1 min-h-32 flex-1">
       <div className="absolute inset-0 flex items-center justify-center gap-4">
         {stepper(-1)}
-        <div className="relative aspect-square h-full max-h-40 shrink-0">
-          <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full">
+        <div ref={ringRef} className="relative aspect-square h-full max-h-40 shrink-0">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 100"
+            className="absolute inset-0 size-full overflow-visible"
+          >
+            {/* Blue at the top right into lime at the bottom left, set in the ring's own frame
+                (turned a quarter back so it starts at the top) */}
+            <linearGradient id={gradient} x1="1" y1="1" x2="0" y2="0">
+              <stop offset="0" className="goal-ring-from" />
+              <stop offset="1" className="goal-ring-to" />
+            </linearGradient>
             <circle {...ring} className="stroke-ink/10" />
             {/* Always drawn so it can grow from empty; at 0 its round cap would show as a dot */}
             <circle
               {...ring}
               pathLength={100}
+              stroke={`url(#${gradient})`}
               style={{ strokeDasharray: `${part} 100`, opacity: part > 0 ? 1 : 0 }}
               strokeLinecap="round"
-              className={cn('goal-arc', reached ? 'stroke-progress' : 'stroke-meter')}
+              className="goal-arc"
             />
           </svg>
+          {celebrate && (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 140 140"
+              className="goal-burst pointer-events-none absolute top-[-20%] left-[-20%] size-[140%] overflow-visible"
+            >
+              {/* The ring's center is (70, 70) here; the rays turn in a group so their own scale
+                  stays about that center */}
+              <circle cx={70} cy={70} r={42} fill="none" strokeWidth={6} className="halo" />
+              {Array.from({ length: 8 }, (_, i) => (
+                <g key={i} transform={`rotate(${i * 45 + 22.5} 70 70)`}>
+                  <line
+                    x1={70}
+                    y1={16}
+                    x2={70}
+                    y2={8}
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    className="ray"
+                  />
+                </g>
+              ))}
+            </svg>
+          )}
           <p className="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
-            {reached && (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="flex size-5 items-center justify-center rounded-full bg-progress text-on-ink"
-                >
-                  <Check className="size-3.5" strokeWidth={3.5} />
-                </span>
-                <span className="sr-only">Goal reached: </span>
-              </>
-            )}
+            {reached && <span className="sr-only">Goal reached: </span>}
             <span className="text-[28px] leading-8 font-bold text-ink-strong">{done}</span>
             {/* Read out as it changes */}
             <span aria-live="polite" className="text-[13px] text-card-body">

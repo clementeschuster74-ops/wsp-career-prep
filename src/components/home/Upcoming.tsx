@@ -77,6 +77,11 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
   const edit = (draft: Draft, from: HTMLElement) => {
     back.current = from
     setRest(body.current?.offsetHeight ?? 0)
+    // On Home, the left column keeps the height it has now while the form is open (.home-tiles in
+    // index.css), so a form taller than the list doesn't stretch the tiles beside it
+    const left = body.current?.closest('.home-tiles')?.firstElementChild
+    if (left instanceof HTMLElement)
+      left.style.setProperty('--tiles-left', `${left.offsetHeight}px`)
     swap(() => setForm(draft))
   }
   const closeForm = () =>
@@ -128,6 +133,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
     >
       <div
         ref={body}
+        data-dates-form={form ? '' : undefined}
         style={form ? { minHeight: rest } : undefined}
         // flex-auto, not flex-1: its height (which useHeightShift animates) is what it starts from
         className="fade-swap flex min-h-0 flex-auto flex-col"

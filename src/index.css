@@ -62,6 +62,10 @@
   --color-path-open-lip: #c9ced3;
   --color-path-open-icon: #aab1b8;
   --color-path-banner: #06709e;
+  /* The weekly goal ring runs blue into lime like the path; in light the lime is its deeper lip so
+     the ring holds against white. */
+  --color-goal-from: var(--color-path-next);
+  --color-goal-to: var(--color-path-done-lip);
   /* The tracker's date cells: open (green) and still to come (cyan), strong enough to scan. */
   --color-date-open: #93c47d;
   --color-on-date-open: #0f1318;
@@ -153,6 +157,7 @@
   --color-progress-soft: #1d3a2c;
   --color-path-open: #1b2b45;
   --color-path-open-lip: #0f1a2d;
+  --color-goal-to: var(--color-path-done);
   --color-path-open-icon: #6b7580;
   --color-date-open: #3f6b33;
   --color-on-date-open: #f2f4f6;
@@ -290,6 +295,15 @@ select {
 .home {
   --home-zoom: 1;
   zoom: var(--home-zoom);
+}
+/* While Upcoming's date form is open (data-dates-form) beside the rail, the left column keeps the
+   height it had (--tiles-left, set as the form opens), so a form taller than the list only runs the
+   rail a little longer instead of stretching Your next step. */
+@container (min-width: 56rem) {
+  .home-tiles:has([data-dates-form]) > :first-child {
+    align-self: start;
+    height: var(--tiles-left, auto);
+  }
 }
 /* Home's playful look: bold rounded Nunito for the greeting, card titles and big numbers, and
    rounder cards. The navy and bright cyan are the app's dark theme (.dark above). */
@@ -1957,6 +1971,55 @@ select {
 }
 .goal-arc {
   transition: stroke-dasharray var(--motion-morph) var(--motion-ease-out);
+}
+/* The weekly goal ring (GoalRing) runs blue into lime. Reached: once, after the arc closes, a soft
+   lime ring spreads from it and fades and eight short strokes flare out around it. Nothing shows
+   under reduced motion, where the whole ring says it. */
+.goal-ring-from {
+  stop-color: var(--color-goal-from);
+}
+.goal-ring-to {
+  stop-color: var(--color-goal-to);
+}
+.dark .goal-arc {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-goal-to) 35%, transparent));
+}
+.goal-burst :is(.halo, .ray) {
+  stroke: var(--color-goal-to);
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+}
+@keyframes wsp-goal-halo {
+  from {
+    opacity: 0.45;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.22;
+  }
+}
+@keyframes wsp-goal-ray {
+  0% {
+    opacity: 0;
+    scale: 0.86;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .goal-burst .halo {
+    animation: wsp-goal-halo 900ms var(--motion-ease-out) var(--motion-morph);
+  }
+  .goal-burst .ray {
+    animation: wsp-goal-ray 760ms var(--motion-ease-out) calc(var(--motion-morph) + 60ms);
+  }
 }
 @keyframes wsp-grow-x {
   from {
