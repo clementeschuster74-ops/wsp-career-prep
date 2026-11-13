@@ -97,7 +97,11 @@ try {
   await dialog.waitFor({ state: 'hidden' })
 
   // A hidden section isn't on the page: no dialog, no Coach request, a toast says why.
-  await section.locator(':scope > .item-actions > [data-action="toggle-hidden"]').click()
+  // With a mouse, Hide lives in the section's "…" menu.
+  await section.locator(':scope > .item-actions > [data-action="item-options"]').click()
+  await section
+    .locator(':scope > .item-actions > .item-action-menu > [data-action="toggle-hidden"]')
+    .click()
   await page.waitForFunction(() =>
     [...document.querySelectorAll('.section-editor-row.is-hidden summary')].some((summary) =>
       summary.textContent.includes('Leadership and Extracurriculars'),

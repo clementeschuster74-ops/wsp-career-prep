@@ -2851,3 +2851,918 @@ diff --git a/index.html b/index.html
      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
      <div id="resume-drop-indicator" hidden aria-hidden="true"></div>
      <div id="resume-drag-label" hidden aria-hidden="true"></div>
+diff --git a/app.js b/app.js
+--- a/app.js
++++ b/app.js
+@@ -1,5 +1,5 @@
+ import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
+-import { fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreFindings, scorePartsMarkup, sectionChecks, sectionGuidanceMarkup, sectionStepMarkup } from "./wsp-ats-score.mjs";
++import { fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreFindings, scorePartsMarkup, sectionChecks, sectionGuidanceMarkup, sectionStepMarkup, stepNavMarkup } from "./wsp-ats-score.mjs";
+ import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
+ import { bindPageEditor } from "./page-editor.mjs";
+ import { CoachStorage } from "./coach-storage.mjs";
+@@ -52,6 +52,10 @@
+ // Resume checks, one section at a time: the steps from the last current analysis and the section on screen.
+ let checkSteps = [];
+ let checkStep = "";
++// Rows and Passed lists the student opened stay open when the list is rebuilt, until another resume opens.
++const openChecks = { resumeId: "", keys: new Set() };
++// A new AI assessment brings its Whole page block into view once it renders.
++let revealReviewAi = false;
+ let proposalBundle;
+ let marginRefine = false;
+ let saveTimer;
+@@ -63,7 +67,9 @@
+ let qualityStateToken;
+ let qualityTimer;
+ let qualityError = "";
++let qualityErrorToken;
+ let qualityController = null;
++let qualityRun = null;
+ const rejectedDrafts = new Map();
+ let analysisTimer;
+ let fitFrame;
+@@ -471,14 +477,16 @@
+   if (node.type === "labeled" && !node.label && !node.value) return "New label";
+   return cleanInline(node.organization || node.title || node.label || node.name || node.role || node.text || node.value || (node.type === "bullet" ? "Empty bullet" : node.type) || "item");
+ }
++
++const visibilityIcon = hidden => hidden
++  ? '<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2A11 11 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.4 4M6 6a21 21 0 0 0-4 6s4 7 10 7a12 12 0 0 0 5-1"/>'
++  : '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+
+ function itemVisibility(node, label = editorNodeLabel(node)) {
+   const hidden = editorItemHidden(node);
+   const action = hidden ? "Show" : "Hide";
+   const direction = hidden ? "in" : "from";
+-  const icon = hidden
+-    ? '<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2A11 11 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.4 4M6 6a21 21 0 0 0-4 6s4 7 10 7a12 12 0 0 0 5-1"/>'
+-    : '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
++  const icon = visibilityIcon(hidden);
+   return `<button type="button" class="quiet icon-button item-visibility" data-action="toggle-hidden" data-node-id="${escapeHtml(node.id)}" aria-label="${action} ${escapeHtml(label)} ${direction} resume" title="${action} ${direction} resume">${node.type === "bullet" && !hidden ? '<img class="figma-icon" src="assets/figma/bullet-hide.svg" width="20" height="20" alt="" aria-hidden="true" />' : `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`}</button>`;
+ }
+
+@@ -492,6 +500,8 @@
+     ${allowHide ? itemVisibility(node) : ""}
+     <button type="button" class="quiet icon-button" data-action="item-options" data-node-id="${id}" popovertarget="actions-${id}" aria-label="Actions for ${escapedTarget}" title="Actions for ${escapedTarget}"><img class="figma-icon" src="assets/figma/item-more.svg" width="18" height="18" alt="" aria-hidden="true" /></button>
+     <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
++      ${Array.isArray(node.entries) ? `<button type="button" class="quiet compact" data-action="rename-section" data-node-id="${id}"><img class="figma-icon" src="assets/figma/rename.svg" width="20" height="20" alt="" aria-hidden="true" />Rename section</button>` : ""}
++      ${allowHide ? `<button type="button" class="quiet compact" data-action="toggle-hidden" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${visibilityIcon(editorItemHidden(node))}</svg>${editorItemHidden(node) ? "Show in resume" : "Hide from resume"}</button>` : ""}
+       ${node.type === "bullet" ? `<button type="button" class="quiet compact" data-action="duplicate-bullet" data-node-id="${id}" aria-label="Duplicate bullet: ${escapedTarget}"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />Duplicate bullet</button>` : ""}
+       ${moveTargets(node.id).length ? `<button type="button" class="quiet compact" data-action="move-to" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>${node.type === "bullet" ? "Move to another job…" : node.type === "transaction" ? "Move group…" : ["experience", "education"].includes(node.type) ? "Move to another section…" : "Move to…"}</button>` : ""}
+       ${node.type === "bullet" && source?.parent?.type === "experience" ? `<button type="button" class="quiet compact" data-action="group-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10m3 0 3 3-3 3"/></svg>Move into transaction experience</button>` : ""}
+@@ -505,7 +515,7 @@
+   const step = checkSteps.find(item => item.id === sectionId);
+   if (!step) return "";
+   const count = step.issues.length;
+-  return `<span class="section-check-count"${count ? "" : " data-passed"}>${count ? `${count} to fix` : "Passed"}</span>`;
++  return count ? `<span class="section-check-count">${count} to fix</span>` : '<span class="section-check-count" data-passed><span class="visually-hidden">Passed</span></span>';
+ }
+
+ function paintSectionCounts() {
+@@ -648,6 +658,30 @@
+   return resume.kind === "tailored" ? "tailored" : "base";
+ }
+
++// The list's score badge: the last Resume score each resume showed, kept only while that version is unchanged.
++const SCORES_KEY = "wsp-resume-scores:v1";
++function readLibraryScores() {
++  try {
++    const scores = JSON.parse(localStorage.getItem(SCORES_KEY));
++    return scores && typeof scores === "object" && !Array.isArray(scores) ? scores : {};
++  } catch { return {}; }
++}
++
++function rememberLibraryScore(resume, score) {
++  const scores = readLibraryScores();
++  const saved = scores[resume.id];
++  if (saved?.score === score && saved.revision === resume.revision && saved.updatedAt === resume.updatedAt) return;
++  const ids = new Set(store.data.resumes.map(item => item.id));
++  const next = Object.fromEntries(Object.entries(scores).filter(([id]) => ids.has(id)));
++  next[resume.id] = { score, revision: resume.revision, updatedAt: resume.updatedAt };
++  try { localStorage.setItem(SCORES_KEY, JSON.stringify(next)); } catch { /* The badge is optional; the list works without it. */ }
++}
++
++function libraryScore(resume, scores) {
++  const saved = scores[resume.id];
++  return Number.isInteger(saved?.score) && saved.revision === resume.revision && saved.updatedAt === resume.updatedAt ? saved.score : null;
++}
++
+ function libraryDate(value) {
+   const date = new Date(value);
+   return Number.isNaN(date.getTime()) ? "Edited recently" : `Edited ${new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date)}`;
+@@ -695,16 +729,19 @@
+   els.resumeLibraryResults.textContent = query
+     ? `${resumes.length} ${label} resume${resumes.length === 1 ? " matches" : "s match"} “${els.resumeLibrarySearch.value.trim()}”.`
+     : `${resumes.length} ${label} resume${resumes.length === 1 ? "" : "s"}.`;
++  const scores = readLibraryScores();
+   els.resumeLibraryGrid.innerHTML = resumes.length ? resumes.map((resume) => {
+     const active = resume.id === store.data.activeResumeId;
+     const id = escapeHtml(resume.id);
+     const title = escapeHtml(resume.title || "Untitled resume");
+     const example = isExample(resume);
+     const isDefault = !example && resume.id === store.data.defaultResumeId;
++    const score = libraryScore(resume, scores);
+     return `<article class="resume-library-card${active ? " is-current" : ""}">
+-      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${example ? "Open example resume" : active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}`)}"${active ? ' aria-current="page"' : ""}>
++      <button type="button" class="resume-library-card-open" data-library-open="${id}" title="${title}" aria-label="${escapeHtml(`${example ? "Open example resume" : active ? "Continue editing" : "Open resume"}: ${resume.title || "Untitled resume"}${score === null ? "" : `. Resume score ${score} of 100`}`)}"${active ? ' aria-current="page"' : ""}>
+         ${libraryPreview(resume)}
+         ${isDefault ? '<span class="library-default"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Default</span>' : ""}
++        ${score === null ? "" : `<span class="library-score" data-band="${score >= 80 ? "nailed" : score >= 60 ? "almost" : "shaky"}" aria-hidden="true">${score}</span>`}
+         <span class="resume-library-card-copy">
+           <strong>${title}</strong>
+           ${resume.target?.role || resume.target?.company ? `<span class="library-target">${escapeHtml([resume.target.role, resume.target.company].filter(Boolean).join(" · "))}</span>` : ""}
+@@ -714,7 +751,7 @@
+       <div class="library-card-actions" role="group" aria-label="Actions for ${title}">
+         ${bootstrap.ai.configured || resume.documentRef ? `<button type="button" class="quiet library-card-tailor" data-library-action="tailor" data-resume-id="${id}" aria-label="Tailor ${title} for a job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 11-11 4 4L8 24M15 3v4m-2-2h4M6 5v4M4 7h4m13 10v4m-2-2h4" transform="translate(0 -2)"/></svg><span>Tailor for job</span></button>` : ""}
+         <button type="button" class="quiet" data-library-action="copy" data-resume-id="${id}" aria-label="Duplicate ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span>Duplicate</span></button>
+-        <button type="button" class="secondary library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
++        <button type="button" class="quiet library-card-preview" data-library-action="preview" data-resume-id="${id}" aria-label="Preview ${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
+         <button type="button" class="quiet icon-button library-card-more" data-action="item-options" popovertarget="library-actions-${id}" aria-label="More actions for ${title}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+         <div id="library-actions-${id}" class="item-action-menu library-action-menu" popover role="group" aria-label="More actions for ${title}">
+           ${example ? "" : `<button type="button" class="quiet" data-library-action="default" data-resume-id="${id}"${isDefault ? " disabled" : ""}><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>${isDefault ? "Default resume" : "Set as default"}</strong></button>`}
+@@ -1672,7 +1709,7 @@
+       }
+       if (event.target.getAttribute("aria-invalid") === "true" && event.target.value.trim()) return true;
+       event.target.blur();
+-      event.target.closest(".section-editor-row").querySelector(".section-rename").focus({ preventScroll: true });
++      $(rowControlSelector(".section-rename", event.target.closest(".section-editor-row").dataset.selectionNode))?.focus({ preventScroll: true });
+       return true;
+     }
+     if (event.key !== "Escape" || event.target.matches("select")) return false;
+@@ -1884,6 +1921,7 @@
+   const selectedBullet = module?.matches(".resume-bullet");
+   $("#preview-refine").hidden = !selectedBullet || !bootstrap.ai.configured;
+   $("#preview-fit-margin").hidden = !selectedBullet || !bootstrap.ai.configured;
++  $("#selection-fit").hidden = $("#preview-fit-margin").hidden;
+   if (!$("#preview-refine-tools").hidden) positionRefineTools();
+   $(".preview-header")?.classList.toggle("has-preview-selection", Boolean(module));
+ }
+@@ -1955,25 +1993,14 @@
+   const left = Math.max(8, pane.left + 8), right = Math.min(window.innerWidth, pane.right) - 8;
+   tools.style.maxWidth = `${Math.max(0, right - left)}px`;
+   const width = tools.offsetWidth, height = tools.offsetHeight;
+-  let x = Math.max(left, Math.min(rect.left, right - width)), top = rect.bottom + 8;
+-  const textRects = [], walker = document.createTreeWalker(els.preview, NodeFilter.SHOW_TEXT);
+-  while (walker.nextNode()) {
+-    if (!walker.currentNode.textContent.trim()) continue;
+-    const range = document.createRange();
+-    range.selectNodeContents(walker.currentNode);
+-    textRects.push(...Array.from(range.getClientRects()).filter(line => line.width && line.height));
+-  }
+-  const overlapsText = line => x < line.right + 8 && x + width > line.left - 8 && top < line.bottom + 8 && top + height > line.top - 8;
+-  if (textRects.some(overlapsText)) {
+-    const paper = els.preview.getBoundingClientRect();
+-    if (paper.right + 8 + width <= right) x = paper.right + 8;
+-    else if (paper.left - 8 - width >= left) x = paper.left - 8 - width;
+-    else for (const line of textRects.sort((a, b) => a.top - b.top)) {
+-      if (overlapsText(line)) top = line.bottom + 8;
+-    }
+-  }
++  // Beside the paper, level with the bullet, when there is room (right, then left); otherwise directly under the bullet.
++  const paper = els.preview.getBoundingClientRect();
++  const paneTop = Math.max(0, pane.top), paneBottom = Math.min(window.innerHeight, pane.bottom);
++  const side = paper.right + 8 + width <= right ? paper.right + 8 : paper.left - 8 - width >= left ? paper.left - 8 - width : null;
++  const x = side ?? Math.max(left, Math.min(rect.left, right - width));
++  const top = side === null ? rect.bottom + 8 : Math.max(paneTop + 8, Math.min(rect.top, paneBottom - 8 - height));
+   // Never flip above the selection. The preview-header action remains available when space runs out.
+-  if (rect.bottom < Math.max(0, pane.top) || top + height > Math.min(window.innerHeight, pane.bottom) - 8) {
++  if (rect.bottom < paneTop || rect.top > paneBottom || top + height > paneBottom - 8) {
+     if (tools.contains(document.activeElement)) module.focus({ preventScroll: true });
+     tools.hidden = true;
+     return;
+@@ -1985,6 +2012,7 @@
+ function showRefineTools() {
+   if (previewEditing || !selectedPreviewModule()?.matches(".resume-bullet")) return;
+   $("#selection-refine").hidden = !bootstrap.ai.configured;
++  $("#selection-fit").hidden = $("#preview-fit-margin").hidden;
+   $("#preview-refine-tools").hidden = false;
+   positionRefineTools();
+ }
+@@ -2074,8 +2102,7 @@
+   if (!text) return editorNodeLabel(node);
+   const parentLabel = cleanInline(found.parent?.organization || found.parent?.title || found.parent?.label || found.parent?.role);
+   if (!/[\p{L}\p{N}]/u.test(text)) return `${parentLabel || "Resume"} bullet`;
+-  const excerpt = `${text.slice(0, 48)}${text.length > 48 ? "…" : ""}`;
+-  return parentLabel ? `${parentLabel}: ${excerpt}` : excerpt;
++  return parentLabel ? `${parentLabel}: ${text}` : text;
+ }
+
+ function scheduleFitCheck() {
+@@ -2448,13 +2475,15 @@
+
+ function coachConversationTitle(chat) {
+   if (typeof chat.title === "string" && chat.title.trim() && chat.title.length <= 60) return chat.title;
+-  const text = chat.messages.find(message => message.role === "user")?.content.trim().replace(/\s+/g, " ");
++  const first = chat.messages.find(message => message.role === "user");
++  const text = (first?.display || first?.content)?.trim().replace(/\s+/g, " ");
+   if (!text) return "New chat";
+   return text.length <= 48 ? text : `${text.slice(0, 48).replace(/\s+\S*$/, "")}…`;
+ }
+
+ async function nameCoachConversation(chat, resumeId) {
+-  const message = chat.messages.find(item => item.role === "user")?.content;
++  const first = chat.messages.find(item => item.role === "user");
++  const message = first?.display || first?.content;
+   if (!bootstrap.ai.configured || chat.title || coachTitleAttempts.has(chat)
+       || !message?.trim() || message.length > 6000 || !chat.messages.some(item => item.role === "assistant")) return;
+   coachTitleAttempts.add(chat);
+@@ -2560,7 +2589,7 @@
+   const description = $("#coach-selection-description");
+   const bullet = selectionNode(selected)?.type === "bullet";
+   const selectedText = cleanInline(selectionNode(selected)?.text);
+-  const label = bullet ? `${selectedText.slice(0, 42)}${selectedText.length > 42 ? "…" : ""}` : selectionLabel(selected);
++  const label = bullet ? selectedText : selectionLabel(selected);
+   description.textContent = entireResume ? "Full resume available" : `Focus: ${[selectionLineLabel(), label].filter(Boolean).join(" · ")}`;
+   description.title = entireResume ? "" : `Focus: ${selectionLabel(selected)}. Coach can use the full resume.`;
+   description.hidden = entireResume;
+@@ -3000,12 +3029,12 @@
+   saveCoachSession();
+   const { messages, status } = session;
+   let markup = messages.length
+-    ? messages.map((message, index) => `<article class="coach-message ${escapeHtml(message.role)}" aria-label="${message.role === "user" ? "Your message" : "AI response"}">${message.role === "assistant" ? `<div class="coach-rich-text">${coachReplyMarkup(message)}</div>` : `<p>${escapeHtml(message.content)}</p>`}${coachGradeMarkup(message)}${coachDraftMarkup(message, index)}${coachJobMarkup(message, index)}</article>`).join("")
++    ? messages.map((message, index) => `<article class="coach-message ${escapeHtml(message.role)}" aria-label="${message.role === "user" ? "Your message" : "AI response"}">${message.role === "assistant" ? `<div class="coach-rich-text">${coachReplyMarkup(message)}</div>` : `<p>${escapeHtml(message.display || message.content)}</p>`}${coachGradeMarkup(message)}${coachDraftMarkup(message, index)}${coachJobMarkup(message, index)}</article>`).join("")
+     : `<div class="coach-empty-state"><h2>Make your experience stand out.</h2><fieldset class="coach-starters" aria-label="Conversation starters"${bootstrap.ai.configured ? "" : ' disabled aria-describedby="ai-configuration"'}>
+-      <button type="button" class="secondary" data-coach-prompt="Improve the selected line or bullet using only its existing facts. If nothing is selected, ask which activity to work on."><strong>Rewrite a bullet</strong></button>
+-      <button type="button" class="secondary" data-coach-prompt="Help me turn my notes into resume content. Ask me about my role, work, and results, then draft using only the facts I provide."><strong>Draft from notes</strong></button>
+-      <button type="button" class="secondary" data-coach-tailor><strong>Tailor for a job</strong></button>
+-      <button type="button" class="secondary" data-coach-prompt="Help me adjust my resume’s formatting. Ask which colors, fonts, or spacing I want to change, then propose the changes for me to review."><strong>Adjust formatting</strong></button>
++      <button type="button" class="coach-action" data-coach-prompt="Improve the selected line or bullet using only its existing facts. If nothing is selected, ask which activity to work on."><span class="coach-action-icon" data-icon="pen-line" aria-hidden="true"></span><span>Rewrite a bullet</span></button>
++      <button type="button" class="coach-action" data-coach-prompt="Help me turn my notes into resume content. Ask me about my role, work, and results, then draft using only the facts I provide."><span class="coach-action-icon" data-icon="notebook-pen" aria-hidden="true"></span><span>Draft from notes</span></button>
++      <button type="button" class="coach-action" data-coach-tailor><span class="coach-action-icon" data-icon="wand-sparkles" aria-hidden="true"></span><span>Tailor for a job</span></button>
++      <button type="button" class="coach-action" data-coach-prompt="Help me adjust my resume’s formatting. Ask which colors, fonts, or spacing I want to change, then propose the changes for me to review."><span class="coach-action-icon" data-icon="palette" aria-hidden="true"></span><span>Adjust formatting</span></button>
+     </fieldset></div>`;
+   const streamingText = coachStreams.get(session);
+   if (streamingText) markup += `<article class="coach-message assistant" data-coach-stream aria-label="AI response" aria-busy="true"><div class="coach-rich-text" inert>${coachReplyMarkup({ content: streamingText })}</div></article>`;
+@@ -3075,8 +3104,9 @@
+     els.coachMic.title = voiceSupported() ? label : "Microphone capture is unavailable in this browser";
+     $("span", els.coachMic).textContent = phase === "listening" ? "Recording" : "Dictate";
+   }
+-  $$("[data-coach-prompt], [data-coach-tailor]", $("#coach-panel-ask")).forEach((button) => { button.disabled = Boolean(els.coachInput.value.trim()) || loading || dictating; });
+   const live = voiceSession?.mode === "live" && voiceSession.phase !== "idle";
++  // A starter sends as its own message and leaves a typed draft in the composer.
++  $$("[data-coach-prompt], [data-coach-tailor]", $("#coach-panel-ask")).forEach((button) => { button.disabled = loading || dictating || live || bootstrap.ai.renderer?.available === false; });
+   $("#coach-live").hidden = dictating || live;
+   $("#coach-live").disabled = loading || !voiceSupported();
+   $(".voice-live-controls").hidden = !live;
+@@ -3240,7 +3270,8 @@
+   if (els.intakeMic) els.intakeMic.disabled = pending || !voiceSupported();
+ }
+
+-async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voice = null, signal, applyAutomatically = false, findings = null } = {}) {
++// display: what the student's bubble shows instead of a long app-written prompt (the Coach always gets the prompt).
++async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", display = "", voice = null, signal, applyAutomatically = false, findings = null } = {}) {
+   const session = coachSession();
+   if (retry) {
+     mode = session.retryMode || "auto";
+@@ -3275,7 +3306,7 @@
+   const focus = selectionId !== RESUME_ROOT_ID && findNode(resume, selectionId)
+     ? { resumeId: resume.id, revision: resume.revision, nodeId: selectionId, label: cleanInline(selectionLabel(selectionId)).slice(0, 120), ...(selectedLine ? { selectedLine } : {}) } : null;
+   if (!retry && !voice && messages.at(-1)?.role === "user" && messages.at(-1).content === content) messages.pop();
+-  if (!retry && !voice) messages.push({ role: "user", content, ...(focus ? { focus } : {}) });
++  if (!retry && !voice) messages.push({ role: "user", content, ...(display ? { display } : {}), ...(focus ? { focus } : {}) });
+   // The voice transcript is already in the conversation. Exclude any spoken
+   // acknowledgement after it so the editing request still ends with the user.
+   const requestMessages = voice ? messages.slice(0, messages.findLastIndex(message => message.role === "user" && message.content === content) + 1) : messages;
+@@ -3338,7 +3369,7 @@
+     messages.push(assistantMessage);
+     if (result.appAction && permission === "auto" && !applyAutomatically) appAction = result.appAction;
+     if (result.proposal && automaticApply && coachPermission !== "read-only" && coachPermissionVersion === permissionVersion) automaticApplyIndex = messages.length - 1;
+-    if (result.grade) $("#review-source").value = "ai";
++    if (result.grade) [checkStep, reviewDetail, revealReviewAi] = ["page", "analysis", true];
+     session.updatedAt = new Date().toISOString();
+     session.status = applyAutomatically && !result.proposal
+       ? { text: "No changes applied. See Coach’s response for details.", state: "" } : { text: "", state: "" };
+@@ -3621,8 +3652,8 @@
+ }
+
+ // The number shown is the Resume score (content, layout and the ATS read of the PDF), with AI on or off. The AI
+-// quality grade is shown beside it and never changes it.
+-const ATS_CAPTION = "Resume score: your content, layout and how an ATS reads your PDF";
++// quality grade is shown on the Whole page step and never changes it.
++const ATS_CAPTION = "Resume score: your content, layout and how an ATS reads your PDF.";
+ function displayedScore() {
+   return analysis?.ats?.score ?? null;
+ }
+@@ -3646,21 +3677,44 @@
+   selectPreviewNode(only && findNode(store.current(), only) ? only : RESUME_ROOT_ID);
+   selectTab("ai");
+   openCoachConversation();
+-  return sendCoachMessage({ mode: "chat", applyAutomatically, prompt: fixPrompt(findings, { noQuestions: applyAutomatically }), findings });
++  const display = !findings.length ? "Fix my resume" : findings.length > 1 ? "Fix the problems in my resume checks"
++    : findings[0].label ? `Fix “${findings[0].label}” from my resume checks` : "Fix a problem from my resume checks";
++  return sendCoachMessage({ mode: "chat", applyAutomatically, prompt: fixPrompt(findings, { noQuestions: applyAutomatically }), display, findings });
+ }
+
+ // "Fix resume with AI": the first eight findings one at a time through the single Fix, applying each change the
+ // Coach's check passes (Undo restores) and moving on after an item it can't change or that fails. The Coach makes what
+-// the existing facts support without asking; the summary lists what changed, what needs the student's facts (also a
+-// partial fix whose reply names a missing fact) and what failed. A finding on a field this run already changed is left
++// the existing facts support without asking. An item that changed nothing leaves no messages of its own; the summary
++// counts the changes (their replies above show them) and lists what needs the student's facts (also a partial fix
++// whose reply names a missing fact) and what failed. A finding on a field this run already changed is left
+ // for the next check; Stop or leaving the chat ends the run. The score and quality review refresh once, at the end.
+ async function fixAllWithAi() {
+-  const findings = currentFindings().slice(0, 8);
+-  if (!findings.length) return void fixWithAi([], { applyAutomatically: true });
+-  if (fixAllRun || coachController || activeDictation || store.current().documentRef || !coachEditsAllowed()) return;
++  const blocked = () => coachController || activeDictation || store.current().documentRef || !coachEditsAllowed();
++  if (fixAllRun || blocked()) return;
+   const session = coachSession(), resumeId = store.current().id;
+-  const run = fixAllRun = { at: 0, total: findings.length, stopped: false };
+-  const changed = [], needsInput = [], failed = [], later = [], touched = new Set();
++  // Marked as started before any wait, so a second click can't start another run.
++  const run = fixAllRun = { at: 0, total: 0, stopped: false };
++  // The AI review's findings count only once it matches this version: wait for it (starting it now, or joining the
++  // one in flight) instead of sending the whole resume while the panel still lists items to fix.
++  const stateToken = store.stateToken();
++  if (bootstrap.ai.configured && qualityStateToken !== stateToken && !(qualityError && qualityErrorToken === stateToken)) {
++    clearTimeout(qualityTimer);
++    syncReviewFixControl();
++    await runQualityReview();
++  }
++  if (run.stopped || session !== coachSession() || store.current().id !== resumeId || blocked()) {
++    fixAllRun = null;
++    syncReviewFixControl();
++    return;
++  }
++  const findings = currentFindings().slice(0, 8);
++  if (!findings.length) {
++    fixAllRun = null;
++    return void fixWithAi([], { applyAutomatically: true });
++  }
++  run.total = findings.length;
++  let changed = 0;
++  const needsInput = [], failed = [], later = [], touched = new Set();
+   try {
+     for (const finding of findings) {
+       if (run.stopped || session !== coachSession() || store.current().id !== resumeId) break;
+@@ -3671,11 +3725,14 @@
+       const reply = session.messages.slice(start).findLast(message => message.role === "assistant");
+       if (reply?.applied) {
+         const applied = reply.proposal.changes.filter(change => reply.appliedChangeIds.includes(change.id));
+-        changed.push(...applied.map(change => change.kind !== "reorder" ? coachChangeDescription(change)
+-          : change.targetId === resumeId ? "Reordered sections" : `Reordered ${nodeName(change.targetId)}`));
++        changed += applied.length;
+         for (const change of applied) touched.add(`${change.targetId}:${change.field}`);
+         if (/\?|\b(?:add|share|need|needs|tell me)\b/i.test(reply.content)) needsInput.push(finding);
+-      } else if (!run.stopped) (reply && !["error", "warn"].includes(session.status.state) ? needsInput : failed).push(finding);
++      } else {
++        if (!run.stopped) (reply && !["error", "warn"].includes(session.status.state) ? needsInput : failed).push(finding);
++        // Nothing changed: drop this item's request and reply (always the newest messages; indexes are read at render).
++        session.messages.splice(start);
++      }
+       // A skipped item puts its request back in the composer for a retry; the run moves on instead.
+       if (session.draft === fixPrompt([finding], { noQuestions: true })) session.draft = "";
+       session.retryContent = "";
+@@ -3688,12 +3745,12 @@
+       const finding = item => `${item.label ? `${item.label}: ` : ""}${item.problem}`;
+       const stopped = run.at < run.total || run.stopped ? `Stopped after ${run.at} of ${run.total}. ` : "";
+       session.messages.push({ role: "assistant", content: [
+-        `${stopped}${changed.length ? `Changed ${changed.length} item${changed.length === 1 ? "" : "s"}. Undo restores each one.` : "Nothing changed."}${list(changed)}`,
++        `${stopped}${changed ? `Changed ${changed} item${changed === 1 ? "" : "s"}. Undo restores each one.` : "Nothing changed."}`,
+         needsInput.length ? `Needs your own facts:${list(needsInput.map(finding))}` : "",
+         failed.length ? `Couldn’t fix here, so try Fix with AI on each:${list(failed.map(finding))}` : "",
+         later.length ? `Already changed in this run, so check again before fixing:${list(later.map(finding))}` : "",
+       ].filter(Boolean).join("\n\n") });
+-      session.status = { text: `${stopped}${changed.length} changed, ${needsInput.length + failed.length + later.length} left for you.`, state: "ok" };
++      session.status = { text: `${stopped}${changed} changed, ${needsInput.length + failed.length + later.length} left for you.`, state: "ok" };
+       renderCoach({ scrollToLatest: true });
+     }
+     runAnalysis();
+@@ -3706,8 +3763,8 @@
+   const score = failed || reason || store.current().documentRef ? null : displayedScore();
+   const updating = score !== null && scoreUpdating();
+   const match = jobMatchScore();
+-  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
+-  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
++  const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Job match ${match}`;
++  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, job match ${match} of 100`}${updating ? ", updating" : ""}`;
+   button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
+   button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
+   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
+@@ -3778,6 +3835,7 @@
+     : coachPermission === "read-only" ? "Enable edits in Coach permissions to use AI fixes."
+     : !bootstrap?.ai?.configured ? `${AI_OFF} Fix flagged items in the editor.`
+     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
++    : fixAllRun && !fixAllRun.total ? "Checking your resume first."
+     : coachController || activeDictation || fixAllRun ? "Finish the current Coach request or recording first." : "";
+   // AI off: one note (under Assess) replaces both AI actions; no disabled buttons.
+   const aiOff = !bootstrap?.ai?.configured;
+@@ -3812,7 +3870,7 @@
+ function assessCurrentResume() {
+   if (coachController || activeDictation || store.current().documentRef || !bootstrap.ai.configured || bootstrap.ai.renderer?.available === false) return;
+   selectPreviewNode(RESUME_ROOT_ID);
+-  $("#review-source").value = "ai";
++  [checkStep, reviewDetail] = ["page", "analysis"];
+   const retry = coachSession().retryMode === "grade" && Boolean(coachSession().retryContent);
+   void sendCoachMessage({ retry, mode: "grade", prompt: "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts." });
+ }
+@@ -3829,7 +3887,7 @@
+   const jobText = resume.target.jobText?.trim();
+   const rings = {
+     resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
+-    job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
++    job: [match, jobText ? `Job match ${match === null ? "unavailable" : `${match} of 100`}` : "Job match: add a job description"],
+   };
+   for (const [view, [value, name]] of Object.entries(rings)) {
+     const button = $(`#score-view-${view}`);
+@@ -3839,81 +3897,109 @@
+   }
+   $("#score-view-job").hidden = documentMode;
+   $("#panel-score").dataset.scoreView = scoreView;
+-  const grade = latestReviewGrade();
+-  const gradeCurrent = current && reviewGradeIsCurrent(grade);
+-  const aiScore = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
+-  $("#review-score-caption").textContent = documentMode ? "Document analysis incomplete"
+-    : scoreView === "job" ? !jobText ? "Paste a job description below to see your skill match."
++  if (scoreView === "job") renderSavedJobSelect();
++  if (current && score !== null) rememberLibraryScore(resume, score);
++  const caption = $("#review-score-caption");
++  const toFix = checkSteps.reduce((sum, step) => sum + step.issues.length, 0);
++  caption.textContent = documentMode ? "Document analysis incomplete"
++    : scoreView === "job" ? !jobText ? "Paste a job description to see your match."
+       : jobMatchError ? "Couldn’t check the match."
+       : !jobMatch ? "Checking the job description…"
+       : jobMatchCounts(jobMatch) || `${jobMatch.counts.matched} matched · ${jobMatch.counts.partial} partial · ${jobMatch.counts.missing} missing`
+     : reason ? reason.caption
+     : analysisError ? `Couldn’t check your resume. ${analysisError}`
+     : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
+-    : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
+     : score === null ? "Score unavailable. Check again."
+-    : !bootstrap.ai.configured ? `${ATS_CAPTION}. AI review is off.`
+-    : qualityError ? `${ATS_CAPTION}. Couldn’t review quality. ${qualityError}`
+-    : qualityController ? `${ATS_CAPTION}. Reviewing quality…`
+-    : qualityStateToken !== store.stateToken() ? `${ATS_CAPTION}. AI quality review not run yet.`
+-    : `${ATS_CAPTION} · AI quality grade ${qualityReview.quality}`;
+-  const parts = $("#review-score-parts");
+-  parts.innerHTML = scoreView === "resume" && !documentMode && !reason && current && score !== null ? scorePartsMarkup(analysis.ats, { escapeHtml }) : "";
++    : !bootstrap.ai.configured ? "AI review is off."
++    : qualityError ? `Couldn’t review quality. ${qualityError}`
++    : qualityController ? "Reviewing quality…"
++    : toFix ? `${toFix} to fix` : "Nothing to fix";
++  const scored = scoreView === "resume" && !documentMode && !reason && current && score !== null;
++  const parts = $("#review-score-parts");
++  parts.innerHTML = scored ? scorePartsMarkup(analysis.ats, { escapeHtml, caption: ATS_CAPTION }) : "";
+   parts.hidden = !parts.innerHTML;
++  // A held score says why beside the caption; the parts sit in "How it’s scored".
++  const note = $("#review-score-note");
++  note.textContent = scored ? analysis.ats.note || "" : "";
++  note.hidden = !note.textContent;
+   const fieldPicker = $("#resume-field");
+   fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
+   fieldPicker.value = resume.target.field || "finance";
+ }
+
++// Saved jobs fill the three job match fields; the select names a job while the target still equals it.
++function renderSavedJobSelect() {
++  let jobs = [];
++  try { jobs = readSavedJobs(localStorage); } catch { /* Unreadable saved jobs: nothing to offer here; the job list reports it. */ }
++  const select = $("#job-saved");
++  $("#job-saved-field").hidden = !jobs.length;
++  const key = JSON.stringify(jobs.map(job => [job.id, job.role, job.company]));
++  if (select.dataset.jobs !== key) {
++    select.replaceChildren(new Option("Choose a saved job", ""), ...jobs.map(job => new Option(`${job.role} · ${job.company}`, job.id)));
++    select.dataset.jobs = key;
++  }
++  const { role, company, jobText } = store.current().target;
++  select.value = jobs.find(job => job.role === role && job.company === company && job.jobText === jobText)?.id || "";
++}
++
+ function renderAnalysis() {
+   syncReviewFixControl();
+   syncReviewAssessmentControl();
++  const documentMode = Boolean(store.current().documentRef || docsWorkspace?.active());
++  const current = analysis && analysisStateToken === store.stateToken();
++  if (current && !documentMode && !analysisError) {
++    // The AI review's findings join their sections only while the review matches this version.
++    const review = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityReview : null;
++    checkSteps = sectionChecks(store.current(), { ...analysis, ats: scorable(store.current()) ? analysis.ats : null }, review);
++    paintSectionCounts();
++  }
+   renderScoreHeader();
+-  const consistency = reviewDetail === "consistency";
+-  els.issueList.hidden = consistency;
+-  $("#panel-consistency").hidden = !consistency;
+   for (const button of document.querySelectorAll("[data-review-detail]")) {
+     const active = button.dataset.reviewDetail === reviewDetail;
+     button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1;
+   }
+-  if (store.current().documentRef || docsWorkspace?.active()) {
++  const found = checkSteps.findIndex(step => step.id === checkStep);
++  const index = found >= 0 ? found : Math.max(0, checkSteps.findIndex(step => step.issues.length));
++  const step = checkSteps[index];
++  checkStep = step?.id || "";
++  // The section on screen: its name, its count on the Checks tab and the previous / next footer.
++  const resumeView = scoreView !== "job" && !documentMode;
++  const title = $("#review-step-title");
++  title.textContent = step?.title || "";
++  title.hidden = !resumeView || !step;
++  $("#review-analysis-tab").innerHTML = `Checks${!step ? "" : step.issues.length ? ` <span class="review-tab-count">${step.issues.length}</span>`
++    : ' <span class="review-tab-count" data-passed><span class="visually-hidden">All passed</span></span>'}`;
++  const nav = $("#review-step-nav");
++  nav.hidden = !resumeView || checkSteps.length < 2;
++  nav.innerHTML = nav.hidden ? "" : stepNavMarkup(checkSteps, index, { escapeHtml });
++  // Whole page also holds the checks of the whole resume: consistency and the AI assessment.
++  const wholePage = resumeView && current && !analysisError && reviewDetail === "analysis" && checkStep === "page";
++  $("#panel-consistency").hidden = !wholePage;
++  $("#review-ai").hidden = !wholePage || !bootstrap.ai.configured;
++  if (documentMode) {
+     els.issueList.innerHTML = '<div class="review-empty"><h4>Full-document checks are unavailable</h4><p>Coach can review mapped text, but some document content cannot be checked reliably. Review the full document in the editor before exporting.</p></div>';
+-    els.consistencySummary.textContent = "Full-document consistency has not been checked.";
+-    els.consistencyList.innerHTML = "";
+     els.fixAllConsistency.hidden = true;
+     els.fixAllConsistency.disabled = true;
+     return;
+   }
+-  if (consistency) renderConsistency();
+   if (analysisError) {
+     els.issueList.innerHTML = "";
+     return;
+   }
+-  const grade = latestReviewGrade();
+-  const current = analysis && analysisStateToken === store.stateToken();
+-  const gradeCurrent = current && reviewGradeIsCurrent(grade);
+-  const ai = $("#review-source").value === "ai";
+-  if (current) {
+-    // The AI review's findings join their sections only while the review matches this version.
+-    const review = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityReview : null;
+-    checkSteps = sectionChecks(store.current(), { ...analysis, ats: scorable(store.current()) ? analysis.ats : null }, review);
+-    paintSectionCounts();
++  if (wholePage) {
++    renderConsistency();
++    const grade = latestReviewGrade();
++    const gradeCurrent = reviewGradeIsCurrent(grade);
++    const aiScore = gradeCurrent && analysis.coverage?.objectiveComplete && grade.coverage?.complete ? grade.score : null;
++    $("#review-ai-status").textContent = !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`;
++    $("#review-ai-list").innerHTML = gradeCurrent ? checklistMarkup(grade.checks) : "";
+   }
+-  if (consistency) return;
+   els.issueList.setAttribute("aria-labelledby", `review-${reviewDetail}-tab`);
+-  const found = checkSteps.findIndex(step => step.id === checkStep);
+-  const index = found >= 0 ? found : Math.max(0, checkSteps.findIndex(step => step.issues.length));
+-  checkStep = checkSteps[index]?.id || "";
+   const checking = '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
+   if (reviewDetail === "guidance") {
+     els.issueList.innerHTML = checkSteps.length ? sectionGuidanceMarkup(checkSteps, index, { escapeHtml }) : checking;
+     return;
+   }
+-  if (ai) {
+-    els.issueList.innerHTML = gradeCurrent ? checklistMarkup(grade.checks)
+-      : `<div class="review-empty"><h4>Review the finished page</h4><p>${bootstrap.ai.configured ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete." : `${AI_OFF} Format &amp; structure checks still work.`}</p></div>`;
+-    return;
+-  }
+   const fixable = new Set(bootstrap.ai.configured ? currentFindings().map(finding => finding.id) : []);
+   const fixAction = id => fixable.has(id) ? `<button type="button" class="text-button" data-finding-fix="${id}">Fix with AI</button>` : "";
+   // Whole page carries the AI quality grade and ratings (or its Run button until it has run); their findings sit in the sections they name.
+@@ -3921,8 +4007,19 @@
+     : qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldName: RESUME_FIELDS.get(qualityReview.field) })
+     : `<section class="ats-section" aria-labelledby="quality-title"><h4 id="quality-title">AI quality review</h4><p class="ats-note">Rates the writing, evidence and layout against good resumes at your stage. It uses AI and runs a few seconds after you stop editing.</p><button type="button" class="secondary compact" data-quality-run${qualityController ? " disabled" : ""}>${qualityController ? "Reviewing quality…" : "Run AI quality review"}</button></section>`;
+   els.issueList.innerHTML = current ? sectionStepMarkup(checkSteps, index, { escapeHtml, resolveAction: issue => issueAction(issue, { askAi: false, resolve: true }), fixAction, extra: quality }) : checking;
++  if (openChecks.resumeId !== store.current().id) [openChecks.resumeId, openChecks.keys] = [store.current().id, new Set()];
++  for (const details of $$(".check-detail, .check-passed-all", els.issueList)) details.open = openChecks.keys.has(checkKey(details));
++  if (revealReviewAi && !$("#review-ai").hidden) {
++    revealReviewAi = false;
++    $("#review-ai").scrollIntoView({ block: "nearest" });
++  }
+ }
+
++// An issue row or Passed list on the step on screen, by its title.
++function checkKey(details) {
++  return `${checkStep}\n${details.matches(".check-passed-all") ? "Passed" : $(".check-title strong", details)?.textContent}`;
++}
++
+ function currentConsistencyFindings() {
+   return [...(analysis?.consistency?.findings || []), ...presentationConsistencyFindings(els.preview)];
+ }
+@@ -3951,6 +4048,7 @@
+ }
+
+ function renderConsistency() {
++  $("#consistency-title").textContent = "Across your resume";
+   if (consistencyError) {
+     els.consistencySummary.textContent = `Couldn’t check consistency. ${consistencyError}`;
+     els.consistencyList.innerHTML = '<button type="button" class="secondary" data-consistency-retry>Try again</button>';
+@@ -3966,6 +4064,7 @@
+   }
+   const findings = currentConsistencyFindings();
+   const safe = findings.filter((finding) => finding.safeToAutoFix && finding.fix);
++  if (findings.length) $("#consistency-title").insertAdjacentHTML("beforeend", ` <span class="check-count">${findings.length}</span>`);
+   els.consistencySummary.textContent = findings.length
+     ? `${findings.length} difference${findings.length === 1 ? "" : "s"} to review${safe.length ? ` · ${safe.length} ready to apply` : ""}`
+     : "No differences found in the checks below.";
+@@ -3991,7 +4090,7 @@
+       node[finding.field] = finding.fix.value;
+     }
+   }, { versionLabel: safe.length === 1 ? "Fixed consistency" : "Fixed safe consistency findings" }), {
+-    focusSelector: "#tab-consistency",
++    focusSelector: "#panel-consistency",
+   });
+ }
+
+@@ -4102,7 +4201,13 @@
+   qualityTimer = setTimeout(() => stateIsCurrent(stateToken) && runQualityReview(), 6000);
+ }
+
+-async function runQualityReview() {
++// One quality review at a time: a second caller (the timer, Run, Fix resume with AI) waits on the request in flight.
++function runQualityReview() {
++  qualityRun ??= requestQualityReview().finally(() => { qualityRun = null; });
++  return qualityRun;
++}
++
++async function requestQualityReview() {
+   if (qualityController || !bootstrap?.ai?.configured || store.current().documentRef) return;
+   const controller = qualityController = new AbortController();
+   const resume = store.current(), stateToken = store.stateToken();
+@@ -4113,7 +4218,7 @@
+     if (stateIsCurrent(stateToken)) [qualityReview, qualityStateToken] = [{ ...result, resumeId: resume.id }, stateToken];
+   } catch (error) {
+     if (error.name === "AbortError") return;
+-    if (stateIsCurrent(stateToken)) qualityError = error.message;
++    if (stateIsCurrent(stateToken)) [qualityError, qualityErrorToken] = [error.message, stateToken];
+   } finally {
+     if (qualityController === controller) qualityController = null;
+   }
+@@ -5244,11 +5349,12 @@
+ }
+
+ function selectTab(tab, { focus = false, activateWorkspace = true } = {}) {
+-  if (tab === "consistency") {
+-    reviewDetail = "consistency";
++  if (tab === "consistency") { // the consistency checks live on the Whole page step
++    [checkStep, reviewDetail, scoreView] = ["page", "analysis", "resume"];
+     selectTab("score", { activateWorkspace });
+     renderAnalysis();
+-    if (focus) $("#tab-consistency").focus();
++    $("#panel-consistency").scrollIntoView({ block: "nearest" });
++    if (focus) $("#panel-consistency").focus({ preventScroll: true });
+     return;
+   }
+   const writing = WRITING_TABS.includes(tab);
+@@ -5867,7 +5973,7 @@
+       invalidateDerivedResults();
+       scheduleSave();
+       if (focus) requestAnimationFrame(() => focusField(focus.nodeId, focus.field));
+-      else if (focusSelector) requestAnimationFrame(() => $(focusSelector)?.focus());
++      else if (focusSelector) requestAnimationFrame(() => $(typeof focusSelector === "function" ? focusSelector() : focusSelector)?.focus());
+       return true;
+     } catch (error) {
+       toast(error.message, "error");
+@@ -5979,6 +6085,13 @@
+   updateMoveDescription();
+   dialog.showModal();
+   $("#move-destination").focus();
++}
++
++// A row's inline control (rename, show/hide) when this layout shows it, else the row's "…" button.
++function rowControlSelector(className, nodeId) {
++  const id = selectorValue(nodeId);
++  return $(`${className}[data-node-id="${id}"]`, els.editorSections)?.checkVisibility({ visibilityProperty: true })
++    ? `${className}[data-node-id="${id}"]` : `[data-action="item-options"][data-node-id="${id}"]`;
+ }
+
+ function moveToDestination(nodeId, parentId, targetId = "", position = "after", surface = "editor", isCurrent = () => true, options = {}) {
+@@ -6079,7 +6192,7 @@
+     addChildAndFocus(parentId, "bullets", () => store.duplicateBullet(nodeId));
+   }
+   else if (action === "rename-section") focusField(nodeId, "title");
+-  else if (action === "toggle-hidden") structuralChange(() => store.toggleHidden(nodeId), { focusSelector: `[data-action="toggle-hidden"][data-node-id="${selectorValue(nodeId)}"]` });
++  else if (action === "toggle-hidden") structuralChange(() => store.toggleHidden(nodeId), { focusSelector: () => rowControlSelector(".item-visibility", nodeId) });
+   else if (action === "remove") await removeResumeNode(nodeId);
+   else if (action === "add-entry") addChildAndFocus(nodeId, "entries", () => store.addEntry(nodeId));
+   else if (action === "add-transaction") addChildAndFocus(nodeId, "bullets", () => store.addTransactionGroup(nodeId));
+@@ -7517,6 +7630,7 @@
+   $("#preview-refine").addEventListener("click", () => refineSelectedBullet());
+   $("#preview-fit-margin").addEventListener("click", () => refineSelectedBullet({ fillMargin: true }));
+   $("#selection-refine").addEventListener("click", () => refineSelectedBullet());
++  $("#selection-fit").addEventListener("click", () => refineSelectedBullet({ fillMargin: true }));
+   $("#selection-open-section").addEventListener("click", () => { $("#preview-refine-tools").hidden = true; focusField(selectedPreviewNodeId, "text"); });
+   document.addEventListener("selectionchange", syncNativePreviewSelection);
+   document.addEventListener("pointerdown", event => {
+@@ -7554,11 +7668,31 @@
+     if (store.endTextEdit()) { renderHeader(); scheduleSave(); }
+   });
+
+-  for (const [element, field] of [[els.targetRole, "role"], [els.targetCompany, "company"], [els.jobText, "jobText"]]) {
++  const targetFields = [[els.targetRole, "role"], [els.targetCompany, "company"], [els.jobText, "jobText"]];
++  for (const [element, field] of targetFields) {
+     element.addEventListener("focus", () => store.beginTextEdit());
+     element.addEventListener("input", () => updateInput(element, () => store.setTarget(field, element.value)));
+     element.addEventListener("blur", () => store.endTextEdit());
+   }
++  // A saved job goes through the same edit as typing: one undo step, then save and the job match request.
++  $("#job-saved").addEventListener("change", event => {
++    let job;
++    try { job = readSavedJobs(localStorage).find(item => item.id === event.target.value); }
++    catch (error) { toast(error.message, "error"); }
++    // setTarget's own rule (state.mjs isText), checked first so a job applies all three fields or none.
++    const fits = (value, maximum) => [...value].length <= maximum && !/[\u0000-\u0008\u000e-\u001f\ud800-\udfff]/u.test(value);
++    if (job && !targetFields.every(([, field]) => fits(job[field], field === "jobText" ? bootstrap.limits.maxJobTextChars : bootstrap.limits.maxFieldChars))) {
++      toast("Target text is invalid or too long.", "error");
++      job = null;
++    }
++    if (job) {
++      store.beginTextEdit();
++      updateInput(event.target, () => { for (const [, field] of targetFields) store.setTarget(field, job[field]); });
++      store.endTextEdit();
++      renderHeader();
++    }
++    renderSavedJobSelect();
++  });
+
+   els.undo.addEventListener("click", () => undoResumeChange());
+   els.redo.addEventListener("click", () => undoResumeChange(true));
+@@ -7862,7 +7996,6 @@
+   $(".inspector-tabs").addEventListener("keydown", (event) => moveTabFocus(event, INSPECTOR_TABS));
+   els.closeProposals.addEventListener("click", () => closeProposalPanel());
+   els.reanalyze.addEventListener("click", () => runAnalysis({ announce: true }));
+-  $("#review-source").addEventListener("change", () => { renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+   $("#resume-field").append(...[...RESUME_FIELDS].map(([value, label]) => new Option(label, value)));
+   $("#resume-field").addEventListener("change", event => updateInput(event.target, () => store.setTarget("field", event.target.value)));
+   for (const view of ["resume", "job"]) $(`#score-view-${view}`).addEventListener("click", () => { scoreView = view; renderAnalysis(); $("#review-detail-scroll").scrollTop = 0; });
+@@ -7871,10 +8004,11 @@
+   $(".review-detail-tabs").addEventListener("keydown", event => {
+     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+     event.preventDefault();
+-    const index = reviewTabs.indexOf(document.activeElement);
+-    const next = event.key === "Home" ? 0 : event.key === "End" ? reviewTabs.length - 1
+-      : (index + (event.key === "ArrowRight" ? 1 : -1) + reviewTabs.length) % reviewTabs.length;
+-    const target = reviewTabs[next];
++    const tabs = reviewTabs.filter(tab => !tab.hidden);
++    const index = tabs.indexOf(document.activeElement);
++    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
++      : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
++    const target = tabs[next];
+     target?.click(); target?.focus(); target?.scrollIntoView({block: "nearest", inline: "nearest"});
+   });
+   $("#review-assess").addEventListener("click", assessCurrentResume);
+@@ -7895,19 +8029,20 @@
+     if (fix) applyConsistencyFindings([finding]);
+     else focusField(finding.nodeId, finding.field);
+   });
+-  els.issueList.addEventListener("click", (event) => {
+-    const step = event.target.closest("[data-check-step]");
+-    if (step) {
+-      const next = Number(step.dataset.checkStep) > checkSteps.findIndex(item => item.id === checkStep);
+-      checkStep = checkSteps[Number(step.dataset.checkStep)]?.id || checkStep;
+-      renderAnalysis();
+-      // Keep focus on the same arrow (or the other one at either end) and the new section's top in view.
+-      const [prev, following] = $$(".check-steps button", els.issueList);
+-      const target = next ? following : prev;
+-      (target?.disabled ? next ? prev : following : target)?.focus({ preventScroll: true });
+-      $(".check-steps", els.issueList)?.scrollIntoView({ block: "nearest" });
+-      return;
+-    }
++  $("#review-step-nav").addEventListener("click", (event) => {
++    const button = event.target.closest("[data-check-step]");
++    if (!button) return;
++    checkStep = checkSteps[Number(button.dataset.checkStep)]?.id || checkStep;
++    renderAnalysis();
++    $("#review-detail-scroll").scrollTop = 0;
++    // Focus stays on the same direction, or the section's name at either end.
++    ($(`#review-step-nav [data-dir="${button.dataset.dir}"]`) || $("#review-step-title")).focus({ preventScroll: true });
++  });
++  els.issueList.addEventListener("toggle", (event) => {
++    if (event.target.matches?.(".check-detail, .check-passed-all")) openChecks.keys[event.target.open ? "add" : "delete"](checkKey(event.target));
++  }, true);
++  // The step's rows and the AI assessment's checklist share one set of actions.
++  const reviewActions = (event) => {
+     const addDetails = event.target.closest("[data-check-add]");
+     if (addDetails) {
+       const type = addDetails.dataset.sectionType;
+@@ -7956,7 +8091,8 @@
+     if (event.target.closest("[data-quality-run]")) runQualityReview();
+     const fix = event.target.closest("[data-finding-fix]");
+     if (fix && !fixAllRun) fixWithAi(currentFindings().filter(finding => finding.id === fix.dataset.findingFix));
+-  });
++  };
++  for (const root of [els.issueList, $("#review-ai-list")]) root.addEventListener("click", reviewActions);
+   els.jobResults.addEventListener("click", (event) => {
+     const target = event.target.closest("[data-issue-node]");
+     if (target) focusField(target.dataset.issueNode, target.dataset.issueField);
+@@ -8147,9 +8283,8 @@
+     const button = event.target.closest("[data-coach-prompt], [data-coach-tailor]");
+     if (!button || button.disabled) return;
+     if (button.hasAttribute("data-coach-tailor")) { openCloneDialog(store.current().id, { browse: true, coach: true }); return; }
+-    els.coachInput.value = button.dataset.coachPrompt;
+-    els.coachInput.dispatchEvent(new Event("input"));
+-    els.coachInput.focus();
++    els.coachInput.focus({ preventScroll: true }); // the starter itself is gone once the message renders
++    void sendCoachMessage({ prompt: button.dataset.coachPrompt });
+   });
+   els.coachMic.addEventListener("click", () => {
+     els.coachVoiceState.hidden = false;
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -321,6 +321,7 @@
+         <div id="preview-selection-frame" aria-hidden="true" hidden></div>
+         <div id="preview-refine-tools" class="preview-refine-tools" role="group" aria-label="Selected bullet actions" hidden>
+           <button id="selection-refine" type="button" class="quiet"><span class="workspace-coach-icon" aria-hidden="true"></span><span>Rewrite with AI</span></button>
++          <button id="selection-fit" type="button" class="quiet" aria-label="Fit selected bullet to margin with Coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M7 12h10m-4-4 4 4-4 4"/></svg><span>Fit line</span></button>
+           <button id="selection-open-section" type="button" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M9 12h6M9 16h6"/></svg><span>Edit section</span></button>
+         </div>
+         <span id="fit-state" class="visually-hidden" role="status" aria-live="polite">Checking fit…</span>
+@@ -345,40 +346,39 @@
+             <div class="review-score-card">
+               <div id="score-summary" class="score-summary" role="group" aria-label="Scores">
+                 <button id="score-view-resume" type="button" class="score-view" aria-pressed="true"><span class="review-score-ring" aria-hidden="true"></span><span>Resume score</span></button>
+-                <button id="score-view-job" type="button" class="score-view" aria-pressed="false"><span class="review-score-ring" aria-hidden="true"></span><span>Skill match</span></button>
++                <button id="score-view-job" type="button" class="score-view" aria-pressed="false"><span class="review-score-ring" aria-hidden="true"></span><span>Job match</span></button>
+               </div>
+               <div class="review-score-copy">
+                 <h3 id="review-assessment-title" class="visually-hidden">Resume checks</h3>
+-                <label class="review-selector" for="review-source"><span class="visually-hidden">Checklist view</span><select id="review-source"><option value="checks">Format &amp; structure</option><option value="ai">AI content &amp; layout</option></select></label>
+-                <p id="review-score-caption" class="score-count" aria-live="polite"></p>
+-                <div id="review-score-parts" class="review-score-parts" hidden></div>
++                <p id="review-score-caption" class="score-count" aria-live="polite"></p>
++                <p id="review-score-note" class="ats-note" hidden></p>
+                 <label class="review-field" for="resume-field">Judged as <select id="resume-field"></select></label>
+               </div>
+               <div class="review-fix-action">
+-                <button id="review-assess" type="button" class="primary" aria-describedby="review-assess-help">Assess resume with AI</button>
+-                <p id="review-assess-help" role="status" aria-live="polite">Reviews your writing and finished page without editing the resume.</p>
+                 <button id="review-with-ai" type="button" class="secondary" aria-describedby="review-fix-help"><img class="figma-icon" src="assets/figma/review-wand.svg" width="18" height="18" alt=""><span>Fix resume with AI</span></button>
+                 <p id="review-fix-help" class="visually-hidden">Undo anytime.</p>
+               </div>
+             </div>
++            <h3 id="review-step-title" class="review-step-title" aria-live="polite" tabindex="-1" hidden></h3>
+             <div class="review-detail-tabs" role="tablist" aria-label="Review details">
+-              <button id="review-analysis-tab" type="button" role="tab" aria-selected="true" aria-controls="issue-list" data-review-detail="analysis">Analysis</button>
+-              <button id="review-guidance-tab" type="button" role="tab" aria-selected="false" aria-controls="issue-list" tabindex="-1" data-review-detail="guidance">Guidance</button>
+-              <button id="tab-consistency" type="button" role="tab" aria-selected="false" aria-controls="panel-consistency" tabindex="-1" data-review-detail="consistency">Consistency</button>
++              <button id="review-analysis-tab" type="button" role="tab" aria-selected="true" aria-controls="issue-list" data-review-detail="analysis">Checks</button>
++              <button id="review-guidance-tab" type="button" role="tab" aria-selected="false" aria-controls="issue-list" tabindex="-1" data-review-detail="guidance">Tips</button>
+             </div>
+             <div id="review-detail-scroll">
+-            <section id="panel-job" aria-label="Skill match">
+-              <p>Skill match compares a job description with your resume wording. Your resume stays unchanged.</p>
+-              <label for="target-role">Target role<input id="target-role" placeholder="Investment Banking Summer Analyst" /></label>
+-              <label for="target-company">Target company<input id="target-company" placeholder="Company name" /></label>
+-              <label for="job-text">Job description<textarea id="job-text" rows="8" placeholder="Paste the full job description"></textarea></label>
++            <section id="panel-job" aria-label="Job match">
++              <label id="job-saved-field" class="job-saved" for="job-saved" hidden>Saved job<select id="job-saved"><option value="">Choose a saved job</option></select></label>
++              <label for="job-text">Job description<textarea id="job-text" rows="6" placeholder="Paste the full job description"></textarea></label>
++              <div class="job-target">
++                <label for="target-role">Role<input id="target-role" placeholder="Investment Banking Summer Analyst" /></label>
++                <label for="target-company">Company<input id="target-company" placeholder="Company name" /></label>
++              </div>
+               <div id="job-summary" class="job-summary" aria-live="polite"></div>
+               <ul id="job-results" class="job-results"></ul>
+             </section>
+             <div role="tabpanel" aria-labelledby="review-analysis-tab" tabindex="0" id="issue-list" class="issue-list"></div>
+-            <section id="panel-consistency" class="review-consistency" role="tabpanel" aria-labelledby="tab-consistency" tabindex="0" hidden>
++            <section id="panel-consistency" class="review-consistency" aria-labelledby="consistency-title" tabindex="-1" hidden>
+               <div class="panel-heading-row">
+-                <h3>Across your resume</h3>
++                <h4 id="consistency-title">Across your resume</h4>
+                 <button id="fix-all-consistency" type="button" class="secondary compact" disabled>Fix all safe</button>
+               </div>
+               <p id="consistency-summary" class="panel-summary" aria-live="polite"></p>
+@@ -391,21 +391,32 @@
+                 <p>These checks are not exhaustive. Uncertain differences require your review.</p>
+               </details>
+             </section>
++            <section id="review-ai" class="review-ai" aria-labelledby="review-ai-title" hidden>
++              <h4 id="review-ai-title">AI assessment</h4>
++              <p id="review-ai-status" class="ats-note"></p>
++              <div id="review-assess-row" class="review-assess-row">
++                <button id="review-assess" type="button" class="primary" aria-describedby="review-assess-help">Assess resume with AI</button>
++                <p id="review-assess-help" role="status" aria-live="polite">Reviews your writing and finished page without editing the resume.</p>
++              </div>
++              <div id="review-ai-list"></div>
++            </section>
+             <div class="score-footer">
+               <details id="review-import-details" class="review-import-details" hidden>
+                 <summary id="review-import-summary">Import details</summary>
+                 <div id="review-flags" class="review-flags" aria-live="polite"></div>
+               </details>
++              <div id="review-score-parts" class="review-score-parts" hidden></div>
+               <details class="score-rubric"><summary>About these assessments</summary>
+                 <p>The resume score needs no AI. Four parts come from exporting your resume to PDF and reading it back with this app’s resume parser: contact details, section headings, roles, schools and dates, and readable text. Each field it reads differently from what you wrote is listed with the likely cause; usually the file’s layout, not you. Keywords count the hard skills an applicant tracking system searches for: your saved job’s, or the core skills for your field. The last part is content checks against Wall Street Prep conventions.</p>
+                 <p>Wall Street Prep conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. Bullet-end length is advice and costs no points. Never invent details or add filler to satisfy a check.</p>
+-                <p>Skill match compares your resume wording with the job description you paste. Required items count three times as much as others, and a partial match counts half. A skill named only in your Skills section counts as partial.</p>
+-                <p>The AI assessment, under AI content &amp; layout, reviews your writing, evidence and finished page. It is separate from the resume score and never replaces it.</p>
++                <p>Job match compares your resume wording with the job description you paste. Required items count three times as much as others, and a partial match counts half. A skill named only in your Skills section counts as partial.</p>
++                <p>The AI assessment reviews your writing, evidence and finished page. It is separate from the resume score and never replaces it.</p>
+                 <p>This app’s parser is not an employer’s applicant tracking system; real systems differ. No score predicts hiring success.</p>
+               </details>
+               <button id="reanalyze" type="button" class="quiet compact">Check again</button>
+             </div>
+             </div>
++            <div id="review-step-nav" hidden></div>
+           </section>
+
+           <section id="panel-proposals" class="inspector-panel proposal-panel" role="tabpanel" aria-labelledby="tab-proposals" hidden>
+@@ -473,8 +484,8 @@
+
+         <div class="resume-library-toolbar">
+           <div class="resume-library-tabs" role="tablist" aria-label="Resume type">
+-            <button id="resume-library-tab-base" type="button" role="tab" aria-selected="true" aria-controls="resume-library-panel" data-library-kind="base">Base resumes <span id="resume-library-count-base">0</span></button>
+-            <button id="resume-library-tab-tailored" type="button" role="tab" aria-selected="false" aria-controls="resume-library-panel" data-library-kind="tailored" tabindex="-1">Job tailored <span id="resume-library-count-tailored">0</span></button>
++            <button id="resume-library-tab-base" type="button" role="tab" aria-selected="true" aria-controls="resume-library-panel" data-library-kind="base">Base resumes <span id="resume-library-count-base" class="library-count">0</span></button>
++            <button id="resume-library-tab-tailored" type="button" role="tab" aria-selected="false" aria-controls="resume-library-panel" data-library-kind="tailored" tabindex="-1">Job tailored <span id="resume-library-count-tailored" class="library-count">0</span></button>
+           </div>
+           <label class="resume-library-search" for="resume-library-search">
+             <span class="visually-hidden">Search resumes</span>

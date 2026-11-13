@@ -548,26 +548,6 @@ if (copilot && proposalList) {
   })
 }
 
-// Resume score parts under 60% of their points read in Shaky amber (embedded.css); the markup gives
-// the points only as text ("6 / 16"), and full marks already carry data-full.
-const scoreParts = document.getElementById('review-score-parts')
-if (scoreParts) {
-  const markLowParts = () => {
-    for (const row of scoreParts.querySelectorAll('.ats-parts > div')) {
-      const [earned, total] = (
-        row.querySelector('.ats-points')?.textContent.match(/\d+(?:\.\d+)?/g) ?? []
-      ).map(Number)
-      row.toggleAttribute('data-low', total > 0 && earned / total < 0.6)
-    }
-  }
-  new MutationObserver(markLowParts).observe(scoreParts, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-  })
-  markLowParts()
-}
-
 // The rail's section icon (embedded.css) reads its kind from the entries' markup; leadership is an
 // experience section by type, told apart only by its title, as the Resume score's own check does.
 const editorSections = document.getElementById('editor-sections')
