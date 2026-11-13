@@ -28,8 +28,9 @@ const tokens = (selector) =>
       .flatMap((block) => declarations(block.body)),
   )
 const theme = { light: tokens('@theme'), dark: tokens('.dark') }
-// Printed paper keeps its own fixed colors; its block is the only one allowed literals of its own.
-const PAPER = '.paper, #docs-host .superdoc-page'
+// Printed paper keeps its own fixed colors; its block (with the selection frame and line wash drawn
+// over it) is the only one allowed literals of its own.
+const PAPER = '.paper, #preview-selection-frame, #preview-line-selection, #docs-host .superdoc-page'
 
 let mirrored = 0
 for (const { selector, body } of blocks(embedded)) {
