@@ -437,14 +437,16 @@ body {
   font-size: 16px;
   line-height: 24px;
 }
-:root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) {
+:root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
+:root #fit-detail {
   border: 1px solid var(--color-border);
   border-radius: 12px;
   font-size: 15px;
 }
 :root
   .copilot-dialog
-  :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea):focus-visible {
+  :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea):focus-visible,
+:root #fit-detail:focus-visible {
   border-color: var(--color-border);
   outline: 2px solid var(--color-muted-foreground);
   outline-offset: 2px;
@@ -454,16 +456,25 @@ body {
   :root .coach-composer #coach-input,
   :root #docs-coach-input,
   :root .new-resume-composer textarea,
-  :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea) {
+  :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
+  :root #fit-detail {
     font-size: 16px;
   }
   :root .personal-editor .field input,
   :root .design-group select {
     background: var(--input-bg);
   }
-  /* Stacked fields lose the row divider, so the input carries its own 3:1 boundary. */
+  /* Stacked fields lose the row divider, so the input carries its own 3:1 boundary. Stacked, a
+     field is the same box as every other editor field: label 4px above the input, rows 8px apart. */
   :root .personal-editor .field input {
     border-color: var(--input-border);
+  }
+  :root .personal-editor .field {
+    gap: 4px;
+    padding-block: 0;
+  }
+  :root .personal-editor .field-grid {
+    row-gap: 8px;
   }
 }
 @media (max-width: 700px) {
@@ -521,19 +532,17 @@ body {
     gap: 4px;
     flex-wrap: nowrap;
   }
-  :root #toggle-download {
+  :root #toggle-download,
+  :root #toggle-download:is(:hover, :active, :focus-visible) {
     position: relative;
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    min-height: 36px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
     padding: 0;
     justify-content: center;
-  }
-  :root #toggle-download::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
+    border: 4px solid transparent;
+    background-clip: padding-box;
   }
 }
 /* At 360px and under the bar stays one row: Edit is its icon alone (the label stays in its name) and
@@ -575,12 +584,17 @@ body {
 }
 @media (min-width: 621px) {
   .resume-library-shell {
-    --gutter: clamp(28px, calc(var(--wsp-window, 100vw) * 0.035), 64px);
+    --gutter: round(clamp(28px, calc(var(--wsp-window, 100vw) * 0.035), 64px), 1px);
     max-width: calc(1120px + 2 * var(--gutter));
     padding: 40px var(--gutter) 28px;
   }
   .resume-library-shell > header {
     min-height: 44px;
+  }
+  /* The first card sits 16px under the tabs' hairline (the shell's 20px gap, less the panel's 6px
+     focus-ring room). */
+  :root .resume-library-panel {
+    margin-top: -10px;
   }
 }
 .resume-library-shell > header {
@@ -626,7 +640,7 @@ body {
 }
 :root .resume-library-toolbar > #resume-library-jobs {
   order: 2;
-  margin-inline-start: auto;
+  margin-inline: auto -4px;
 }
 @media (max-width: 899px) {
   :root .resume-library-search {
@@ -639,6 +653,11 @@ body {
   font-size: 14px;
   font-weight: 500;
 }
+/* Even top and bottom padding (upstream's is 8 over 14) put the labels on the search field's and
+   Find jobs' centre line; the 48px tab and its underline stay where they were. */
+:root .resume-library-tabs button {
+  padding-block: 11px;
+}
 .resume-library-tabs button:is(:hover, [aria-selected='true']):not(:disabled) {
   color: var(--color-ink-strong);
 }
@@ -646,6 +665,19 @@ body {
   height: 2px;
   border-radius: 0;
   background: var(--color-ink-strong);
+}
+/* The line spans the label and its count exactly: it skips each tab's side padding (14px, 10px on
+   phones). */
+:root .resume-library-tabs button::after {
+  inset-inline: 14px;
+}
+@media (max-width: 620px) {
+  :root .resume-library-tabs button::after {
+    inset-inline: 10px;
+  }
+}
+:root .resume-library-tabs button:first-child::after {
+  inset-inline-start: 0;
 }
 /* Each tab's count: a small neutral pill. */
 :root .resume-library-tabs .library-count {
@@ -729,6 +761,28 @@ body {
     height: 44px;
     font-size: 16px;
   }
+}
+/* New and Paste are 40px to see and 44px to tap, the search 36px to see and 44px to tap (its label
+   reaches 4px above and below; the field and its icon stay on top). */
+:root :is(#resume-library-new, #resume-library-dropzone) {
+  position: relative;
+}
+:root :is(#resume-library-new, #resume-library-dropzone)::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+:root .resume-library-search::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+:root .resume-library-search input {
+  position: relative;
+  z-index: 1;
+}
+:root .resume-library-search > svg {
+  z-index: 2;
 }
 #resume-library-dialog[data-drag-active='true'] .resume-library-dropzone {
   border-color: var(--color-brand);
@@ -890,13 +944,14 @@ body {
   mask: var(--icon-clock) center / 14px no-repeat;
 }
 /* Actions: Tailor for job, Duplicate and Preview as quiet text buttons with 16px icons (36px to see,
-   44px to tap), "…" at the right end; one row that wraps when it must. */
+   44px to tap), 4px apart, the first icon on the title's text edge; "…" at the right end; one row
+   that wraps when it must. */
 :root .library-card-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 0 8px 8px;
+  gap: 4px;
+  padding: 0 4px 8px 10px;
 }
 :root .library-card-actions > button {
   position: relative;
@@ -957,12 +1012,29 @@ body {
    runs out), one outlined group (Preview | Review) and one primary (Download); everything else quiet. */
 .workspace-bar {
   min-height: 64px;
-  padding-inline: 20px;
+  padding-inline: 16px;
   box-shadow: none;
 }
 .workspace-bar .resume-library-trigger {
   max-width: 100%;
-  padding-block: 2px;
+  min-height: 44px;
+  padding-block: 0;
+}
+/* The bar's gutter is the panes' gutter: 16px, 12px on phones. On one line its 44px row starts 9px
+   down (its 64px include a 1px bottom border), so every control lands on a whole pixel. */
+@media (min-width: 701px) {
+  :root .workspace-bar {
+    padding-block: 9px 10px;
+  }
+  /* The resume name keeps room for a readable line; with less, the bar wraps to two rows. */
+  :root .workspace-bar .library-controls {
+    min-width: 240px;
+  }
+}
+@media (max-width: 700px) {
+  :root .workspace-bar {
+    padding-inline: 12px;
+  }
 }
 .workspace-bar .resume-library-trigger-copy strong {
   font-size: 15px;
@@ -1116,6 +1188,25 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
   content: '';
   position: absolute;
   inset: -4px 0;
+}
+/* Resume score is a button, so it is a pill like Rewrite with AI and Fit line beside it; all three
+   are 36px to see and 44px to tap. The "Zoom" label sits on their centre line. */
+:root .preview-score {
+  border-radius: 9999px;
+}
+:root :is(#preview-refine, #preview-fit-margin) {
+  position: relative;
+  height: 36px;
+  min-height: 36px;
+  padding-block: 0;
+}
+:root :is(#preview-refine, #preview-fit-margin)::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+:root .preview-zoom > span {
+  margin: 0;
 }
 /* 30px leaves room for "100" inside the stroke at any zoom. */
 .preview-score .score-gauge {
@@ -1403,8 +1494,10 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
 }
 /* The Coach mark drawn inline, the app's own (src/components/shared/CoachMark.tsx): upstream masks
    a PNG, and a missing file left every Rewrite with AI and Coach button with a blank gap. */
-.workspace-coach-icon {
+:root {
   --coach-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M14.475 4.575A8.625 8.625 0 0 0 4.05 16.8L2.625 21.75l4.95-1.425A8.625 8.625 0 0 0 19.5 11.25' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='m17.475 2.775 1.125 2.775 2.775 1.125-2.775 1.125-1.125 2.775-1.125-2.775-2.775-1.125 2.775-1.125ZM21.525.375l.6 1.425 1.425.6-1.425.6-.6 1.425-.6-1.425-1.425-.6 1.425-.6Z' fill='%23000'/%3E%3C/svg%3E");
+}
+.workspace-coach-icon {
   -webkit-mask: var(--coach-mark) center / contain no-repeat;
   mask: var(--coach-mark) center / contain no-repeat;
 }
@@ -1464,34 +1557,121 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
 :root #download-menu .header-menu-action {
   background: var(--color-surface-subordinate);
 }
-/* Segmented switches (Resume | Coach | Design, Preview | Review) are the app's Chat | Study switch
-   (src/index.css .coach-switch): a Row Tint track ringed in Control Border, the selected tab raised
-   on Surface with a hairline ring in Ink Strong, the rest Card Body. No cyan: that is for focus.
-   Phones draw the five views as a tab bar instead (after the bar's icons below). */
+/* Segmented switches (Resume | Coach | Design, Preview | Review) are one component: a Row Tint track
+   with no ring, the selected tab a Surface pill (radius concentric with the track) under one soft
+   shadow, Ink Strong at 600; the rest Muted at 500, Ink on hover. No cyan: that is for focus. Phones
+   draw the five views as a tab bar instead (after the bar's icons below). */
 @media (min-width: 701px) {
+  :root {
+    --segment-shadow: 0 1px 2px rgb(15 19 24 / 8%);
+  }
+  :root[data-wsp-theme='dark'] {
+    --segment-shadow:
+      0 0 0 0.5px color-mix(in srgb, var(--color-ink-strong) 10%, transparent),
+      0 1px 2px rgb(0 0 0 / 30%);
+  }
   :root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) {
     background: var(--color-row);
-    box-shadow: inset 0 0 0 1px var(--color-control-border);
+    box-shadow: none;
     backdrop-filter: none;
   }
   :root :is(.workspace-navigation, .workspace-view-switcher) button {
-    border-color: transparent;
-    color: var(--color-card-body);
+    border: 0;
+    color: var(--color-muted);
     font-weight: 500;
+    box-shadow: none;
   }
   :root :is(.workspace-navigation, .workspace-view-switcher) button:hover:not(:disabled) {
-    border-color: transparent;
+    border: 0;
     background: transparent;
-    color: var(--color-ink-strong);
+    color: var(--color-ink);
   }
   :root :is(.workspace-navigation, .workspace-view-switcher) button[aria-current='page'] {
-    border-color: transparent;
-    background: var(--color-surface);
     color: var(--color-ink-strong);
     font-weight: 600;
-    box-shadow:
-      inset 0 0 0 1px var(--color-card-border),
-      0 1px 2px rgb(0 0 0 / 8%);
+  }
+  :root .workspace-bar > .workspace-view-switcher button[aria-current='page'] {
+    background: var(--color-surface);
+    box-shadow: var(--segment-shadow);
+  }
+  /* Resume | Coach | Design: three equal segments across the cards' width, 12px under the header's
+     hairline and 12px over the first card; a 44px track, 36px segments (44px to tap). The pill is the
+     track's own ::before, so it slides to the chosen tab. */
+  :root .workspace-navigation {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    height: 44px;
+    min-height: 44px;
+    margin: 12px 16px 6px;
+    padding: 4px;
+    border-radius: 22px;
+    overflow: visible;
+  }
+  :root .workspace-navigation::before {
+    content: '';
+    position: absolute;
+    inset-block: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 18px;
+    background: var(--color-surface);
+    box-shadow: var(--segment-shadow);
+  }
+  :root .workspace-navigation:has(> [data-workspace-view='ai'][aria-current='page'])::before {
+    translate: 100% 0;
+  }
+  :root .workspace-navigation:has(> [data-workspace-view='design'][aria-current='page'])::before {
+    translate: 200% 0;
+  }
+  :root .workspace-navigation:not(:has(> [aria-current='page']))::before {
+    display: none;
+  }
+  :root .workspace-navigation > button[data-workspace-view] {
+    position: relative;
+    z-index: 1;
+    height: 36px;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 8px;
+    gap: 8px;
+    border-radius: 18px;
+    background: transparent;
+    font-size: 15px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  :root .workspace-navigation > button[data-workspace-view]::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  :root .workspace-navigation > button > :is(img.figma-icon, .workspace-coach-icon) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  :root
+    :is(
+      .workspace-navigation > button,
+      .workspace-bar > .workspace-view-switcher button:not([aria-current='page'])
+    ):focus-visible {
+    background: transparent;
+  }
+  /* A narrow rail keeps every label whole: the icons go first. */
+  @container workspace-tabs (max-width: 335px) {
+    :root .workspace-navigation > button > :is(img.figma-icon, .workspace-coach-icon) {
+      display: none;
+    }
+    :root:root .workspace-navigation > button > span:not(.workspace-coach-icon) {
+      display: inline;
+    }
+  }
+}
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  :root .workspace-navigation::before {
+    transition: translate 160ms ease-out;
   }
 }
 /* With a mouse the bar's and rail's controls are 36px to see and 44px to tap (an ::after reaching 4px
@@ -1521,9 +1701,10 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   :root .workspace-navigation {
     min-height: 44px;
   }
-  :root .export-controls :is(.workspace-edit-actions button, > .icon-button) {
-    padding: 4px;
-    background-clip: content-box;
+  :root .export-controls :is(.workspace-edit-actions button, #toggle-header-tools) {
+    padding: 0;
+    border: 4px solid transparent;
+    background-clip: padding-box;
   }
 }
 /* Their icons in the label's ink: Card Body, Ink Strong when selected. */
@@ -1586,7 +1767,7 @@ summary::marker {
   content: '';
   width: 18px;
   height: 18px;
-  inset-inline-end: 3px;
+  inset-inline: auto calc(16px - var(--row-end, 0px));
   top: calc(var(--disclosure-icon-y) - 9px);
   border: 0;
   transform: none;
@@ -1618,12 +1799,13 @@ summary::marker {
     transition: transform var(--motion-disclosure, 200ms) ease-out;
   }
 }
-/* The Resume rail: a section is the only card, a roomy 64px line when closed (its kind's icon, a
-   17px title, status, then its actions), 12px apart. Entries, labeled rows and bullets inside it are
-   rows on hairlines, not boxes; field pairs share a row. The whole summary toggles a row, so its
-   chevron is drawn 24px wide. */
+/* The Resume rail: a section is the only card, a 52px line when closed (its kind's icon, a 17px
+   title, status, then its actions), 16px apart. Entries, labeled rows and bullets inside it are
+   full-width rows on hairlines, not boxes; field pairs share a row. At every level the chevron and
+   "…" sit in the same two columns: the chevron centred 26px in from the card's outer right edge, "…"
+   40px left of it. */
 :root .editor-sections {
-  gap: 12px;
+  gap: 16px;
   padding-top: 12px;
 }
 /* With the rail's switch above it (its own 6px margin), the first card still sits 12px under it. */
@@ -1633,12 +1815,14 @@ summary::marker {
   }
 }
 :root .section-editor-row {
+  --card-pad: 12px;
+  --title-x: 40px;
   border-radius: 12px;
 }
 :root .section-editor-row > .editor-disclosure > .editor-disclosure-summary {
-  --disclosure-icon-y: 32px;
-  min-height: 64px;
-  padding-block: 20px;
+  --disclosure-icon-y: 25px;
+  min-height: 50px;
+  padding-block: 13px;
   padding-inline-start: 40px;
   border-radius: 11px;
 }
@@ -1647,42 +1831,50 @@ summary::marker {
   border-end-end-radius: 0;
 }
 :root .section-editor-row > .item-actions {
-  margin-top: 10px;
+  margin-top: 3px;
 }
-:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .item-actions {
-  margin-inline-end: 24px;
-}
-:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) {
-  grid-template-columns: minmax(0, 1fr) 72px;
-}
-:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):has(
-  > .item-actions > .item-visibility
-) {
-  grid-template-columns: minmax(0, 1fr) 112px;
-}
-:root .section-editor-row:has(> .item-actions > .section-rename) {
-  grid-template-columns: minmax(0, 1fr) 156px;
-}
-:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor)
-  > .editor-disclosure
-  > .editor-disclosure-summary {
-  padding-inline-end: 76px;
-}
-:is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):has(
-    > .item-actions > .item-visibility
-  )
-  > .editor-disclosure
-  > .editor-disclosure-summary {
-  padding-inline-end: 116px;
-}
-:root
-  .section-editor-row:has(> .item-actions > .section-rename)
-  > .editor-disclosure
-  > .editor-disclosure-summary {
-  padding-inline-end: 160px;
-}
+/* The chevron and "…" are one matching pair at every level: a 36px square (8px corners) each,
+   Row Tint on hover only, the glyphs 18px in Muted (Ink on hover), both centred on the first line.
+   On a section card the chevron's square sits in its top right corner, 8px from the card's top and
+   right edges (the 52px header leaves the same 8px under it); "…" sits 4px to its left. The whole summary stays the click
+   target; the chevron square is only the visual. */
 .editor-disclosure-summary > .disclosure-chevron {
-  width: 24px;
+  inset-block: calc(var(--disclosure-icon-y) - 18px) auto;
+  inset-inline-end: calc(7px - var(--row-end, 0px));
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: transparent;
+}
+:root .editor-disclosure-summary:focus-visible > .disclosure-chevron {
+  background: transparent;
+}
+/* So the pair reads the same everywhere, a nested header doesn't tint as a whole on hover (a section
+   header never did); a selected or hidden row keeps its tint, and its squares take the next step,
+   Tab. */
+:root
+  :is(.entry-editor, .detail-editor, .bullet-editor):not(.is-selected, .is-hidden)
+  > .editor-disclosure
+  > .editor-disclosure-summary:hover {
+  background: transparent;
+}
+@media (hover: hover) {
+  :root .editor-disclosure-summary > .disclosure-chevron:hover {
+    background: var(--color-row);
+  }
+  :root
+    :is(.entry-editor, .detail-editor, .bullet-editor):is(.is-selected, .is-hidden)
+    > .editor-disclosure
+    > .editor-disclosure-summary
+    > .disclosure-chevron:hover {
+    background: var(--color-tab);
+  }
+  :root
+    :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor)
+    > .editor-disclosure
+    > .editor-disclosure-summary:has(> .disclosure-chevron:hover)::before {
+    background: var(--color-ink);
+  }
 }
 /* Title, then flexible space, then the status at the line's end, so every card's status lines up in
    one column before "…" and the chevron (it drops under a long title only when it must). */
@@ -1699,11 +1891,26 @@ summary::marker {
   flex: none;
   margin: 0;
   margin-inline-start: auto;
+  line-height: 18px;
 }
-/* The title wraps beside its status; only an editor too narrow for both drops the status under it. */
+/* On the title's baseline the 13px status box sits 1px under the 17px title's centre; lift it onto
+   the same centre line as the title and the passed icon. */
+:root .section-disclosure-summary > strong > .section-check-count:not([data-passed]) {
+  position: relative;
+  top: -1px;
+}
+/* The title wraps beside its status; only an editor too narrow for both drops the status under it,
+   on its own line flush with the title's left edge, 4px under its last line (space-between keeps a
+   status that still fits at the line's end). */
 @container editor-fields (max-width: 335px) {
   :root .section-disclosure-summary > strong {
     flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 4px;
+  }
+  :root .section-disclosure-summary > strong > .section-check-count {
+    margin-inline-start: 0;
+    top: 0;
   }
 }
 /* The section's kind, from its entries' markup (leadership by title, tagged by embedded.mjs). */
@@ -1738,35 +1945,169 @@ summary::marker {
 :root .bullet-editor > details[open] > summary strong {
   font-weight: 500;
 }
-.section-editor-row > .editor-disclosure > .editor-disclosure-content {
-  padding: 0 8px 8px;
+:root .section-editor-row > .editor-disclosure > .editor-disclosure-content {
+  padding: 0 0 12px;
 }
-/* Upstream boxes a labeled row (.detail-editor.draggable) as a white card; :root outranks it in both themes. */
+/* Inside an open section everything hangs from the section title's text edge (--title-x, after its
+   icon) and ends at the card's 12px content edge. Rows at every level span the content edges, like
+   the header's hairline: their hover and selected tint (8px corners) runs edge to edge, 4px clear of
+   the hairlines and fields above and below it (a transparent 4px border, so nothing moves when it
+   shows); an open row alone has no tint. Titles, fields, Add actions (their plus on the edge) and
+   hairlines start on the title edge. The header's
+   own hairline spans the content width. --row-end (how far a row's right edge is in from the card's)
+   keeps "…" and the chevron on the section row's columns. Upstream boxes a labeled row
+   (.detail-editor.draggable) as a white card; :root outranks it in both themes. */
 .entries > .entry-editor.draggable,
 :root :is(.detail-editor.draggable, .detail-editor, .bullet-editor) {
+  --row-end: var(--card-pad);
+  position: relative;
   margin: 0;
   border: 0;
-  border-top: 1px solid var(--color-divider);
   border-radius: 0;
   background: transparent;
 }
-.entry-disclosure > .editor-disclosure-summary,
-:is(.detail-editor, .bullet-editor) > .editor-disclosure > .editor-disclosure-summary {
-  min-height: 44px;
-  padding-block: 8px;
-  padding-inline-start: 8px;
-  border-radius: 8px;
+:root:root .entries > :is(.entry-editor, .detail-editor) {
+  margin-inline: var(--card-pad);
 }
-.entry-editor > .editor-disclosure > .editor-disclosure-content {
-  padding: 4px 8px 12px;
+:root
+  :is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+    .entries > :first-child
+  )::before,
+:root
+  :is(.entry-editor, .detail-editor)
+  > .editor-disclosure[open]
+  > .editor-disclosure-summary::after,
+:root .section-editor-row > .editor-disclosure[open] > .editor-disclosure-summary::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(var(--title-x) - var(--card-pad)) 0;
+  height: 1px;
+  background: var(--color-divider);
+  pointer-events: none;
+}
+:root
+  :is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+    .entries > :first-child
+  )::before {
+  top: 0;
+}
+:root
+  :is(.entry-editor, .detail-editor)
+  > .editor-disclosure[open]
+  > .editor-disclosure-summary::after {
+  bottom: -4px;
+}
+:root .section-editor-row > .editor-disclosure[open] > .editor-disclosure-summary::after {
+  bottom: 0;
+}
+:root .section-editor-row > .editor-disclosure[open] > .editor-disclosure-summary::after {
+  inset-inline: var(--card-pad);
+}
+/* Nested headers: an entry (or a section's labeled row) is a 52px line, its 15/22 title at 600 like
+   the section's one size down; deeper rows are 44px with 15/22 labels at 500 in Ink (a closed
+   bullet shows its own text, 14px regular). "…" and the chevron sit on the first line's centre;
+   nothing changes height on opening. */
+:root:root
+  :is(.entry-editor, .detail-editor, .bullet-editor)
+  > .editor-disclosure
+  > .editor-disclosure-summary {
+  --disclosure-icon-y: 18px;
+  min-height: 44px;
+  padding-block: 7px;
+  padding-inline-start: calc(var(--title-x) - var(--card-pad));
+  border: 0;
+  border-block: 4px solid transparent;
+  border-radius: 8px / 12px;
+  background-clip: padding-box;
+}
+:root:root
+  .entries
+  > :is(.entry-editor, .detail-editor)
+  > .editor-disclosure
+  > .editor-disclosure-summary {
+  --disclosure-icon-y: 22px;
+  min-height: 52px;
+  padding-block: 11px;
+}
+:root:root .entries > :is(.entry-editor, .detail-editor) > .item-actions {
+  margin-top: 4px;
+}
+:root:root
+  .entries
+  > :is(.entry-editor, .detail-editor)
+  > .editor-disclosure
+  > .editor-disclosure-summary
+  strong {
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+:root:root .detail-list > .detail-editor > .editor-disclosure > .editor-disclosure-summary strong,
+:root:root
+  .bullet-list
+  > .bullet-editor
+  > .editor-disclosure[open]
+  > .editor-disclosure-summary
+  strong {
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+:root:root .bullet-editor > details:not([open]) > summary {
+  padding-block: 8px;
+}
+/* Hover (the header or its "…") and selection tint the header Row; its squares then take Tab. */
+:root
+  :is(.entry-editor, .detail-editor, .bullet-editor):is(
+    :has(> .editor-disclosure > .editor-disclosure-summary:hover),
+    :has(> .item-actions:hover),
+    .is-selected
+  )
+  > .editor-disclosure
+  > .editor-disclosure-summary {
+  background-color: var(--color-row);
+  background-clip: padding-box;
+}
+/* What isn't a row starts on the title edge and ends at the content edge; an Add action's plus
+   starts on the edge. */
+:root .section-editor-row > .editor-disclosure > .editor-disclosure-content > :not(.entries) {
+  margin-inline: var(--title-x) var(--card-pad);
+}
+:root
+  :is(.entry-editor, .detail-editor)
+  > .editor-disclosure
+  > .editor-disclosure-content
+  > :not(.bullet-list, .detail-list),
+:root .bullet-editor > details > .editor-disclosure-content > .bullet-rich-editor {
+  margin-inline: calc(var(--title-x) - var(--card-pad)) 0;
+}
+:root .entry-editor > .editor-disclosure > .editor-disclosure-content,
+:root .detail-editor > .editor-disclosure > .editor-disclosure-content {
+  padding: 4px 0 12px;
 }
 :root .editor-disclosure-content > :is(.bullet-list, .detail-list) {
   margin: 12px 0 0;
   padding: 0;
   border: 0;
 }
-.add-row {
-  padding-top: 8px;
+:root
+  .section-editor-row
+  > .editor-disclosure
+  > .editor-disclosure-content
+  > :is(.add-row, button[data-action='add-detail']) {
+  margin-top: 8px;
+  margin-inline-start: calc(var(--title-x) - 10px);
+  padding-top: 0;
+}
+:root .add-bullet-controls > :is([data-action='add-bullet'], [data-action='add-transaction']) {
+  margin-inline-start: -10px;
+}
+/* Add detail has no plus, so its label is what lands on the entry's title edge (its 10px padding
+   hangs outside it, as the other Add buttons' padding does). */
+:root .entry-editor > .editor-disclosure > .editor-disclosure-content > [data-action='add-detail'] {
+  margin-inline-start: calc(var(--title-x) - var(--card-pad) - 10px);
 }
 /* Fields: the label 12px medium Muted, 4px above its input; 8px between rows; side by side in pairs
    (Organization | Location, Role | Date) once the rail has the room. Inputs are 36px with a mouse
@@ -1788,7 +2129,7 @@ summary::marker {
 }
 @container editor-fields (min-width: 340px) {
   :root .field-grid.two:not(.personal-editor *, :has(textarea)) {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: round(down, calc((100% - 12px) * 6 / 11), 1px) minmax(0, 1fr);
   }
   /* Role is the long one: it takes the whole row, and Date sits under it in the first column; any
      other field whose value a half row would cut takes the whole row too (embedded.mjs). */
@@ -1803,11 +2144,11 @@ summary::marker {
     padding-block: 0;
   }
 }
-/* Bullets: compact rows of their text; their actions show on hover or keyboard focus in the row (always
-   to touch, and a hidden bullet's show control always), over the row's end. */
-:root .bullet-editor > details:not([open]) > summary {
-  padding-block: 8px;
-}
+/* Bullets: a closed bullet row is its text, "…" and the chevron at every pointer type; its quick
+   actions (Edit, Copy, Hide or Show, Rewrite with AI) are neither drawn nor focusable, so nothing ever
+   sits on its words. An open bullet's header keeps the ones upstream shows there (Copy, Hide or
+   Show) in a slot of their own between its title and "…"; in an editor 335px or narrower they take a
+   second line of the header, from the title edge. */
 :root .bullet-editor > details:not([open]) > summary strong {
   font-size: 14px;
   font-weight: 400;
@@ -1816,23 +2157,46 @@ summary::marker {
 .bullet-quick-actions .bullet-quick-ai {
   color: inherit;
 }
+:root .bullet-editor:has(> details:not([open])) > .bullet-quick-actions {
+  display: none;
+}
 @media (pointer: fine) {
   :root .bullet-editor > .bullet-quick-actions {
     position: absolute;
     top: 0;
-    right: 68px;
+    right: calc(83px - var(--row-end, 0px));
     z-index: 2;
+    align-items: center;
+    gap: 0;
+    height: 44px;
     padding: 0;
-    border-radius: 9999px;
+    background: none;
   }
-  :root .bullet-editor:is(:hover, :focus-within) > .bullet-quick-actions {
-    background: var(--color-row);
+  /* Their 44px targets overlap by 4px so the drawn squares sit 4px apart, as "…" and the chevron. */
+  :root .bullet-editor > .bullet-quick-actions > .icon-button + .icon-button {
+    margin-inline-start: -4px;
   }
-  :root
-    .bullet-editor:not(:hover, :focus-within)
-    > .bullet-quick-actions
-    > :not(.item-visibility[aria-label^='Show']) {
-    display: none;
+  :root:root:root
+    .bullet-list
+    > .bullet-editor:has(> details[open])
+    > .editor-disclosure
+    > .editor-disclosure-summary {
+    padding-inline-end: calc(95px - var(--row-end, 0px) + 98px);
+  }
+  @container editor-fields (max-width: 335px) {
+    :root .bullet-editor > .bullet-quick-actions {
+      top: 44px;
+      right: auto;
+      left: calc(var(--title-x) - var(--card-pad) - 4px);
+    }
+    :root:root:root
+      .bullet-list
+      > .bullet-editor:has(> details[open])
+      > .editor-disclosure
+      > .editor-disclosure-summary {
+      padding-block-end: 51px;
+      padding-inline-end: calc(95px - var(--row-end, 0px));
+    }
   }
 }
 /* An open bullet's editor is a field: one Control Border box around its toolbar and text. */
@@ -1842,20 +2206,70 @@ summary::marker {
   border-radius: 12px;
   overflow: hidden;
 }
-/* Row actions: 36px to see, 44px to tap, side by side; Muted ink, Ink Strong on hover. */
+/* Its formatting row: eight 44px targets that touch, from the field's inner left edge, never
+   stretched (upstream spreads them over grid columns); a field narrower than the eight wraps the
+   rest. Hover, pressed and open draw a 36px square inside each target (a 4px transparent border clips
+   the fill, 8px inner corners), as the chevron and "…" do, so fills never touch. */
+:root .bullet-editor .bullet-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 4px 0;
+}
+:root .bullet-editor .bullet-editor-toolbar .icon-button {
+  padding: 4px;
+  border: 4px solid transparent;
+  border-radius: 12px;
+  background-clip: padding-box;
+}
+:root
+  .bullet-editor
+  .bullet-editor-toolbar
+  .icon-button:is(:hover, :active, [aria-pressed='true'], [aria-expanded='true']) {
+  border-color: transparent;
+}
+:root .bullet-editor .bullet-editor-toolbar .bullet-rewrite {
+  justify-self: auto;
+}
+/* Row actions: 44px to tap, side by side, each drawn as the chevron's 36px square (a 4px transparent
+   border clips the Row Tint to it, with 8px inner corners) on hover, keyboard focus and while its
+   menu is open; Muted ink, Ink on hover. The focus ring sits 2px outside the square. */
 :root [data-selection-node] > .item-actions {
   gap: 0;
 }
-:root [data-selection-node] > .item-actions > button,
-.bullet-quick-actions > .icon-button {
-  padding: 4px;
+:root:root [data-selection-node] > .item-actions > button,
+:root .bullet-quick-actions > .icon-button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 4px solid transparent;
   border-radius: 12px;
-  background-clip: content-box;
+  background: transparent;
+  background-clip: padding-box;
   color: var(--color-muted);
+  outline-offset: -2px;
 }
-:root [data-selection-node] > .item-actions > button:hover:not(:disabled),
-.bullet-quick-actions > .icon-button:hover:not(:disabled) {
-  color: var(--color-ink-strong);
+:root:root
+  [data-selection-node]
+  > .item-actions
+  > button:is(:hover, :focus-visible, [aria-expanded='true'], :has(+ :popover-open)):not(:disabled),
+:root .bullet-quick-actions > .icon-button:is(:hover, :focus-visible):not(:disabled) {
+  border-color: transparent;
+  background: var(--color-row);
+  background-clip: padding-box;
+  color: var(--color-ink);
+}
+:root:root
+  :is(.entry-editor, .detail-editor, .bullet-editor):is(.is-selected, .is-hidden)
+  > .item-actions
+  > button:is(:hover, :focus-visible, :has(+ :popover-open)):not(:disabled),
+:root
+  .bullet-editor:is(.is-selected, .is-hidden)
+  > .bullet-quick-actions
+  > .icon-button:is(:hover, :focus-visible):not(:disabled) {
+  background-color: var(--color-tab);
 }
 /* Rename and Show/Hide live in a row's "…" menu on every layout, so the row is its icon, its title
    (wrapping in its own column), the status before "…", then "…" and the chevron. A hidden item keeps
@@ -1866,17 +2280,23 @@ summary::marker {
   > :is(.section-rename, .item-visibility:not([aria-label^='Show'])) {
   display: none;
 }
+/* "…" (a 44px button around its 36px square) ends 50px from the row's right edge, so its square is
+   4px left of the chevron's; the status and the title stop 12px before the square (and a hidden
+   item's eye-off sits just left of "…", 44px more). */
+:root:root :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .item-actions {
+  margin-inline-end: calc(43px - var(--row-end, 0px));
+}
 :root:root
   :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):not(
     :has(> .item-actions > .item-visibility[aria-label^='Show'])
   ) {
-  grid-template-columns: minmax(0, 1fr) 72px;
+  grid-template-columns: minmax(0, 1fr) calc(87px - var(--row-end, 0px));
 }
 :root:root
   :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):has(
     > .item-actions > .item-visibility[aria-label^='Show']
   ) {
-  grid-template-columns: minmax(0, 1fr) 112px;
+  grid-template-columns: minmax(0, 1fr) calc(131px - var(--row-end, 0px));
 }
 :root:root
   :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):not(
@@ -1884,7 +2304,7 @@ summary::marker {
   )
   > .editor-disclosure
   > .editor-disclosure-summary {
-  padding-inline-end: 76px;
+  padding-inline-end: calc(95px - var(--row-end, 0px));
 }
 :root:root
   :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):has(
@@ -1892,7 +2312,7 @@ summary::marker {
   )
   > .editor-disclosure
   > .editor-disclosure-summary {
-  padding-inline-end: 116px;
+  padding-inline-end: calc(139px - var(--row-end, 0px));
 }
 :root .section-editor-row.is-hidden .section-check-count {
   display: none;
@@ -1943,17 +2363,21 @@ summary::marker {
   height: 16px;
 }
 /* Add section: a full-width dashed drop-in card under the sections, 56px tall, "+ Add section"
-   centred in Ink; hover and keyboard focus fill it with Row Tint and make the border solid. */
+   centred in Ink. The outline stays dashed in every state: 8px dashes, 8px gaps (a CSS dashed border
+   can't set that), drawn as a fill masked by an unstretched rounded rect (user units are px, the
+   1.5px stroke inset by half its width so no edge is cut). Hover, press and keyboard focus fill it
+   with Row Tint, darken the dashes to Ink and the label to Ink Strong; focus adds the usual ring. */
 :root button.add-section-bottom {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
   min-height: 56px;
-  margin-top: 12px;
+  margin-top: 16px;
   padding: 8px 16px;
-  border: 1.5px dashed var(--color-control-border);
+  border: 1.5px solid transparent;
   border-radius: 12px;
   background: transparent;
   color: var(--color-ink);
@@ -1961,11 +2385,34 @@ summary::marker {
   font-weight: 600;
   white-space: normal;
 }
-:root button.add-section-bottom:is(:hover, :focus-visible):not(:disabled) {
-  border-style: solid;
-  border-color: var(--color-control-border);
+:root button.add-section-bottom::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  background: var(--color-control-border);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='.75' y='.75' rx='11.25' style='width:calc(100%25 - 1.5px);height:calc(100%25 - 1.5px)' fill='none' stroke='%23000' stroke-width='1.5' stroke-dasharray='8 8'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:root button.add-section-bottom:is(:hover, :active, :focus-visible):not(:disabled) {
+  border-color: transparent;
   background: var(--color-row);
-  color: var(--color-ink);
+  color: var(--color-ink-strong);
+}
+:root button.add-section-bottom:is(:hover, :active, :focus-visible):not(:disabled)::before {
+  background: var(--color-ink);
+}
+:root button.add-section-bottom:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root button.add-section-bottom,
+  :root button.add-section-bottom::before {
+    transition:
+      background-color 120ms ease-out,
+      color 120ms ease-out;
+  }
 }
 :root button.add-section-bottom > svg {
   flex: 0 0 18px;
@@ -2132,26 +2579,29 @@ summary::marker {
   background: var(--color-ink-strong);
 }
 /* Row icons stay on the title line at every editor width. Upstream drops them under a long title
-   (over 24 characters) in an editor under 336px; here that title wraps beside them. */
+   (over 24 characters) in an editor under 336px; here that title wraps beside them, running to 4px
+   from the "…" square (not 12) so a long word such as "Extracurriculars" stays whole. */
 @container editor-fields (max-width: 335px) {
   :root
     .section-editor-row[data-long-title]:has(> .item-actions > .section-rename)
     > .editor-disclosure
     > .editor-disclosure-summary {
-    --disclosure-icon-y: 32px;
-    min-height: 64px;
+    --disclosure-icon-y: 25px;
+    min-height: 50px;
     align-items: center;
-    padding: 20px 160px 20px 40px;
+    padding-block: 13px;
+    padding-inline-start: 40px;
   }
-  :root
-    .section-editor-row[data-long-title]
+  :root:root
+    .section-editor-row[data-long-title]:not(
+      :has(> .item-actions > .item-visibility[aria-label^='Show'])
+    )
     > .editor-disclosure
-    > .editor-disclosure-summary
-    > .disclosure-chevron {
-    border-start-end-radius: inherit;
+    > .editor-disclosure-summary {
+    padding-inline-end: 87px;
   }
   :root .section-editor-row[data-long-title] > .item-actions {
-    margin-top: 10px;
+    margin-top: 3px;
   }
   :root .section-editor-row[data-long-title] > .section-name-field {
     grid-column: 1;
@@ -2173,6 +2623,12 @@ summary::marker {
 }
 :root [data-selection-node].is-selected > details > summary {
   outline: 0;
+}
+/* Keyboard focus selects the row too, so its header keeps the usual 2px ring (upstream draws a dashed
+   one), drawn just inside the row so the open section's edges never clip it. */
+:root [data-selection-node].is-selected > details > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 :root :is(.is-dragging, .paper.is-fit-overview .preview-module.is-dragging) {
   outline: 0;
@@ -2224,20 +2680,37 @@ summary::marker {
 :root .design-group[open] > summary {
   position: static;
 }
+/* Design's groups are the Resume tab's section cards: 1px Border, 12px corners, 16px apart, a 52px
+   header with a 17px/600 title and the 18px chevron centred 26px in from the card's right edge. */
+:root .design-group {
+  border-color: var(--color-border);
+  border-radius: 12px;
+}
+:root #design-controls {
+  gap: 16px;
+}
 :root .design-group > summary {
-  min-height: 44px;
-  padding: 10px 16px;
-  font-size: 15px;
+  min-height: 50px;
+  padding: 13px 16px;
+  border-radius: 11px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+:root .design-group[open] > summary {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 :root .design-group > div {
   container-type: inline-size;
   gap: 12px;
   padding: 4px 16px 16px;
+  line-height: 20px;
 }
 :root .design-field:has(> select),
 :root .design-field:has(> .design-slider-field) {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   align-items: center;
   min-height: 44px;
   padding-block: 0;
@@ -2257,6 +2730,11 @@ summary::marker {
 :root .design-number input {
   padding-inline: 8px 2px;
 }
+/* Every unit gets the same 16px, so every number box's input is the same whole-pixel width. */
+:root .design-number > span:not(.visually-hidden, :empty) {
+  flex: 0 0 16px;
+  text-align: end;
+}
 :root .design-choice-field legend {
   margin: 0 0 8px;
   padding: 0;
@@ -2268,7 +2746,7 @@ summary::marker {
     grid-template-columns: minmax(0, 1fr);
   }
   :root:root .design-style-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --cols: 2;
   }
 }
 /* Option sets (Name case, Contact separator, List style, Role style, Experience grouping) are grids
@@ -2276,9 +2754,14 @@ summary::marker {
    hairline and Ink text; the chosen one is Surface with a 1.5px Ink Strong border at 600, no tint and
    no cyan. Four options run in one row when their labels fit, else 2 x 2; six in one row, else 3 x 2;
    Role style's five in one row, else three columns. */
+/* Columns are equal and whole pixels (any leftover pixel stays at the row's end), 8px apart. */
 :root :is(.design-segments, .design-style-options, .design-grouping-options) {
+  --cols: 3;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(
+    var(--cols),
+    round(down, calc((100% - (var(--cols) - 1) * 8px) / var(--cols)), 1px)
+  );
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -2287,27 +2770,27 @@ summary::marker {
   box-shadow: none;
 }
 :root .design-segments-nameCase {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --cols: 2;
 }
 :root .design-grouping-options {
-  grid-template-columns: minmax(0, 1fr);
+  --cols: 1;
 }
 :root .design-style-options [data-role-normal] {
   grid-column: auto;
 }
 @container (min-width: 380px) {
   :root :is(.design-segments-delimiter, .design-segments-bulletStyle) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    --cols: 6;
   }
 }
 @container (min-width: 440px) {
   :root .design-segments-nameCase {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --cols: 4;
   }
 }
 @container (min-width: 500px) {
   :root .design-style-options {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    --cols: 5;
   }
 }
 :root :is(.design-segments, .design-style-options, .design-grouping-options) button {
@@ -2324,6 +2807,7 @@ summary::marker {
 }
 :root .design-grouping-options button {
   padding: 12px;
+  line-height: 20px;
 }
 :root
   :is(.design-segments, .design-style-options, .design-grouping-options)
@@ -2346,11 +2830,10 @@ summary::marker {
     min-height: 44px;
   }
 }
-/* Accent and Link color: 12 swatches (11 colours and Custom) on a grid. With a mouse they are one
-   row of 12 whenever the card is 332px or wider: 24 to 28px swatches 4 to 8px apart, growing with
-   the card; narrower, two rows of 6 at 28px. Touch keeps 36px in rows of 6 (12 from 520px). The
-   chosen one keeps a neutral Ink Strong ring, and keyboard focus rings outside it. Each reaches 4px
-   past its edge to tap (its ::after). */
+/* Accent and Link color: 12 swatches (11 colours and Custom) on a grid. With a mouse in a wide window
+   they are 28px, 4px apart on whole pixels, as many to a row as fit (12 from a 380px card), wrapping
+   the rest, each reaching 2px past its edge to tap (a 32px target, its ::after). The chosen one
+   keeps a neutral Ink Strong ring, and keyboard focus rings outside it. */
 :root .design-colors {
   display: grid;
   grid-template-columns: repeat(6, var(--swatch-size, 28px));
@@ -2359,20 +2842,17 @@ summary::marker {
   gap: 8px;
 }
 @media (pointer: fine) {
-  @container (min-width: 332px) {
-    :root .design-colors {
-      --swatch-size: clamp(24px, (100cqi - 44px) / 12, 28px);
-      grid-template-columns: repeat(12, var(--swatch-size));
-      gap: clamp(4px, (100cqi - 336px) / 11, 8px);
-    }
-    :root .design-swatch::after {
-      inset: -2px;
-    }
-    /* 4px apart, the rings hug each swatch so neighbours never touch. */
-    :root .design-swatch span,
-    :root .design-custom-color::before {
-      outline-offset: 0;
-    }
+  :root .design-colors {
+    grid-template-columns: repeat(auto-fill, 28px);
+    gap: 4px;
+  }
+  :root .design-colors .design-swatch::after {
+    inset: -2px;
+  }
+  /* 4px apart, the rings hug each swatch so neighbours never touch. */
+  :root .design-swatch span,
+  :root .design-custom-color::before {
+    outline-offset: 0;
   }
 }
 :root :is(.design-swatch, .design-custom-color) {
@@ -2404,21 +2884,25 @@ summary::marker {
   width: var(--swatch-size, 28px);
   min-height: var(--swatch-size, 28px);
 }
-@media (pointer: coarse) {
-  :root :is(.design-swatch, .design-custom-color, .design-swatch span, .design-custom-color input) {
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    min-height: 36px;
-  }
+/* On touch and in narrow windows each 28px swatch sits centred in its own 44px cell (its ::after
+   fills the cell), two rows of six; a card too narrow for six takes three rows of four. */
+@media (max-width: 700px), (pointer: coarse) {
   :root .design-colors {
-    grid-template-columns: repeat(6, 36px);
+    grid-template-columns: repeat(6, 44px);
+    grid-auto-rows: 44px;
+    place-items: center;
+    gap: 0;
   }
-}
-@media (pointer: coarse) {
-  @container (min-width: 520px) {
+  :root .design-colors .design-swatch::after {
+    inset: -8px;
+  }
+  :root .design-swatch span,
+  :root .design-custom-color::before {
+    outline-offset: 0;
+  }
+  @container (max-width: 263px) {
     :root .design-colors {
-      grid-template-columns: repeat(12, 36px);
+      grid-template-columns: repeat(4, 44px);
     }
   }
 }
@@ -2429,14 +2913,15 @@ summary::marker {
   outline-color: var(--color-ink-strong);
 }
 /* Selects with a mouse: 36px to see (an inset Control Border ring inside a transparent 4px border),
-   44px to tap; on touch they keep upstream's 44px. */
+   44px to tap; on touch they keep upstream's 44px. The outer 16px radius draws the visible box with
+   the fields' 12px corners. */
 @media (pointer: fine) {
   :root :is(.preview-zoom select, .design-group select, #panel-score .review-field select) {
     height: 44px;
     min-height: 44px;
     margin-block: -4px;
     border: 4px solid transparent;
-    border-radius: 12px;
+    border-radius: 16px;
     background-clip: padding-box;
     box-shadow: inset 0 0 0 1px var(--color-control-border);
   }
@@ -2464,14 +2949,16 @@ summary::marker {
     margin-block: -4px;
   }
 }
-/* The stage's toolbar: Zoom and the Resume score chip on one 36px line at the right, the page close
-   under it. */
+/* The stage's toolbar: Zoom and the Resume score chip on one 44px line at the right, the page close
+   under it. It keeps that height with or without a selection, so the paper never moves; its items sit
+   8px apart. */
 :root .preview-pane {
   padding-top: 12px;
 }
 :root .preview-header {
-  min-height: 36px;
+  min-height: 44px;
   margin-bottom: 0;
+  column-gap: 8px;
 }
 :root .paper-stage {
   padding-top: 12px;
@@ -2590,6 +3077,36 @@ select:not([multiple]):not([size]),
 .export-controls > #toggle-download {
   order: -1;
   font-weight: 500;
+}
+/* "Saved" sits 12px from Download and 12px from the Undo glyph (the glyph is 18px, centred in Undo's
+   44px target). With a mouse: Undo, Redo and "…" 4px apart, all three with the
+   editor rows' 12px icon-button radius; Preview | Review two equal, whole-pixel segments. */
+@media (pointer: fine) and (min-width: 701px) {
+  :root .export-controls > #save-state {
+    margin-inline-end: -9px;
+  }
+  :root .export-controls > #toggle-header-tools {
+    margin-inline-start: -4px;
+  }
+}
+@media (max-width: 700px) {
+  :root .export-controls > #save-state {
+    margin-inline-end: -5px;
+  }
+}
+@media (min-width: 851px) {
+  :root .workspace-bar > .workspace-view-switcher {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(104px, 1fr);
+  }
+}
+:root .export-controls :is(.workspace-edit-actions button, #toggle-header-tools) {
+  border-radius: 12px;
+}
+/* Text in the bar sizes to whole pixels, so every edge after it lands on a whole pixel too. */
+:root :is(.workspace-bar #preview-edit, #toggle-download, #save-state, .preview-score) {
+  width: calc-size(auto, round(up, size, 1px));
 }
 /* Short landscape windows: one bar row (the resume title truncates) and an icon-only Download (as on
    phones), so Coach keeps its composer in view. */
@@ -2782,7 +3299,7 @@ button.secondary,
 :root .coach-empty-state h2 {
   max-width: none;
   margin: 0 0 8px;
-  padding-inline: 14px;
+  padding-inline: 12px;
   color: var(--color-ink-strong);
   font-size: 18px;
   font-weight: 600;
@@ -2792,7 +3309,7 @@ button.secondary,
 }
 .coach-starters {
   display: grid;
-  gap: 0;
+  gap: 4px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -2805,13 +3322,14 @@ button.secondary,
   gap: 14px;
   width: 100%;
   min-height: 48px;
-  padding: 6px 14px;
+  padding: 6px 12px;
   border: 0;
   border-radius: 16px;
   background: transparent;
   color: var(--color-ink-strong);
   font-size: 14px;
   font-weight: 400;
+  line-height: 1.45;
   text-align: start;
   white-space: normal;
   box-shadow: none;
@@ -2853,16 +3371,32 @@ button.secondary,
 /* Coach's panel is the Resume panel's own background, toolbar included (no band of its own). The
    toolbar's icons keep their row at the right; the focus line, when there is one, is a full-width
    muted line under them that wraps. */
+/* Header, focus line, thread, starters and composer all sit on the pane gutter (16px, 12px on
+   phones); the focus text, the heading and the starter icons share one text edge 12px inside it.
+   New chat, History and Settings sit 4px apart; the focus line starts 8px under them. */
 :root .coach-header {
   flex-wrap: wrap;
-  row-gap: 0;
+  row-gap: 8px;
+  column-gap: 4px;
+  padding-inline: 16px;
   background: transparent;
+}
+:root .coach-conversation-actions {
+  gap: 4px;
+}
+:root .coach-composer-dock {
+  padding-inline: 16px;
+}
+@media (max-width: 700px) {
+  :root :is(.coach-header, .coach-composer-dock) {
+    padding-inline: 12px;
+  }
 }
 :root .coach-current-focus {
   order: 1;
   flex: 1 1 100%;
   margin: 0;
-  padding: 0 8px 8px;
+  padding: 0 12px 8px;
   border-radius: 0;
   background: none;
   color: var(--color-muted);
@@ -2876,7 +3410,7 @@ button.secondary,
    20px with 4px between items, bold at 600. Coach's words sit on the panel, lined up with the
    composer's edge; the student's sit in a Row Tint bubble at the right. */
 :root #coach-messages {
-  padding-inline: 20px;
+  padding-inline: 16px;
 }
 :root .coach-message {
   margin: 0 0 16px;
@@ -3124,12 +3658,16 @@ button.secondary,
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Top of the panel: the score switch, the caption, the parts, Judged as, then Fix resume with AI,
-   12px apart. */
+/* Top of the panel: the score switch, the caption with Judged as, then Fix resume with AI, 16px
+   apart, and 16px on to the section's name (15px under the card's 1px hairline). Judged as takes only its text's height (its select's
+   44px target reaches into the gaps), so each gap is 16px from box to box. */
 #panel-score .review-score-card {
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 16px;
+  padding: 12px 16px 0;
+}
+#panel-score #panel-job {
+  padding-bottom: 16px;
 }
 /* Under the switch, one row: the caption (14px Muted) at the left and Judged as at the right,
    wrapping to two lines only when both don't fit. A held score's notice ("Held to 59: … Fix them
@@ -3137,7 +3675,7 @@ button.secondary,
 #panel-score .review-score-copy {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
 }
@@ -3158,13 +3696,8 @@ button.secondary,
 #panel-score :is(#review-with-ai, #review-assess) {
   position: relative;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding-block: 6px;
-}
-#panel-score :is(#review-with-ai, #review-assess)::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
 }
 /* Assess resume with AI is outlined like Fix resume with AI and Run AI quality review, as wide as
    its words. */
@@ -3224,10 +3757,11 @@ button.secondary,
    Muted, 44px to tap. Judged as is a borderless inline select on the label's baseline (touch keeps
    the select's 16px text). */
 #panel-score .review-field {
+  position: relative;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 4px;
-  min-height: 32px;
+  min-height: 0;
   margin: 0;
   color: var(--color-muted);
   font-size: 13px;
@@ -3259,9 +3793,35 @@ button.secondary,
 }
 @media (pointer: fine) {
   :root #panel-score .review-field select {
-    margin-block: -6px;
+    margin-block: -12px;
     border-width: 6px 0;
   }
+}
+@media (pointer: coarse) {
+  :root #panel-score .review-field select {
+    margin-block: -12px;
+    border-width: 6px 0;
+  }
+}
+/* Judged as draws the panel's one chevron (16px, the shared mask) instead of the select's own. */
+:root #panel-score .review-field select {
+  background-image: none;
+}
+#panel-score .review-field::after {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -20px;
+  background: var(--color-icon-muted);
+  mask: var(--icon-chevron-down) center / 16px no-repeat;
+  pointer-events: none;
+}
+/* Its 20px line centred in the 44px target (6px borders with a mouse, 6px padding). */
+#panel-score .review-field select {
+  padding-block: 6px;
+  padding-inline-end: 20px;
 }
 /* Resume score | Job match: the rail's neutral segmented switch. Each segment is a 28px ring with its
    number, then the label on one line; the chosen one is raised on Surface in Ink Strong. */
@@ -3273,7 +3833,7 @@ button.secondary,
   padding: 4px;
   border-radius: 999px;
   background: var(--color-row);
-  box-shadow: inset 0 0 0 1px var(--color-control-border);
+  box-shadow: none;
 }
 #panel-score .score-view {
   display: flex;
@@ -3301,9 +3861,7 @@ button.secondary,
 #panel-score .score-view[aria-pressed='true'] {
   background: var(--color-surface);
   color: var(--color-ink-strong);
-  box-shadow:
-    inset 0 0 0 1px var(--color-card-border),
-    0 1px 2px rgb(0 0 0 / 8%);
+  box-shadow: var(--segment-shadow, none);
 }
 #panel-score .score-view:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -3511,7 +4069,7 @@ button.secondary,
   text-align: end;
 }
 /* The footer's disclosures (How it's scored, About these assessments, Import details) are alike:
-   13px Muted, 44px tall, a 14px chevron after the words. */
+   13px Muted, 44px tall, the panel's 16px chevron after the words. */
 #panel-score .score-footer details > summary {
   display: flex;
   align-items: center;
@@ -3530,10 +4088,10 @@ button.secondary,
 }
 #panel-score .score-footer details > summary::after {
   content: '';
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background: var(--color-icon-muted);
-  mask: var(--icon-chevron-down) center / 14px no-repeat;
+  mask: var(--icon-chevron-down) center / 16px no-repeat;
 }
 #panel-score .score-footer details[open] > summary::after {
   rotate: 180deg;
@@ -3572,7 +4130,7 @@ button.secondary,
 #panel-score .check-icon {
   width: 20px;
   height: 20px;
-  margin-top: 12px;
+  margin-top: 13px;
   fill: none;
   stroke: var(--check-tone);
   stroke-width: 1.75;
@@ -3605,9 +4163,47 @@ button.secondary,
 }
 #panel-score .check-detail > summary {
   display: block;
-  padding-block: 11px;
+  padding-block: 12px;
   cursor: pointer;
   list-style: none;
+}
+/* The action sits in one fixed 72px column at the row's top right, centred on the title's first
+   line; the title keeps that column (and a 12px gap) clear, and the open explanation runs the full
+   width under both. */
+#panel-score .check-row:has(> .check-actions:not(:empty)) {
+  position: relative;
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+#panel-score .check-row:has(> .check-actions:not(:empty)) > .check-detail > summary {
+  padding-inline-end: 84px;
+}
+#panel-score .check-row > .check-actions:not(:empty) {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  justify-content: flex-end;
+  width: 72px;
+  min-height: 46px;
+}
+/* The count and its chevron stay together; the title wraps before them. */
+#panel-score .check-title > span {
+  white-space: nowrap;
+}
+#panel-score .check-detail > summary > .check-title:has(> span)::after {
+  display: none;
+}
+#panel-score .check-detail > summary > .check-title > span::after {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 6px;
+  vertical-align: -3px;
+  background: var(--color-icon-muted);
+  mask: var(--icon-chevron-down) center / 16px no-repeat;
+}
+#panel-score .check-detail[open] > summary > .check-title > span::after {
+  rotate: 180deg;
 }
 #panel-score .check-detail > summary::-webkit-details-marker {
   display: none;
@@ -3710,14 +4306,14 @@ button.secondary,
   font-variant-numeric: tabular-nums;
 }
 #panel-score .check-passed .check-row {
-  grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   padding: 0;
   border-bottom: 0;
 }
 #panel-score .check-passed .check-icon {
-  width: 16px;
-  height: 16px;
-  margin-top: 10px;
+  width: 20px;
+  height: 20px;
+  margin-top: 8px;
 }
 #panel-score .check-passed .check-title {
   min-height: 0;
@@ -3767,7 +4363,8 @@ button.secondary,
 }
 @media (prefers-reduced-motion: no-preference) {
   #panel-score :is(.check-passed-all, .check-group, .score-footer details) > summary::after,
-  #panel-score .check-detail > summary > .check-title::after {
+  #panel-score .check-detail > summary > .check-title::after,
+  #panel-score .check-detail > summary > .check-title > span::after {
     transition: rotate 150ms ease-out;
   }
 }
@@ -3811,12 +4408,20 @@ button.secondary,
 #panel-score #review-step-nav[hidden] {
   display: none;
 }
+/* Two equal columns: Previous starts on the left content edge, Next ends on the right one (it keeps
+   column two when it is alone); each chevron's ink sits on its edge. */
 #panel-score .check-steps {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
   padding: 4px 16px;
+}
+#panel-score .check-step-button[data-dir='prev'] > svg {
+  margin-inline-start: -6px;
+}
+#panel-score .check-step-button[data-dir='next'] > svg {
+  margin-inline-end: -6px;
 }
 /* Each takes at most half the row. Next reads label, count, chevron, right-aligned: the count keeps
    to its label's side however the label wraps. */
@@ -3824,8 +4429,8 @@ button.secondary,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  justify-self: start;
   min-width: 0;
-  max-width: calc(50% - 8px);
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -3839,8 +4444,9 @@ button.secondary,
   white-space: normal;
 }
 #panel-score .check-step-button[data-dir='next'] {
+  grid-column: 2;
+  justify-self: end;
   justify-content: flex-end;
-  margin-inline-start: auto;
   text-align: end;
 }
 #panel-score .check-step-button > span:not(.check-step-count) {
@@ -3885,7 +4491,7 @@ button.secondary,
 /* The current section's name over the tabs: 17px/600 Ink Strong, the panel's 16px sides. */
 #panel-score .review-step-title {
   margin: 0 0 12px;
-  padding: 16px 16px 0;
+  padding: 15px 16px 0;
   color: var(--color-ink-strong);
   font-size: 17px;
   font-weight: 600;
@@ -3964,10 +4570,10 @@ button.secondary,
 }
 #panel-score .consistency-coverage > summary::after {
   content: '';
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background: var(--color-icon-muted);
-  mask: var(--icon-chevron-down) center / 14px no-repeat;
+  mask: var(--icon-chevron-down) center / 16px no-repeat;
 }
 #panel-score .consistency-coverage[open] > summary::after {
   rotate: 180deg;
@@ -3991,9 +4597,11 @@ button.secondary,
 }
 /* Checks | Tips: underline tabs sized to their words and spread evenly; the selected one Ink Strong
    at 600 over a 2px Ink Strong line. */
+/* The tabs' 4px side padding hangs outside the content edges, so the first label and its line start
+   on the left edge and the last end on the right one. */
 #panel-score .review-detail-tabs {
   justify-content: space-between;
-  padding-inline: 16px;
+  padding-inline: 12px;
 }
 #panel-score .review-detail-tabs button {
   flex: 0 0 auto;
@@ -4020,8 +4628,73 @@ button.secondary,
 }
 @media (max-width: 360px) {
   #panel-score .review-detail-tabs {
-    padding-inline: 8px;
+    padding-inline: 4px;
   }
+}
+/* Dividers in the panel: text sits 24px under a check row's divider (12px row padding, then 12px in
+   the 44px row) and 16px from a section's divider; a button or heading 16px from a section's divider.
+   So Passed starts 12px under the line above it, the next divider comes 4px under Passed's 44px row,
+   an open row's explanation ends 24px over its divider, and the footer's three quiet 44px rows (How
+   it's scored, About these assessments, Check again; no gap) start 4px under their divider. Check
+   again's text sits on the content edge. */
+#panel-score #issue-list > .check-passed-all {
+  margin-top: 12px;
+}
+#panel-score .check-passed-all > summary {
+  line-height: 20px;
+}
+#panel-score #issue-list > .check-passed-all + .ats-section,
+#panel-score #issue-list:has(> .check-passed-all:last-child) ~ .score-footer {
+  margin-top: 4px;
+}
+#panel-score .check-row > .check-detail[open] {
+  padding-bottom: 12px;
+}
+#panel-score .score-footer {
+  padding-top: 4px;
+}
+/* Across your resume: What's checked 16px (line to line) under its summary, its row 4px over the
+   next section's divider. */
+#panel-score .consistency-coverage {
+  margin-top: 4px;
+}
+#panel-score #panel-consistency {
+  padding-bottom: 0;
+}
+#panel-score #panel-consistency + #review-ai {
+  margin-top: 4px;
+}
+#panel-score .score-footer .score-rubric {
+  margin-top: 0;
+}
+#panel-score #reanalyze {
+  min-height: 44px;
+  padding-block: 0;
+  border-width: 0;
+}
+/* 13px text in the panel sits on 20px lines; the AI block's notes are 13px like the rest. */
+#panel-score
+  :is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ) {
+  line-height: 20px;
+}
+#panel-score :is(.ats-note, .ats-section > .ats-note) {
+  font-size: 13px;
 }
 /* About these assessments and Check again: quiet 13px; the scroll area keeps the panel's 16px sides. */
 #panel-score #review-detail-scroll {
@@ -4059,17 +4732,18 @@ button.secondary,
   background: var(--color-success);
   mask: var(--icon-check) center / 16px no-repeat;
 }
-/* Phones: the whole review panel scrolls. */
+/* Phones: the whole review panel scrolls; a short one still fills the drawer, so the step bar sits
+   on the tab bar with no empty band under it. */
 @media (max-width: 700px) {
   #inspector-panels:has(> #panel-score:not([hidden])) {
     overflow-y: auto;
   }
   #panel-score {
-    flex: 0 0 auto;
+    flex: 1 0 auto;
     overflow: visible;
   }
   #panel-score #review-detail-scroll {
-    flex: 0 0 auto;
+    flex: 1 0 auto;
     overflow: visible;
   }
 }
@@ -5362,27 +6036,6 @@ button.secondary,
   margin: 0;
   color: var(--color-ink);
 }
-.copilot-dialog #ai-state[data-state='loading']::before {
-  content: '';
-  display: block;
-  width: 8px;
-  height: 8px;
-  margin: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-brand);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .copilot-dialog #ai-state[data-state='loading']::before {
-    animation: copilot-pulse 1.2s ease-in-out infinite;
-  }
-}
-@keyframes copilot-pulse {
-  50% {
-    opacity: 0.3;
-    scale: 0.75;
-  }
-}
 .copilot-dialog .copilot-connection {
   order: 3;
 }
@@ -5501,11 +6154,16 @@ button.secondary,
 }
 
 /* The selected bullet's floating tools: a small Surface card (Card Border hairline, 12px corners, a
-   soft shadow) of quiet 36px buttons in Ink Strong, 44px on touch. Rewrite with AI leads, set off
-   from Fit line and Edit section by a 16px Divider; no fill and no cyan. It fades up 4px as it
+   soft shadow) of quiet 36px buttons in Ink Strong, 44px to tap (an ::after 4px above and below),
+   44px to see on touch. Rewrite with AI, Fit line and Edit section sit 4px apart, weight 500 with an
+   8px icon gap like the top bar's buttons; no fill and no cyan. It fades up 4px as it
    appears (not under reduced motion). While it shows, the header's own Rewrite and Fit line step
    aside. */
+/* Script places the card at the selected bullet's left edge; the frame's 1px outline is drawn 2px
+   outside that edge, so the card moves 3px left to start on the outline's visible edge (the toolbar
+   and the Fit card alike). */
 :root .preview-refine-tools {
+  margin-inline-start: -3px;
   align-items: center;
   gap: 2px;
   padding: 4px;
@@ -5562,24 +6220,22 @@ button.secondary,
 :root .preview-refine-tools button:hover:not(:disabled) .workspace-coach-icon {
   background: var(--color-ink-strong);
 }
-:root .preview-refine-tools #selection-refine:not([hidden]) {
-  margin-inline-end: 9px;
+:root .preview-refine-tools:not([data-fit]) {
+  gap: 4px;
 }
-:root .preview-refine-tools #selection-refine:not([hidden])::after {
+:root .preview-refine-tools :is(#selection-refine, #selection-fit, #selection-open-section) {
+  position: relative;
+  gap: 8px;
+  font-weight: 500;
+}
+:root .preview-refine-tools :is(#selection-refine, #selection-fit, #selection-open-section)::after {
   content: '';
   position: absolute;
-  top: 50%;
-  right: -7px;
-  width: 1px;
-  height: 16px;
-  translate: 0 -50%;
-  background: var(--color-divider);
+  inset: -4px 0;
 }
 :root .preview-refine-tools #selection-refine {
-  position: relative;
   background: transparent;
   color: var(--color-ink-strong);
-  font-weight: 600;
 }
 :root .preview-refine-tools #selection-refine:is(:hover, :active):not(:disabled) {
   background: var(--color-row);
@@ -6040,17 +6696,9 @@ button.secondary,
   width: 16px;
   height: 16px;
 }
-/* Icon-only bar and row controls draw their Lucide masks at 20px (labelled ones stay 18px). */
-:root
-  :is(
-    .section-rename,
-    .item-visibility,
-    [data-selection-node] > .item-actions > [data-action='item-options'],
-    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
-    #undo,
-    #redo,
-    #toggle-header-tools
-  )::before {
+/* Icon-only bar controls draw their Lucide masks at 20px; row controls stay 18px, matching the
+   chevron (labelled ones stay 18px too). */
+:root :is(#undo, #redo, #toggle-header-tools)::before {
   width: 20px;
   height: 20px;
   mask-size: 20px;
@@ -6059,4 +6707,871 @@ button.secondary,
   flex: none;
   width: 18px;
   height: 18px;
+}
+
+/* ===== AI at work: one loading line =====
+   Used by the Rewrite dialog's status and the Fit line card: the product's AI mark (the Coach icon,
+   18px, Ink) breathes 8px before the words, and a soft light runs left to right through them (Muted
+   to Ink Strong and back, so every frame stays readable); the line is only as wide as its words.
+   Under reduced motion: plain Ink words, a still icon. No dot, no spinner, no skeleton, no cyan. */
+:root
+  :is(
+    .copilot-dialog #ai-state[data-state='loading'],
+    .preview-refine-tools[data-fit='loading'] #fit-status
+  ) {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+:root
+  :is(
+    .copilot-dialog #ai-state[data-state='loading'],
+    .preview-refine-tools[data-fit='loading'] #fit-status
+  )::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-ink);
+  -webkit-mask: var(--coach-mark) center / contain no-repeat;
+  mask: var(--coach-mark) center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root
+    :is(
+      .copilot-dialog #ai-state[data-state='loading'],
+      .preview-refine-tools[data-fit='loading'] #fit-status
+    ) {
+    background: linear-gradient(
+        90deg,
+        var(--color-muted) 44%,
+        var(--color-ink-strong) 50%,
+        var(--color-muted) 56%
+      )
+      100% 0 / 250% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ai-working-light 1.8s linear infinite;
+  }
+  :root
+    :is(
+      .copilot-dialog #ai-state[data-state='loading'],
+      .preview-refine-tools[data-fit='loading'] #fit-status
+    )::before {
+    animation: ai-working-breathe 1.4s ease-in-out infinite;
+  }
+}
+@keyframes ai-working-light {
+  to {
+    background-position-x: 0%;
+  }
+}
+@keyframes ai-working-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    scale: 0.92;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* A notice: an amber dot and Ink words on an amber tint (the count badges' amber), 12px in, 10px
+   corners. */
+:root
+  :is(
+    .copilot-dialog #ai-state:is([data-state='error'], [data-state='warn']),
+    .preview-refine-tools[data-fit='failed'] #fit-status
+  )::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 6px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+
+/* ===== Rewrite with AI: polish =====
+   A Surface card (16px corners, a soft shadow) at most 560px wide; at 480px and under, a bottom
+   sheet (20px top corners, the window less 48px tall). Header (56px), body and footer: the body
+   scrolls between them, and the footer holds only the primary button, so nothing ever sits under
+   it. One scale: 8 inside a group, 20 between groups, 24px sides (16px on phones). */
+:root .resume-dialog.copilot-dialog {
+  --copilot-pad: 24px;
+  --copilot-pad-end: 24px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 2px rgb(15 19 24 / 6%),
+    0 16px 40px rgb(15 19 24 / 16%);
+}
+:root .resume-dialog.copilot-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+:root[data-wsp-theme='dark'] .resume-dialog.copilot-dialog {
+  border-color: var(--color-card-border-hover);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 40%),
+    0 16px 40px rgb(0 0 0 / 55%);
+}
+@media (max-width: 480px) {
+  :root .resume-dialog.copilot-dialog {
+    --copilot-pad: 16px;
+    --copilot-pad-end: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 48px);
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+}
+:root .copilot-dialog .proposal-panel {
+  position: static;
+  flex: 1 1 auto;
+  gap: 20px;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  padding: 0 var(--copilot-pad) var(--copilot-pad-end);
+  scroll-timeline: --copilot-body block;
+}
+:root .copilot-dialog .proposal-panel > *,
+:root .copilot-dialog #copilot-settings {
+  margin: 0;
+}
+:root
+  .copilot-dialog
+  .proposal-panel
+  > :is(.proposal-list:empty, .copilot-connection:not(:has(:not(:empty)))) {
+  display: none;
+}
+/* Header: 56px, the AI mark (the Coach icon, 18px, Ink, drawn in place of the markup's sparkle) 8px
+   from an 18/24 title, the close button's 36px square on
+   the content's right edge (the editor's chevron square), a hairline under it. */
+:root .copilot-dialog .panel-actions {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  align-items: center;
+  min-height: 56px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+}
+:root .copilot-dialog .proposal-heading-wrap {
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ink);
+}
+:root .copilot-dialog .proposal-heading-wrap > svg {
+  display: none;
+}
+:root .copilot-dialog .proposal-heading-wrap::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: var(--color-ink);
+  -webkit-mask: var(--coach-mark) center / contain no-repeat;
+  mask: var(--coach-mark) center / contain no-repeat;
+}
+:root .copilot-dialog h2 {
+  margin: 0;
+  color: var(--color-ink-strong);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+:root :is(.copilot-dialog #close-proposals, #section-dialog-close) {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0 -13px 0 0; /* the 18px glyph's right edge on the content's right edge */
+  padding: 0;
+  border: 4px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  background-clip: padding-box;
+  color: var(--color-muted);
+}
+:root :is(.copilot-dialog #close-proposals, #section-dialog-close):hover {
+  background-color: var(--color-row);
+  color: var(--color-ink);
+}
+:root :is(.copilot-dialog #close-proposals, #section-dialog-close):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+:root :is(.copilot-dialog #close-proposals, #section-dialog-close) svg {
+  width: 18px;
+  height: 18px;
+}
+/* The original bullet: a Muted label 8px over a Row Tint block of 14/20 Ink. */
+:root .copilot-dialog .copilot-source > summary {
+  padding: 0 0 8px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+:root .copilot-dialog .copilot-source .proposal-context {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-row);
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* Status: the loading line (above) with Cancel, a quiet text button on its baseline at the right; a
+   failure is the amber notice block. */
+:root .copilot-dialog .copilot-status-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+:root .copilot-dialog #ai-state {
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+:root .copilot-dialog #ai-state:is([data-state='error'], [data-state='warn']) {
+  flex: 1 1 auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-warning) 16%, transparent);
+  color: var(--color-ink);
+}
+:root .copilot-dialog #copilot-cancel {
+  position: relative;
+  flex: none;
+  min-width: 44px;
+  min-height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-strong);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+:root .copilot-dialog #copilot-cancel::after {
+  content: '';
+  position: absolute;
+  inset: -11px 0;
+}
+:root .copilot-dialog #copilot-cancel:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root .copilot-dialog :is(.proposal-skeleton, .proposal-loading) {
+  display: none;
+}
+/* Settings: the margin note (Muted 13/18) opens the group, 8px over the rows; 48px rows with a
+   hairline between them only. A row's label stays whole on the left and its hint sits right before
+   the chevron; when both don't fit, the hint drops under the label, left-aligned. */
+:root .copilot-dialog #copilot-controls {
+  gap: 0;
+  margin: 0;
+}
+:root .copilot-dialog .copilot-margin-rule {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+:root .copilot-dialog #copilot-controls > details + details,
+:root .copilot-dialog:has(.proposal) #copilot-settings {
+  border-top: 1px solid var(--color-card-border);
+}
+/* With a suggestion, More options and Rewrite settings are one list of rows: no gap, one hairline
+   between them, none above the first. */
+:root .copilot-dialog .proposal-more {
+  margin-top: 8px;
+  border-top: 0;
+}
+:root .copilot-dialog:has(.proposal) #copilot-settings {
+  margin-top: -20px;
+}
+:root .copilot-dialog details:not(.copilot-source) > summary,
+:root .copilot-dialog #copilot-controls details > summary {
+  position: relative;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 48px;
+  padding: 12px 44px 12px 0;
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+:root
+  .copilot-dialog
+  details:not(.copilot-source)
+  > summary
+  :is(#copilot-facts-hint, #copilot-settings-summary) {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+:root .copilot-dialog :is(#copilot-facts-hint, #copilot-settings-summary):empty {
+  display: none;
+}
+:root .copilot-dialog details:not(.copilot-source) > summary::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+:root .copilot-dialog details:not(.copilot-source) > summary:hover::before {
+  background: var(--color-row);
+}
+:root .copilot-dialog details:not(.copilot-source) > summary::after {
+  position: absolute;
+  top: 14px;
+  right: 9px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: var(--color-muted);
+}
+:root .copilot-dialog details:not(.copilot-source) > summary:hover::after {
+  background: var(--color-ink);
+}
+/* The footer: pinned to the sheet's bottom edge (the sheet is its containing block, not the scrolling
+   body), 12px over the button and the side padding under it. The body leaves room for it. Its
+   Divider shows while text runs on beneath it. */
+:root .copilot-dialog :is(#copilot-settings, #copilot-controls) {
+  position: static;
+}
+:root .copilot-dialog .copilot-run-actions {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  margin: 0;
+  padding: 12px var(--copilot-pad) var(--copilot-pad-end);
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-surface);
+}
+@supports (animation-timeline: scroll()) {
+  :root .copilot-dialog .copilot-run-actions {
+    border-top-color: transparent;
+    animation: copilot-footer-rule linear both;
+    animation-timeline: --copilot-body;
+    animation-range: calc(100% - 4px) 100%;
+  }
+  @keyframes copilot-footer-rule {
+    from {
+      border-top-color: var(--color-divider);
+    }
+    to {
+      border-top-color: transparent;
+    }
+  }
+}
+:root
+  .copilot-dialog
+  .proposal-panel:not([aria-busy='true']):has(
+    > #copilot-settings[open] > #copilot-controls:not([hidden]) > .copilot-run-actions
+  ) {
+  padding-bottom: calc(12px + 48px + var(--copilot-pad-end) + 1px);
+}
+:root .copilot-dialog #copilot-generate {
+  min-height: 48px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--color-ink-strong);
+  color: var(--color-on-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+:root .copilot-dialog #copilot-generate:hover:not(:disabled) {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+/* A suggestion: a Surface card (Card Border, 12px corners), its text Ink Strong 15/22; the one
+   being edited takes a 1.5px Ink Strong border, never a cyan ring. Its actions sit at its bottom
+   right. */
+:root .copilot-dialog .proposal > textarea {
+  min-height: 0;
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  line-height: 22px;
+}
+:root .copilot-dialog .proposal > textarea:hover {
+  background: var(--color-surface);
+}
+:root .copilot-dialog .proposal > textarea:is(:focus, :focus-visible) {
+  outline: none;
+  border-color: var(--color-ink-strong);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 0.5px var(--color-ink-strong);
+}
+:root .copilot-dialog .proposal-primary-actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+:root .copilot-dialog .proposal-primary-actions > button {
+  flex: 0 1 auto;
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: 9999px;
+}
+
+/* ===== Fit line: the inline card =====
+   The bullet tools' own Surface card becomes the answer, at most 440px wide with 12px inside and its
+   left edge where it was. Loading is the AI loading line with Cancel. Review: what changed (Muted
+   13/18), the new line (Ink Strong 15/22), then Keep (an Ink Strong pill), Discard, and to the right
+   Next with its count and More options; under ~360px Next and More wrap below. A failure: an amber
+   dot and Ink words, then Try again (outlined) and More options. Nothing on the paper turns a colour. */
+:root .preview-refine-tools[data-fit]:not([hidden]) {
+  display: block;
+  padding: 12px;
+}
+:root #fit-review:not([hidden]) {
+  display: grid;
+  max-width: calc(440px - 26px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+}
+:root #fit-review > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+:root .preview-refine-tools[data-fit='loading'] #fit-review {
+  align-items: center;
+}
+:root .preview-refine-tools[data-fit='loading'] #fit-status {
+  grid-area: 1 / 1;
+  align-items: center;
+  min-height: 36px;
+}
+:root .preview-refine-tools[data-fit='loading'] #fit-status::before {
+  margin: 0;
+}
+:root .preview-refine-tools[data-fit='loading'] #fit-review > .fit-actions {
+  grid-area: 1 / 2;
+}
+:root .preview-refine-tools[data-fit='review'] #fit-status {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+:root #fit-text {
+  margin-top: 4px;
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: break-word;
+}
+:root .preview-refine-tools[data-fit='failed'] #fit-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+:root
+  .preview-refine-tools:is([data-fit='review'], [data-fit='failed'])
+  #fit-review
+  > .fit-actions {
+  margin-top: 10px;
+}
+/* What the suggestion assumes: Muted 13/18, 4px under it, wrapping. */
+:root .preview-refine-tools #fit-review > #fit-note {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: break-word;
+}
+/* Asking for a detail: the question (Ink 14/20), 8px over a field styled as the Rewrite dialog's
+   Supporting facts (one line at 44px, growing with its text or a wrapped placeholder to 120px, then
+   scrolling inside), 12px over Fit line
+   (the primary) and the two quiet options, which wrap to a second row rather than shrink. */
+:root .preview-refine-tools[data-fit='ask'] #fit-status {
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+:root .preview-refine-tools[data-fit='ask'] #fit-review > #fit-detail {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  max-height: 120px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  resize: none;
+  color: var(--color-ink);
+  line-height: 22px;
+  field-sizing: content;
+}
+:root .preview-refine-tools[data-fit='ask'] #fit-review > .fit-actions {
+  margin-top: 12px;
+}
+:root .fit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+/* In every state the primary and its alternative lead and More options (or Next with it) ends on
+   the card's right edge. */
+:root .preview-refine-tools[data-fit] :is(#fit-next:not([hidden]), #fit-next[hidden] ~ #fit-more) {
+  margin-inline-start: auto;
+}
+/* Too narrow for all four: Next and More move together to a second row, still on the right. */
+@media (max-width: 420px) {
+  :root
+    .preview-refine-tools[data-fit='review']
+    .fit-actions:has(> #fit-next:not([hidden]))::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+  }
+  :root .preview-refine-tools[data-fit='review'] :is(#fit-next, #fit-more) {
+    order: 2;
+  }
+}
+:root .preview-refine-tools :is(#fit-keep, #fit-detail-go) {
+  padding-inline: 16px;
+  border-radius: 9999px;
+  background: var(--color-ink-strong);
+  color: var(--color-on-ink);
+}
+:root .preview-refine-tools :is(#fit-keep, #fit-detail-go):is(:hover, :active):not(:disabled) {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+:root .preview-refine-tools #fit-retry {
+  padding-inline: 16px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 9999px;
+}
+:root .preview-refine-tools #fit-retry:is(:hover, :active):not(:disabled) {
+  border: 1px solid var(--color-control-border);
+}
+:root #fit-count {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root #fit-review :is(#fit-text, .fit-actions > button):not([hidden]) {
+    animation: fit-fade-in 120ms ease-out;
+  }
+  @keyframes fit-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* ===== Add section (dialog#section-dialog) =====
+   The Rewrite dialog's frame: a Surface card at most 640px wide (16px corners), a bottom sheet at
+   480px and under; a 56px header, a body that scrolls only when the window is too short, and the
+   48px primary pinned under it, so it fits a 720px-tall window whole. The twelve presets sit three
+   across (two under 420px), 44px rows that hold a name on two lines and grow past that; the three content types are
+   compact cards side by side once there is room. Chosen options are neutral: Row Tint, Ink Strong
+   600, the radio an Ink Strong dot in its ring; hovering takes half the tint. One scale: 8 from a
+   heading or label to its content, 24 between groups and under the button, 24px sides (16px on
+   phones). */
+:root #section-dialog {
+  --section-pad: 24px;
+  --section-pad-end: 24px;
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgb(15 19 24 / 6%),
+    0 16px 40px rgb(15 19 24 / 16%);
+}
+:root[data-wsp-theme='dark'] #section-dialog {
+  border-color: var(--color-card-border-hover);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 40%),
+    0 16px 40px rgb(0 0 0 / 55%);
+}
+@media (max-width: 480px) {
+  :root #section-dialog {
+    --section-pad: 16px;
+    --section-pad-end: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 48px);
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+}
+:root #section-form {
+  container: section-form / inline-size;
+  gap: 0;
+  max-height: inherit;
+  padding: 0;
+}
+:root #section-form > header {
+  min-height: 56px;
+  padding: 6px var(--section-pad);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 var(--color-card-border); /* a hairline that takes no height */
+}
+:root #section-form h2 {
+  margin: 0;
+  color: var(--color-ink-strong);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+:root #section-form .section-picker-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 24px;
+  margin: 0;
+  padding: 20px var(--section-pad) 23px; /* 23px + the 1px scroll rule: 24px over the button */
+  border-bottom: 1px solid transparent;
+}
+/* On a window too short for it, a Divider over the button shows while the body runs on beneath. */
+@supports (animation-timeline: scroll()) {
+  :root #section-form .section-picker-content {
+    animation: section-body-rule linear both;
+    animation-timeline: scroll(self block);
+    animation-range: calc(100% - 4px) 100%;
+  }
+  @keyframes section-body-rule {
+    from {
+      border-bottom-color: var(--color-divider);
+    }
+    to {
+      border-bottom-color: transparent;
+    }
+  }
+}
+:root #section-form > #confirm-section {
+  width: auto;
+  min-height: 48px;
+  margin: 0 var(--section-pad) var(--section-pad-end);
+  border: 0;
+  border-radius: 9999px;
+  background: var(--color-ink-strong);
+  color: var(--color-on-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+:root #section-form > #confirm-section:hover:not(:disabled) {
+  background: var(--color-ink);
+}
+:root #section-form :is(.section-preset-options, .section-layout-options) legend {
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+/* Presets: three across, each column as wide as its longest name (so no name wraps while the three
+   fit), 44px rows (a wrapped name grows its row), 4px between rows, 8px between columns; the radio
+   18px, the name 15/20 Ink. */
+:root #section-form .section-preset-grid {
+  grid-template-columns: repeat(3, auto);
+  gap: 4px 8px;
+}
+@container section-form (max-width: 419px) {
+  :root #section-form .section-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+:root #section-form :is(.section-preset-grid, .section-layout-options) > label {
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  color: var(--color-ink);
+  font-weight: 400;
+}
+:root #section-form .section-preset-grid span {
+  overflow-wrap: normal;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+}
+:root #section-form :is(.section-preset-grid, .section-layout-options) input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-control-border);
+  appearance: none;
+}
+:root #section-form :is(.section-preset-grid, .section-layout-options) input:checked {
+  background: radial-gradient(circle, var(--color-ink-strong) 0 4px, transparent 4.5px);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-strong);
+}
+@media (forced-colors: active) {
+  :root #section-form :is(.section-preset-grid, .section-layout-options) input {
+    appearance: auto;
+  }
+}
+@media (hover: hover) {
+  :root #section-form :is(.section-preset-grid, .section-layout-options) > label:hover {
+    background: color-mix(in srgb, var(--color-row) 50%, transparent);
+  }
+}
+:root #section-form :is(.section-preset-grid, .section-layout-options) > label:has(:checked) {
+  background: var(--color-row);
+  color: var(--color-ink-strong);
+}
+:root #section-form .section-preset-grid > label:has(:checked) span {
+  font-weight: 600;
+}
+:root #section-form :is(.section-preset-grid, .section-layout-options) > label:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* Section title: the product's field label (12/16 Muted, 8px over its input) over the editor's own
+   input: Surface, a 1px Control Border, 12px corners, 14px text (16px on touch), the 2px Focus ring. */
+:root #section-form .section-title-field {
+  gap: 8px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+:root #section-form .section-title-field > input {
+  border: 1px solid var(--color-control-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+:root #section-form .section-title-field > input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :root #section-form .section-title-field > input {
+    font-size: 16px;
+  }
+}
+@media (pointer: fine) {
+  :root #section-form .section-title-field > input {
+    min-height: 36px;
+    height: 36px;
+    padding-block: 0;
+  }
+}
+/* Content types: a title (15/20, 600, the UI font; upstream's strong inside a 600 label rendered at
+   900) over a Muted 14/20 line, 8px 12px in, 4px apart; side by side as cards when there is room. */
+:root #section-form .section-layout-options {
+  display: grid;
+  gap: 4px;
+}
+:root #section-form .section-layout-options > label {
+  align-items: flex-start;
+  padding: 8px 12px;
+}
+:root #section-form .section-layout-options input {
+  margin-top: 1px;
+}
+:root #section-form .section-layout-options strong {
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+:root #section-form .section-layout-options small {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+:root #section-form .section-layout-options > label:has(:checked) small {
+  color: var(--color-ink);
+}
+@container section-form (min-width: 480px) {
+  :root #section-form .section-layout-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  :root #section-form .section-layout-options > legend {
+    grid-column: 1 / -1;
+  }
+  :root #section-form .section-layout-options > label {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-content: start;
+    gap: 4px 8px;
+    border: 1px solid var(--color-card-border);
+    border-radius: 10px;
+  }
+  :root #section-form .section-layout-options > label > span {
+    display: contents;
+  }
+  :root #section-form .section-layout-options small {
+    grid-column: 1 / -1;
+  }
+}
+/* Narrower than 560px the preset names wrap to two lines; 20px between groups (16px over the first)
+   keeps the dialog whole in a 720px-tall window. */
+@container section-form (max-width: 559px) {
+  :root #section-form .section-picker-content {
+    gap: 20px;
+    padding-top: 16px;
+  }
+}
+:root #section-form .section-layout-description {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 20px;
 }

@@ -25,7 +25,9 @@ try {
   await page.addStyle('#preview,#preview *{outline:none!important;box-shadow:none!important}#preview .is-overflowing{background:transparent!important}');
   const result = await page.evaluate(async () => {
     const el = document.querySelector('#preview');
-    const { measureBulletLayout } = await import("/bullet-layout.mjs");
+    // The full-line rule runs here too, so each bullet is measured and marked exactly as the editor preview does.
+    const { markFullLine } = await import("/bullet-layout.mjs");
+    const policy = (await (await fetch('/api/bootstrap')).json()).marginPolicy;
     const boundary = el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom);
     const blocks = [...el.querySelectorAll('[data-block-id]')];
     return {
@@ -37,7 +39,7 @@ try {
       bullets: Object.fromEntries([...el.querySelectorAll('.bullet-text')].map(text => [text.dataset.nodeId, {
         lines: text.classList.contains('is-line-guide') ? 1 : text.textContent.trim() ? Math.max(1, Math.round(text.offsetHeight / parseFloat(getComputedStyle(text).lineHeight))) : 0,
         horizontal: text.scrollWidth > text.clientWidth + 1,
-        margin: measureBulletLayout(text),
+        margin: markFullLine(text, policy),
       }])),
     };
   });

@@ -568,6 +568,17 @@ def _wrap(text: str, font: str, size: float, width: float) -> list[str]:
     return lines
 
 
+def _stretchable(text: str, font: str, size: float, width: float) -> bool:
+    """Only a measurable bullet (no outer spaces, breaks or word wider than the line) can end on a full line."""
+    return (text == text.strip() and not re.search(r"[\r\n\t]", text)
+            and all(pdfmetrics.stringWidth(word, font, size) <= width for word in text.split()))
+
+
+def _stretches(gap: float, words: int) -> bool:
+    from line_refine import stretches  # line_refine imports this module; its POLICY holds the one number
+    return stretches(gap, words)
+
+
 def _pdf_font(role: dict, *, bold: bool | None = None, italic: bool | None = None) -> str:
     is_bold = role.get("bold", False) if bold is None else bold
     is_italic = role.get("italic", False) if italic is None else italic
@@ -631,8 +642,20 @@ def _bullet_pdf_layout(text: str, level: int, formatting: str, presentation: str
     renderer = _PdfRenderer(output, json.loads(presentation))
     left = renderer.left + renderer.spacing["subBulletInsetPt" if node.get("level") == 1 else "bulletInsetPt"]
     width = renderer.right - left
+    renderer.stretch = False  # the natural layout; a full last line is drawn and measured below
     renderer.bullet(node, first=True)
     renderer.finish()
+    edge = None
+    if renderer.stretched:
+        drawn = BytesIO()
+        flush = _PdfRenderer(drawn, json.loads(presentation))
+        flush.bullet(node, first=True)
+        flush.finish()
+        with pdfplumber.open(BytesIO(drawn.getvalue())) as pdf:
+            flush_chars = [char for char in pdf.pages[0].chars if char["x1"] > left]
+            if flush_chars:  # the last row is the lowest one
+                bottom = max(char["bottom"] for char in flush_chars)
+                edge = flush.right - max(char["x1"] for char in flush_chars if abs(char["bottom"] - bottom) < 1)
     with pdfplumber.open(BytesIO(output.getvalue())) as pdf:
         # The marker ends before the text inset. Never include its width in the sentence.
         chars = [char for char in pdf.pages[0].chars if char["x1"] > left]
@@ -667,7 +690,8 @@ def _bullet_pdf_layout(text: str, level: int, formatting: str, presentation: str
         return {"measurable": True, "lines": len(rows), "availableWidthPt": width,
                 "lastLineText": extracted[-1],
                 "lastLineAdvancePt": advance, "lastLineGapPt": width - advance,
-                "rightEdgeGapPt": renderer.right - max(char["x1"] for char in last),
+                "rightEdgeGapPt": renderer.right - max(char["x1"] for char in last) if edge is None else edge,
+                "stretched": edge is not None,
                 "horizontalOverflow": any(round(char["x0"], 3) < round(left, 3) or round(char["x1"], 3) > round(renderer.right, 3) for char in chars),
                 "forcedWordBreak": broken}
 
@@ -690,6 +714,8 @@ class _PdfRenderer:
         self.presentation = presentation
         self.roles, self.spacing = _template_contract(presentation)
         self.top = self.y = self.height - page["marginTopIn"] * 72 - 14.5
+        # Full last lines: off only to measure a bullet's natural layout; `stretched` is the last bullet's decision.
+        self.stretch, self.stretched = True, False
 
     def need(self, height: float, node_id: str, field: str) -> None:
         if self.y - height < self.bottom and self.pages:  # a natural multi-page build, for read-back only
@@ -899,8 +925,15 @@ class _PdfRenderer:
         text_width = self.right - text_x
         guide = _is_bullet_guide(bullet.get("text", ""))
         paragraph = None if guide else _pdf_bullet_paragraph(bullet, role, self.format["linkColor"])
+        stretchable = not guide and _stretchable(bullet.get("text", ""), font, size, text_width)
+        self.stretched = False
         if paragraph:
             _, height = paragraph.wrap(text_width, 1_000_000)
+            last = paragraph.blPara.lines[-1]
+            gap, words = (last.extraSpace, last.wordCount) if paragraph.blPara.kind else (last[0], len(last[1]))
+            self.stretched = stretchable and paragraph.style.alignment == TA_JUSTIFY and _stretches(gap, words)
+            if self.stretch and self.stretched:
+                paragraph.style.justifyLastLine = 1  # justify a last line of more than one word
             self.need(height, bullet["id"], "text")
             self.canvas.setFont(font, size)
             self.canvas.drawString(marker_x, self.y, bullet_marker(self.format["bulletStyle"], bullet.get("level", 0), ordinal))
@@ -918,9 +951,12 @@ class _PdfRenderer:
             self.canvas.restoreState()
             self.y -= role["lineHeightPt"]
             return
+        self.stretched = (stretchable and self.format["bulletAlign"] == "justify"
+                          and _stretches(text_width - pdfmetrics.stringWidth(lines[-1], font, size), len(lines[-1].split())))
         for index, line in enumerate(lines):
             self.canvas.setFont(font, size)
-            if self.format["bulletAlign"] == "justify" and index < len(lines) - 1 and len(line.split()) > 1:
+            if (self.format["bulletAlign"] == "justify" and (index < len(lines) - 1 or self.stretch and self.stretched)
+                    and len(line.split()) > 1):
                 words = line.split()
                 words_width = sum(pdfmetrics.stringWidth(word, font, size) for word in words)
                 gap = (text_width - words_width) / (len(words) - 1)

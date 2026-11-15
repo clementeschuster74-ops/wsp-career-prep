@@ -5,7 +5,7 @@ import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
 import { DESIGN_FIELDS, resolveDesign, validDesignValue, bulletMarker, contactDelimiter, displayEntryDate, experienceGroups } from "./presentation.mjs";
 import { RESUME_FIELDS, ResumeStore, STORAGE_KEY, childCollection, contactPinned, deepClone, editorItemHidden, findNode, moveDestination, uid, unreadParts } from "./state.mjs";
-import { measureBulletLayout, marginFits, renderedTextLines } from "./bullet-layout.mjs";
+import { markFullLine, marginFits, renderedTextLines } from "./bullet-layout.mjs";
 import { renderBulletEditor, bindBulletEditors, readBulletEditor } from "./bullet-editor.mjs";
 import { renderInlineFormat, normalizeBulletFormatting, safeInlineHref } from "./inline-format.mjs";
 import { JOB_STAGES, jobFields, jobStage, readJobStages, readSavedJobs, saveJob, setJobStage } from "./saved-jobs.mjs";
@@ -58,6 +58,10 @@ const openChecks = { resumeId: "", keys: new Set() };
 let revealReviewAi = false;
 let proposalBundle;
 let marginRefine = false;
+// The line count a margin rewrite targets; null fills the bullet's current lines.
+let marginGoalLines = null;
+// Fit line in the selection toolbar: { nodeId, state: "loading" | "review" | "ask" | "failed", ... }.
+let fitFlow = null;
 let saveTimer;
 let storageError;
 let analysisStateToken;
@@ -88,6 +92,7 @@ const VOICE_ORB_VISIBILITY_KEY = "ai-resume-builder:voice-orb-visible:v1";
 let pendingScoreMessage = false;
 let analysisRequestId = 0;
 let previewZoom = "fit";
+let fullLineScale = null;
 let previewEditing = false;
 let previewReadZoom = "fit";
 let previewReturnMode = "editor";
@@ -354,7 +359,8 @@ function setStatus(element, message, state = "") {
   if (changed) element.textContent = message;
   if (element.dataset.state !== state) element.dataset.state = state;
   if (changed && state === "error" && element.id === "ai-state" && element.closest("dialog[open]")) {
-    requestAnimationFrame(() => { element.closest("dialog").scrollTop = 0; });
+    // The dialog may have closed (and its panel moved out) before the frame runs.
+    requestAnimationFrame(() => { const dialog = element.closest("dialog"); if (dialog) dialog.scrollTop = 0; });
   }
 }
 
@@ -495,6 +501,9 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
   const escapedTarget = escapeHtml(target);
   const id = escapeHtml(node.id);
   const source = childCollection(store.current(), node.id);
+  // A bullet's menu also carries its row actions (Edit, Rewrite with AI, Copy, Hide), which closed rows do not show.
+  const bullet = node.type === "bullet", hidden = editorItemHidden(node);
+  const menuItem = (action, icon, label) => `<button type="button" class="quiet compact" data-action="${action}" data-node-id="${id}" aria-label="${label}: ${escapedTarget}">${icon}${label}</button>`;
   return `<div class="item-actions">
     ${Array.isArray(node.entries) ? `<button type="button" class="quiet icon-button section-rename" data-action="rename-section" data-node-id="${id}" aria-label="Rename ${escapedTarget}" title="Rename section"><img class="figma-icon" src="assets/figma/rename.svg" width="20" height="20" alt="" aria-hidden="true" /></button>` : ""}
     ${allowHide ? itemVisibility(node) : ""}
@@ -502,7 +511,13 @@ function itemActions(node, { allowHide = true, allowDelete = true } = {}) {
     <div id="actions-${id}" class="item-action-menu" popover role="group" aria-label="Actions for ${escapedTarget}">
       ${Array.isArray(node.entries) ? `<button type="button" class="quiet compact" data-action="rename-section" data-node-id="${id}"><img class="figma-icon" src="assets/figma/rename.svg" width="20" height="20" alt="" aria-hidden="true" />Rename section</button>` : ""}
       ${allowHide ? `<button type="button" class="quiet compact" data-action="toggle-hidden" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${visibilityIcon(editorItemHidden(node))}</svg>${editorItemHidden(node) ? "Show in resume" : "Hide from resume"}</button>` : ""}
-      ${node.type === "bullet" ? `<button type="button" class="quiet compact" data-action="duplicate-bullet" data-node-id="${id}" aria-label="Duplicate bullet: ${escapedTarget}"><img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />Duplicate bullet</button>` : ""}
+      ${bullet ? [
+        menuItem("edit-bullet", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5L16 3Zm-2 2 5 5"/></svg>', "Edit bullet"),
+        bootstrap.ai.configured ? menuItem("ai-target", '<span class="workspace-coach-icon" aria-hidden="true"></span>', "Rewrite with AI") : "",
+        menuItem("copy-bullet", '<img class="figma-icon" src="assets/figma/bullet-copy.svg" width="20" height="20" alt="" aria-hidden="true" />', "Copy bullet"),
+        menuItem("duplicate-bullet", '<img class="figma-icon" src="assets/figma/menu-duplicate.svg" width="20" height="20" alt="" aria-hidden="true" />', "Duplicate bullet"),
+        menuItem("toggle-hidden", hidden ? `<svg viewBox="0 0 24 24" aria-hidden="true">${visibilityIcon(true)}</svg>` : '<img class="figma-icon" src="assets/figma/bullet-hide.svg" width="20" height="20" alt="" aria-hidden="true" />', hidden ? "Show bullet" : "Hide bullet"),
+      ].join("") : ""}
       ${moveTargets(node.id).length ? `<button type="button" class="quiet compact" data-action="move-to" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>${node.type === "bullet" ? "Move to another job…" : node.type === "transaction" ? "Move group…" : ["experience", "education"].includes(node.type) ? "Move to another section…" : "Move to…"}</button>` : ""}
       ${node.type === "bullet" && source?.parent?.type === "experience" ? `<button type="button" class="quiet compact" data-action="group-bullet" data-node-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10m3 0 3 3-3 3"/></svg>Move into transaction experience</button>` : ""}
       ${allowDelete ? `<button type="button" class="quiet compact danger" data-action="remove" data-node-id="${id}" aria-label="Delete ${escapedTarget}">${node.type === "bullet" ? '<img class="figma-icon" src="assets/figma/menu-delete.svg" width="20" height="20" alt="" aria-hidden="true" />' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>'}${Array.isArray(node.entries) ? "Delete section" : node.type === "bullet" ? "Delete bullet" : "Delete item"}</button>` : ""}
@@ -590,7 +605,7 @@ function educationEditor(entry) {
   return editorDisclosure(entry, `
     <div class="field-grid two">${fieldControl(entry, "organization", "School")}${fieldControl(entry, "location", "Location")}${fieldControl(entry, "degree", "Degree")}${fieldControl(entry, "date", "Graduation")}${fieldControl(entry, "gpa", "GPA")}</div>
     <div class="detail-list">${entry.details.map(labeledEditor).join("")}</div>
-    <button type="button" class="secondary compact" data-action="add-detail" data-node-id="${escapeHtml(entry.id)}">Add detail</button>
+    <button type="button" class="secondary compact" data-action="add-detail" data-node-id="${escapeHtml(entry.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add detail</button>
   `, { label: entry.organization || "New education entry" });
 }
 
@@ -948,10 +963,12 @@ function sizeLibraryPreview() {
   const paper = $("#library-preview-paper"), stage = $("#library-preview-stage");
   const actualSize = $("#library-preview-zoom").getAttribute("aria-pressed") === "true";
   paper.style.zoom = "1";
-  if (actualSize) return;
-  const style = getComputedStyle(stage);
-  const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  paper.style.zoom = String(Math.max(.1, width / paper.offsetWidth));
+  if (!actualSize) {
+    const style = getComputedStyle(stage);
+    const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    paper.style.zoom = String(Math.max(.1, width / paper.offsetWidth));
+  }
+  markFullLines(paper);
 }
 
 function openLibraryPreview(resume, invoker) {
@@ -1335,7 +1352,15 @@ function sizeTemplateGallery() {
     const scale = paper.parentElement.clientWidth / paper.offsetWidth;
     paper.style.zoom = String(Math.max(.05, scale));
     paper.parentElement.style.aspectRatio = `${paper.offsetWidth} / ${paper.offsetHeight}`;
+    markFullLines(paper);
   }
+}
+
+// Every rendered resume bullet goes through the full-line rule (bullet-layout.mjs): measured at its natural layout,
+// then marked so a near-full justified last line is drawn flush, as in the PDF. Re-run after any render, edit, zoom
+// or font load; the measurement never depends on the mark.
+function markFullLines(root) {
+  for (const text of $$(".resume-bullet .bullet-text", root)) markFullLine(text, bootstrap.marginPolicy);
 }
 
 let workspaceTransition = null;
@@ -1880,6 +1905,7 @@ function resumePreviewMarkup(resume, design) {
 }
 
 function renderPreview() {
+  if (fitFlow?.state === "review") endFitFlow();
   const writingSelection = pageEditor?.bookmark();
   activeDesign = resolveDesign(bootstrap.template, resumePresentation());
   els.preview.dataset.resumeId = store.current().id;
@@ -1921,7 +1947,8 @@ function updatePreviewRefineControls() {
   const selectedBullet = module?.matches(".resume-bullet");
   $("#preview-refine").hidden = !selectedBullet || !bootstrap.ai.configured;
   $("#preview-fit-margin").hidden = !selectedBullet || !bootstrap.ai.configured;
-  $("#selection-fit").hidden = $("#preview-fit-margin").hidden;
+  if (fitFlow && fitFlow.nodeId !== selectedPreviewNodeId) endFitFlow();
+  syncFitControls();
   if (!$("#preview-refine-tools").hidden) positionRefineTools();
   $(".preview-header")?.classList.toggle("has-preview-selection", Boolean(module));
 }
@@ -1978,7 +2005,7 @@ function clearPreviewSelection() {
   selectedPreviewLine = null;
   selectedPreviewWord = null;
   previewPointerPosition = null;
-  $("#preview-refine-tools").hidden = true;
+  hideRefineTools();
   pageEditor?.reset();
   syncPreviewSelection();
 }
@@ -1987,23 +2014,35 @@ function positionRefineTools() {
   if (workspaceTransition?.tracksPreview) return;
   const tools = $("#preview-refine-tools"), module = selectedPreviewModule();
   if (tools.hidden) return;
-  if (!module?.matches(".resume-bullet") || !module.getClientRects().length) { tools.hidden = true; return; }
+  if (!module?.matches(".resume-bullet") || !module.getClientRects().length) { hideRefineTools(); return; }
   const rect = module.getBoundingClientRect();
   const pane = $("#preview-pane").getBoundingClientRect();
   const left = Math.max(8, pane.left + 8), right = Math.min(window.innerWidth, pane.right) - 8;
-  tools.style.maxWidth = `${Math.max(0, right - left)}px`;
+  const paper = els.preview.getBoundingClientRect();
+  // A Fit card is at most 440 px, narrower still when that lets it sit beside the paper.
+  const beside = Math.max(right - paper.right - 8, paper.left - 8 - left);
+  tools.style.maxWidth = `${Math.max(0, fitFlow ? Math.min(440, beside >= 320 ? beside : right - left) : right - left)}px`;
   const width = tools.offsetWidth, height = tools.offsetHeight;
   // Beside the paper, level with the bullet, when there is room (right, then left); otherwise directly under the bullet.
-  const paper = els.preview.getBoundingClientRect();
   const paneTop = Math.max(0, pane.top), paneBottom = Math.min(window.innerHeight, pane.bottom);
   const side = paper.right + 8 + width <= right ? paper.right + 8 : paper.left - 8 - width >= left ? paper.left - 8 - width : null;
   const x = side ?? Math.max(left, Math.min(rect.left, right - width));
-  const top = side === null ? rect.bottom + 8 : Math.max(paneTop + 8, Math.min(rect.top, paneBottom - 8 - height));
-  // Never flip above the selection. The preview-header action remains available when space runs out.
+  let top = side === null ? rect.bottom + 8 : Math.max(paneTop + 8, Math.min(rect.top, paneBottom - 8 - height));
   if (rect.bottom < paneTop || rect.top > paneBottom || top + height > paneBottom - 8) {
-    if (tools.contains(document.activeElement)) module.focus({ preventScroll: true });
-    tools.hidden = true;
-    return;
+    if (!fitFlow) {
+      // The menu never flips above the selection; the preview-header actions remain when space runs out.
+      if (tools.contains(document.activeElement)) module.focus({ preventScroll: true });
+      hideRefineTools();
+      return;
+    }
+    // The Fit card is an approval bar and never hides: scroll the paper to make room under the bullet,
+    // then, as the last resort, sit above it.
+    const stage = els.preview.closest(".paper-stage"), room = top + height - (paneBottom - 8);
+    if (side === null && rect.top >= paneTop && room > 0 && stage && stage.scrollTop + stage.clientHeight < stage.scrollHeight - 1) {
+      stage.scrollBy({ top: room, behavior: "instant" });
+      return;
+    }
+    if (side === null) top = rect.top - 8 - height >= paneTop + 8 ? rect.top - 8 - height : Math.max(paneTop + 8, paneBottom - 8 - height);
   }
   tools.style.left = `${x}px`;
   tools.style.top = `${top}px`;
@@ -2011,10 +2050,244 @@ function positionRefineTools() {
 
 function showRefineTools() {
   if (previewEditing || !selectedPreviewModule()?.matches(".resume-bullet")) return;
-  $("#selection-refine").hidden = !bootstrap.ai.configured;
-  $("#selection-fit").hidden = $("#preview-fit-margin").hidden;
+  syncFitControls();
   $("#preview-refine-tools").hidden = false;
   positionRefineTools();
+}
+
+function hideRefineTools() {
+  $("#preview-refine-tools").hidden = true;
+  endFitFlow();
+}
+
+// Fit line runs in the selection toolbar. The suggestion is previewed by re-rendering only that bullet
+// on the paper; the store, storage and server see nothing until Keep, which commits one undoable edit.
+// The engine fits a bullet inside a transaction group on one line only.
+function inTransaction(resume, nodeId) {
+  for (let parent = findNode(resume, nodeId)?.parent; parent; parent = findNode(resume, parent.id)?.parent) {
+    if (parent.type === "transaction") return true;
+  }
+  return false;
+}
+
+function bulletLines(node) {
+  return fixtureBulletLayout(node.text, node.formatting?.text === node.text ? node.formatting : null, node).lines || 0;
+}
+
+function syncFitControls() {
+  const tools = $("#preview-refine-tools"), state = fitFlow?.state || "";
+  if (state) tools.dataset.fit = state;
+  else delete tools.dataset.fit;
+  $("#selection-refine").hidden = Boolean(state) || !bootstrap.ai.configured;
+  $("#selection-fit").hidden = Boolean(state) || $("#preview-fit-margin").hidden;
+  $("#selection-open-section").hidden = Boolean(state);
+  $("#fit-review").hidden = !state;
+  $("#fit-cancel").hidden = state !== "loading";
+  for (const id of ["#fit-text", "#fit-keep", "#fit-discard"]) $(id).hidden = state !== "review";
+  $("#fit-note").hidden = state !== "review" || !$("#fit-note").textContent;
+  $("#fit-next").hidden = state !== "review" || fitFlow.options.length < 2;
+  for (const id of ["#fit-detail", "#fit-detail-go"]) $(id).hidden = state !== "ask";
+  // After a failed fill, one line fewer is offered as the user's own choice (the engine fits 1 or 2 lines);
+  // a bullet over 2 lines has nothing to retry.
+  const fillFailed = (state === "failed" || state === "ask") && !fitFlow.goal, shorter = fitFlow?.shorterLines;
+  const refused = fillFailed && (fitFlow.sourceLines > 2 || (fitFlow.transaction && fitFlow.sourceLines > 1));
+  $("#fit-retry").hidden = state !== "failed" || refused;
+  $("#fit-shorten").hidden = !fillFailed || fitFlow.sourceLines < 2 || ![1, 2].includes(shorter);
+  if (!$("#fit-shorten").hidden) $("#fit-shorten").textContent = `Fit on ${shorter} ${shorter === 1 ? "line" : "lines"} instead`;
+  $("#fit-more").hidden = !["review", "ask", "failed"].includes(state) || refused;
+}
+
+function setFitState(state, status) {
+  fitFlow.state = state;
+  $("#fit-status").textContent = status;
+  syncFitControls();
+  positionRefineTools();
+}
+
+// Cancel, Discard, Escape, another selection or action: the paper shows the stored bullet again.
+function endFitFlow() {
+  const flow = fitFlow;
+  if (!flow) return;
+  fitFlow = null;
+  flow.controller.abort();
+  if (flow.state === "review") {
+    const node = findNode(store.current(), flow.nodeId)?.node;
+    if (node) renderPreviewBullet(node);
+  }
+  $("#fit-status").textContent = "";
+  $("#fit-note").textContent = "";
+  $("#fit-detail").value = "";
+  syncFitControls();
+  if (!$("#preview-refine-tools").hidden) requestAnimationFrame(positionRefineTools);
+}
+
+// The detail typed in the ask state is evidence for the next request only; it is never saved into the resume.
+function fitDetail() {
+  return (fitFlow?.state === "ask" ? $("#fit-detail").value : fitFlow?.detail || "").trim();
+}
+
+function growFitDetail() {
+  const box = $("#fit-detail");
+  box.style.height = "auto";
+  box.style.height = `${box.scrollHeight}px`;
+  positionRefineTools();
+}
+
+function fittingOptions(result, node, sourceLines) {
+  const lines = result?.targetLines;
+  if (result?.fitMode !== "margin" || ![1, 2].includes(lines) || lines > sourceLines) return [];
+  return result.options.filter(option => option.layout?.fits === true
+    && marginFits(option.layout.html, lines, bootstrap.marginPolicy) && marginFits(option.layout.pdf, lines, bootstrap.marginPolicy)
+    && !(node.formatting?.runs?.length && !option.formatting)
+    && marginFits(fixtureBulletLayout(option.text, option.formatting?.text === option.text ? option.formatting : null, node), lines, bootstrap.marginPolicy));
+}
+
+async function startFitLine({ shorter = false, detail = "" } = {}) {
+  const nodeId = selectedPreviewNodeId, node = findNode(store.current(), nodeId)?.node;
+  if (node?.type !== "bullet" || !bootstrap.ai.configured || previewEditing) return;
+  endFitFlow();
+  const focusCard = $("#preview-refine-tools").contains(document.activeElement) || document.activeElement === $("#preview-fit-margin");
+  const evidenceTarget = `${store.current().id}/${nodeId}`;
+  const lines = bulletLines(node), transaction = inTransaction(store.current(), nodeId);
+  // Fit line fills the bullet's current lines (no goalLines: the server measures them); fewer lines only on request.
+  const shorterLines = transaction ? 1 : lines - 1;
+  const goalLines = shorter && lines >= 2 ? shorterLines : null;
+  const flow = fitFlow = {
+    nodeId, state: "loading", controller: new AbortController(), stateToken: store.stateToken(), sourceLines: lines, transaction, shorterLines,
+    baseNote: els.aiEvidence.dataset.target === evidenceTarget ? els.aiEvidence.value.trim() : "", detail: detail.trim(),
+    jobText: store.current().target.jobText || "", result: null, options: [], index: 0, goal: goalLines,
+  };
+  // A typed detail travels as a supporting fact, after any the user already wrote for this bullet.
+  flow.evidenceNote = [flow.baseNote, flow.detail].filter(Boolean).join("\n");
+  setFitState("loading", "Fitting this line…");
+  if (focusCard) $("#fit-cancel").focus({ preventScroll: true });
+  let failure = "No rewrite fits this line yet.", ask = false, needed = 0;
+  if (!goalLines && lines > 2) failure = "Fit line works on bullets of up to 2 lines.";
+  else if (!goalLines && transaction && lines > 1) failure = "Fit line keeps the line count. This bullet can only be fitted on 1 line.";
+  else {
+    const timeout = setTimeout(() => flow.controller.abort(new DOMException("This took too long. Try again; your bullet is unchanged.", "TimeoutError")), 45_000);
+    try {
+      const result = await api("/api/proposals", {
+        resume: store.current(), nodeId, field: "text", rewriteInstruction: REWRITE_GOALS.fit, sourceDraft: "", feedback: "",
+        evidence: flow.evidenceNote, jobText: flow.jobText, fitMode: "margin", ...(goalLines ? { goalLines } : {}),
+      }, { signal: flow.controller.signal });
+      await document.fonts?.ready;
+      if (fitFlow !== flow) return;
+      if (!stateIsCurrent(flow.stateToken)) { endFitFlow(); return; }
+      const options = fittingOptions(result, node, lines || Infinity);
+      if (options.length) {
+        Object.assign(flow, { result, options, goal: result.targetLines });
+        showFitOption(0, { start: true });
+        return;
+      }
+    } catch (error) {
+      if (fitFlow !== flow) return;
+      // A fill that nothing on the resume reaches asks for a detail; a shorter fit that misses says so;
+      // other errors (time, network, a rejected rewrite) say what went wrong.
+      if (flow.controller.signal.aborted) failure = flow.controller.signal.reason?.message || failure;
+      else if (error.code === "AI_LAYOUT_MISS") {
+        // The ask only when the server says nothing reached the line (needsDetail); a deadline miss is "could not fit".
+        ask = !goalLines && Boolean(error.details?.diagnostics?.needsDetail);
+        // Far short with nothing new to say: the server answers before any model call, with the shortfall.
+        needed = Number(error.details?.diagnostics?.neededCharacters) || 0;
+      }
+      else failure = error.message;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  if (fitFlow !== flow) return;
+  if (ask) {
+    const limit = Number(bootstrap.template.limits.maxEvidenceChars) || 2000;
+    $("#fit-detail").maxLength = Math.max(1, limit - (flow.baseNote ? flow.baseNote.length + 1 : 0));
+    $("#fit-detail").value = flow.detail;
+    setFitState("ask", needed > 0
+      ? `Filling this line takes about ${Math.max(5, Math.round(needed / 5) * 5)} more characters. Add ${flow.evidenceNote ? "more detail" : "a detail"} to fill it.`
+      : "Nothing else on your resume fills this line. Add a detail to fill it.");
+    growFitDetail();
+    $("#fit-detail").focus({ preventScroll: true });
+    return;
+  }
+  setFitState("failed", failure);
+  if (focusCard || document.activeElement === document.body) {
+    const next = ["#fit-retry", "#fit-shorten"].find(id => !$(id).hidden);
+    (next ? $(next) : $(`#preview [data-draggable-node="${selectorValue(nodeId)}"]`))?.focus({ preventScroll: true });
+  }
+}
+
+function showFitOption(index, { start = false } = {}) {
+  const flow = fitFlow, option = flow?.options[index];
+  const node = option && findNode(store.current(), flow.nodeId)?.node;
+  const item = node && $(`.resume-bullet[data-draggable-node="${selectorValue(flow.nodeId)}"]`, els.preview);
+  if (!item) { endFitFlow(); return; }
+  flow.index = index;
+  selectedPreviewLine = null;
+  selectedPreviewWord = null;
+  $(":scope > .bullet-text", item).outerHTML = editableSpan({ ...node, text: option.text, formatting: option.formatting }, "text", "Resume bullet", "bullet-text");
+  markFullLines(item);
+  positionSelectedLine();
+  const lines = flow.result.targetLines, count = flow.options.length > 1 ? `${index + 1} of ${flow.options.length}` : "";
+  $("#fit-text").textContent = option.text;
+  // An assumption about what the task involves is shown, so Keep approves it knowingly.
+  const assumed = (option.additions || []).filter(item => item.basis === "inherent").map(item => item.phrase);
+  const quoted = assumed.map(phrase => `“${phrase}”`);
+  $("#fit-note").textContent = quoted.length ? `Assumes ${quoted.length > 1 ? `${quoted.slice(0, -1).join(", ")} and ${quoted.at(-1)}` : quoted[0]}.` : "";
+  $("#fit-count").textContent = count;
+  $("#fit-next").setAttribute("aria-label", `Next suggestion, ${count}`);
+  setFitState("review", lines < flow.sourceLines ? `Now fits on ${lines} ${lines === 1 ? "line" : "lines"}.` : "Now fills the line.");
+  if (start) $("#fit-keep").focus({ preventScroll: true });
+}
+
+function keepFitOption() {
+  const flow = fitFlow, option = flow?.state === "review" && flow.options[flow.index];
+  if (!option) return;
+  if (!stateIsCurrent(flow.stateToken)) {
+    endFitFlow();
+    toast("The resume changed. Nothing was applied.", "warn");
+    return;
+  }
+  fitFlow = null; // the stored edit re-renders the paper; there is no preview left to revert
+  flow.controller.abort();
+  $("#fit-status").textContent = "";
+  syncFitControls();
+  structuralChange(() => store.mutate((resume) => {
+    const target = findNode(resume, flow.nodeId).node;
+    target.text = option.text;
+    if (option.formatting) target.formatting = deepClone(option.formatting);
+    else delete target.formatting;
+    target.fitMode = "lines";
+    target.targetLines = flow.result.targetLines;
+  }, { versionLabel: "Fit line" }), { focusSelector: `#preview [data-draggable-node="${selectorValue(flow.nodeId)}"]` });
+}
+
+function discardFit() {
+  endFitFlow();
+  $("#selection-fit").focus({ preventScroll: true });
+}
+
+// More options: the dialog in its fit mode, listing these suggestions (or drafting afresh after a failure).
+function openFitOptions() {
+  const flow = fitFlow;
+  if (!flow || flow.state === "loading") return;
+  const evidenceTarget = `${store.current().id}/${flow.nodeId}`;
+  // A typed detail goes into the dialog's Supporting facts.
+  const detail = fitDetail();
+  if (detail) {
+    els.aiEvidence.dataset.target = evidenceTarget;
+    els.aiEvidence.value = [flow.baseNote, detail].filter(Boolean).join("\n");
+    evidenceInputVersion++;
+  }
+  hideRefineTools();
+  const evidence = els.aiEvidence.dataset.target === evidenceTarget ? els.aiEvidence.value.trim() : "";
+  const reuse = flow.options.length > 0 && stateIsCurrent(flow.stateToken) && evidence === flow.evidenceNote;
+  openBulletCoach(flow.nodeId, { fillMargin: true, generate: !reuse, goalLines: flow.goal });
+  if (!reuse || !$("#bullet-copilot").open) return;
+  proposalBundle = { ...flow.result, options: flow.options, type: "bullet", fitMode: "margin", targetLines: flow.result.targetLines, targetCharacters: undefined,
+    evidenceNote: evidence, evidenceVersion: evidenceInputVersion, jobText: flow.jobText, stateToken: flow.stateToken };
+  for (const option of proposalBundle.options) { option.verifiedText = option.text; measureProposalOption(option); option.prompt = REWRITE_GOALS.fit; option.promptLabel = ""; }
+  proposalBundle.activeOptionId = proposalBundle.options[0].id;
+  renderProposals();
+  setStatus(els.aiState, "Review a rewrite, then Apply.", "ok");
 }
 
 function selectionTextElement(node) {
@@ -2025,7 +2298,7 @@ function syncNativePreviewSelection() {
   const selection = document.getSelection();
   if (!selection?.rangeCount || selection.isCollapsed) return;
   const text = selectionTextElement(selection.anchorNode);
-  if (!text || text !== selectionTextElement(selection.focusNode)) { $("#preview-refine-tools").hidden = true; return; }
+  if (!text || text !== selectionTextElement(selection.focusNode)) { hideRefineTools(); return; }
   selectPreviewNode(text.dataset.nodeId);
   if (!text.isContentEditable) {
     const range = selection.getRangeAt(0), prefix = range.cloneRange();
@@ -2053,7 +2326,7 @@ function refineSelectedBullet({ fillMargin = false } = {}) {
   }
   const nodeId = selectedPreviewNodeId;
   if (findNode(store.current(), nodeId)?.node.type !== "bullet") return;
-  $("#preview-refine-tools").hidden = true;
+  hideRefineTools();
   openBulletCoach(nodeId, { fillMargin });
   proposalReturnFocus = `#preview [data-draggable-node="${selectorValue(nodeId)}"]`;
 }
@@ -2170,6 +2443,7 @@ function measureFit() {
     return;
   }
   fitMeasurementPending = false;
+  markFullLines(els.preview);
   const styles = getComputedStyle(els.preview);
   const scale = paperRect.height / Math.max(1, els.preview.offsetHeight);
   const boundary = paperRect.bottom - (parseFloat(styles.paddingBottom || 0) * scale);
@@ -4269,6 +4543,10 @@ function updatePreviewScale() {
   const scale = measurementOnly ? 1 : previewZoom === "fit" ? fitScale : previewZoom === "width" ? Math.min(1.5, availableWidth / logicalWidth) : Number(previewZoom);
   const scaledOverview = scale < 1;
   els.preview.style.zoom = String(scale);
+  if (scale !== fullLineScale) {
+    fullLineScale = scale;
+    scheduleFitCheck(); // a new zoom re-measures the full lines
+  }
   els.preview.style.setProperty("--preview-outline-width", `${2 / (scale || 1)}px`);
   $("#preview-zoom").value = previewZoom;
   els.preview.classList.toggle("is-fit-overview", scaledOverview && !previewEditing);
@@ -4310,7 +4588,7 @@ function setPreviewEditing(editing, { restoreWorkspace = true } = {}) {
   $(editing ? "#page-zoom-tools" : ".preview-actions").append($(".preview-zoom"));
   for (const menu of $$(".page-toolbar-menu")) menu.open = false;
   pageEditor?.reset();
-  $("#preview-refine-tools").hidden = true;
+  hideRefineTools();
   if (editing) selectWorkspaceMode("preview");
   else {
     if (restoreWorkspace) selectWorkspaceMode(previewReturnMode);
@@ -4323,7 +4601,7 @@ function setPreviewEditing(editing, { restoreWorkspace = true } = {}) {
 function selectWorkspaceMode(mode, { focus = false } = {}) {
   if (!["editor", "preview", "inspector"].includes(mode)) return;
   // Contextual actions can reopen a pane before its outgoing animation finishes.
-  if (document.body.dataset.workspaceMode !== mode) { workspaceTransition?.skipTransition(); dismissStaleToast(); }
+  if (document.body.dataset.workspaceMode !== mode) { workspaceTransition?.skipTransition(); dismissStaleToast(); endFitFlow(); }
   if (previewEditing && mode !== "preview") setPreviewEditing(false, { restoreWorkspace: false });
   document.body.dataset.workspaceMode = mode;
   const tool = WRITING_TABS.find(id => !$(`#panel-${id}`).hidden) || "content";
@@ -4463,15 +4741,20 @@ function proposalFitStatus(count, target, unit) {
   return { exact, count, target, unit, text: `${count} of ${target} ${target === 1 ? unit.replace(/s$/, "") : unit} — ${guidance}` };
 }
 
+// Measures text as a bullet in the off-screen line-fit fixture: the page font and width, unscaled.
+function fixtureBulletLayout(text, formatting, node) {
+  measureBulletLines(text, node?.level || 0);
+  const element = $(".bullet-text", lineFitFixture);
+  element.innerHTML = renderInlineFormat({ text, formatting });
+  element.style.textAlign = formatting?.align || node?.formatting?.align || "";
+  return markFullLine(element, bootstrap.marginPolicy);
+}
+
 function measureProposalOption(option, text = option.text) {
   if (proposalBundle?.fitMode === "margin") {
     const node = findNode(store.current(), proposalBundle.nodeId)?.node;
-    measureBulletLines(text, node?.level || 0);
-    const element = $(".bullet-text", lineFitFixture);
     const formatting = option.formatting?.text === text ? option.formatting : null;
-    element.innerHTML = renderInlineFormat({ text, formatting });
-    element.style.textAlign = formatting?.align || node?.formatting?.align || "";
-    const layout = measureBulletLayout(element);
+    const layout = fixtureBulletLayout(text, formatting, node);
     const changedFormatting = Boolean(node?.formatting?.runs?.length && !formatting);
     const exact = !changedFormatting && !option.rendererRejected && marginFits(layout, proposalBundle.targetLines, bootstrap.marginPolicy);
     option.exactFit = exact;
@@ -4811,9 +5094,10 @@ function renderProposals() {
 }
 
 // One bullet is one /api/proposals call (~5k tokens), not a full Coach turn (~25k, three calls).
-function openBulletCoach(nodeId, { fillMargin = false, generate = true } = {}) {
+function openBulletCoach(nodeId, { fillMargin = false, generate = true, goalLines = null } = {}) {
   const node = findNode(store.current(), nodeId)?.node;
   if (node?.type !== "bullet" || proposalController || proposalValidationController) return;
+  marginGoalLines = goalLines;
   const evidenceTarget = `${store.current().id}/${nodeId}`;
   if (els.aiEvidence.dataset.target !== evidenceTarget) {
     els.aiEvidence.value = "";
@@ -5135,6 +5419,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
   const targetCharacters = fitMode === "characters"
     ? clamp(Number(els.aiCharacterTarget?.value) || aiFitSettings(nodeId).targetCharacters, 1, Number(bootstrap.template.limits.maxProposalChars) || 500)
     : undefined;
+  const goalLines = fitMode === "margin" ? marginGoalLines : null;
   els.generateProposals.disabled = true;
   els.generateProposals.textContent = "Drafting proposals…";
   openProposalPanel({ bullet: true });
@@ -5165,6 +5450,7 @@ async function generateProposals({ rewriteInstruction = "", sourceDraft = "", fe
       jobText,
       fitMode,
       ...(fitMode === "characters" ? { targetCharacters } : { targetLines }),
+      ...(goalLines ? { goalLines } : {}),
     }, { signal: controller.signal });
     if (proposalController !== controller) return;
     if (controller.signal.aborted) throw controller.signal.reason;
@@ -6114,14 +6400,20 @@ function positionItemMenu(menu) {
     return;
   }
   // Always below the button, never flipped over it: it keeps the room under the button and scrolls inside when short.
-  menu.style.maxHeight = `${Math.max(44, innerHeight - rect.bottom - 12)}px`;
+  menu.style.maxHeight = `${Math.max(44, menuFloor(trigger) - rect.bottom - 12)}px`;
   menu.style.left = `${Math.max(8, Math.min(rect.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8))}px`;
   menu.style.top = `${rect.bottom + 4}px`;
 }
 
 // On open, scroll the page and any scrolling box around the button just enough that the menu fits below it.
+// An editor menu ends above the phone's bottom tab bar (the editor panel's bottom); other menus use the window.
+function menuFloor(trigger) {
+  return trigger.closest(".resume-library-panel, .dialog-shell, .library-preview-shell")
+    ? innerHeight : Math.min(innerHeight, els.editorPanels.getBoundingClientRect().bottom);
+}
+
 function makeRoomBelow(trigger, menu) {
-  const room = () => innerHeight - trigger.getBoundingClientRect().bottom - 12;
+  const room = () => menuFloor(trigger) - trigger.getBoundingClientRect().bottom - 12;
   menu.style.maxHeight = "";
   const height = menu.scrollHeight + 16;
   const boxes = [];
@@ -6145,6 +6437,9 @@ async function handleEditorAction(event) {
     const menu = button.nextElementSibling;
     if (menu.matches(":popover-open")) menu.hidePopover();
     else {
+      // An open bullet already shows its editor: its menu leaves out Edit bullet.
+      const edit = $('[data-action="edit-bullet"]', menu);
+      if (edit) edit.hidden = Boolean(button.closest("[data-draggable-node]")?.querySelector(":scope > details")?.open);
       menu.showPopover({ source: button });
       makeRoomBelow(button, menu);
       positionItemMenu(menu);
@@ -6165,23 +6460,25 @@ async function handleEditorAction(event) {
       ? (input.innerText || input.textContent || "").replace(/\u00a0/g, " ").replace(/[\r\n]/g, " ") : node.text;
     const label = `Copy bullet: ${editorNodeLabel(node)}`;
     const glyph = '<img class="figma-icon" src="assets/figma/bullet-copy.svg" width="18" height="18" alt="" aria-hidden="true" />';
-    clearTimeout(button.copyFeedbackTimer); delete button.dataset.copied;
-    button.innerHTML = glyph; button.setAttribute("aria-label", label); button.title = "Copy bullet";
+    // A menu item keeps its text; the row's icon button shows "copied" in place.
+    const icon = button.matches(".icon-button") ? button : document.createElement("button");
+    clearTimeout(icon.copyFeedbackTimer); delete icon.dataset.copied;
+    icon.innerHTML = glyph; icon.setAttribute("aria-label", label); icon.title = "Copy bullet";
     button.dataset.copyPending = "true"; button.setAttribute("aria-busy", "true");
     try {
       await navigator.clipboard.writeText(text);
-      button.dataset.copied = "true";
-      button.innerHTML = '<img class="figma-icon" src="assets/figma/bullet-copied.svg" width="18" height="18" alt="" aria-hidden="true" />';
-      button.setAttribute("aria-label", "Bullet copied"); button.title = "Bullet copied";
+      icon.dataset.copied = "true";
+      icon.innerHTML = '<img class="figma-icon" src="assets/figma/bullet-copied.svg" width="18" height="18" alt="" aria-hidden="true" />';
+      icon.setAttribute("aria-label", "Bullet copied"); icon.title = "Bullet copied";
       toast("Bullet copied.", "ok");
-      clearTimeout(button.copyFeedbackTimer);
-      button.copyFeedbackTimer = setTimeout(() => {
-        delete button.dataset.copied;
-        button.innerHTML = glyph; button.setAttribute("aria-label", label); button.title = "Copy bullet";
+      clearTimeout(icon.copyFeedbackTimer);
+      icon.copyFeedbackTimer = setTimeout(() => {
+        delete icon.dataset.copied;
+        icon.innerHTML = glyph; icon.setAttribute("aria-label", label); icon.title = "Copy bullet";
       }, 1600);
     } catch {
-      clearTimeout(button.copyFeedbackTimer); delete button.dataset.copied;
-      button.innerHTML = glyph; button.setAttribute("aria-label", label); button.title = "Copy bullet";
+      clearTimeout(icon.copyFeedbackTimer); delete icon.dataset.copied;
+      icon.innerHTML = glyph; icon.setAttribute("aria-label", label); icon.title = "Copy bullet";
       toast("The bullet could not be copied. Try again or select the text to copy it.", "error");
     } finally {
       delete button.dataset.copyPending; button.removeAttribute("aria-busy");
@@ -7628,18 +7925,51 @@ function bindStaticEvents() {
     positionSelectedLine();
   });
   $("#preview-refine").addEventListener("click", () => refineSelectedBullet());
-  $("#preview-fit-margin").addEventListener("click", () => refineSelectedBullet({ fillMargin: true }));
+  $("#preview-fit-margin").addEventListener("click", () => {
+    // The header fallback uses the toolbar flow too, after scrolling the bullet into view.
+    if ($("#preview-refine-tools").hidden && !previewEditing) {
+      selectedPreviewModule()?.scrollIntoView({ block: "center", behavior: "instant" });
+      showRefineTools();
+    }
+    if ($("#preview-refine-tools").hidden) refineSelectedBullet({ fillMargin: true });
+    else startFitLine();
+  });
   $("#selection-refine").addEventListener("click", () => refineSelectedBullet());
-  $("#selection-fit").addEventListener("click", () => refineSelectedBullet({ fillMargin: true }));
-  $("#selection-open-section").addEventListener("click", () => { $("#preview-refine-tools").hidden = true; focusField(selectedPreviewNodeId, "text"); });
+  $("#selection-fit").addEventListener("click", () => startFitLine());
+  $("#selection-open-section").addEventListener("click", () => { hideRefineTools(); focusField(selectedPreviewNodeId, "text"); });
+  $("#fit-cancel").addEventListener("click", discardFit);
+  $("#fit-discard").addEventListener("click", discardFit);
+  $("#fit-keep").addEventListener("click", keepFitOption);
+  $("#fit-next").addEventListener("click", () => showFitOption((fitFlow.index + 1) % fitFlow.options.length));
+  $("#fit-retry").addEventListener("click", () => startFitLine({ shorter: Boolean(fitFlow?.goal), detail: fitDetail() }));
+  $("#fit-shorten").addEventListener("click", () => startFitLine({ shorter: true, detail: fitDetail() }));
+  $("#fit-detail-go").addEventListener("click", () => startFitLine({ detail: fitDetail() }));
+  $("#fit-detail").addEventListener("input", growFitDetail);
+  $("#fit-detail").addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    $("#fit-detail-go").click();
+  });
+  $("#fit-more").addEventListener("click", openFitOptions);
   document.addEventListener("selectionchange", syncNativePreviewSelection);
+  // A previewed suggestion reverts as soon as anything outside its card is pressed or focused.
+  for (const type of ["pointerdown", "focusin"]) {
+    document.addEventListener(type, event => {
+      if (fitFlow?.state === "review" && !event.target.closest?.("#preview-refine-tools")) endFitFlow();
+    }, true);
+  }
   document.addEventListener("pointerdown", event => {
-    if (!event.target.closest("#preview, #preview-refine-tools")) $("#preview-refine-tools").hidden = true;
+    if (!event.target.closest("#preview, #preview-refine-tools")) hideRefineTools();
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !$("#preview-refine-tools").hidden) {
       const restore = $("#preview-refine-tools").contains(document.activeElement);
-      $("#preview-refine-tools").hidden = true;
+      if (fitFlow) {
+        endFitFlow();
+        if (restore) $("#selection-fit").focus({ preventScroll: true });
+        return;
+      }
+      hideRefineTools();
       if (restore) selectedPreviewModule()?.focus({ preventScroll: true });
     }
   });
@@ -8703,6 +9033,8 @@ export async function init() {
     applyResumePresentation();
     document.fonts?.ready.then(() => { syncAiLineTarget(); scheduleFitCheck(); });
     document.fonts?.addEventListener?.("loadingdone", scheduleFitCheck);
+    // The library preview and the template gallery re-measure their full lines once a font arrives, as the paper does.
+    document.fonts?.addEventListener?.("loadingdone", () => { sizeLibraryPreview(); sizeTemplateGallery(); });
     if (!store.recovery) {
       resumeLibraryTab = libraryKind(store.current());
       renderResumeLibrary();

@@ -1,0 +1,1219 @@
+diff --git a/ai_service.py b/ai_service.py
+--- a/ai_service.py
++++ b/ai_service.py
+@@ -7,2 +7,3 @@
+ from decimal import Decimal
++from collections import Counter
+ from difflib import SequenceMatcher
+@@ -10,4 +11,5 @@
+ import hmac
+-import http.client
++from io import BytesIO
+ from itertools import product
++import http.client
+ import json
+@@ -26,5 +28,6 @@
+
+-from document_io import bullet_line_count, import_text, separate_imported_locations
++from document_io import bullet_line_count, bullet_pdf_layout, import_text, separate_imported_locations
+ from resume_import import REVIEW_TITLE, TRANSACTION_HEADING, heading_kind, heading_title
+-from line_refine import POLICY as MARGIN_POLICY, source_layout, measure_candidate, _in_transaction
++from line_refine import POLICY as MARGIN_POLICY, fits_margin, source_layout, measure_candidate, rewrite_node, stretches, _in_transaction
++from reportlab.pdfbase import pdfmetrics
+ from resume_vision import renderer_status
+@@ -53,2 +56,3 @@
+     new_id,
++    normalize_bullet_formatting,
+     parse_job,
+@@ -252,3 +256,3 @@
+ class AIError(Exception):
+-    def __init__(self, code: str, message: str, status: int = 502):
++    def __init__(self, code: str, message: str, status: int = 502, diagnostics: dict | None = None):
+         super().__init__(message)
+@@ -256,2 +260,3 @@
+         self.status = status
++        self.diagnostics = diagnostics  # measurements only: never prompt text, keys or headers
+
+@@ -551,10 +556,9 @@
+ )
+-MARGIN_PHRASE_VARIANT_SCHEMA = strict_object({
+-    "phrase": {"type": "string", "minLength": 1, "maxLength": 100},
+-    "alternatives": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 100},
+-                     "minItems": 1, "maxItems": 3},
+-})
++# Fit line fills declare every phrase the bullet does not state, with where it comes from.
++MARGIN_ADDITION_BASES = ("entry", "resume", "inherent", "detail")
++MARGIN_ADDITION_SCHEMA = strict_object({"phrase": {"type": "string", "minLength": 1, "maxLength": 160},
++                                        "basis": {"type": "string", "enum": list(MARGIN_ADDITION_BASES)}})
+ MARGIN_OPTION_SCHEMA = strict_object({
+     **deepcopy(OPTION_SCHEMA["properties"]),
+-    "phrase_variants": {"type": "array", "items": MARGIN_PHRASE_VARIANT_SCHEMA, "maxItems": 4},
++    "additions": {"type": "array", "items": MARGIN_ADDITION_SCHEMA, "maxItems": 6},
+ })
+@@ -565,4 +569,60 @@
+ MARGIN_REWRITE_SCHEMA = deepcopy(REWRITE_SCHEMA)
+-MARGIN_REWRITE_SCHEMA["properties"]["options"] = {"type": "array", "items": MARGIN_OPTION_SCHEMA, "minItems": 1, "maxItems": 2}
++MARGIN_OPTIONS = 3  # Fit line's first stage: three bases, measured; the closest is then tuned at its last line.
++MARGIN_REWRITE_SCHEMA["properties"]["options"] = {"type": "array", "items": MARGIN_OPTION_SCHEMA, "minItems": 0, "maxItems": MARGIN_OPTIONS}
+ MARGIN_REWRITE_SCHEMA["properties"]["questions"] = {"type": "array", "items": QUESTION_SCHEMA, "maxItems": 1}
++# An empty options list says nothing true fills the line; needs_detail names what is missing.
++MARGIN_REWRITE_SCHEMA["properties"]["needs_detail"] = {"type": "string", "maxLength": 200}
++MARGIN_REWRITE_SCHEMA["required"] = list(MARGIN_REWRITE_SCHEMA["properties"])
++# Fit line never asks the model for a length: it returns the bullet cut into fixed text and sites with true
++# alternatives; the engine combines, measures and picks, and a small proofread call gates what it returns.
++MARGIN_SITE_LIMIT, MARGIN_HTML_CHECKS, MARGIN_PROOFREAD, MARGIN_REACH_TOLERANCE_PT = 8, 6, 5, 20
++MARGIN_PREFERRED_GAP_PT = (1, 15)  # inside the window, a last-line gap away from its edges reads best
++# Tool and software names an addition may not bring in on its own (resume_core.TOOLS adds methods, not software).
++MARGIN_SOFTWARE = ("Excel", "PowerPoint", "Outlook", "Bloomberg", "Capital IQ", "FactSet", "PitchBook", "Python", "SQL",
++                   "Tableau", "VBA", "Argus", "Power BI", "Alteryx")
++# With a detail, Fit line first writes the detail into the bullet where it belongs (no length asked), then fits that.
++MARGIN_DETAIL_SCHEMA = strict_object({"text": {"type": "string", "maxLength": 500}})
++MARGIN_DETAIL_INSTRUCTIONS = (
++    "\nFor add_detail_to_bullet: rewrite current_text so it includes detail, the user's supporting fact, where it "
++    "belongs in the sentence: beside the words it describes (a tool or source next to the verb it belongs to, a method "
++    "next to the action), never added after the bullet's last word. Keep every fact, number, name and noun of "
++    "current_text; add nothing that neither current_text nor detail states. Write naturally: there is no length target. "
++    "prior_attempt, when present, says what was wrong with your previous text; fix exactly that. Return the sentence as text.")
++MARGIN_ALTERNATIVE_BASES = ("same", "detail", "entry", "resume", "inherent")
++MARGIN_SEGMENTS_SCHEMA = strict_object({
++    "segments": {"type": "array", "minItems": 1, "maxItems": 40, "items": strict_object({
++        "text": {"type": "string", "maxLength": 300},
++        "alternatives": {"type": "array", "maxItems": 3, "items": strict_object({
++            "text": {"type": "string", "maxLength": 120},
++            "basis": {"type": "string", "enum": list(MARGIN_ALTERNATIVE_BASES)}})}})},
++    "needs_detail": {"type": "string", "maxLength": 200}})
++MARGIN_PROOFREAD_SCHEMA = strict_object({"verdicts": {"type": "array", "maxItems": MARGIN_PROOFREAD, "items": strict_object({
++    "index": {"type": "integer"}, "pass": {"type": "boolean"}, "reason": {"type": "string", "maxLength": 200}})}})
++MARGIN_PROOFREAD_POLICY = (
++    "You proofread rewritten resume bullets. source is the original bullet; each candidate is a rewrite with the "
++    "additions it makes. A candidate passes only if all three hold. 1. It is grammatical: subject and verb agree, "
++    "singular and plural agree, articles are right, and the verbs of a list are parallel. 2. It says nothing that the "
++    "source and its listed additions do not, including an implied sequence, timing or cause (such as 'then', 'went on "
++    "to', 'later', 'as a result'). 3. It reads like a resume bullet: no filler, no padding, no restated role and nothing "
++    "the bullet already says. 4. Each added phrase sits directly beside the words it describes (a source or tool next to "
++    "the verb it belongs to), is not appended at the end where it attaches to the wrong words, and the sentence still "
++    "means what the source means. These fail, as patterns, not as exact words: an audience or setting the source does not "
++    "state (such as 'with the deal team'); the employer or a place (such as 'at' the firm's name); a second tool beside "
++    "the one the bullet uses (such as 'Excel and PowerPoint'); a restated company, client or sector (such as 'of the "
++    "company' or 'in the industrials sector'); a changed preposition or a renamed term (such as 'in a client meeting' "
++    "becoming 'for a client meeting', or 'occupancy' becoming 'occupancy-level'); a dropped 'and' in a list; verbs of a "
++    "list that are no longer parallel. Pass a candidate only when you have no criticism of it at all; any criticism, "
++    "however small, is a fail. Return one verdict per candidate by its index, with the reason in a few words when it "
++    "fails.")
++# A shorten must leave words out, so its proofread fails only what changes or breaks the bullet.
++MARGIN_SHORTEN_PROOFREAD_POLICY = (
++    "You proofread shortened resume bullets. source is the original bullet; each candidate is a shorter version of it. "
++    "A candidate fails only if one of these holds. 1. It is ungrammatical: subject and verb disagree, singular and plural "
++    "disagree, an article is wrong, a list is broken, or the verbs of a list are not parallel. 2. It says or implies "
++    "anything the source does not, including a sequence, timing or cause (such as 'then' or 'as a result'). 3. It "
++    "changes a number or a named term (a term replaced or reworded, such as 'borrowers' becoming 'clients'). 4. It no "
++    "longer states the bullet's action and its result. Leaving out an article, a qualifier (such as 'annual' or "
++    "'first-round') or one item of a list is allowed and is not a criticism: a shorter bullet must leave words out. "
++    "Pass every candidate that has none of the four problems. Return one verdict per candidate by its index, with the "
++    "reason in a few words when it fails.")
+ COACH_SCHEMA = strict_object({"reply": {"type": "string", "maxLength": 6000}})
+@@ -1914,2 +1974,9 @@
+     return re.sub(r"\W+", " ", text.lower()).strip()
++
++
++# A unit attached to the number counts when no letter follows it ("60m", "$2bn", "$12mm", "1.5x EBITDA"); spaced,
++# only "bn", "mm" and the unit words count ("2 bn", "60 million"). "60 members", "60 M&A deals", "5 x 3",
++# "60 millionaires" and "Q4" are plain numbers.
++_NUMBER = re.compile(r"[$€£]?\s*\d[\d,.]*(?:(?:bn|mm|[kmbx])(?![a-z])|\s+(?:bn|mm)\b|\s*(?:%|\+)"
++                     r"|\s*(?:million|billion|thousand)\b)?", re.I)
+
+@@ -1917,7 +1984,8 @@
+ def _number_tokens(text: str) -> set[str]:
++    """Each number's value: bn and billion read as b, mm and million as m."""
+     tokens = set()
+-    pattern = r"[$€£]?\s*\d[\d,.]*(?:\s*(?:%|million|billion|thousand|[kmbx]|\+))?"
+-    for match in re.findall(pattern, text, re.I):
++    for match in _NUMBER.findall(text):
+         value = re.sub(r"[\s,]", "", match.lower()).rstrip(".,")
+         value = value.replace("million", "m").replace("billion", "b").replace("thousand", "k")
++        value = re.sub(r"bn$", "b", re.sub(r"mm$", "m", value))
+         tokens.add(value)
+@@ -2105,105 +2173,425 @@
+
+-def _closest_margin_feedback(feedback: list[dict], target_lines: int, available_width: float) -> list[dict]:
+-    midpoint = (MARGIN_POLICY["minGapPt"] + MARGIN_POLICY["maxGapPt"]) / 2
+-    ranked = []
+-    seen = set()
+-    for item in feedback:
+-        if not isinstance(item, dict) or not isinstance(item.get("text"), str):
+-            continue
+-        normalized = _normal(item["text"])
+-        if normalized in seen:
+-            continue
+-        seen.add(normalized)
+-        measurements = []
+-        for renderer in ("pdf", "html"):
+-            layout = item.get(renderer)
+-            if not isinstance(layout, dict):
+-                continue
+-            lines, gap = layout.get("lines"), layout.get("lastLineGapPt")
+-            if type(lines) is not int or type(gap) not in (int, float) or not (float("-inf") < gap < float("inf")):
+-                continue
+-            measurements.append((renderer, layout, lines, gap))
+-        if not measurements:
+-            continue
+-        renderer, layout, lines, gap = max(
+-            measurements,
+-            key=lambda measured: (abs(measured[2] - target_lines), abs(measured[3] - midpoint)),
+-        )
+-        measured_advance = layout.get("lastLineAdvancePt")
+-        if type(measured_advance) not in (int, float) or measured_advance <= 0:
+-            measured_advance = available_width - gap
+-        total_advance = available_width * (lines - 1) + measured_advance
+-        target_advance = available_width * target_lines - midpoint
+-        calibrated = max(1, min(TEMPLATE_SPEC["limits"]["maxProposalChars"],
+-                                round(len(item["text"]) * target_advance / max(1, total_advance))))
+-        if lines != target_lines:
+-            direction = "longer" if lines < target_lines else "shorter"
+-            correction = f"Use exactly {target_lines} line{'s' if target_lines != 1 else ''}; this rendered as {lines}. Make it naturally {direction}."
++def _margin_budget(resume: dict, node_id: str, target_lines: int) -> tuple[int, float]:
++    """The counted target: how many characters of this bullet's own words fill target_lines in the
++    export font (the longest word run that still fits), and the measured width of one character."""
++    probe = deepcopy(resume)
++    node, _ = find_node(probe, node_id)
++    node.pop("formatting", None)
++    words = node.get("text", "").split() or ["x"]
++    pool = words * (1 + 260 * target_lines // max(1, len(" ".join(words))))
++
++    def measure(count):
++        node["text"] = " ".join(pool[:count])
++        return bullet_pdf_layout(probe, node_id)
++
++    low, high = 1, len(pool)
++    while low < high:
++        middle = (low + high + 1) // 2
++        layout = measure(middle)
++        if layout.get("measurable") and layout["lines"] <= target_lines and not layout.get("horizontalOverflow"):
++            low = middle
+         else:
+-            direction = "wider" if gap > midpoint else "narrower"
+-            correction = f"Keep exactly {target_lines} line{'s' if target_lines != 1 else ''}. Revise this candidate with small natural word substitutions to make it about {abs(gap - midpoint):.2f} points {direction}."
+-        ranked.append(((abs(lines - target_lines), abs(gap - midpoint)), {
+-            "candidate": item["text"],
+-            "limiting_renderer": renderer,
+-            "measured_lines": lines,
+-            "measured_final_gap_pt": round(gap, 3),
+-            "last_line_text": ((item.get("pdf") or {}).get("lastLineText", "")
+-                               if isinstance(item.get("pdf"), dict) else ""),
+-            "calibrated_approximate_characters": calibrated,
+-            "correction": correction,
+-        }))
+-    return [item for _, item in sorted(ranked, key=lambda item: item[0])[:2]]
++            high = middle - 1
++    layout = measure(low)
++    advance = layout.get("availableWidthPt", 0) * (layout.get("lines", 1) - 1) + layout.get("lastLineAdvancePt", 0)
++    return len(node["text"]), (advance / len(node["text"]) if layout.get("measurable") and advance > 0 else 5.0)
+
+
+-def _margin_text_variants(option: dict) -> list[str]:
+-    base = option["text"]
+-    variants = option.get("phrase_variants")
+-    if not isinstance(variants, list) or len(variants) > 4:
+-        raise AIError("AI_MALFORMED", "AI phrase variants did not match the rewrite contract.")
+-    spans = []
+-    for variant in variants:
+-        if not isinstance(variant, dict) or set(variant) != {"phrase", "alternatives"}:
+-            raise AIError("AI_MALFORMED", "AI phrase variants did not match the rewrite contract.")
+-        phrase, alternatives = variant["phrase"], variant["alternatives"]
+-        if (not isinstance(phrase, str) or not phrase or phrase != phrase.strip()
+-                or not isinstance(alternatives, list) or not 1 <= len(alternatives) <= 3
+-                or any(not isinstance(text, str) or not text or text != text.strip() for text in alternatives)):
+-            raise AIError("AI_MALFORMED", "AI phrase variants did not match the rewrite contract.")
+-        starts = [match.start() for match in re.finditer(re.escape(phrase), base)]
+-        if len(starts) != 1:
+-            raise AIError("AI_MALFORMED", "Each phrase variant must identify one unique phrase in its base rewrite.")
+-        start, end = starts[0], starts[0] + len(phrase)
+-        if ((start and base[start - 1].isalnum() and phrase[0].isalnum())
+-                or (end < len(base) and base[end].isalnum() and phrase[-1].isalnum())):
+-            raise AIError("AI_MALFORMED", "Phrase variants must align to word boundaries.")
+-        choices = list(dict.fromkeys([phrase, *alternatives]))
+-        spans.append((start, end, choices))
+-    spans.sort(key=lambda span: span[0])
+-    if any(left[1] > right[0] for left, right in zip(spans, spans[1:])):
+-        raise AIError("AI_MALFORMED", "Phrase variants cannot overlap.")
+-    texts = []
+-    seen = set()
+-    combinations = product(*[span[2] for span in spans]) if spans else [()]
+-    for choices in combinations:
+-        cursor = 0
+-        pieces = []
+-        for (start, end, _), replacement in zip(spans, choices):
+-            pieces.extend((base[cursor:start], replacement))
+-            cursor = end
+-        text = "".join((*pieces, base[cursor:]))
+-        if len(text) > TEMPLATE_SPEC["limits"]["maxProposalChars"]:
+-            raise AIError("AI_MALFORMED", "A complete phrase variant exceeds the safe length limit.")
+-        normalized = _normal(text)
+-        if normalized not in seen:
+-            seen.add(normalized)
+-            texts.append(text)
+-    return texts
++def _margin_contexts(resume: dict, node_id: str) -> tuple[dict, dict]:
++    """A fill's evidence beyond the bullet: its own entry (header fields, transaction group, the other bullets) and the
++    rest of the resume in compact form (skills lists, education lines, other entries as organization and role only).
++    The personal section never enters, and the whole request is masked as every AI request is (ai_privacy)."""
++    owner = activity_owner(resume, node_id) or {}
++    _, parent = find_node(resume, node_id)
++
++    def header(node: dict) -> dict:
++        return {key: value.strip() for key, value in node.items()
++                if isinstance(value, str) and value.strip() and key not in {"id", "type", "text"}}
++    entry = {**header(owner),
++             **({"group": parent.get("title", "")} if parent and parent is not owner and parent.get("type") == "transaction" else {}),
++             "other_bullets": [bullet["text"].strip() for bullet in visible_bullets(owner)
++                               if bullet["id"] != node_id and bullet.get("text", "").strip()]}
++    rest = {"skills": [], "education": [], "other_entries": []}
++    joined = lambda node, keys: " | ".join(value.strip() for value in (node.get(key) for key in keys) if isinstance(value, str) and value.strip())
++    for section in resume.get("sections", []):
++        if section.get("hidden") or section.get("type") == "personal":
++            continue
++        for item in section.get("entries", []):
++            if item.get("hidden") or item is owner:
++                continue
++            if item.get("type") == "labeled":
++                rest["skills"].append(joined(item, ("label", "value")))
++            elif item.get("type") == "education":
++                rest["education"].append(joined(item, ("degree", "organization")))
++                rest["education"] += [joined(detail, ("label", "value")) for detail in item.get("details", []) if not detail.get("hidden")]
++            else:
++                rest["other_entries"].append(joined(item, ("organization", "role", "title")))
++    return entry, {key: [line for line in lines if line] for key, lines in rest.items()}
++
++
++_FILL_FUNCTION_WORDS = set("""a an the and or nor but of to in on at by for from with into onto over under across through per each
++both its their this that these those which who whose as than then so such while within without between among via
++all any also every well""".split())
++_IRREGULAR_FORMS = {"built": "build", "wrote": "write", "ran": "run", "made": "make", "led": "lead", "drew": "draw", "sold": "sell"}
++_WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?")
++
++
++def _fill_token(word: str) -> str:
++    word = _intake_fact_token(word)
++    return _IRREGULAR_FORMS.get(word, word)
++
++
++def _content_tokens(text: str) -> list[str]:
++    return [_fill_token(word) for word in _WORD.findall(text.lower()) if len(word) > 2 and word not in _FILL_FUNCTION_WORDS]
++
++
++def _known_token(tokens: set[str], token: str) -> bool:
++    return token in tokens or (len(token) >= 6 and any(len(other) >= 6 and other[:5] == token[:5] for other in tokens))
++
++
++def _margin_additions(text: str, source: str, *, contexts: list[tuple[str, str]], declared: list[dict],
++                      known_text: str, tool_text: str) -> list[dict]:
++    """A fill's additions, computed from its final text: each run of content words the bullet does not state, with the
++    basis where its words are found (the user's detail, the entry, the rest of the resume) or, for what the stated work
++    always involves, the words of a phrase the model declared inherent. A word found nowhere rejects the candidate, and
++    an inherent run carries no number, name, tool off the resume, or outcome, recognition, ownership or scope claim."""
++    source_tokens = set(_content_tokens(source))
++    found = [(basis, set(_content_tokens(value))) for basis, value in contexts if value.strip()]
++    inherent = set(_content_tokens(" ".join(item["phrase"] for item in declared if item.get("basis") == "inherent")))
++    runs, current, unknown = [], None, []
++    for match in re.finditer(r"[A-Za-z]+(?:['’][A-Za-z]+)?|[,;:()]", text):
++        word = match.group().lower()
++        if word in {",", ";", ":", "(", ")"}:
++            if current:  # punctuation ends a run
++                runs.append(current)
++                current = None
++            continue
++        if len(word) <= 2 or word in _FILL_FUNCTION_WORDS:
++            continue
++        token = _fill_token(word)
++        basis = None if _known_token(source_tokens, token) else next(
++            (name for name, tokens in found if _known_token(tokens, token)), "inherent" if token in inherent else "")
++        if basis == "":
++            unknown.append(word)
++            basis = None
++        if current and basis == current[0]:
++            current[2] = match.end()
++            continue
++        if current:
++            runs.append(current)
++        current = [basis, match.start(), match.end()] if basis else None
++    if current:
++        runs.append(current)
++    if unknown:
++        raise ValueError(f"List every phrase the bullet does not state in additions, with its basis (undeclared: {', '.join(sorted(set(unknown))[:6])}).")
++    additions = [{"phrase": text[start:end], "basis": basis} for basis, start, end in runs]
++    claims = AUTHORITY_TERMS | OUTCOME_TERMS | SCOPE_TERMS | RECOGNITION_TERMS
++    for item in additions:
++        if item["basis"] != "inherent":
++            continue
++        phrase = item["phrase"]
++        names = [word for index, word in enumerate(re.findall(r"[A-Z][\w&'’-]*", phrase))
++                 if not (index == 0 and text.startswith(phrase)) and word not in known_text]
++        tools = [tool for tool in TOOLS if tool.lower() in phrase.lower() and tool.lower() not in tool_text.lower()]
++        if (re.search(r"\d", phrase) or names or tools
++                or any(_CLAIM_VERB_LOOKUP.get(word, word) in claims for word in _WORD.findall(phrase.lower()))):
++            raise ValueError("An inherent addition states only what the task always involves: no numbers, names, tools off the "
++                             f"resume, results, recognition, ownership or scope ('{phrase}').")
++    return additions
++
++
++_NUMBER_PHRASE = re.compile(r"[$€£]?\d[\d,.]*(?:\s*(?:%|million|billion|thousand|[kmbx]\b))?", re.I)
++_NOT_HEAD_NOUNS = {"this", "its", "was", "has", "is", "as", "his", "hers", "ours", "yours", "theirs", "thus", "plus", "across", "less"}
++_BAD_JOIN = re.compile(r";\s*(?:and|but|or)\b|,\s*and\s*,|\b(?:and|but|or|nor)\s+(?:and|but|or|nor)\b", re.I)
++_ENDING_WORDS = _FILL_FUNCTION_WORDS | {"it", "them", "him", "her", "us", "one", "ones", "about", "upon", "there"}
++_SINGULAR_DETERMINERS = {"a", "an", "each", "every", "one", "this", "that"}
++_PLURAL_DETERMINERS = {"these", "those", "several", "many", "multiple", "both"}
++_NOUN_PHRASE_STOPS = {"that", "which", "who", "to", "for", "of", "in", "on", "with", "from", "by", "into", "across", "using", "as"}
+
+
+-def _validate_generated(payload: dict, *, resume: dict, node_id: str, field: str, evidence: list[dict[str, str]], requirements: list[dict], evidence_note: str, job_text: str, fit_mode: str, target_count: int, candidate_check=None) -> list[dict]:
+-    if not isinstance(payload, dict) or set(payload) != {"options", "questions"}:
+-        raise AIError("AI_MALFORMED", "AI returned unexpected structured fields.")
++def _number_heads(text: str) -> list[tuple[str, str]]:
++    """Each number with the plural noun it counts: the first word ending in s within the next four words, before any
++    punctuation ("120 strategic and financial buyers" -> buyers, "22 middle-market borrowers" -> borrowers)."""
++    heads = []
++    for match in _NUMBER_PHRASE.finditer(text):
++        following = re.split(r"[;,.:()]", text[match.end():], maxsplit=1)[0].split()[:4]
++        head = next((word.lower() for word in following if len(word) > 3 and word.lower().endswith("s")
++                     and not word.lower().endswith("ss") and word.lower() not in _NOT_HEAD_NOUNS), None)
++        if head:
++            heads.append((match.group().strip(), head))
++    return heads
++
++
++def _singular_forms(word: str) -> set[str]:
++    return {word[:-1], word[:-2], f"{word[:-3]}y"} if word.endswith("ies") else {word[:-1], word[:-2]} if word.endswith("es") else {word[:-1]}
++
++
++def _margin_quality_check(text: str, source: str, *, declared: list[dict] = (), reference: str = "", fill: bool = False,
++                          restated: tuple[str, ...] = ()) -> None:
++    """Exact checks on every Fit line candidate: no word of the bullet more often than the bullet and the declared
++    additions have it, a word the bullet lacks only once (however many declared phrases contain it), and no two-word
++    content run twice; for a fill, every content word of the bullet kept; no hyphenated word of the bullet written
++    without its hyphen ("first-round" never becomes "first round"); no broken clause join; no ending on a preposition, pronoun, filler phrase or a period the bullet lacks; no singular
++    determiner before the plural of a singular noun ("each lines item", "a ... analysts", "that processes") or the
++    reverse; no noun of the bullet changed in number ("offers" never becomes "offer"); no restated role from the entry
++    ("As a Commercial Credit Intern"); and the noun after each of the bullet's numbers kept ("120 buyers" never becomes
++    "120 acquirers")."""
++    phrases = " ".join(dict.fromkeys(item["phrase"] for item in declared))
++    own, declared_counts = Counter(_content_tokens(source)), Counter(_content_tokens(phrases))
++    allowed = Counter({word: own[word] + declared_counts[word] for word in own})
++    repeated = sorted(word for word, count in Counter(_content_tokens(text)).items() if count > max(1, allowed[word]))
++    if repeated:
++        raise ValueError(f"Repeats a word to add length: {', '.join(repeated)}.")
++
++    def pairs(value: str) -> Counter:
++        found = Counter()
++        for clause in re.split(r"[,;:.()]", value):
++            tokens = _content_tokens(clause)
++            found.update(zip(tokens, tokens[1:]))
++        return found
++    allowed_pairs = pairs(source) + pairs(phrases)
++    doubled = sorted(" ".join(pair) for pair, count in pairs(text).items() if count > max(1, allowed_pairs[pair]))
++    if doubled:
++        raise ValueError(f"Repeats a phrase to add length: {', '.join(doubled)}.")
++    if fill:
++        kept = set(_content_tokens(text))
++        dropped = sorted({token for token in _content_tokens(source) if not _known_token(kept, token)})
++        if dropped:
++            raise ValueError(f"Drops a word of the bullet: {', '.join(dropped)}.")
++    unhyphenated = [word for word in dict.fromkeys(re.findall(r"\b\w+(?:-\w+)+\b", source))
++                    if re.search(rf"\b{re.escape(word.replace('-', ' '))}\b", text, re.I)]
++    if unhyphenated:
++        raise ValueError(f"Drops the hyphen of the bullet's '{unhyphenated[0]}'.")
++    if _BAD_JOIN.search(text):
++        raise ValueError("Broken clause join: use a semicolon or a conjunction, not both ('; and', ', and,').")
++    stripped, source_end = text.rstrip(), (_WORD.findall(source.lower()) or [""])[-1]
++    last = (_WORD.findall(stripped.lower()) or [""])[-1]
++    if ((stripped.endswith(".") and not source.rstrip().endswith(".")) or (last in _ENDING_WORDS and last != source_end)
++            or re.search(r"\b(?:in|for) (?:this|that|each|every|any) case\W*$", stripped, re.I)):
++        raise ValueError("Ends on a word that adds nothing: end on the bullet's last fact, with no final period.")
++    reference_words = set(_WORD.findall(f"{source}\n{reference}\n{phrases}".lower()))
++    words = re.findall(r"[a-z]+(?:['’][a-z]+)?|[^\sa-z]", text.lower())
++    for index, word in enumerate(words):
++        followers = words[index + 1:index + (2 if word in {"this", "that"} else 6)] if word in _SINGULAR_DETERMINERS else []
++        for follower in followers:
++            if not follower[0].isalpha() or follower in _NOUN_PHRASE_STOPS:
++                break
++            if (follower.endswith("s") and not follower.endswith("ss") and follower not in reference_words
++                    and _singular_forms(follower) & reference_words):
++                raise ValueError(f"Mixes singular and plural: '{word} … {follower}'.")
++        follower = words[index + 1] if word in _PLURAL_DETERMINERS and index + 1 < len(words) else ""
++        if (follower.isalpha() and not follower.endswith("s") and follower not in reference_words
++                and {f"{follower}s", f"{follower}es"} & reference_words):
++            raise ValueError(f"Mixes singular and plural: '{word} {follower}'.")
++    source_words = set(_WORD.findall(source.lower()))
++    for word in dict.fromkeys(_WORD.findall(text.lower())):
++        if len(word) > 3 and word not in reference_words and (
++                (word.endswith("s") and not word.endswith("ss") and _singular_forms(word) & source_words)
++                or {f"{word}s", f"{word}es"} & source_words):
++            raise ValueError(f"Changes the number of a noun of the bullet: '{word}'.")
++    for phrase in restated:
++        if phrase.strip() and phrase.strip().lower() in text.lower() and phrase.strip().lower() not in source.lower():
++            raise ValueError(f"Restates the role the entry already shows ('{phrase.strip()}').")
++    for number, head in _number_heads(source):
++        ends = [match.end() for match in re.finditer(re.escape(number), text)]
++        if not any(_fill_token(head) in {_fill_token(word.strip(".,;:").lower()) for word in text[end:].split()[:6]} for end in ends):
++            raise ValueError(f"Renamed the thing a number counts: keep '{number} … {head}'.")
++
++
++def _shorten_problem(text: str, source: str) -> str:
++    """What a shorten must keep: the leading verb first, every capitalized name or acronym of the bullet, its joins and
++    lists (no comma in place of its joining "and", no list left without its "and" or "or", no serial comma it lacks,
++    no article right after a number unless the bullet has that pair) and each kept number as the bullet writes it ("$340 million" never becomes "$340M")."""
++    lead, first = (_WORD.findall(source) or [""])[0], (_WORD.findall(text) or [""])[0]
++    if lead and first.lower() != lead.lower():
++        return f"Drops the bullet's leading verb: start with '{lead}'."
++    names = [word for word in dict.fromkeys(re.findall(r"\b[A-Z][\w&'’-]*", source)) if word != lead]
++    missing = [word for word in names if not re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", text)]
++    if missing:
++        return f"Drops a name of the bullet: keep {', '.join(missing)}."
++    lower, source_lower = text.lower(), source.lower()
++    for word in re.findall(r", ([a-z][\w'’-]*)", lower):
++        if re.search(rf"\band {re.escape(word)}\b", source_lower) and not re.search(rf", {re.escape(word)}\b", source_lower):
++            return f"Broken list: a comma replaces the bullet's 'and' before '{word}'."
++    tail = lambda clause: clause.rsplit(",", 1)[1] if "," in clause else None
++    joined = lambda part: re.search(r"\b(?:and|or)\b", part) or re.match(r"\s*[a-z]+ing\b", part)
++    source_clauses = source_lower.split(";")
++    for index, clause in enumerate(lower.split(";")):
++        end = tail(clause)
++        own = tail(source_clauses[index]) if index < len(source_clauses) else None
++        if end is not None and not joined(end) and (own is None or joined(own)):
++            return "Broken list: a list has lost its 'and' or 'or'."
++    if re.search(r", (?:and|or)\b", lower) and not re.search(r", (?:and|or)\b", source_lower):
++        return "Broken list: adds a serial comma the bullet does not use."
++    article = lambda value: set(re.findall(r"(\d[\d,.]*[a-z%+]*)\s+(the|an?)\b", value))
++    stray = sorted(article(lower) - article(source_lower))
++    if stray:
++        return f"Broken phrase: an article follows the number ('{' '.join(stray[0])}')."
++    tokens = _number_tokens(text)
++    for raw in _NUMBER.findall(source):
++        written = raw.strip().rstrip(".,")
++        if _number_tokens(written) <= tokens and written not in text:
++            return f"Keep exactly the bullet's numbers as it writes them: '{written}'."
++    return ""
++
++
++def _margin_guard_problem(text: str, source: str, guards: dict | None) -> str:
++    """Exact guards on what a fill may add: never the entry's organization or location (the entry shows them, like the
++    role); a tool or software name the bullet and its entry lack only from the detail, or at most one from the resume's
++    own skills when the detail names none."""
++    if not guards:
++        return ""
++    for name in guards.get("names", ()):
++        for word in re.findall(r"[A-Z][\w&'’-]{2,}", name):
++            if word not in source and re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text):
++                return f"Adds the entry's organization or location ('{word}'): the entry already shows it."
++    tools = lambda value: {tool for tool in MARGIN_SOFTWARE if re.search(rf"(?<!\w){re.escape(tool)}(?!\w)", value)}
++    named = tools(guards.get("detail", ""))
++    extra = tools(text) - tools(source) - tools(guards.get("entry", "")) - named
++    if extra and (named or extra - tools(guards.get("skills", "")) or len(extra) > 1):
++        return (f"Adds a tool ({', '.join(sorted(extra))}) the bullet, its entry and the detail do not name: at most one "
++                "from the resume's skills, and none when the detail names one.")
++    return ""
++
++
++def _margin_alternative_problem(site: str, alternative: dict, *, source: str, shorten: bool, contexts: dict[str, str],
++                                known_text: str, tool_text: str, detail: str, guards: dict | None = None) -> tuple[str, str]:
++    """Why one alternative cannot be combined ("" when it may), and the basis the engine computes for it. The model's
++    label is advisory: each content word the bullet lacks is attributed to the detail, the entry or the resume, in that
++    order, by where it is found; only words found nowhere need the model's "inherent" label, and then pass the claim,
++    name, number and tool check. A shorten adds no content word, and no alternative adds a number the bullet and the
++    detail lack."""
++    text = alternative["text"]
++    known = set(_content_tokens(f"{site} {source}"))
++    new = sorted({token for token in _content_tokens(text) if not _known_token(known, token)})
++    numbers = _number_tokens(text) - _number_tokens(source) - _number_tokens(detail)
++    if numbers:
++        return f"'{text.strip()}' adds a number ({', '.join(sorted(numbers))}).", ""
++    guard = _margin_guard_problem(text, f"{site} {source}", guards)
++    if guard:
++        return f"'{text.strip()}': {guard}", ""
++    if not new:
++        return "", "same"
++    if shorten:
++        return f"'{text.strip()}' adds {', '.join(new)}; a shorter wording changes only grammatical words.", ""
++    found = {token: next((name for name, value in contexts.items() if _known_token(set(_content_tokens(value)), token)), "")
++             for token in new}
++    unknown = [token for token in new if not found[token]]
++    if not unknown:
++        return "", next(name for name in contexts if name in found.values())
++    if alternative["basis"] != "inherent":
++        return f"'{text.strip()}': {', '.join(unknown)} not found in the detail, entry or resume.", ""
++    try:
++        _margin_additions(text.strip(), f"{site} {source}", contexts=list(contexts.items()),
++                          declared=[{"phrase": text.strip(), "basis": "inherent"}], known_text=known_text, tool_text=tool_text)
++    except ValueError as error:
++        return f"'{text.strip()}' (inherent): {error}", ""
++    return "", "inherent"
++
++
++def _margin_layout(resume: dict, node_id: str):
++    """The export's own wrap for this bullet: (width of a piece, layout of a text as (lines, natural last-line gap, last
++    line, drawn flush), whether the bullet is justified). A plain bullet is wrapped with the PDF renderer's font metrics
++    and its full-line rule, exactly as it is drawn; a formatted one is measured through the PDF draw path."""
++    import document_io
++    node = find_node(resume, node_id)[0]
++    renderer = document_io._PdfRenderer(BytesIO(), document_io._presentation(resume))
++    role = renderer.roles["bullet"]
++    font, size = document_io._pdf_font(role), role["sizePt"]
++    available = renderer.right - renderer.left - renderer.spacing["subBulletInsetPt" if node.get("level") == 1 else "bulletInsetPt"]
++    width = lambda piece: pdfmetrics.stringWidth(piece, font, size)
++    formatting = normalize_bullet_formatting(node.get("text", ""), node.get("formatting"))
++    justified = (formatting["align"] if formatting else renderer.format["bulletAlign"]) == "justify"
++    if not (node.get("formatting") or {}).get("runs"):
++        def layout(text: str) -> tuple[int, float, str, bool]:
++            lines = document_io._wrap(text, font, size, available)
++            gap = available - width(lines[-1])
++            return (len(lines), gap, lines[-1],
++                    justified and document_io._stretchable(text, font, size, available) and stretches(gap, len(lines[-1].split())))
++        return width, layout, justified
++    probe = deepcopy(resume)
++    target = find_node(probe, node_id)[0]
++
++    def measured(text: str) -> tuple[int, float, str, bool]:
++        try:
++            target.update(rewrite_node(node, text))
++        except ValueError:
++            return 0, available, "", False
++        pdf = bullet_pdf_layout(probe, node_id)
++        return ((pdf["lines"], pdf["lastLineGapPt"], pdf.get("lastLineText", ""), pdf.get("stretched") is True)
++                if pdf.get("measurable") else (0, available, "", False))
++    return width, measured, justified
++
++
++def _margin_tail(text: str, pdf: dict, target_lines: int, available_width: float, char_width: float) -> tuple[str, str]:
++    """Split a measured candidate before its last rendered line (one line over: about one line's characters ahead of
++    the overflow, so the tail covers the target's last line too). The head stays fixed; the tail is rewritten to a
++    counted length. PDF extraction may drop spaces, so lines are matched by their non-space characters."""
++    keep = len(re.sub(r"\s", "", pdf.get("lastLineText", "")))
++    if pdf.get("lines", 0) > target_lines:
++        keep += int(available_width / max(char_width, 1))
++    cut, seen = 0, 0
++    for index in range(len(text) - 1, -1, -1):
++        seen += not text[index].isspace()
++        if seen >= keep:
++            cut = index
++            break
++    while cut > 0 and not text[cut - 1].isspace():
++        cut -= 1  # the tail starts at a word
++    return text[:cut], text[cut:]
++
++
++def _rejection_kind(message: str) -> str:
++    for prefix, kind in (("Use natural", "padding"), ("Write in resume voice", "voice"), ("Keep exactly", "numbers"),
++                         ("List every phrase", "additions"), ("An inherent addition", "additions"),
++                         ("Repeats a", "repetition"), ("Drops ", "dropped"), ("Broken clause join", "joins"), ("Broken list", "joins"), ("Broken phrase", "joins"),
++                         ("Ends on", "endings"), ("Mixes singular", "plurals"), ("Changes the number", "plurals"),
++                         ("Restates the role", "filler"), ("Renamed the thing", "renamed"), ("Proofread", "proofread"),
++                         ("Adds the entry's", "names"), ("Adds a tool", "tools"), ("Leaves out the detail", "detail"),
++                         ("Puts the detail", "detail"), ("Runs past", "lines")):
++        if message.startswith(prefix):
++            return kind
++    return "facts"
++
++
++def _margin_miss(item: dict, target_lines: int, available_width: float, char_width: float,
++                 upper: float = MARGIN_POLICY["maxGapPt"]) -> tuple[float, int] | None:
++    """Signed distance from the middle of the window (up to upper) in points (positive: short of it; negative: over
++    the margin) and its character count."""
++    midpoint = (MARGIN_POLICY["minGapPt"] + upper) / 2
++    layout = item.get("pdf")
++    if not isinstance(layout, dict) or type(layout.get("lines")) is not int or type(layout.get("lastLineGapPt")) not in (int, float):
++        return None
++    lines, gap = layout["lines"], layout["lastLineGapPt"]
++    advance = layout.get("lastLineAdvancePt") if type(layout.get("lastLineAdvancePt")) in (int, float) else available_width - gap
++    signed = ((target_lines - lines) * available_width + gap - midpoint if lines <= target_lines
++              else -((lines - target_lines - 1) * available_width + advance))
++    return signed, round(signed / char_width)
++
++
++def _margin_checks(option: dict, source: str, *, detail_numbers: set[str], reference: str, restated: tuple[str, ...],
++                   fill_check=None) -> None:
++    """Every exact check a Fit line candidate must pass before it is measured; a fill's computed additions ride on it."""
++    text = option["text"]
++    if re.search(r"[\r\n\t]| {2,}|_{2,}|[\u200b-\u200f\u202a-\u202e\u2060-\u206f]", text):
++        raise ValueError("Use natural words and single spaces without layout padding.")
++    if (re.search(r"\b(?:I|my|me)\b", text)
++            or re.search(r"\b(?:the|this) (?:candidate|associate|person)\b|\bcandidate's\b", text, re.I)):
++        raise ValueError("Write in resume voice: start with the action and never name the writer (no I, my, me, the candidate, this person).")
++    _margin_quality_check(text, source, declared=option.get("additions", []), reference=reference,
++                          fill=fill_check is not None, restated=restated)
++    if not _number_tokens(source) <= _number_tokens(text) <= _number_tokens(source) | detail_numbers:
++        raise ValueError("Keep exactly the source bullet's numbers, plus only those in the supporting facts: none from other bullets.")
++    if fill_check is not None:
++        option["computedAdditions"] = fill_check(option)
++
++
++def _validate_generated(payload: dict, *, resume: dict, node_id: str, field: str, evidence: list[dict[str, str]], requirements: list[dict], evidence_note: str, job_text: str, fit_mode: str, target_count: int, candidate_check=None) -> list[dict]:
+     margin = fit_mode == "margin"
++    if not isinstance(payload, dict) or set(payload) != ({"options", "questions", "needs_detail"} if margin else {"options", "questions"}):
++        raise AIError("AI_MALFORMED", "AI returned unexpected structured fields.")
++    # A fill's resume contexts and the user's supporting facts are evidence for every option (Fit line).
++    implied = [item["id"] for item in evidence if margin and item["id"] in {"entry-context", "resume-skills", "user-notes"}]
+     options = payload.get("options")
+-    if not isinstance(options, list) or (margin and not 1 <= len(options) <= 2) or (not margin and len(options) != 2):
++    if not isinstance(options, list) or (margin and not 1 <= len(options) <= MARGIN_OPTIONS) or (not margin and len(options) != 2):
+         raise AIError("AI_MALFORMED", "AI proposal count did not match the rewrite contract.")
+@@ -2225,3 +2613,7 @@
+         if margin:
+-            expected_option_keys.add("phrase_variants")
++            expected_option_keys.add("additions")
++            if (not isinstance(option.get("additions"), list)
++                    or any(not isinstance(item, dict) or set(item) != {"phrase", "basis"} or not isinstance(item["phrase"], str)
++                           or item["basis"] not in MARGIN_ADDITION_BASES for item in option["additions"])):
++                raise AIError("AI_MALFORMED", "AI additions did not match the contract.")
+         if set(option) != expected_option_keys:
+@@ -2235,4 +2627,3 @@
+             raise AIError("AI_MALFORMED", "AI requirement references must be a list of IDs.")
+-        texts = _margin_text_variants(option) if margin else [option["text"]]
+-        for text in texts:
++        for text in [option["text"]]:
+             normalized = _normal(text)
+@@ -2244,3 +2635,3 @@
+                     raise AIError("AI_UNSUPPORTED_CLAIM", "AI proposal cited an unknown job requirement.", 422)
+-                validate_candidate(text, evidence, current.get(field, ""), cited_ids=option["evidence_ids"])
++                validate_candidate(text, evidence, current.get(field, ""), cited_ids=[*option["evidence_ids"], *implied])
+                 if candidate_check is not None:
+@@ -2264,2 +2655,4 @@
+                     "diff": _diff(current.get(field, ""), text),
++                    **({"additions": [{"phrase": item["phrase"], "basis": item["basis"]} for item in option["additions"]
++                                      if item["phrase"].strip() and item["phrase"] in text]} if margin else {}),
+                 }
+@@ -2311,2 +2704,365 @@
+
++def _fit_margin(*, resume: dict, node: dict, node_id: str, field: str, evidence: list[dict], evidence_note: str,
++                requirements: list[dict], prompt_requirements: list[dict], base_envelope: dict, target_count: int,
++                shorten: bool, original_layout: dict, budget: int, char_width: float, deadline: float, model_call,
++                candidate_check, current_hash: str, fill_check, known_text: str, detail_numbers: set[str],
++                restated: tuple[str, ...] = (), contexts: list[tuple[str, str]] = (), tool_text: str = "",
++                guards: dict | None = None) -> dict:
++    """Fit line. The model cuts the bullet into fixed text and sites with true alternatives (never a length); the
++    engine drops every alternative that fails on its own, enumerates the combinations, computes each one's exact PDF
++    layout, keeps those in the policy's window on the target lines (to stretchGapPt for a justified bullet, whose
++    near-full last line is drawn flush; else to maxGapPt), runs every exact check, measures the best few
++    in the HTML renderer too, and returns only what a small proofread call passes. A follow-up call asks for more true
++    material when nothing reaches the length (once; then the ask state with the shortfall), for finer steps in the last
++    line when nothing lands, or for fresh sites after rejections, until the deadline. The ask (with the shortfall) comes only
++    when no round of the run had a candidate in the PDF window; otherwise a miss is the deadline's. A shorten never
++    asks: it keeps its leading verb, names, joins, lists and numbers as written, has its own proofread, and runs to the deadline. With a detail, one
++    call first writes it into the bullet where it belongs (no length asked; every check); the segments then fit that
++    sentence, with the bullet and the detail still the truth for every check. Two failed detail sentences fall back to
++    fitting the bullet itself."""
++    source = node.get(field, "")
++    available = original_layout["availableWidthPt"]
++    width, layout, justified = _margin_layout(resume, node_id)
++    # The window: to stretchGapPt for a justified bullet (with a full last line), else to maxGapPt.
++    upper = MARGIN_POLICY["stretchGapPt" if justified else "maxGapPt"]
++    midpoint = (MARGIN_POLICY["minGapPt"] + upper) / 2
++    context_map = dict(contexts)
++    evidence_ids = [item["id"] for item in evidence]
++    stats = {"calls": 0, "sites": 0, "alternatives": 0, "dropped": 0, "combinations": 0, "pdfWindow": 0, "checked": 0,
++             "measured": 0, "bothWindow": 0, "proofread": 0, "passed": 0}
++    rejected: dict[str, int] = {}
++    drops: dict[str, int] = {}
++    proofread: dict[str, int] = {}
++    closest: list[dict] = []
++    current = _margin_miss({"pdf": original_layout}, target_count, available, char_width, upper)
++    needed = current[1] if current else budget - len(source)
++    reached = [False]  # whether any round had a candidate in the PDF window: then a miss is never the ask
++    own_tokens = set(_content_tokens(source))
++    detail_tokens = [token for token in dict.fromkeys(_content_tokens(evidence_note)) if not _known_token(own_tokens, token)]
++
++    def reject(kind: str) -> None:
++        rejected[kind] = rejected.get(kind, 0) + 1
++
++    def remaining() -> float:
++        left = _rewrite_remaining(deadline)
++        return min(left, model_call()) if model_call is not None else left
++
++    def miss(lines: int, gap: float) -> tuple[float, int]:
++        return _margin_miss({"pdf": {"lines": lines, "lastLineGapPt": gap, "lastLineAdvancePt": available - gap}},
++                            target_count, available, char_width, upper)
++
++    def fail(needs_detail: str = "", short: int | None = None) -> AIError:
++        diagnostics = {"targetLines": target_count, "characterBudget": budget, "neededAtStart": needed, "attempts": stats["calls"],
++                       "closest": closest[:3], "stages": stats, "rejections": rejected, "dropReasons": drops, "proofreadReasons": proofread,
++                       **({"detailStep": detail_step} if detail_step else {}),
++                       **({"needsDetail": needs_detail} if needs_detail else {}),
++                       **({"neededCharacters": short} if short is not None else {})}
++        return AIError("AI_LAYOUT_MISS", "No rewrite fits the line and margin yet. Your bullet is unchanged. Try different wording or add a supporting fact.",
++                       422, diagnostics=diagnostics)
++
++    def detail_problem(text: str) -> str:
++        """The detail's content words are all in the sentence, and none sits after the bullet's last word."""
++        words = [(_fill_token(word), index) for index, word in enumerate(_WORD.findall(text.lower()))
++                 if len(word) > 2 and word not in _FILL_FUNCTION_WORDS]
++        ours = lambda token: any(_known_token({token}, item) for item in detail_tokens)
++        missing = [item for item in detail_tokens if not any(_known_token({token}, item) for token, _ in words)]
++        if missing:
++            return f"Leaves out the detail's words ({', '.join(missing[:6])})."
++        last = max((index for token, index in words if _known_token(own_tokens, token)), default=-1)
++        late = [token for token, index in words if index > last and ours(token)]
++        if late:
++            return f"Puts the detail after the bullet's last word ({', '.join(late[:6])}): place it beside the words it describes."
++        return ""
++
++    def checked_option(text: str, declared: list[dict]) -> dict:
++        """Every exact check on a full sentence; raises ValueError or AIError with the reason. A detail sentence counts
++        the detail as declared (it may repeat a word of the bullet, as a declared phrase may)."""
++        option = {"kind": "strongest", "approach": "Fit line", "text": text, "rationale": "", "evidenceIds": evidence_ids,
++                  "requirementIds": [], "diff": _diff(source, text),
++                  "additions": declared + ([{"phrase": evidence_note, "basis": "detail"}] if base != source else [])}
++        guard = _margin_guard_problem(text, source, guards) or (_shorten_problem(text, source) if shorten else "")
++        if guard:
++            raise ValueError(guard)
++        if base != source:
++            problem = detail_problem(text)
++            if problem:
++                raise ValueError(problem)
++        _margin_checks(option, source, detail_numbers=detail_numbers, reference=known_text, restated=restated, fill_check=fill_check)
++        validate_candidate(text, evidence, source, cited_ids=evidence_ids)
++        if candidate_check is not None:
++            candidate_check(text)
++        return option
++
++    # The detail step: the detail written into the bullet where it belongs, then fitted. Two misses fall back.
++    base, detail_step = source, None
++    if detail_tokens and not shorten:
++        detail_step, feedback = "fallback", None
++        for _ in range(2):
++            if deadline - time.monotonic() <= 20:
++                break
++            stats["calls"] += 1
++            try:
++                reply = responses_json(MARGIN_DETAIL_SCHEMA, {**base_envelope, "operation": "add_detail_to_bullet", "detail": evidence_note,
++                                                              **({"prior_attempt": feedback} if feedback else {})},
++                                       name="bullet_detail", instructions=POLICY + MARGIN_DETAIL_INSTRUCTIONS, max_output_tokens=1024,
++                                       request_attempts=1, reasoning_effort="none", timeout_seconds=max(1, min(15, remaining() - 5)))
++            except AIError as error:
++                if error.code not in {"AI_MALFORMED", "AI_TRUNCATED", "AI_TIMEOUT"}:
++                    raise
++                feedback = {"problem": "malformed", "message": "Your previous reply did not match the contract: return text."}
++                continue
++            text = " ".join(reply.get("text", "").split()) if isinstance(reply, dict) and isinstance(reply.get("text"), str) else ""
++            try:
++                if not text:
++                    raise ValueError("Return the bullet with the detail as text.")
++                problem = detail_problem(text)
++                if problem:
++                    raise ValueError(problem)
++                base = text
++                if layout(text)[0] > target_count:
++                    raise ValueError(f"Runs past the bullet's {target_count} line{'s' if target_count > 1 else ''}: keep the sentence as short as the facts allow.")
++                checked_option(text, [])
++                detail_step = "used"
++                break
++            except (ValueError, AIError) as error:
++                if isinstance(error, AIError) and error.code != "AI_UNSUPPORTED_CLAIM":
++                    raise
++                base = source
++                reject(_rejection_kind(str(error)) if isinstance(error, ValueError) else "facts")
++                feedback = {"problem": "rejected", "message": str(error), "text": text}
++        if base != source:
++            lines, gap, last_line, _ = layout(base)
++            needed = miss(lines, gap)[1]
++            original_layout = {**original_layout, "lastLineText": last_line}
++
++    envelope = {**base_envelope, "current_text": base, "layout": {
++        "fit_mode": "fill-segments-v1", "target_lines": target_count, "available_width_pt": available,
++        "current_characters": len(base), "needed_characters": needed, "alternatives_must_change_by": math.ceil(1.5 * abs(needed)),
++        **({} if shorten else {"final_line_text": original_layout.get("lastLineText", "")})},
++        "preserve_formatted_phrases": [source[run["start"]:run["end"]] for run in node.get("formatting", {}).get("runs", [])]}
++    instructions = POLICY + ("\nFor fill-segments-v1 you never write the bullet out at a length. The application builds every "
++        "combination of your alternatives, measures each one and picks the one that ends at the margin, so never count characters. "
++        "Return segments: current_text cut into consecutive pieces whose text values, joined in order, reproduce current_text "
++        "exactly, every character and space. A piece with no alternatives is fixed. A piece with alternatives is a site: its text "
++        "is the bullet's own wording there (it may be empty, a place where an optional phrase can go) and its alternatives are "
++        "other wordings for that place, each with the leading space or punctuation it needs, so that every combination reads "
++        "correctly whatever is chosen at the other sites. Return 6 to 8 sites with 1 to 3 alternatives each, in clearly different "
++        "lengths. At least 4 sites must be among the last 12 words, with alternatives that differ from the bullet's wording by "
++        "only 1 to 6 characters (an article, a preposition, 'and' / 'as well as', a comma, an inflection). The other sites carry "
++        "the longer optional phrases, from a few characters up to about 25. Give every alternative its basis: same (the same "
++        "meaning with only grammatical words or inflections changed, no new content word), detail (its new words come from the "
++        "user's supporting facts in evidence), entry (from entry_context), resume (from resume_context) or inherent (what the "
++        "stated work always involves). Never let two sites add the same fact or word, never put a phrase from "
++        "preserve_formatted_phrases inside a site, never repeat a word or phrase, never join clauses with '; and' or ', and,', "
++        "never end on a preposition, pronoun or filler phrase, write no final period, and keep the noun after each number "
++        "(120 buyers stay buyers). An optional phrase sits directly beside the words it describes (a source or tool next to the "
++        "verb it belongs to), never appended at the end of the sentence, and never restates what the bullet already says (no 'for "
++        "the sale of the business' after 'sell-side process'). alternatives_must_change_by is how many characters your alternatives together must be able "
++        "to " + ("remove: the target has one line fewer than the bullet. " + """Cut function words, redundancy and soft qualifiers first; drop a named fact (deal type, counterparty, deliverable, tool) only if nothing else makes the bullet short enough, and never drop a number. Use shorter synonyms only for ordinary words, never for the things the bullet names; join clauses with a semicolon or comma.""" if shorten else
++        "add: the target fills the bullet's current lines. " + """Reach the length from these sources, in this order. 1. Spell out what the bullet itself states. 2. entry_context: the employer's group or sector, the role, and details this same job's other bullets establish about the same work (the deal, the client type, the deliverable, the tool). 3. What the stated work inherently involves for anyone who does it: its method, inputs or purpose by definition, never this person's particular situation. A DCF is built from the company's financial statements and projections and values the company; trading comparables use peers' public filings and market data; spreading financials means entering statement line items into a model; a credit memo summarizes the borrower's financial condition for a lending decision. Example: 'Built a DCF' can become 'Used the company's existing accounting data to build a DCF valuing the company'. Prefer the plainest inherent detail; one per bullet is usually enough. 4. Only where it plainly describes how this bullet's work was done, a tool or skill from resume_context. Never move a number, result, deal, counterparty or employer from another bullet or entry into this one, never restate the role from entry_context, and never repeat what entry_context.other_bullets already say: the bullets must read as distinct accomplishments. Unless the bullet, the contexts or the supporting facts state them, never add numbers, names, employers, counterparties or deal facts; outcomes, results, improvements or comparisons; recognition; seniority, ownership or leadership (led, independently); audiences or settings (for the deal team, presented to the client); or specific tools or data sources missing from resume_context (write the company's financial statements, not Capital IQ). Never state the same fact twice and never add filler. Never write anything like 'which the prior versions lacked' or 'instead of relying on prior figures' (invented comparisons), or 'of those same 22 middle-market borrowers' or 'with each bid submitted in the first round of the process' (repetition). Prefer parallel action clauses over a chain of participles.""") +
++        " prior_attempt, when present, says what was wrong with your previous segments; fix exactly that. needs_detail is empty "
++        "unless nothing true is left to offer; then return the bullet as one fixed piece and name in a few words the detail that "
++        "is missing. Never pad.\n" + """Keep the source's factual nouns and action words (ordinary verb inflections are allowed). Do not use new factual synonyms just to change width: findings cannot become results or takeaways, and comparing cannot become assessing. Use small grammatical alternatives in separate short phrases, such as an article or a comma for 'and', only where the sentence still reads naturally. Resume voice only: implied first person, starting with an action verb in the bullet's own tense; never write I, my, me, the candidate, this person, he, she or they. Do not add any person, team, audience, setting or timing the bullet does not state, nor a purpose beyond what the work inherently serves (no 'with the deal team', 'for the client' or 'during the meeting' unless the bullet says so). Keep the bullet's own nouns for the things it names (borrowers stay borrowers, headroom stays headroom, sell-side stays sell-side, a management presentation stays a management presentation); changing a named thing changes a fact. Keep coordinated actions parallel: 'Built X, compared Y, and summarized Z', not 'Built X, comparing Y, and summarized Z'.""")
++
++    def ask(prior: dict | None) -> tuple[list[list[str]], list[list[dict]], list[str]]:
++        """One segments call: the pieces with their choices (the bullet's own wording first), the alternatives kept with
++        their bases, and why any alternative was dropped. A reply that does not reproduce the bullet keeps nothing."""
++        stats["calls"] += 1
++        request = {**envelope, **({"prior_attempt": prior} if prior else {})}
++        reply = responses_json(MARGIN_SEGMENTS_SCHEMA, request, name="bullet_segments", instructions=instructions,
++                               max_output_tokens=4096, request_attempts=1, reasoning_effort="none", timeout_seconds=max(1, min(15, remaining() - 5)))
++        segments = reply.get("segments") if isinstance(reply, dict) and isinstance(reply.get("segments"), list) else None
++        if (segments is None or any(not isinstance(item, dict) or not isinstance(item.get("text"), str)
++                                    or not isinstance(item.get("alternatives"), list) for item in segments)):
++            raise AIError("AI_MALFORMED", "AI segments did not match the contract.")
++        if "".join(item["text"] for item in segments) != base:
++            reject("segments")
++            return [], [], ["The segments' text values did not join back into current_text exactly."]
++        if (not shorten and isinstance(reply.get("needs_detail"), str) and reply["needs_detail"].strip()
++                and all(not item["alternatives"] for item in segments) and not reached[0]):
++            raise fail(reply["needs_detail"].strip()[:200])
++        pieces, bases, problems, sites = [], [], [], 0
++        for item in segments:
++            choices, kept = [item["text"]], [{}]
++            for alternative in item["alternatives"][:3] if sites < MARGIN_SITE_LIMIT else []:
++                if (not isinstance(alternative, dict) or not isinstance(alternative.get("text"), str)
++                        or alternative.get("basis") not in MARGIN_ALTERNATIVE_BASES or alternative["text"] in choices):
++                    continue
++                stats["alternatives"] += 1
++                problem, basis = _margin_alternative_problem(item["text"], alternative, source=base, shorten=shorten,
++                                                             contexts=context_map, known_text=known_text, tool_text=tool_text,
++                                                             detail=evidence_note, guards=guards)
++                if problem:
++                    stats["dropped"] += 1
++                    reject("alternatives")
++                    kind = next((name for marker, name in (("adds a number", "number"), ("shorter wording", "shorten adds content"),
++                                                           ("not found in the", "not found"), ("(inherent)", "inherent claim"),
++                                                           ("organization or location", "names"), ("Adds a tool", "tools"))
++                                 if marker in problem), "other")
++                    drops[kind] = drops.get(kind, 0) + 1
++                    problems.append(problem)
++                    continue
++                choices.append(alternative["text"])
++                kept.append({"phrase": alternative["text"].strip(), "basis": basis})
++            sites += len(choices) > 1
++            pieces.append(choices)
++            bases.append(kept)
++        stats["sites"] += sites
++        return pieces, bases, problems
++
++    def combinations(pieces: list[list[str]]) -> list[tuple[float, tuple[int, ...]]]:
++        widths = [[width(choice) for choice in choices] for choices in pieces]
++        # The detail sentence itself is a candidate too; the bullet unchanged never is.
++        return [(sum(widths[index][pick] for index, pick in enumerate(picks)), picks)
++                for picks in product(*[range(len(choices)) for choices in pieces]) if any(picks) or base != source]
++
++    def compose(pieces: list[list[str]], picks: tuple[int, ...]) -> str:
++        return "".join(pieces[index][pick] for index, pick in enumerate(picks))
++
++    def told(problem: str, message: str, pieces: list[list[str]], problems: list[str]) -> dict:
++        # Each fresh call hears what was dropped or failed and why.
++        return {"problem": problem, "message": message, "dropped": problems[:6],
++                **({"segments": [{"text": choices[0], "alternatives": choices[1:]} for choices in pieces]} if pieces else {})}
++
++    prior = None
++    # No call cap: rounds run until the deadline, each one leaving room for an HTML batch and a proofread.
++    while deadline - time.monotonic() > 12:
++        try:
++            pieces, bases, problems = ask(prior)
++        except AIError as error:
++            if error.code == "AI_TIMEOUT":
++                raise AIError("AI_TIMEOUT", "The rewrite took too long. Your bullet is unchanged. Try again.", 504) from error
++            if error.code not in {"AI_MALFORMED", "AI_TRUNCATED"}:
++                raise
++            prior = {"problem": "malformed", "message": "Your previous reply did not match the segments contract."}
++            continue
++        combos = combinations(pieces) if pieces else []
++        stats["combinations"] += len(combos)
++        if not combos:
++            prior = told("no_sites" if pieces else "segments", " ".join(problems[:6]) or "Return sites with alternatives.", pieces, problems)
++            continue
++        # Reach: can the longest (for a shorter target, the shortest) combination get there at all?
++        extreme = compose(pieces, (max if not shorten else min)(combos)[1])
++        lines, gap, _, _ = layout(extreme)
++        signed, characters = miss(lines, gap)
++        # A longest combination within the tolerance of the window goes on to the density follow-up, not the ask.
++        if (shorten and lines > target_count) or (not shorten and (lines < target_count or (
++                lines == target_count and gap > upper + MARGIN_REACH_TOLERANCE_PT))):
++            closest.append({"characters": len(extreme), "lines": lines, "finalGapPt": round(gap, 2), "signedGapPt": round(signed, 2)})
++            # A fill's ask only right after the reach follow-up, when its reply still falls short, and only when no round
++            # has had a candidate in the window; otherwise (and always for a shorten) fresh rounds run until the deadline.
++            if not shorten and (prior or {}).get("problem") == "reach" and not reached[0]:
++                raise fail("Nothing true from the resume fills the line.", short=characters)
++            prior = told("reach", f"Your alternatives can change the bullet by at most {abs(len(extreme) - len(base))} characters; about "
++                                  f"{abs(characters)} more are needed. Return the segments again with more true optional phrases"
++                                  + (" (shorter wordings or phrases that may be left out)." if shorten else "."), pieces, problems)
++            continue
++        # The exact PDF layout of every combination near the window (a plain sum of piece widths bounds it first).
++        word = max((width(f" {token}") for choices in pieces for choice in choices for token in choice.split()), default=0)
++        low = target_count * available - upper - (target_count - 1) * word
++        high = target_count * available - MARGIN_POLICY["minGapPt"] + (target_count - 1) * word
++        near = sorted((abs(total - (target_count * available - midpoint)), picks) for total, picks in combos if low <= total <= high)
++        window, measured_near, unique = [], [], set()
++        for _, picks in near[:3000]:
++            text = compose(pieces, picks)
++            lines, gap, last, flush = layout(text)
++            measured_near.append((abs(miss(lines, gap)[0]) if lines else math.inf, text, lines, gap, last))
++            # Each sentence once, whichever picks spell it (the first kept), so options are unique by text.
++            if (lines == target_count and MARGIN_POLICY["minGapPt"] <= gap <= MARGIN_POLICY["stretchGapPt" if flush else "maxGapPt"]
++                    and " ".join(text.split()) not in unique):
++                unique.add(" ".join(text.split()))
++                window.append((picks, text, gap))
++        stats["pdfWindow"] += len(window)
++        reached[0] |= bool(window)
++        measured_near.sort(key=lambda item: item[0])
++        closest[:] = [{"characters": len(text), "lines": lines, "finalGapPt": round(gap, 2), "signedGapPt": round(miss(lines, gap)[0], 2)}
++                      for _, text, lines, gap, _ in measured_near[:3] if lines]
++        if not window:
++            last_line = measured_near[0][4] if measured_near else ""
++            prior = told("density", "Your alternatives reach the length, but no combination ends at the margin. Return the segments "
++                                    f"again with more sites whose alternatives differ by only 1 to 6 characters among these last-line words: '{last_line}'.",
++                         pieces, problems)
++            continue
++        # Every exact check; HTML slots go to the fewest added content words, then detail and entry before inherent,
++        # then a last-line gap inside MARGIN_PREFERRED_GAP_PT before the window's edges.
++        checked, reasons = [], []
++        for picks, text, gap in window[:300]:
++            declared = [bases[index][pick] for index, pick in enumerate(picks) if pick and bases[index][pick]["basis"] != "same"]
++            try:
++                option = checked_option(text, declared)
++            except ValueError as error:
++                reject(_rejection_kind(str(error)))
++                reasons.append(str(error))
++                continue
++            except AIError as error:
++                if error.code != "AI_UNSUPPORTED_CLAIM":
++                    raise
++                reject("facts")
++                reasons.append(str(error))
++                continue
++            additions = option.get("computedAdditions", [])
++            added = sum(len(_content_tokens(item["phrase"])) for item in additions)
++            inherent = sum(len(_content_tokens(item["phrase"])) for item in additions if item["basis"] == "inherent")
++            checked.append(((added, inherent, not MARGIN_PREFERRED_GAP_PT[0] <= gap <= MARGIN_PREFERRED_GAP_PT[1]), option))
++        stats["checked"] += len(checked)
++        checked.sort(key=lambda item: item[0])
++        # The HTML renderer too, for the best few only, never past the deadline.
++        passing = []
++        for _, option in checked[:MARGIN_HTML_CHECKS]:
++            if deadline - time.monotonic() < 5 or len(passing) == MARGIN_PROOFREAD:
++                break
++            try:
++                candidate, measured = measure_candidate(resume, node_id, option["text"], target_count)
++            except ValueError as error:
++                reasons.append(str(error))
++                continue
++            stats["measured"] += 1
++            option.update(layout=measured, formatting=find_node(candidate, node_id)[0].get("formatting"),
++                          exactFit=measured["fits"], fitsWithinTarget=measured["fits"], lineCount=measured["pdf"].get("lines"),
++                          characterCount=len(option["text"]), fitCount=measured["pdf"].get("lines"))
++            if measured["fits"]:
++                passing.append(option)
++            else:
++                reject("html")
++        stats["bothWindow"] += len(passing)
++        if passing and deadline - time.monotonic() > 3:
++            # The proofread gate: grammar, nothing unstated (no implied sequence), a real resume bullet.
++            stats["proofread"] += len(passing)
++            try:
++                stats["calls"] += 1
++                verdicts = responses_json(MARGIN_PROOFREAD_SCHEMA, {"operation": "proofread_bullets", "source": source, "candidates": [
++                    {"index": index, "text": option["text"], "additions": option.get("computedAdditions", [])}
++                    for index, option in enumerate(passing)]}, name="bullet_proofread",
++                    instructions=MARGIN_SHORTEN_PROOFREAD_POLICY if shorten else MARGIN_PROOFREAD_POLICY,
++                    max_output_tokens=1024, request_attempts=1, reasoning_effort="none", timeout_seconds=min(10, remaining()))
++            except AIError as error:
++                if error.code not in {"AI_MALFORMED", "AI_TRUNCATED", "AI_TIMEOUT"}:
++                    raise
++                verdicts = {}
++            verdict = {item.get("index"): item for item in (verdicts.get("verdicts") or []) if isinstance(item, dict)} if isinstance(verdicts, dict) else {}
++            approved = [option for index, option in enumerate(passing) if (verdict.get(index) or {}).get("pass") is True]
++            for index, option in enumerate(passing):
++                if option not in approved:
++                    reject("proofread")
++                    why = str((verdict.get(index) or {}).get("reason") or "no verdict")[:120]
++                    reasons.append(f"Proofread: '{option['text']}' failed ({why}).")
++                    kind = next((name for pattern, name in ((r"grammat|agree|article|parallel", "grammar"),
++                                                             (r"attach|placement|misplac|wrong words|meaning|appended", "placement"),
++                                                             (r"sequence|implie|timing|cause|not (?:in|stated)|unstated|invent|adds", "unstated"),
++                                                             (r"filler|padding|redundan|restat|repeat", "filler"))
++                                 if re.search(pattern, why, re.I)), "other")
++                    proofread[kind] = proofread.get(kind, 0) + 1
++            stats["passed"] += len(approved)
++            if approved:
++                for option in approved:
++                    # Additions are computed from the final text, never carried over from a declaration.
++                    option["additions"] = option.pop("computedAdditions", [])
++                return {"sourceHash": current_hash, "resumeId": resume["id"], "revision": resume.get("revision", 0), "nodeId": node_id,
++                        "field": field, "currentText": source, "fitMode": "margin", "targetCount": target_count,
++                        "targetLines": target_count, "options": approved[:3], "questions": [], "evidence": evidence,
++                        "requirements": requirements}
++        prior = told("rejected", "No combination passed. Avoid these problems: " + " ".join(dict.fromkeys(reasons[:8])), pieces, problems)
++    raise fail()
++
++
+ @ai_privacy.private
+@@ -2337,2 +3093,3 @@
+     if margin:
++        # No goalLines fills the bullet's current lines; one line fewer is only ever the user's explicit choice.
+         goal_lines = data.get("goalLines")
+@@ -2345,2 +3102,5 @@
+         fit_mode = "margin"
++        # Shortening by a line tightens the wording; filling the current lines elaborates on it.
++        shorten = target_count < original_layout["lines"]
++        budget, char_width = _margin_budget(resume, node_id, target_count)
+     else:
+@@ -2369,4 +3129,3 @@
+         "output_rules": {
+-            "option_count": 1 if margin else 2,
+-            **({"phrase_variant_count": 4, "alternatives_per_phrase": 3} if margin else {}),
++            "option_count": MARGIN_OPTIONS if margin else 2,
+             "strongest_first": True,
+@@ -2376,2 +3135,34 @@
+     }
++    fill_check, detail_numbers, restated, contexts, guards = None, _number_tokens(evidence_note), (), [], None
++    # What a candidate may say: the bullet, its evidence and (for fills) the contexts.
++    known_text = "\n".join([node.get(field, ""), evidence_note, *(item["text"] for item in evidence)])
++    tool_text = "\n".join([node.get(field, ""), evidence_note])
++    if margin and not shorten:
++        entry_context, resume_context = _margin_contexts(resume, node_id)
++        base_envelope.update(entry_context=entry_context, resume_context=resume_context)
++        entry_text = "\n".join([*(value for key, value in entry_context.items() if key != "other_bullets"), *entry_context["other_bullets"]])
++        skills_text = "\n".join(resume_context["skills"])
++        # The contexts are evidence for the fact check (implied citations); the envelope already carries them.
++        evidence = evidence + [item for item in ({"id": "entry-context", "text": entry_text}, {"id": "resume-skills", "text": skills_text}) if item["text"]]
++        known_text = "\n".join([node.get(field, ""), entry_text, *(line for lines in resume_context.values() for line in lines), evidence_note,
++                                *(item["text"] for item in evidence)])
++        tool_text = "\n".join([node.get(field, ""), entry_text, skills_text, evidence_note])
++        contexts = [("detail", evidence_note),
++                    ("entry", "\n".join([entry_text, *(item["text"] for item in evidence if item["id"] not in {"user-notes", "entry-context", "resume-skills"})])),
++                    ("resume", "\n".join(line for lines in resume_context.values() for line in lines))]
++        # The role and its parts ("Investment Banking Summer Analyst, Industrials Group") are already on the page.
++        restated = tuple(part.strip() for key, value in entry_context.items() if key in {"role", "title"} and isinstance(value, str)
++                         for part in re.split(r"[,;()|–—]", value) if len(part.split()) >= 2)
++        guards = {"names": [entry_context[key] for key in ("organization", "location") if isinstance(entry_context.get(key), str)],
++                  "entry": entry_text, "skills": skills_text, "detail": evidence_note}
++        fill_check = lambda option: _margin_additions(option["text"], node.get(field, ""), contexts=contexts,
++                                                      declared=option.get("additions", []), known_text=known_text, tool_text=tool_text)
++    if margin:
++        return _fit_margin(
++            resume=resume, node=node, node_id=node_id, field=field, evidence=evidence, evidence_note=evidence_note,
++            requirements=requirements, prompt_requirements=prompt_requirements, base_envelope=base_envelope,
++            target_count=target_count, shorten=shorten, original_layout=original_layout, budget=budget,
++            char_width=char_width, deadline=deadline, model_call=model_call, candidate_check=candidate_check,
++            current_hash=current_hash, fill_check=fill_check, known_text=known_text,
++            detail_numbers=detail_numbers, restated=restated, contexts=contexts, tool_text=tool_text, guards=guards)
+     fit_feedback = []
+@@ -2393,25 +3184,2 @@
+         }
+-        if margin:
+-            available = original_layout["availableWidthPt"]
+-            source_lines = original_layout["lines"]
+-            source_advance = available * (source_lines - 1) + original_layout["lastLineAdvancePt"]
+-            approximate_characters = max(1, min(TEMPLATE_SPEC["limits"]["maxProposalChars"],
+-                round(len(node.get(field, "")) * (available * target_count - 1.625) / max(1, source_advance))))
+-            closest_feedback = _closest_margin_feedback(fit_feedback, target_count, available)
+-            if closest_feedback:
+-                approximate_characters = closest_feedback[0]["calibrated_approximate_characters"]
+-            character_range = {
+-                "minimum": max(1, approximate_characters - 3),
+-                "maximum": min(TEMPLATE_SPEC["limits"]["maxProposalChars"], approximate_characters + 3),
+-            }
+-            envelope["layout"] = {"fit_mode": "fill-margin-v1", "target_lines": target_count,
+-                "require_exact_fit": True, "available_width_pt": available,
+-                "approximate_characters": approximate_characters,
+-                "approximate_words": round(len(node.get(field, "").split()) * approximate_characters / max(1, len(node.get(field, "")))),
+-                "generation_character_range": character_range,
+-                "final_line_text": original_layout.get("lastLineText", ""),
+-                "current_final_gap_pt": original_layout["lastLineGapPt"],
+-                "final_gap_pt": MARGIN_POLICY, "prior_fit_feedback": closest_feedback}
+-            envelope["preserve_formatted_phrases"] = [node["text"][run["start"]:run["end"]]
+-                for run in node.get("formatting", {}).get("runs", [])]
+         try:
+@@ -2420,15 +3188,4 @@
+                 remaining = min(remaining, model_call())
+-            instructions = POLICY if not margin else POLICY + "\nFor fill-margin-v1, return ONE complete base rewrite of the selected accomplishment. For each base, identify up to four non-overlapping phrases that occur exactly once and provide one to three interchangeable alternatives for each. Every alternative must have the same grammatical role and supported meaning; favor natural lexical-width variety in the verb, object and result phrases. When target_lines is 2, place at least two short independent phrase groups in the final rendered line or second half of the base and give them modest width differences for fine adjustment; use other groups only when natural. Keep each base within generation_character_range as a generation hint; the application decides fit from actual geometry. On retries, use the closest quoted candidate as a base, apply the calculated correction, and do not return it unchanged. For a two-line retry, make most changes affect prior_fit_feedback.last_line_text while preserving meaning. Match target_lines and end naturally with a .25 to 3 point gap. Never use padding, repeated spaces, underscores, filler, newlines or invented facts. Preserve formatted phrases verbatim."
+-            if margin:
+-                instructions += "\nWhen the measured final gap is large and positive, expand the supported wording into complete clauses and explicit relationships between existing facts. Do not tighten or shorten it. Never add new duties, scope, adjectives, metrics or results. Aim for approximate_words and generation_character_range before making variants. A longer target needs a longer base; do not return the original-length base. Then vary phrase widths naturally. Prefer parallel action clauses over a chain of participles. Expand references between existing facts (for example, findings from the stated comparison). Do not add redundant time words such as subsequently or also, or new activities such as presenting, reviewing or approving."
+-                instructions += "\nKeep the source's factual nouns and action words (ordinary verb inflections are allowed). Do not use new factual synonyms just to change width: findings cannot become results or takeaways, and comparing cannot become assessing. Use small grammatical alternatives in four separate short phrases, especially articles and references such as 'the findings', 'these findings', 'those findings', or 'from this comparison' / 'from that comparison'. Only use references that make sense in this bullet. Keep coordinated actions parallel: 'Built X, compared Y, and summarized Z', not 'Built X, comparing Y, and summarized Z'. Correct every prior_validation_feedback rejection before measuring again."
+-                margin_schema = deepcopy(MARGIN_REWRITE_SCHEMA)
+-                text_schema = margin_schema["properties"]["options"]["items"]["properties"]["text"]
+-                text_schema.update(minLength=character_range["minimum"], maxLength=character_range["maximum"])
+-                payload = responses_json(margin_schema, envelope, instructions=instructions,
+-                                         request_attempts=1, reasoning_effort="none",
+-                                         timeout_seconds=min(20, remaining))
+-            else:
+-                payload = responses_json(REWRITE_SCHEMA, envelope, request_attempts=1,
+-                                         reasoning_effort="none", timeout_seconds=min(20, remaining))
++            payload = responses_json(REWRITE_SCHEMA, envelope, request_attempts=1,
++                                     reasoning_effort="none", timeout_seconds=min(20, remaining))
+             options = _validate_generated(
+@@ -2449,6 +3206,4 @@
+                 raise AIError("AI_TIMEOUT", "The rewrite took too long. Your bullet is unchanged. Try again.", 504) from error
+-            retryable = {"AI_MALFORMED", "AI_TRUNCATED", "AI_UNSUPPORTED_CLAIM"} if margin else {
+-                "AI_MALFORMED", "AI_TRUNCATED", "AI_UNSUPPORTED_CLAIM", "AI_NO_CHANGE",
+-            }
+-            if error.code not in retryable or (margin and malformed >= 1) or attempt == 2:
++            retryable = {"AI_MALFORMED", "AI_TRUNCATED", "AI_UNSUPPORTED_CLAIM", "AI_NO_CHANGE"}
++            if error.code not in retryable or attempt == 2:
+                 raise
+@@ -2456,3 +3211,3 @@
+             # Geometry feedback only retains measured candidates. Keep factual
+-            # rejections separate so the next margin attempt actually sees them.
++            # rejections separate so the next attempt actually sees them.
+             validation_feedback.append(str(error))
+@@ -2460,3 +3215,2 @@
+         counts = []
+-        passing = []
+         for option in options:
+@@ -2469,19 +3223,3 @@
+                           exactFit=fit_count == target_count, fitsWithinTarget=fit_count <= target_count)
+-            if margin:
+-                try:
+-                    if re.search(r"[\r\n\t]| {2,}|_{2,}|[\u200b-\u200f\u202a-\u202e\u2060-\u206f]", option["text"]):
+-                        raise ValueError("Use natural words and single spaces without layout padding.")
+-                    candidate, layout = measure_candidate(resume, node_id, option["text"], target_count)
+-                    _rewrite_remaining(deadline)
+-                    option.update(layout=layout, formatting=find_node(candidate, node_id)[0].get("formatting"),
+-                                  exactFit=layout["fits"], fitsWithinTarget=layout["fits"], lineCount=layout['pdf']['lines'])
+-                    fit_feedback.append({"text": option["text"], "pdf": layout['pdf'], "html": layout['html']})
+-                    if layout["fits"]:
+-                        passing = [option]
+-                        break
+-                except ValueError as error:
+-                    option.update(exactFit=False, fitsWithinTarget=False)
+-                    fit_feedback.append({"text": option["text"], "validation": str(error)})
+-        if not margin:
+-            passing = [option for option in options if option["fitsWithinTarget"]]
++        passing = [option for option in options if option["fitsWithinTarget"]]
+         if passing:
+@@ -2489,7 +3227,6 @@
+             options.sort(key=lambda item: 0 if item["kind"] == "strongest" else 1)
+-            if not margin:
+-                unique = {}
+-                for option in options:
+-                    unique.setdefault(_normal(option["text"]), option)
+-                options = list(unique.values())
++            unique = {}
++            for option in options:
++                unique.setdefault(_normal(option["text"]), option)
++            options = list(unique.values())
+             result = {
+@@ -2510,10 +3247,7 @@
+             return result
+-        if not margin:
+-            fit_feedback.append(
+-                {"attempt": attempt + 1, "character_counts": counts, "target_characters": target_count}
+-                if fit_mode == "characters"
+-                else {"attempt": attempt + 1, "line_counts": counts, "target_lines": target_count}
+-            )
+-    if margin:
+-        raise AIError("AI_LAYOUT_MISS", "No rewrite fits the line and margin yet. Your bullet is unchanged. Try different wording or add a supporting fact.", 422)
++        fit_feedback.append(
++            {"attempt": attempt + 1, "character_counts": counts, "target_characters": target_count}
++            if fit_mode == "characters"
++            else {"attempt": attempt + 1, "line_counts": counts, "target_lines": target_count}
++        )
+     unit = "character count" if fit_mode == "characters" else "line count"
+diff --git a/server.py b/server.py
+--- a/server.py
++++ b/server.py
+@@ -611,3 +611,4 @@
+         except AIError as exc:
+-            self._send_json({"error": {"code": exc.code, "message": str(exc)}}, exc.status)
++            diagnostics = {"diagnostics": exc.diagnostics} if getattr(exc, "diagnostics", None) else {}
++            self._send_json({"error": {"code": exc.code, "message": str(exc), **diagnostics}}, exc.status)
+         except ImportUploadError as exc:

@@ -3,7 +3,8 @@ import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 // The editor adaptations in embedded.mjs/embedded.css: a card shows Tailor for job, Duplicate,
 // Preview and "…"; a menu never opens with focus on Delete; Download keeps the editor (or Review)
-// pane beside the paper; closed sections are 64px cards 12px apart over a full-width dashed Add
+// pane beside the paper; the Resume | Coach | Design bar is three equal segments as wide as the
+// cards; closed sections are 52px cards 16px apart (Add section 16px under the last) over a full-width dashed (8px dashes) Add
 // section; on every layout a section's title line holds its status, "…" and the chevron (Rename and
 // Show/Hide being in its menu), the status never covers the title, and the title wraps at whole words. Isolated contexts on the demo
 // library; writes are refused (the read-only /api/analyze runs so the status shows).
@@ -138,6 +139,108 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
+  // Add section fits a 720px-tall window whole: its body doesn't scroll and the button is in view.
+  for (const size of [
+    { width: 1440, height: 720 },
+    { width: 520, height: 720, touch: true },
+  ]) {
+    const { context, page, errors } = await open(size)
+    await openEditor(page, size.touch)
+    await page.locator('#add-section-bottom').click()
+    await page.locator('#section-dialog').waitFor({ state: 'visible' })
+    const fit = await page.evaluate(() => {
+      const body = document.querySelector('#section-form .section-picker-content')
+      const button = document.querySelector('#confirm-section').getBoundingClientRect()
+      return {
+        scroll: body.scrollHeight,
+        client: body.clientHeight,
+        buttonInView: button.top >= 0 && button.bottom <= innerHeight,
+      }
+    })
+    assert.ok(
+      fit.scroll <= fit.client && fit.buttonInView,
+      `${JSON.stringify(size)}: Add section fits without scrolling (${JSON.stringify(fit)})`,
+    )
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  // An open bullet: Copy, Hide, "…" and the chevron share one centre line inside its header (with a
+  // mouse); its formatting buttons sit on whole pixels, the same gap apart, at 1440 and 520.
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 520, height: 844, touch: true },
+  ]) {
+    const { context, page, errors } = await open(size)
+    await openEditor(page, size.touch)
+    const experience = page
+      .locator('.section-editor-row')
+      .filter({ hasText: 'Professional Experience' })
+      .first()
+    if (!(await experience.locator(':scope > details').evaluate((details) => details.open)))
+      await experience.locator(':scope > details > summary').click()
+    await experience.locator('.entry-editor > details > summary').first().click()
+    const bullet = experience.locator('.bullet-editor').first()
+    await bullet.locator(':scope > details > summary').click()
+    const header = await bullet.evaluate((row) => {
+      const summary = row.querySelector(':scope > details > summary').getBoundingClientRect()
+      const controls = [
+        ...row.querySelectorAll(
+          ':scope > .bullet-quick-actions > button, :scope > .item-actions > button',
+        ),
+      ]
+        .filter((control) => control.checkVisibility())
+        .map((control) => control.getBoundingClientRect())
+      controls.push(
+        row
+          .querySelector(':scope > details > summary > .disclosure-chevron')
+          .getBoundingClientRect(),
+      )
+      controls.sort((a, b) => a.left - b.left)
+      const toolbar = row.querySelector('.bullet-editor-toolbar')
+      const buttons = [...toolbar.querySelectorAll('button')]
+        .filter((button) => button.checkVisibility())
+        .map((button) => button.getBoundingClientRect())
+      return {
+        centres: controls.map((box) => box.top + box.height / 2),
+        pitches: controls
+          .slice(1)
+          .map(
+            (box, index) =>
+              box.left + box.width / 2 - controls[index].left - controls[index].width / 2,
+          ),
+        inside: controls.every((box) => box.top >= summary.top && box.bottom <= summary.bottom),
+        start:
+          toolbar.getBoundingClientRect().left +
+          parseFloat(getComputedStyle(toolbar).borderLeftWidth),
+        xs: buttons.map((box) => box.left),
+        rows: new Set(buttons.map((box) => box.top)).size,
+        gaps: buttons
+          .slice(1)
+          .map((box, index) =>
+            box.top === buttons[index].top ? box.left - buttons[index].right : null,
+          )
+          .filter((gap) => gap !== null),
+      }
+    })
+    if (!size.touch)
+      assert.ok(
+        Math.max(...header.centres) - Math.min(...header.centres) <= 0.5 &&
+          header.inside &&
+          header.pitches.length === 3 &&
+          Math.max(...header.pitches) - Math.min(...header.pitches) <= 0.5,
+        `${JSON.stringify(size)}: an open bullet's Copy, Hide, "…" and chevron share one centre line inside its header, one pitch apart (${JSON.stringify(header)})`,
+      )
+    // The eight 44px targets touch, from the field's inner left edge, on whole pixels, in one row.
+    assert.ok(
+      header.xs.every((x) => Number.isInteger(x)) &&
+        header.xs[0] === header.start &&
+        header.gaps.every((gap) => gap === 0) &&
+        header.rows === 1,
+      `${JSON.stringify(size)}: the formatting buttons touch, from the field's edge, on whole pixels, in one row (${JSON.stringify(header)})`,
+    )
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
   for (const layout of [
     {},
     { editorWidth: 300 },
@@ -179,8 +282,25 @@ try {
         `${JSON.stringify(layout)}: "${row.title}" keeps "…" on its title line`,
       )
     }
-    // Closed sections are 64px cards 12px apart; under them Add section is a full-width 56px dashed
-    // card that turns solid on keyboard focus.
+    // Closed sections are 52px cards 16px apart; 16px under them Add section is a full-width 56px card
+    // whose outline is 8px dashes (a masked ::before over a transparent border) in every state: it
+    // never turns solid on hover or keyboard focus.
+    const outline = () =>
+      page.evaluate(() => {
+        const add = document.querySelector('#add-section-bottom')
+        const style = getComputedStyle(add)
+        const dashes = getComputedStyle(add, '::before')
+        if (
+          dashes.display !== 'none' &&
+          dashes.maskImage.includes("stroke-dasharray='8 8'") &&
+          style.borderTopStyle !== 'dashed' &&
+          style.borderTopColor === 'rgba(0, 0, 0, 0)'
+        )
+          return 'dashed 8/8'
+        return style.borderTopStyle === 'solid' && style.borderTopColor !== 'rgba(0, 0, 0, 0)'
+          ? 'solid'
+          : 'none'
+      })
     const list = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('.section-editor-row')].map((row) =>
         row.getBoundingClientRect(),
@@ -190,34 +310,66 @@ try {
       return {
         heights: cards.map((card) => Math.round(card.height)),
         gaps: cards.slice(1).map((card, index) => Math.round(card.top - cards[index].bottom)),
+        addGap: Math.round(box.top - cards.at(-1).bottom),
         add: {
           left: Math.round(box.left - cards[0].left),
           right: Math.round(box.right - cards[0].right),
           height: Math.round(box.height),
-          border: getComputedStyle(add).borderTopStyle,
         },
       }
     })
     assert.ok(
-      list.heights.every((height) => height >= 64) && list.gaps.every((gap) => gap === 12),
-      `${JSON.stringify(layout)}: section cards are 64px, 12px apart (${JSON.stringify(list)})`,
+      list.heights.every((height) => height >= 52) &&
+        list.gaps.every((gap) => gap === 16) &&
+        list.addGap === 16,
+      `${JSON.stringify(layout)}: section cards are 52px or taller, 16px apart, Add section 16px under them (${JSON.stringify(list)})`,
     )
     assert.deepEqual(
-      list.add,
-      { left: 0, right: 0, height: 56, border: 'dashed' },
-      `${JSON.stringify(layout)}: Add section spans the list, 56px, dashed`,
+      { ...list.add, border: await outline() },
+      { left: 0, right: 0, height: 56, border: 'dashed 8/8' },
+      `${JSON.stringify(layout)}: Add section spans the list, 56px, in 8px dashes`,
     )
+    // With the rail beside the paper, Resume | Coach | Design is three equal segments spanning the
+    // cards' width.
+    if (!layout.touch) {
+      const bar = await page.evaluate(() => {
+        const nav = document.querySelector('nav.workspace-navigation').getBoundingClientRect()
+        const card = document.querySelector('.section-editor-row').getBoundingClientRect()
+        const widths = [...document.querySelectorAll('nav.workspace-navigation > button')].map(
+          (button) => Math.round(button.getBoundingClientRect().width),
+        )
+        return {
+          segments: widths.length,
+          equal: new Set(widths).size === 1,
+          left: Math.round(nav.left - card.left),
+          right: Math.round(nav.right - card.right),
+        }
+      })
+      assert.deepEqual(
+        bar,
+        { segments: 3, equal: true, left: 0, right: 0 },
+        `${JSON.stringify(layout)}: the tab bar is three equal segments as wide as the cards`,
+      )
+    }
     await page.locator('#add-section-bottom').focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
     assert.deepEqual(
-      await page.evaluate(() => {
-        const add = document.activeElement
-        return [add.id, add.matches(':focus-visible'), getComputedStyle(add).borderTopStyle]
-      }),
-      ['add-section-bottom', true, 'solid'],
-      'Add section turns solid on keyboard focus',
+      [
+        ...(await page.evaluate(() => [
+          document.activeElement.id,
+          document.activeElement.matches(':focus-visible'),
+        ])),
+        await outline(),
+      ],
+      ['add-section-bottom', true, 'dashed 8/8'],
+      'Add section stays dashed on keyboard focus',
     )
+    if (!layout.touch) {
+      await page.locator('#add-section-bottom').hover()
+      assert.equal(await outline(), 'dashed 8/8', 'Add section stays dashed on hover')
+      await page.mouse.move(0, 0)
+    }
     // On every layout Rename and Show/Hide live in "…" (a visible row shows neither, at rest or, with
     // a mouse, on hover), the status, "…" and the chevron share the title's first line, nothing
     // touches the title's text, and the title wraps at whole words.
@@ -324,12 +476,60 @@ try {
         await page.keyboard.press('Escape')
       }
     }
+    // A closed bullet row shows only "…" (and the chevron) even on hover: no quick action is drawn
+    // over its words.
+    const experience = page
+      .locator('.section-editor-row')
+      .filter({ hasText: 'Professional Experience' })
+      .first()
+    if (!(await experience.locator(':scope > details').evaluate((details) => details.open)))
+      await experience.locator(':scope > details > summary').click()
+    const job = experience.locator('.entry-editor').first()
+    if (!(await job.locator(':scope > details').evaluate((details) => details.open)))
+      await job.locator(':scope > details > summary').click()
+    const bullets = job.locator('.bullet-editor:has(> details:not([open]))')
+    assert.ok((await bullets.count()) > 0, `${JSON.stringify(layout)}: the job has closed bullets`)
+    for (const bullet of await bullets.all()) {
+      await bullet.locator(':scope > details > summary').hover()
+      const shown = await bullet.evaluate((row) => {
+        const words = [...row.querySelector(':scope > details > summary strong').getClientRects()]
+        const actions = [
+          ...row.querySelectorAll(
+            ':scope > .item-actions > button, :scope > .bullet-quick-actions > *',
+          ),
+        ].filter((action) => action.checkVisibility())
+        return {
+          text: row
+            .querySelector(':scope > details > summary strong')
+            .textContent.trim()
+            .slice(0, 40),
+          actions: actions.map((action) => action.dataset.action),
+          onWords: actions.some((action) => {
+            const box = action.getBoundingClientRect()
+            return words.some(
+              (line) =>
+                box.left < line.right &&
+                box.right > line.left &&
+                box.top < line.bottom &&
+                box.bottom > line.top,
+            )
+          }),
+        }
+      })
+      assert.ok(
+        shown.actions.join() === 'item-options' && !shown.onWords,
+        `${JSON.stringify(layout)}: hovered closed bullet "${shown.text}" shows only "…", clear of its words (${JSON.stringify(shown)})`,
+      )
+    }
     assert.deepEqual(errors, [])
     console.log(
       `PASS ${layout.touch ? `${layout.width} touch` : `1440 with a ${layout.editorWidth ?? 'default'}${layout.editorWidth ? 'px' : ''} editor`}: ${rows.length} section rows keep only their status, "…" and the chevron on a whole-word title's first line.`,
     )
     await context.close()
   }
+  console.log(
+    'PASS: Add section fits 1440x720 and 520x720 without scrolling; an open bullet keeps Copy, Hide, "…" and the chevron on one line at one pitch, its eight formatting targets touching in one row.',
+  )
   console.log(
     'PASS: cards show Duplicate, menus never open on Delete, Download keeps the editor and Review panes open.',
   )

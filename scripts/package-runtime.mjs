@@ -268,6 +268,16 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-scor
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-banker.patch'], {
   cwd: root,
 })
+// Fit line cuts the bullet into sites of true alternatives and lets the engine combine, measure and
+// check them (check-margin-fit.py covers it).
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-fit.patch'], {
+  cwd: root,
+})
+// Full last lines: a justified bullet ending near the margin is drawn flush in the PDF, and the
+// layout, the Review check and Fit line share line_refine's policy (check-full-line.py covers it).
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-full-line.patch'], {
+  cwd: root,
+})
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
 for (const file of [
@@ -277,6 +287,8 @@ for (const file of [
   'ats_score.py',
   'content_checks.py',
   'banker_score.py',
+  'check-margin-fit.py',
+  'check-full-line.py',
   'resume_import.py',
   'keyword_gaps.py',
   'quality_review.py',
@@ -328,6 +340,8 @@ await writeFile(
         'Resume score is the ATS read-back; AI grades quality and spelling beside it',
         'Resume AI is DeepSeek only and the Coach reads the ATS misses and quality findings (resume-score.patch)',
         "Resume analysis adds a deterministic banker's score beside the ATS score (resume-banker.patch)",
+        "Fit line fills the bullet's current lines from the bullet, its entry, the resume and what the task inherently involves (additions computed from where their words are found; one line fewer only when the user asks): the model cuts the bullet into fixed text and sites of true alternatives; the engine combines them, keeps the exact PDF window (the full-line window for a justified bullet), runs every check, measures the best few in HTML and a proofread call gates them (resume-fit.patch)",
+        'A justified bullet whose last line ends near the margin (line_refine POLICY stretchGapPt) is drawn flush in the PDF; its layout reports the natural gap and stretched, and the Review check reads the policy (resume-full-line.patch)',
         'Bounded paid transports, redacted request logs and background Gemini admission',
         'Resume Arial falls back to Liberation Sans where Arial is not installed',
         'Resume lockfile takes source-map-js 1.2.2',

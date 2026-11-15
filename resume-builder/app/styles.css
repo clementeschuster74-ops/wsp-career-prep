@@ -3667,6 +3667,8 @@ body.templates-open .workspace { grid-template-columns: minmax(280px, var(--edit
 :is(#preview, .resume-quick-view-paper)[data-heading-line="none"] .resume-section-title { border-bottom-color: transparent; }
 .resume-role { font-weight: var(--resume-role-weight, 400); }
 .resume-bullet .bullet-text { text-align: var(--resume-bullet-align, justify); }
+/* A justified bullet's near-full last line is drawn flush, as in the PDF (markFullLine in bullet-layout.mjs). */
+.resume-bullet .bullet-text[data-full-line] { text-align-last: justify; }
 .resume-labeled + .resume-labeled, .resume-detail + .resume-labeled { margin-top: var(--resume-detail-gap, 0pt); }
 @media (max-width: 700px) {
   .workspace-bar .resume-library-trigger-copy { display: grid; }

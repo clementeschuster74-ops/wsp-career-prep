@@ -323,6 +323,22 @@
           <button id="selection-refine" type="button" class="quiet"><span class="workspace-coach-icon" aria-hidden="true"></span><span>Rewrite with AI</span></button>
           <button id="selection-fit" type="button" class="quiet" aria-label="Fit selected bullet to margin with Coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M7 12h10m-4-4 4 4-4 4"/></svg><span>Fit line</span></button>
           <button id="selection-open-section" type="button" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M9 12h6M9 16h6"/></svg><span>Edit section</span></button>
+          <div id="fit-review" hidden>
+            <p id="fit-status" role="status" aria-live="polite"></p>
+            <p id="fit-text" hidden></p>
+            <p id="fit-note" hidden></p>
+            <textarea id="fit-detail" rows="1" aria-labelledby="fit-status" placeholder="A number, tool or result" hidden></textarea>
+            <div class="fit-actions">
+              <button id="fit-cancel" type="button" class="quiet" hidden>Cancel</button>
+              <button id="fit-keep" type="button" class="primary" hidden>Keep</button>
+              <button id="fit-discard" type="button" class="quiet" hidden>Discard</button>
+              <button id="fit-next" type="button" class="quiet" hidden>Next <span id="fit-count"></span></button>
+              <button id="fit-detail-go" type="button" class="primary" hidden>Fit line</button>
+              <button id="fit-retry" type="button" class="quiet" hidden>Try again</button>
+              <button id="fit-shorten" type="button" class="quiet" hidden>Fit on 1 line instead</button>
+              <button id="fit-more" type="button" class="quiet" hidden>More options</button>
+            </div>
+          </div>
         </div>
         <span id="fit-state" class="visually-hidden" role="status" aria-live="polite">Checking fit…</span>
       </section>
