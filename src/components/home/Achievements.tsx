@@ -58,13 +58,14 @@ export function AchievementsCard({ className }: { className?: string }) {
         <span className="stat-number text-[30px] leading-9 text-ink-strong">{earned.length}</span>
         {` of ${badges.length}`}
       </p>
-      {/* The emblems take the height to spare, centered in it; the next to earn ringed in cyan */}
+      {/* The emblems sit in the middle of what is left of the card, so height to spare falls evenly
+          around them; the next to earn ringed in cyan */}
       {shown.length > 0 && (
         <ul
           aria-label={
             latest.length ? (target ? 'Latest earned and next' : 'Latest earned') : 'First to earn'
           }
-          className="grid flex-1 grid-cols-4 place-items-center gap-2 py-3"
+          className="grid flex-1 auto-cols-[minmax(0,52px)] grid-flow-col place-content-center justify-items-center gap-2 pt-3 short:pt-1"
         >
           {shown.map((b) => {
             const isNext = b.id === target?.id

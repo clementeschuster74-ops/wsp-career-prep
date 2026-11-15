@@ -6,7 +6,14 @@ from document_io import bullet_pdf_layout, build_pdf, LayoutOverflow
 from resume_core import find_node, normalize_bullet_formatting, visible_node_ids
 from ai_privacy import capture_resume
 
-POLICY = {"minGapPt": .25, "maxGapPt": 3, "epsilonPt": .01}
+# A justified bullet whose natural last-line gap is within stretchGapPt is drawn flush (its word spaces stretched).
+POLICY = {"minGapPt": .25, "maxGapPt": 3, "stretchGapPt": 18, "epsilonPt": .01}
+
+
+def stretches(gap, words):
+    """The full-line rule for a justified bullet: a natural last-line gap from minGapPt to stretchGapPt, with more
+    than one word on that line, is stretched to the margin."""
+    return words > 1 and POLICY["minGapPt"] <= gap <= POLICY["stretchGapPt"]
 
 
 def _in_transaction(resume, node_id):
@@ -20,11 +27,14 @@ def _in_transaction(resume, node_id):
 
 def fits_margin(layout, lines):
     values = [layout.get(key) for key in ("lastLineGapPt", "rightEdgeGapPt")]
-    return (layout.get("measurable") is True and layout.get("lines") == lines
+    if not (layout.get("measurable") is True and layout.get("lines") == lines
             and not layout.get("horizontalOverflow") and not layout.get("forcedWordBreak")
-            and all(type(value) in (int, float) and math.isfinite(value) for value in values)
-            and POLICY["minGapPt"] <= values[0] <= POLICY["maxGapPt"]
-            and 0 <= values[1] <= POLICY["maxGapPt"])
+            and all(type(value) in (int, float) and math.isfinite(value) for value in values)):
+        return False
+    gap, edge = values
+    if layout.get("stretched") is True:  # drawn flush: the natural gap is within the stretch window
+        return POLICY["minGapPt"] <= gap <= POLICY["stretchGapPt"] and abs(edge) <= POLICY["epsilonPt"]
+    return POLICY["minGapPt"] <= gap <= POLICY["maxGapPt"] and 0 <= edge <= POLICY["maxGapPt"]
 
 
 def target_lines(resume, node_id, html, pdf):

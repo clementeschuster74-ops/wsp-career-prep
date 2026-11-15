@@ -42,6 +42,33 @@ try:  # A managing director is a title, not an ownership claim: the invented pra
 except ai.AIError as error:
     assert "recognition" in str(error), str(error)
 
+# The number guard's units: attached to the number and followed by no letter ("60m", "$2bn", "$12mm", "1.5x EBITDA");
+# spaced, only "bn", "mm" and the unit words ("2 bn", "60 million"). bn reads as b and mm as m. Everything else is a
+# plain number: "60 members", "60 M&A deals", "10 K-1s", "5 x 3", "60 millionaires", "7 billionth", "Q4".
+for text, unit in [("60m", "60m"), ("60M", "60m"), ("$60m", "$60m"), ("5x", "5x"), ("10k", "10k"), ("3b", "3b"), ("$2bn", "$2b"),
+                   ("$3bn deal", "$3b"), ("$12mm", "$12m"), ("$450mm", "$450m"), ("$1.5MM", "$1.5m"), ("1.5x EBITDA", "1.5x"),
+                   ("2 bn", "2b"), ("60 million", "60m"), ("2 billion", "2b"), ("$2 billion", "$2b"),
+                   ("60 members", "60"), ("60 M&A deals", "60"), ("60 millionaires", "60"), ("7 billionth", "7"), ("Q4", "4")]:
+    assert ai._number_tokens(text) == {unit}, (text, ai._number_tokens(text))
+assert ai._number_tokens("10 K-1s") == {"10", "1"} and ai._number_tokens("5 x 3") == {"5", "3"} and ai._number_tokens("$2bn") == ai._number_tokens("$2 billion") != ai._number_tokens("$2mm")
+LEAD = "Lead weekly accounting and valuation sessions for 60 members"
+ai.validate_candidate("Lead weekly accounting and valuation sessions for 60 club members", [{"id": "b", "text": LEAD}], LEAD, cited_ids=["b"])
+for invented in ["Lead weekly accounting and valuation sessions on a 60 million deal", "Lead weekly valuation sessions on a $60m deal for 60 members"]:
+    try:
+        ai.validate_candidate(invented, [{"id": "b", "text": LEAD}], LEAD, cited_ids=["b"])
+        raise AssertionError(f"Accepted an invented number: {invented}")
+    except ai.AIError as error:
+        assert "number" in str(error), str(error)
+DEAL = "Built an LBO model for a $60 million add-on acquisition"
+ai.validate_candidate("Built an LBO model for a $60m add-on acquisition", [{"id": "b", "text": DEAL}], DEAL, cited_ids=["b"])
+BILLION = "Built an LBO model for a $2bn add-on acquisition"
+ai.validate_candidate("Built an LBO model for a $2 billion add-on acquisition", [{"id": "b", "text": BILLION}], BILLION, cited_ids=["b"])
+try:  # billions never become millions
+    ai.validate_candidate("Built an LBO model for a $2mm add-on acquisition", [{"id": "b", "text": BILLION}], BILLION, cited_ids=["b"])
+    raise AssertionError("Accepted $2mm for $2bn")
+except ai.AIError as error:
+    assert "number" in str(error), str(error)
+
 # Another form of a verb the student used as a verb is the same claim (close -> closed); nouns, titles and new verbs are not.
 SERVER = ("I worked as a server and cashier where I took orders, handled cash, and made sure customers were happy. I was "
           "trusted to close the restaurant on weekends and train new employees, which showed my leadership and responsibility.")

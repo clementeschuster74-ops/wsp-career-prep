@@ -28,6 +28,8 @@
     "Resume score is the ATS read-back; AI grades quality and spelling beside it",
     "Resume AI is DeepSeek only and the Coach reads the ATS misses and quality findings (resume-score.patch)",
     "Resume analysis adds a deterministic banker's score beside the ATS score (resume-banker.patch)",
+    "Fit line fills the bullet's current lines from the bullet, its entry, the resume and what the task inherently involves (additions computed from where their words are found; one line fewer only when the user asks): the model cuts the bullet into fixed text and sites of true alternatives; the engine combines them, keeps the exact PDF window (the full-line window for a justified bullet), runs every check, measures the best few in HTML and a proofread call gates them (resume-fit.patch)",
+    "A justified bullet whose last line ends near the margin (line_refine POLICY stretchGapPt) is drawn flush in the PDF; its layout reports the natural gap and stretched, and the Review check reads the policy (resume-full-line.patch)",
     "Bounded paid transports, redacted request logs and background Gemini admission",
     "Resume Arial falls back to Liberation Sans where Arial is not installed",
     "Resume lockfile takes source-map-js 1.2.2"
@@ -36,7 +38,7 @@
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "adc1fc3d68e28487f2e07315e2d4198e3beee724f93a9e90815a8fc0861a885a"
+      "packagedSha256": "36c2c6d1ab55752d64bdaafcacd987b6bc1417995a7d1480ae0c75e327629d6b"
     },
     {
       "path": "resume/bb_job_feeds.py",
@@ -66,7 +68,7 @@
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "49c7539ad8371d1bfa02cba13fb38ebc5e99ce1ca8edde5bf136dab06a7d9f7b"
+      "packagedSha256": "0e84d226031c17724d20051e6e4157fa770bb7595d40da1d3c5ebad8ad557be3"
     },
     {
       "path": "resume/gmail_service.py",
@@ -86,7 +88,7 @@
     {
       "path": "resume/line_refine.py",
       "sourceSha256": "1e1e5f8bb8d6d6f608fb9a729a097d270d3c901e8cc210f1e9706efdf5da860f",
-      "packagedSha256": "c6e7ed4bfcac9aa87ae7ef1d2fc0b0efe101f67a4dc97aa29f33e89c6fe4b33b"
+      "packagedSha256": "fa240ea9dcc2861058d32e409919e137191ac33fa9f44da20037c6030ffccc16"
     },
     {
       "path": "resume/public_job_feeds.py",
@@ -96,7 +98,7 @@
     {
       "path": "resume/resume_core.py",
       "sourceSha256": "c94dd5af19c1a7dd7dd00994000973ca1c6e1aa81cb28518c2b56904b755095b",
-      "packagedSha256": "0859121344332e5a8924c914dcc4b2a0b1f27d3cf0d3cf9decb0ce4f985be3d0"
+      "packagedSha256": "cd4c93cf24e41b7ba674b916852a0529f43ecdbe3b5bdb6b6497d7ed9a500446"
     },
     {
       "path": "resume/resume_vision.py",
@@ -106,7 +108,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "01258fe65683f9fe5df2492dc5b9e5eca58519ff261e980b1c4dde7c250458ad"
+      "packagedSha256": "3ba07e96d72df88b4f9c0991fce950da907cfbad006dbf5044357a2781171bf3"
     },
     {
       "path": "resume/tailor_service.py",
@@ -285,8 +287,8 @@
     },
     {
       "path": "resume/snapshot_resume.mjs",
-      "sourceSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0",
-      "packagedSha256": "0b1d8e847be7f883f009b14545aec74f16af516fb9ae53cdd89def2ef285b2c0"
+      "sourceSha256": "0cff2038663dbf8a1aa348de1d8b91b183e146ee6cb35ac90e912f8359691ff9",
+      "packagedSha256": "0cff2038663dbf8a1aa348de1d8b91b183e146ee6cb35ac90e912f8359691ff9"
     },
     {
       "path": "resume/scripts/verify-renderer.mjs",
@@ -322,6 +324,16 @@
       "path": "resume/banker_score.py",
       "sourceSha256": "9cbcd44d3a5b7d945a25621d13f9444196a94a8704c08c702c34c89a9689ced5",
       "packagedSha256": "9cbcd44d3a5b7d945a25621d13f9444196a94a8704c08c702c34c89a9689ced5"
+    },
+    {
+      "path": "resume/check-margin-fit.py",
+      "sourceSha256": "d6beef6fac45e860f68298826072f5f335c9c6f9ceeb81303044593926650341",
+      "packagedSha256": "d6beef6fac45e860f68298826072f5f335c9c6f9ceeb81303044593926650341"
+    },
+    {
+      "path": "resume/check-full-line.py",
+      "sourceSha256": "b3cb8f175fb8e80f99e2eb659af718b3051ef387acaf0c03cc8ce94e894b457e",
+      "packagedSha256": "b3cb8f175fb8e80f99e2eb659af718b3051ef387acaf0c03cc8ce94e894b457e"
     },
     {
       "path": "resume/quality_review.py",

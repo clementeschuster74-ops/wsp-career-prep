@@ -1196,8 +1196,14 @@ def analyze_resume(resume: dict[str, Any], *, page_fit: dict | None = None, bull
             issues.append(_issue("short-bullet", "minor", bullet["id"], "text", "Check whether this bullet needs more detail", f"This bullet has {length} characters, below the 65-character guideline. Length alone does not establish missing detail.", "Add scope, method, or a supported result only if it helps explain your contribution.", 1))
         lines = (bullet_lines or {}).get(bullet["id"])
         layout = bullet_layouts.get(bullet["id"])
-        if layout and (not .24 <= layout["rightEdgeGapPt"] <= 3.01 or not .24 <= layout["lastLineGapPt"] <= 3.01 or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
-            short = layout["rightEdgeGapPt"] > 3.01 and not layout["horizontalOverflow"] and not layout["forcedWordBreak"]
+        if layout:
+            from line_refine import POLICY  # line_refine imports this module
+            # The policy's window, with a small measuring tolerance; a full last line is drawn flush (edge about 0).
+            tolerance, flush = POLICY["epsilonPt"], layout.get("stretched") is True
+            low, high = POLICY["minGapPt"] - tolerance, POLICY["stretchGapPt" if flush else "maxGapPt"] + tolerance
+            edge_fits = abs(layout["rightEdgeGapPt"]) <= tolerance if flush else low <= layout["rightEdgeGapPt"] <= POLICY["maxGapPt"] + tolerance
+        if layout and (not edge_fits or not low <= layout["lastLineGapPt"] <= high or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
+            short = layout["rightEdgeGapPt"] > POLICY["maxGapPt"] + tolerance and not layout["horizontalOverflow"] and not layout["forcedWordBreak"]
             issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text",
                                  "End this bullet on a full line" if short else "Fit this bullet inside the margin",
                                  "Its last line stops well before the right margin, so the line looks unfinished." if short

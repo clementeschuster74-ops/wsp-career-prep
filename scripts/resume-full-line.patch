@@ -1,0 +1,148 @@
+diff --git a/check-ai-guards.py b/check-ai-guards.py
+--- a/check-ai-guards.py
++++ b/check-ai-guards.py
+@@ -44,2 +44,29 @@
+
++# The number guard's units: attached to the number and followed by no letter ("60m", "$2bn", "$12mm", "1.5x EBITDA");
++# spaced, only "bn", "mm" and the unit words ("2 bn", "60 million"). bn reads as b and mm as m. Everything else is a
++# plain number: "60 members", "60 M&A deals", "10 K-1s", "5 x 3", "60 millionaires", "7 billionth", "Q4".
++for text, unit in [("60m", "60m"), ("60M", "60m"), ("$60m", "$60m"), ("5x", "5x"), ("10k", "10k"), ("3b", "3b"), ("$2bn", "$2b"),
++                   ("$3bn deal", "$3b"), ("$12mm", "$12m"), ("$450mm", "$450m"), ("$1.5MM", "$1.5m"), ("1.5x EBITDA", "1.5x"),
++                   ("2 bn", "2b"), ("60 million", "60m"), ("2 billion", "2b"), ("$2 billion", "$2b"),
++                   ("60 members", "60"), ("60 M&A deals", "60"), ("60 millionaires", "60"), ("7 billionth", "7"), ("Q4", "4")]:
++    assert ai._number_tokens(text) == {unit}, (text, ai._number_tokens(text))
++assert ai._number_tokens("10 K-1s") == {"10", "1"} and ai._number_tokens("5 x 3") == {"5", "3"} and ai._number_tokens("$2bn") == ai._number_tokens("$2 billion") != ai._number_tokens("$2mm")
++LEAD = "Lead weekly accounting and valuation sessions for 60 members"
++ai.validate_candidate("Lead weekly accounting and valuation sessions for 60 club members", [{"id": "b", "text": LEAD}], LEAD, cited_ids=["b"])
++for invented in ["Lead weekly accounting and valuation sessions on a 60 million deal", "Lead weekly valuation sessions on a $60m deal for 60 members"]:
++    try:
++        ai.validate_candidate(invented, [{"id": "b", "text": LEAD}], LEAD, cited_ids=["b"])
++        raise AssertionError(f"Accepted an invented number: {invented}")
++    except ai.AIError as error:
++        assert "number" in str(error), str(error)
++DEAL = "Built an LBO model for a $60 million add-on acquisition"
++ai.validate_candidate("Built an LBO model for a $60m add-on acquisition", [{"id": "b", "text": DEAL}], DEAL, cited_ids=["b"])
++BILLION = "Built an LBO model for a $2bn add-on acquisition"
++ai.validate_candidate("Built an LBO model for a $2 billion add-on acquisition", [{"id": "b", "text": BILLION}], BILLION, cited_ids=["b"])
++try:  # billions never become millions
++    ai.validate_candidate("Built an LBO model for a $2mm add-on acquisition", [{"id": "b", "text": BILLION}], BILLION, cited_ids=["b"])
++    raise AssertionError("Accepted $2mm for $2bn")
++except ai.AIError as error:
++    assert "number" in str(error), str(error)
++
+ # Another form of a verb the student used as a verb is the same claim (close -> closed); nouns, titles and new verbs are not.
+diff --git a/document_io.py b/document_io.py
+--- a/document_io.py
++++ b/document_io.py
+@@ -568,2 +568,13 @@
+     return lines
++
++
++def _stretchable(text: str, font: str, size: float, width: float) -> bool:
++    """Only a measurable bullet (no outer spaces, breaks or word wider than the line) can end on a full line."""
++    return (text == text.strip() and not re.search(r"[\r\n\t]", text)
++            and all(pdfmetrics.stringWidth(word, font, size) <= width for word in text.split()))
++
++
++def _stretches(gap: float, words: int) -> bool:
++    from line_refine import stretches  # line_refine imports this module; its POLICY holds the one number
++    return stretches(gap, words)
+
+@@ -633,4 +644,16 @@
+     width = renderer.right - left
++    renderer.stretch = False  # the natural layout; a full last line is drawn and measured below
+     renderer.bullet(node, first=True)
+     renderer.finish()
++    edge = None
++    if renderer.stretched:
++        drawn = BytesIO()
++        flush = _PdfRenderer(drawn, json.loads(presentation))
++        flush.bullet(node, first=True)
++        flush.finish()
++        with pdfplumber.open(BytesIO(drawn.getvalue())) as pdf:
++            flush_chars = [char for char in pdf.pages[0].chars if char["x1"] > left]
++            if flush_chars:  # the last row is the lowest one
++                bottom = max(char["bottom"] for char in flush_chars)
++                edge = flush.right - max(char["x1"] for char in flush_chars if abs(char["bottom"] - bottom) < 1)
+     with pdfplumber.open(BytesIO(output.getvalue())) as pdf:
+@@ -669,3 +692,4 @@
+                 "lastLineAdvancePt": advance, "lastLineGapPt": width - advance,
+-                "rightEdgeGapPt": renderer.right - max(char["x1"] for char in last),
++                "rightEdgeGapPt": renderer.right - max(char["x1"] for char in last) if edge is None else edge,
++                "stretched": edge is not None,
+                 "horizontalOverflow": any(round(char["x0"], 3) < round(left, 3) or round(char["x1"], 3) > round(renderer.right, 3) for char in chars),
+@@ -692,2 +716,4 @@
+         self.top = self.y = self.height - page["marginTopIn"] * 72 - 14.5
++        # Full last lines: off only to measure a bullet's natural layout; `stretched` is the last bullet's decision.
++        self.stretch, self.stretched = True, False
+
+@@ -901,4 +927,11 @@
+         paragraph = None if guide else _pdf_bullet_paragraph(bullet, role, self.format["linkColor"])
++        stretchable = not guide and _stretchable(bullet.get("text", ""), font, size, text_width)
++        self.stretched = False
+         if paragraph:
+             _, height = paragraph.wrap(text_width, 1_000_000)
++            last = paragraph.blPara.lines[-1]
++            gap, words = (last.extraSpace, last.wordCount) if paragraph.blPara.kind else (last[0], len(last[1]))
++            self.stretched = stretchable and paragraph.style.alignment == TA_JUSTIFY and _stretches(gap, words)
++            if self.stretch and self.stretched:
++                paragraph.style.justifyLastLine = 1  # justify a last line of more than one word
+             self.need(height, bullet["id"], "text")
+@@ -920,5 +953,8 @@
+             return
++        self.stretched = (stretchable and self.format["bulletAlign"] == "justify"
++                          and _stretches(text_width - pdfmetrics.stringWidth(lines[-1], font, size), len(lines[-1].split())))
+         for index, line in enumerate(lines):
+             self.canvas.setFont(font, size)
+-            if self.format["bulletAlign"] == "justify" and index < len(lines) - 1 and len(line.split()) > 1:
++            if (self.format["bulletAlign"] == "justify" and (index < len(lines) - 1 or self.stretch and self.stretched)
++                    and len(line.split()) > 1):
+                 words = line.split()
+diff --git a/line_refine.py b/line_refine.py
+--- a/line_refine.py
++++ b/line_refine.py
+@@ -8,5 +8,12 @@
+
+-POLICY = {"minGapPt": .25, "maxGapPt": 3, "epsilonPt": .01}
++# A justified bullet whose natural last-line gap is within stretchGapPt is drawn flush (its word spaces stretched).
++POLICY = {"minGapPt": .25, "maxGapPt": 3, "stretchGapPt": 18, "epsilonPt": .01}
+
+
++def stretches(gap, words):
++    """The full-line rule for a justified bullet: a natural last-line gap from minGapPt to stretchGapPt, with more
++    than one word on that line, is stretched to the margin."""
++    return words > 1 and POLICY["minGapPt"] <= gap <= POLICY["stretchGapPt"]
++
++
+ def _in_transaction(resume, node_id):
+@@ -22,7 +29,10 @@
+     values = [layout.get(key) for key in ("lastLineGapPt", "rightEdgeGapPt")]
+-    return (layout.get("measurable") is True and layout.get("lines") == lines
++    if not (layout.get("measurable") is True and layout.get("lines") == lines
+             and not layout.get("horizontalOverflow") and not layout.get("forcedWordBreak")
+-            and all(type(value) in (int, float) and math.isfinite(value) for value in values)
+-            and POLICY["minGapPt"] <= values[0] <= POLICY["maxGapPt"]
+-            and 0 <= values[1] <= POLICY["maxGapPt"])
++            and all(type(value) in (int, float) and math.isfinite(value) for value in values)):
++        return False
++    gap, edge = values
++    if layout.get("stretched") is True:  # drawn flush: the natural gap is within the stretch window
++        return POLICY["minGapPt"] <= gap <= POLICY["stretchGapPt"] and abs(edge) <= POLICY["epsilonPt"]
++    return POLICY["minGapPt"] <= gap <= POLICY["maxGapPt"] and 0 <= edge <= POLICY["maxGapPt"]
+
+diff --git a/resume_core.py b/resume_core.py
+--- a/resume_core.py
++++ b/resume_core.py
+@@ -1198,4 +1198,10 @@
+         layout = bullet_layouts.get(bullet["id"])
+-        if layout and (not .24 <= layout["rightEdgeGapPt"] <= 3.01 or not .24 <= layout["lastLineGapPt"] <= 3.01 or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
+-            short = layout["rightEdgeGapPt"] > 3.01 and not layout["horizontalOverflow"] and not layout["forcedWordBreak"]
++        if layout:
++            from line_refine import POLICY  # line_refine imports this module
++            # The policy's window, with a small measuring tolerance; a full last line is drawn flush (edge about 0).
++            tolerance, flush = POLICY["epsilonPt"], layout.get("stretched") is True
++            low, high = POLICY["minGapPt"] - tolerance, POLICY["stretchGapPt" if flush else "maxGapPt"] + tolerance
++            edge_fits = abs(layout["rightEdgeGapPt"]) <= tolerance if flush else low <= layout["rightEdgeGapPt"] <= POLICY["maxGapPt"] + tolerance
++        if layout and (not edge_fits or not low <= layout["lastLineGapPt"] <= high or layout["horizontalOverflow"] or layout["forcedWordBreak"]):
++            short = layout["rightEdgeGapPt"] > POLICY["maxGapPt"] + tolerance and not layout["horizontalOverflow"] and not layout["forcedWordBreak"]
+             issues.append(_issue("bullet-right-edge", "minor", bullet["id"], "text",
