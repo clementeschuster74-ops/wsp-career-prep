@@ -218,7 +218,7 @@ function BadgeInfo({ name, detail }: { name: string; detail: string }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => (open ? close() : setOpen(true))}
-        className="touch-target pointer-events-auto flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+        className="touch-target pointer-events-auto flex size-8 items-center justify-center rounded-lg text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
       >
         <Info className="size-4" strokeWidth={2} />
       </button>

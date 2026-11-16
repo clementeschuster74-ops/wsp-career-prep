@@ -95,7 +95,7 @@ export function ActionMenu({
                 setOpen(false)
                 onSelect()
               }}
-              className="flex min-h-11 w-full items-center gap-2.5 rounded-lg pr-4 pl-3 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong focus-visible:bg-row"
+              className="flex min-h-11 w-full items-center gap-2.5 rounded-md pr-4 pl-3 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong focus-visible:bg-row"
             >
               <Icon aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
               {label}
