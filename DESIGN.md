@@ -263,6 +263,27 @@ never a one-off radius on a card. Text buttons, pills and avatars are fully roun
 outlined button is a pill, one shape with the rounded AI composer. Borders are 1px hairlines;
 the selected tab is a 2px Prep Cyan underline, not a filled pill.
 
+### Named Rules
+
+**The Nesting Rule.** The corner radius of an outer container equals the inner element's radius plus
+the spacing between them: `outer radius = inner radius + spacing`. Keep this relationship throughout
+the interface, so nested corners stay concentric and read as one shape.
+
+- The spacing is the gap from the outer edge to the inner element's edge: the padding plus any
+  border.
+- It applies wherever an inner shape sits in the corner of an outer one, closer to it than the outer
+  radius: a row in a menu, a field or button in a composer, a thumb in a switch, a picture or boxed
+  list at the edge of a card, a card in a dialog.
+- Work the inner radius out from the outer one (`inner = outer - spacing`); never pick it by eye. A
+  12px menu with 6px padding has 6px rows. A 16px card with a box 8px in from its edge gives the box
+  8px.
+- The outer radius comes from the scale above (6, 8, 12, 16). If the sum lands off the scale, change
+  the spacing, not the scale.
+- Where the spacing is as large as the outer radius or larger (a card's 20px padding around its
+  content), the two corners are too far apart to read as nested, and the inner element keeps the
+  radius of its kind.
+- A pill inside a pill is already concentric when it is inset by the same amount on every side.
+
 ## Motion
 
 Calm, precise, fast. Motion explains a state change (what moved, what opened, what is selected);

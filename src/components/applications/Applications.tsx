@@ -252,7 +252,7 @@ function ApplicationRow({
               aria-expanded={expanded}
               aria-label={`All ${postings.length} postings at ${firm}`}
               onClick={() => setExpanded(!expanded)}
-              className="-my-1 mr-1 inline-flex size-5 items-center justify-center rounded align-[-4px] text-ink-strong hover:bg-brand-soft pointer-coarse:size-11 pointer-coarse:align-middle"
+              className="-my-1 mr-1 inline-flex size-5 items-center justify-center rounded align-middle text-ink-strong hover:bg-brand-soft pointer-coarse:size-11"
             >
               <Play
                 aria-hidden="true"

@@ -183,14 +183,15 @@ body {
   padding: 12px;
   gap: 8px;
 }
-/* Coach's composer is a card like the section cards (Surface, a hairline, 16px corners), compact at
+/* Coach's composer is a card like the section cards (Surface, a hairline, the AI composer's 28px
+   corners, which are its 18px round tools plus the 9px around them), compact at
    rest: one line of text over its row of tools, the text growing as it is typed. Its tools are 36px
    to see and 44px to tap (an ::after reaching 4px around), 8px apart. */
 :root .coach-composer {
   gap: 8px;
   min-height: 0;
   padding: 8px;
-  border-radius: 16px;
+  border-radius: 28px;
   background: var(--color-surface);
 }
 :root .coach-composer #coach-input {
@@ -7574,4 +7575,52 @@ button.secondary,
   color: var(--color-muted);
   font-size: 14px;
   line-height: 20px;
+}
+
+/* Nested corners (DESIGN.md, The Nesting Rule): an outer radius is the inner radius plus the space
+   between them, so the inner radius is worked out from the outer one. */
+/* Bullet editor, 12px: its toolbar's buttons sit 4px in */
+:root .bullet-editor .bullet-editor-toolbar .icon-button {
+  border-radius: 8px;
+}
+/* Section row summary, 11px: the chevron's tint sits 7px in */
+:root .editor-disclosure-summary > .disclosure-chevron {
+  border-radius: 4px;
+}
+/* Library card, 12px: the more button sits 5 to 9px in the corner */
+:root .resume-library-card .library-card-more {
+  border-radius: 6px;
+}
+/* Item and library menus, 16px with 7px around their rows (6px and the border) */
+:root .item-action-menu button,
+:root .item-action-menu [data-library-action] {
+  border-radius: 8px;
+}
+/* The header menus are 16px with 8px around their rows, so the rows are 8px; the library rows sit
+   12px in, so 4px */
+:root .header-tools-menu {
+  border-radius: 16px;
+}
+:root .header-tools-menu .header-menu-action,
+:root .header-tools-menu > button {
+  border-radius: 8px;
+}
+:root .header-tools-menu .workspace-menu-actions button {
+  border-radius: 4px;
+}
+/* A dialog's close button sits 7px in the dialog's 16px corner; its tint is 4px inside its box */
+:root .resume-dialog header .icon-button,
+:root :is(.copilot-dialog #close-proposals, #section-dialog-close) {
+  border-radius: 9px;
+}
+/* The phone sheet's corners are 20px and its close button sits 3 to 7px in, so 15px */
+@media (max-width: 480px) {
+  :root #section-dialog #section-dialog-close {
+    border-radius: 15px;
+  }
+}
+/* The Coach field sits 9px in the composer's 28px corner; it has no fill, only its focus ring and
+   at 32px tall it is already a full pill (16px), the most it can be */
+:root .coach-composer #coach-input {
+  border-radius: 19px;
 }
