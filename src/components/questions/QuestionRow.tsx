@@ -77,7 +77,7 @@ export function QuestionRow({
     >
       <div
         className={cn(
-          'question-row-main relative flex items-center gap-1 rounded-xl px-3 transition-colors',
+          'question-row-main relative flex items-center gap-1 rounded-[11px] px-3 transition-colors',
           !quickOpen && 'hover:bg-row',
         )}
       >
@@ -89,7 +89,7 @@ export function QuestionRow({
             aria-expanded={quickOpen}
             aria-controls={panelId}
             onClick={() => onQuickToggle(!quickOpen)}
-            className="flex w-full items-start gap-3 text-left after:absolute after:inset-0 after:rounded-xl"
+            className="flex w-full items-start gap-3 text-left after:absolute after:inset-0 after:rounded-[11px]"
           >
             {/* Permanent number, the same under any filter */}
             <span className="mt-[2.5px] w-[62px] shrink-0 text-[13px] font-medium whitespace-nowrap text-muted tabular-nums">

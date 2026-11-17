@@ -230,7 +230,7 @@ export function SearchDialog({
             id={`${id}-list`}
             role="listbox"
             aria-label="Results"
-            className="min-h-0 overflow-y-auto overscroll-contain p-2"
+            className="min-h-0 overflow-y-auto overscroll-contain p-1.5"
           >
             {groups.map(([label, group]) => (
               <div
@@ -241,7 +241,7 @@ export function SearchDialog({
               >
                 <div
                   id={`${id}-${label}`}
-                  className="flex items-baseline gap-1.5 px-2.5 pt-1.5 pb-1 text-[13px] font-medium text-muted"
+                  className="flex items-baseline gap-1.5 px-3 pt-1.5 pb-1 text-[13px] font-medium text-muted"
                 >
                   {label}
                   {q && (
@@ -262,7 +262,7 @@ export function SearchDialog({
                       onMouseMove={() => i !== current && setActive(i)}
                       onClick={row.open}
                       className={cn(
-                        'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2',
+                        'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2',
                         i === current && 'bg-tab',
                       )}
                     >

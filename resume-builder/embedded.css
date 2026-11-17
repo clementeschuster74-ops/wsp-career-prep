@@ -1851,8 +1851,10 @@ summary::marker {
   background: transparent;
 }
 /* So the pair reads the same everywhere, a nested header doesn't tint as a whole on hover (a section
-   header never did); a selected or hidden row keeps its tint, and its squares take the next step,
-   Tab. */
+   header never did); a selected or hidden row keeps its tint, and its "…" square takes the next
+   step, Tab. A nested row's chevron hangs 5px past the row's end to stay in the sections' column,
+   so it takes no square of its own (it would stick out of the row, or be cut at its edge); the
+   glyph turning Ink is its hover. */
 :root
   :is(.entry-editor, .detail-editor, .bullet-editor):not(.is-selected, .is-hidden)
   > .editor-disclosure
@@ -1864,11 +1866,11 @@ summary::marker {
     background: var(--color-row);
   }
   :root
-    :is(.entry-editor, .detail-editor, .bullet-editor):is(.is-selected, .is-hidden)
+    :is(.entry-editor, .detail-editor, .bullet-editor)
     > .editor-disclosure
     > .editor-disclosure-summary
     > .disclosure-chevron:hover {
-    background: var(--color-tab);
+    background: transparent;
   }
   :root
     :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor)

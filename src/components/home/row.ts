@@ -7,7 +7,7 @@
 // next). An icon taller than a line of words takes a negative margin (see the rows) so it hangs
 // past the words instead of pushing the row.
 export const HOME_ROW =
-  "group relative flex min-h-0! w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']"
+  "group relative flex min-h-0! w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-row before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']"
 // A list of them hangs its rows' padding into the card's own: 8px at the sides, so the words line
 // up with the card's title, and 6px at the foot, so the last words end where a card without rows
 // ends
