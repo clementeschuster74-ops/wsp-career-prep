@@ -276,7 +276,7 @@ the interface, so nested corners stay concentric and read as one shape.
   list at the edge of a card, a card in a dialog.
 - Work the inner radius out from the outer one (`inner = outer - spacing`); never pick it by eye. A
   12px menu with 6px padding has 6px rows. A 16px card with a box 8px in from its edge gives the box
-  8px.
+  8px. A 1px hairline may be left out of the sum, so a bordered menu keeps the same rows.
 - The outer radius comes from the scale above (6, 8, 12, 16). If the sum lands off the scale, change
   the spacing, not the scale.
 - Where the spacing is as large as the outer radius or larger (a card's 20px padding around its
