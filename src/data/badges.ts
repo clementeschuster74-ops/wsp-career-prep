@@ -88,7 +88,7 @@ const CATEGORY_NAME: Record<Chapter, string> = {
 const MIN_CATEGORY = 15
 
 // The badges for a role in the order shown: the fixed ones, three readiness badges (Technical
-// halfway, Technical ready, ready for the role), a Ready badge for each category on its list, then
+// 50%, Technical 100%, Complete), a 100% badge for each category on its list, then
 // the counts, streaks, mocks and games. Readiness and category badges earned under another role
 // stay listed (the student changed role): badges are kept once earned.
 export function badgesFor(role: Role, progress?: Progress): Badge[] {
@@ -141,15 +141,15 @@ export function badgesFor(role: Role, progress?: Progress): Badge[] {
       },
       {
         id: `technical-ready-${id}`,
-        name: `${short} Technical Ready`,
+        name: `${short} Technical 100%`,
         detail: `Reach Managing Director in Technical for ${r}.`,
         kind: 'level' as const,
         check: ({ ready }: Ctx) => ({ earned: ready.technical.done }),
       },
       {
         id: `ready-${id}`,
-        name: `Ready for ${short}`,
-        detail: `Be ready for ${r}: Technical at Managing Director and every Behavioral milestone done.`,
+        name: `${short} Complete`,
+        detail: `Reach Managing Director in Technical and finish every Behavioral milestone for ${r}.`,
         kind: 'level' as const,
         check: ({ ready }: Ctx) => ({ earned: ready.ready }),
       },
@@ -161,7 +161,7 @@ export function badgesFor(role: Role, progress?: Progress): Badge[] {
     listed(
       {
         id: `category-${slug(c)}`,
-        name: `${CATEGORY_NAME[c]} Ready`,
+        name: `${CATEGORY_NAME[c]} 100%`,
         detail: `Reach Managing Director on ${c}.`,
         kind: 'category',
         check: ({ ready }) => ({

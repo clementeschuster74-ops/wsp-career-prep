@@ -1,4 +1,3 @@
-import { BookOpenUserIcon, ChatsCircleIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { Check, Star, Trophy } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import dealYouveFollowed from '@/assets/path/deal-youve-followed.png'
@@ -25,8 +24,8 @@ import { itemName } from './stages'
 
 // Each stage's pictures and what they say (Scott's): beside the 3rd step, the 7th, the 11th and so on
 // (the furthest right of each bulge), in order, as far as the stage goes; `node` (1-based) pins one
-// to a later bend. A stage without a picture shows its icon alone.
-type Art = { img?: string; icon?: PhosphorIcon; say?: string; node?: number }
+// to a later bend. A stage without a picture leaves its hollows empty.
+type Art = { img: string; say?: string; node?: number }
 const STAGE_ART: Record<StageId, Art[]> = {
   story: [{ img: yourStory, say: 'Walk me through your resume.' }],
   core: [
@@ -40,8 +39,8 @@ const STAGE_ART: Record<StageId, Art[]> = {
     { img: deferredTaxLiability, say: 'What is a deferred tax liability?', node: 7 },
     { img: footballField, say: 'What is a football field chart?', node: 11 },
   ],
-  stories: [{ icon: BookOpenUserIcon }],
-  mocks: [{ icon: ChatsCircleIcon }],
+  stories: [],
+  mocks: [],
 }
 
 // How far each step sits right of the centre line, at the path's full 700px, repeating every four
@@ -55,7 +54,11 @@ const offset = (x: number) => `${(x / 700) * 100}cqw`
 type Look = 'done' | 'next' | 'open'
 // Each look's face, the darker lip under it (the 3D press) and its icon's color
 const FACE: Record<Look, { face: string; lip: string; icon: string }> = {
-  done: { face: 'var(--color-path-done)', lip: 'var(--color-path-done-lip)', icon: '#0f1318' },
+  done: {
+    face: 'var(--color-path-done)',
+    lip: 'var(--color-path-done-lip)',
+    icon: 'var(--color-path-done-icon)',
+  },
   next: { face: 'var(--color-path-next)', lip: 'var(--color-path-next-lip)', icon: '#ffffff' },
   open: {
     face: 'var(--color-path-open)',
@@ -96,11 +99,6 @@ export function PathMap({
             id={s.id}
             aria-labelledby={`${s.id}-title`}
             className="relative scroll-mt-[calc(var(--app-nav-height,0px)+12px)] pb-14 [--center:38cqw] @[520px]:[--center:46cqw]"
-            style={
-              {
-                '--color-icon-fill': i % 2 ? 'var(--color-path-next)' : 'var(--color-path-done)',
-              } as CSSProperties
-            }
           >
             <Banner stage={s} n={i + 1} here={s.id === here?.id} />
             <ol aria-label={`${s.name} steps`} className="mt-14 flex flex-col gap-5">
@@ -271,9 +269,8 @@ function TrophyNode({ stage, x }: { stage: Stage; x: number }) {
   )
 }
 
-// A picture in a bend's hollow, saying its example question in a speech bubble (a picture without
-// one is the icon alone), the two centred on the bend. The bubble goes on a phone, where the
-// picture shrinks.
+// A picture in a bend's hollow, saying its example question in a speech bubble, the two centred on
+// the bend. The bubble goes on a phone, where the picture shrinks.
 function Picture({ art }: { art: Art }) {
   return (
     <div
@@ -288,26 +285,11 @@ function Picture({ art }: { art: Art }) {
           <span className="absolute top-full left-8 -mt-[5px] size-2.5 rotate-45 border-r-2 border-b-2 border-card-border bg-surface" />
         </p>
       )}
-      {art.img ? (
-        <img
-          src={art.img}
-          alt=""
-          className="max-h-[125px] w-auto max-w-[200px] @max-[520px]:max-w-[88px]"
-        />
-      ) : (
-        art.icon && <LightDuotone icon={art.icon} />
-      )}
+      <img
+        src={art.img}
+        alt=""
+        className="max-h-[125px] w-auto max-w-[200px] @max-[520px]:max-w-[88px]"
+      />
     </div>
-  )
-}
-
-// A big duotone icon with a lighter outline (Scott's): the duotone's fill (in --color-icon-fill,
-// outline hidden) under the light-weight outline of the same icon, drawn on the same grid.
-function LightDuotone({ icon: Icon }: { icon: PhosphorIcon }) {
-  return (
-    <span className="relative inline-flex size-[120px] shrink-0 text-ink-strong @max-[520px]:size-[72px]">
-      <Icon weight="duotone" className="icon-duotone icon-fill-only absolute inset-0 size-full" />
-      <Icon weight="light" className="absolute inset-0 size-full" />
-    </span>
   )
 }

@@ -94,7 +94,7 @@ export function ProfileMenu() {
           </button>
           <div className="flex items-center gap-3">
             <Avatar name={name} large />
-            <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">{name}</p>
+            <p className="min-w-0 text-[16px] font-semibold break-words text-ink-strong">{name}</p>
           </div>
           <ul className="mt-3.5 space-y-2 text-[14px] text-card-body">
             <Detail icon={Briefcase}>Preparing for {role}</Detail>

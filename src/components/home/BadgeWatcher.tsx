@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 import type { Badge } from '@/data/badges'
 import { awardBadges, useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
-import { navigate } from '@/lib/router'
-import { ACHIEVEMENTS_PATH } from '@/lib/routes'
+import { navigate, useLocation } from '@/lib/router'
+import { ACHIEVEMENTS_PATH, PAGE_PATH } from '@/lib/routes'
 import { BadgeEmblem } from './BadgeEmblem'
 
 // Watches progress for newly earned achievements (data/badges), records them, and says so once in
@@ -14,9 +14,14 @@ import { BadgeEmblem } from './BadgeEmblem'
 export function BadgeWatcher() {
   const progress = useProgress()
   const role = useRole()
+  const { path } = useLocation()
   // The toast's text, and the badge when it's just one (its emblem shows)
   const [toast, setToast] = useState<{ text: string; badge?: Badge } | null>(null)
   useEffect(() => {
+    // A running mock saves each answer as a drill; a badge then would give away a score the mock
+    // shows only at the end, so they wait for its results (or for the student to leave).
+    const mock = `${PAGE_PATH['mock-interviews']}/`
+    if (path.startsWith(mock) && progress.mocks[path.slice(mock.length)]?.done === false) return
     let live = true
     void import('@/data/badges').then(({ newlyEarned, badgesFor }) => {
       if (!live) return
@@ -33,7 +38,7 @@ export function BadgeWatcher() {
     return () => {
       live = false
     }
-  }, [progress, role])
+  }, [progress, role, path])
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 6000)
@@ -56,7 +61,7 @@ export function BadgeWatcher() {
               setToast(null)
               navigate(ACHIEVEMENTS_PATH)
             }}
-            className="min-h-11 min-w-0 truncate text-left font-medium hover:underline"
+            className="min-h-11 min-w-0 text-left font-medium break-words hover:underline"
           >
             {toast.text}
           </button>
