@@ -628,7 +628,7 @@ html[data-embedded-host]
   min-width: 40px;
   height: 40px;
   min-height: 40px;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 @media (max-width: 700px) {
   html[data-embedded-host]
@@ -738,7 +738,7 @@ html[data-embedded-host]
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--surface-3);
   color: var(--text);
 }
@@ -966,6 +966,7 @@ html[data-embedded-host='coach']
   transition-duration: 120ms;
 }
 html[data-embedded-host='coach'] .coach-starters > button {
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
 }
@@ -1039,10 +1040,11 @@ html[data-embedded-host='coach'] .coach-question-chooser {
 }
 /* The "+" menu matches the host composer's (src/components/shared/AIComposer.css): a plain line
    icon (no outlined circle), a medium title over a regular muted line, Row Tint on hover and focus,
-   and it rises 4px into place above the composer. */
+   and it rises 4px into place above the composer. Like every menu it is 12px, its rows 6px inside
+   the bundle's 6px padding. */
 html[data-embedded-host] .coach-attachment-popover[data-view='menu'] {
   border-color: var(--line-strong);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 8px 24px #0000001f;
   animation-name: wsp-coach-menu-rise;
@@ -1052,7 +1054,7 @@ html[data-embedded-host] .coach-attachment-popover [role='menuitem'] {
   gap: 14px;
   min-height: 52px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: var(--text);
 }
 html[data-embedded-host]
@@ -1098,7 +1100,7 @@ html[data-embedded-host='coach'] .coach-attachment-popover[data-view='questions'
   padding: 0;
   overflow: hidden;
   border-color: var(--line-strong);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 12px 32px #00000024;
 }
@@ -1124,7 +1126,7 @@ html[data-embedded-host='coach'] .coach-question-chooser > header .surface-close
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px; /* 6px in the sheet's 12px corner */
   background: none;
   color: var(--muted);
 }
@@ -1157,7 +1159,7 @@ html[data-embedded-host='coach'] .coach-question-chooser-search input {
   margin: 0;
   padding: 0 14px 0 42px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface-2);
   color: var(--text);
   font-size: 15px;
@@ -1195,7 +1197,7 @@ html[data-embedded-host='coach'] .coach-question-chooser-filters select {
   margin: 0;
   padding-inline: 12px 32px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
   background-color: var(--surface);
   color: var(--text);
   font-size: 14px;
@@ -1233,7 +1235,7 @@ html[data-embedded-host='coach'] .coach-question-chooser-results li {
   margin: 0;
   padding: 10px 10px 10px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   transition: background-color 120ms ease-out;
 }
 html[data-embedded-host='coach'] .coach-question-chooser-results li:is(:hover, :focus-within) {
