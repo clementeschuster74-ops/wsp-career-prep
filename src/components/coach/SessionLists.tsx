@@ -115,7 +115,7 @@ export function JumpBackIn({
           key={key}
           {...row}
           end={
-            i === rows.length - 1 && (
+            i === 0 && (
               <SeeAll
                 to={type === 'study' || inProgress.length ? '/sessions' : '/mock-interviews'}
               />
@@ -127,7 +127,7 @@ export function JumpBackIn({
   )
 }
 
-// The list's way to everything: at its last row's right end, the words in cyan, then an arrow that
+// The list's way to everything: at its first row's right end, the words in cyan, then an arrow that
 // sways toward where it goes while the pointer is on it.
 const SeeAll = ({ to }: { to: string }) => (
   <button type="button" className="coach-see-all" onClick={() => goTo(to)}>
