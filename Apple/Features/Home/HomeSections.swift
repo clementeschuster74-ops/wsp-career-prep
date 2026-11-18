@@ -90,17 +90,36 @@ enum HomeTone {
     case plain
 }
 
+extension EnvironmentValues {
+    /// The First Screen Rule: the height a first-screen tile takes on so the screen ends at the
+    /// fold with no empty band under it (`HomePage`). 0 everywhere else.
+    @Entry var homeGrow: CGFloat = 0
+}
+
 extension View {
     /// A Home tile: its face, 20 pt continuous corners, no hairline.
     func homeGroupCard(_ tone: HomeTone = .soft) -> some View {
-        background {
-            let shape = RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
-            switch tone {
-            case .soft: shape.fill(Color.brandSoft)
-            case .deep: shape.fill(Color.brand.opacity(0.16)).background(shape.fill(Color.surface))
-            case .plain: shape.fill(Color.surface)
+        modifier(HomeGroupCard(tone: tone))
+    }
+}
+
+private struct HomeGroupCard: ViewModifier {
+    let tone: HomeTone
+
+    @Environment(\.homeGrow) private var grow
+
+    func body(content: Content) -> some View {
+        content
+            // Spare height sits evenly above and below what the tile holds; nothing in it scales.
+            .padding(.vertical, grow / 2)
+            .background {
+                let shape = RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
+                switch tone {
+                case .soft: shape.fill(Color.brandSoft)
+                case .deep: shape.fill(Color.brand.opacity(0.16)).background(shape.fill(Color.surface))
+                case .plain: shape.fill(Color.surface)
+                }
             }
-        }
     }
 }
 
