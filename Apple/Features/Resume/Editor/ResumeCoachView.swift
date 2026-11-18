@@ -282,7 +282,7 @@ struct ResumeCoachView: View {
                 .textSelection(.enabled)
                 .padding(.horizontal, Space.base)
                 .padding(.vertical, Space.snug)
-                .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
+                .background(.row, in: .rect(cornerRadius: Corner.bubble, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel("Your message: \(message.content)")
         } else {

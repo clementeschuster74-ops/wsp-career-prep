@@ -1184,7 +1184,7 @@ struct MessageRow: View {
                     .textSelection(.enabled)
                     .padding(.horizontal, Space.base)
                     .padding(.vertical, Space.snug)
-                    .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
+                    .background(.row, in: .rect(cornerRadius: Corner.bubble, style: .continuous))
                 // Under it, as under ChatGPT's: Copy and Share (no Edit: a sent message stays).
                 HStack(spacing: 0) {
                     copyButton(parts.message, label: "message")

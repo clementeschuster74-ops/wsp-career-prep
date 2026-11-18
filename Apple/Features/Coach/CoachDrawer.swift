@@ -298,8 +298,8 @@ struct CoachDrawer: View {
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(selected ? Color.row : .clear, in: .rect(cornerRadius: 14, style: .continuous))
-            .contentShape(.rect)
+            .background(selected ? Color.row : .clear, in: .rect(cornerRadius: Corner.row, style: .continuous))
+            .contentShape(.rect(cornerRadius: Corner.row, style: .continuous))
         }
         .buttonStyle(.borderless)
         .hoverEffect(.highlight)
@@ -353,7 +353,7 @@ struct CoachDrawer: View {
                     .accessibilityLabel(row.pinned ? "Unpin \(row.title)" : "Pin \(row.title)")
                 }
             }
-            .background(active ? Color.row : .clear, in: .rect(cornerRadius: 12, style: .continuous))
+            .background(active ? Color.row : .clear, in: .rect(cornerRadius: Corner.row, style: .continuous))
             .tint(.inkStrong)
             .contextMenu {
                 if row.kind == .chat {
