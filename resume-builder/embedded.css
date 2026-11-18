@@ -6819,7 +6819,7 @@ button.secondary,
 
 /* ===== Rewrite with AI: polish =====
    A Surface card (12px corners, a soft shadow) at most 560px wide; at 480px and under, a bottom
-   sheet (12px top corners, the window less 48px tall). Header (56px), body and footer: the body
+   sheet (16px top corners, the window less 48px tall). Header (56px), body and footer: the body
    scrolls between them, and the footer holds only the primary button, so nothing ever sits under
    it. One scale: 8 inside a group, 20 between groups, 24px sides (16px on phones). */
 :root .resume-dialog.copilot-dialog {
@@ -6854,7 +6854,7 @@ button.secondary,
     max-height: calc(100dvh - 48px);
     margin: auto 0 0;
     border-width: 1px 0 0;
-    border-radius: 12px 12px 0 0;
+    border-radius: 16px 16px 0 0;
   }
 }
 :root .copilot-dialog .proposal-panel {
@@ -7321,8 +7321,8 @@ button.secondary,
 }
 
 /* ===== Add section (dialog#section-dialog) =====
-   The Rewrite dialog's frame: a Surface card at most 640px wide (16px corners), a bottom sheet at
-   480px and under; a 56px header, a body that scrolls only when the window is too short, and the
+   The Rewrite dialog's frame: a Surface card at most 640px wide (12px corners), a bottom sheet at
+   480px and under (16px top corners); a 56px header, a body that scrolls only when the window is too short, and the
    48px primary pinned under it, so it fits a 720px-tall window whole. The twelve presets sit three
    across (two under 420px), 44px rows that hold a name on two lines and grow past that; the three content types are
    compact cards side by side once there is room. Chosen options are neutral: Row Tint, Ink Strong
@@ -7356,7 +7356,7 @@ button.secondary,
     max-height: calc(100dvh - 48px);
     margin: auto 0 0;
     border-width: 1px 0 0;
-    border-radius: 12px 12px 0 0;
+    border-radius: 16px 16px 0 0;
   }
 }
 :root #section-form {
@@ -7660,9 +7660,11 @@ button.secondary,
   :is(.icon-button, .docs-preview-close):not(#section-dialog-close, #close-proposals) {
   border-radius: 8px;
 }
-/* On a phone sheet (12px top corners) that tint sits 6px from the side, so 6px: 10px outside */
+/* On a phone sheet (16px top corners) that tint sits 10px from the top and, moved 3px in, 10px from
+   the side, so 6px: 10px outside */
 @media (max-width: 480px) {
   :root :is(.copilot-dialog #close-proposals, #section-dialog-close) {
+    margin-right: -10px;
     border-radius: 10px;
   }
 }
