@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 // filter that narrows the table is outlined in Prep Cyan.
 export const filterLabel = 'flex flex-col items-center gap-1 text-[14px] font-bold text-ink-strong'
 export const filterControl =
-  'min-h-8 w-[200px] rounded-md border border-control-border bg-surface text-[14px] font-normal text-ink-strong'
+  'min-h-8 w-[200px] rounded-lg border border-control-border bg-surface text-[14px] font-normal text-ink-strong'
 const on = 'border-brand bg-brand-soft text-brand'
 
 type Option<T> = { id: T; label: string }
@@ -131,7 +131,7 @@ export function MultiFilter<T extends string>({
             e.preventDefault()
             all[to]?.focus()
           }}
-          className="absolute top-full left-1/2 z-40 mt-1 max-h-72 w-[220px] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface text-[14px] font-normal shadow-lg"
+          className="absolute top-full left-1/2 z-40 mt-1 max-h-72 w-[220px] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-xl border border-control-border bg-surface text-[14px] font-normal shadow-lg"
         >
           {options.length ? (
             options.map((o) => {

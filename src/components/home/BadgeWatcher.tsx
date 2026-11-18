@@ -44,7 +44,7 @@ export function BadgeWatcher() {
   return (
     <div aria-live="polite">
       {toast && (
-        <div className="enter-fade fixed top-4 right-5 z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-0.5 pr-1 pl-3.5 text-[13px] text-on-ink shadow-lg max-[900px]:top-[calc(68px+env(safe-area-inset-top))]">
+        <div className="enter-fade fixed top-4 right-5 z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-1 pr-1 pl-3.5 text-[13px] text-on-ink shadow-lg max-[900px]:top-[calc(68px+env(safe-area-inset-top))]">
           {toast.badge ? (
             <BadgeEmblem id={toast.badge.id} kind={toast.badge.kind} earned size={24} />
           ) : (
@@ -64,7 +64,7 @@ export function BadgeWatcher() {
             type="button"
             aria-label="Dismiss"
             onClick={() => setToast(null)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-on-ink/15"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-on-ink/15"
           >
             <X className="size-3.5" strokeWidth={2} />
           </button>

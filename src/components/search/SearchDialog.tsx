@@ -165,7 +165,7 @@ export function SearchDialog({
       onClose={onClose}
     >
       <div className="flex max-h-[min(560px,70vh)] w-full max-w-[640px] flex-col overflow-hidden rounded-xl border border-card-border bg-surface shadow-[0_24px_48px_-16px_rgb(15_19_24/0.28),0_2px_6px_rgb(15_19_24/0.06)]">
-        <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-card-border pr-2 pl-4">
+        <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-card-border pr-1 pl-4">
           <Search
             className="size-[18px] shrink-0 text-search-icon"
             strokeWidth={2}
@@ -230,7 +230,7 @@ export function SearchDialog({
             id={`${id}-list`}
             role="listbox"
             aria-label="Results"
-            className="min-h-0 overflow-y-auto overscroll-contain p-2"
+            className="min-h-0 overflow-y-auto overscroll-contain p-1.5"
           >
             {groups.map(([label, group]) => (
               <div
@@ -262,7 +262,7 @@ export function SearchDialog({
                       onMouseMove={() => i !== current && setActive(i)}
                       onClick={row.open}
                       className={cn(
-                        'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2',
+                        'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2.5 py-2',
                         i === current && 'bg-tab',
                       )}
                     >

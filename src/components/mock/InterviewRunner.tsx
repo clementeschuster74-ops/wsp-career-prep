@@ -355,7 +355,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
             onClick={end}
             disabled={busy}
             aria-label="End interview"
-            className="touch-target flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
+            className="touch-target flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
           >
             <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
             {/* Just "End" on small phones, leaving room for the interview's name */}
@@ -391,7 +391,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
             >
               {round === 0 && m.setupTurns && (
-                <details className="setup-disclosure rounded-lg border border-card-border px-4 py-3">
+                <details className="setup-disclosure">
                   <summary className="cursor-pointer text-[13px] font-medium text-muted hover:text-ink">
                     <Plus size={15} aria-hidden="true" className="setup-show" />
                     <Minus size={15} aria-hidden="true" className="setup-hide" />

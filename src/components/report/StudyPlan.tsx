@@ -30,7 +30,7 @@ import { cn } from '@/lib/utils'
 
 // The row sits at the foot of its card, so its hover fill follows the card's rounded corners
 const ROW =
-  'group flex min-h-11 w-full items-center gap-2 rounded-b-[11px] px-4 py-2 text-left text-[13.5px] transition-colors hover:bg-row'
+  'group flex min-h-11 w-full items-center gap-2 rounded-b-lg px-4 py-2 text-left text-[13.5px] transition-colors hover:bg-row'
 const Arrow = ({ className }: { className: string }) => (
   <MoveRight
     aria-hidden="true"
@@ -262,7 +262,7 @@ function PlanRow({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       className={cn(
-        '-mx-2 flex min-h-9 w-[calc(100%+16px)] items-center gap-2.5 rounded-md px-2 text-left text-[13px] transition-colors hover:bg-row',
+        '-mx-2 flex min-h-9 w-[calc(100%+16px)] items-center gap-2.5 rounded-lg px-2 text-left text-[13px] transition-colors hover:bg-row',
         item.done ? 'text-muted' : 'text-ink',
       )}
     >

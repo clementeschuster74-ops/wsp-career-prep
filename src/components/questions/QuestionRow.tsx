@@ -65,7 +65,7 @@ export function QuestionRow({
       data-open={quickOpen || undefined}
       // Open, the header and its answer are one card; closed, only the hover tints the row
       className={cn(
-        'rounded-xl border border-transparent transition-colors',
+        'rounded-card border border-transparent transition-colors',
         quickOpen && 'border-card-border bg-surface',
       )}
       onKeyDown={(event) => {
@@ -77,8 +77,8 @@ export function QuestionRow({
     >
       <div
         className={cn(
-          'question-row-main relative flex items-center gap-1 rounded-xl px-3 transition-colors',
-          !quickOpen && 'hover:bg-row',
+          'question-row-main relative flex items-center gap-1 px-3 transition-colors',
+          quickOpen ? 'rounded-card' : 'rounded-lg hover:bg-row',
         )}
       >
         <div className="question-row-summary mr-2 min-w-0 flex-1 py-5">
@@ -89,7 +89,10 @@ export function QuestionRow({
             aria-expanded={quickOpen}
             aria-controls={panelId}
             onClick={() => onQuickToggle(!quickOpen)}
-            className="flex w-full items-start gap-3 text-left after:absolute after:inset-0 after:rounded-xl"
+            className={cn(
+              'flex w-full items-start gap-3 text-left after:absolute after:inset-0',
+              quickOpen ? 'after:rounded-card' : 'after:rounded-lg',
+            )}
           >
             {/* Permanent number, the same under any filter */}
             <span className="mt-[2.5px] w-[62px] shrink-0 text-[13px] font-medium whitespace-nowrap text-muted tabular-nums">
