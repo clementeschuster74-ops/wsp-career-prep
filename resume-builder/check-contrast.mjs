@@ -121,17 +121,27 @@ try {
       await app.locator('.coach-message.user').waitFor()
       const message = await app.evaluate(() => {
         const element = document.querySelector('.coach-message.user')
+        const token = (name) => {
+          const probe = document.body.appendChild(document.createElement('i'))
+          probe.style.color = `var(${name})`
+          const value = getComputedStyle(probe).color
+          probe.remove()
+          return value
+        }
         return {
           text: element.textContent,
           ink: getComputedStyle(element).color,
           background: getComputedStyle(element).backgroundColor,
+          row: token('--color-row'),
+          tab: token('--color-tab'),
+          foreground: token('--color-foreground'),
         }
       })
       assert.ok(message.text.includes('Please help improve'))
-      // Light Row Tint, dark Tab (#23324d) and Ink from src/index.css (embedded.css mirrors them;
-      // check-design-tokens.mjs).
-      assert.equal(message.background, theme === 'dark' ? 'rgb(35, 50, 77)' : 'rgb(238, 241, 244)')
-      assert.equal(message.ink, theme === 'dark' ? 'rgb(230, 233, 237)' : 'rgb(31, 36, 43)')
+      // The student's bubble is Row Tint (Tab in dark, where Row Tint barely parts from the panel) in
+      // Ink, from src/index.css (embedded.css mirrors them; check-design-tokens.mjs).
+      assert.equal(message.background, theme === 'dark' ? message.tab : message.row)
+      assert.equal(message.ink, message.foreground)
       assert.equal(await app.locator('#coach-input').inputValue(), 'Unsent draft remains here.')
       await app.screenshot({ path: `/tmp/wsp-contrast-${theme}.png` })
     }

@@ -37,7 +37,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
       data: { type: 'wsp-coach-ready' },
     }),
   )
-  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
+  expect(screen.getByRole('status')).toHaveTextContent('Reconnecting…')
   fireEvent(
     window,
     new MessageEvent('message', {
@@ -84,6 +84,18 @@ it('says at once that the Coach is not connected when its frame loads an error p
   act(() => frame.dispatchEvent(new Event('load')))
   expect(screen.getByRole('heading', { name: 'Coach is not connected' })).toBeInTheDocument()
   expect(screen.getByText('What is WACC?')).toBeInTheDocument()
+})
+
+it('keeps the not connected screen in place while a retry fails, so it never flashes', () => {
+  vi.useFakeTimers()
+  render(<CoachWorkspace />)
+  act(() => screen.getByTitle('Coach workspace').dispatchEvent(new Event('load')))
+  fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }))
+  act(() => screen.getByTitle('Coach workspace').dispatchEvent(new Event('load')))
+  expect(screen.getByRole('heading', { name: 'Coach is not connected' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Reconnecting…' })).toBeInTheDocument()
+  act(() => vi.advanceTimersByTime(600))
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
 })
 
 it('posts a pending request once the Coach is ready, exactly once, and keeps unsent text visible', () => {

@@ -1,4 +1,4 @@
-// Resume score breakdown, quality review and skill match markup (installed as app/wsp-ats-score.mjs).
+// Resume score breakdown, quality review and job match markup (installed as app/wsp-ats-score.mjs).
 // Pure functions: app.js passes its own escapeHtml and the existing "Edit field" action.
 
 const MATCH_ORDER = ['missing', 'partial', 'matched', 'unsupported']
@@ -10,21 +10,20 @@ const MATCH_LABELS = {
 }
 const IMPORTANCE = { required: 'Required', preferred: 'Preferred' }
 
-// The Resume score's named parts under the score ring, one compact row each, the ones that lost the most points first
-// (data-full once every point is earned). The scoring method stays one tap away.
-export function scorePartsMarkup(ats, { escapeHtml }) {
+// "How it’s scored": the caption, every part of the Resume score (most points lost first, each with a small meter,
+// data-low under 60%) and the scoring method. The note (a held score) is shown beside the caption, not here.
+export function scorePartsMarkup(ats, { escapeHtml, caption = '' }) {
   const parts = Array.isArray(ats?.components) ? ats.components : []
   if (!parts.length) return ''
   const lost = (part) => Number(part.max) - Number(part.earned)
-  const note = ats.note ? `<p class="ats-note">${escapeHtml(ats.note)}</p>` : ''
-  return `${note}<dl class="ats-parts">${[...parts]
-    .sort((a, b) => lost(b) - lost(a))
-    .map(
-      (part) =>
-        `<div${lost(part) > 0 ? '' : ' data-full'}><dt>${escapeHtml(part.label)}</dt><dd class="ats-points">${Number(part.earned)} / ${Number(part.max)}</dd></div>`,
-    )
-    .join('')}</dl>
-    ${ats.explanation ? `<details class="ats-read"><summary>How it’s scored</summary><p class="ats-note">${escapeHtml(ats.explanation)}</p></details>` : ''}`
+  const row = (part) => {
+    const earned = Number(part.earned)
+    const max = Number(part.max)
+    const share = max > 0 ? Math.min(1, Math.max(0, earned / max)) : 1
+    return `<div${share < 0.6 ? ' data-low' : ''}><dt>${escapeHtml(part.label)}</dt><dd class="ats-points"><svg class="ats-meter" viewBox="0 0 48 4" aria-hidden="true"><rect class="ats-meter-track" width="48" height="4" rx="2"/><rect class="ats-meter-fill" width="${Math.round(48 * share)}" height="4" rx="2"/></svg><span>${earned} / ${max}</span></dd></div>`
+  }
+  const sorted = [...parts].sort((a, b) => lost(b) - lost(a))
+  return `<details class="ats-read"><summary>How it’s scored</summary>${caption ? `<p class="ats-note">${escapeHtml(caption)}</p>` : ''}<dl class="ats-parts">${sorted.map(row).join('')}</dl>${ats.explanation ? `<p class="ats-note">${escapeHtml(ats.explanation)}</p>` : ''}</details>`
 }
 
 // Passed checks carry no field, so each is shown on the sections it is about: contact checks on the contact
@@ -39,6 +38,24 @@ const checkHome = (check) =>
       : EXPERIENCE_RULES.test(check.id)
         ? 'experience'
         : ''
+// A passed check's broad group (Passed shows one row per group); the ATS read-back lines are "ATS reading".
+const PASSED_GROUPS = {
+  contact: 'Contact details',
+  structure: 'Structure',
+  presentation: 'Page layout',
+  language: 'Wording',
+  consistency: 'Consistency',
+}
+const GROUP_ORDER = [
+  'ATS reading',
+  'Contact details',
+  'Structure',
+  'Page layout',
+  'Wording',
+  'Consistency',
+  'Other checks',
+]
+
 // The checks' own wording says "WSP"; the student always reads the name in full.
 const inFull = (text) =>
   typeof text === 'string' ? text.replace(/\bWSP\b/g, 'Wall Street Prep') : text
@@ -144,19 +161,25 @@ export function sectionChecks(resume, analysis, review) {
     if (check.status !== 'pass') continue
     const type = checkHome(check)
     const targets = type ? steps.filter((step) => step.type === type) : []
-    for (const step of targets.length ? targets : [page]) step.passed.push(inFull(check.title))
+    for (const step of targets.length ? targets : [page])
+      step.passed.push({
+        title: inFull(check.title),
+        group: PASSED_GROUPS[check.category] || 'Other checks',
+      })
   }
   for (const [step, fields] of read) {
     if (step === page && missed.has(page)) continue // a text miss on the page: never also "reads all of your text"
-    step.passed.unshift(
-      step.type === 'personal'
-        ? `An ATS reads your ${new Intl.ListFormat('en').format(fields.map((field) => field.label.toLowerCase()))}`
-        : step === page
-          ? 'An ATS reads all of your text'
-          : missed.has(step)
-            ? `An ATS reads the other ${fields.length === 1 ? 'field' : `${fields.length} fields`} as you wrote ${fields.length === 1 ? 'it' : 'them'}`
-            : 'An ATS reads this section as you wrote it',
-    )
+    step.passed.unshift({
+      title:
+        step.type === 'personal'
+          ? `An ATS reads your ${new Intl.ListFormat('en').format(fields.map((field) => field.label.toLowerCase()))}`
+          : step === page
+            ? 'An ATS reads all of your text'
+            : missed.has(step)
+              ? `An ATS reads the other ${fields.length === 1 ? 'field' : `${fields.length} fields`} as you wrote ${fields.length === 1 ? 'it' : 'them'}`
+              : 'An ATS reads this section as you wrote it',
+      group: 'ATS reading',
+    })
   }
   // Substantive problems first: a minor polish rule (say, a bullet's last line) never leads a section.
   for (const step of [...steps, page])
@@ -169,18 +192,24 @@ const ISSUE_ICON =
 const PASS_ICON =
   '<svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6.6 10.2 2.2 2.2 4.6-4.8"/></svg>'
 
-// The Prev/Next header both tabs share: the section's name, where it is and how many issues it has.
+// The previous / next section footer both tabs share, each button named after its section; none past either end.
 export function stepNavMarkup(steps, index, { escapeHtml }) {
-  const step = steps[index]
-  const count = step.issues.length
-  return `<nav class="check-steps" aria-label="Resume sections">
-    <button type="button" class="text-button" data-check-step="${index - 1}"${index ? '' : ' disabled'}>Prev</button>
-    <p aria-live="polite"><strong>${escapeHtml(step.title)}</strong><span>${index + 1} of ${steps.length} · ${count ? `${count} to fix` : 'All passed'}</span></p>
-    <button type="button" class="text-button" data-check-step="${index + 1}"${index < steps.length - 1 ? '' : ' disabled'}>Next</button>
-  </nav>`
+  const previous = steps[index - 1]
+  const next = steps[index + 1]
+  const count = next?.issues.length
+  return `<nav class="check-steps" aria-label="Resume sections">${
+    previous
+      ? `<button type="button" class="check-step-button" data-dir="prev" data-check-step="${index - 1}" aria-label="Previous section: ${escapeHtml(previous.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>${escapeHtml(previous.title)}</span></button>`
+      : ''
+  }${
+    next
+      ? `<button type="button" class="check-step-button" data-dir="next" data-check-step="${index + 1}" aria-label="Next section: ${escapeHtml(next.title)}${count ? `, ${count} to fix` : ''}">${count ? `<span class="check-step-count">${count}</span>` : ''}<span>${escapeHtml(next.title)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>`
+      : ''
+  }</nav>`
 }
 
-// One section's issues (each with a one-line why, Resolve and, where it works, Fix with AI) and passed checks.
+// One section's issues, each a closed row that opens for its why (and Fix with AI when Resolve is the row's action),
+// then its passed checks in one closed Passed list, in broad groups (a group of one shows its check).
 // resolveAction(issue) returns the Resolve control for an issue; extra is markup added at the end (Whole page's
 // AI ratings).
 export function sectionStepMarkup(
@@ -189,21 +218,34 @@ export function sectionStepMarkup(
   { escapeHtml, resolveAction, fixAction = () => '', extra = '' },
 ) {
   const step = steps[index]
-  const issue = (row) => `<li class="check-row" data-tone="${escapeHtml(row.tone)}">${ISSUE_ICON}
-      <p class="check-title"><strong>${escapeHtml(row.title)}</strong>${row.count > 1 ? ` <span>· ${row.count} ${row.noun}</span>` : ''}</p>
-      ${row.why ? `<p class="check-why">${escapeHtml(row.why)}</p>` : ''}
-      ${row.issue || row.fixId ? `<div class="check-actions">${row.issue ? resolveAction(row.issue) : ''}${row.fixId ? fixAction(row.fixId) : ''}</div>` : ''}
-    </li>`
-  return `${stepNavMarkup(steps, index, { escapeHtml })}
-  ${step.issues.length ? `<ul class="check-list">${step.issues.map(issue).join('')}</ul>` : ''}
+  const issue = (row) => {
+    // One action at the right: Resolve when the row has one, else Fix with AI; with both, Fix with AI opens with the why.
+    const resolve = row.issue ? resolveAction(row.issue) : ''
+    const fix = row.fixId ? fixAction(row.fixId) : ''
+    const more = resolve && fix ? fix : ''
+    const title = `<strong>${escapeHtml(row.title)}</strong>${row.count > 1 ? ` <span>· ${row.count} ${row.noun}</span>` : ''}`
+    return `<li class="check-row" data-tone="${escapeHtml(row.tone)}">${ISSUE_ICON}${
+      row.why || more
+        ? `<details class="check-detail"><summary><span class="check-title">${title}</span></summary>${row.why ? `<p class="check-why">${escapeHtml(row.why)}</p>` : ''}${more ? `<div class="check-more-actions">${more}</div>` : ''}</details>`
+        : `<p class="check-title">${title}</p>`
+    }${resolve || fix ? `<div class="check-actions">${resolve || fix}</div>` : ''}</li>`
+  }
+  return `${step.issues.length ? `<ul class="check-list">${step.issues.map(issue).join('')}</ul>` : ''}
   ${
     step.passed.length
-      ? `<h4 class="check-heading">Passed</h4><ul class="check-list">${step.passed
+      ? `<details class="check-passed-all"><summary>Passed <span class="check-count">${step.passed.length}</span></summary><ul class="check-list check-passed">${GROUP_ORDER.map(
+          (group) => [group, step.passed.filter((item) => item.group === group)],
+        )
+          .filter(([, items]) => items.length)
           .map(
-            (title) =>
-              `<li class="check-row" data-tone="pass">${PASS_ICON}<p class="check-title">${escapeHtml(title)}</p></li>`,
+            ([group, items]) =>
+              `<li class="check-row" data-tone="pass">${PASS_ICON}${
+                items.length === 1
+                  ? `<p class="check-title">${escapeHtml(items[0].title)}</p>`
+                  : `<details class="check-group"><summary><span>${group}</span><span class="check-group-count">${items.length}</span></summary><ul>${items.map((item) => `<li>${escapeHtml(item.title)}</li>`).join('')}</ul></details>`
+              }</li>`,
           )
-          .join('')}</ul>`
+          .join('')}</ul></details>`
       : ''
   }
   ${step.issues.length + step.passed.length ? '' : '<p class="ats-note">Nothing to check in this section yet.</p>'}
@@ -236,7 +278,7 @@ const GUIDANCE_BY_TYPE = {
 
 export function sectionGuidanceMarkup(steps, index, { escapeHtml }) {
   const keys = GUIDANCE_BY_TYPE[steps[index].type] || ['every', 'evidence']
-  return `${stepNavMarkup(steps, index, { escapeHtml })}<div class="review-guidance">${keys.map((key) => GUIDANCE[key]).join('')}</div>`
+  return `<div class="review-guidance">${keys.map((key) => GUIDANCE[key]).join('')}</div>`
 }
 
 // "Required 4/6 · Preferred 2/3"; groups without requirements are left out.

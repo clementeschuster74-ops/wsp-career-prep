@@ -12,6 +12,7 @@ function unavailable(extra = {}) {
     horizontalOverflow: false,
     forcedWordBreak: false,
     measurable: false,
+    stretched: false,
     ...extra,
   };
 }
@@ -156,9 +157,11 @@ export function renderedTextLines(element) {
   });
 }
 
-/** Measure text-only bullet geometry in CSS pixels normalized to physical points. */
-export function measureBulletLayout(textElement) {
-  if (!textElement || !(textElement instanceof textElement.ownerDocument.defaultView.Element) || !textElement.isConnected) return unavailable();
+// A justified bullet whose natural last line ends within the policy's stretchGapPt is drawn flush: this attribute
+// gives it text-align-last: justify (styles.css). Only markFullLine sets it, from the natural layout.
+const FULL_LINE = "data-full-line";
+
+function measure(textElement, { flush = false } = {}) {
   const text = textElement.textContent || "";
   const styles = getComputedStyle(textElement);
   const root = textElement.getBoundingClientRect();
@@ -175,8 +178,8 @@ export function measureBulletLayout(textElement) {
     || !finite(scaleX) || !finite(scaleY) || scaleX <= 0 || scaleY <= 0 || availableWidth <= 0
     || spacingCheat(styles.letterSpacing) || spacingCheat(styles.wordSpacing)
     || Math.abs(Number.parseFloat(styles.textIndent) || 0) > .001
-    || styles.textAlignLast === "justify" || ["ellipsis"].includes(styles.textOverflow)
-    || textElement.querySelector("br") || /[\r\n]/u.test(text);
+    || (styles.textAlignLast === "justify" && !flush) || ["ellipsis"].includes(styles.textOverflow)
+    || textElement.querySelector("br") || /[\r\n\t]/u.test(text);
   if (unsupported) return unavailable({ forcedWordBreak: Boolean(textElement.querySelector("br") || /[\r\n]/u.test(text)) });
 
   const rects = fragments(textElement, scaleX, scaleY);
@@ -188,6 +191,7 @@ export function measureBulletLayout(textElement) {
   const physicalGap = contentRight - last.right;
   const horizontalOverflow = textElement.scrollWidth > textElement.clientWidth + .01
     || lines.some(line => line.left < contentLeft - .01 || line.right > contentRight + .01);
+  const lastText = text.slice(Math.min(...last.rects.map(rect => rect.start)), Math.max(...last.rects.map(rect => rect.end)));
   return {
     lines: lines.length,
     availableWidthPt: rounded(availableWidth * PX_TO_PT),
@@ -197,10 +201,58 @@ export function measureBulletLayout(textElement) {
     horizontalOverflow,
     forcedWordBreak: forcedBreak(rects, lines, text),
     measurable: true,
+    stretched: false,
+    lastLineWords: lastText.trim().split(/\s+/u).length,
   };
 }
 
-/** Advisory gate. The server independently remeasures using its own policy. */
+function natural(textElement) {
+  const marked = textElement.hasAttribute(FULL_LINE);
+  if (marked) textElement.removeAttribute(FULL_LINE);
+  try {
+    return measure(textElement);
+  } finally {
+    if (marked) textElement.setAttribute(FULL_LINE, "");
+  }
+}
+
+function withoutWords({ lastLineWords, ...layout }) {
+  return layout;
+}
+
+/** Measure text-only bullet geometry in CSS pixels normalized to physical points. The gap and advance are always the
+ * natural last line's (the full-line mark removed while measuring); a marked bullet adds stretched: true and the
+ * right edge as drawn. */
+export function measureBulletLayout(textElement) {
+  if (!textElement || !(textElement instanceof textElement.ownerDocument.defaultView.Element) || !textElement.isConnected) return unavailable();
+  return reported(textElement, natural(textElement));
+}
+
+// The layout as reported: the natural one, plus the drawn right edge when the bullet is marked.
+function reported(textElement, layout) {
+  if (!layout.measurable || !textElement.hasAttribute(FULL_LINE)) return withoutWords(layout);
+  const drawn = measure(textElement, { flush: true });
+  if (!drawn.measurable || drawn.lines !== layout.lines) return unavailable();
+  return withoutWords({ ...layout, rightEdgeGapPt: drawn.rightEdgeGapPt, horizontalOverflow: layout.horizontalOverflow || drawn.horizontalOverflow, stretched: true });
+}
+
+/** The full-line rule for one rendered bullet: measure its natural layout, then mark it so CSS draws the last line
+ * flush when the bullet is justified, the natural gap is from minGapPt to stretchGapPt, the last line has more than
+ * one word, and nothing overflows or breaks a word. Returns the layout as measureBulletLayout reports it. */
+export function markFullLine(textElement, policy) {
+  if (!textElement?.isConnected) return unavailable();
+  textElement.removeAttribute(FULL_LINE);
+  const layout = measure(textElement); // the one natural measure of this pass
+  const flush = layout.measurable && !layout.horizontalOverflow && !layout.forcedWordBreak && layout.lastLineWords > 1
+    && getComputedStyle(textElement).textAlign === "justify"
+    && [policy?.minGapPt, policy?.stretchGapPt].every(finite)
+    && layout.lastLineGapPt >= policy.minGapPt && layout.lastLineGapPt <= policy.stretchGapPt;
+  textElement.toggleAttribute(FULL_LINE, flush);
+  return reported(textElement, layout);
+}
+
+/** Advisory gate. The server independently remeasures using its own policy. A bullet drawn flush passes with a natural
+ * gap up to stretchGapPt and its last glyph on the margin. */
 export function marginFits(layout, targetLines, policy) {
   const epsilon = policy?.epsilonPt;
   if (!layout?.measurable || layout.horizontalOverflow || layout.forcedWordBreak
@@ -210,6 +262,10 @@ export function marginFits(layout, targetLines, policy) {
     || policy.minGapPt < 0 || policy.maxGapPt < policy.minGapPt || epsilon < 0
     || layout.availableWidthPt <= 0 || layout.lastLineAdvancePt < 0
     || Math.abs(layout.availableWidthPt - layout.lastLineAdvancePt - layout.lastLineGapPt) > epsilon) return false;
+  if (layout.stretched === true) {
+    return finite(policy.stretchGapPt) && layout.lastLineGapPt >= policy.minGapPt - epsilon
+      && layout.lastLineGapPt <= policy.stretchGapPt + epsilon && Math.abs(layout.rightEdgeGapPt) <= epsilon;
+  }
   return layout.lastLineGapPt >= policy.minGapPt - epsilon
     && layout.lastLineGapPt <= policy.maxGapPt + epsilon
     && layout.rightEdgeGapPt >= 0

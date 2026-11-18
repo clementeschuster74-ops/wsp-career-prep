@@ -58,13 +58,14 @@ export function AchievementsCard({ className }: { className?: string }) {
         <span className="stat-number text-[30px] leading-9 text-ink-strong">{earned.length}</span>
         {` of ${badges.length}`}
       </p>
-      {/* The emblems take the height to spare, centered in it; the next to earn ringed in cyan */}
+      {/* The emblems sit in the middle of what is left of the card, so height to spare falls evenly
+          around them; the next to earn ringed in cyan */}
       {shown.length > 0 && (
         <ul
           aria-label={
             latest.length ? (target ? 'Latest earned and next' : 'Latest earned') : 'First to earn'
           }
-          className="grid flex-1 grid-cols-4 place-items-center gap-2 py-3"
+          className="grid flex-1 auto-cols-[minmax(0,52px)] grid-flow-col place-content-center justify-items-center gap-2 pt-3 short:pt-1"
         >
           {shown.map((b) => {
             const isNext = b.id === target?.id
@@ -87,7 +88,7 @@ export function AchievementsCard({ className }: { className?: string }) {
 
 const KINDS: { kind: BadgeKind; title: string }[] = [
   { kind: 'first', title: 'Firsts' },
-  { kind: 'level', title: 'Readiness' },
+  { kind: 'level', title: 'Levels' },
   { kind: 'category', title: 'Categories' },
   { kind: 'nailed', title: 'Nailed It' },
   { kind: 'learning', title: 'Learning' },
@@ -206,7 +207,7 @@ function BadgeInfo({ name, detail }: { name: string; detail: string }) {
     <div
       ref={rootRef}
       // As wide as the tile, so the popover stays inside it in either column
-      className="pointer-events-none absolute inset-x-1.5 top-1.5 flex justify-end"
+      className="pointer-events-none absolute inset-x-2 top-2 flex justify-end"
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close()
       }}
@@ -217,7 +218,7 @@ function BadgeInfo({ name, detail }: { name: string; detail: string }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => (open ? close() : setOpen(true))}
-        className="touch-target pointer-events-auto flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+        className="touch-target pointer-events-auto flex size-8 items-center justify-center rounded-lg text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
       >
         <Info className="size-4" strokeWidth={2} />
       </button>
@@ -226,7 +227,7 @@ function BadgeInfo({ name, detail }: { name: string; detail: string }) {
           ref={panelRef}
           id={id}
           role="status"
-          className="wsp-popover pointer-events-auto absolute inset-x-0 top-full z-30 mt-1 rounded-lg border border-card-border bg-surface p-3 text-left text-[12.5px] leading-snug text-card-body shadow-lg"
+          className="wsp-popover pointer-events-auto absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-card-border bg-surface p-3 text-left text-[12.5px] leading-snug text-card-body shadow-lg"
         >
           {detail}
         </p>

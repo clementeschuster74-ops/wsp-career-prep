@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
 import { navigate } from '@/lib/router'
 import { loadedModule, workspaceOrigin } from '@/lib/workspace'
-import { cn } from '@/lib/utils'
-import { primaryButton } from '@/components/shared/buttons'
+import { ReconnectButton, RETRY_SHOWN_MS } from '@/components/shared/ReconnectButton'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
 import { takeCoachRequest, type CoachRequest } from '@/lib/coachBridge'
@@ -15,10 +13,23 @@ const title = 'Coach'
 export function CoachWorkspace({ active = true }: { active?: boolean }) {
   const origin = workspaceOrigin(window.location)
   const frame = useRef<HTMLIFrameElement>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>(() =>
+  const [status, setStatus] = useState<'loading' | 'retrying' | 'ready' | 'unavailable'>(() =>
     origin ? 'loading' : 'unavailable',
   )
   const [attempt, setAttempt] = useState(0)
+  // A retry that fails keeps the button working for a moment before the screen says so again
+  const retriedAt = useRef(0)
+  const failed = () => {
+    const set = () => setStatus((s) => (s === 'ready' ? s : 'unavailable'))
+    const wait = retriedAt.current + RETRY_SHOWN_MS - Date.now()
+    if (wait > 0) window.setTimeout(set, wait)
+    else set()
+  }
+  const retry = () => {
+    retriedAt.current = Date.now()
+    setStatus('retrying')
+    setAttempt((n) => n + 1)
+  }
   const role = useRole()
   const synchronize = useCallback(() => {
     if (!origin) return
@@ -97,14 +108,14 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
           Loading the Coach
         </p>
       ) : (
-        status === 'unavailable' && (
+        status !== 'ready' && (
           <div
             className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-page px-10 text-center"
             role="status"
           >
             <CoachMark className="size-12" />
             <h1 className="text-2xl font-semibold">{title} is not connected</h1>
-            <p className="max-w-md text-sm leading-6 text-muted">
+            <p className="max-w-lg text-sm leading-6 text-balance text-muted">
               {origin ? (
                 <>
                   Open the Wall Street Prep workspace launcher in the interview folder, then
@@ -130,16 +141,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
             )}
             {origin && (
               <>
-                <button
-                  className={cn(primaryButton, 'min-h-11 gap-2 px-4 text-sm')}
-                  onClick={() => {
-                    setStatus('loading')
-                    setAttempt((n) => n + 1)
-                  }}
-                >
-                  <RefreshCw size={16} />
-                  Reconnect
-                </button>
+                <ReconnectButton busy={status === 'retrying'} onClick={retry} />
                 <a
                   className="inline-flex min-h-11 items-center text-sm text-ink underline underline-offset-4"
                   href={`${origin}/WSP%20Interview%20Prep.html#/${view}`}
@@ -161,8 +163,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
           inert={!active || status !== 'ready'}
           aria-hidden={!active || status !== 'ready'}
           onLoad={() => {
-            if (!loadedModule(frame.current, '/coach/embedded.js'))
-              setStatus((s) => (s === 'loading' ? 'unavailable' : s))
+            if (!loadedModule(frame.current, '/coach/embedded.js')) failed()
             synchronize()
           }}
         />

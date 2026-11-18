@@ -609,7 +609,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send_json({"error": {"code": "NOT_FOUND", "message": "API route not found."}}, 404)
         except AIError as exc:
-            self._send_json({"error": {"code": exc.code, "message": str(exc)}}, exc.status)
+            diagnostics = {"diagnostics": exc.diagnostics} if getattr(exc, "diagnostics", None) else {}
+            self._send_json({"error": {"code": exc.code, "message": str(exc), **diagnostics}}, exc.status)
         except ImportUploadError as exc:
             self._send_json({"error": {"code": exc.code, "message": str(exc)}}, exc.status)
         except LayoutOverflow as exc:
