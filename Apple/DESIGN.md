@@ -324,7 +324,10 @@ not half on screen. Get there with the initial layout, density and spacing (colu
 width, sections sized to the screen), never by hiding content or clipping text (The Whole Words
 Rule). Home does this by measuring the viewport and starting the next phase just below the fold;
 that start closes up as the page scrolls (what follows rises twice as fast until it sits in place),
-so no empty band ever shows once scrolling starts. On iPhone, scrolling a long page down hides the
+so no empty band ever shows once scrolling starts. On iPhone the first screen's tiles (Your next step, the
+shortcuts, Up next) share the height left above the fold, as even space above and below what each
+holds, so no empty band sits over the tab bar either (owner, 2026-11-17: "too much empty space");
+nothing in a tile scales up to fill it. On iPhone, scrolling a long page down hides the
 tab bar entirely and scrolling up brings it back (`hidesTabBarOnScroll`); never the minimized
 bar's floating button over the page.
 
