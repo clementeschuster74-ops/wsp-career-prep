@@ -845,7 +845,7 @@ private struct TurnView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Space.base)
                 .padding(.vertical, Space.snug)
-                .background(.row, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(.row, in: RoundedRectangle(cornerRadius: Corner.bubble, style: .continuous))
                 .frame(maxWidth: bubbleMax, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }

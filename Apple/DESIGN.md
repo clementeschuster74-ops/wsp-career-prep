@@ -88,9 +88,12 @@ typography:
     fontSize: '13pt'
     fontWeight: 500
 rounded:
+  row: '8pt'
   control: '10pt'
+  menu: '12pt'
   tile: '14pt'
   card: '20pt'
+  bubble: '22pt'
   question: '24pt'
   composer: '26pt'
   full: '9999pt'
@@ -321,7 +324,10 @@ not half on screen. Get there with the initial layout, density and spacing (colu
 width, sections sized to the screen), never by hiding content or clipping text (The Whole Words
 Rule). Home does this by measuring the viewport and starting the next phase just below the fold;
 that start closes up as the page scrolls (what follows rises twice as fast until it sits in place),
-so no empty band ever shows once scrolling starts. On iPhone, scrolling a long page down hides the
+so no empty band ever shows once scrolling starts. On iPhone the first screen's tiles (Your next step, the
+shortcuts, Up next) share the height left above the fold, as even space above and below what each
+holds, so no empty band sits over the tab bar either (owner, 2026-11-17: "too much empty space");
+nothing in a tile scales up to fill it. On iPhone, scrolling a long page down hides the
 tab bar entirely and scrolling up brings it back (`hidesTabBarOnScroll`); never the minimized
 bar's floating button over the page.
 
@@ -356,12 +362,34 @@ flat look:
 
 ## Shapes
 
-The redesign's corners (`Corner` in Spacing.swift): 10 pt controls, 14 pt tiles and fields, 20 pt
-cards, 24 pt the question card and the hero, 26 pt the composer. Older screens still carry the
-website's 6/8/12/16/22 pt literals (Placement test, the question page, Paper LBO, the Coach drawer,
-the sidebar); they move to `Corner` as they are touched, never to new literals. Spacing is `Space`:
-4, 8, 12, 16, 20 (the gutter), 24, 40. Every filled or outlined text button is a full pill. Hairlines
-are 1 pt; the selected tab is a 2 pt Prep Cyan underline. System chrome keeps Apple's shapes.
+The redesign's corners (`Corner` in Spacing.swift): 8 pt rows and their selection or hover
+highlights, 10 pt controls, 12 pt menus, 14 pt fields and icon tiles, 20 pt cards (every Home tile
+and the Home hero among them), 22 pt the student's chat bubble, 24 pt the question card, 26 pt the
+composer. A "tile" at 14 pt is a field or an icon tile, never a Home card. Older screens still carry
+the website's 6/8/12/16 pt literals (Placement test, the question page, Paper LBO, the Study lists);
+they move to `Corner` as they are touched, never to new literals. Spacing is `Space`: 4, 8, 12, 16,
+20 (the gutter), 24, 40. Every filled or outlined text button is a full pill. Hairlines are 1 pt;
+the selected tab is a 2 pt Prep Cyan underline. System chrome keeps Apple's shapes.
+
+**The Nesting Rule.** The corner radius of an outer container equals the inner element's radius plus
+the spacing between them: `outer radius = inner radius + spacing`. Keep this relationship throughout
+the interface, so nested corners stay concentric and read as one shape.
+
+- The spacing is the gap from the outer edge to the inner element's edge: the padding between them.
+  A hairline stroke does not count.
+- It applies wherever an inner shape sits in the corner of an outer one, closer to it than the outer
+  radius: a row in a menu, the chosen segment in a segmented bar, a cell in a boxed grid, a picture
+  or boxed list at the edge of a card.
+- Work the inner radius out from the outer one (`inner = outer - spacing`); never pick it by eye. A
+  12 pt menu with 6 pt padding has 6 pt rows (`Corner.menu - 6`). The 12 pt topic bar with 4 pt
+  padding has 8 pt segments. Paper LBO's 10 pt grid with 4 pt padding has 6 pt cells.
+- The outer radius comes from the scale above. If the sum lands off the scale, change the spacing,
+  not the scale.
+- Where the spacing is as large as the outer radius or larger (a card's 20 pt padding around its
+  content), the two corners are too far apart to read as nested, and the inner element keeps the
+  radius of its kind: a row 8 pt, a field 14 pt.
+- A pill or a circle inside a pill is already concentric when it is inset by the same amount on
+  every side, and a pill button near a card's corner stays a pill.
 
 ## Motion
 

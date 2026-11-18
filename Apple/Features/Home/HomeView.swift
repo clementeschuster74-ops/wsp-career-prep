@@ -361,29 +361,55 @@ private struct HomePage: View {
     /// Where each column's first cut section starts, and how much lower it (and what follows it in
     /// the column) is drawn: down past the screen's bottom edge, so the first screen ends at the
     /// last section that fits. None when the column's first section doesn't fit either (large
-    /// text sizes) or nothing is cut.
-    private func lift(_ col: Int) -> (from: Slot, by: CGFloat)? {
+    /// text sizes) or nothing is cut. On iPhone the height left over above the fold goes to the
+    /// first screen's tiles (`grow`, each one's share), so no empty band sits under them (owner,
+    /// 2026-11-17: "too much empty space").
+    private func lift(_ col: Int) -> (from: Slot, by: CGFloat, grow: CGFloat)? {
         guard fold.visible > 0 else { return nil }
         let slots = Slot.allCases.filter { column($0) == col && frames[$0] != nil }
         guard let cut = slots.first(where: { frames[$0]!.maxY > fold.visible }), cut != slots.first,
               let start = frames[cut]?.minY, start < fold.visible + fold.under
         else { return nil }
-        return (cut, fold.visible + fold.under - start)
+        // Each tile's share is a whole number of points above and below its content, so the height
+        // it takes on is exactly what `slot` takes back out of its measured frame; a fraction
+        // would round to the pixel and feed the difference back in, and the page never settles.
+        let growing = CGFloat(slots.count { $0.rawValue < cut.rawValue && grows($0) })
+        let grow = growing > 0 ? 2 * floor((max(0, fold.visible - start) + 0.01) / (2 * growing)) : 0
+        return (cut, fold.visible + fold.under - start - growing * grow, grow)
+    }
+
+    /// The first screen's tiles that take on its spare height: one card (or one row of cards) each.
+    /// iPhone at the usual text sizes only; the wide layout and the stacked one keep their heights.
+    private func grows(_ slot: Slot) -> Bool {
+        guard !isRegularWidth, !typeSize.isAccessibilitySize else { return false }
+        switch slot {
+        case .hero, .glance, .upNext: return true
+        case .jump, .pickUp, .upcoming, .progress, .topics, .achievements: return false
+        }
     }
 
     private var maxLift: CGFloat { max(lift(0)?.by ?? 0, lift(1)?.by ?? 0) }
 
     /// A section in its column: measured where it sits in the page, then drawn `lift` lower (less
     /// what has been scrolled) when it starts after the first screen. The measured frame includes
-    /// that offset, so it is taken back out: `frames` keeps the section's place in the page, which
-    /// never moves (measuring the drawn place fed the lift back into itself and never settled).
+    /// that offset and the height the tiles above it (and itself) took on, so both are taken back
+    /// out: `frames` keeps the section's own place in the page, which never moves (measuring the
+    /// drawn place fed the lift back into itself and never settled).
     private func slot(_ which: Slot, @ViewBuilder content: () -> some View) -> some View {
-        let shift = lift(column(which)).flatMap { which.rawValue >= $0.from.rawValue ? $0.by : nil } ?? 0
-        let drawn = max(0, shift - scrolled)
+        let plan = lift(column(which))
+        let lifted = plan.map { which.rawValue >= $0.from.rawValue } ?? false
+        let drawn = max(0, (lifted ? plan?.by ?? 0 : 0) - scrolled)
+        let share = plan?.grow ?? 0
+        let grow = !lifted && grows(which) ? share : 0
+        let above = share * CGFloat(Slot.allCases.count {
+            column($0) == column(which) && frames[$0] != nil && grows($0)
+                && $0.rawValue < min(which.rawValue, plan?.from.rawValue ?? 0)
+        })
         return content()
+            .environment(\.homeGrow, grow)
             .onGeometryChange(for: Span.self) {
                 let f = $0.frame(in: .named(Self.page))
-                return Span(minY: f.minY - drawn, maxY: f.maxY - drawn)
+                return Span(minY: f.minY - drawn - above, maxY: f.maxY - drawn - above - grow)
             } action: {
                 frames[which] = $0
             }

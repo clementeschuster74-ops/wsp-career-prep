@@ -531,8 +531,8 @@ struct SearchRowLabel: View {
         .padding(.vertical, wide ? 8 : 14)
         .frame(maxWidth: .infinity, minHeight: wide ? 44 : 60, alignment: .leading)
         // A grouped card's row is square inside the card's own corners.
-        .background(current ? Color(.tab) : Color.clear, in: RoundedRectangle(cornerRadius: wide ? 8 : 0))
-        .contentShape(RoundedRectangle(cornerRadius: wide ? 8 : 0))
+        .background(current ? Color(.tab) : Color.clear, in: RoundedRectangle(cornerRadius: wide ? Corner.row : 0))
+        .contentShape(RoundedRectangle(cornerRadius: wide ? Corner.row : 0))
     }
 
     /// The web's token, or on the system's vivid selection the system style, which adapts to it.

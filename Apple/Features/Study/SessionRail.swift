@@ -376,9 +376,9 @@ private struct ConceptRow: View {
             // The band slides to the next concept; with Reduce Motion it only crossfades.
             if now {
                 if reduceMotion {
-                    RoundedRectangle(cornerRadius: 8).fill(.row)
+                    RoundedRectangle(cornerRadius: Corner.row).fill(.row)
                 } else {
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: Corner.row)
                         .fill(.row)
                         .matchedGeometryEffect(id: "now", in: highlight)
                 }
@@ -452,7 +452,7 @@ private struct ConversationRow: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
-            .contentShape(.rect(cornerRadius: 6))
+            .contentShape(.rect(cornerRadius: Corner.row))
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
         .buttonStyle(.borderless)

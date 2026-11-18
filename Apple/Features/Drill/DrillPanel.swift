@@ -1168,7 +1168,7 @@ struct DrillPanel: View {
                 .modifier(ConversationText(student: true))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
-                .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
+                .background(.row, in: .rect(cornerRadius: Corner.bubble, style: .continuous))
                 .frame(maxWidth: bubbleWidth, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(x: 8)))
