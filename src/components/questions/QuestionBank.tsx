@@ -334,11 +334,13 @@ export function QuestionBank({
   // A study-state toggle: `active` colors it when on; off, it's muted ink with a row hover.
   const stateButton = (on: boolean, active: string) =>
     cn(
-      'touch-target flex size-[30px] items-center justify-center rounded-md transition-colors hover:bg-row',
+      // In the group's 8px corner, 2px in from its edge: 6px (the Nesting Rule); 8px on a phone, where
+      // the group has no padding
+      'touch-target flex size-8 items-center justify-center rounded-md transition-colors hover:bg-row max-[700px]:rounded-lg',
       on ? active : 'text-ink hover:text-ink-strong',
     )
   const stateGroup =
-    'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-[3px] max-[700px]:p-0'
+    'flex items-stretch gap-0.5 rounded-lg border border-control-border bg-surface p-0.5 max-[700px]:p-0'
   // The study states as icons alone, empty until on, then filled in their color; each says what it
   // shows on hover and to screen readers. Crown, star, triangle, as on each question. `set` applies
   // a change: on the list it narrows the list, on a question the list being stepped through.
@@ -991,7 +993,7 @@ function Pager({
         aria-label="Questions per page"
         value={pageSize}
         onChange={(e) => onPageSize(Number(e.target.value))}
-        className="h-8 rounded-md border border-control-border bg-surface px-2 text-ink max-[900px]:h-11"
+        className="h-8 rounded-lg border border-control-border bg-surface px-2 text-ink max-[900px]:h-11"
       >
         {PAGE_SIZES.map((n) => (
           <option key={n} value={n}>

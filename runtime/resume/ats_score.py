@@ -503,8 +503,12 @@ def ring_score(ats: dict, banker: dict) -> dict:
     parts += [_component(c["id"], c["label"], (1 - READ_SHARE) * c["earned"], round((1 - READ_SHARE) * c["max"]), c["summary"]) for c in banker["components"]]
     score = round(READ_SHARE * ats["score"] + (1 - READ_SHARE) * banker["score"])
     critical = next((f for f in banker["findings"] if f["severity"] == "critical"), None)
-    note = (f"Held to {score} by a critical problem: {critical['problem']}" if critical and banker["ceiling"] is not None
-            and banker["score"] < sum(c["earned"] for c in banker["components"]) else None)
+    held = banker["score"] < sum(c["earned"] for c in banker["components"])
+    if banker.get("ceilingReason"):  # headings that don't match hold the ring itself, not only the banker's read
+        held, score = held or score > banker["ceiling"], min(score, banker["ceiling"])
+        note = f"Held to {score}: {banker['ceilingReason']}. Fix them first." if held else None
+    else:
+        note = f"Held to {score} by a critical problem: {critical['problem']}" if critical and banker["ceiling"] is not None and held else None
     return {**ats, "score": score, "readScore": ats["score"], "components": parts, "readComponents": ats["components"], "note": note,
             "explanation": RING_EXPLANATION}
 

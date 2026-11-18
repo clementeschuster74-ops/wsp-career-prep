@@ -235,7 +235,7 @@ export function FilterMenu({
   }
 
   const row =
-    'flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] text-ink-strong transition-colors hover:bg-row focus-visible:bg-row aria-checked:bg-brand-soft aria-checked:font-semibold aria-checked:text-brand'
+    'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] text-ink-strong transition-colors hover:bg-row focus-visible:bg-row aria-checked:bg-brand-soft aria-checked:font-semibold aria-checked:text-brand'
 
   // A facet (or Sort) in the menu, with what it's set to under its name and its options beside it.
   const facetRow = (
@@ -282,7 +282,7 @@ export function FilterMenu({
           role="menu"
           aria-label={label}
           data-level={key}
-          className="absolute top-0 left-full z-40 ml-1 w-[220px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg"
+          className="absolute top-0 left-full z-40 ml-2.5 w-[220px] rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
         >
           {options.map((o) => (
             <button
@@ -354,7 +354,7 @@ export function FilterMenu({
             role="menu"
             aria-label="Filters"
             data-level="root"
-            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface py-1.5 shadow-lg"
+            className="absolute top-full left-0 z-30 mt-1.5 w-[250px] rounded-xl border border-card-border bg-surface p-1.5 shadow-lg"
           >
             {facets.map((f) =>
               facetRow(
@@ -404,7 +404,7 @@ export function FilterMenu({
                 sort.onChange,
                 false,
               )}
-            <div className="my-1.5 h-px bg-card-border" />
+            <div className="-mx-1.5 my-1.5 h-px bg-card-border" />
             <button
               type="button"
               role="menuitem"

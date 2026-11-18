@@ -10,6 +10,7 @@ import {
   sectionChecks,
   sectionGuidanceMarkup,
   sectionStepMarkup,
+  stepNavMarkup,
 } from './ats-score.mjs'
 
 const escapeHtml = (value) =>
@@ -52,12 +53,43 @@ const ats = {
   explanation: 'Read back from the exported PDF.',
 }
 const parts = scorePartsMarkup(
-  { ...ats, components: [...ats.components, { label: 'Readable text', earned: 15, max: 15 }] },
-  { escapeHtml },
+  {
+    ...ats,
+    components: [
+      ...ats.components,
+      { label: 'Readable text', earned: 15, max: 15 },
+      { label: 'Polish', earned: 6, max: 16 },
+    ],
+  },
+  { escapeHtml, caption: 'Resume score: <how>.' },
 )
-assert.ok(parts.indexOf('Contact') < parts.indexOf('Readable text'), 'most points lost first')
-assert.match(parts, /Contact<\/dt><dd class="ats-points">12 \/ 15/)
-assert.match(parts, /<div data-full><dt>Readable text/, 'a part with every point earned is marked')
+assert.ok(
+  parts.startsWith('<details class="ats-read"><summary>How it’s scored</summary>'),
+  'all inside the disclosure',
+)
+assert.ok(parts.endsWith('</details>'), 'nothing listed outside it')
+assert.ok(
+  parts.indexOf('Polish') < parts.indexOf('Contact') &&
+    parts.indexOf('Contact') < parts.indexOf('Readable text'),
+  'every part, most points lost first',
+)
+assert.match(
+  parts,
+  /<div><dt>Contact<\/dt><dd class="ats-points"><svg class="ats-meter"[^]*?class="ats-meter-fill" width="38"[^]*?<span>12 \/ 15<\/span>/,
+  'a meter filled to the share earned',
+)
+assert.match(parts, /<div data-low><dt>Polish/, 'under 60% is marked low')
+assert.match(
+  parts,
+  /<p class="ats-note">Resume score: &#60;how&#62;.<\/p>/,
+  'the caption is escaped',
+)
+assert.match(parts, /Read back from the exported PDF/)
+assert.doesNotMatch(
+  scorePartsMarkup({ ...ats, note: 'Held to 59' }, { escapeHtml }),
+  /Held to 59/,
+  'the note is shown beside the caption, not here',
+)
 assert.equal(scorePartsMarkup(undefined, { escapeHtml }), '')
 
 // The AI quality grade is its own labeled line, beside the Resume score and not inside it.
@@ -179,7 +211,12 @@ assert.deepEqual(
   ['Missing phone'],
   'an ATS miss already flagged by a rule is shown once',
 )
-assert.deepEqual(contact.passed, ['An ATS reads your email', 'Email provided'])
+const titles = (passed) => passed.map((item) => item.title)
+assert.deepEqual(titles(contact.passed), ['An ATS reads your email', 'Email provided'])
+assert.deepEqual(
+  contact.passed.map((item) => item.group),
+  ['ATS reading', 'Contact details'],
+)
 assert.equal(experience.issues[0].count, 2)
 assert.equal(experience.issues[0].noun, 'bullets')
 assert.equal(experience.issues[1].title, 'An ATS won’t recognize this heading')
@@ -188,13 +225,16 @@ assert.ok(
   experience.issues.some((row) => row.title === 'Clarity (AI review)' && row.fixId === 'quality-0'),
 )
 assert.ok(experience.issues.some((row) => row.fixId === 'spelling-0'))
-assert.deepEqual(experience.passed, ['Strong openers (Wall Street Prep convention)'])
+assert.deepEqual(experience.passed, [
+  { title: 'Strong openers (Wall Street Prep convention)', group: 'Wording' },
+])
 assert.deepEqual(
   page.issues.map((row) => row.title),
   ['Fits one page', 'Structure (AI review)'],
 )
 assert.equal(page.issues[1].issue, null, 'a finding without a field has no Resolve')
-assert.deepEqual(page.passed, ['An ATS reads all of your text', 'One page'])
+assert.deepEqual(titles(page.passed), ['An ATS reads all of your text', 'One page'])
+assert.equal(page.passed[1].group, 'Page layout')
 const polished = {
   ...analysis,
   issues: [
@@ -226,7 +266,9 @@ const garbled = {
   },
 }
 assert.ok(
-  !sectionChecks(resume, garbled, review).at(-1).passed.includes('An ATS reads all of your text'),
+  !titles(sectionChecks(resume, garbled, review).at(-1).passed).includes(
+    'An ATS reads all of your text',
+  ),
   'a text miss on the page never also passes as all text read',
 )
 const resolveAction = (issue) =>
@@ -236,14 +278,109 @@ const step = sectionStepMarkup(steps, 1, {
   resolveAction,
   fixAction: (id) => `<button data-finding-fix="${id}">Fix with AI</button>`,
 })
-assert.match(step, /<strong>Experience<\/strong><span>2 of 3 · 4 to fix<\/span>/)
-assert.match(step, /data-check-step="0">Prev/)
-assert.match(step, /Remove first-person wording<\/strong> <span>· 2 bullets/)
-assert.match(step, /data-issue-node="b1" data-issue-field="text">Resolve/)
-assert.match(step, /data-tone="pass">.*Strong openers/s)
+assert.doesNotMatch(step, /check-steps/, 'previous / next is the footer, not the top of the list')
+const stepRows = [...step.matchAll(/<li class="check-row" data-tone="[^"]*">[^]*?<\/li>/g)].map(
+  (m) => m[0],
+)
+assert.match(
+  stepRows[0],
+  /<details class="check-detail"><summary><span class="check-title"><strong>Remove first-person wording<\/strong> <span>· 2 bullets<\/span><\/span><\/summary><p class="check-why">Bullets omit pronouns.<\/p><\/details><div class="check-actions"><button data-issue-node="b1" data-issue-field="text">Resolve<\/button><\/div>/,
+  'a closed row that opens for its why, with Resolve at the right',
+)
+const both = stepRows.find((row) => row.includes('Clarity (AI review)'))
+assert.match(
+  both,
+  /<div class="check-more-actions"><button data-finding-fix="quality-0">Fix with AI<\/button><\/div><\/details><div class="check-actions"><button data-issue-node="b1"[^>]*>Resolve<\/button><\/div>/,
+  'with Resolve and Fix with AI, Fix with AI opens with the why',
+)
+const fixOnly = sectionStepMarkup(
+  [
+    {
+      ...page,
+      passed: [],
+      issues: [{ title: 'Typo', tone: 'needs-work', count: 1, fixId: 'spelling-9' }],
+    },
+  ],
+  0,
+  {
+    escapeHtml,
+    resolveAction,
+    fixAction: (id) => `<button data-finding-fix="${id}">Fix with AI</button>`,
+  },
+)
+assert.match(
+  fixOnly,
+  /<p class="check-title"><strong>Typo<\/strong><\/p><div class="check-actions"><button data-finding-fix="spelling-9">Fix with AI<\/button><\/div>/,
+  'no why and no second action: a plain title, and Fix with AI is the one action',
+)
+assert.match(
+  step,
+  /<details class="check-passed-all"><summary>Passed <span class="check-count">1<\/span><\/summary><ul class="check-list check-passed">/,
+  'Passed is one closed disclosure',
+)
+assert.doesNotMatch(step, /<details[^>]* open/, 'everything starts closed')
+assert.match(
+  step,
+  /data-tone="pass"><svg[^]*?<\/svg><p class="check-title">Strong openers/,
+  'a group of one shows its check',
+)
+const grouped = sectionStepMarkup(
+  [
+    {
+      ...page,
+      issues: [],
+      passed: [
+        { title: 'One page', group: 'Page layout' },
+        { title: 'Experience roles provided', group: 'Structure' },
+        { title: 'Education provided', group: 'Structure' },
+        { title: 'An ATS reads all of your text', group: 'ATS reading' },
+      ],
+    },
+  ],
+  0,
+  { escapeHtml, resolveAction },
+)
+assert.deepEqual(
+  [...grouped.matchAll(/<summary><span>([^<]+)<\/span><span class="check-group-count">(\d+)/g)].map(
+    (m) => `${m[1]} ${m[2]}`,
+  ),
+  ['Structure 2'],
+  'two or more checks in a group fold into one row',
+)
+assert.ok(
+  grouped.indexOf('An ATS reads') < grouped.indexOf('Structure') &&
+    grouped.indexOf('Structure') < grouped.indexOf('One page'),
+  'groups in their fixed order',
+)
+assert.match(grouped, /<ul><li>Experience roles provided<\/li><li>Education provided<\/li><\/ul>/)
 const last = sectionStepMarkup(steps, 2, { escapeHtml, resolveAction })
-assert.match(last, /data-check-step="3" disabled>Next/)
 assert.doesNotMatch(last, /data-issue-node=""/)
+// The footer: each button named after its section, the next one with its count; none past either end.
+const middle = stepNavMarkup(steps, 1, { escapeHtml })
+assert.match(
+  middle,
+  /<button type="button" class="check-step-button" data-dir="prev" data-check-step="0" aria-label="Previous section: Personal information"><svg[^]*?<\/svg><span>Personal information<\/span><\/button>/,
+)
+assert.match(
+  middle,
+  /<button type="button" class="check-step-button" data-dir="next" data-check-step="2" aria-label="Next section: Whole page, 2 to fix"><span class="check-step-count">2<\/span><span>Whole page<\/span><svg/,
+)
+assert.doesNotMatch(
+  stepNavMarkup(steps, 0, { escapeHtml }),
+  /data-dir="prev"/,
+  'no previous on the first step',
+)
+assert.doesNotMatch(
+  stepNavMarkup(steps, 2, { escapeHtml }),
+  /data-dir="next"/,
+  'no next on the last step',
+)
+assert.doesNotMatch(
+  stepNavMarkup([page, { ...page, title: 'Clean', issues: [] }], 0, { escapeHtml }),
+  /check-step-count|, \d+ to fix/,
+  'no count for a section with no issues',
+)
+assert.doesNotMatch(sectionGuidanceMarkup(steps, 0, { escapeHtml }), /check-steps/)
 assert.match(sectionGuidanceMarkup(steps, 0, { escapeHtml }), /Make it easy to reach you/)
 assert.match(sectionGuidanceMarkup(steps, 1, { escapeHtml }), /Choose an accurate action verb/)
 assert.match(sectionGuidanceMarkup(steps, 2, { escapeHtml }), /Check the finished page/)

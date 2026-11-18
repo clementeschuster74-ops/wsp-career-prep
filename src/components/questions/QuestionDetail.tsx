@@ -55,7 +55,7 @@ import { openCoach } from '@/lib/coachBridge'
 import { useDismiss } from '@/lib/dismiss'
 import { hasChosenDrillMode, loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
 import { runSummary, type Run } from '@/lib/run'
-import { exit, play, reducedMotion } from '@/lib/motion'
+import { exit, play, reducedMotion, smooth } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard, Modal } from '@/components/shared/Modal'
@@ -318,7 +318,7 @@ export function QuestionDetail({
             type="button"
             onClick={sealed ? sealed.onBack : bank?.onBack}
             aria-label={`Back to ${sealed ? sealed.back : 'Questions'}`}
-            className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] pr-3 pl-1.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-row hover:text-ink-strong"
+            className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-full pr-3 pl-1.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-row hover:text-ink-strong"
           >
             <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
             {sealed ? sealed.back : 'Questions'}
@@ -341,7 +341,7 @@ export function QuestionDetail({
                   type="button"
                   aria-label="Contents"
                   onClick={() => setContentsOpen(true)}
-                  className="-mr-3 flex size-11 items-center justify-center rounded-[10px] text-ink transition-colors hover:bg-row hover:text-ink-strong"
+                  className="-mr-3 flex size-11 items-center justify-center rounded-lg text-ink transition-colors hover:bg-row hover:text-ink-strong"
                 >
                   <ListOrdered aria-hidden="true" className="size-4" strokeWidth={2} />
                 </button>
@@ -932,7 +932,7 @@ function NoteChip({ note, onOpen }: { note: string; onOpen: () => void }) {
         aria-label="Edit note"
         aria-describedby={id}
         onClick={onOpen}
-        className="flex size-11 items-center justify-center rounded-md transition-colors hover:text-ink-strong"
+        className="flex size-11 items-center justify-center rounded-lg transition-colors hover:text-ink-strong"
       >
         <NotebookPen aria-hidden="true" className="size-4" strokeWidth={1.75} />
       </button>
@@ -1000,7 +1000,7 @@ function NotePanel({
             type="button"
             aria-label="Close note"
             data-close
-            className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
+            className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong max-[899px]:-mt-1 max-[899px]:-mr-3"
           >
             <X className="size-4" strokeWidth={2} />
           </button>
@@ -1109,7 +1109,7 @@ function Shortcuts() {
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
           onClick={() => (open ? close(false) : setOpen(true))}
-          className="flex size-11 items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-row hover:text-ink-strong"
+          className="flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-row hover:text-ink-strong"
         >
           <Keyboard aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
         </button>
@@ -1260,7 +1260,7 @@ function Contents({
                   aria-current={!otherTopic && i === index ? 'true' : undefined}
                   onClick={() => (otherTopic ? onSwitch(shownTopic as Chapter, x) : onPick(i))}
                   className={cn(
-                    'flex w-full gap-3 rounded-md px-2 py-2 text-left text-[13px] leading-snug transition-colors',
+                    'flex w-full gap-3 rounded-lg px-2 py-2 text-left text-[13px] leading-snug transition-colors',
                     !otherTopic && i === index
                       ? 'bg-tab font-medium text-ink-strong'
                       : 'text-ink hover:bg-row hover:text-ink-strong',
@@ -1499,7 +1499,7 @@ function Disclosure({
     onToggle()
     const panel = panelRef.current
     if (open || !panel) return
-    const show = () => itemRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    const show = () => itemRef.current?.scrollIntoView?.({ block: 'nearest', behavior: smooth() })
     if (reducedMotion()) {
       requestAnimationFrame(show)
       return
@@ -1607,7 +1607,7 @@ function FiltersMenu({
             else setOpen(true)
           }}
           className={cn(
-            'relative flex size-11 items-center justify-center rounded-[10px] transition-colors hover:bg-row hover:text-ink-strong',
+            'relative flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-row hover:text-ink-strong',
             open ? 'bg-row text-ink-strong' : 'text-ink',
           )}
         >

@@ -8,6 +8,7 @@ import {
   LightningIcon,
   PlayCircleIcon,
   PuzzlePieceIcon,
+  ReadCvLogoIcon,
   ReceiptIcon,
   ScalesIcon,
   TableIcon,
@@ -80,6 +81,7 @@ import { navigateFromHome, useLocation } from '@/lib/router'
 import { mockListUrl, PAGE_PATH, PATH_PATH, questionsUrl, subpath } from '@/lib/routes'
 import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
+import { HOME_ROW, HOME_ROWS, spreadRows } from './row'
 import { useWeakLessons } from '@/lib/weakLessons'
 import gradCap from '@/assets/home/grad-cap.webp'
 import heroArt from '@/assets/home/next-step-hero.webp'
@@ -197,9 +199,10 @@ function Overview() {
         <StatStrip progress={progress} role={role} r={r} className="mt-3" />
 
         {/* What to do leads, at the left: Your next step, with Up next and Weak spots under it.
-            Where you stand this week sits in a narrow rail at the right. The step's card takes
-            the height the rail leaves over, so both columns end on one line. Narrower, the rail
-            goes under; on a phone, one column in that order. */}
+            Where you stand this week sits in a narrow rail at the right. Both columns end on one
+            line whichever is taller: the step's card takes the height the rail leaves over, and
+            Achievements, the rail's last card, takes what the left column leaves over. Narrower,
+            the rail goes under; on a phone, one column in that order. */}
         <div className="mt-3 grid gap-3 @4xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
           <div className="grid min-w-0 gap-3 @4xl:grid-rows-[1fr_auto]">
             <NextStep
@@ -213,7 +216,7 @@ function Overview() {
               <WeakSpots progress={progress} />
             </div>
           </div>
-          <div className="grid min-w-0 content-start gap-3 @xl:grid-cols-2 @4xl:grid-cols-1">
+          <div className="grid min-w-0 content-start gap-3 @xl:grid-cols-2 @4xl:grid-cols-1 @4xl:grid-rows-[auto_auto_1fr] @4xl:content-stretch">
             <WeeklyGoal progress={progress} />
             <Upcoming progress={progress} />
             <AchievementsCard className="@xl:col-span-2 @4xl:col-span-1" />
@@ -255,36 +258,45 @@ function useFitZoom(
     const frame = el?.parentElement
     if (!el || !first || !frame || typeof ResizeObserver === 'undefined') return
     let zoom = 1
-    // It grows when the window or the frame changes size. When only the cards' own height moved
-    // (a new zoom rewrapped the text, a list opened) it can only come down, so it settles in a
-    // step or two rather than going back and forth between two sizes.
-    const fit = (grow: boolean) => {
-      const last = first.lastElementChild
-      if (!last) return
-      // Rects are as drawn, so the cards' own height is theirs divided by the zoom they're at
-      const top = el.getBoundingClientRect().top + window.scrollY
-      const cards = (last.getBoundingClientRect().bottom + window.scrollY - top) / zoom
-      const style = getComputedStyle(frame)
-      const width =
-        frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-      // The cards end 12px above the window's bottom edge
-      const fits = Math.min((window.innerHeight - top - 12) / cards, width / RAIL_AT, 1.5)
-      const next = fits > 1 ? Math.floor(fits * 100) / 100 : 1
-      if (next === zoom || (next > zoom && !grow)) return
+    const set = (next: number) => {
       zoom = next
       el.style.setProperty('--home-zoom', String(zoom))
     }
-    const resized = () => fit(true)
-    resized()
-    const frameWatch = new ResizeObserver(resized)
-    frameWatch.observe(frame)
-    const cardsWatch = new ResizeObserver(() => fit(false))
-    cardsWatch.observe(first)
-    window.addEventListener('resize', resized)
+    // Measured from 1 every time, so the same cards in the same window always get the same zoom:
+    // it never goes back and forth between two sizes, and it comes back up when a card gets shorter.
+    const fit = () => {
+      const last = first.lastElementChild
+      if (!last) return
+      const scrolled = window.scrollY
+      set(1)
+      // The cards end 12px above the window's bottom edge
+      const limit = window.innerHeight - 12
+      const bottom = () => last.getBoundingClientRect().bottom + window.scrollY
+      const top = el.getBoundingClientRect().top + window.scrollY
+      const style = getComputedStyle(frame)
+      const width =
+        frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const fits = Math.min((limit - top) / (bottom() - top), width / RAIL_AT, 1.5)
+      if (fits > 1) set(Math.floor(fits * 100) / 100)
+      // A bigger zoom leaves the text less room, so it rewraps and the cards grow: come down a step
+      // at a time until they end inside the window
+      while (zoom > 1 && bottom() > limit + 0.5) set(Math.max(1, Math.round(zoom * 100 - 2) / 100))
+      // The page was shorter while it was measured at 1
+      if (window.scrollY !== scrolled) window.scrollTo(0, scrolled)
+    }
+    fit()
+    const watch = new ResizeObserver(fit)
+    watch.observe(frame)
+    watch.observe(first)
+    // The cards themselves too: the first screen's box has a minimum height, so it can stay the
+    // same while they grow
+    if (first.lastElementChild) watch.observe(first.lastElementChild)
+    window.addEventListener('resize', fit)
     return () => {
-      frameWatch.disconnect()
-      cardsWatch.disconnect()
-      window.removeEventListener('resize', resized)
+      watch.disconnect()
+      window.removeEventListener('resize', fit)
+      // The next run measures from 1 again
+      el.style.removeProperty('--home-zoom')
     }
   }, [home, firstScreen])
 }
@@ -528,8 +540,8 @@ const TOPIC: Record<Chapter, [PhosphorIcon, string]> = {
   Valuation: [ChartBarIcon, 'text-accent-amber'],
   'M&A': [HandshakeIcon, 'text-accent-pink'],
   'LBO / Sponsors': [BankIcon, 'text-accent-blue'],
-  'Financial Modeling / Excel Logic': [TableIcon, 'text-accent-emerald'],
-  'Corporate Finance / Markets': [ChartLineUpIcon, 'text-accent-green'],
+  'Financial Modeling / Excel Logic': [TableIcon, 'text-accent-purple'],
+  'Corporate Finance / Markets': [ChartLineUpIcon, 'text-accent-cyan'],
   Brainteasers: [PuzzlePieceIcon, 'text-accent-fuchsia'],
   'Industry / Deal Judgment': [FactoryIcon, 'text-accent-orange'],
   'Behavioral / Practical Judgment': [IdentificationCardIcon, 'text-accent-indigo'],
@@ -904,12 +916,8 @@ function HomeRow({
   icon: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => navigateFromHome(to)}
-      className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
-    >
-      <span aria-hidden="true" className="flex w-8 shrink-0 justify-center">
+    <button type="button" onClick={() => navigateFromHome(to)} className={HOME_ROW}>
+      <span aria-hidden="true" className="-my-1.5 flex w-8 shrink-0 justify-center">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
@@ -996,7 +1004,7 @@ function UpNext({
       : []),
   ]
   const last: Row = {
-    icon: rowIcon(ChartBarIcon, 'text-accent-violet'),
+    icon: rowIcon(ReadCvLogoIcon, 'text-accent-violet'),
     title: resume.title,
     detail: resume.detail,
     to: resume.action.to,
@@ -1013,7 +1021,7 @@ function UpNext({
   ]
   return (
     <Panel id="upnext-title" title="Up next" className={className}>
-      <ul className="-mx-2 flex flex-col">
+      <ul className={cn(HOME_ROWS, 'flex flex-1 flex-col', spreadRows(rows.length))}>
         {rows.map((row, i) => (
           // A short window drops the last study session, keeping the resume
           <li
@@ -1042,9 +1050,15 @@ function WeakSpots({ progress, className }: { progress: Progress; className?: st
     <Panel id="weak-title" title="Weak spots" className={className}>
       {weak.length ? (
         <>
-          {/* Beside Up next the rows share the card's height (up to 56px each), so the card
-              isn't left half empty under them */}
-          <ul className="-mx-2 flex flex-1 flex-col">
+          {/* Beside Up next the rows spread over the card's height, so the card isn't left empty
+              under them */}
+          <ul
+            className={cn(
+              HOME_ROWS,
+              'flex flex-1 flex-col',
+              spreadRows(Math.min(weak.length, all ? weak.length : SHOWN)),
+            )}
+          >
             {(all ? weak : weak.slice(0, SHOWN)).map((w) => (
               <WeakRow key={w.concept.id} weak={w} />
             ))}
@@ -1069,14 +1083,14 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
       : `${PAGE_PATH.coaching}/${w.concept.lessons[0]}?focus=${encodeURIComponent(w.concept.id)}`
   const action = w.learned ? 'Test yourself' : 'Learn'
   return (
-    <li className="flex max-h-14 flex-1">
+    <li>
       <button
         type="button"
         onClick={() => navigateFromHome(to)}
         // The topic, and what was missed, are in the name. Shaky in a study session alone can
         // make it weak, with no question missed
         aria-label={`${action}: ${w.concept.title}, ${CHAPTER_SHORT[w.concept.topic]}${n > 0 ? `, ${n} missed` : ''}${w.shaky ? ', Shaky in study' : ''}`}
-        className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
+        className={HOME_ROW}
       >
         <span className="min-w-0 flex-1 text-[15px] leading-5 font-semibold break-words text-ink-strong">
           {w.concept.title}

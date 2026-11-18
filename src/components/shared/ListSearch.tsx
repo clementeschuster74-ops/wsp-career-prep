@@ -35,7 +35,7 @@ export function ListSearch({
             input.current?.focus()
           }}
           aria-label="Clear search"
-          className="enter-pop mr-1 flex size-7 shrink-0 items-center justify-center rounded text-search-icon transition-colors hover:bg-row hover:text-ink-strong"
+          className="enter-pop mr-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-search-icon transition-colors hover:bg-row hover:text-ink-strong"
         >
           <X className="size-3.5" strokeWidth={2} />
         </button>

@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 import type { Badge } from '@/data/badges'
 import { awardBadges, useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
-import { navigate } from '@/lib/router'
-import { ACHIEVEMENTS_PATH } from '@/lib/routes'
+import { navigate, useLocation } from '@/lib/router'
+import { ACHIEVEMENTS_PATH, PAGE_PATH } from '@/lib/routes'
 import { BadgeEmblem } from './BadgeEmblem'
 
 // Watches progress for newly earned achievements (data/badges), records them, and says so once in
@@ -14,9 +14,14 @@ import { BadgeEmblem } from './BadgeEmblem'
 export function BadgeWatcher() {
   const progress = useProgress()
   const role = useRole()
+  const { path } = useLocation()
   // The toast's text, and the badge when it's just one (its emblem shows)
   const [toast, setToast] = useState<{ text: string; badge?: Badge } | null>(null)
   useEffect(() => {
+    // A running mock saves each answer as a drill; a badge then would give away a score the mock
+    // shows only at the end, so they wait for its results (or for the student to leave).
+    const mock = `${PAGE_PATH['mock-interviews']}/`
+    if (path.startsWith(mock) && progress.mocks[path.slice(mock.length)]?.done === false) return
     let live = true
     void import('@/data/badges').then(({ newlyEarned, badgesFor }) => {
       if (!live) return
@@ -33,7 +38,7 @@ export function BadgeWatcher() {
     return () => {
       live = false
     }
-  }, [progress, role])
+  }, [progress, role, path])
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 6000)
@@ -44,7 +49,7 @@ export function BadgeWatcher() {
   return (
     <div aria-live="polite">
       {toast && (
-        <div className="enter-fade fixed top-4 right-5 z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-0.5 pr-1 pl-3.5 text-[13px] text-on-ink shadow-lg max-[900px]:top-[calc(68px+env(safe-area-inset-top))]">
+        <div className="enter-fade fixed top-4 right-5 z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-1 pr-1 pl-3.5 text-[13px] text-on-ink shadow-lg max-[900px]:top-[calc(68px+env(safe-area-inset-top))]">
           {toast.badge ? (
             <BadgeEmblem id={toast.badge.id} kind={toast.badge.kind} earned size={24} />
           ) : (
@@ -64,7 +69,7 @@ export function BadgeWatcher() {
             type="button"
             aria-label="Dismiss"
             onClick={() => setToast(null)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-on-ink/15"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-on-ink/15"
           >
             <X className="size-3.5" strokeWidth={2} />
           </button>

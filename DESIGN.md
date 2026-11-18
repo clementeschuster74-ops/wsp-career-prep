@@ -256,12 +256,48 @@ floats over the page".
 
 ## Shapes
 
-Gently rounded and consistent: small controls and fields at 6px, rows and boxes inside a card at
-8px, composers and anything that floats (menus, popovers, dialogs) at 10 to 12px. Every card (tile,
-panel, hero, boxed list) has one corner, 16px: `rounded-card` (`--radius-card` in `src/index.css`);
-never a one-off radius on a card. Text buttons, pills and avatars are fully round: every filled and
-outlined button is a pill, one shape with the rounded AI composer. Borders are 1px hairlines;
-the selected tab is a 2px Prep Cyan underline, not a filled pill.
+Gently rounded and consistent, on one scale: 6, 8, 12 and 16px.
+
+- **6px:** small controls (an icon-only button whose hover or hit area is under 36px, a tooltip),
+  and the rows inside anything that floats.
+- **8px:** fields everywhere (text inputs, textareas, selects, search fields); icon-only buttons
+  whose hover or hit area is 36px or more; plain list rows and their hover fills (sidebar links,
+  study rail rows, drawer rows, a dialog's label rows, a closed question row); boxes and rows inside
+  a card.
+- **12px:** anything that floats: menus, popovers, dialogs, toasts, flyouts. Their rows are 6px,
+  inside 6px of padding.
+- **16px:** every card (tile, panel, hero, boxed list, an open question row with its answer):
+  `rounded-card` (`--radius-card` in `src/index.css`); never a one-off radius on a card. Chat
+  bubbles, phone bottom sheets and side sheets are 16px too.
+- **Fully round:** text buttons, pills and avatars. Every filled and outlined text button is a pill.
+  The AI composer is a pill as well (28px), and the round buttons inside it are part of that shape.
+  An inline text link with no fill is not a button. Icon buttons that are already circles (a
+  question's marks, Back and Next on its card) stay circles.
+- **Outside the scale:** chart bars and heatmap cells, inline highlight marks, progress meters,
+  status dots, checkbox marks, the 3D button on Home and the role choices on the welcome screen.
+
+Borders are 1px hairlines; the selected tab is a 2px Prep Cyan underline, not a filled pill.
+
+### Named Rules
+
+**The Nesting Rule.** The corner radius of an outer container equals the inner element's radius plus
+the spacing between them: `outer radius = inner radius + spacing`. Keep this relationship throughout
+the interface, so nested corners stay concentric and read as one shape.
+
+- The spacing is the padding between the outer edge and the inner element's edge. A 1px hairline
+  border is not counted.
+- It applies wherever an inner shape sits in the corner of an outer one, closer to it than the outer
+  radius: a row in a menu, a field or button in a composer, a thumb in a switch, a picture or boxed
+  list at the edge of a card, a card in a dialog.
+- Work the inner radius out from the outer one (`inner = outer - spacing`); never pick it by eye. A
+  12px menu with 6px padding has 6px rows. A 16px card with a box 8px in from its edge gives the box
+  8px.
+- The outer radius comes from the scale above (6, 8, 12, 16). If the sum lands off the scale, change
+  the spacing, not the scale.
+- Where the spacing is as large as the outer radius or larger (a card's 20px padding around its
+  content), the two corners are too far apart to read as nested, and the inner element keeps the
+  radius of its kind.
+- A pill inside a pill is already concentric when it is inset by the same amount on every side.
 
 ## Motion
 
@@ -353,7 +389,7 @@ Refined and restrained.
 
 ### Cards / Containers
 
-- **Corner Style:** 8 to 12px.
+- **Corner Style:** 16px (`rounded-card`); a box inside a card is 8px.
 - **Background:** Surface on Paper.
 - **Shadow Strategy:** none at rest (see Elevation).
 - **Border:** 1px Hairline; hover steps to Hairline Hover.
@@ -361,7 +397,7 @@ Refined and restrained.
 
 ### Inputs / Fields
 
-- **Style:** Surface fill, 1px Control Border, 6 to 8px corners, 12.5 to 13px text, Muted
+- **Style:** Surface fill, 1px Control Border, 8px corners, 12.5 to 13px text, Muted
   placeholder.
 - **Focus:** the 2px Prep Cyan ring; the caret is Prep Cyan.
 
@@ -428,8 +464,8 @@ metadata line of icon plus label pairs (frequency in ink, difficulty with its co
 score with its band dot, read-only, and the "N wordings" control), and quiet 20px icon toggles
 (crown, star, triangle) plus an open chevron on the right, in 44px round hit areas, level with the
 prompt's first line. The whole row reveals the answer inline; the
-chevron opens the question. Hover is a rounded Row Tint; an open row and its answer become one
-rounded Surface card; between rows, inset hairlines hide next to a hovered or open row.
+chevron opens the question. Hover is an 8px-rounded Row Tint; an open row and its answer become one
+16px Surface card; between rows, inset hairlines hide next to a hovered or open row.
 
 ### Study card (signature)
 
@@ -562,7 +598,7 @@ attached question when there's one.
 A dense dashboard (`src/components/home/Home.tsx`, `/home`), as designed in Claude Design
 (2026-10-24, the "Interview Prep Home" canvas): the key things on the first screen, the rest a
 scroll below, and no tile stretched into empty space. The greeting row carries the practice
-streak, the role picker and the data menu at its right. Tiles are `Panel`s (12px corners, hairline
+streak, the role picker and the data menu at its right. Tiles are `Panel`s (16px corners, hairline
 border, Surface, a 14px semibold title with one optional action at the right) with 12px gaps. In
 reading order:
 
@@ -651,7 +687,7 @@ role right), the greeting (a 28px heading and one sentence that follow the place
 in when they change) centred in the free space, then a short action list directly above the
 composer, which is pinned at the bottom in a 760px column, where it stays during a conversation,
 with one muted line under it ("AI Coach can make mistakes. Double-check important answers.").
-Each action is a 48px row with no border and 12px corners (Row Tint on hover): a plain muted
+Each action is a 48px row with no border and 8px corners (Row Tint on hover): a plain muted
 18px icon with no box around it, the title, and a meta line (muted for work in progress, Prep
 Cyan for a suggestion). Chat shows the Coach's three starters (Build a prep plan, Quiz a weak area,
 Run a mock interview, worded the same in the Coach's own empty chat): one click sends the first two

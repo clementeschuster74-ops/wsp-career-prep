@@ -22,6 +22,7 @@ import {
   type SessionRef,
 } from '@/data/sessions'
 import { TOO_LARGE, tooLarge, type CoachFile } from '@/lib/coachBridge'
+import { smooth } from '@/lib/motion'
 import { aiSession } from '@/lib/sessionAI'
 import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
@@ -200,7 +201,7 @@ export function SessionView({
       openAt.current = undefined
       return
     }
-    endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
+    endRef.current?.scrollIntoView?.({ behavior: smooth(), block: 'end' })
   }, [messages, typing])
 
   // What the student's drills say about this session's concepts (and the drill it came from),

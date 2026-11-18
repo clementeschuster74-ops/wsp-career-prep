@@ -130,7 +130,7 @@ export function StudySets({ setId }: { setId: string }) {
         <button
           type="button"
           onClick={() => navigate(setsUrl(''))}
-          className="-ml-1.5 flex h-11 items-center gap-1.5 rounded-[10px] pr-3 pl-1.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-row hover:text-ink-strong"
+          className="-ml-1.5 flex h-11 items-center gap-1.5 rounded-full pr-3 pl-1.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-row hover:text-ink-strong"
         >
           <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
           All sets

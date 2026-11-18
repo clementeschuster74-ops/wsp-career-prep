@@ -172,7 +172,7 @@ test('Upcoming adds the interview in the date form (Interview, the firm optional
   const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   await user.type(form.getByLabelText('When'), day)
   await user.click(form.getByRole('button', { name: 'Save' }))
-  expect(upcoming.getByText('Goldman Sachs').closest('.rounded-xl')).toHaveTextContent(
+  expect(upcoming.getByText('Goldman Sachs').closest('.rounded-lg')).toHaveTextContent(
     /^Goldman Sachs\w{3}, \w{3} \d{1,2}10 days/,
   )
   expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({

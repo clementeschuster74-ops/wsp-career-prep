@@ -7,6 +7,9 @@ import { useCallback, useLayoutEffect, useRef } from 'react'
 export const reducedMotion = () =>
   !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// A scroll's behavior: smooth, or at once under reduced motion.
+export const smooth = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth')
+
 // A motion token from index.css (`--motion-*`), so durations and easing live in one place.
 export const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--motion-${name}`).trim()

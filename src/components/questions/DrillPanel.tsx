@@ -34,6 +34,7 @@ import { TUTOR_OFFLINE, findLesson } from '@/data/sessions'
 import { syllabusFor } from '@/data/syllabus'
 import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
+import { smooth } from '@/lib/motion'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { brandButton, quietButton, secondaryButton } from '@/components/shared/buttons'
@@ -605,9 +606,9 @@ export function DrillPanel({
     // A result is read from the top, so it scrolls to the score instead.
     const results = rootRef.current?.querySelectorAll('[aria-label="Drill result"]')
     const result = lastFrom === 'result' ? results?.[results.length - 1] : null
-    if (result) result.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    if (result) result.scrollIntoView({ block: 'start', behavior: smooth() })
     else if (messages.length > 1)
-      endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      endRef.current?.scrollIntoView({ block: 'nearest', behavior: smooth() })
   }, [messages.length, lastFrom])
 
   return (

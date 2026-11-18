@@ -19,8 +19,6 @@
   --color-accent-blue: #3b82f6;
   --color-accent-teal: #14b8a6;
   --color-accent-pink: #ec4899;
-  --color-accent-emerald: #10b981;
-  --color-accent-green: #22c55e;
   --color-accent-fuchsia: #d946ef;
   --color-accent-orange: #f97316;
   --color-accent-indigo: #6c8cff;
@@ -516,9 +514,6 @@ select {
     opacity: 0;
   }
 }
-.xp-bar .meter-fill {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-meter) 70%, transparent);
-}
 /* Your next step: the student art over deep teal in either theme (the color shows while it loads) */
 .next-hero {
   background: #0b3350;
@@ -581,21 +576,18 @@ select {
     );
   }
 }
-/* Upcoming dates' countdown: a soft sky pill, amber within a week */
+/* Upcoming dates' countdown: a soft cyan pill, amber within a week */
 .date-pill {
   border-radius: 999px;
   padding: 2px 9px;
   font-size: 12.5px;
   font-weight: 600;
-  background: rgb(14 165 233 / 0.12);
-  color: #0369a1;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
 }
 .date-pill-soon {
   background: rgb(245 158 11 / 0.16);
   color: #b45309;
-}
-.dark .date-pill {
-  color: #7dd3fc;
 }
 .dark .date-pill-soon {
   color: #fbbf24;
@@ -604,9 +596,7 @@ select {
 .button-3d {
   background: #2ee3f0;
   color: #04222b;
-  box-shadow:
-    0 5px 0 #0a93a8,
-    0 8px 18px rgb(46 227 240 / 0.25);
+  box-shadow: 0 5px 0 #0a93a8;
   transition:
     transform 80ms ease-out,
     box-shadow 80ms ease-out,
@@ -617,9 +607,7 @@ select {
 }
 .button-3d:active {
   transform: translateY(4px);
-  box-shadow:
-    0 1px 0 #0a93a8,
-    0 3px 8px rgb(46 227 240 / 0.2);
+  box-shadow: 0 1px 0 #0a93a8;
 }
 @media (prefers-reduced-motion: reduce) {
   .button-3d {
@@ -692,11 +680,6 @@ select {
 .icon-duotone path[opacity='0.2'] {
   fill: var(--color-icon-fill);
   opacity: 1;
-}
-/* A big icon's fill alone (its regular-weight outline hidden), under the same icon's light outline,
-   so a large icon isn't heavy (Path's stage icons). */
-.icon-fill-only path:not([opacity='0.2']) {
-  display: none;
 }
 
 /* Path's Start bubble over the step to do next bobs gently; still under reduced motion. */
@@ -792,12 +775,7 @@ select {
   padding: 12px;
   gap: 12px;
   border: 1px solid var(--color-field-border);
-  border-radius: 12px;
   background: var(--color-surface);
-}
-.ai-composer:not(.wsp-ai-composer):has(textarea:focus-visible) {
-  outline: 2px solid var(--color-muted);
-  outline-offset: 2px;
 }
 .ai-composer textarea,
 .ai-composer textarea:focus-visible {
@@ -807,17 +785,6 @@ select {
   box-shadow: none;
   font-size: var(--composer-text-size);
   line-height: 1.5;
-}
-.ai-composer > button {
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 10px;
-}
-.ai-composer > button[aria-label='Send']:disabled {
-  border: 1px solid var(--color-field-border);
-  background: var(--color-row);
-  color: var(--color-muted);
-  opacity: 1;
 }
 @media (max-width: 600px) {
   .ai-composer {
@@ -1218,7 +1185,7 @@ select {
   width: 100%;
   min-height: 48px;
   padding: 6px 14px;
-  border-radius: var(--radius-card);
+  border-radius: 8px;
   font-size: 15px;
   text-align: left;
   color: var(--color-ink-strong);
@@ -1237,7 +1204,7 @@ select {
   margin-left: auto;
   padding: 6px 12px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 9999px;
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
@@ -1318,7 +1285,7 @@ select {
   bottom: calc(100% + 16px);
   z-index: 30;
   width: max-content;
-  padding: 4px;
+  padding: 6px;
   border: 1px solid var(--color-card-border-hover);
   border-radius: 12px;
   background: var(--color-surface);
@@ -1330,7 +1297,7 @@ select {
   gap: 10px;
   width: 100%;
   padding-inline: 10px 12px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -1695,7 +1662,7 @@ select {
   justify-content: space-between;
   gap: 12px;
   padding-inline: 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 13px;
   color: var(--color-ink);
 }
@@ -1810,7 +1777,7 @@ select {
     gap: 8px;
     margin: 0 0 8px auto;
     padding-inline: 12px;
-    border-radius: 8px;
+    border-radius: 9999px;
     font-size: 13.5px;
     color: var(--color-muted);
   }
@@ -1932,7 +1899,7 @@ select {
   filter: brightness(0.88);
 }
 .dark .question-card button:is(:hover, :focus-visible) > .mark-silver {
-  filter: brightness(1.04) drop-shadow(0 0 2px rgb(243 246 248 / 0.3));
+  filter: brightness(1.2);
 }
 /* Light crosses at a constant speed, so the glint is linear (the one motion here that is). */
 @keyframes mark-sweep {
@@ -2265,7 +2232,7 @@ select {
     max-height: min(400px, 100% - 12px);
     overflow: auto;
     margin-block: 6px;
-    padding: 4px;
+    padding: 6px;
     border: 1px solid var(--color-card-border-hover);
     border-radius: 12px;
     background: var(--color-surface);
@@ -2277,7 +2244,7 @@ select {
     gap: 12px;
     min-height: 40px;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 6px;
   }
   .app-workspace select option::checkmark {
     display: none;
@@ -2487,7 +2454,8 @@ select {
   width: 100%;
   min-height: 48px;
   padding: 6px 8px;
-  border-radius: 12px;
+  /* The 32px avatar's radius (16) plus the 8px around it: a pill, as every button is */
+  border-radius: 24px;
   transition: background-color var(--motion-feedback);
 }
 .profile-button:hover,
@@ -2504,7 +2472,7 @@ select {
   overflow-y: auto;
   padding: 18px 14px;
   border: 1px solid var(--color-card-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--color-surface);
   box-shadow: 0 8px 24px #0000001f;
   transform-origin: bottom;
@@ -2519,12 +2487,12 @@ select {
   from {
     opacity: 0;
     translate: 0 16px;
-    clip-path: inset(40% 0 0 0 round 10px);
+    clip-path: inset(40% 0 0 0 round 12px);
   }
   to {
     opacity: 1;
     translate: 0 0;
-    clip-path: inset(0 0 0 0 round 10px);
+    clip-path: inset(0 0 0 0 round 12px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2788,7 +2756,6 @@ select {
     font-size: 16px;
   }
   .sidebar-toggle {
-    border-radius: 8px;
     color: var(--color-ink);
   }
   .sidebar-toggle[aria-expanded='true'] > svg {

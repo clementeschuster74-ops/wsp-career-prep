@@ -69,7 +69,7 @@ test('a step is named by its item on the map, and in full for screen readers', (
   expect(accounting).toHaveTextContent(/^Accounting$/)
 })
 
-test('a speech bubble is only Scott’s own question: a stage with no picture shows its icon alone', () => {
+test('a speech bubble is only Scott’s own question: a stage with no picture shows no bubble', () => {
   const { items } = renderMap()
   expect(screen.getByText('What is EBITDA, and why is it so widely used?')).toBeInTheDocument()
   // The stories and mocks stages had a bubble repeating a step's name; now each name shows once

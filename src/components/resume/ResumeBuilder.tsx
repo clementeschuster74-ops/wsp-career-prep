@@ -4,9 +4,8 @@ import { loadedModule, workspaceOrigin } from '@/lib/workspace'
 import { currentGoals, daysUntil, MAX_BANK, type Goals } from '@/lib/goals'
 import { currentRole } from '@/lib/role'
 import { currentProgress } from '@/data/progress'
-import { cn } from '@/lib/utils'
-import { primaryButton } from '@/components/shared/buttons'
-import { FileText, RefreshCw } from 'lucide-react'
+import { ReconnectButton, RETRY_SHOWN_MS } from '@/components/shared/ReconnectButton'
+import { FileText } from 'lucide-react'
 
 // A saved job moved to Interviewing in the Resume Builder sets the Progress interview date and bank:
 // a real calendar date, today or later, and the job's company.
@@ -36,10 +35,23 @@ export function ResumeBuilder({
       ? `${origin}/resume-builder/?theme=${document.documentElement.classList.contains('dark') ? 'dark' : 'light'}`
       : null,
   )
-  const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>(() =>
+  const [status, setStatus] = useState<'loading' | 'retrying' | 'ready' | 'unavailable'>(() =>
     origin ? 'loading' : 'unavailable',
   )
   const [attempt, setAttempt] = useState(0)
+  // A retry that fails keeps the button working for a moment before the screen says so again
+  const retriedAt = useRef(0)
+  const failed = () => {
+    const set = () => setStatus((s) => (s === 'ready' ? s : 'unavailable'))
+    const wait = retriedAt.current + RETRY_SHOWN_MS - Date.now()
+    if (wait > 0) window.setTimeout(set, wait)
+    else set()
+  }
+  const retry = () => {
+    retriedAt.current = Date.now()
+    setStatus('retrying')
+    setAttempt((n) => n + 1)
+  }
   const title = view === 'networking' ? 'Networking' : 'Resume Builder'
   const activeRef = useRef(active)
   const viewRef = useRef(view)
@@ -106,7 +118,7 @@ export function ResumeBuilder({
           .catch(() => {})
       } else if (event.data?.type === 'wsp-resume-failed') {
         window.clearTimeout(timer)
-        setStatus('unavailable')
+        failed()
       } else if (
         event.data?.type === 'wsp-resume-view' &&
         activeRef.current &&
@@ -132,7 +144,7 @@ export function ResumeBuilder({
       window.removeEventListener('message', ready)
       observer.disconnect()
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders would re-add the listener and restart the 15s timer on every render
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders and failed would re-add the listener and restart the 15s timer on every render
   }, [attempt, origin])
 
   return (
@@ -150,9 +162,9 @@ export function ResumeBuilder({
                 ? `${title} couldn’t finish opening`
                 : `${title} is not connected`}
           </h1>
-          {status === 'unavailable' && (
+          {status !== 'loading' && (
             <>
-              <p className="max-w-md text-sm leading-6 text-muted">
+              <p className="max-w-lg text-sm leading-6 text-balance text-muted">
                 {hosted ? (
                   <>
                     The editor did not finish opening. Retry, or open it directly. Your saved work
@@ -173,16 +185,7 @@ export function ResumeBuilder({
               </p>
               {origin && (
                 <>
-                  <button
-                    className={cn(primaryButton, 'min-h-11 gap-2 px-4 text-sm')}
-                    onClick={() => {
-                      setStatus('loading')
-                      setAttempt((n) => n + 1)
-                    }}
-                  >
-                    <RefreshCw size={16} />
-                    Reconnect
-                  </button>
+                  <ReconnectButton busy={status === 'retrying'} onClick={retry} />
                   <a
                     className="inline-flex min-h-11 items-center text-sm text-ink underline underline-offset-4"
                     href={
@@ -207,8 +210,7 @@ export function ResumeBuilder({
           title="Resume Builder workspace"
           allow="microphone"
           onLoad={() => {
-            if (!loadedModule(frame.current, 'embedded.mjs'))
-              setStatus((s) => (s === 'loading' ? 'unavailable' : s))
+            if (!loadedModule(frame.current, 'embedded.mjs')) failed()
             sendTheme()
             sendActive()
             sendView()
