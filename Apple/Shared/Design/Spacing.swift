@@ -22,10 +22,19 @@ enum Space {
 }
 
 /// The redesign's corner radii (Figma variables `corner/*`), drawn continuous.
+///
+/// The Nesting Rule (DESIGN.md): a shape in the corner of another takes the outer radius minus the
+/// spacing between them (`Corner.menu - 6` for a menu's rows), never a radius picked by eye.
 enum Corner {
+    /// A row and its selection or hover highlight.
+    static let row: CGFloat = 8
     static let control: CGFloat = 10
+    /// A menu or select panel; its rows sit 6 pt in, at 6 pt.
+    static let menu: CGFloat = 12
     static let tile: CGFloat = 14
     static let card: CGFloat = 20
+    /// The student's chat bubble, in every chat.
+    static let bubble: CGFloat = 22
     static let question: CGFloat = 24
     static let composer: CGFloat = 26
 }

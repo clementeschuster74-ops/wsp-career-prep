@@ -187,7 +187,7 @@ struct Sidebar: View {
 
     /// The web's selected row: Brand Soft under Prep Cyan words, not the system's grey.
     private func selectedBackground(_ on: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
+        RoundedRectangle(cornerRadius: Corner.row, style: .continuous)
             .fill(on ? Color.brandSoft : .clear)
             .padding(.horizontal, 8)
     }
@@ -530,7 +530,7 @@ struct ChatListRow: View {
 /// The open chat's Row Tint, as the web's `bg-row` (Sidebar.tsx:225), as the list's row background
 /// so the title keeps its place.
 private func chatRowBackground(active: Bool) -> some View {
-    RoundedRectangle(cornerRadius: 8).fill(active ? Color.row : .clear)
+    RoundedRectangle(cornerRadius: Corner.row).fill(active ? Color.row : .clear)
 }
 
 /// Pin or Unpin, with Lucide's Pin and PinOff.
@@ -654,8 +654,8 @@ private struct HistoryRow: View {
             .foregroundStyle(active ? Color.inkStrong : Color.ink)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(active ? Color.row : .clear, in: .rect(cornerRadius: 8))
-            .contentShape(.rect(cornerRadius: 8))
+            .background(active ? Color.row : .clear, in: .rect(cornerRadius: Corner.row))
+            .contentShape(.rect(cornerRadius: Corner.row))
         }
         // The system's press, focus ring and, on iPad, pointer highlight.
         .buttonStyle(.borderless)

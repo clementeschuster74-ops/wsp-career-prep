@@ -624,7 +624,7 @@ struct StarterRow: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Corner.row, style: .continuous))
         }
         .buttonStyle(.borderless)
         #if os(iOS)
@@ -734,7 +734,7 @@ struct ActionRow: View {
             .padding(.vertical, 10)
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Corner.row, style: .continuous))
         }
         // The system's press, focus effect and (iPad) pointer highlight.
         .buttonStyle(.borderless)
