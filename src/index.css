@@ -19,8 +19,6 @@
   --color-accent-blue: #3b82f6;
   --color-accent-teal: #14b8a6;
   --color-accent-pink: #ec4899;
-  --color-accent-emerald: #10b981;
-  --color-accent-green: #22c55e;
   --color-accent-fuchsia: #d946ef;
   --color-accent-orange: #f97316;
   --color-accent-indigo: #6c8cff;
@@ -516,9 +514,6 @@ select {
     opacity: 0;
   }
 }
-.xp-bar .meter-fill {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-meter) 70%, transparent);
-}
 /* Your next step: the student art over deep teal in either theme (the color shows while it loads) */
 .next-hero {
   background: #0b3350;
@@ -581,21 +576,18 @@ select {
     );
   }
 }
-/* Upcoming dates' countdown: a soft sky pill, amber within a week */
+/* Upcoming dates' countdown: a soft cyan pill, amber within a week */
 .date-pill {
   border-radius: 999px;
   padding: 2px 9px;
   font-size: 12.5px;
   font-weight: 600;
-  background: rgb(14 165 233 / 0.12);
-  color: #0369a1;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
 }
 .date-pill-soon {
   background: rgb(245 158 11 / 0.16);
   color: #b45309;
-}
-.dark .date-pill {
-  color: #7dd3fc;
 }
 .dark .date-pill-soon {
   color: #fbbf24;
@@ -604,9 +596,7 @@ select {
 .button-3d {
   background: #2ee3f0;
   color: #04222b;
-  box-shadow:
-    0 5px 0 #0a93a8,
-    0 8px 18px rgb(46 227 240 / 0.25);
+  box-shadow: 0 5px 0 #0a93a8;
   transition:
     transform 80ms ease-out,
     box-shadow 80ms ease-out,
@@ -617,9 +607,7 @@ select {
 }
 .button-3d:active {
   transform: translateY(4px);
-  box-shadow:
-    0 1px 0 #0a93a8,
-    0 3px 8px rgb(46 227 240 / 0.2);
+  box-shadow: 0 1px 0 #0a93a8;
 }
 @media (prefers-reduced-motion: reduce) {
   .button-3d {
@@ -692,11 +680,6 @@ select {
 .icon-duotone path[opacity='0.2'] {
   fill: var(--color-icon-fill);
   opacity: 1;
-}
-/* A big icon's fill alone (its regular-weight outline hidden), under the same icon's light outline,
-   so a large icon isn't heavy (Path's stage icons). */
-.icon-fill-only path:not([opacity='0.2']) {
-  display: none;
 }
 
 /* Path's Start bubble over the step to do next bobs gently; still under reduced motion. */
@@ -1912,7 +1895,7 @@ select {
   filter: brightness(0.88);
 }
 .dark .question-card button:is(:hover, :focus-visible) > .mark-silver {
-  filter: brightness(1.04) drop-shadow(0 0 2px rgb(243 246 248 / 0.3));
+  filter: brightness(1.2);
 }
 /* Light crosses at a constant speed, so the glint is linear (the one motion here that is). */
 @keyframes mark-sweep {

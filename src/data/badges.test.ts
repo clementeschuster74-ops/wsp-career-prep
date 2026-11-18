@@ -108,12 +108,12 @@ test('game badges: first teaser, a perfect puzzle, seven days in a row, twenty-f
   expect(status(Object.fromEntries([game(1, 0)]))['perfect-puzzle'].earned).toBe(true)
 })
 
-test('readiness badges are for the role: halfway, Technical Ready, ready', () => {
+test('readiness badges are for the role: halfway, Technical 100%, complete', () => {
   const list = yourList(IB).filter((t) => t.topic !== BEHAVIORAL_CHAPTER)
   const everything = list.flatMap((t) => [...t.always, ...t.usually])
   const names = badgesFor(IB).map((b) => b.name)
   expect(names).toEqual(
-    expect.arrayContaining(['IB Technical 50%', 'IB Technical Ready', 'Ready for IB']),
+    expect.arrayContaining(['IB Technical 50%', 'IB Technical 100%', 'IB Complete']),
   )
   expect(names.some((n) => n.includes('PE'))).toBe(false)
 
@@ -121,7 +121,7 @@ test('readiness badges are for the role: halfway, Technical Ready, ready', () =>
   const done = { ...blank, drills: nailed(everything) }
   const earned = ids(done)
   expect(earned).toEqual(expect.arrayContaining(['technical-half-ib', 'technical-ready-ib']))
-  // Behavioral milestones aren't done, so not ready; each category on the list is Ready
+  // Behavioral milestones aren't done, so not ready; each category on the list is earned
   expect(earned).not.toContain('ready-ib')
   expect(earned).toContain('category-accounting')
   // Nailing the whole list is more than 10, 50 and 150 questions

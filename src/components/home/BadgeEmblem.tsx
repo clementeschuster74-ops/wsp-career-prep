@@ -123,7 +123,7 @@ const CENTER_Y: Record<Shape, number> = {
 }
 
 // The metal: bronze, silver or gold by tier (Nailed 10 / 50 / 150, 3 / 7 / 14-day streaks, a role's
-// Technical 50% / Technical Ready / Ready); silver for the rest, gold for the hardest (category mastery, Superday, a flawless mock).
+// Technical 50% / Technical 100% / Complete); silver for the rest, gold for the hardest (category mastery, Superday, a flawless mock).
 const METALS = {
   bronze: ['#f6d2ae', '#b8743f', '#f2c08f', '#8a4c22'],
   silver: ['#f4f6f8', '#a9b2bb', '#eef1f4', '#8a949e'],

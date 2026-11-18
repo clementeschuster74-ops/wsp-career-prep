@@ -54,7 +54,7 @@ import { openCoach } from '@/lib/coachBridge'
 import { useDismiss } from '@/lib/dismiss'
 import { hasChosenDrillMode, loadDrillMode, saveDrillMode, type DrillMode } from '@/lib/drillMode'
 import { runSummary, type Run } from '@/lib/run'
-import { exit, play, reducedMotion } from '@/lib/motion'
+import { exit, play, reducedMotion, smooth } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard, Modal } from '@/components/shared/Modal'
@@ -1491,7 +1491,7 @@ function Disclosure({
     onToggle()
     const panel = panelRef.current
     if (open || !panel) return
-    const show = () => itemRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    const show = () => itemRef.current?.scrollIntoView?.({ block: 'nearest', behavior: smooth() })
     if (reducedMotion()) {
       requestAnimationFrame(show)
       return

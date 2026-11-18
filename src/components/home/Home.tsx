@@ -8,6 +8,7 @@ import {
   LightningIcon,
   PlayCircleIcon,
   PuzzlePieceIcon,
+  ReadCvLogoIcon,
   ReceiptIcon,
   ScalesIcon,
   TableIcon,
@@ -537,8 +538,8 @@ const TOPIC: Record<Chapter, [PhosphorIcon, string]> = {
   Valuation: [ChartBarIcon, 'text-accent-amber'],
   'M&A': [HandshakeIcon, 'text-accent-pink'],
   'LBO / Sponsors': [BankIcon, 'text-accent-blue'],
-  'Financial Modeling / Excel Logic': [TableIcon, 'text-accent-emerald'],
-  'Corporate Finance / Markets': [ChartLineUpIcon, 'text-accent-green'],
+  'Financial Modeling / Excel Logic': [TableIcon, 'text-accent-purple'],
+  'Corporate Finance / Markets': [ChartLineUpIcon, 'text-accent-cyan'],
   Brainteasers: [PuzzlePieceIcon, 'text-accent-fuchsia'],
   'Industry / Deal Judgment': [FactoryIcon, 'text-accent-orange'],
   'Behavioral / Practical Judgment': [IdentificationCardIcon, 'text-accent-indigo'],
@@ -998,7 +999,7 @@ function UpNext({
       : []),
   ]
   const last: Row = {
-    icon: rowIcon(ChartBarIcon, 'text-accent-violet'),
+    icon: rowIcon(ReadCvLogoIcon, 'text-accent-violet'),
     title: resume.title,
     detail: resume.detail,
     to: resume.action.to,

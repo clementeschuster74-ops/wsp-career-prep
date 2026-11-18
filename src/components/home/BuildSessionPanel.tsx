@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { matchLessons } from '@/data/matching'
+import { smooth } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 
@@ -45,7 +46,7 @@ export function BuildSessionPanel({
 
   useEffect(() => {
     if (!open || focusKey === 0) return
-    sectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+    sectionRef.current?.scrollIntoView?.({ behavior: smooth(), block: 'nearest' })
     inputRef.current?.focus({ preventScroll: true })
   }, [open, focusKey])
 
@@ -77,7 +78,7 @@ export function BuildSessionPanel({
               e.preventDefault()
               submit()
             }}
-            className="mt-3 flex h-[35px] items-center rounded-lg border border-search-border bg-surface focus-within:border-search-border-focus"
+            className="mt-3 flex h-9 items-center rounded-lg border border-control-border bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-focus"
           >
             <input
               ref={inputRef}
@@ -86,7 +87,7 @@ export function BuildSessionPanel({
               onChange={(e) => onTopicChange(e.target.value)}
               placeholder="What would you like coaching on?"
               aria-label="What would you like coaching on?"
-              className="h-full min-w-0 flex-1 bg-transparent px-3 text-[12.5px] text-ink outline-none placeholder:text-search-placeholder"
+              className="h-full min-w-0 flex-1 bg-transparent px-3 text-[12.5px] text-ink placeholder:text-search-placeholder focus-visible:outline-none!"
             />
             <button
               type="submit"
@@ -142,10 +143,10 @@ export function BuildSessionPanel({
                         className="group flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-row"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium text-ink-strong">
+                          <span className="block text-[13px] font-medium break-words text-ink-strong">
                             {m.lesson.title}
                           </span>
-                          <span className="block truncate text-[11.5px] text-card-body">
+                          <span className="block text-[11.5px] break-words text-card-body">
                             {m.section.title} · {m.chapter}
                           </span>
                         </span>

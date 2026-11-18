@@ -88,7 +88,7 @@ export function AchievementsCard({ className }: { className?: string }) {
 
 const KINDS: { kind: BadgeKind; title: string }[] = [
   { kind: 'first', title: 'Firsts' },
-  { kind: 'level', title: 'Readiness' },
+  { kind: 'level', title: 'Levels' },
   { kind: 'category', title: 'Categories' },
   { kind: 'nailed', title: 'Nailed It' },
   { kind: 'learning', title: 'Learning' },
