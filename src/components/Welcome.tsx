@@ -1,8 +1,20 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react'
 import loginArt from '@/assets/home/login-hero.webp'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
-import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
+import {
+  brandButton,
+  primaryButton,
+  quietButton,
+  secondaryButton,
+} from '@/components/shared/buttons'
 import { ROLES } from '@/data/curriculum'
 import { useProgress } from '@/data/progress'
 import { setGoals, useGoals } from '@/lib/goals'
@@ -80,12 +92,12 @@ const small = cn(quietButton, 'min-h-12 px-4 text-[15px]')
 // Change role and Change name on the welcome back: outlined, the same height.
 const change = cn(secondaryButton, 'min-h-12 px-5 text-[15px]')
 
-// The welcome's own full screen. On a wide window the student art fills the page (the student at
-// the left, with the logo over him and what the app is for under him) and the log-in or the setup
-// step sits in a card on its calm right half. Narrower, the art is a banner across the top, the
-// logo on its clear side, and the step is on the page under it. The log-in's card is as tall as
-// what it holds (`center`); a setup step's keeps one height, so it stays put as the steps change.
-// Every control here is a pill: fields, choices and buttons.
+// The welcome's own full screen. On a wide window it is split: the student art fills the left
+// side, with the logo over it, and the log-in or the setup step sits on the plain page at the
+// right. Narrower, the art is a banner across the top, the logo on its clear side, and the step
+// is on the page under it. The log-in is as tall as what it holds (`center`); a setup step keeps
+// one height, so it stays put as the steps change.
+// Buttons are pills, as everywhere; fields and choices take the 8px corner.
 function Screen({
   aside,
   center,
@@ -95,16 +107,13 @@ function Screen({
   center?: boolean
   children: ReactNode
 }) {
-  const screen = useRef<HTMLElement>(null)
-  // One calm fade in (none under reduced motion).
-  useLayoutEffect(() => play(screen.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure'), [])
+  const form = useRef<HTMLDivElement>(null)
+  // One calm fade in of the form side (none under reduced motion). The art holds still, so moving
+  // between log-in and setup doesn't blink it.
+  useLayoutEffect(() => play(form.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure'), [])
   return (
-    <main
-      ref={screen}
-      className="login-page relative isolate grid min-h-dvh grid-rows-[auto_1fr] bg-page lg:grid-cols-2 lg:grid-rows-1"
-    >
-      {/* From lg this box is no longer the art's frame: the art and its scrim span the page */}
-      <div className="login-art relative isolate m-3 mb-0 flex h-[24dvh] min-h-32 items-center justify-end overflow-hidden rounded-card p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:static lg:isolation-auto lg:m-0 lg:h-auto lg:flex-col lg:items-start lg:justify-between lg:overflow-visible lg:rounded-none lg:p-10">
+    <main className="grid min-h-dvh grid-rows-[auto_1fr] bg-page lg:grid-cols-[54%_1fr] lg:grid-rows-1">
+      <div className="login-art relative isolate m-3 mb-0 flex h-[24dvh] min-h-32 items-center justify-end overflow-hidden rounded-card p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:m-0 lg:h-auto lg:items-start lg:justify-start lg:rounded-none lg:p-10">
         <img
           src={loginArt}
           alt=""
@@ -114,20 +123,14 @@ function Screen({
           className="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[left_20%] lg:object-left"
         />
         <img src={wspLogoDark} alt="Wall Street Prep" className="h-6 w-fit lg:h-7" />
-        <div className="max-lg:hidden">
-          <p className="font-display text-[clamp(30px,2.8vw,40px)] leading-[1.1] font-extrabold text-balance text-white">
-            Say it, don’t just read it.
-          </p>
-          <p className="mt-3 max-w-[36ch] text-[16px] leading-snug text-white/85">
-            Practice finance interview answers out loud with an AI interviewer, on Wall Street
-            Prep’s own questions.
-          </p>
-        </div>
       </div>
-      <div className="flex min-w-0 flex-col px-4 sm:px-8 lg:justify-center lg:py-8">
+      <div
+        ref={form}
+        className="flex min-w-0 flex-col px-4 sm:px-8 lg:justify-center lg:border-l lg:border-card-border lg:py-8"
+      >
         <div
           className={cn(
-            'welcome-card mx-auto flex w-full max-w-[520px] flex-1 flex-col lg:max-w-[480px] lg:flex-none lg:rounded-card lg:border lg:border-card-border lg:bg-surface lg:p-10',
+            'welcome-card mx-auto flex w-full max-w-[520px] flex-1 flex-col lg:max-w-[400px] lg:flex-none',
             !center && 'lg:min-h-[30rem]',
           )}
         >
@@ -144,6 +147,41 @@ function Screen({
         </div>
       </div>
     </main>
+  )
+}
+
+// A form that runs `onSubmit` itself, from its submit button and from Enter in a field, after the
+// browser's own checks. A sandboxed preview (the desktop app's file pane) blocks form submission,
+// so the submit event never fires there and the log-in would do nothing.
+function Form({
+  onSubmit,
+  className,
+  children,
+}: {
+  onSubmit: () => void
+  className?: string
+  children: ReactNode
+}) {
+  const form = useRef<HTMLFormElement>(null)
+  const run = (e: SyntheticEvent) => {
+    e.preventDefault()
+    if (form.current?.reportValidity()) onSubmit()
+  }
+  return (
+    <form
+      ref={form}
+      className={className}
+      onSubmit={run}
+      onClick={(e) => {
+        if ((e.target as Element).closest('button[type="submit"]')) run(e)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.target instanceof HTMLInputElement)
+          run(e)
+      }}
+    >
+      {children}
+    </form>
   )
 }
 
@@ -204,18 +242,14 @@ function useStepIn(key: unknown, from: number) {
 // The log-in: an email and a password, both required and neither checked, read, saved or sent (the
 // fields are the browser's own; submitting only goes on). A line under the button says so. The
 // email field takes focus as it opens.
+// Its focus is the field's own edge in the focus color with a soft halo (index.css), not a ring
+// standing off it.
 const field =
-  'block h-12 max-w-full rounded-full border border-control-border bg-surface px-5 text-[16px] text-ink-strong hover:border-card-border-hover lg:bg-page'
+  'welcome-field block h-12 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[16px] text-ink-strong'
 function LogInForm({ onLogIn }: { onLogIn: () => void }) {
   const email = useQuietFocus<HTMLInputElement>()
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        onLogIn()
-      }}
-      className="mt-8 flex max-w-[400px] flex-col gap-4 lg:max-w-none"
-    >
+    <Form onSubmit={onLogIn} className="mt-8 flex max-w-[400px] flex-col gap-4 lg:max-w-none">
       <label className="text-[14px] font-medium text-ink">
         Email
         <input
@@ -231,14 +265,14 @@ function LogInForm({ onLogIn }: { onLogIn: () => void }) {
         Password
         <input type="password" autoComplete="off" required className={cn(field, 'mt-1.5 w-full')} />
       </label>
-      <button type="submit" className={cn(primaryButton, big, 'mt-2 w-full justify-center gap-2')}>
+      <button type="submit" className={cn(brandButton, big, 'mt-2 w-full gap-2')}>
         Log in
         <ArrowRight className="size-4" strokeWidth={2} />
       </button>
-      <p className="text-[13px] leading-snug text-muted">
+      <p className="mt-2 border-t border-card-border pt-4 text-[13px] leading-snug text-muted">
         Demo log-in: any email and password works. Nothing you type here is saved or sent.
       </p>
-    </form>
+    </Form>
   )
 }
 
@@ -246,8 +280,8 @@ function LogInForm({ onLogIn }: { onLogIn: () => void }) {
 function Landing({ onStart }: { onStart: () => void }) {
   return (
     <Screen center>
-      <h1 className={cn(displaySize, display)}>Log in</h1>
-      <p className={cn(subline, 'mt-4')}>Wall Street Prep Interview Prep</p>
+      <h1 className={question}>Log in</h1>
+      <p className={cn(subline, 'mt-3')}>Wall Street Prep Interview Prep</p>
       <LogInForm onLogIn={onStart} />
     </Screen>
   )
@@ -360,9 +394,8 @@ function NameForm({
 }) {
   const [draft, setDraft] = useState(initial)
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
+    <Form
+      onSubmit={() => {
         if (cleanName(draft)) onSave(cleanName(draft))
       }}
     >
@@ -390,7 +423,7 @@ function NameForm({
         </button>
         {other}
       </Actions>
-    </form>
+    </Form>
   )
 }
 
@@ -403,18 +436,8 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
     onNext()
   }
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        next()
-      }}
-      // Enter on a choice goes on, as in a text field
-      onKeyDown={(e) => {
-        if (e.key !== 'Enter' || (e.target as HTMLInputElement).type !== 'radio') return
-        e.preventDefault()
-        next()
-      }}
-    >
+    // Enter on a choice goes on, as in a text field (Form)
+    <Form onSubmit={next}>
       <h1 id="role-question" className={question}>
         What are you preparing for?
       </h1>
@@ -426,7 +449,7 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
           <label
             key={r}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-full border px-5 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus motion-reduce:transition-none',
+              'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus motion-reduce:transition-none',
               r === role
                 ? 'border-brand bg-brand-soft font-medium text-brand'
                 : 'border-card-border bg-surface text-ink hover:bg-row',
@@ -452,7 +475,7 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
           Continue
         </button>
       </Actions>
-    </form>
+    </Form>
   )
 }
 
@@ -476,9 +499,8 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
     onNext()
   }
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
+    <Form
+      onSubmit={() => {
         if (date) save(date)
       }}
     >
@@ -506,7 +528,7 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
           Not sure yet
         </button>
       </Actions>
-    </form>
+    </Form>
   )
 }
 

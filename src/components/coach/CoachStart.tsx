@@ -380,7 +380,7 @@ export function ActionList({
 
 // One action: a small muted icon and the title, which wraps rather than cuts. A mock suggestion adds
 // its length with a clock. `hidden` is said to screen readers only (where it stands, and when).
-// `end` sits at the row's right end (a list's See all, on its last row, so the list keeps the same
+// `end` sits at the row's right end (a list's See all, on its first row, so the list keeps the same
 // height as one without it).
 export function ActionRow({
   icon: Icon,
