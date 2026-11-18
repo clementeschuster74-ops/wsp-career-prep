@@ -1076,7 +1076,7 @@ private struct LboSensitivityView: View {
                         .padding(4)
                 }
                 .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.cardBorder))
+                .overlay(RoundedRectangle(cornerRadius: Corner.control).strokeBorder(.cardBorder))
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: "Returns sensitivity"))
                 .accessibilityHint(Text(verbatim: "MOIC and annual IRR by exit multiple and repayment of initial debt"))
@@ -1147,11 +1147,12 @@ private struct LboSensitivityView: View {
             .foregroundStyle(selected ? Color.inkStrong : Color.muted)
             .padding(.horizontal, 8)
             .frame(minWidth: 96, minHeight: 72)
-            .background(selected ? Color.brandSoft : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+            // The grid frame's 10 pt less the 4 pt around the cells (the Nesting Rule).
+            .background(selected ? Color.brandSoft : Color.clear, in: RoundedRectangle(cornerRadius: Corner.control - 4))
             .overlay {
-                if selected { RoundedRectangle(cornerRadius: 8).strokeBorder(.brand, lineWidth: 1.5) }
+                if selected { RoundedRectangle(cornerRadius: Corner.control - 4).strokeBorder(.brand, lineWidth: 1.5) }
             }
-            .contentShape(RoundedRectangle(cornerRadius: 8))
+            .contentShape(RoundedRectangle(cornerRadius: Corner.control - 4))
         }
         .buttonStyle(.borderless)
         .disabled(x.result == nil)

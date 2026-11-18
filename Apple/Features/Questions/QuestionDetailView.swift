@@ -1402,7 +1402,8 @@ private struct MoreActionsMenu: View {
 }
 
 /// The study card's surface: Surface with the web's two-layer shadow, ink at 4% (22% black in the
-/// dark), and its Card Border, at a 16 pt radius.
+/// dark), and its Card Border, at the question card's 24 pt on iPhone and the website's 16 pt on iPad
+/// and Mac.
 private struct CardSurface: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isRegularWidth) private var regular

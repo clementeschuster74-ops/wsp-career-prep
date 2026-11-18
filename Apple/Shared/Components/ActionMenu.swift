@@ -263,8 +263,10 @@ private struct ActionMenuPanel: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(width: width, height: height)
-                .background(Color.surface, in: .rect(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.cardBorder))
+                .background(Color.surface, in: .rect(cornerRadius: Corner.menu, style: .continuous))
+                // A long menu's rows scroll under the panel's corners, never past them.
+                .clipShape(.rect(cornerRadius: Corner.menu, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Corner.menu, style: .continuous).strokeBorder(.cardBorder))
                 .shadow(color: shadow, radius: 15, y: 10)
                 .offset(origin)
                 .opacity(shown && size != .zero ? 1 : 0)
@@ -384,7 +386,8 @@ private struct ActionMenuRowLabel: View {
     }
 }
 
-/// A row pressed shows Row behind it, and the chosen one Brand Soft, at 8 pt corners (the web's
+/// A row pressed shows Row behind it, and the chosen one Brand Soft, at 6 pt corners (the 12 pt
+/// panel less its 6 pt padding, the Nesting Rule; the web's
 /// `hover:bg-row`); a row that can't act now fades.
 private struct ActionMenuRow: ButtonStyle {
     let selected: Bool
@@ -393,7 +396,7 @@ private struct ActionMenuRow: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(selected ? Color.brandSoft : configuration.isPressed ? Color.row : .clear,
-                        in: .rect(cornerRadius: 6, style: .continuous))
+                        in: .rect(cornerRadius: Corner.menu - 6, style: .continuous))
             .opacity(enabled ? 1 : 0.4)
     }
 }

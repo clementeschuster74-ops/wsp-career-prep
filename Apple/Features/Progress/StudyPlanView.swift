@@ -549,7 +549,7 @@ private struct PlanRow: View {
             }
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
-            .contentShape(.rect(cornerRadius: 6))
+            .contentShape(.rect(cornerRadius: Corner.row))
         }
         .buttonStyle(.borderless)
         #if os(iOS)
