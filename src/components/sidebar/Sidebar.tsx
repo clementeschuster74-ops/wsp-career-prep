@@ -62,7 +62,7 @@ function HistoryRow({
         aria-current={row.active || undefined}
         onClick={onChoose}
         className={cn(
-          'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[14px] transition-colors hover:bg-row',
+          'flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[14px] transition-colors hover:bg-row',
           row.active ? 'bg-row font-medium text-ink-strong' : 'text-ink hover:text-ink-strong',
         )}
       >
@@ -129,7 +129,7 @@ function ChatPanel({
         close()
       }}
     >
-      <div className="p-2">
+      <div className="p-1.5">
         <h2
           id={titleId}
           className="flex min-h-9 items-center px-2.5 text-[15px] font-semibold text-ink-strong"
@@ -271,7 +271,7 @@ function ListRow({ row }: { row: Row }) {
                   more.current?.focus()
                   row.pin!()
                 }}
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[14px] text-ink hover:bg-row hover:text-ink-strong"
               >
                 {row.pinned ? (
                   <PinOff
@@ -591,7 +591,7 @@ export function Sidebar({
         )
         setCollapsed((c) => !c)
       }}
-      className="sidebar-toggle flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-tab hover:text-ink"
+      className="sidebar-toggle flex size-7 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-tab hover:text-ink"
     >
       {/* Lucide's Menu, drawn here so its bars can turn a quarter (index.css) */}
       <svg

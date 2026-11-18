@@ -140,7 +140,7 @@ export function StatusMenu({
             e.preventDefault()
             all[to]?.focus()
           }}
-          className="fixed z-50 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface shadow-lg"
+          className="fixed z-50 overflow-y-auto overscroll-contain rounded-xl border border-control-border bg-surface shadow-lg"
         >
           {STAGES.map((s) => {
             const on = s.id === value

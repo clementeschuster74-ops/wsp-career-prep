@@ -233,7 +233,7 @@ function ApplicationRow({
               aria-pressed={!!app?.starred}
               aria-label={`Star ${firm}`}
               onClick={() => toggleStar(firm, program, app)}
-              className="-my-0.5 flex size-7 shrink-0 items-center justify-center rounded text-icon-muted transition-colors hover:text-ink-strong pointer-coarse:size-11"
+              className="-my-0.5 flex size-7 shrink-0 items-center justify-center rounded-md text-icon-muted transition-colors hover:text-ink-strong pointer-coarse:size-11"
             >
               <StarIcon className="star-fill size-[18px]" />
             </button>
@@ -252,7 +252,7 @@ function ApplicationRow({
               aria-expanded={expanded}
               aria-label={`All ${postings.length} postings at ${firm}`}
               onClick={() => setExpanded(!expanded)}
-              className="-my-1 mr-1 inline-flex size-5 items-center justify-center rounded align-middle text-ink-strong hover:bg-brand-soft pointer-coarse:size-11"
+              className="-my-1 mr-1 inline-flex size-5 items-center justify-center rounded-md align-middle text-ink-strong hover:bg-brand-soft pointer-coarse:size-11"
             >
               <Play
                 aria-hidden="true"

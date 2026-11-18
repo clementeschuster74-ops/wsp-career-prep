@@ -29,7 +29,7 @@ export function ResumePopover({ onClose }: { onClose: (picked?: Resume) => void 
           type="button"
           aria-label="Close"
           data-close
-          className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+          className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
         >
           <X className="size-4" strokeWidth={2} aria-hidden="true" />
         </button>

@@ -207,7 +207,7 @@ function BadgeInfo({ name, detail }: { name: string; detail: string }) {
     <div
       ref={rootRef}
       // As wide as the tile, so the popover stays inside it in either column
-      className="pointer-events-none absolute inset-x-1.5 top-1.5 flex justify-end"
+      className="pointer-events-none absolute inset-x-2 top-2 flex justify-end"
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close()
       }}
@@ -227,7 +227,7 @@ function BadgeInfo({ name, detail }: { name: string; detail: string }) {
           ref={panelRef}
           id={id}
           role="status"
-          className="wsp-popover pointer-events-auto absolute inset-x-0 top-full z-30 mt-1 rounded-lg border border-card-border bg-surface p-3 text-left text-[12.5px] leading-snug text-card-body shadow-lg"
+          className="wsp-popover pointer-events-auto absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-card-border bg-surface p-3 text-left text-[12.5px] leading-snug text-card-body shadow-lg"
         >
           {detail}
         </p>

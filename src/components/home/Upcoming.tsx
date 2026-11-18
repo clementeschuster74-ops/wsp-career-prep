@@ -125,10 +125,10 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
         id="upcoming-title"
         title="Upcoming dates"
         // Three columns: the list shows the first few dates (the rest are a row away, in Applications),
-        // so the card keeps the first screen's height. The scroller reaches 4px past the fields, so
-        // their focus rings aren't cut.
+        // so the card keeps the first screen's height. The scroller reaches past the fields (4px above,
+        // 6px below, 8px at the sides: the rows' own reach), so focus rings and hover fills aren't cut.
         className={cn(
-          'flex-1 @2xl:min-h-0 @2xl:[&>:last-child]:-m-1 @2xl:[&>:last-child]:mt-1 @2xl:[&>:last-child]:min-h-0 @2xl:[&>:last-child]:overflow-y-auto @2xl:[&>:last-child]:p-1',
+          'flex-1 @2xl:min-h-0 @2xl:[&>:last-child]:-mx-2 @2xl:[&>:last-child]:mt-1 @2xl:[&>:last-child]:-mb-1.5 @2xl:[&>:last-child]:min-h-0 @2xl:[&>:last-child]:overflow-y-auto @2xl:[&>:last-child]:px-2 @2xl:[&>:last-child]:pt-1 @2xl:[&>:last-child]:pb-1.5',
           held !== null && 'absolute inset-x-0 top-0 z-10 min-h-full shadow-lg @2xl:min-h-full',
         )}
         action={
@@ -157,12 +157,12 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
           {/* The form takes the card on its own, so it fits without scrolling */}
           <div hidden={!!form}>
             {days !== null && days >= 0 ? (
-              <div className="rounded-xl border border-card-border">
+              <div className="rounded-lg border border-card-border">
                 {/* The card opens the interview in the form; the plan row under it has its own way in */}
                 <button
                   type="button"
                   onClick={(e) => edit(interview, e.currentTarget)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-t-[11px] px-4 py-3 text-left transition-colors hover:bg-row"
+                  className="flex min-h-11 w-full items-center gap-3 rounded-t-lg px-4 py-3 text-left transition-colors hover:bg-row"
                 >
                   <CalendarStarIcon
                     aria-hidden="true"

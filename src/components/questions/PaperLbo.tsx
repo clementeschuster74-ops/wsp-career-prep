@@ -41,7 +41,7 @@ const halt = (t: Timer, status: 'paused' | 'stopped'): Timer =>
   t.status === 'idle' ? t : { status, ms: elapsed(t, performance.now()), since: null }
 
 const card = 'rounded-card border border-card-border bg-surface'
-const action = 'min-h-11 rounded-lg px-5 text-[14px]'
+const action = 'min-h-11 px-5 text-[14px]'
 
 // The Paper LBO, Questions' last tab: a fictional buyout to work in your head. One wide card: the
 // title with New case and an optional timer, the difficulty, the case as a tinted brief, the two estimates as
@@ -670,14 +670,14 @@ function Sensitivity({ c }: { c: LboCase }) {
                   )}
                 </th>
                 {r.cells.map((x) => (
-                  <td key={x.exitMultiple} className="p-1">
+                  <td key={x.exitMultiple} className="p-0.5">
                     <button
                       type="button"
                       disabled={!x.result}
                       aria-pressed={x === selected}
                       aria-label={`Exit ${multiple(x.exitMultiple)}, ${pct(x.repaymentPercent)} repaid: ${reading(x.result)}${x.base ? ', base case' : ''}`}
                       onClick={() => setPicked(x)}
-                      className="flex min-h-[72px] w-full flex-col items-center justify-center gap-0.5 rounded-lg px-2 text-muted transition-colors hover:bg-row disabled:opacity-50 aria-pressed:bg-brand-soft aria-pressed:text-ink-strong aria-pressed:shadow-[inset_0_0_0_1.5px_var(--color-brand)]"
+                      className="flex min-h-[72px] w-full flex-col items-center justify-center gap-0.5 rounded-md px-2 text-muted transition-colors hover:bg-row disabled:opacity-50 aria-pressed:bg-brand-soft aria-pressed:text-ink-strong aria-pressed:shadow-[inset_0_0_0_1.5px_var(--color-brand)]"
                     >
                       {x.result ? (
                         <>
@@ -711,7 +711,7 @@ function Sensitivity({ c }: { c: LboCase }) {
           <button
             type="button"
             onClick={() => setPicked(null)}
-            className={cn(secondaryButton, 'min-h-11 rounded-lg px-4 text-[14px]')}
+            className={cn(secondaryButton, 'min-h-11 px-4 text-[14px]')}
           >
             Reset to base case
           </button>
