@@ -174,7 +174,7 @@ body {
 :root #docs-coach-form,
 :root .new-resume-composer {
   border: 1px solid var(--color-card-border);
-  border-radius: 22px;
+  border-radius: 28px;
   box-shadow: none;
   background: var(--color-surface-subordinate);
   min-height: 76px;
@@ -184,14 +184,14 @@ body {
   gap: 8px;
 }
 /* Coach's composer is a card like the section cards (Surface, a hairline, the AI composer's 28px
-   corners, which are its 18px round tools plus the 9px around them), compact at
+   corners: the pill of the app's one-line, 54px composer, src/components/shared/AIComposer.css,
+   kept as the box grows; its round tools sit 8px in), compact at
    rest: one line of text over its row of tools, the text growing as it is typed. Its tools are 36px
    to see and 44px to tap (an ::after reaching 4px around), 8px apart. */
 :root .coach-composer {
   gap: 8px;
   min-height: 0;
   padding: 8px;
-  border-radius: 28px;
   background: var(--color-surface);
 }
 :root .coach-composer #coach-input {
@@ -370,7 +370,7 @@ body {
 }
 :root .match-keywords li {
   padding: 5px 10px;
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--color-row);
   color: var(--color-card-body);
   font-size: 12px;
@@ -441,7 +441,7 @@ body {
 :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
 :root #fit-detail {
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 15px;
 }
 :root
@@ -809,7 +809,7 @@ body {
    Strong one (no cyan, no side stripe), and keyboard focus rings the whole card. */
 :root .resume-library-card {
   border: 1px solid var(--color-card-border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--color-surface);
   box-shadow: none;
 }
@@ -831,7 +831,7 @@ body {
   outline: none;
 }
 :is(.resume-library-card-open, .resume-library-thumbnail-frame) {
-  border-radius: 11px 11px 0 0;
+  border-radius: 15px 15px 0 0;
 }
 /* The top of the page, 16px in from the top and sides and cut flush by the bottom edge. */
 :root .resume-library-thumbnail-frame {
@@ -1327,6 +1327,7 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
   --sd-ui-menu-item-active-bg: var(--color-brand-soft);
 }
 #docs-toolbar {
+  --sd-ui-radius: 8px; /* its 44px touch controls; 6px at a mouse's 32px, below */
   padding: 6px 16px;
   background: var(--color-surface);
   border-bottom-color: var(--color-card-border);
@@ -1373,6 +1374,9 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   width: 88px !important;
 }
 @media (pointer: fine) {
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) {
+    --sd-ui-radius: 6px;
+  }
   :is(#docs-toolbar, .superdoc-toolbar-overflow)
     :is(
       .sd-toolbar-button,
@@ -1463,6 +1467,9 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   color: var(--color-ink);
   font: inherit;
   box-shadow: 0 3px 11px rgb(25 59 89 / 7%);
+}
+#docs-workspace .v2-context-menu__item {
+  border-radius: 6px;
 }
 #docs-workspace .v2-context-menu__item--highlighted:not(.v2-context-menu__item--disabled) {
   background: var(--color-row);
@@ -1834,7 +1841,8 @@ summary::marker {
 :root .section-editor-row > .item-actions {
   margin-top: 3px;
 }
-/* The chevron and "…" are one matching pair at every level: a 36px square (8px corners) each,
+/* The chevron and "…" are one matching pair at every level: a 36px square (8px corners; 6px for
+   the section card's own chevron, in the card's corner) each,
    Row Tint on hover only, the glyphs 18px in Muted (Ink on hover), both centred on the first line.
    On a section card the chevron's square sits in its top right corner, 8px from the card's top and
    right edges (the 52px header leaves the same 8px under it); "…" sits 4px to its left. The whole summary stays the click
@@ -2799,7 +2807,6 @@ summary::marker {
   min-height: 40px;
   padding: 0 8px;
   border: 1px solid var(--color-control-border);
-  border-radius: 10px;
   background: transparent;
   color: var(--color-ink);
   font-size: 14px;
@@ -2864,7 +2871,12 @@ summary::marker {
   min-height: var(--swatch-size, 28px);
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
+}
+:root .design-swatch span,
+:root .design-custom-color::before,
+:root .design-custom-color input {
+  border-radius: 6px;
 }
 :root .design-swatch::after {
   content: '';
@@ -2914,15 +2926,15 @@ summary::marker {
   outline-color: var(--color-ink-strong);
 }
 /* Selects with a mouse: 36px to see (an inset Control Border ring inside a transparent 4px border),
-   44px to tap; on touch they keep upstream's 44px. The outer 16px radius draws the visible box with
-   the fields' 12px corners. */
+   44px to tap; on touch they keep upstream's 44px. The outer 12px radius draws the visible box with
+   the fields' 8px corners. */
 @media (pointer: fine) {
   :root :is(.preview-zoom select, .design-group select, #panel-score .review-field select) {
     height: 44px;
     min-height: 44px;
     margin-block: -4px;
     border: 4px solid transparent;
-    border-radius: 16px;
+    border-radius: 12px;
     background-clip: padding-box;
     box-shadow: inset 0 0 0 1px var(--color-control-border);
   }
@@ -3325,7 +3337,7 @@ button.secondary,
   min-height: 48px;
   padding: 6px 12px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 8px;
   background: transparent;
   color: var(--color-ink-strong);
   font-size: 14px;
@@ -3619,6 +3631,7 @@ button.secondary,
 /* Drag label: shown only to say why a drop can't land here, as an error chip whose hint wraps. */
 #resume-drag-label {
   border: 1px solid currentColor;
+  border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-danger);
   white-space: normal;
@@ -4435,7 +4448,7 @@ button.secondary,
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9999px;
   background: transparent;
   color: var(--color-ink-strong);
   font-size: 14px;
@@ -4880,9 +4893,7 @@ button.secondary,
   --crm-text-body: 14px;
   --crm-text-label: 13px;
   --crm-text-meta: 13px;
-  --radius-control: 8px;
   --radius-group: 8px;
-  --crm-radius-surface: 12px;
   /* Lucide outlines as masks, so icons take token colors. */
   --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --icon-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
@@ -6322,7 +6333,7 @@ button.secondary,
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   color: var(--color-ink-strong);
 }
@@ -6385,7 +6396,7 @@ button.secondary,
   min-height: 48px;
   padding-left: 14px;
   border: 1px solid var(--color-card-border-hover);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--color-surface);
 }
 .copilot-ask:focus-within {
@@ -6807,8 +6818,8 @@ button.secondary,
 }
 
 /* ===== Rewrite with AI: polish =====
-   A Surface card (16px corners, a soft shadow) at most 560px wide; at 480px and under, a bottom
-   sheet (20px top corners, the window less 48px tall). Header (56px), body and footer: the body
+   A Surface card (12px corners, a soft shadow) at most 560px wide; at 480px and under, a bottom
+   sheet (12px top corners, the window less 48px tall). Header (56px), body and footer: the body
    scrolls between them, and the footer holds only the primary button, so nothing ever sits under
    it. One scale: 8 inside a group, 20 between groups, 24px sides (16px on phones). */
 :root .resume-dialog.copilot-dialog {
@@ -6818,7 +6829,7 @@ button.secondary,
   max-height: calc(100dvh - 32px);
   overflow: hidden;
   border: 1px solid var(--color-card-border);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--color-surface);
   box-shadow:
     0 1px 2px rgb(15 19 24 / 6%),
@@ -6843,7 +6854,7 @@ button.secondary,
     max-height: calc(100dvh - 48px);
     margin: auto 0 0;
     border-width: 1px 0 0;
-    border-radius: 20px 20px 0 0;
+    border-radius: 12px 12px 0 0;
   }
 }
 :root .copilot-dialog .proposal-panel {
@@ -6940,7 +6951,7 @@ button.secondary,
 :root .copilot-dialog .copilot-source .proposal-context {
   padding: 10px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--color-row);
   color: var(--color-ink);
   font-size: 14px;
@@ -6965,7 +6976,7 @@ button.secondary,
 :root .copilot-dialog #ai-state:is([data-state='error'], [data-state='warn']) {
   flex: 1 1 auto;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--color-warning) 16%, transparent);
   color: var(--color-ink);
 }
@@ -7124,7 +7135,7 @@ button.secondary,
   background: var(--color-ink);
   color: var(--color-on-ink);
 }
-/* A suggestion: a Surface card (Card Border, 12px corners), its text Ink Strong 15/22; the one
+/* A suggestion: a Surface field (Card Border, 8px corners), its text Ink Strong 15/22; the one
    being edited takes a 1.5px Ink Strong border, never a cyan ring. Its actions sit at its bottom
    right. */
 :root .copilot-dialog .proposal > textarea {
@@ -7132,7 +7143,7 @@ button.secondary,
   margin: 8px 0 0;
   padding: 12px 14px;
   border: 1px solid var(--color-card-border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-ink-strong);
   font-size: 15px;
@@ -7144,7 +7155,7 @@ button.secondary,
 :root .copilot-dialog .proposal > textarea:is(:focus, :focus-visible) {
   outline: none;
   border-color: var(--color-ink-strong);
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: inset 0 0 0 0.5px var(--color-ink-strong);
 }
 :root .copilot-dialog .proposal-primary-actions {
@@ -7325,7 +7336,7 @@ button.secondary,
   max-height: calc(100dvh - 32px);
   overflow: hidden;
   border: 1px solid var(--color-card-border);
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow:
     0 1px 2px rgb(15 19 24 / 6%),
     0 16px 40px rgb(15 19 24 / 16%);
@@ -7345,7 +7356,7 @@ button.secondary,
     max-height: calc(100dvh - 48px);
     margin: auto 0 0;
     border-width: 1px 0 0;
-    border-radius: 20px 20px 0 0;
+    border-radius: 12px 12px 0 0;
   }
 }
 :root #section-form {
@@ -7490,7 +7501,7 @@ button.secondary,
 }
 :root #section-form .section-title-field > input {
   border: 1px solid var(--color-control-border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-ink);
   font-size: 14px;
@@ -7553,7 +7564,7 @@ button.secondary,
     align-content: start;
     gap: 4px 8px;
     border: 1px solid var(--color-card-border);
-    border-radius: 10px;
+    border-radius: 8px;
   }
   :root #section-form .section-layout-options > label > span {
     display: contents;
@@ -7577,50 +7588,86 @@ button.secondary,
   line-height: 20px;
 }
 
-/* Nested corners (DESIGN.md, The Nesting Rule): an outer radius is the inner radius plus the space
-   between them, so the inner radius is worked out from the outer one. */
-/* Bullet editor, 12px: its toolbar's buttons sit 4px in */
-:root .bullet-editor .bullet-editor-toolbar .icon-button {
+/* Corners (DESIGN.md, Shapes and The Nesting Rule). Fields and icon buttons are 8px, small controls
+   6px, anything that floats (menus, popovers, dialogs, toasts) 12px with 6px rows inside 6px
+   padding; an inner radius is the outer one less the padding between them (a hairline border does
+   not count). Upstream reads these two for its fields, quiet buttons, menus and the preview dialog. */
+:root {
+  --radius-control: 8px;
+  --radius-group: 12px;
+}
+/* Fields upstream sets with its own values */
+:root :is(#clone-dialog select, #clone-job-text, .tailor-job-search, .design-number) {
   border-radius: 8px;
 }
-/* Section row summary, 11px: the chevron's tint sits 7px in */
-:root .editor-disclosure-summary > .disclosure-chevron {
-  border-radius: 4px;
-}
-/* Library card, 12px: the more button sits 5 to 9px in the corner */
-:root .resume-library-card .library-card-more {
-  border-radius: 6px;
-}
-/* Item and library menus, 16px with 7px around their rows (6px and the border) */
-:root .item-action-menu button,
-:root .item-action-menu [data-library-action] {
-  border-radius: 8px;
-}
-/* The header menus are 16px with 8px around their rows, so the rows are 8px; the library rows sit
-   12px in, so 4px */
-:root .header-tools-menu {
-  border-radius: 16px;
-}
-:root .header-tools-menu .header-menu-action,
-:root .header-tools-menu > button {
-  border-radius: 8px;
-}
-:root .header-tools-menu .workspace-menu-actions button {
-  border-radius: 4px;
-}
-/* A dialog's close button sits 7px in the dialog's 16px corner; its tint is 4px inside its box */
-:root .resume-dialog header .icon-button,
-:root :is(.copilot-dialog #close-proposals, #section-dialog-close) {
-  border-radius: 9px;
-}
-/* The phone sheet's corners are 20px and its close button sits 3 to 7px in, so 15px */
-@media (max-width: 480px) {
-  :root #section-dialog #section-dialog-close {
-    border-radius: 15px;
+/* Without a mouse the bar's Undo, Redo and "…" fill their whole 44px, so 8px; the 36px tint a mouse
+   draws keeps its 12px outer radius */
+@media (pointer: coarse), (pointer: none), (max-width: 700px) {
+  :root .export-controls :is(.workspace-edit-actions button, #toggle-header-tools) {
+    border-radius: 8px;
   }
 }
-/* The Coach field sits 9px in the composer's 28px corner; it has no fill, only its focus ring and
+/* A section card is 12px and its chevron's tint sits 7px in; chevrons deeper in the card and the
+   "…" beside each keep the 8px of a 36px icon button */
+:root .section-disclosure-summary > .disclosure-chevron {
+  border-radius: 6px;
+}
+/* Library card, 16px: the more button's tint sits 4px from its side and 8px from its bottom */
+:root .resume-library-card .library-card-more {
+  border-radius: 8px;
+}
+/* Menus: 12px, 6px padding, 6px rows */
+:root .item-action-menu button,
+:root .item-action-menu [data-library-action],
+:root .header-tools-menu .header-menu-action,
+:root .header-tools-menu button,
+:root #coach-permission-menu button {
+  border-radius: 6px;
+}
+:root .header-tools-menu,
+:root #coach-permission-menu {
+  padding: 6px;
+  border-radius: 12px;
+}
+/* SuperDoc's toolbar lists: 12px, their options 8px inside its 4px padding */
+:root body :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox) {
+  border-radius: 12px;
+}
+/* A select's list is a menu too (Networking sets its own, the same) */
+:root select:not([multiple], [size])::picker(select),
+:root #clone-dialog select::picker(select) {
+  padding: 6px;
+  border-radius: 12px;
+}
+:root select:not([multiple], [size]) option,
+:root #clone-dialog option {
+  border-radius: 6px;
+}
+.toast,
+:root .coach-options-content {
+  border-radius: 12px;
+}
+/* Dialogs: 12px, whatever upstream gives each by id; the two that become phone sheets set theirs
+   above, and the library is a full page */
+:root dialog:not(#resume-library-dialog, #section-dialog, .copilot-dialog) {
+  border-radius: 12px;
+}
+/* Every dialog's close button is a 44px icon button: 8px. (The two drawn as a 36px tint inside a 4px
+   transparent border keep their 12px outer radius, set with them.) */
+:root
+  dialog
+  header
+  :is(.icon-button, .docs-preview-close):not(#section-dialog-close, #close-proposals) {
+  border-radius: 8px;
+}
+/* On a phone sheet (12px top corners) that tint sits 6px from the side, so 6px: 10px outside */
+@media (max-width: 480px) {
+  :root :is(.copilot-dialog #close-proposals, #section-dialog-close) {
+    border-radius: 10px;
+  }
+}
+/* The Coach field sits 8px in the composer's 28px corner; it has no fill, only its focus ring, and
    at 32px tall it is already a full pill (16px), the most it can be */
 :root .coach-composer #coach-input {
-  border-radius: 19px;
+  border-radius: 20px;
 }
