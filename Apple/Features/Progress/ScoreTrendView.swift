@@ -116,11 +116,9 @@ private struct ScoreTrendCard: View {
     let weeks: [Activity.Week]
 
     var body: some View {
-        // Not drawn before the first scored drill (owner, 2026-11-08: less text on Home).
-        if ScoreTrendRules.hasScores(weeks) {
-            HomeTile("Score trend") {
-                ScoreTrendChart(weeks: weeks, empty: false)
-            }
+        // Before the first scored drill, the grid alone and the line under it, as the web's card.
+        HomeTile("Score trend") {
+            ScoreTrendChart(weeks: weeks, empty: !ScoreTrendRules.hasScores(weeks))
         }
     }
 }

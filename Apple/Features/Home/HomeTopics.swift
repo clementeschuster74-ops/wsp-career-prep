@@ -53,9 +53,17 @@ private struct TopicRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Not started: the row opens the topic, so a chevron, not "Practice" on every row
-            // (owner, 2026-11-08: less text).
-            if HomeRules.started(t) { next(NextStep.topicAction(t)) } else { HomeChevron() }
+            // Not started: the row opens the topic, said as the web's "Practice →".
+            if HomeRules.started(t) {
+                next(NextStep.topicAction(t))
+            } else {
+                HStack(spacing: Space.hair) {
+                    Text("Practice").textStyle(.calloutMedium)
+                    Image(icon: "lucide.arrow-right").font(.system(size: 13, weight: .semibold))
+                }
+                .foregroundStyle(.brand)
+                .accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, Space.base)
         .padding(.vertical, Space.snug)

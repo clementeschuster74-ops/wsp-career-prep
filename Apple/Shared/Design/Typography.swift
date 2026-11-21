@@ -82,6 +82,15 @@ extension Font {
     }
 }
 
+extension Font {
+    /// Home's display face, for the greeting, the hero and the tiles' titles (the web's
+    /// `--font-display`, Nunito 800 and 900): the system's rounded face, heavy, at a system text
+    /// style, so it scales with Dynamic Type.
+    static func display(_ style: Font.TextStyle, weight: Font.Weight = .heavy) -> Font {
+        .system(style, design: .rounded).weight(weight)
+    }
+}
+
 extension View {
     /// Inter at one of the app's text styles, scaling with Dynamic Type.
     func textStyle(_ style: TextStyle) -> some View {

@@ -34,7 +34,7 @@ struct HomeTile<Trailing: View, Content: View>: View {
         VStack(alignment: .leading, spacing: rows ? Space.hair : Space.snug) {
             header {
                 Text(title)
-                    .textStyle(.title)
+                    .font(.display(.title3))
                     .foregroundStyle(.inkStrong)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,7 +86,7 @@ enum HomeTone {
     case soft
     /// Jump back in's face, Prep Cyan at 16% over Surface: the next step and Jump back in.
     case deep
-    /// Surface: every tile under the first screen (HomeTile).
+    /// Surface with a hairline: every HomeTile, as the web's panels.
     case plain
 }
 
@@ -117,7 +117,8 @@ private struct HomeGroupCard: ViewModifier {
                 switch tone {
                 case .soft: shape.fill(Color.brandSoft)
                 case .deep: shape.fill(Color.brand.opacity(0.16)).background(shape.fill(Color.surface))
-                case .plain: shape.fill(Color.surface)
+                // The web's panel: Surface with a Card Border hairline.
+                case .plain: shape.fill(Color.surface).overlay(shape.strokeBorder(Color.cardBorder))
                 }
             }
     }
@@ -329,36 +330,6 @@ struct PickUpSection: View {
             guard !Task.isCancelled else { return }
             asked = Asked(body: request, pickId: reply?.id)
         }
-    }
-}
-
-/// Jump back in as a thick, friendly chunky button: a rocket, the words in Prep Cyan on Brand Soft,
-/// and what it continues under them.
-struct JumpBackButton: View {
-    let quick: HomeRules.Quick
-
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-
-    var body: some View {
-        Button {
-            router.openAddress(quick.to, in: catalog)
-        } label: {
-            HStack(spacing: Space.snug) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: quick.title)
-                    if let detail = quick.detail {
-                        Text(verbatim: detail)
-                            .textStyle(.callout)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                DuotoneIcon("rocket-launch", fill: .surface, outline: .brand, size: 36)
-            }
-            .padding(.vertical, Space.tight)
-        }
-        .buttonStyle(ChunkyButtonStyle(height: 72, secondary: true))
     }
 }
 
