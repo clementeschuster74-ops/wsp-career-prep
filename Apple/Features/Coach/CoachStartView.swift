@@ -383,7 +383,8 @@ struct CoachStartView: View {
                     speech.start(from: draft)
                 }
             },
-            onVoice: {
+            // A temporary chat has no voice (as ChatGPT's): Send keeps the end slot.
+            onVoice: temporary ? nil : {
                 // Read the words before stopping: `text` reads the draft once listening ends.
                 let text = self.text
                 speech.stop()

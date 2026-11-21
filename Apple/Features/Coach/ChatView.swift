@@ -1030,7 +1030,8 @@ struct ChatView: View {
                 onCancelDictate: { speech.abort() },
                 level: { speech.level() },
                 onDictate: { dictate() },
-                onVoice: { startVoice() },
+                // A temporary chat has no voice (as ChatGPT's): Send keeps the end slot.
+                onVoice: model.temporary ? nil : { startVoice() },
                 voiceReady: live.voiceReady,
                 actions: [.addFiles { importing = true }],
                 error: live.statusLine ?? micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),
