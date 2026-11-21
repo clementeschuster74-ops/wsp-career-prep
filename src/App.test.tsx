@@ -855,12 +855,14 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
   window.history.replaceState(null, '', '/focus-areas')
   render(<App />)
   await waitFor(() => expect(window.location.pathname).toBe('/home'))
-  const stand = within(await screen.findByRole('region', { name: 'Your stats at a glance' }))
-  // A level, not a number, and how many more questions the next one takes: a quarter of the 58
-  // always- and 130 often-asked questions, less ACC-5 and ACC-6 (always asked for Investment
-  // Banking)
-  expect(stand.getByText('Intern').parentElement).toHaveTextContent(/^Intern · 45 to Analyst$/)
-  expect(stand.getByLabelText('Intern, 45 questions to Analyst')).toBeInTheDocument()
+  // A level, not a number, and how many more questions the next one takes (said to screen readers
+  // only): a quarter of the 58 always- and 130 often-asked questions, less ACC-5 and ACC-6 (always
+  // asked for Investment Banking)
+  const stand = within(
+    await screen.findByRole('region', { name: 'Your level: Intern, 45 questions to Analyst' }),
+  )
+  expect(stand.getByText('Intern')).toBeInTheDocument()
+  expect(stand.queryByText(/to Analyst/)).not.toBeInTheDocument()
   // The recommended next step names the stage you're on
   const next = screen.getByRole('region', { name: 'Your next step' })
   expect(
@@ -922,8 +924,17 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
     await screen.findByRole('region', { name: 'By topic' }, { timeout: 3000 }),
   ).toBeInTheDocument()
 
-  // The role changes the list, and is remembered
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
+  // The role changes the list, and is remembered; Home has no picker, the profile menu has it
+  await user.click(
+    within(screen.getByRole('complementary')).getByRole('button', {
+      name: /^Your profile, .*: profile and settings$/,
+    }),
+  )
+  await user.click(
+    within(screen.getByRole('dialog', { name: 'Profile and settings' })).getByRole('radio', {
+      name: 'Sales & Trading',
+    }),
+  )
   expect(
     within(screen.getByRole('region', { name: 'By topic' }))
       .getByRole('button', { name: 'Brainteasers' })

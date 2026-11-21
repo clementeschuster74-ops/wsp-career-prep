@@ -360,14 +360,15 @@ test('Jump back in: three rows, study and mock in progress newest first, then a 
   expect(rows[1]).toHaveTextContent(findLesson('acc-fs-4')!.lesson.title)
   expect(rows[1]).toHaveTextContent(`1 of ${syllabusFor('acc-fs-4').length} understood, Today`)
   expect(list.queryByText('', { selector: '.study-meter' })).not.toBeInTheDocument()
-  // Three rows in all, each with its own icon (the mock, the study, then a suggestion), and See all
-  expect(list.getAllByRole('button')).toHaveLength(4)
+  // Three rows in all, each with its own icon (the mock, the study, then a suggestion)
+  expect(list.getAllByRole('button')).toHaveLength(3)
   const icons = list
     .getAllByRole('listitem')
     .map((li) => li.querySelector('svg')?.getAttribute('class'))
   expect(new Set(icons.slice(0, 3)).size).toBe(3)
   expect(list.queryByText(/For you|concepts/)).not.toBeInTheDocument()
-  expect(list.getByRole('button', { name: 'See all' })).toBeInTheDocument()
+  // The way to every session is its own small link, in the page's top right corner
+  expect(screen.getByRole('button', { name: 'All sessions' })).toBeInTheDocument()
 })
 
 test('the study library: in progress, For you and finished, then every session', async () => {

@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 
 // The tracker's filter bar: a bold name above a plain control, like a spreadsheet's toolbar. A
 // filter that narrows the table is outlined in Prep Cyan.
-export const filterLabel = 'flex flex-col items-center gap-1 text-[14px] font-bold text-ink-strong'
+export const filterLabel =
+  'flex flex-col items-center gap-1 text-[14px] font-semibold text-ink-strong'
 export const filterControl =
   'min-h-8 w-[200px] rounded-lg border border-control-border bg-surface text-[14px] font-normal text-ink-strong'
 const on = 'border-brand bg-brand-soft text-brand'

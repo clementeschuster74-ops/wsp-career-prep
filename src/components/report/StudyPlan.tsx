@@ -23,14 +23,12 @@ import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, PLAN_PATH, TEST_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// The study plan on Home, the bottom row of the interview card in Upcoming: the way in to the
-// placement test, then the plan's current week, with the whole plan in a dialog (at /home?plan).
-// The row is one button: cyan words and an arrow for the next thing to do, the week with a
-// trailing arrow once there's a plan.
+// The study plan on Home, in This week until the week's items are there: the way in to the
+// placement test, the plan being built, or out of date; the whole plan is in a dialog (at
+// /home?plan). The row is one button: cyan words and an arrow for the next thing to do.
 
-// The row sits at the foot of its card, so its hover fill follows the card's rounded corners
 const ROW =
-  'group flex min-h-11 w-full items-center gap-2 rounded-b-lg px-4 py-2 text-left text-[13.5px] transition-colors hover:bg-row'
+  'group flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[14px] transition-colors hover:bg-row'
 const Arrow = ({ className }: { className: string }) => (
   <MoveRight
     aria-hidden="true"
@@ -51,7 +49,6 @@ export function PlanLine() {
   const role = useRole()
   const goals = useGoals()
   const building = usePlanBuilding()
-  const { params } = useLocation()
   if (!goals.interviewDate || daysUntil(goals.interviewDate) < 0) return null
   const test = progress.placement?.role === role ? progress.placement : undefined
   const plan = planApplies(progress.plan, role, goals.interviewDate) ? progress.plan! : null
@@ -114,14 +111,20 @@ export function PlanLine() {
           </div>
         )}
       </div>
-      {plan && params.has('plan') && (
-        <PlanDialog
-          plan={plan}
-          onClose={() => navigate(PAGE_PATH['report-card'], { replace: true })}
-        />
-      )}
     </>
   )
+}
+
+// The whole plan in a dialog, while the address asks for it (/home?plan).
+export function PlanDialogRoute() {
+  const progress = useProgress()
+  const role = useRole()
+  const goals = useGoals()
+  const { params } = useLocation()
+  const plan = planApplies(progress.plan, role, goals.interviewDate) ? progress.plan! : null
+  return plan && params.has('plan') ? (
+    <PlanDialog plan={plan} onClose={() => navigate(PAGE_PATH['report-card'], { replace: true })} />
+  ) : null
 }
 
 const VISIBLE = 6

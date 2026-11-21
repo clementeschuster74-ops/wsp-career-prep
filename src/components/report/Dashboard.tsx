@@ -6,6 +6,7 @@ import type { Progress } from '@/data/progress'
 import { useGoals, WEEKLY_GOALS } from '@/lib/goals'
 import { useRole } from '@/lib/role'
 import { cn } from '@/lib/utils'
+import { useWspGradient } from '@/lib/wspGradient'
 
 // Home's cards: a heading inside a card, with an optional action at its right, like every
 // section on the page.
@@ -32,7 +33,7 @@ export function Panel({
       )}
     >
       <div className="flex min-h-8 items-center justify-between gap-3">
-        <h2 id={id} className="text-[14px] font-semibold text-ink-strong">
+        <h2 id={id} className="text-[15px] font-semibold text-ink-strong">
           {title}
         </h2>
         {action}
@@ -42,12 +43,21 @@ export function Panel({
   )
 }
 
-// A thin meter: the number beside it says how it's going, the fill just how full.
-export function Bar({ value, className }: { value: number; className?: string }) {
+// A thin meter: the number beside it says how it's going, the fill just how full. Home's level and
+// progress bars fill with Wall Street Prep's gradient.
+export function Bar({
+  value,
+  gradient,
+  className,
+}: {
+  value: number
+  gradient?: boolean
+  className?: string
+}) {
   return (
     <span className={cn('block overflow-hidden rounded-full bg-ink/10', className)}>
       <span
-        className="meter-fill block h-full rounded-full bg-meter"
+        className={cn('meter-fill block h-full rounded-full', gradient ? 'bg-wsp' : 'bg-meter')}
         style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }}
       />
     </span>
@@ -130,12 +140,13 @@ function GoalRing({
 }) {
   const part = Math.min(1, done / goal) * 100
   const reached = done >= goal
+  const wsp = useWspGradient()
   const ring = {
     cx: 50,
     cy: 50,
-    r: 44,
+    r: 43,
     fill: 'none',
-    strokeWidth: 8,
+    strokeWidth: 12,
     transform: 'rotate(-90 50 50)',
   }
   const stepper = (by: -1 | 1) =>
@@ -160,14 +171,23 @@ function GoalRing({
         {stepper(-1)}
         <div className="relative aspect-square h-full max-h-40 shrink-0">
           <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full">
+            {wsp.defs}
             <circle {...ring} className="stroke-ink/10" />
-            {/* Always drawn so it can grow from empty; at 0 its round cap would show as a dot */}
+            {/* Always drawn so it can grow from empty; at 0 its round cap would show as a dot. Wall
+                Street Prep's gradient with a soft glow, Progress Green once reached */}
             <circle
               {...ring}
               pathLength={100}
-              style={{ strokeDasharray: `${part} 100`, opacity: part > 0 ? 1 : 0 }}
+              stroke={reached ? undefined : wsp.paint}
+              style={{
+                strokeDasharray: `${part} 100`,
+                opacity: part > 0 ? 1 : 0,
+                filter: reached
+                  ? undefined
+                  : 'drop-shadow(0 1px 3px color-mix(in srgb, var(--color-wsp-via) 55%, transparent))',
+              }}
               strokeLinecap="round"
-              className={cn('goal-arc', reached ? 'stroke-progress' : 'stroke-meter')}
+              className={cn('goal-arc', reached && 'stroke-progress')}
             />
           </svg>
           <p className="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
@@ -182,7 +202,7 @@ function GoalRing({
                 <span className="sr-only">Goal reached: </span>
               </>
             )}
-            <span className="text-[28px] leading-8 font-bold text-ink-strong">{done}</span>
+            <span className="text-[28px] leading-8 font-semibold text-ink-strong">{done}</span>
             {/* Read out as it changes */}
             <span aria-live="polite" className="text-[13px] text-card-body">
               of {goal}

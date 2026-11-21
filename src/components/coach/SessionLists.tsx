@@ -60,16 +60,19 @@ export function JumpBackIn({
     // None: sending it asks the Coach, with no list or sentence in the way
     if (!matches.length) return null
     return (
-      <ActionList title="Matching sessions" hideTitle>
-        {matches.map((l) => (
-          <ActionRow
-            key={l.id}
-            icon={BookOpen}
-            title={l.title}
-            onClick={() => onOpenLesson(l.id)}
-          />
-        ))}
-      </ActionList>
+      <>
+        <SeeAll to="/sessions" />
+        <ActionList title="Matching sessions" hideTitle>
+          {matches.map((l) => (
+            <ActionRow
+              key={l.id}
+              icon={BookOpen}
+              title={l.title}
+              onClick={() => onOpenLesson(l.id)}
+            />
+          ))}
+        </ActionList>
+      </>
     )
   }
   const started: Row[] = inProgress.map((item) => ({
@@ -104,35 +107,32 @@ export function JumpBackIn({
   for (const r of all) if (rows.length < SHOWN && !rows.includes(r)) rows.push(r)
   if (!rows.length) return null
   return (
-    <ActionList
-      title={
-        inProgress.length ? 'Jump back in' : type === 'study' ? 'For you' : 'A good place to start'
-      }
-      hideTitle
-    >
-      {rows.map(({ key, ...row }, i) => (
-        <ActionRow
-          key={key}
-          {...row}
-          end={
-            i === 0 && (
-              <SeeAll
-                to={type === 'study' || inProgress.length ? '/sessions' : '/mock-interviews'}
-              />
-            )
-          }
-        />
-      ))}
-    </ActionList>
+    <>
+      <SeeAll to={type === 'study' || inProgress.length ? '/sessions' : '/mock-interviews'} />
+      <ActionList
+        title={
+          inProgress.length
+            ? 'Jump back in'
+            : type === 'study'
+              ? 'For you'
+              : 'A good place to start'
+        }
+        hideTitle
+      >
+        {rows.map(({ key, ...row }) => (
+          <ActionRow key={key} {...row} />
+        ))}
+      </ActionList>
+    </>
   )
 }
 
-// The list's way to everything: at its first row's right end, the words in cyan, then an arrow that
-// sways toward where it goes while the pointer is on it.
+// The way to everything, small in the page's top right corner (index.css) and named for where it
+// goes: the words in cyan, then an arrow that sways toward it while the pointer is on it.
 const SeeAll = ({ to }: { to: string }) => (
   <button type="button" className="coach-see-all" onClick={() => goTo(to)}>
-    See all
-    <ArrowRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+    {to === '/sessions' ? 'All sessions' : 'All mock interviews'}
+    <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
   </button>
 )
 

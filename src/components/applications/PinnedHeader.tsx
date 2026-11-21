@@ -53,7 +53,7 @@ export function PinnedHeader({
             key={label}
             style={{ width: widths[i] }}
             className={cn(
-              'flex shrink-0 items-center justify-center px-2.5 text-[14px] font-bold whitespace-nowrap text-on-grid',
+              'flex shrink-0 items-center justify-center px-2.5 text-[14px] font-semibold whitespace-nowrap text-on-grid',
               i === 0 && 'sticky left-0 z-10 bg-grid-head',
               i <= 1 && 'justify-start',
             )}
