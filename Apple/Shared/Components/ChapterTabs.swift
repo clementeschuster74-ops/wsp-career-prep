@@ -96,25 +96,14 @@ struct ChapterTabs: View {
     /// selected it shows the first option, as a browser does.
     private var picker: some View {
         let shown = selected ?? choices.first ?? .all
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            // `.mobile-topic-picker`: 13 px Muted, regular weight. The select is named "Topic", so
-            // VoiceOver skips the words.
-            Text("Topic")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
-                .accessibilityHidden(true)
-            SelectButton(
-                title: "Topic",
-                selection: Binding(get: { shown }, set: { choice in
-                    if choice != selected { pick(choice) }
-                }),
-                options: choices.map { (value: $0, label: ChapterTabRules.optionLabel(label($0), count: number($0))) }
-            )
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // The web's phone select: a full-width field named "Topic" for VoiceOver.
+        return SelectField(
+            title: "Topic",
+            selection: Binding(get: { shown }, set: { choice in
+                if choice != selected { pick(choice) }
+            }),
+            options: choices.map { (value: $0, label: ChapterTabRules.optionLabel(label($0), count: number($0))) }
+        )
     }
 }
 
