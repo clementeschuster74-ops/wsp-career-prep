@@ -166,7 +166,7 @@ function Overview() {
 
         {/* The next step and the coach's note on top; This week down the left, then weak spots,
             the weekly goal, what's coming up and your progress (index.css, .home-grid) */}
-        <div className="home-grid mt-3 flex-1">
+        <div className="home-grid mt-3 grow-[var(--tiles-grow,1)]">
           <NextStep
             stage={here}
             items={here ? items[here.id] : []}
@@ -230,7 +230,7 @@ function useFitZoom(
       if (!last) return
       const scrolled = window.scrollY
       // The tiles at their own height while measured; after, they stretch over what's left
-      ;(last as HTMLElement).style.flexGrow = '0'
+      el.style.setProperty('--tiles-grow', '0')
       set(1)
       // The cards end 12px above the window's bottom edge
       const limit = window.innerHeight - 12
@@ -244,7 +244,7 @@ function useFitZoom(
       // A bigger zoom leaves the text less room, so it rewraps and the cards grow: come down a step
       // at a time until they end inside the window
       while (zoom > 1 && bottom() > limit + 0.5) set(Math.max(1, Math.round(zoom * 100 - 2) / 100))
-      ;(last as HTMLElement).style.removeProperty('flex-grow')
+      el.style.removeProperty('--tiles-grow')
       // The page was shorter while it was measured at 1
       if (window.scrollY !== scrolled) window.scrollTo(0, scrolled)
     }
@@ -255,9 +255,24 @@ function useFitZoom(
     // The cards themselves too: the first screen's box has a minimum height, so it can stay the
     // same while they grow
     if (first.lastElementChild) watch.observe(first.lastElementChild)
+    // The tiles stretch to the window, so a tile's content can change (data arriving, a font
+    // swapping in) with no size change to observe: measure again after it, once a frame
+    let pending = 0
+    let live = true
+    const later = () => {
+      if (!live) return
+      cancelAnimationFrame(pending)
+      pending = requestAnimationFrame(fit)
+    }
+    const changed = new MutationObserver(later)
+    changed.observe(first, { childList: true, subtree: true, characterData: true })
+    void document.fonts?.ready.then(later)
     window.addEventListener('resize', fit)
     return () => {
       watch.disconnect()
+      live = false
+      changed.disconnect()
+      cancelAnimationFrame(pending)
       window.removeEventListener('resize', fit)
       // The next run measures from 1 again
       el.style.removeProperty('--home-zoom')
@@ -550,22 +565,16 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Practice streak, ${streak.current} ${run}, ${doneToday ? 'practiced today' : 'not practiced today'}${streak.freezes ? `, ${freezeCount(streak.freezes)}` : ''}`}
+        aria-label={`Practice streak, ${TOP_BAR_FLAME} days in a row`}
         onClick={() => setOpen(true)}
         // No fill behind it on hover: the flame itself lights (and stays lit while its details
         // are open)
         className="group/streak flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-1.5"
       >
-        <StreakFlame lit={doneToday} size={26} run={streak.current} />
-        <span
-          className={cn(
-            'stat-number text-[17px] leading-none tabular-nums transition-colors',
-            doneToday
-              ? 'text-ink-strong'
-              : 'text-muted group-hover/streak:text-ink-strong group-aria-expanded/streak:text-ink-strong',
-          )}
-        >
-          {streak.current}
+        {/* Always the lit fire of an 84-day run, and 84 beside it */}
+        <StreakFlame lit size={26} run={TOP_BAR_FLAME} />
+        <span className="stat-number text-[17px] leading-none text-ink-strong tabular-nums">
+          {TOP_BAR_FLAME}
         </span>
       </button>
       {open && (
@@ -627,7 +636,7 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
                       className={cn(
                         'flex aspect-square w-full max-w-9 items-center justify-center rounded-lg text-[12px] font-medium tabular-nums',
                         active
-                          ? 'bg-progress text-on-ink'
+                          ? 'streak-day font-semibold'
                           : frozen
                             ? 'bg-brand-soft text-brand'
                             : isToday
@@ -685,11 +694,13 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
   )
 }
 
-const freezeCount = (n: number) => `${n} ${n === 1 ? 'streak freeze' : 'streak freezes'}`
+// The top bar always shows an 84-day streak, its lit fire and the number, for every student (chosen
+// 2026-11-21, a fixed display, not the student's run). The details it opens keep the real streak.
+const TOP_BAR_FLAME = 84
 
 // The concepts you keep missing, worst first, each a row that opens one way to fix it: its study
 // session, opened on it, or, once learned there, a short drill on its questions. What it opens and
-// what was missed are in the row's name, for screen readers. Three, sharing the card's height.
+// what was missed are in the row's name, for screen readers. Three at most, at the top of the card.
 const SHOWN = 5
 const WEAK_SHOWN = 3
 function WeakSpots({ progress, className }: { progress: Progress; className?: string }) {
@@ -700,7 +711,7 @@ function WeakSpots({ progress, className }: { progress: Progress; className?: st
   return (
     <Panel id="weak-title" title="Weak spots" className={className}>
       {weak.length ? (
-        <ul className="-mx-2 -mb-1.5 flex flex-1 flex-col">
+        <ul className="-mx-2 -mb-1.5 flex flex-col">
           {weak.slice(0, WEAK_SHOWN).map((w) => (
             <WeakRow key={w.concept.id} weak={w} />
           ))}
@@ -721,7 +732,7 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
       : `${PAGE_PATH.coaching}/${w.concept.lessons[0]}?focus=${encodeURIComponent(w.concept.id)}`
   const action = w.learned ? 'Test yourself' : 'Learn'
   return (
-    <li className="flex flex-[1_1_0] border-t border-card-border first:border-t-0">
+    <li className="flex border-t border-card-border first:border-t-0">
       <button
         type="button"
         onClick={() => navigateFromHome(to)}
