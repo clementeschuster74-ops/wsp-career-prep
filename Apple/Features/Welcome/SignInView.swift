@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Mock log-in: no server and no checks. Log in or Sign up always lets the student in, and they stay
+// Mock log-in: no server and no checks. Log in always lets the student in, and they stay
 // in on this device until Sign out. Only the email (if typed) is kept, to show in the profile.
 enum SignIn {
     static let signedInKey = "mock-signed-in"
@@ -26,12 +26,34 @@ struct BrandSplash: View {
     }
 }
 
+/// The welcome's art (Welcome.tsx `.login-art`): the student before the bank, the logo over the
+/// art's empty side, as a rounded banner at the top of the log-in and the setup steps.
+struct WelcomeBanner: View {
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
+        Color(red: 0.039, green: 0.141, blue: 0.267)
+            .overlay(alignment: .leading) {
+                Image("login-hero").resizable().scaledToFill().accessibilityHidden(true)
+            }
+            .overlay {
+                LinearGradient(
+                    stops: [.init(color: .clear, location: 0.45), .init(color: Color(red: 0.024, green: 0.071, blue: 0.157).opacity(0.55), location: 1)],
+                    startPoint: .leading, endPoint: .trailing)
+            }
+            .overlay(alignment: .trailing) {
+                // The white wordmark, in either theme.
+                Logo(height: 24).environment(\.colorScheme, .dark).padding(Space.gutter)
+            }
+            .frame(height: 200)
+            .clipShape(shape)
+    }
+}
+
 struct SignInView: View {
     @AppStorage(SignIn.signedInKey) private var signedIn = false
     @AppStorage(SignIn.emailKey) private var signedInEmail = ""
     @State private var email = ""
     @State private var password = ""
-    @State private var creating = false
     @FocusState private var focus: Field?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -41,31 +63,27 @@ struct SignInView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: Space.loose) {
-                // Decorative; it steps aside while typing so the fields and errors stay in view.
+                // Decorative; it steps aside while typing so the fields and the button stay in view.
                 if focus == nil {
-                    Image("path-your-story")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 220, maxHeight: 150)
-                        .frame(maxWidth: .infinity)
+                    WelcomeBanner()
+                        .padding(.horizontal, Space.snug - Space.gutter)
+                        .padding(.bottom, Space.section)
                         .transition(.opacity)
-                        .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: Space.tight) {
-                    Text(creating ? "Sign up" : "Log in")
-                        .textStyle(.display)
+                    Text("Log in")
+                        .textStyle(.largeTitle)
                         .foregroundStyle(.inkStrong)
-                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Text(creating ? "Create your account to start your interview preparation." : "Log in to pick up your interview preparation.")
+                    Text("Wall Street Prep Interview Prep")
                         .textStyle(.body)
                         .foregroundStyle(.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: Space.base) {
                     VStack(alignment: .leading, spacing: Space.tight) {
-                        Text("Email").textStyle(.title).foregroundStyle(.inkStrong)
-                        TextField("Email", text: $email, prompt: Text("name@example.com"))
+                        Text("Email").textStyle(.calloutMedium).foregroundStyle(.inkStrong)
+                        TextField("Email", text: $email, prompt: Text(verbatim: ""))
                             #if os(iOS)
                             .textContentType(.username)
                             .keyboardType(.emailAddress)
@@ -77,65 +95,57 @@ struct SignInView: View {
                             .onSubmit { focus = .password }
                             .modifier(SignInFieldStyle(active: focus == .email))
                     }
-                    .id(Field.email)
                     VStack(alignment: .leading, spacing: Space.tight) {
-                        Text("Password").textStyle(.title).foregroundStyle(.inkStrong)
-                        SecureField("Password", text: $password, prompt: Text("Password"))
+                        Text("Password").textStyle(.calloutMedium).foregroundStyle(.inkStrong)
+                        SecureField("Password", text: $password, prompt: Text(verbatim: ""))
                             #if os(iOS)
-                            .textContentType(creating ? .newPassword : .password)
+                            .textContentType(.password)
                             #endif
                             .submitLabel(.go)
                             .focused($focus, equals: .password)
                             .onSubmit(submit)
                             .modifier(SignInFieldStyle(active: focus == .password))
                     }
+                    Button(action: submit) {
+                        HStack(spacing: Space.tight) {
+                            Text("Log in")
+                            Image(icon: "lucide.arrow-right")
+                                .font(.system(size: 15, weight: .semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(ChunkyButtonStyle(height: 52))
+                    .padding(.top, Space.tight)
                     .id(Field.password)
                 }
+                // The log-in checks nothing; the email typed is kept on this device for the profile.
+                Text("Demo log-in: any email and password works.")
+                    .textStyle(.callout)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Space.base)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1) }
             }
             .padding(.horizontal, Space.gutter)
-            .padding(.vertical, Space.loose)
+            .padding(.vertical, Space.snug)
             .animation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion), value: focus == nil)
             .frame(maxWidth: 560, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        // Keep the field being typed in above the keyboard and the pinned button.
+        // Keep the fields and the button above the keyboard.
         .onChange(of: focus) { _, field in
-            guard let field else { return }
+            guard field != nil else { return }
             Task {
                 try? await Task.sleep(for: .milliseconds(350))
-                withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) { proxy.scrollTo(field, anchor: .bottom) }
+                withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) { proxy.scrollTo(Field.password, anchor: .bottom) }
             }
         }
         }
         .background(Color.page.ignoresSafeArea())
-        .safeAreaBar(edge: .top, spacing: 0) {
-            Logo(height: 21.5)
-                .frame(maxWidth: 560, alignment: .leading)
-                .padding(.horizontal, Space.gutter)
-                .padding(.vertical, Space.base)
-                .frame(maxWidth: .infinity)
-        }
-        .safeAreaBar(edge: .bottom, spacing: 0) {
-            VStack(spacing: Space.tight) {
-                Button(action: submit) {
-                    Text(creating ? "Sign up" : "Log in").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(ChunkyButtonStyle(height: 52))
-                Button {
-                    creating.toggle()
-                } label: {
-                    Text(creating ? "Have an account? Log in" : "New here? Sign up")
-                }
-                .pillButton(.tertiary)
-            }
-            .padding(.horizontal, Space.gutter)
-            .padding(.bottom, Space.base)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
-            .background(.page)
-        }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
     }

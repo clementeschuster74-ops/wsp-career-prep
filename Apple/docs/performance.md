@@ -18,3 +18,17 @@ Run: `xcodebuild test -project WSPPrep.xcodeproj -scheme WSPPrep -destination <d
 
 Not available: hitch and dropped-frame counts. The simulator reports only the scroll's duration
 for the signpost metric; hitches need a device or an Instruments run of the Mac app.
+
+## After iPhone Home matched the web, 2026-11-21, 0d00ab19
+
+Same tests, on the "Redesign Sheets iPhone" simulator (402 x 874 pt, iOS 27.0), not the baseline's
+iPhone 17e simulator, so compare loosely. Load average 7 to 11.
+
+| Measure | Before | After |
+|---|---|---|
+| Cold launch, 5 runs | median 2.37 s | median 2.13 s (2.10 to 2.18) |
+| Question Bank scroll (signpost duration) | 2.57 s | 2.58 s |
+| Open Home by its link, median of 3 | 1.15 s | 1.13 s |
+| Open Path, Questions, Coach, Study sessions, Mock interviews, Applications | 1.27, 1.15, 1.22, 1.27, 1.19, 1.35 s | 1.20, 1.15, 1.18, 1.33, 1.18, 1.15 s |
+
+Unit tests on the same run: 1000 tests in 151 suites passed.
