@@ -146,7 +146,9 @@ enum Dictation {
         }
         let meter = self.meter, writer = self.writer
         meter.listen(true)
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        // The tap runs on the audio thread: `@Sendable` keeps it off the main actor (a closure made
+        // here would otherwise inherit it, and the runtime stops the app when it runs elsewhere).
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable buffer, _ in
             guard let samples = buffer.floatChannelData else { return }
             let level = Waveform.rms(UnsafeBufferPointer(start: samples[0], count: Int(buffer.frameLength)))
             meter.hear(level)
