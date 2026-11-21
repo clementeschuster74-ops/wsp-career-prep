@@ -39,11 +39,13 @@ const day = (date: string, weekday = false) => {
   })
 }
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
-// A row of the list, the whole row the button: the firm at the left, its status in a pill at the
-// right. The rows share the card's height, a hairline between them.
-const FILL = FILL_ROW
+// The list is two columns, the firms and their pills, so every pill is as wide as the widest and
+// they line up at both edges. A row is the whole row's button, a hairline between rows; the list
+// sits at the top of the card.
+const LIST = '-mx-2 -mb-1.5 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2'
+const FILL = `${FILL_ROW} col-span-2 grid grid-cols-subgrid`
 const ROW =
-  'group flex min-h-[46px] w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
+  'group col-span-2 grid min-h-[46px] w-full grid-cols-subgrid items-center rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
 const NAME = 'min-w-0 text-[15px] leading-5 font-semibold break-words text-ink-strong'
 const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
 // Rows on Home, the interview's first; past them, a row says how many more are in Applications
@@ -53,7 +55,7 @@ function Pill({ soon, children }: { soon?: boolean; children: ReactNode }) {
   return (
     <span
       className={cn(
-        'shrink-0 rounded-full px-2 py-[3px] text-[12px] leading-[18px] font-semibold whitespace-nowrap',
+        'rounded-full px-2 py-[3px] text-center text-[12px] leading-[18px] font-semibold whitespace-nowrap',
         soon ? 'bg-date-soon text-on-date-soon' : 'bg-row text-ink group-hover:bg-surface',
       )}
     >
@@ -193,7 +195,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 onCancel={closeForm}
               />
             ) : (
-              <ul aria-label="Dates coming up" className="-mx-2 -mb-1.5 flex flex-1 flex-col">
+              <ul aria-label="Dates coming up" className={LIST}>
                 <li className={FILL}>
                   <button
                     type="button"
@@ -288,11 +290,13 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                     <button
                       type="button"
                       onClick={() => navigate(PAGE_PATH.applications)}
-                      className={cn(ROW, 'justify-start')}
+                      className={ROW}
                     >
-                      <StarIcon aria-hidden="true" className={ROW_ICON} />
-                      <span className="text-[14px] font-medium text-brand">
-                        Star banks to follow
+                      <span className="col-span-2 flex items-center gap-3">
+                        <StarIcon aria-hidden="true" className={ROW_ICON} />
+                        <span className="text-[14px] font-medium text-brand">
+                          Star banks to follow
+                        </span>
                       </span>
                     </button>
                   </li>

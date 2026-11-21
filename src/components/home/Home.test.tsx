@@ -102,13 +102,14 @@ test('Path: five stages as a map, the next step marked Start, each step opening 
   expect(url.searchParams.get('drill')).toBe('1')
 })
 
-test('the practice streak is in the top bar, grey at 0, and opens the last seven days with a nudge', async () => {
+test('the top bar shows the 84-day fire and opens the real streak: the last seven days with a nudge', async () => {
   setRole(IB)
   const user = userEvent.setup()
   render(<Home />)
-  const flame = screen.getByRole('button', {
-    name: 'Practice streak, 0 days in a row, not practiced today',
-  })
+  // A fixed display: the lit fire of an 84-day run and 84 beside it, for every student
+  const flame = screen.getByRole('button', { name: 'Practice streak, 84 days in a row' })
+  expect(flame).toHaveTextContent(/^84$/)
+  expect(flame.querySelector('.streak-flame')).toHaveAttribute('data-lit')
   expect(flame).toHaveAttribute('aria-expanded', 'false')
   await user.click(flame)
   expect(flame).toHaveAttribute('aria-expanded', 'true')

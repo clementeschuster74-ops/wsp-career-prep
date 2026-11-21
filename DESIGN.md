@@ -623,7 +623,8 @@ ending 12px above the bottom edge, and the rest a scroll below. Tiles are `Panel
     together and each mock, with Up next's icons; a done row has a Progress Green check and is
     struck through and muted; open rows end in an arrow. The "N of M done" chip opens the plan.
     Before there is a plan, the plan's own row (placement test, building, out of date).
-  - **Weak spots**: three rows, the name and an arrow, sharing the card's height.
+  - **Weak spots**: up to three rows, the name and an arrow, at the top of the card; rows in every
+    tile keep their own height, never stretched over empty space.
   - **Weekly goal**: the ring alone, in the Wall Street Prep gradient with a soft glow; the pencil
     puts − and + beside it. Reached, it turns Progress Green.
   - **Coming up** (`Upcoming.tsx`): the interview's row, then the tracker's banks, the firm at the
@@ -646,7 +647,7 @@ until, at a hundred days, a bigger, blue blaze on the logs (still under reduced 
 base sits behind its wood, so it burns on it. At 0 it is out, a faint hollow outline. Flame and
 number are grey until today is practiced, and light on hover. It opens a popover (a modal
 dialog over a clear backdrop, placed under it; scrolling, resizing, a click outside or Escape
-closes it and focus returns): the run, Best, the last seven days as dated tiles (Progress Green
+closes it and focus returns): the run, Best, the last seven days as dated tiles (the fire's warm tint
 when practiced, today outlined in ink until it is) and, unless today is done, the nudge to the next
 item on the path.
 
@@ -749,8 +750,8 @@ recolored generic chatbot.
 The student's review of the merged app set these. They apply to every surface.
 
 - **Prep Cyan is the brand; green only marks progress.** Selection, links, focus and key actions
-  are cyan. Green appears only on done checks, Mastered, a correct or understood mark, the level
-  ladder and the streak's practiced days.
+  are cyan. Green appears only on done checks, Mastered, a correct or understood mark, and the level
+  ladder.
 - **No skeleton loaders.** A page prefetches in the background and renders in place; it never shows
   grey placeholder bars.
 - **A question card keeps one fixed frame in every state.** It does not bounce or shift layout when

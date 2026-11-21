@@ -53,8 +53,9 @@ const icon = (Icon: PhosphorIcon, tint: string) => (
   <Icon size={30} weight="duotone" className={tint} />
 )
 
-// A row of a tile that fills the tile's height: the rows share it, a hairline between them.
-export const FILL_ROW = 'flex flex-1 border-t border-card-border first:border-t-0'
+// A row of a tile's list: its own height, a hairline between rows. The list sits at the top of the
+// tile, so one or two rows never stretch over its empty space.
+export const FILL_ROW = 'flex border-t border-card-border first:border-t-0'
 const ROW =
   'group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
 const Arrow = () => (
@@ -147,7 +148,7 @@ export function ThisWeek({ progress, className }: { progress: Progress; classNam
       }
     >
       {plan && !building && rows.length > 0 ? (
-        <ul className="-mx-2 -mb-1.5 flex flex-1 flex-col">
+        <ul className="-mx-2 -mb-1.5 flex flex-col">
           {rows.map((row) => (
             <li key={row.key} className={FILL_ROW}>
               <button
