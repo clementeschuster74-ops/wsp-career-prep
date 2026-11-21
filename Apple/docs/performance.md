@@ -32,3 +32,18 @@ iPhone 17e simulator, so compare loosely. Load average 7 to 11.
 | Open Path, Questions, Coach, Study sessions, Mock interviews, Applications | 1.27, 1.15, 1.22, 1.27, 1.19, 1.35 s | 1.20, 1.15, 1.18, 1.33, 1.18, 1.15 s |
 
 Unit tests on the same run: 1000 tests in 151 suites passed.
+
+## After the remaining screens and the smaller hero image, 2026-11-21
+
+Same simulator. Home's hero art went from 1774 x 887 px (373 KB) to 1200 x 600 (228 KB), the size
+it is drawn at.
+
+| Measure | After Home | Now |
+|---|---|---|
+| Cold launch, 5 runs | median 2.13 s | median 2.18 s (2.00 to 2.35, one run at 3.64) |
+| Question Bank scroll | 2.58 s | 2.58 s |
+| Open Home, Path, Questions, Coach, Study sessions, Mock interviews, Applications (median of 3) | 1.13, 1.20, 1.15, 1.18, 1.33, 1.18, 1.15 s | 1.15, 1.22, 1.14, 1.22, 1.42, 1.21, 1.20 s |
+
+No measurable change: the differences are inside the run-to-run noise. The open-a-screen figure is
+mostly the system's link hand-off and the test's own polling, so it cannot show a slow screen;
+hitches need a device or Instruments.
