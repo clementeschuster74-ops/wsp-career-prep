@@ -45,6 +45,15 @@ struct YourPathView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
+                    // iPhone, as the web's phones: the title with the role picker on its row.
+                    if !isRegularWidth {
+                        HStack(spacing: Space.snug) {
+                            PageTitle(title: "Path")
+                            Spacer(minLength: 0)
+                            RolePicker().frame(maxWidth: 240)
+                        }
+                        .padding(.top, Space.hair)
+                    }
                     ForEach(Array(data.path.enumerated()), id: \.element.id) { i, s in
                         SwiftUI.Section {
                             PathStageSteps(
@@ -67,6 +76,10 @@ struct YourPathView: View {
             }
             .background(.page)
             .navigationTitle("Path")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(removing: isRegularWidth ? nil : .title)
+            #endif
             .task {
                 // The stage a link names, else the step to do next, once the page has laid out.
                 try? await Task.sleep(for: .milliseconds(150))

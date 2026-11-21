@@ -57,8 +57,14 @@ struct ApplicationsView: View {
         .navigationTitle("Applications Tracker")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        // iPhone: the page heads itself, as the web's; the title stays for VoiceOver and back.
+        .toolbar(removing: regular ? nil : .title)
         #endif
+        #if os(iOS)
+        .searchable(text: $router.applicationsView.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Firm or program")
+        #else
         .searchable(text: $router.applicationsView.query, prompt: "Firm or program")
+        #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 ApplicationFilters(view: $router.applicationsView, places: ApplicationsLogic.places(groups, picked: view.places))
@@ -71,24 +77,24 @@ struct ApplicationsView: View {
 
     // MARK: Programs
 
-    @ViewBuilder private func programs(_ program: Binding<ApplicationProgram>) -> some View {
-        if regular {
+    /// The programs as pills, centred, as the web's; on iPhone under the page's centred title.
+    private func programs(_ program: Binding<ApplicationProgram>) -> some View {
+        VStack(spacing: Space.snug) {
+            if !regular {
+                PageTitle(title: "Applications Tracker")
+                    .multilineTextAlignment(.center)
+            }
             Flow(spacing: 8) {
                 ForEach(ApplicationProgram.allCases) { p in
                     ProgramPill(program: p, on: program.wrappedValue == p) { program.wrappedValue = p }
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Program")
-        } else {
-            SelectButton(title: "Program", selection: program, options: ApplicationProgram.allCases.map { ($0, $0.label) })
-            .textStyle(.title)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.gutter)
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
 
     // MARK: iPhone
