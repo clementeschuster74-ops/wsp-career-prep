@@ -154,6 +154,9 @@ A near-monochrome cool blue-grey neutral system with one cyan accent (Wall Stree
   sidebar item, the selected role, text selection.
 - **Meter Cyan** (#0A89C4; dark #5CC0EE, charts #0A89C4; dark #4AAEE3): the generic meters and chart
   marks (`--color-meter`, `--color-chart`), and the Often asked icon (`--color-tier-usually`).
+- **Wall Street Prep Gradient** (#0447A6, dark #2F7FE6, to #1098D0 at 55% and #66F2B0;
+  `--color-wsp-from/via/to`, `.bg-wsp`, `useWspGradient()` for SVG): only on Home's level bar,
+  progress bars and weekly goal ring. Never on a card or a button.
 - **Progress Green** (#1F744C; dark #8CD6AB) and **Progress Green Soft** (#E3F1EA; dark #1D3A2C):
   green kept only where it means progress: the Mastered tag, a correct or understood mark, a done
   check, the Levels ladder and Paper LBO's within-range edge (`--color-progress`,
@@ -199,7 +202,11 @@ marks selection, links or the focus ring: those are cyan.
 ## Typography
 
 **Body Font:** Inter (variable, optical size 14 to 32, weights 400 to 700), with ui-sans-serif,
-system-ui fallback. One family throughout; no display or mono face.
+system-ui fallback. One family throughout the app; no mono face.
+
+**Display Font:** Nunito (800, and 900 for the greeting and the next-step title), on Home only: its
+greeting, card titles, next-step title and big numbers (`.stat-number`). It is Home's playful
+voice and appears nowhere else.
 
 **Character:** a single, precise grotesque used small and tight, like a well-set financial
 document: hierarchy comes from weight, size and tracking rather than from a second typeface.
@@ -218,8 +225,10 @@ document: hierarchy comes from weight, size and tracking rather than from a seco
 
 ### Named Rules
 
-**The One Family Rule.** Inter only. Build hierarchy with weight (400, 500, 600) and size, never a
-new font.
+**The One Family Rule.** Inter only, except Home's display type in Nunito. Build hierarchy with
+weight (400, 500, 600) and size, never a new font; outside Home and its path nothing is heavier
+than 600. The same role is set the same way on every screen: a Home row's name is 15px 600 with a
+13px line under it, a card title on a page other than Home is 15px 600.
 
 ## Layout
 
@@ -596,34 +605,36 @@ attached question when there's one.
 ### Home
 
 A dense dashboard (`src/components/home/Home.tsx`, `/home`), as designed in Claude Design
-(2026-10-24, the "Interview Prep Home" canvas): the key things on the first screen, the rest a
-scroll below, and no tile stretched into empty space. The greeting row carries the practice
-streak, the role picker and the data menu at its right. Tiles are `Panel`s (16px corners, hairline
-border, Surface, a 14px semibold title with one optional action at the right) with 12px gaps. In
-reading order:
+(Version 20 of the Home canvas, 2026-11-21): the first screen is the window's height, its tiles
+ending 12px above the bottom edge, and the rest a scroll below. Tiles are `Panel`s with 12px gaps.
 
-- **Where you stand**, one strip under the greeting (wrapping on narrow screens): the stage you
-  are on (a Prep Cyan ring, opening Your path at it), your level with how many questions the next
-  takes and the (i) that explains it, then four counts (drilled, nailed, study sessions, mocks
-  passed), each opening what it counts. No timeline of stages on Home.
-- **Three columns** once the page is 896px wide (a container query on `.home`), each as tall as
-  the tallest, its last tile taking the rest:
-  - **Up next**: the pick as a card (the whole card the link, "Picked by AI" and its reason only
-    when the AI chose, Continue in Prep Cyan text, the stage's progress at its foot), then "Also in"
-    the stage's other items (a Progress Green check once done), then Your path.
-  - **Achievements** (the count beside the latest three; before any is earned, the first three to
-    earn, greyed, and what earns the first) over **Quick actions** (rows: Jump back in, or Drill a
-    topic before anything is started; a mock, or yours in progress; starred questions, or Ask AI
-    Coach before any are starred; Resume Builder).
-  - **Upcoming** (`Upcoming.tsx`): the interview first (the bank, the day and the countdown, with
-    the study plan line), else "When is your interview?"; then the application dates still ahead,
-    soonest first (`src/lib/applicationDates.ts`, opens or closes, each row opening to edit or
-    delete) over **Weekly goal** (the count, the bar, what's left by Saturday; on day one, what
-    lights the first flame).
-- **Narrower pages**: from 576px Up next spans the top with the other four two by two; narrower,
-  one column: Up next, Upcoming, Achievements, Quick actions, Weekly goal.
-- **Your progress** below: Weak spots and Mock interviews beside Score trend (in bands), then By
-  topic full width, where each topic fits its table's row. Each card keeps its own height.
+- **Top bar**, one line: "Welcome back" (26px) at the left; at the right your level (the cap, the
+  level name, the (i) that explains it and a small Wall Street Prep gradient bar; what the next
+  level takes is said to screen readers), the practice streak and the data menu. No counts and no
+  role picker (the role is switched in the profile menu).
+- **Three equal columns** once the page is 896px wide (`.home-grid` in `index.css`): the next step
+  across two columns and **From your coach** beside it (one height, at least 200px); then **This
+  week** down the left, and two equal rows beside it: **Weak spots** and **Coming up**, **Weekly
+  goal** and **Your progress**.
+  - **Your next step**: the name and Start mock over the character art; no line under the name.
+  - **From your coach**: a note from the student's human coach (not AI Coach). There is no source
+    of notes yet, so it says "No note from your coach yet".
+  - **This week**: the study plan's current week, one row per session, the week's questions
+    together and each mock, with Up next's icons; a done row has a Progress Green check and is
+    struck through and muted; open rows end in an arrow. The "N of M done" chip opens the plan.
+    Before there is a plan, the plan's own row (placement test, building, out of date).
+  - **Weak spots**: three rows, the name and an arrow, sharing the card's height.
+  - **Weekly goal**: the ring alone, in the Wall Street Prep gradient with a soft glow; the pencil
+    puts − and + beside it. Reached, it turns Progress Green.
+  - **Coming up** (`Upcoming.tsx`): the interview's row, then the tracker's banks, the firm at the
+    left and a pill at the right (the stage or the date, Date Soon within a week); three rows, the
+    rest a row away in Applications. The + adds a date.
+  - **Your progress**: Technical (the way to Managing Director), Behavioral (milestones done) and
+    Mocks (the three kinds passed), each a gradient bar with its percent; All topics goes to By
+    topic below.
+- **Narrower pages**: from 576px two columns, the next step across both; narrower, one column.
+- **In detail** below: Score trend beside Mock interviews, then By topic and Achievements, each the
+  whole width.
 
 **Practice streak** sits in the app's top bar, as Duolingo shows it: on phones and tablets the
 closed menu bar's right end (the sidebar keeps an element for it), else the greeting row. It is
@@ -794,7 +805,8 @@ The student's review of the merged app set these. They apply to every surface.
 - **Don't** use the old Bankers' Green (#236747) or the blue #0B8ECC from older WSP design notes; the brand color is Prep Cyan, and green means progress.
 - **Don't** add a second typeface or decorative display type (the welcome screen's Display size
   is Inter, like everything else).
-- **Don't** add resting shadows, gradients or large colored fills to panels and cards.
+- **Don't** add resting shadows, gradients or large colored fills to panels and cards. The one
+  gradient is Wall Street Prep's, on Home's level bar, progress bars and weekly goal ring.
 - **Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their
   meanings are locked.
 - **Don't** use glass, glows, bevels, bouncing or decorative animation, novelty AI visuals or

@@ -20,7 +20,7 @@ const TONE: Record<Stage, string> = {
   video: inPlay,
   interview: inPlay,
   superday: inPlay,
-  offer: 'font-bold text-progress',
+  offer: 'font-semibold text-progress',
   rejected: 'text-weak',
   'not-interested': 'text-muted',
   'not-applied': 'text-weak italic',

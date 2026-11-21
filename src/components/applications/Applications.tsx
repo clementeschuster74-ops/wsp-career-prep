@@ -535,7 +535,7 @@ export function Applications() {
                       key={c}
                       scope="col"
                       className={cn(
-                        'h-8 bg-grid-head px-2.5 text-center text-[14px] font-bold whitespace-nowrap text-on-grid',
+                        'h-8 bg-grid-head px-2.5 text-center text-[14px] font-semibold whitespace-nowrap text-on-grid',
                         i === 0 && 'sticky left-0 z-20 w-[224px] min-w-[224px]',
                         i <= 1 && 'text-left',
                         i === 0 && 'rounded-tl-lg',

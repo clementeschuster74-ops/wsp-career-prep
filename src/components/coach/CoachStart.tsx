@@ -259,7 +259,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
               else speech.start(draft)
             }}
             error={(!speech.listening && live.status) || notice || speech.error}
-            // Study's sessions are all one "See all" away above the list; Mock's library isn't.
+            // Study's sessions are all one "All sessions" away, top right; Mock's library isn't.
             actions={
               mode !== 'mock'
                 ? [
@@ -380,25 +380,21 @@ export function ActionList({
 
 // One action: a small muted icon and the title, which wraps rather than cuts. A mock suggestion adds
 // its length with a clock. `hidden` is said to screen readers only (where it stands, and when).
-// `end` sits at the row's right end (a list's See all, on its first row, so the list keeps the same
-// height as one without it).
 export function ActionRow({
   icon: Icon,
   title,
   time,
   hidden,
-  end,
   onClick,
 }: {
   icon: LucideIcon
   title: string
   time?: string
   hidden?: string
-  end?: ReactNode
   onClick: () => void
 }) {
   return (
-    <li className={end ? 'flex items-center gap-2' : undefined}>
+    <li>
       <button type="button" className="coach-action" onClick={onClick}>
         <span className="coach-action-icon">
           <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
@@ -414,7 +410,6 @@ export function ActionRow({
           {hidden && <span className="sr-only">, {hidden}</span>}
         </span>
       </button>
-      {end}
     </li>
   )
 }

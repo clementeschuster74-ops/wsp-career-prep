@@ -119,7 +119,6 @@ function Screen({
           alt=""
           width={1672}
           height={941}
-          decoding="async"
           className="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[left_20%] lg:object-left"
         />
         <img src={wspLogoDark} alt="Wall Street Prep" className="h-6 w-fit lg:h-7" />

@@ -43,6 +43,11 @@
   --color-tab: #e6eaee;
 
   --color-meter: #0a89c4;
+  /* Wall Street Prep's gradient (.bg-wsp, useWspGradient): only on Home's level bar, progress bars
+     and weekly goal ring. */
+  --color-wsp-from: #0447a6;
+  --color-wsp-via: #1098d0;
+  --color-wsp-to: #66f2b0;
   /* Chart marks: the meter cyan, and a softer step in dark mode that still reads as a mark. */
   --color-chart: #0a89c4;
   /* Progress is the one place green stays: mastered, understood, done, correct, your level. */
@@ -146,6 +151,7 @@
   --color-tab: #23324d;
 
   --color-meter: #2fd6ee;
+  --color-wsp-from: #2f7fe6;
   --color-chart: #4aaee3;
   --color-progress: #8cd6ab;
   --color-progress-soft: #1d3a2c;
@@ -309,6 +315,61 @@ select {
 }
 .home .next-hero-title {
   font-weight: 900;
+}
+/* Home's first screen: one column on a phone; two from 576px, the hero across both; from 896px
+   three equal columns, the hero and the coach's note on top (at least 200px), then This week down
+   the left and two equal rows of tiles beside it, which share what the window leaves. */
+.home-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* In two columns, tiles of a like height side by side, so none stretches over empty space */
+@container (min-width: 36rem) {
+  .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'hero hero'
+      'coach weak'
+      'week goal'
+      'coming progress';
+  }
+}
+@container (min-width: 56rem) {
+  .home-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(200px, auto) 1fr 1fr;
+    grid-template-areas:
+      'hero hero coach'
+      'week weak coming'
+      'week goal progress';
+  }
+  .home-grid > * {
+    min-height: 0;
+  }
+}
+@container (min-width: 36rem) {
+  .home-grid > .area-hero {
+    grid-area: hero;
+  }
+  .home-grid > .area-coach {
+    grid-area: coach;
+  }
+  .home-grid > .area-week {
+    grid-area: week;
+  }
+  .home-grid > .area-weak {
+    grid-area: weak;
+  }
+  .home-grid > .area-goal {
+    grid-area: goal;
+  }
+  .home-grid > .area-coming {
+    grid-area: coming;
+  }
+  .home-grid > .area-progress {
+    grid-area: progress;
+  }
 }
 .home section.rounded-card:where(.pb-5) {
   padding-bottom: 16px;
@@ -1194,18 +1255,22 @@ select {
 .coach-action:hover {
   background: var(--color-row);
 }
-/* A list's See all: at its right end, text then arrow; the arrow sways right while hovered. */
+/* The way to every session: small in the top right corner of the page, under the role, text then
+   arrow; the arrow sways right while hovered. */
+.coach-start-body {
+  position: relative;
+}
 .coach-see-all {
+  position: absolute;
+  top: 0;
+  right: 0;
   display: flex;
   align-items: center;
   gap: 6px;
-  width: fit-content;
-  min-height: 44px;
-  margin-left: auto;
+  min-height: 36px;
   padding: 6px 12px;
-  flex: none;
   border-radius: 9999px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   color: var(--color-brand);
@@ -1913,6 +1978,15 @@ select {
   }
 }
 
+.bg-wsp {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-wsp-from),
+    var(--color-wsp-via) 55%,
+    var(--color-wsp-to)
+  );
+}
+
 /* Data marks grow in from zero when first shown, then ease to new values. */
 .meter-fill {
   transition: width var(--motion-morph) var(--motion-ease-out);
@@ -2300,14 +2374,17 @@ select {
 }
 .sidebar-frame {
   width: 240px;
-  transition: width 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sidebar-frame[data-collapsed='true'] {
   width: 56px;
   overflow: clip;
 }
+/* The width eases only while the toggle is collapsing or opening it. A window resized across the
+   phone breakpoint changes layout at once: easing there dragged the full-width phone bar down to a
+   rail and squeezed the page beside it. */
 .sidebar-frame[data-resizing='true'] {
   overflow: clip;
+  transition: width 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sidebar-brand {
   width: 216px;

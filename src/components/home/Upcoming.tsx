@@ -1,9 +1,7 @@
-import { CalendarStarIcon } from '@phosphor-icons/react'
 import { Plus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Field, Input, Panel, Select } from '@/components/report/Dashboard'
-import { PlanLine } from '@/components/report/StudyPlan'
 import { StarIcon } from '@/components/questions/MetaIcons'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
 import { PROGRAMS, STAGES } from '@/data/applications'
@@ -23,12 +21,11 @@ import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
-import { HOME_ROW, HOME_ROWS } from './row'
+import { FILL_ROW } from './HomeTiles'
 
-// Upcoming, on Home, in the order that matters: interviews (the one the study plan works toward,
-// with the bank, the day, the countdown and the plan under it; then the banks the Applications
-// tracker has at an interview stage), then the banks opening, then those closing, each soonest
-// first, the starred with no date after. Every date is added and edited in one small form: what
+// Coming up, on Home, in the order that matters: the interview the study plan works toward (its
+// bank and the countdown), then the banks the Applications tracker has at an interview stage, then
+// the banks opening, then those closing, each soonest first, the starred with no date after. Every date is added and edited in one small form: what
 // (Interview, Opens, Closes), when, and the firm; an interview sets the study plan's, the others
 // go in the tracker. Without an interview its row is the cyan words to add one, and with no banks
 // the list sends the student to the tracker to star some.
@@ -42,13 +39,28 @@ const day = (date: string, weekday = false) => {
   })
 }
 const countdown = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`)
-// A row of the list: its words (the interview's with an icon), the whole row the button
-const ROW = HOME_ROW
+// A row of the list, the whole row the button: the firm at the left, its status in a pill at the
+// right. The rows share the card's height, a hairline between them.
+const FILL = FILL_ROW
+const ROW =
+  'group flex min-h-[46px] w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
+const NAME = 'min-w-0 text-[15px] leading-5 font-semibold break-words text-ink-strong'
 const ROW_ICON = 'size-4.5 shrink-0 text-icon-muted'
-// A row in the scrolling list: its focus ring inside, where the list's edge would cut it off
-const LIST_ROW = `${ROW} focus-visible:-outline-offset-2!`
-// Dates listed on Home; the rest are in Applications
-const SHOWN = 3
+// Rows on Home, the interview's first; past them, a row says how many more are in Applications
+const ROWS = 3
+// A status: the interview stage or a date, bright within a week
+function Pill({ soon, children }: { soon?: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        'shrink-0 rounded-full px-2 py-[3px] text-[12px] leading-[18px] font-semibold whitespace-nowrap',
+        soon ? 'bg-date-soon text-on-date-soon' : 'bg-row text-ink group-hover:bg-surface',
+      )}
+    >
+      {children}
+    </span>
+  )
+}
 
 // What the date form holds: the interview (id INTERVIEW), a tracker date (its id), or a new one.
 type Kind = 'interview' | Application['kind']
@@ -115,6 +127,8 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
   const listed = banks.filter(
     (b) => !(b.interviewing && goals.bank && firmKey(b.firm) === firmKey(goals.bank)),
   )
+  const banksShown = listed.slice(0, listed.length < ROWS ? ROWS - 1 : ROWS - 2)
+  const more = listed.length - banksShown.length
   return (
     <div
       ref={slot}
@@ -123,13 +137,10 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
     >
       <Panel
         id="upcoming-title"
-        title="Upcoming dates"
-        // Three columns: the list shows the first few dates (the rest are a row away, in Applications),
-        // so the card keeps the first screen's height. The scroller reaches past the fields (4px above,
-        // 6px below, 8px at the sides: the rows' own reach), so focus rings and hover fills aren't cut.
+        title="Coming up"
         className={cn(
-          'flex-1 @2xl:min-h-0 @2xl:[&>:last-child]:-mx-2 @2xl:[&>:last-child]:mt-1 @2xl:[&>:last-child]:-mb-1.5 @2xl:[&>:last-child]:min-h-0 @2xl:[&>:last-child]:overflow-y-auto @2xl:[&>:last-child]:px-2 @2xl:[&>:last-child]:pt-1 @2xl:[&>:last-child]:pb-1.5',
-          held !== null && 'absolute inset-x-0 top-0 z-10 min-h-full shadow-lg @2xl:min-h-full',
+          'flex-1',
+          held !== null && 'absolute inset-x-0 top-0 z-10 min-h-full shadow-lg',
         )}
         action={
           // A plus at the card's top right, like Weekly goal's pencil; while the form is open it turns
@@ -154,86 +165,7 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
           // flex-auto, not flex-1: its height (which useHeightShift animates) is what it starts from
           className="fade-swap flex min-h-0 flex-auto flex-col"
         >
-          {/* The form takes the card on its own, so it fits without scrolling */}
-          <div hidden={!!form}>
-            {days !== null && days >= 0 ? (
-              <div className="rounded-lg border border-card-border">
-                {/* The card opens the interview in the form; the plan row under it has its own way in */}
-                <button
-                  type="button"
-                  onClick={(e) => edit(interview, e.currentTarget)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-t-lg px-4 py-3 text-left transition-colors hover:bg-row"
-                >
-                  <CalendarStarIcon
-                    aria-hidden="true"
-                    size={28}
-                    weight="duotone"
-                    className="shrink-0 text-accent-blue"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[17px] leading-snug font-semibold tracking-tight break-words text-ink-strong">
-                      {goals.bank || 'Your interview'}
-                    </span>
-                    <span className="block text-[13.5px] text-card-body">
-                      {day(goals.interviewDate!, true)}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-[13.5px] whitespace-nowrap text-card-body">
-                    {days > 1 ? (
-                      <>
-                        <span className="text-[26px] leading-7 font-bold text-ink-strong tabular-nums">
-                          {days}
-                        </span>{' '}
-                        days
-                      </>
-                    ) : (
-                      <span className="text-[15px] font-semibold text-ink-strong">
-                        {countdown(days)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="sr-only">, edit</span>
-                </button>
-                <div className="border-t border-card-border">
-                  <PlanLine />
-                </div>
-              </div>
-            ) : (
-              // No interview yet, or it has passed: one row, like the application dates'
-              <div className="-mx-2">
-                <button
-                  type="button"
-                  onClick={(e) =>
-                    edit(
-                      days === null ? { kind: 'interview', firm: '', date: '' } : interview,
-                      e.currentTarget,
-                    )
-                  }
-                  className={ROW}
-                >
-                  <CalendarStarIcon
-                    aria-hidden="true"
-                    size={28}
-                    weight="duotone"
-                    className="-my-1 shrink-0 text-accent-blue"
-                  />
-                  {days === null ? (
-                    <span className="text-[14px] font-medium text-brand">Add your interview</span>
-                  ) : (
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-medium break-words text-ink-strong">
-                        Your interview on {day(goals.interviewDate!)} has passed
-                      </span>
-                      <span className="block text-[13.5px] font-medium text-brand">
-                        Update the date
-                      </span>
-                    </span>
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
-          <div className={cn('flex min-h-0 flex-1 flex-col', !form && 'mt-2')}>
+          <div className="flex min-h-0 flex-1 flex-col">
             {form ? (
               <DateForm
                 draft={form}
@@ -261,15 +193,46 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                 onCancel={closeForm}
               />
             ) : (
-              <ul
-                aria-label="Application dates"
-                className={cn(HOME_ROWS, 'min-h-0 overflow-y-auto')}
-              >
-                {listed.slice(0, SHOWN).map((b) => {
+              <ul aria-label="Dates coming up" className="-mx-2 -mb-1.5 flex flex-1 flex-col">
+                <li className={FILL}>
+                  <button
+                    type="button"
+                    onClick={(e) =>
+                      edit(
+                        days === null ? { kind: 'interview', firm: '', date: '' } : interview,
+                        e.currentTarget,
+                      )
+                    }
+                    className={ROW}
+                  >
+                    {days === null ? (
+                      <span className="text-[15px] leading-5 font-semibold text-brand">
+                        Add your interview
+                      </span>
+                    ) : days < 0 ? (
+                      // Passed: one row to update it, no pill
+                      <span className="min-w-0">
+                        <span className="block text-[14px] font-medium break-words text-ink-strong">
+                          Your interview on {day(goals.interviewDate!)} has passed
+                        </span>
+                        <span className="block text-[13.5px] font-medium text-brand">
+                          Update the date
+                        </span>
+                      </span>
+                    ) : (
+                      <>
+                        <span className={NAME}>{goals.bank || 'Your interview'}</span>
+                        <Pill soon={days <= 7}>Interview · {countdown(days)}</Pill>
+                        <span className="sr-only">, {day(goals.interviewDate!, true)}, edit</span>
+                      </>
+                    )}
+                  </button>
+                </li>
+                {banksShown.map((b) => {
                   // The program only tells two entries of one bank apart
                   const twice = banks.filter((x) => firmKey(x.firm) === firmKey(b.firm)).length > 1
                   return (
-                    <li key={b.id}>
+                    <li key={b.id} className={FILL}>
                       <button
                         type="button"
                         // An interview stage asks for the interview's day; a date opens to edit; with
@@ -287,64 +250,45 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
                             e.currentTarget,
                           )
                         }
-                        className={LIST_ROW}
+                        className={ROW}
                       >
-                        {/* The bank, then its interview stage or its date; how long until sits at
-                          the right, in step down the list, strong within a week. The interview
-                          above keeps the one icon */}
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[14px] font-medium break-words text-ink-strong">
-                            {b.firm}
-                            {twice && ` · ${PROGRAMS.find((p) => p.id === b.program)?.label}`}
-                          </span>
-                          {(b.interviewing || b.next || b.open) && (
-                            <span
-                              className={cn(
-                                'block text-[13px] leading-[18px]',
-                                b.interviewing ? 'font-medium text-brand' : 'text-card-body',
-                              )}
-                            >
-                              {b.interviewing
-                                ? STAGES.find((x) => x.id === b.interviewing)?.label
-                                : b.next
-                                  ? `${b.next.kind === 'opens' ? 'Opens' : 'Closes'} ${day(b.next.date)}`
-                                  : 'Open'}
-                            </span>
-                          )}
+                        {/* The bank, then its interview stage or its next date */}
+                        <span className={NAME}>
+                          {b.firm}
+                          {twice && ` · ${PROGRAMS.find((p) => p.id === b.program)?.label}`}
                         </span>
-                        {!b.interviewing && b.next && (
-                          <span
-                            className={cn(
-                              'date-pill shrink-0 whitespace-nowrap tabular-nums',
-                              daysUntil(b.next.date) <= 7 && 'date-pill-soon',
-                            )}
-                          >
-                            {countdown(daysUntil(b.next.date))}
-                          </span>
+                        {b.interviewing ? (
+                          <Pill soon>{STAGES.find((x) => x.id === b.interviewing)?.label}</Pill>
+                        ) : b.next ? (
+                          <Pill soon={daysUntil(b.next.date) <= 7}>
+                            {`${b.next.kind === 'opens' ? 'Opens' : 'Closes'} ${day(b.next.date)}`}
+                          </Pill>
+                        ) : (
+                          b.open && <Pill>Open</Pill>
                         )}
                       </button>
                     </li>
                   )
                 })}
-                {listed.length > SHOWN && (
-                  <li>
+                {more > 0 && (
+                  <li className={FILL}>
                     <button
                       type="button"
                       onClick={() => navigate(PAGE_PATH.applications)}
-                      className={LIST_ROW}
+                      className={ROW}
                     >
                       <span className="text-[14px] font-medium text-brand">
-                        {listed.length - SHOWN} more in Applications
+                        {more} more in Applications
                       </span>
                     </button>
                   </li>
                 )}
                 {listed.length === 0 && (
-                  <li>
+                  <li className={FILL}>
                     <button
                       type="button"
                       onClick={() => navigate(PAGE_PATH.applications)}
-                      className={LIST_ROW}
+                      className={cn(ROW, 'justify-start')}
                     >
                       <StarIcon aria-hidden="true" className={ROW_ICON} />
                       <span className="text-[14px] font-medium text-brand">
