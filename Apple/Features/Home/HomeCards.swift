@@ -539,22 +539,29 @@ struct LevelExplanation: View {
 /// its questions). Five, then Show all (Home.tsx `WeakSpots`): a tile of rows.
 struct WeakSpots: View {
     let weak: [Focus.WeakConcept]
+    /// How many show before Show all: five, three on iPhone (the web's `WEAK_SHOWN`).
+    let shown: Int
 
     @State private var all = false
 
     // Explicit: the private state would make the memberwise init file-private.
-    init(weak: [Focus.WeakConcept]) {
+    init(weak: [Focus.WeakConcept], shown: Int = HomeRules.SHOWN) {
         self.weak = weak
+        self.shown = shown
     }
 
-    // Not drawn while there are none (owner, 2026-11-08: less text on Home).
+    // With none it says so, as the web's card does.
     var body: some View {
-        if !weak.isEmpty {
+        if weak.isEmpty {
+            HomeTile("Weak spots") {
+                Text("None right now.").textStyle(.callout).foregroundStyle(.cardBody)
+            }
+        } else {
             HomeTile("Weak spots", rows: true) {
                 HomeRowGroup {
-                    ForEach(all ? weak : Array(weak.prefix(HomeRules.SHOWN)), id: \.concept.id) { WeakRow(weak: $0) }
+                    ForEach(all ? weak : Array(weak.prefix(shown)), id: \.concept.id) { WeakRow(weak: $0) }
                 }
-                if weak.count > HomeRules.SHOWN {
+                if weak.count > shown {
                     ShowAllButton(all: all, count: weak.count) { all.toggle() }
                 }
             }
@@ -602,9 +609,13 @@ struct MockHistory: View {
         self.role = role
     }
 
-    // Not drawn before the first mock (owner, 2026-11-08: less text on Home).
+    // Before the first mock it says so, as the web's card does.
     var body: some View {
-        if !mocks.isEmpty {
+        if mocks.isEmpty {
+            HomeTile("Mock interviews") {
+                Text("None yet.").textStyle(.callout).foregroundStyle(.cardBody)
+            }
+        } else {
             HomeTile("Mock interviews", rows: true) {
                 HomeRowGroup {
                     ForEach(all ? mocks : Array(mocks.prefix(HomeRules.SHOWN)), id: \.id) { row($0) }

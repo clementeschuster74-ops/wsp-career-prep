@@ -36,7 +36,7 @@ struct UpcomingSection: View {
         // opening, closing and starred.
         let all = UpcomingRules.banks(tracker.applications)
         let listed = all.filter { !($0.interviewing != nil && !goals.bank.isEmpty && UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(goals.bank)) }
-        HomeTile("Upcoming dates", rows: true) {
+        HomeTile("Coming up", rows: true) {
             SectionLink(title: "Add") {
                 // With no interview yet, Add starts with one (owner, 2026-11-08: one Add, less text).
                 form = UpcomingRules.Draft(kind: goals.interviewDate == nil ? .interview : .closes, firm: "", date: "")

@@ -147,7 +147,7 @@ struct HomeView: View {
         // The layout's own state lives in HomePage, so measuring it never works the data out again.
         HomePage(
             data: data, tiles: tiles,
-            heading: isRegularWidth ? nil : (greeting, countdown))
+            heading: isRegularWidth ? nil : greeting)
             .task(id: key) {
                 guard shown?.key != key else { return }
                 let catalog = content
@@ -164,35 +164,27 @@ struct HomeView: View {
             .navigationSubtitle(isRegularWidth ? countdown ?? "" : "")
             #if os(iOS)
             .toolbarTitleDisplayMode(.inline)
-            // iPhone: the page heads itself; the title stays for VoiceOver and back buttons.
-            .toolbar(removing: isRegularWidth ? nil : .title)
             #endif
-            // The streak; on iPhone the profile's initials follow, a fixed space apart, without
-            // glass of their own.
+            // iPhone, as the web's phone bar: the profile where the web has its menu button, the
+            // logo in the middle, the streak's flame at the end. Wide: the weekly goal, then the streak.
             .toolbar {
                 #if os(iOS)
                 if !isRegularWidth {
-                    ToolbarItem(placement: .topBarLeading) {
-                        LevelBarItem(report: data.report)
+                    ToolbarItem(placement: .topBarLeading) { ProfileButton(inSidebar: false) }
+                        .sharedBackgroundVisibility(.hidden)
+                    ToolbarItem(placement: .principal) { Logo(height: 22) }
+                }
+                #endif
+                if isRegularWidth {
+                    ToolbarItem(placement: .primaryAction) {
+                        WeeklyGoalBarItem(progress: progress)
                     }
                     .sharedBackgroundVisibility(.hidden)
                 }
-                #endif
-                // The weekly goal, then the streak (owner, 2026-11-01: the goal beside the flame).
-                ToolbarItem(placement: .primaryAction) {
-                    WeeklyGoalBarItem(progress: progress)
-                }
-                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .primaryAction) {
                     StreakBarItem(progress: progress, next: data.nextItem)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                #if os(iOS)
-                if !isRegularWidth {
-                    ToolbarSpacer(.fixed, placement: .primaryAction)
-                    ProfileBarItem()
-                }
-                #endif
             }
     }
 
@@ -206,8 +198,8 @@ struct HomeView: View {
 private struct HomePage: View {
     let data: HomeData
     let tiles: HomeTilesData
-    /// iPhone: the greeting and the countdown, heading the page.
-    let heading: (greeting: String, countdown: String?)?
+    /// iPhone: the greeting, heading the page.
+    let heading: String?
 
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -222,7 +214,7 @@ private struct HomePage: View {
     /// tiles and By topic make the main column; the shortcuts and the level, Upcoming dates and
     /// Achievements the rail.
     private enum Slot: Int, CaseIterable {
-        case hero, jump, glance, upNext, pickUp, upcoming, progress, topics, achievements
+        case hero, glance, upNext, pickUp, coach, week, weak, goal, upcoming, bars, progress, topics, achievements
     }
 
     private struct Span: Equatable {
@@ -248,25 +240,21 @@ private struct HomePage: View {
     private func column(_ slot: Slot) -> Int {
         guard wide else { return 0 }
         switch slot {
-        case .hero, .upNext, .jump, .pickUp, .progress, .topics: return 0
         case .glance, .upcoming, .achievements: return 1
+        default: return 0
         }
     }
 
     var body: some View {
+        ScrollViewReader { scroll in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let heading {
-                    VStack(alignment: .leading, spacing: Space.hair) {
-                        Text(heading.greeting)
-                            .textStyle(.largeTitle)
-                            .foregroundStyle(.inkStrong)
-                            .accessibilityAddTraits(.isHeader)
-                        if let countdown = heading.countdown {
-                            Text(countdown).textStyle(.callout).foregroundStyle(.muted)
-                        }
+                    // The greeting, then the level (Home.tsx's top row, wrapped as on a phone).
+                    VStack(alignment: .leading, spacing: Space.tight) {
+                        HomeGreeting(text: heading)
+                        HomeLevelRow(report: data.report)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, Space.snug)
                 }
                 if wide {
@@ -287,16 +275,25 @@ private struct HomePage: View {
                         .frame(width: 340)
                     }
                 } else {
-                    // iPhone (owner, 2026-11-07): the next step, Jump back in under it, the two
-                    // shortcuts, then Up next.
+                    // iPhone, the web's phone order (Home.tsx `Overview`, one column).
                     slot(.hero) { hero }
-                    if let jump { slot(.jump) { JumpBackButton(quick: jump) } }
-                    slot(.glance) { glance }
-                    // Every tile 12 pt apart (owner, 2026-11-08: "make the spacing consistent").
-                    if !tiles.others.isEmpty { slot(.upNext) { upNext } }
-                    slot(.pickUp) { pickUp }
+                    slot(.coach) { CoachNoteTile() }
+                    slot(.week) { ThisWeekTile(progress: data.progress) }
+                    slot(.weak) { WeakSpots(weak: tiles.weak, shown: 3) }
+                    slot(.goal) { WeeklyGoalTile(progress: data.progress) }
                     slot(.upcoming) { UpcomingSection(progress: data.progress) }
-                    slot(.progress) { progress }
+                    slot(.bars) { ProgressBarsTile(report: data.report) { withAnimation { scroll.scrollTo(Slot.topics, anchor: .top) } } }
+                    slot(.progress) {
+                        VStack(alignment: .leading, spacing: tileGap) {
+                            Text("In detail")
+                                .font(.display(.title2))
+                                .foregroundStyle(.inkStrong)
+                                .accessibilityAddTraits(.isHeader)
+                                .padding(.top, Space.tight)
+                            ScoreTrendView(progress: data.progress)
+                            MockHistory(mocks: tiles.mocks, role: data.role)
+                        }
+                    }
                     slot(.topics) { topics }
                     slot(.achievements) { AchievementsSection(badges: tiles.badges) }
                 }
@@ -308,6 +305,7 @@ private struct HomePage: View {
             .frame(minWidth: 0, maxWidth: .infinity)
             .padding(.top, isRegularWidth ? 8 : 0)
             .coordinateSpace(.named(Self.page))
+        }
         }
         .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, y in
             let next = min(y, maxLift)
@@ -338,14 +336,8 @@ private struct HomePage: View {
         UpNextSection(data: data, others: tiles.others)
     }
 
-    /// iPhone: Jump back in as a thick button under Up next (owner, 2026-11-07), ending the first
-    /// screen; Pick up then leaves that row out. The wide layout keeps it a row.
-    private var jump: HomeRules.Quick? {
-        wide ? nil : tiles.quick.first { $0.title == HomeRules.JUMP_BACK }
-    }
-
     private var pickUp: some View {
-        PickUpSection(data: data, quick: tiles.quick.filter { $0 != jump }, others: tiles.others)
+        PickUpSection(data: data, quick: tiles.quick, others: tiles.others)
     }
 
     private var progress: some View {
@@ -383,8 +375,8 @@ private struct HomePage: View {
     private func grows(_ slot: Slot) -> Bool {
         guard !isRegularWidth, !typeSize.isAccessibilitySize else { return false }
         switch slot {
-        case .hero, .glance, .upNext: return true
-        case .jump, .pickUp, .upcoming, .progress, .topics, .achievements: return false
+        case .hero, .coach, .week, .weak: return true
+        default: return false
         }
     }
 
@@ -406,6 +398,7 @@ private struct HomePage: View {
                 && $0.rawValue < min(which.rawValue, plan?.from.rawValue ?? 0)
         })
         return content()
+            .id(which)
             .environment(\.homeGrow, grow)
             .onGeometryChange(for: Span.self) {
                 let f = $0.frame(in: .named(Self.page))
