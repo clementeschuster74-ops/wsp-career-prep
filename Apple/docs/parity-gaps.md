@@ -38,3 +38,22 @@ Ranked by how visible the difference is. "Keep" marks a native adaptation that s
 | Study session, Resume Builder, Networking | Not comparable today: the web shows "not connected" for Resume and Networking on 5241, and the native session had no AI gateway | Blocked |
 
 Dark mode follows the same list; the native dark tokens already use the web's navy theme.
+
+## Status after the iPhone pass, 2026-11-21
+
+After shots: `native-shots-2026-11-21/after/iphone/`. Checked in one iPhone simulator only.
+
+| Screen | Status |
+|---|---|
+| Home | Matched (rows 1 to 8 above). Open: the web's fire art for the streak, the "⋯" data menu on the level row, topic icons on This week's rows, editing the weekly goal inside its card. Row 9 kept (the real streak). |
+| Log-in | Matched. Sign up removed: the web has none. |
+| Questions | Matched: title, role picker, topic as a field, logo in the bar. |
+| Path | Matched: title row with the role picker. |
+| Applications | Matched: centred title and program pills. The list stays (phone adaptation). |
+| Paper LBO | Left as is: the one-screen layout was asked for on 2026-10-16; the web's stacked layout needs scrolling to reach Check answer. |
+| Setup | Waiting for a decision: the web's three steps, or the onboarding approved on 2026-10-31. |
+| AI Coach | Waiting for a decision: the web's title, role picker and left-aligned heading, or the ChatGPT-style screen asked for earlier. |
+| Study sessions, Mock interviews | Kept: the title in the system bar with Back. |
+
+The web's headings use Nunito; the app uses the system's rounded heavy face (`Font.display`) until
+Nunito is bundled.
