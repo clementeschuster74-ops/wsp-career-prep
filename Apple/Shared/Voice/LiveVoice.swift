@@ -61,7 +61,8 @@ struct LiveGateway: Sendable {
             LiveVoiceLog.log.info("session reply \(reply.status, privacy: .public)")
             guard (200..<300).contains(reply.status) else {
                 return .failure(LiveVoiceRules.serverError(
-                    status: reply.status, code: LiveVoiceRules.errorCode(in: reply.data)))
+                    status: reply.status, code: LiveVoiceRules.errorCode(in: reply.data),
+                    retryAfter: LiveVoiceRules.retryAfter(in: reply.data)))
             }
             guard let sdp = LiveVoiceRules.answerSDP(in: reply.data) else { return .failure(.provider) }
             return .answer(sdp)
