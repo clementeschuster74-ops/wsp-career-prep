@@ -387,7 +387,7 @@ struct StreakBarItem: View {
             HStack(spacing: 4) {
                 // The fill is always there (Tab until lit), so the coral can come in. It keeps its
                 // 28 pt in the bar and draws bigger over it as the run grows; lit, it glows and flickers.
-                DuotoneIcon("flame", fill: lit ? Color.tierAlways : Color.tab, outline: lit ? .inkStrong : .iconFaint, size: 28)
+                StreakFlame(run: lit ? streak.current : 0, size: 28)
                     .phaseAnimator(lit && !reduceMotion ? [0.0, 1.0] : [0.0]) { icon, phase in
                         icon
                             .scaleEffect(x: 1 - phase * 0.03, y: 1 + phase * 0.05, anchor: .bottom)
@@ -639,5 +639,25 @@ struct MockHistory: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(Progress.mockTitle(m)), \(line)")
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The web's fire (StreakFlame.tsx): an unlit outline at no run, then a fire that gains a colour
+/// every ten days in a row (`Activity.flameStage`, the web's rule). The art is flame-0…flame-11,
+/// made from the web's paths by scripts/make-flames.py.
+struct StreakFlame: View {
+    let run: Int
+    var size: CGFloat = 28
+
+    /// activity.ts `flameStage`: 0 with no run, 1 for days 1–9, one more each ten days, 11 at most.
+    nonisolated static func stage(_ run: Int) -> Int { run < 1 ? 0 : min(1 + run / 10, 11) }
+
+    var body: some View {
+        Image("flame-\(Self.stage(run))")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .foregroundStyle(.iconFaint)
+            .accessibilityHidden(true)
     }
 }

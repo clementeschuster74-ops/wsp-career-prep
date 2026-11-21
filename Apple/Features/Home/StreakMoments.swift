@@ -187,7 +187,7 @@ private struct StreakToast: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            DuotoneIcon("flame", fill: .tierAlways, outline: .inkStrong, size: 28)
+            StreakFlame(run: days, size: 28)
             Text("\(days) \(HomeRules.streakUnit(days)) in a row")
                 .textStyle(.title)
                 .monospacedDigit()
@@ -240,16 +240,16 @@ private struct StreakSheet: View {
         .presentationBackground(.page)
     }
 
-    private func flame(_ size: CGFloat) -> some View {
+    private func flame(_ size: CGFloat, run: Int) -> some View {
         // The flame keeps its size at the largest text sizes; the text around it scrolls instead.
-        DuotoneIcon("flame", fill: .tierAlways, outline: .inkStrong, size: size)
+        StreakFlame(run: run, size: size)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func milestone(_ n: Int) -> some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                flame(88)
+                flame(88, run: n)
                 Text(String(n))
                     .textStyle(.display)
                     .monospacedDigit()
@@ -276,7 +276,7 @@ private struct StreakSheet: View {
 
     private var offer: some View {
         VStack(spacing: 0) {
-            flame(48)
+            flame(48, run: 1)
             Text("Your streak has started")
                 .textStyle(.title1)
                 .foregroundStyle(.inkStrong)

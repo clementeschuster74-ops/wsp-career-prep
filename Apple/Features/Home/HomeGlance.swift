@@ -230,6 +230,7 @@ struct HomeLevelRow: View {
     let report: Readiness.Report
 
     @State private var open = false
+    @State private var data = false
 
     var body: some View {
         let line = HomeRules.levelLine(report)
@@ -258,6 +259,20 @@ struct HomeLevelRow: View {
                     // 44 pt to touch around the 24 pt line.
                     .padding(.vertical, -10)
                     .accessibilityLabel("How your level is worked out")
+                    Spacer(minLength: 0)
+                    // The web's "⋯" beside the level: export, import and reset (ProgressMenu.tsx).
+                    Button {
+                        data = true
+                    } label: {
+                        Image(icon: "lucide.ellipsis")
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(.iconMuted)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, -10)
+                    .accessibilityLabel("Your data")
                 }
                 GradientBar(value: report.technical.progress)
             }
@@ -266,6 +281,20 @@ struct HomeLevelRow: View {
         .accessibilityLabel(line.label)
         .sheet(isPresented: $open) {
             LevelSheet(report: report)
+        }
+        .sheet(isPresented: $data) {
+            VStack(spacing: 0) {
+                SheetHeader("Your data") { data = false }
+                ScrollView {
+                    ProgressActions()
+                        .padding(.horizontal, Space.gutter)
+                        .padding(.vertical, Space.loose)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(.page)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
     }
 }
@@ -276,28 +305,32 @@ struct WeeklyGoalTile: View {
     let progress: Progress.State
 
     @Environment(GoalsStore.self) private var goalsStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The pencil turns the card into its own editor, as the web's: − and + either side of the ring.
     @State private var editing = false
 
     var body: some View {
         HomeTile("Weekly goal") {
             Button {
-                editing = true
+                withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { editing.toggle() }
             } label: {
-                Image(icon: "lucide.pencil")
+                Image(icon: editing ? "lucide.check" : "lucide.pencil")
                     .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(.iconMuted)
+                    .foregroundStyle(editing ? Color.brand : .iconMuted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .padding(.trailing, -12)
-            .accessibilityLabel("Change weekly goal")
+            .accessibilityLabel(editing ? "Done changing weekly goal" : "Change weekly goal")
         } content: {
-            GoalRing(done: Activity.practiceThisWeek(progress), goal: goalsStore.goals.weeklyGoal, size: 84)
-                .frame(maxWidth: .infinity)
-        }
-        .sheet(isPresented: $editing) {
-            WeeklyGoalSheet(progress: progress)
+            HStack(spacing: Space.loose) {
+                if editing { GoalStepper(by: -1).transition(.opacity) }
+                GoalRing(done: Activity.practiceThisWeek(progress), goal: goalsStore.goals.weeklyGoal, size: 84)
+                if editing { GoalStepper(by: 1).transition(.opacity) }
+            }
+            .frame(maxWidth: .infinity)
+            .sensoryFeedback(.selection, trigger: goalsStore.goals.weeklyGoal)
         }
     }
 }
@@ -358,9 +391,6 @@ private struct WeeklyGoalSheet: View {
     let progress: Progress.State
 
     @Environment(GoalsStore.self) private var goalsStore
-    @Environment(RoleStore.self) private var roles
-    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
-    @Environment(\.content) private var catalog
     @Environment(\.dismiss) private var dismiss
     /// The header's and the content's heights, so the sheet is as tall as what it holds.
     @State private var header: CGFloat = 62
@@ -369,16 +399,15 @@ private struct WeeklyGoalSheet: View {
     var body: some View {
         let goal = goalsStore.goals.weeklyGoal
         let done = Activity.practiceThisWeek(progress)
-        let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: goal) ?? 0
         VStack(spacing: 0) {
             SheetHeader("Weekly goal") { dismiss() }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { header = $0 }
             ScrollView {
                 VStack(spacing: Space.loose) {
                     HStack(spacing: Space.loose) {
-                        stepper(-1, disabled: at <= 0)
+                        GoalStepper(by: -1)
                         GoalRing(done: done, goal: goal)
-                        stepper(1, disabled: at >= GoalsStore.WEEKLY_GOALS.count - 1)
+                        GoalStepper(by: 1)
                     }
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     // The week, day by day, under the ring.
@@ -396,11 +425,23 @@ private struct WeeklyGoalSheet: View {
         .sensoryFeedback(.selection, trigger: goal)
         .sensoryFeedback(.success, trigger: done >= goal) { was, now in !was && now }
     }
+}
 
-    /// A round − or +: steps the goal and saves it at once.
-    private func stepper(_ by: Int, disabled: Bool) -> some View {
+/// A round − or +: steps the weekly goal (5 to 50) and saves it at once. The goal's sheet and its
+/// Home card share it.
+struct GoalStepper: View {
+    let by: Int
+
+    @Environment(GoalsStore.self) private var goalsStore
+    @Environment(RoleStore.self) private var roles
+    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
+    @Environment(\.content) private var catalog
+
+    var body: some View {
+        let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: goalsStore.goals.weeklyGoal) ?? 0
+        let disabled = !GoalsStore.WEEKLY_GOALS.indices.contains(at + by)
         Button {
-            step(by)
+            step()
         } label: {
             Image(icon: by < 0 ? "lucide.minus" : "lucide.plus")
                 .font(.system(size: 18, weight: .semibold))
@@ -415,7 +456,7 @@ private struct WeeklyGoalSheet: View {
         .accessibilityLabel(by < 0 ? "Lower weekly goal" : "Raise weekly goal")
     }
 
-    private func step(_ by: Int) {
+    private func step() {
         let was = goalsStore.goals
         guard let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: was.weeklyGoal),
               GoalsStore.WEEKLY_GOALS.indices.contains(at + by) else { return }
