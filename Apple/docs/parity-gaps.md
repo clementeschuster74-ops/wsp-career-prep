@@ -45,15 +45,14 @@ After shots: `native-shots-2026-11-21/after/iphone/`. Checked in one iPhone simu
 
 | Screen | Status |
 |---|---|
-| Home | Matched (rows 1 to 8 above). Open: the web's fire art for the streak, the "⋯" data menu on the level row, topic icons on This week's rows, editing the weekly goal inside its card. Row 9 kept (the real streak). |
+| Home | Matched (rows 1 to 8 above), checked again on 2026-11-21 against a 375-wide capture of the web (`native-shots-2026-11-21/web-home`): By topic rows (15 pt medium names, taller rows, hairlines ending with the words), Achievements (count on one line, three locked emblems and the next one ringed) and the plus on Coming up were off and are fixed. Done since: the web's fire art, the "⋯" data menu, the weekly goal edited in its card. Open: topic icons on This week's rows. Row 9 kept (the real streak). |
 | Log-in | Matched. Sign up removed: the web has none. |
 | Questions | Matched: title, role picker, topic as a field, logo in the bar. |
 | Path | Matched: title row with the role picker. |
 | Applications | Matched: centred title and program pills. The list stays (phone adaptation). |
 | Paper LBO | Left as is: the one-screen layout was asked for on 2026-10-16; the web's stacked layout needs scrolling to reach Check answer. |
-| Setup | Waiting for a decision: the web's three steps, or the onboarding approved on 2026-10-31. |
-| AI Coach | Waiting for a decision: the web's title, role picker and left-aligned heading, or the ChatGPT-style screen asked for earlier. |
+| Setup | Matched: the web's three short steps (name, role, date), then Go to Home. |
+| AI Coach | Kept as the ChatGPT-style screen (decided 2026-11-21); behaviour borrowed from ChatGPT is listed in `chat-reference.md`. |
 | Study sessions, Mock interviews | Kept: the title in the system bar with Back. |
 
-The web's headings use Nunito; the app uses the system's rounded heavy face (`Font.display`) until
-Nunito is bundled.
+The web's headings use Nunito, bundled in the app (`Font.display`).
