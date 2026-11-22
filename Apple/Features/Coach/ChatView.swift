@@ -832,6 +832,25 @@ struct ChatView: View {
     private var empty: Bool { model.messages.isEmpty && !model.replying }
 
     private var conversation: some View {
+        ScrollViewReader { proxy in
+            conversationScroll
+                .onChange(of: pinned) { _, id in
+                    guard id != nil else { return }
+                    // Once the exchange is laid out a screen tall, its message goes to the top.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(50))
+                        withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                            proxy.scrollTo(Self.exchange, anchor: .top)
+                        }
+                    }
+                }
+        }
+    }
+
+    /// The exchange being answered, for scrolling its message to the top.
+    private static let exchange = "exchange"
+
+    private var conversationScroll: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
                 if let notice = model.notice {
@@ -867,13 +886,10 @@ struct ChatView: View {
                         endRow(end)
                     }
                 }
-                // Clear of the bar's soft edge when scrolled to the top.
-                .padding(.top, pinned == nil ? 0 : 20)
-                .frame(maxWidth: .infinity, minHeight: pinned == nil ? nil : max(0, viewport - 52), alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: pinned == nil ? nil : max(0, viewport - 32), alignment: .topLeading)
                 .id(Self.exchange)
                 }
             }
-            .scrollTargetLayout()
             .motion(Motion.reveal, value: model.messages.count)
             .frame(maxWidth: 820)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
@@ -950,17 +966,7 @@ struct ChatView: View {
     private func pin() {
         guard model.replying, let id = model.messages.last(where: { $0.role == .user })?.id, pinned != id else { return }
         pinned = id
-        // Once the exchange is a screen tall, its end is the message at the top.
-        Task {
-            try? await Task.sleep(for: .milliseconds(50))
-            withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
-                position.scrollTo(id: Self.exchange, anchor: .top)
-            }
-        }
     }
-
-    /// The exchange being answered, for scrolling its message to the top.
-    private static let exchange = "exchange"
 
     private var jumpToLatest: some View {
         Button {
