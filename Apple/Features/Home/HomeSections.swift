@@ -335,100 +335,54 @@ struct PickUpSection: View {
 
 // MARK: - Achievements
 
-/// Achievements (Achievements.tsx `AchievementsCard`): how many are earned, the latest three as
-/// emblems (before any, the first three to earn, greyed), and under a hairline the one you're
-/// nearest with how far along it is (or the next first to earn, by name). View all opens every
-/// achievement. The last tile of the page.
+/// Achievements (Achievements.tsx `AchievementsCard`): how many are earned, then the latest three
+/// as emblems (before any, the first ones to earn, greyed with a lock) and the one to earn next,
+/// ringed in cyan with its own icon, centred. View all opens every achievement. The last tile of
+/// the page.
 struct AchievementsSection: View {
     let badges: [Badges.Status]
 
     @Environment(Router.self) private var router
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let earned = badges.filter(\.earned).count
         let card = HomeRules.achievementsCard(badges)
-        // At accessibility sizes the count goes over the emblems, which keep the card's width.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.snug))
-            : AnyLayout(HStackLayout(spacing: Space.tight))
         HomeTile("Achievements") {
             SectionLink(title: "View all") { router.open(.achievements) }
         } content: {
-            VStack(alignment: .leading, spacing: 0) {
-                layout {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(String(earned))
-                            .textStyle(.largeTitle)
-                            .contentTransition(.numericText())
-                            .foregroundStyle(.inkStrong)
-                        Text("of \(badges.count) earned")
-                            .textStyle(.callout)
-                            .foregroundStyle(.muted)
-                    }
+            VStack(alignment: .leading, spacing: Space.snug) {
+                // The web's 30 px count and 16 px "of 26" on one line.
+                (Text(String(earned)).font(.display(.title)).foregroundStyle(.inkStrong)
+                    + Text(" of \(badges.count)").font(.inter(.regular, size: 16, relativeTo: .body)).foregroundStyle(.cardBody))
                     .monospacedDigit()
-                    .fixedSize()
-                    .accessibilityElement(children: .ignore)
+                    .contentTransition(.numericText())
                     .accessibilityLabel("\(earned) of \(badges.count) earned")
-                    if !card.shown.isEmpty {
-                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                        // 16 pt between the emblems where they fit, 8 in the narrow iPad rail.
-                        ViewThatFits(in: .horizontal) {
-                            emblems(card.shown, spacing: Space.base)
-                            emblems(card.shown, spacing: Space.tight)
-                        }
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel(earned > 0 ? "Latest earned" : "First to earn")
+                if !card.shown.isEmpty {
+                    // 8 pt apart, as the web's grid; closer where four don't fit.
+                    ViewThatFits(in: .horizontal) {
+                        emblems(card, spacing: Space.tight)
+                        emblems(card, spacing: Space.hair)
                     }
-                }
-                if let next = card.next {
-                    nextRow(next.badge) {
-                        HStack(alignment: .firstTextBaseline, spacing: Space.tight) {
-                            Text(verbatim: next.badge.name)
-                                .textStyle(.title)
-                                .foregroundStyle(.inkStrong)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Text("\(next.badge.have ?? 0) of \(next.badge.need ?? 0)")
-                                .textStyle(.callout)
-                                .monospacedDigit()
-                                .foregroundStyle(.muted)
-                        }
-                        Bar(value: next.part, height: 6)
-                            .padding(.top, Space.tight)
-                    }
-                } else if let first = card.first {
-                    nextRow(first) {
-                        Text(verbatim: first.name)
-                            .textStyle(.title)
-                            .foregroundStyle(.inkStrong)
-                    }
-                    .accessibilityHint(first.detail)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(earned > 0 ? (card.target == nil ? "Latest earned" : "Latest earned and next") : "First to earn")
                 }
             }
         }
     }
 
-    /// The latest emblems in a row.
-    private func emblems(_ shown: [Badges.Status], spacing: CGFloat) -> some View {
+    /// The emblems in a row; the next to earn says so, with how far along it is.
+    private func emblems(_ card: (shown: [Badges.Status], target: Badges.Status?), spacing: CGFloat) -> some View {
         HStack(spacing: spacing) {
-            ForEach(shown) { b in
-                BadgeEmblem(id: b.id, kind: b.kind, earned: b.earned, size: 52)
+            ForEach(card.shown) { b in
+                let next = b.id == card.target?.id
+                let label = next ? "Next: \(b.name)" + (b.need.map { ", \(min(b.have ?? 0, $0)) of \($0)" } ?? "") : b.name
+                BadgeEmblem(id: b.id, kind: b.kind, earned: b.earned, next: next, size: 52)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(b.name)
-                    .help(b.name)
+                    .accessibilityLabel(label)
+                    .help(label)
             }
         }
-    }
-
-    /// The badge to earn next, under a hairline, with what's said about it.
-    private func nextRow(_ b: Badges.Status, @ViewBuilder words: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) { words() }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, Space.base)
-            .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1) }
-            .padding(.top, Space.base)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Next: \(b.name)")
     }
 }
 
