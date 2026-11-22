@@ -144,7 +144,37 @@ struct ThisWeekTile: View {
         let title: String
         let detail: String?
         let done: Bool
+        var icon: (name: String, tint: Color)?
         let open: @MainActor (Router, Catalog) -> Void
+    }
+
+    /// Each study session's topic as a small colourful icon (HomeTiles.tsx `TOPIC`).
+    private static let topicIcons: [String: (name: String, tint: Color)] = [
+        "Accounting": ("receipt", .accentViolet),
+        "EV / Equity Value / Capital Structure": ("scales", .accentTeal),
+        "Valuation": ("chart-bar", .accentAmber),
+        "M&A": ("handshake", .accentPink),
+        "LBO / Sponsors": ("bank", .accentBlue),
+        "Financial Modeling / Excel Logic": ("table", .accentPurple),
+        "Corporate Finance / Markets": ("chart-line-up", .accentCyan),
+        "Brainteasers": ("puzzle-piece", .accentFuchsia),
+        "Industry / Deal Judgment": ("factory", .accentOrange),
+        "Behavioral / Practical Judgment": ("identification-card", .accentIndigo),
+    ]
+
+    /// What leads a row: a green tick once done, otherwise its kind's icon in Phosphor's duotone
+    /// (the outline in the tint over the same at 20%). Decorative: the row's words say the kind.
+    @ViewBuilder private func lead(_ row: Row) -> some View {
+        if row.done {
+            Image(icon: "lucide.check")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.surface)
+                .frame(width: 22, height: 22)
+                .background(.progress, in: .circle)
+                .accessibilityHidden(true)
+        } else if let icon = row.icon {
+            DuotoneIcon(icon.name, fill: icon.tint.opacity(0.2), outline: icon.tint, size: 30, scales: false)
+        }
     }
 
     var body: some View {
@@ -170,6 +200,7 @@ struct ThisWeekTile: View {
                         HomeRow(title: row.title, action: { row.open(router, catalog) }) {
                             if row.done { Text("Done") } else if let detail = row.detail { Text(detail) }
                         }
+                        .leading(lead(row))
                         .strikethrough(row.done)
                         .opacity(row.done ? 0.6 : 1)
                     }
@@ -203,16 +234,17 @@ struct ThisWeekTile: View {
         }
         var rows: [Row] = items.filter { $0.kind == .session }.map { x in
             let title = Sessions.findLesson(x.id, in: catalog)?.lesson.title ?? Plan.itemTitle(x, in: catalog)
-            return Row(id: x.id, title: title, detail: "Study session", done: x.done, open: address(x).open)
+            let found = Sessions.findLesson(x.id, in: catalog)
+            return Row(id: x.id, title: title, detail: "Study session", done: x.done, icon: found.flatMap { Self.topicIcons[$0.chapter] }, open: address(x).open)
         }
         if !questions.isEmpty {
             let numbers = (left.isEmpty ? questions : left).map(\.id)
-            rows.append(Row(id: "questions", title: practice, detail: nil, done: left.isEmpty) { router, catalog in
+            rows.append(Row(id: "questions", title: practice, detail: nil, done: left.isEmpty, icon: ("play-circle", .accentCyan)) { router, catalog in
                 CoachMode.openMockList(practice, numbers, in: catalog, router: router)
             })
         }
         rows += items.filter { $0.kind == .mock }.map { x in
-            Row(id: x.id, title: Plan.itemTitle(x, in: catalog), detail: "Mock interview", done: x.done, open: address(x).open)
+            Row(id: x.id, title: Plan.itemTitle(x, in: catalog), detail: "Mock interview", done: x.done, icon: ("lightning", .accentAmber), open: address(x).open)
         }
         return Array(rows.prefix(5))
     }

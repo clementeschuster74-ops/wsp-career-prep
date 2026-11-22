@@ -23,10 +23,23 @@ enum Token: String, CaseIterable, Sendable {
     case dateOpen = "date-open", onDateOpen = "on-date-open", dateSoon = "date-soon", onDateSoon = "on-date-soon"
     case gridHead = "grid-head", gridBand = "grid-band", onGrid = "on-grid"
     case pill, onPill = "on-pill", pillOn = "pill-on", onPillOn = "on-pill-on"
+    // The small colourful icons (HomeTiles.tsx `TOPIC`): the same in light and dark.
+    case accentCyan = "accent-cyan", accentAmber = "accent-amber", accentViolet = "accent-violet", accentBlue = "accent-blue", accentTeal = "accent-teal"
+    case accentPink = "accent-pink", accentFuchsia = "accent-fuchsia", accentOrange = "accent-orange", accentIndigo = "accent-indigo", accentPurple = "accent-purple"
 
     var hex: (light: UInt32, dark: UInt32) {
         switch self {
         case .page: (0xf6f8f9, 0x0b1424)
+        case .accentCyan: (0x06b6d4, 0x06b6d4)
+        case .accentAmber: (0xf59e0b, 0xf59e0b)
+        case .accentViolet: (0x8b5cf6, 0x8b5cf6)
+        case .accentBlue: (0x3b82f6, 0x3b82f6)
+        case .accentTeal: (0x14b8a6, 0x14b8a6)
+        case .accentPink: (0xec4899, 0xec4899)
+        case .accentFuchsia: (0xd946ef, 0xd946ef)
+        case .accentOrange: (0xf97316, 0xf97316)
+        case .accentIndigo: (0x6c8cff, 0x6c8cff)
+        case .accentPurple: (0xa855f7, 0xa855f7)
         case .surface: (0xffffff, 0x101c31)
         case .onInk: (0xffffff, 0x0b1424)
         case .sidebar: (0xffffff, 0x0d1729)
@@ -174,6 +187,16 @@ extension ShapeStyle where Self == Color {
     static var markSilverMid: Color { Color(.markSilverMid) }
     static var markSilverLo: Color { Color(.markSilverLo) }
     static var tierAlways: Color { Color(.tierAlways) }
+    static var accentCyan: Color { Color(.accentCyan) }
+    static var accentAmber: Color { Color(.accentAmber) }
+    static var accentViolet: Color { Color(.accentViolet) }
+    static var accentBlue: Color { Color(.accentBlue) }
+    static var accentTeal: Color { Color(.accentTeal) }
+    static var accentPink: Color { Color(.accentPink) }
+    static var accentFuchsia: Color { Color(.accentFuchsia) }
+    static var accentOrange: Color { Color(.accentOrange) }
+    static var accentIndigo: Color { Color(.accentIndigo) }
+    static var accentPurple: Color { Color(.accentPurple) }
     static var tierUsually: Color { Color(.tierUsually) }
     static var levelEasy: Color { Color(.levelEasy) }
     static var levelMedium: Color { Color(.levelMedium) }
