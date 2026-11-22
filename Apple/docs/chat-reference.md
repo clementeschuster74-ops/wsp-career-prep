@@ -73,3 +73,9 @@ Nothing from the account's own chats is recorded here.
 ## Not ported (no backend, so no fake buttons)
 
 Model picker, image creation, web search, projects, deep research, camera, sketch, photo upload.
+
+## Ported after the first pass
+
+- A sent message goes to the top of the screen and the reply writes itself under it; the page no
+  longer follows the reply down, and the round "down" button shows as soon as the reply runs past
+  the screen (ChatView `pinned`). An old chat still opens at its end.
