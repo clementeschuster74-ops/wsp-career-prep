@@ -15,7 +15,7 @@ struct ByTopic: View {
 
     var body: some View {
         HomeTile("By topic", rows: true) {
-            HomeRowGroup {
+            HomeRowGroup(trailing: Space.base) {
                 ForEach(topics, id: \.topic) { grade in
                     TopicRow(grade: grade, progress: progress)
                 }
@@ -66,7 +66,8 @@ private struct TopicRow: View {
             }
         }
         .padding(.horizontal, Space.base)
-        .padding(.vertical, Space.snug)
+        // The web's rows: 73 px tall for a one-line name.
+        .padding(.vertical, 20)
         // The name is the row's link, stretched over it; the next step sits above it.
         .contentShape(.rect)
         .onTapGesture(perform: openTopic)
@@ -86,8 +87,9 @@ private struct TopicRow: View {
 
     private var name: some View {
         Button(action: openTopic) {
+            // The web's 15 px medium name (ReportCard.tsx `report-topic`).
             Text(verbatim: t.topic)
-                .textStyle(.title)
+                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

@@ -139,6 +139,8 @@ extension HomeRow where Trailing == EmptyView {
 /// when the rows lead with something, as Upcoming's dates).
 struct HomeRowGroup<Content: View>: View {
     var inset: CGFloat = Space.base
+    /// By topic's hairlines stop at the words' end too, as the web's.
+    var trailing: CGFloat = 0
     @ViewBuilder let content: Content
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -151,6 +153,7 @@ struct HomeRowGroup<Content: View>: View {
                         // At accessibility sizes the words start at 16.
                         Rectangle().fill(Color.cardBorder).frame(height: 1)
                             .padding(.leading, typeSize.isAccessibilitySize ? Space.base : inset)
+                            .padding(.trailing, trailing)
                     }
                     row
                 }
