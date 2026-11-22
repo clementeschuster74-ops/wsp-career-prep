@@ -283,15 +283,13 @@ struct HomeLevelRow: View {
             LevelSheet(report: report)
         }
         .sheet(isPresented: $data) {
-            VStack(spacing: 0) {
-                SheetHeader("Your data") { data = false }
-                ScrollView {
-                    ProgressActions()
-                        .padding(.horizontal, Space.gutter)
-                        .padding(.vertical, Space.loose)
-                }
-                .scrollBounceBehavior(.basedOnSize)
+            // The actions bring their own "Data" heading; the grabber closes the sheet.
+            ScrollView {
+                ProgressActions()
+                    .padding(.horizontal, Space.gutter)
+                    .padding(.vertical, Space.section)
             }
+            .scrollBounceBehavior(.basedOnSize)
             .background(.page)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
