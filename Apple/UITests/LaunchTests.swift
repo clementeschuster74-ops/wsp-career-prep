@@ -14,18 +14,15 @@ final class LaunchTests: XCTestCase {
         #endif
         app.launch()
 
-        let started = app.buttons["Get started"]
-        if started.waitForExistence(timeout: 10) {
-            started.tap()
-            let skip = app.buttons["Skip"]
-            XCTAssertTrue(skip.waitForExistence(timeout: 10))
+        // First run: the three setup questions, then Home.
+        let skip = app.buttons["Skip"]
+        if skip.waitForExistence(timeout: 10) {
             skip.tap()
             app.buttons["Continue"].tap()
             let noDate = app.buttons["Not sure yet"]
             XCTAssertTrue(noDate.waitForExistence(timeout: 10))
             noDate.tap()
-            app.buttons["Continue"].tap()
-            let home = app.buttons["Start preparing"]
+            let home = app.buttons["Go to Home"]
             XCTAssertTrue(home.waitForExistence(timeout: 10))
             home.tap()
         }

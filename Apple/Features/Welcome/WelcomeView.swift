@@ -7,18 +7,14 @@ import SwiftUI
 // W-02), or one whose setup was left unfinished (it restarts with the answers given so far chosen),
 // gets the onboarding; anyone who has used the app before gets a welcome back (W-16 to W-20).
 //
-// The onboarding (owner 2026-10-31: "a more premium intro page… a full on onboarding", after
-// Duolingo and Brilliant; the log-in waits for real accounts):
-// 1. The intro: three pages to swipe, each one of the Path page's illustrations asking its question
-//    in a bubble, a Display line and one sentence of what the app does, the page dots under them and
-//    Get started always in reach.
-// 2. Four questions, one a screen: a heading, the web's explainer under it (W-23) and the answer.
-//    The name (Skip), the role as six chunky cards with the role's always-asked count, the interview
-//    date on the system calendar (Not sure yet), and a weekly goal as four chunky cards. A progress
+// The onboarding (owner 2026-11-21: the web's three short steps, replacing the longer one of
+// 2026-10-31; the weekly goal starts at its default and is changed on Home):
+// 1. Three questions, one a screen, under the welcome's art: a heading, the web's explainer under
+//    it (W-23) and the answer. The name (Skip), the role as six chunky cards with the role's
+//    always-asked count, and the interview date on the system calendar (Not sure yet). A progress
 //    bar fills along the top beside Back.
-// 3. The plan: "You're set, {name}." over a card of the answers, then the five stages of the path to
-//    ready as the Path page's nodes, each with where it stands for the role, the first marked Start
-//    here. Start preparing goes to Home.
+// 2. "You're set, {name}." over a card of the answers, then the five stages of the path to ready
+//    as the Path page's nodes. Go to Home goes to Home.
 // The welcome back: the illustration of the stage the student is on, "Welcome back, {name}.", a card
 // of the name and the role (each opens its question in place), the interview and the path's five
 // nodes, then Let's go. Someone who never picked a role is asked for it first (W-18).
@@ -106,10 +102,10 @@ enum Welcome {
     /// The onboarding's questions, in order, then the plan. The questions are counted; the plan
     /// isn't.
     enum Step: Int, CaseIterable, Sendable {
-        case name, role, date, goal, done
+        case name, role, date, done
     }
 
-    static let ASKED = 4
+    static let ASKED = 3
     /// A name longer than this (in characters as people see them) steps the greeting down.
     static let LONG_NAME = 12
 
@@ -120,39 +116,6 @@ enum Welcome {
     static let ROLE_LINE = "It shapes your question list and your level. You can change it any time."
     static let DATE = "When is your interview?"
     static let DATE_LINE = "Home counts down to it, and the placement test plans your weeks around it."
-    static let GOAL = "Set a weekly goal"
-    static let GOAL_LINE = "Questions and concepts practiced, Sunday to Saturday. You can change it on Home."
-
-    /// An intro page: one of the Path page's illustrations (its bubble asks the question it asks
-    /// there, `PathArt.asks`), a line and what it means.
-    struct Page: Hashable, Sendable {
-        var art: String
-        var title: String
-        var line: String
-    }
-
-    /// The intro. No count: it would change once the bank loads.
-    static let pages = [
-        Page(art: "path-your-story", title: "Practice your interview out loud.",
-             line: "Every question comes with an ideal answer, from Wall Street Prep’s own curriculum."),
-        Page(art: "path-financial-analysis", title: "Know what gets asked.",
-             line: "Every question is rated by how often it comes up for your role, so the most asked come first."),
-        Page(art: "path-football-field", title: "See where you stand.",
-             line: "Each answer is scored on its key points, from Shaky to Nailed It. Mock interviews put it all together."),
-    ]
-
-    /// A weekly goal offered, one of `GoalsStore.WEEKLY_GOALS`, with its word.
-    struct Goal: Hashable, Sendable {
-        var count: Int
-        var name: String
-    }
-
-    static let GOALS = [
-        Goal(count: 10, name: "Light"),
-        Goal(count: 20, name: "Steady"),
-        Goal(count: 30, name: "Serious"),
-        Goal(count: 50, name: "Intense"),
-    ]
 
     /// The progress bar on each step: a fifth more each step, full on the plan.
     static func progress(_ step: Step) -> Double {
@@ -164,7 +127,7 @@ enum Welcome {
         catalog.tiers.values.filter { $0[role] == .always }.count
     }
 
-    /// Set when the intro's Get started is tapped, cleared by Start preparing: while it is there,
+    /// Set when setup opens, cleared by Go to Home: while it is there,
     /// setup was left unfinished and starts again (the role saves as it is chosen, the rest as the
     /// steps go, so what is saved can't tell).
     static let SETUP_KEY = "welcome-setup"
@@ -269,13 +232,6 @@ enum Welcome {
         learner.setLearner(LearnerStore.Learner(name: name, declined: name.isEmpty))
     }
 
-    /// A weekly goal chosen: saved as Home's stepper saves it.
-    @MainActor static func saveGoal(_ goal: Int, role: String, goals: GoalsStore, planner: Plan.Builder, in catalog: Catalog) {
-        var next = goals.goals
-        next.weeklyGoal = goal
-        planner.saveGoals(goals.goals, next, role, in: catalog)
-    }
-
     private static func localCalendar() -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
@@ -306,8 +262,8 @@ private struct WelcomeSetup: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// The intro's Get started leads into the questions; the first Back returns to it.
-    @State private var started = false
+    /// The web's setup has no intro: it opens on the first of its three questions.
+    @State private var started = true
     @State private var at = 0
     @State private var forward = true
     /// The name given (or "" when skipped), kept through Back.
@@ -327,13 +283,21 @@ private struct WelcomeSetup: View {
         WelcomeStage(centered: current == nil, page: page, forward: forward) {
             topBar
         } content: {
-            content
+            VStack(alignment: .leading, spacing: Space.loose) {
+                // The web's art over its three questions; it steps aside for the largest text.
+                if current != .done, !typeSize.isAccessibilitySize {
+                    WelcomeBanner()
+                }
+                content
+            }
         } actions: {
             actions
         }
         .environment(\.headingFocus, HeadingFocus(focus: $headed, page: page))
         // A name saved before setup was left carries over.
         .onAppear {
+            // Setup left midway comes back as setup (`Welcome.isNew`).
+            StoreFiles.defaults.set(true, forKey: Welcome.SETUP_KEY)
             guard name.isEmpty, draft.isEmpty else { return }
             name = learner.learner.name
             draft = name
@@ -345,7 +309,6 @@ private struct WelcomeSetup: View {
             case .name: focus = .name
             case .role: focus = .role(roles.role)
             case .date: focus = .date
-            case .goal: focus = .goal(goals.goals.weeklyGoal)
             }
         }
         // A selection haptic on each step forward, a success haptic on the plan; Back is silent.
@@ -358,7 +321,7 @@ private struct WelcomeSetup: View {
     @ViewBuilder private var content: some View {
         switch current {
         case nil:
-            IntroPager(pages: Welcome.pages)
+            EmptyView()
         case .name:
             Asking(title: Welcome.NAME, line: Welcome.NAME_LINE) {
                 NameField(draft: $draft, focus: $focus, submit: saveName)
@@ -370,12 +333,6 @@ private struct WelcomeSetup: View {
         case .date:
             Asking(title: Welcome.DATE, line: Welcome.DATE_LINE) {
                 DateCalendar(date: $date, focus: $focus)
-            }
-        case .goal:
-            Asking(title: Welcome.GOAL, line: Welcome.GOAL_LINE) {
-                GoalChoices(focus: $focus) { goal in
-                    Welcome.saveGoal(goal, role: roles.role, goals: goals, planner: planner, in: catalog)
-                }
             }
         case .done:
             PlanReveal(name: name)
@@ -411,7 +368,7 @@ private struct WelcomeSetup: View {
     @ViewBuilder private var actions: some View {
         switch current {
         case nil:
-            MainButton(title: "Get started", action: start).focused($focus, equals: .main)
+            EmptyView()
         case .name:
             MainButton(title: "Continue", enabled: !LearnerStore.cleanName(draft).isEmpty, action: saveName)
         case .role:
@@ -424,23 +381,14 @@ private struct WelcomeSetup: View {
         case .date:
             MainButton(title: "Continue", enabled: !date.isEmpty) { saveDate(date) }
                 .keyboardShortcut(.defaultAction)
-        case .goal:
-            MainButton(title: "Continue") { go(1) }
-                .keyboardShortcut(.defaultAction)
         case .done:
-            MainButton(title: "Start preparing") {
+            MainButton(title: "Go to Home") {
                 StoreFiles.defaults.removeObject(forKey: Welcome.SETUP_KEY)
                 onEnter()
             }
             .keyboardShortcut(.defaultAction)
             .focused($focus, equals: .main)
         }
-    }
-
-    private func start() {
-        StoreFiles.defaults.set(true, forKey: Welcome.SETUP_KEY)
-        forward = true
-        move { started = true }
     }
 
     /// Skip keeps what was typed in the field, so Back finds it.
@@ -468,7 +416,7 @@ private struct WelcomeSetup: View {
     private func go(_ by: Int) {
         let next = at + by
         forward = by > 0
-        guard next >= 0 else { return move { started = false } }
+        guard next >= 0 else { return }
         if next == Welcome.Step.date.rawValue { date = goals.goals.interviewDate ?? "" }
         move { at = next }
     }
@@ -476,126 +424,6 @@ private struct WelcomeSetup: View {
     /// Steps move over the navigation spring, or crossfade under Reduce Motion.
     private func move(_ change: () -> Void) {
         withAnimation(SheetMotion.resolved(Motion.navigation, reduceMotion), change)
-    }
-}
-
-/// The intro: three pages side by side to swipe, the page dots under them. Each page is one of the
-/// Path page's illustrations with the question it asks there in a bubble, a Display line and a
-/// sentence. Nothing turns the pages but the student.
-private struct IntroPager: View {
-    let pages: [Welcome.Page]
-    @State private var at: Int? = 0
-    @Environment(\.headingFocus) private var headingFocus
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.base) {
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(pages.indices, id: \.self) { i in
-                        IntroPage(page: pages[i])
-                            // One heading takes VoiceOver's focus: the first page's.
-                            .environment(\.headingFocus, i == 0 ? headingFocus : nil)
-                            .padding(.horizontal, Space.gutter)
-                            .containerRelativeFrame(.horizontal)
-                    }
-                }
-                .scrollTargetLayout()
-            }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $at)
-            .scrollIndicators(.hidden)
-            PageDots(count: pages.count, at: Binding(get: { at ?? 0 }, set: { at = $0 }))
-                .padding(.horizontal, Space.gutter)
-        }
-        // The pages run to the window's edges, so a swipe isn't cut at the gutter.
-        .padding(.horizontal, -Space.gutter)
-    }
-}
-
-private struct IntroPage: View {
-    let page: Welcome.Page
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                Image(page.art)
-                    .resizable()
-                    .scaledToFit()
-                    // About the picture's own size (2x art), so it stays sharp.
-                    .frame(maxWidth: .infinity, maxHeight: 200)
-                    .padding(.top, 40)
-                if let asks = PathArt.asks(page.art) {
-                    // The bubble hugs its words, up to two thirds of the page.
-                    HStack(spacing: 0) {
-                        AsksBubble(text: asks)
-                        Spacer(minLength: 120)
-                    }
-                }
-            }
-            .accessibilityHidden(true)
-            DisplayText(text: page.title)
-                .padding(.top, Space.loose)
-            Text(verbatim: page.line)
-                .textStyle(.body)
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, Space.snug)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// The question an illustration asks, as the Path page's bubble: Card Body words on Surface inside
-/// a 2 pt Card Border.
-private struct AsksBubble: View {
-    let text: String
-
-    var body: some View {
-        Text(verbatim: text)
-            .textStyle(.callout)
-            .foregroundStyle(.cardBody)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Color.surface, in: .rect(cornerRadius: Corner.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Corner.control, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 2))
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
-}
-
-/// Which page shows: the current one a Brand capsule, the others small dots. A tap goes to the next
-/// page (round to the first); VoiceOver adjusts it.
-private struct PageDots: View {
-    let count: Int
-    @Binding var at: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<count, id: \.self) { i in
-                Capsule()
-                    .fill(i == at ? Color.brand : .cardBorderHover)
-                    .frame(width: i == at ? 22 : 8, height: 8)
-            }
-        }
-        .frame(minHeight: 44)
-        .contentShape(.rect)
-        .onTapGesture { turn(to: (at + 1) % count) }
-        .animation(SheetMotion.resolved(Motion.control, reduceMotion), value: at)
-        .accessibilityElement()
-        .accessibilityLabel("Page")
-        .accessibilityValue("\(at + 1) of \(count)")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: turn(to: min(count - 1, at + 1))
-            case .decrement: turn(to: max(0, at - 1))
-            @unknown default: break
-            }
-        }
-    }
-
-    private func turn(to page: Int) {
-        withAnimation(SheetMotion.resolved(Motion.navigation, reduceMotion)) { at = page }
     }
 }
 
@@ -1015,45 +843,6 @@ private struct RoleChoices: View {
     }
 }
 
-/// Four weekly goals as chunky cards: the word, and how many a week. Choosing one saves it at once.
-private struct GoalChoices: View {
-    var focus: FocusState<WelcomeFocus?>.Binding
-    let choose: (Int) -> Void
-
-    @Environment(GoalsStore.self) private var goals
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let goal = goals.goals.weeklyGoal
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(spacing: Space.snug))
-        VStack(spacing: Space.tight) {
-            ForEach(Welcome.GOALS, id: \.count) { option in
-                let chosen = option.count == goal
-                Button { choose(option.count) } label: {
-                    layout {
-                        Text(verbatim: option.name)
-                            .textStyle(chosen ? .title : .bodyMedium)
-                            .foregroundStyle(chosen ? Color.brand : .inkStrong)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(verbatim: "\(option.count) a week")
-                            .textStyle(.callout)
-                            .monospacedDigit()
-                            .foregroundStyle(chosen ? Color.brand : .muted)
-                    }
-                }
-                .buttonStyle(ChoiceStyle(chosen: chosen))
-                .focused(focus, equals: .goal(option.count))
-                .accessibilityAddTraits(chosen ? .isSelected : [])
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Welcome.GOAL)
-        .sensoryFeedback(.selection, trigger: goal)
-    }
-}
-
 /// A chunky choice (Duolingo's): Surface inside a 2 pt Card Border on a Card Border lip, sinking
 /// onto it while pressed; chosen, Brand Soft inside a Brand border on a Brand lip.
 private struct ChoiceStyle: ButtonStyle {
@@ -1244,7 +1033,7 @@ private struct TermRow: View {
 
 /// What can hold focus on the welcome.
 private enum WelcomeFocus: Hashable {
-    case main, name, date, role(String), goal(Int), changeRole, changeName
+    case main, name, date, role(String), changeRole, changeName
 }
 
 /// Under Reduce Motion every move is a 150 ms crossfade.

@@ -222,32 +222,12 @@ struct WelcomeViewTests {
 
     // MARK: The onboarding (2026-10-31)
 
-    /// The intro's three pages: each picture asks its Path question, and no line holds a count
-    /// that would change once the bank loads.
-    @Test func introPages() {
-        let pages = Welcome.pages
-        #expect(pages.count == 3)
-        #expect(pages.allSatisfy { PathArt.asks($0.art) != nil })
-        #expect(pages.allSatisfy { !$0.line.contains { $0.isNumber } })
-    }
-
-    /// Four questions, then the plan: the bar fills a fifth a step; the goals offered are the
-    /// stepper's, the default among them.
-    @Test func questionsAndGoals() {
+    /// Three questions, then "You're set": the bar fills a quarter a step.
+    @Test func threeQuestions() {
+        #expect(Welcome.Step.allCases == [.name, .role, .date, .done])
         #expect(Welcome.Step.allCases.count == Welcome.ASKED + 1)
-        #expect(Welcome.progress(.name) == 0.2)
+        #expect(Welcome.progress(.name) == 0.25)
         #expect(Welcome.progress(.done) == 1)
-        #expect(Welcome.GOALS.allSatisfy { GoalsStore.WEEKLY_GOALS.contains($0.count) })
-        #expect(Welcome.GOALS.contains { $0.count == GoalsStore.DEFAULT.weeklyGoal })
-    }
-
-    /// The goal step saves the weekly goal and nothing else.
-    @Test @MainActor func goalSaves() {
-        let goals = GoalsStore(defaults: nil)
-        let planner = Plan.Builder(progress: ProgressStore(fileURL: nil), goals: goals, client: .shared)
-        Welcome.saveGoal(30, role: "Investment Banking", goals: goals, planner: planner, in: .empty)
-        #expect(goals.goals.weeklyGoal == 30)
-        #expect(goals.goals.interviewDate == nil)
     }
 
     /// The plan's interview: the day and how soon, just the day once passed.
