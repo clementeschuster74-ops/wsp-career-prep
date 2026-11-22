@@ -32,8 +32,13 @@ final class LaunchTests: XCTestCase {
         add(shot)
 
         let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch
-        // iPad and Mac rows end in an Open question button; an iPhone row opens on a tap.
-        (open.waitForExistence(timeout: 5) ? open : app.cells.firstMatch).tap()
+        // iPad and Mac rows end in an Open question button; an iPhone row shows it under its answer.
+        if !open.waitForExistence(timeout: 5) {
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Walk me through the three financial'")).firstMatch.tap()
+        }
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "No way to open the question showed.")
+        // By its place on screen: the tab bar's container makes XCTest call the link not hittable.
+        open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let opened = app.buttons["Reveal answer"].waitForExistence(timeout: 10)
         let end = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         end.name = "Question"
