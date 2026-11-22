@@ -72,10 +72,10 @@ PHOSPHOR = [
     "Coins", "Compass", "Crosshair", "CurrencyDollar", "Diamond", "DiceFive", "Drop", "Equals",
     "Factory", "FastForward", "FileText", "Files", "FirstAidKit", "Flame", "FlowArrow", "Function", "GasPump",
     "Gauge", "Gavel", "Gear", "GridFour", "Handshake", "Hourglass", "HourglassMedium", "HouseLine",
-    "Infinity", "Lightbulb", "Link", "ListBullets", "MagnifyingGlass", "MapTrifold", "Megaphone",
-    "Money", "Notebook", "Package", "PaintBrush", "Percent", "Receipt", "RocketLaunch", "Ruler",
+    "IdentificationCard", "Infinity", "Lightbulb", "Lightning", "Link", "ListBullets", "MagnifyingGlass", "MapTrifold", "Megaphone",
+    "Money", "Notebook", "Package", "PaintBrush", "Percent", "PlayCircle", "PuzzlePiece", "Receipt", "RocketLaunch", "Ruler",
     "Scales", "Shapes", "ShieldCheck", "ShieldWarning", "ShoppingCart", "SignOut", "Signature",
-    "SlidersHorizontal", "Stack", "Storefront", "Strategy", "Target", "TreeStructure", "TrendDown",
+    "SlidersHorizontal", "Stack", "Storefront", "Strategy", "Table", "Target", "TreeStructure", "TrendDown",
     "Trophy", "User", "UserCheck", "UsersThree", "WarningCircle", "Warning", "Waveform", "Wrench",
 ]
 # Phosphor's fill weight, without a twin: the lesson status icons (CurriculumSections.tsx StatusIcon).

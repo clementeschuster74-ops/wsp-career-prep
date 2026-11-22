@@ -65,6 +65,8 @@ struct HomeRow<Meta: View, Trailing: View>: View {
     let meta: Meta
     let trailing: Trailing
     let action: () -> Void
+    /// What leads the row, in a 32 pt column (This week's kind icons); most rows are words only.
+    private var leading: AnyView?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -94,16 +96,25 @@ struct HomeRow<Meta: View, Trailing: View>: View {
     /// The words, then what comes at the end and the chevron, in a line.
     private var inline: some View {
         HStack(spacing: Space.tight) {
+            leading
             words.frame(maxWidth: .infinity, alignment: .leading)
             trailing
             HomeChevron()
         }
     }
 
+    /// The row with `icon` before its words.
+    func leading(_ icon: some View) -> Self {
+        var row = self
+        row.leading = AnyView(icon.frame(width: 32))
+        return row
+    }
+
     /// At accessibility sizes the words get the row's whole width, so no word breaks: the chevron
     /// ends a line under them (with the end's words, when it has any), and the row grows taller.
     private var stacked: some View {
         VStack(alignment: .leading, spacing: Space.tight) {
+            leading
             words
             HStack(spacing: Space.tight) {
                 trailing
