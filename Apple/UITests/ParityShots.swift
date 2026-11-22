@@ -70,7 +70,7 @@ final class ParityShots: XCTestCase {
     /// Walks the welcome as a new student who skips their name and date, keeping a shot of each step.
     @MainActor
     static func enter(_ app: XCUIApplication, shot: (String) -> Void = { _ in }) {
-        let steps = ["Log in", "Get started", "Skip", "Not sure yet", "Start preparing", "Continue"]
+        let steps = ["Log in", "Skip", "Not sure yet", "Go to Home", "Continue"]
         let lets = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Let'")).firstMatch
         _ = app.buttons.firstMatch.waitForExistence(timeout: 30)
         for step in 0..<12 {
