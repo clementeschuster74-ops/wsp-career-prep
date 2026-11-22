@@ -37,10 +37,19 @@ struct UpcomingSection: View {
         let all = UpcomingRules.banks(tracker.applications)
         let listed = all.filter { !($0.interviewing != nil && !goals.bank.isEmpty && UpcomingRules.firmKey($0.firm) == UpcomingRules.firmKey(goals.bank)) }
         HomeTile("Coming up", rows: true) {
-            SectionLink(title: "Add") {
-                // With no interview yet, Add starts with one (owner, 2026-11-08: one Add, less text).
+            // The web's plus at the card's top right, like Weekly goal's pencil (Upcoming.tsx).
+            Button {
+                // With no interview yet, it starts with one (owner, 2026-11-08: one Add, less text).
                 form = UpcomingRules.Draft(kind: goals.interviewDate == nil ? .interview : .closes, firm: "", date: "")
+            } label: {
+                Image(icon: "lucide.plus")
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(.iconMuted)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
             }
+            .buttonStyle(.plain)
+            .padding(.trailing, -12)
             .accessibilityLabel("Add a date")
         } content: {
             // The hairlines start at the names, which sit under their tiles at accessibility sizes.
