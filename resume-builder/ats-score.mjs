@@ -67,10 +67,93 @@ const PLURALS = {
   transaction: 'deals',
 }
 
+// The banker's read is four fifths of the Resume score, and each point it takes is a finding. Some repeat a check
+// that already has a row, in the banker's words: a finding is listed unless one of these rules is flagged. The
+// rest (an empty page bottom, a misspelling, uneven roles, skills no bullet backs) are only the banker's.
+const BANKER_SAME_AS = {
+  results: ['no-result'],
+  'action-verbs': ['weak-opener', 'weak-opening'],
+  'first-person': ['first-person'],
+  'bullet-shape': ['long-bullet'],
+  'bullet-count': ['experience-bullet-count', 'missing-experience-bullets'],
+  'no-bullets': ['missing-experience-bullets'],
+  'no-experience': ['missing-experience-section'],
+  'no-education': ['missing-education-section'],
+  'summary-section': ['profile-section', 'summary-fluff'],
+  references: ['references-line'],
+  'personal-details': ['personal-details'],
+  'one-page': ['two-page-resume', 'page-overflow'],
+  'unplaced-text': ['unplaced-import-content'],
+  placeholder: ['placeholder-content'],
+  'year-only': ['year-only-date'],
+  'casual-date': ['informal-present', 'two-digit-year'],
+  'date-order': ['date-order'],
+  'bullet-punctuation': ['mixed-bullet-terminal-punctuation'],
+  'location-format': ['location-format'],
+  'skills-stuffing': ['skills-stuffing'],
+  'half-line': ['bullet-right-edge'],
+  'technical-skills': ['missing-skills'],
+}
+// Contact findings are the contact checks' own, and the read-back is the ATS rows: always listed already.
+const BANKER_RESTATES = /^(?:no|bad)-(?:contact|name|email|phone|location|linkedin)$|^read-back$/
+// A row names the thing to do and opens for the banker's sentence. A finding with no name here (a misspelling
+// names its own word) is titled by its first sentence.
+const BANKER_TITLES = {
+  'page-fill': 'Fill the page',
+  'uneven-roles': 'Even out your roles',
+  'unbacked-skills': 'Show your skills in your experience',
+  'half-line': 'End bullets on a full line',
+  results: 'Show the scale or result of your work',
+  'action-verbs': 'Open with what you did',
+  'bullet-count': 'Balance the bullets under each role',
+  school: 'Add your school',
+  degree: 'Name your degree',
+  'degree-abbreviation': 'Spell out your degree',
+  'graduation-date': 'Add your graduation date',
+  coursework: 'Add relevant coursework',
+  'education-first': 'Move Education to the top',
+  'high-school': 'Remove high school',
+  'casual-heading': 'Use a standard heading',
+  'nonstandard-heading': 'Use a standard heading',
+  'heading-case': 'Match your other headings',
+  'interests-section': 'Fold interests into Skills & Interests',
+  'coursework-section': 'Move coursework under your school',
+  'long-coursework': 'Shorten the coursework line',
+  'section-order': 'Reorder your sections',
+  'empty-section': 'Fill or remove the empty section',
+  'email-handle': 'Use a professional email',
+  'street-address': 'Show only your city and state',
+  'date-format': 'Use one date format',
+  'lowercase-start': 'Start with a capital letter',
+  'all-caps': 'Use sentence case',
+  'double-space': 'Remove the double space',
+  'stray-character': 'Remove the stray character',
+  'role-location': 'Add the role’s location',
+  tense: 'Use the past tense',
+  interests: 'Add specific interests',
+  'soft-skills': 'Cut soft skills',
+  'technical-skills': 'Add your tools',
+}
+// A date the ATS rows already call unreadable, missing or reversed.
+const BANKER_DATE = ['undated', 'reversed-dates']
+
+// A finding's first sentence and the rest. A full stop inside “quoted” text (an employer's “Hart & Co.”) ends nothing.
+function firstSentence(text) {
+  let quoted = 0
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '“') quoted += 1
+    else if (text[i] === '”') quoted -= 1
+    else if (!quoted && /[.!?]/.test(text[i]) && /^\s+[A-Z“]/.test(text.slice(i + 1)))
+      return [text.slice(0, i), text.slice(i + 1).trim()]
+  }
+  return [text.replace(/\.$/, ''), '']
+}
+
 // The resume checks one section at a time: every visible section in page order, then Whole page for what
 // belongs to no section. Each issue row is one rule (or one ATS read-back miss, or one AI finding) in that
 // section, with how many places it applies to and the first place for Resolve; `fixId` matches scoreFindings
-// ids. review is the current AI quality review, or nothing.
+// ids. The banker's findings that cost points and have no row yet follow, each in the section it names. review is
+// the current AI quality review, or nothing.
 export function sectionChecks(resume, analysis, review) {
   const home = new Map()
   const types = new Map()
@@ -119,8 +202,12 @@ export function sectionChecks(resume, analysis, review) {
   ;(analysis?.ats?.fields || []).forEach((field, index) => {
     const step = stepOf(field.nodeId)
     if (field.ok === false) missed.add(step)
+    // One row when a rule already covers it (a contact detail, a heading, a date, anything missing). A name,
+    // title or text the resume holds that the PDF loses is its own problem, whatever else that field is flagged for.
+    const sameAsRule =
+      !field.expected || field.field === 'date' || ['contact', 'section'].includes(field.group)
     if (field.ok) read.set(step, [...(read.get(step) || []), field])
-    else if (!flagged.has(`${field.nodeId} ${field.field}`))
+    else if (!(sameAsRule && flagged.has(`${field.nodeId} ${field.field}`)))
       step.issues.push({
         issue: field.nodeId && field.field ? field : null,
         title:
@@ -137,6 +224,44 @@ export function sectionChecks(resume, analysis, review) {
         fixId: `ats-${index}`,
       })
   })
+  const rules = new Set((analysis?.issues || []).map((issue) => issue.rule))
+  const unreadDates = new Set(
+    (analysis?.ats?.fields || [])
+      .filter((field) => field.ok === false && field.field === 'date')
+      .map((field) => field.nodeId),
+  )
+  // Only while the resume is scored (ats): a tip costs nothing and is not a problem to fix.
+  for (const finding of analysis?.ats ? analysis.banker?.findings || [] : []) {
+    if (
+      finding.severity === 'tip' ||
+      BANKER_RESTATES.test(finding.rule) ||
+      (BANKER_SAME_AS[finding.rule] || []).some((rule) => rules.has(rule)) ||
+      (BANKER_DATE.includes(finding.rule) && unreadDates.has(finding.nodeId)) ||
+      // A misspelling the AI review also found is its row below, the one Fix with AI acts on.
+      (finding.rule === 'misspelling' &&
+        (review?.spelling || []).some(
+          (typo) =>
+            typo.nodeId === finding.nodeId &&
+            finding.problem.toLowerCase().includes(`“${typo.word.toLowerCase()}”`),
+        ))
+    )
+      continue
+    const problem = inFull(finding.problem)
+    const [title, why] = BANKER_TITLES[finding.rule]
+      ? [BANKER_TITLES[finding.rule], problem]
+      : firstSentence(problem)
+    stepOf(finding.nodeId).issues.push({
+      issue:
+        finding.nodeId && finding.field
+          ? { nodeId: finding.nodeId, field: finding.field, title }
+          : null,
+      title,
+      why,
+      tone: 'needs-work',
+      count: 1,
+      minor: finding.severity === 'minor',
+    })
+  }
   ;(review?.findings || []).forEach((item, index) =>
     stepOf(item.nodeId).issues.push({
       issue: item.nodeId && item.field ? item : null,
@@ -223,7 +348,7 @@ export function sectionStepMarkup(
     const resolve = row.issue ? resolveAction(row.issue) : ''
     const fix = row.fixId ? fixAction(row.fixId) : ''
     const more = resolve && fix ? fix : ''
-    const title = `<strong>${escapeHtml(row.title)}</strong>${row.count > 1 ? ` <span>· ${row.count} ${row.noun}</span>` : ''}`
+    const title = `<strong>${escapeHtml(row.title)}</strong>${row.count > 1 ? ` <span>${row.count} ${row.noun}</span>` : ''}`
     return `<li class="check-row" data-tone="${escapeHtml(row.tone)}">${ISSUE_ICON}${
       row.why || more
         ? `<details class="check-detail"><summary><span class="check-title">${title}</span></summary>${row.why ? `<p class="check-why">${escapeHtml(row.why)}</p>` : ''}${more ? `<div class="check-more-actions">${more}</div>` : ''}</details>`

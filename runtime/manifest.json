@@ -302,8 +302,8 @@
     },
     {
       "path": "resume/ats_score.py",
-      "sourceSha256": "66db9b31760bd3324f631bbf064d4fb441152e7a792e7fa0afcdf22e1274b58c",
-      "packagedSha256": "66db9b31760bd3324f631bbf064d4fb441152e7a792e7fa0afcdf22e1274b58c"
+      "sourceSha256": "6af9fed611a565790bab0f955245aae8fc97410a1ed094695968940cffaf48a1",
+      "packagedSha256": "6af9fed611a565790bab0f955245aae8fc97410a1ed094695968940cffaf48a1"
     },
     {
       "path": "resume/resume_import.py",
@@ -322,8 +322,8 @@
     },
     {
       "path": "resume/banker_score.py",
-      "sourceSha256": "9cbcd44d3a5b7d945a25621d13f9444196a94a8704c08c702c34c89a9689ced5",
-      "packagedSha256": "9cbcd44d3a5b7d945a25621d13f9444196a94a8704c08c702c34c89a9689ced5"
+      "sourceSha256": "2604f782b3445a1fc60b0e46da509e4fc3e8686bc85ff59da74f70647dabf47e",
+      "packagedSha256": "2604f782b3445a1fc60b0e46da509e4fc3e8686bc85ff59da74f70647dabf47e"
     },
     {
       "path": "resume/check-margin-fit.py",

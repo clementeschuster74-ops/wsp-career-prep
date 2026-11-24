@@ -75,9 +75,10 @@ FIN_ORG = re.compile(r"capital|partners|\bbank|credit union|securities|advisors|
                      r"|mckinsey|boston consulting|\bbcg\b|\bbain\b|deloitte|\bpwc\b|pricewaterhouse|ernst|\bkpmg\b|alvarez", re.I)
 FIN_CONCEPT = re.compile(r"\b(?:DCFs?|discounted cash flows?|LBOs?|leveraged buyouts?|M&A|mergers? (?:and|&) acquisitions|(?:trading )?comps|comparable compan(?:y|ies)"
                          r"|precedent transactions?|accretion(?:/dilution)?|merger models?|three-statement|3-statement|valuations?|financial model(?:s|ing|ling)?)\b", re.I)
-# A deal-led bullet ('Sell-side, $1.1B sale of …: built the model') opens with its action after the colon; a line that is
-# only the deal ('$2.3 billion sale of Larkspur Home Brands') names it and has no opener to judge.
-DEAL_LEAD = re.compile(r"^\s*(?:(?:sell|buy)-side\b|\$\s?[\d.,]+\s*(?:billion|million|bn|mm|[bmk])\b)[^:]*:\s*", re.I)
+# A deal-led bullet ('Sell-side, $1.1B sale of …: built the model', 'Debt financing, $650M term loan …: prepared the
+# lender presentation') opens with its action after the colon; a line that is only the deal ('$2.3 billion sale of
+# Larkspur Home Brands') names it and has no opener to judge.
+DEAL_LEAD = re.compile(r"^\s*(?:(?:sell|buy)-side\b|[^:$]*\$\s?[\d.,]+\s*(?:billion|million|bn|mm|[bmk])\b)[^:]*:\s*", re.I)
 DEAL_LINE = re.compile(r"^\s*\$\s?[\d.,]+\s*(?:billion|million|bn|mm|[bmk])\b", re.I)
 GENERIC_TITLE = re.compile(r"\b(?:intern|analyst|associate|assistant|trainee|fellow|extern|consultant)\b", re.I)
 SERVICE_TITLE = re.compile(r"server|waiter|waitress|cashier|barista|dishwasher|\bcook\b|busser|\bhost(?:ess)?\b|bartender|warehouse|clerk|attendant|sales associate"
@@ -94,9 +95,10 @@ ACTION = set("""accelerated achieved acquired advised allocated analyzed analyse
     orchestrated oversaw owned partnered performed pitched planned prepared presented priced processed produced programmed projected promoted proposed published
     quantified raised ran rebuilt recommended reconciled recruited redesigned reduced researched resolved restructured revamped reviewed saved scheduled screened
     secured set shaped simplified sized sold solved sourced spearheaded spread standardized streamlined structured summarized supervised surveyed synthesized taught
-    tested tracked trained translated tutored underwrote valued won wrote found cleaned""".split())
+    tested tracked trained translated tutored underwrote valued won wrote found cleaned added co-authored cross-sold fixed rewrote staffed""".split())
 IRREGULAR_PRESENT = {"build": "built", "lead": "led", "run": "ran", "write": "wrote", "grow": "grew", "win": "won", "drive": "drove", "sell": "sold",
-                     "teach": "taught", "oversee": "oversaw", "underwrite": "underwrote", "find": "found", "rebuild": "rebuilt"}
+                     "teach": "taught", "oversee": "oversaw", "underwrite": "underwrote", "find": "found", "rebuild": "rebuilt", "rewrite": "rewrote",
+                     "cross-sell": "cross-sold"}
 PRESENT = set(IRREGULAR_PRESENT) | {stem for past in ACTION if past.endswith("ed") for stem in
                                     (past[:-1], past[:-2], past[:-3] + "y" if past.endswith("ied") else "", past[:-3] if past[-3:-2] == past[-4:-3] else "") if stem}
 OFFICE = {"excel", "powerpoint", "word", "microsoft office", "office"}
@@ -296,7 +298,9 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
                 add("results", f"{len(bare)} of {_plural(total, 'bullet')} {_verb(len(bare), 'shows', 'show')} no number, scale or result. Add the deal size, a count, "
                     "the time saved or what your work led to, using only facts you can support.", bare[0]["id"], "text", 9 * min(1, SLOPE * len(bare) / total))
             first_person = {i["nodeId"] for i in issues.get("first-person", [])}
-            opening = lambda b: DEAL_LEAD.sub("", b["text"].strip())
+            # What a bullet opens with: its own first words, or what follows the deal it leads with.
+            opening = lambda b: (b["text"].strip() if _first_word(b["text"]) in ACTION | PRESENT or WEAK_OPENER.match(b["text"].strip())
+                                 else DEAL_LEAD.sub("", b["text"].strip()))
             weak = [b for _, b in bullets if not (DEAL_LINE.match(b["text"]) and not DEAL_LEAD.match(b["text"]))
                     and (WEAK_OPENER.match(opening(b)) or _first_word(opening(b)) not in ACTION | PRESENT)]
             duty = sum(bool(WEAK_OPENER.match(opening(b))) for b in weak)
@@ -468,7 +472,10 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
     if personal:
         email = personal.get("email", "").strip()
         handle = email.split("@")[0]
-        if email and "@" in email and (SLANG_HANDLE.search(handle) or len(re.findall(r"\d", handle)) >= 4):
+        # A run of digits reads as a casual address, but not a school's own ID (mq2187@columbia.edu) or a class year.
+        digits = "".join(re.findall(r"\d", handle))
+        own = re.search(r"\.edu$|\.ac\.[a-z]{2}$", email, re.I) or re.fullmatch(r"(?:19|20)\d\d", digits)
+        if email and "@" in email and (SLANG_HANDLE.search(handle) or len(digits) >= 4 and not own):
             add("email-handle", f"Use a professional email such as first.last@school.edu; “{email}” reads as casual.", personal["id"], "email")
         if STREET.search(personal.get("address", "")):
             add("street-address", "Show only your city and state, such as Cleveland, OH. A street address and ZIP code take space and aren't needed.",
@@ -633,7 +640,8 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         item["points"] = max(0, min(item["points"], cap - spent.get(item["rule"], 0)))
         spent[item["rule"]] = spent.get(item["rule"], 0) + item["points"]
         item["points"] = int(item["points"] + 0.5)
-    found = [item for item in found if item["points"] > 0 or item["severity"] in ("critical", "tip")]
+    # A misspelling past the rule's cap costs nothing more but is still one to fix: it stays in the list.
+    found = [item for item in found if item["points"] > 0 or item["severity"] in ("critical", "tip") or item["rule"] == "misspelling"]
     held = {item["nodeId"] for item in found if item["rule"] in HEADING_RULES}
     headings = [f"“{title(n)}”" for n in sections + groups if n["id"] in held]  # the note names them, so the student knows which to fix
     found.sort(key=lambda item: (SEVERITY[item["severity"]], -item["points"], item["id"]))

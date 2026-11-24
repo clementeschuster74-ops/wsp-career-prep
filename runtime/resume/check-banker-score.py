@@ -112,9 +112,15 @@ assert finding(three_bare, "results")["points"] > finding(one_bare, "results")["
 duty = finding(edited(set_field(FIRST_BULLET, "text", "Responsible for the DCF model for a $340 million sale")), "action-verbs")
 noun = finding(edited(set_field(FIRST_BULLET, "text", "DCF model for a $340 million sale")), "action-verbs")
 # A deal-led bullet opens with its action after the colon; a line that only names the deal has no opener to judge.
+# Any deal type leads the same way, and an opener the list knows (Rewrote, Co-authored) is an action.
 for deal in ("Sell-side, $1.1B sale of a practice management platform (closed March 2026): built the merger model",
+             "Debt financing, $650M term loan refinancing for a behavioral health provider: prepared the lender presentation",
+             "IPO, $300M listing of a software company: drafted the roadshow deck for 12 investor meetings",
+             "Rewrote the $340 million merger model in two cases: base and downside",
+             "Co-authored the 42-page memorandum for a $340 million sale",
              "$2.3 billion sale of Larkspur Home Brands to a strategic acquirer (closed March 2026)"):
     assert "action-verbs" not in {f["rule"] for f in edited(set_field(FIRST_BULLET, "text", deal))["findings"]}, deal
+assert finding(edited(set_field(FIRST_BULLET, "text", "Helped on the $340 million sale: built the model")), "action-verbs")  # the duty still leads
 assert finding(edited(set_field(FIRST_BULLET, "text", "Sell-side, $1.1B sale of a platform: helped with the model")), "action-verbs")
 assert "Responsible for" in duty["problem"] and duty["points"] > noun["points"], (duty, noun)  # a duty opener counts twice
 flags(set_field(FIRST_BULLET, "text", "I built a DCF for a $340 million sale"), "first-person", "experience", node_id=FIRST_BULLET)
@@ -188,6 +194,9 @@ no_email = flags(set_field(PERSONAL, "email", ""), "no-email", "polish", node_id
 assert no_email["ceiling"] == NAILED - 1 and no_email["score"] == NAILED - 1 and band(no_email["score"]) == "Almost There"
 flags(set_field(PERSONAL, "email", "avery.lin@example"), "bad-email", "polish")
 flags(set_field(PERSONAL, "email", "avery.money420@example.com"), "email-handle", "polish")
+flags(set_field(PERSONAL, "email", "averylin20481@example.com"), "email-handle", "polish")
+for own in ("al2187@columbia.edu", "avery.lin2028@example.com"):  # a school's own ID, a class year
+    assert "email-handle" not in {f["rule"] for f in edited(set_field(PERSONAL, "email", own))["findings"]}, own
 flags(set_field(PERSONAL, "phone", ""), "no-phone", "polish")
 flags(set_field(PERSONAL, "address", "12 Main St, New York, NY 10001"), "street-address", "polish")
 flags(set_field(PERSONAL, "website", ""), "no-linkedin", "polish")
@@ -243,7 +252,10 @@ for resume in (AVERY, DEMOS["demo-03-brandon-mills"], DEMOS["demo-14-riley-novak
 rows, rings = [], {}
 for resume_id, resume in DEMOS.items():
     rows.append((resume_id, GRADES[resume_id], run(resume, layout=True)))
-    rings[resume_id] = ring_score(run.ats, rows[-1][2])["score"]
+    ring = ring_score(run.ats, rows[-1][2])
+    rings[resume_id] = ring["score"]
+    # The ring's parts add up to its score, unless a ceiling holds it.
+    assert ring["note"] or sum(c["earned"] for c in ring["components"]) == ring["score"], (resume_id, ring["score"], ring["components"])
 print(f"{'resume':26} grade score band          top findings")
 for resume_id, grade, result in rows:
     print(f"{resume_id:26} {grade:>5} {result['score']:>5} {band(result['score']):13} " + " | ".join(f["rule"] for f in result["findings"][:3]))
@@ -306,6 +318,13 @@ def misspelled(resume):
     node(resume, FIRST_BULLET)["text"] = "Built a finacial model and a buisness plan for a $340 million sale"
 spelled = [f for f in edited(misspelled)["findings"] if f["rule"] == "misspelling"]
 assert len(spelled) == 1 and "“finacial”" in spelled[0]["problem"] and "“buisness”" in spelled[0]["problem"] and spelled[0]["points"] == 10, spelled
+
+# Misspellings past the rule's 10 points cost nothing more, but every one stays listed.
+def four_typos(resume):
+    for bullet, word in zip(node(resume, HARROW)["bullets"], ("managment", "buisness", "recieved", "acheived")):
+        bullet["text"] += f" for {word}"
+spelled = [f for f in edited(four_typos)["findings"] if f["rule"] == "misspelling"]
+assert len(spelled) == 4 and sum(f["points"] for f in spelled) == 10, spelled
 
 # Finance concepts listed under their own heading with no bullet behind them read as padding; shown in a bullet, they don't.
 deal_skills = lambda resume: resume["sections"].append(skills_section("Deal Skills", "DCF, LBO, M&A"))
