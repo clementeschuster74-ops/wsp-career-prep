@@ -38,6 +38,98 @@ try {
   /* Layout preferences are optional. */
 }
 
+// The score rings' gradient (Wall Street Prep's, as on Home's weekly goal ring): one definition for
+// every ring app.js draws. The rule lives here because a url(#…) in a stylesheet file points at that
+// file in some browsers, not at this page. The ring is turned a quarter, so x runs bottom to top.
+document.body.insertAdjacentHTML(
+  'beforeend',
+  `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="wsp-ring" gradientUnits="userSpaceOnUse" x1="37" y1="20" x2="3" y2="20"><stop offset="0" style="stop-color:var(--color-wsp-from)"/><stop offset="0.55" style="stop-color:var(--color-wsp-via)"/><stop offset="1" style="stop-color:var(--color-wsp-to)"/></linearGradient></defs></svg><style>.score-progress,[data-tone] .score-progress{stroke:url(#wsp-ring)}</style>`,
+)
+
+// Your resumes: every card shows its Resume score. app.js remembers a score only once a resume has
+// been opened, so the cards it leaves bare are scored here, one at a time, by the same check
+// (/api/analyze, no AI) and remembered under app.js's own key for that version of the resume. An
+// imported resume is scored against its original file, which only an open resume has: it waits.
+const libraryGrid = document.getElementById('resume-library-grid')
+let scoringLibrary = false
+let scoreLibraryAgain = false
+// app.js's own rule (scorable): a resume with nothing beyond contact details shows no score, open or not
+const hasText = (value) =>
+  typeof value === 'string'
+    ? Boolean(value.trim()) && !/^[_`]{3,}$/.test(value.replace(/\s/g, ''))
+    : Array.isArray(value)
+      ? value.some(hasText)
+      : Boolean(value) &&
+        typeof value === 'object' &&
+        Object.entries(value).some(
+          ([key, item]) => !['id', 'type', 'label'].includes(key) && hasText(item),
+        )
+const scorable = (resume) =>
+  (resume.sections || []).some(
+    (section) => section.type !== 'personal' && !section.hidden && hasText(section.entries),
+  )
+const unscored = new Set() // versions the check gave no score for: asked once, not on every redraw
+async function scoreLibrary() {
+  // The list was redrawn mid-run: go over the new cards once this run ends
+  if (scoringLibrary) return void (scoreLibraryAgain = true)
+  scoringLibrary = true
+  try {
+    const { resumes = [] } =
+      JSON.parse(localStorage.getItem('ai-resume-builder:team-demo:v1')) ?? {}
+    for (const card of libraryGrid.querySelectorAll('[data-library-open]')) {
+      const resume = resumes.find((item) => item.id === card.dataset.libraryOpen)
+      if (
+        card.querySelector('.library-score') ||
+        !resume ||
+        resume.documentRef ||
+        resume.source?.sha256 ||
+        !scorable(resume) ||
+        unscored.has(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
+      )
+        continue
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ resume, sourceText: '' }),
+      })
+      // The service is busy or down: stop. One resume it refuses must not hold up the rest.
+      if (response.status === 429 || response.status >= 500) return
+      const score = response.ok ? (await response.json()).ats?.score : null
+      if (!Number.isInteger(score)) {
+        unscored.add(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
+        continue
+      }
+      const scores = JSON.parse(localStorage.getItem('wsp-resume-scores:v1')) ?? {}
+      scores[resume.id] = { score, revision: resume.revision, updatedAt: resume.updatedAt }
+      localStorage.setItem('wsp-resume-scores:v1', JSON.stringify(scores))
+      if (!card.isConnected) continue
+      const badge = Object.assign(document.createElement('span'), {
+        className: 'library-score',
+        textContent: score,
+      })
+      badge.dataset.band = score >= 80 ? 'nailed' : score >= 60 ? 'almost' : 'shaky'
+      badge.setAttribute('aria-hidden', 'true')
+      card.querySelector('.resume-library-card-copy').before(badge)
+      card.setAttribute(
+        'aria-label',
+        `${card.getAttribute('aria-label')}. Resume score ${score} of 100`,
+      )
+    }
+  } catch {
+    /* The badge is optional; the list works without it. */
+  } finally {
+    scoringLibrary = false
+  }
+  if (scoreLibraryAgain) {
+    scoreLibraryAgain = false
+    scoreLibrary()
+  }
+}
+if (libraryGrid) {
+  new MutationObserver(scoreLibrary).observe(libraryGrid, { childList: true })
+  scoreLibrary()
+}
+
 const parentOrigin = document.referrer ? new URL(document.referrer).origin : null
 const allowedOrigins = new Set([location.origin, 'http://127.0.0.1:5188', 'null'])
 const targetOrigin = parentOrigin && parentOrigin !== 'null' ? parentOrigin : '*'

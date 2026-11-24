@@ -130,6 +130,14 @@ def _component(component_id: str, label: str, earned: float, maximum: int, summa
     return {"id": component_id, "label": label, "earned": max(0, min(maximum, round(earned))), "max": maximum, "summary": summary}
 
 
+def _shares(exact: list[float]) -> list[int]:
+    """Whole points that add up to the rounded total: each rounded down, then the largest remainders up."""
+    points = [int(value + 1e-9) for value in exact]
+    for index in sorted(range(len(exact)), key=lambda index: points[index] - exact[index])[:round(sum(exact)) - sum(points)]:
+        points[index] += 1
+    return points
+
+
 def _row(group, label, expected, read, ok, cause=None, node_id=None, field=None) -> dict:
     return {"group": group, "label": label, "expected": expected, "read": read, "ok": ok,
             "cause": None if ok else cause, "nodeId": node_id, "field": field}
@@ -470,10 +478,7 @@ def ats_read(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str)
     parts = _match(resume, text, fmt)
     # The parts that can be scored share the match points by their weights (whole points, largest remainder first).
     weight = sum(MATCH[key][1] for key in parts)
-    exact = {key: MATCH_POINTS * MATCH[key][1] / weight for key in parts}
-    points = {key: int(value) for key, value in exact.items()}
-    for key in sorted(exact, key=lambda key: points[key] - exact[key])[:MATCH_POINTS - sum(points.values())]:
-        points[key] += 1
+    points = dict(zip(parts, _shares([MATCH_POINTS * MATCH[key][1] / weight for key in parts])))
     components = [_component("parse", "Parse check", PARSE_POINTS * parse / 100, PARSE_POINTS, summary)]
     components += [_component(key, MATCH[key][0], points[key] * share / 100, points[key], note) for key, (share, note) in parts.items()]
     return {"score": None if not_scored else sum(c["earned"] for c in components), "notScored": not_scored, "components": components, "checks": checks, "fields": rows,
@@ -499,8 +504,10 @@ def ring_score(ats: dict, banker: dict) -> dict:
     if ats["score"] is None or banker.get("score") is None:
         return ats
     read = "; ".join(f"{c['label']} {c['earned']}/{c['max']}" for c in ats["components"])
-    parts = [_component("read", "ATS keywords and parsing", READ_SHARE * ats["score"], round(READ_SHARE * 100), read)]
-    parts += [_component(c["id"], c["label"], (1 - READ_SHARE) * c["earned"], round((1 - READ_SHARE) * c["max"]), c["summary"]) for c in banker["components"]]
+    # The parts add up to the score (to what it would be, when a ceiling holds it): rounded together, not one by one.
+    earned = _shares([READ_SHARE * ats["score"]] + [(1 - READ_SHARE) * c["earned"] for c in banker["components"]])
+    parts = [_component("read", "ATS keywords and parsing", earned[0], round(READ_SHARE * 100), read)]
+    parts += [_component(c["id"], c["label"], points, round((1 - READ_SHARE) * c["max"]), c["summary"]) for c, points in zip(banker["components"], earned[1:])]
     score = round(READ_SHARE * ats["score"] + (1 - READ_SHARE) * banker["score"])
     critical = next((f for f in banker["findings"] if f["severity"] == "critical"), None)
     held = banker["score"] < sum(c["earned"] for c in banker["components"])

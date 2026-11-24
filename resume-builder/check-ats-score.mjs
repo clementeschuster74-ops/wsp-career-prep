@@ -211,6 +211,145 @@ assert.deepEqual(
   ['Missing phone'],
   'an ATS miss already flagged by a rule is shown once',
 )
+// A bullet flagged for its wording still shows that the PDF loses some of its text.
+const lost = sectionChecks(
+  resume,
+  {
+    issues: [analysis.issues[0]],
+    ats: {
+      fields: [
+        {
+          group: 'text',
+          label: 'Characters the font can’t print',
+          expected: 'Built ★ models',
+          read: null,
+          ok: false,
+          cause: 'Your resume font has no “★”.',
+          nodeId: 'b1',
+          field: 'text',
+        },
+      ],
+    },
+  },
+  null,
+)[1].issues.map((row) => row.title)
+assert.deepEqual(
+  lost,
+  ['Remove first-person wording', 'Characters the font can’t print isn’t read as you wrote it'],
+  'an ATS text miss is not hidden by an unrelated rule on the same field',
+)
+// The banker's findings that cost points get a row where they belong, unless a rule above already says it;
+// a tip, a contact finding and the read-back never do, and nothing is listed while the resume isn't scored.
+const banker = {
+  findings: [
+    {
+      rule: 'page-fill',
+      severity: 'major',
+      problem:
+        'About 36% of the page is empty at the bottom. Add a real detail so the page looks complete.',
+    },
+    {
+      rule: 'misspelling',
+      severity: 'major',
+      nodeId: 'b2',
+      field: 'text',
+      problem: '“recieved” in “St. Mary’s Fund” is misspelled: write “received”.',
+    },
+    {
+      rule: 'uneven-roles',
+      severity: 'minor',
+      nodeId: 'e1',
+      field: 'role',
+      problem:
+        '“Analyst, Hart & Co.” has 4 bullets and “Intern, WSP Fund” has 1. Even them out, about three each.',
+    },
+    {
+      rule: 'first-person',
+      severity: 'minor',
+      nodeId: 'b1',
+      field: 'text',
+      problem: '2 of 8 bullets use “I”.',
+    },
+    {
+      rule: 'no-phone',
+      severity: 'major',
+      nodeId: 'p1',
+      field: 'phone',
+      problem: 'Add your phone number.',
+    },
+    { rule: 'read-back', severity: 'major', problem: 'Part of your resume doesn’t read back.' },
+    {
+      rule: 'undated',
+      severity: 'major',
+      nodeId: 'e1',
+      field: 'date',
+      problem: '“Summers” isn’t a date.',
+    },
+    {
+      rule: 'gpa',
+      severity: 'tip',
+      nodeId: 'e1',
+      field: 'gpa',
+      problem: 'If your GPA is 3.5 or higher, add it.',
+    },
+  ],
+}
+const dated = {
+  group: 'entry',
+  label: 'Hart — dates',
+  expected: 'Summers',
+  ok: false,
+  cause: 'Not a date.',
+  nodeId: 'e1',
+  field: 'date',
+}
+const scored = { issues: [analysis.issues[0]], ats: { fields: [dated] }, banker }
+const [, bankerExperience, bankerPage] = sectionChecks(resume, scored, null)
+assert.deepEqual(
+  bankerExperience.issues.map((row) => [
+    row.title,
+    row.why,
+    Boolean(row.issue),
+    Boolean(row.minor),
+  ]),
+  [
+    ['Remove first-person wording', 'Bullets omit pronouns.', true, false],
+    ['Hart — dates isn’t read as you wrote it', 'Not a date.', true, false],
+    ['“recieved” in “St. Mary’s Fund” is misspelled: write “received”', '', true, false],
+    [
+      'Even out your roles',
+      '“Analyst, Hart & Co.” has 4 bullets and “Intern, Wall Street Prep Fund” has 1. Even them out, about three each.',
+      true,
+      true,
+    ],
+  ],
+  'banker findings join their section once, minor ones last',
+)
+assert.deepEqual(
+  bankerPage.issues.map((row) => [row.title, row.why, row.issue]),
+  [
+    [
+      'Fill the page',
+      'About 36% of the page is empty at the bottom. Add a real detail so the page looks complete.',
+      null,
+    ],
+  ],
+  'a finding about no one field is on Whole page, with no Resolve',
+)
+assert.equal(
+  sectionChecks(resume, { ...scored, ats: null }, null).flatMap((step) => step.issues).length,
+  1,
+  'no banker rows while the resume is not scored',
+)
+assert.deepEqual(
+  sectionChecks(resume, scored, {
+    spelling: [{ nodeId: 'b2', field: 'text', word: 'Recieved', correction: 'Received' }],
+  })[1]
+    .issues.map((row) => row.title)
+    .filter((title) => /recieved/i.test(title)),
+  ['“Recieved” should be “Received”'],
+  'a misspelling the AI review also found is listed once',
+)
 const titles = (passed) => passed.map((item) => item.title)
 assert.deepEqual(titles(contact.passed), ['An ATS reads your email', 'Email provided'])
 assert.deepEqual(
@@ -284,7 +423,7 @@ const stepRows = [...step.matchAll(/<li class="check-row" data-tone="[^"]*">[^]*
 )
 assert.match(
   stepRows[0],
-  /<details class="check-detail"><summary><span class="check-title"><strong>Remove first-person wording<\/strong> <span>· 2 bullets<\/span><\/span><\/summary><p class="check-why">Bullets omit pronouns.<\/p><\/details><div class="check-actions"><button data-issue-node="b1" data-issue-field="text">Resolve<\/button><\/div>/,
+  /<details class="check-detail"><summary><span class="check-title"><strong>Remove first-person wording<\/strong> <span>2 bullets<\/span><\/span><\/summary><p class="check-why">Bullets omit pronouns.<\/p><\/details><div class="check-actions"><button data-issue-node="b1" data-issue-field="text">Resolve<\/button><\/div>/,
   'a closed row that opens for its why, with Resolve at the right',
 )
 const both = stepRows.find((row) => row.includes('Clarity (AI review)'))
