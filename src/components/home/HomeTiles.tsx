@@ -2,6 +2,7 @@ import {
   BankIcon,
   ChartBarIcon,
   ChartLineUpIcon,
+  ChatCircleTextIcon,
   FactoryIcon,
   HandshakeIcon,
   IdentificationCardIcon,
@@ -13,7 +14,7 @@ import {
   TableIcon,
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react'
-import { ArrowRight, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Bar, Panel } from '@/components/report/Dashboard'
 import { PlanDialogRoute, PlanLine } from '@/components/report/StudyPlan'
@@ -24,6 +25,7 @@ import {
   planApplies,
   planStale,
   planWeek,
+  unplannedWeek,
   usePlanBuilding,
   weekItems,
 } from '@/data/plan'
@@ -58,18 +60,13 @@ const icon = (Icon: PhosphorIcon, tint: string) => (
 export const FILL_ROW = 'flex border-t border-card-border first:border-t-0'
 const ROW =
   'group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-row'
-const Arrow = () => (
-  <ArrowRight
-    aria-hidden="true"
-    className="size-4 shrink-0 text-icon-muted transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-    strokeWidth={2}
-  />
-)
 
 // This week: the study plan's current week, one row per thing to do (each study session, the
 // week's questions together, each mock interview), done ones ticked green, struck through and
 // muted. Five at most; the count of done is the way into the whole plan. Before there's a plan (or
-// while it's built or out of date), the plan's own row says what to do.
+// while it's built or out of date), the plan's own row says what to do, over what to take
+// meanwhile: the study sessions for the weak spots, then the next one in each topic, and the next
+// mock interview, four rows in all, so the tile is never one lone row.
 type WeekRow = {
   key: string
   title: string
@@ -79,6 +76,7 @@ type WeekRow = {
   to: string
 }
 const WEEK_ROWS = 5
+const UNPLANNED_ROWS = 4
 export function ThisWeek({ progress, className }: { progress: Progress; className?: string }) {
   const role = useRole()
   const goals = useGoals()
@@ -87,7 +85,10 @@ export function ThisWeek({ progress, className }: { progress: Progress; classNam
     planApplies(progress.plan, role, goals.interviewDate) && !planStale(progress.plan!, role)
       ? progress.plan!
       : null
-  const items = plan ? weekItems(plan, planWeek(plan), progress) : []
+  // The plan's own row (PlanLine) takes one of the four when there's an interview to plan for
+  const items = plan
+    ? weekItems(plan, planWeek(plan), progress)
+    : unplannedWeek(role, progress, UNPLANNED_ROWS - (goals.interviewDate ? 1 : 0))
   const questions = items.filter((x) => x.kind === 'question')
   const drilled = questions.filter((x) => x.done).length
   // Sessions, then the questions, then mocks, as the plan orders a week
@@ -133,7 +134,8 @@ export function ThisWeek({ progress, className }: { progress: Progress; classNam
     <Panel
       id="plan-title"
       title="This week"
-      className={className}
+      // With a plan's rows it needs the height (index.css, .home-grid)
+      className={cn(className, plan && !building && rows.length > 0 && 'has-plan')}
       action={
         plan && !building && rows.length > 0 ? (
           <button
@@ -147,14 +149,19 @@ export function ThisWeek({ progress, className }: { progress: Progress; classNam
         ) : undefined
       }
     >
-      {plan && !building && rows.length > 0 ? (
+      {!plan && (
+        <div className="-mx-2">
+          <PlanLine />
+        </div>
+      )}
+      {!building && rows.length > 0 ? (
         <ul className="-mx-2 -mb-1.5 flex flex-col">
           {rows.map((row) => (
             <li key={row.key} className={FILL_ROW}>
               <button
                 type="button"
                 onClick={() => navigateFromHome(row.to)}
-                className={cn(ROW, 'min-h-[60px]')}
+                className={cn(ROW, 'min-h-11')}
               >
                 <span aria-hidden="true" className="flex w-8 shrink-0 justify-center">
                   {row.done ? (
@@ -176,26 +183,23 @@ export function ThisWeek({ progress, className }: { progress: Progress; classNam
                   >
                     {row.title}
                   </span>
-                  <span className="block text-[13px] leading-[18px] break-words text-card-body">
-                    {row.detail}
-                    {row.done && <span className="sr-only">, done</span>}
+                  {/* The icon says what kind it is; the words are for screen readers */}
+                  <span className="sr-only">
+                    , {row.detail}
+                    {row.done && ', done'}
                   </span>
                 </span>
-                {!row.done && <Arrow />}
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="-mx-2">
-          {/* No interview date yet: PlanLine has nothing to offer, so say where it starts */}
-          <PlanLine />
-          {!goals.interviewDate && (
-            <p className="px-2 text-[14px] leading-5 text-card-body">
-              Add your interview under Coming up to plan your weeks.
-            </p>
-          )}
-        </div>
+        !plan &&
+        !building && (
+          <p className="text-[14px] leading-5 text-card-body">
+            Your study sessions show here once you’ve drilled a few questions.
+          </p>
+        )
       )}
       <PlanDialogRoute />
     </Panel>
@@ -206,13 +210,19 @@ export function ThisWeek({ progress, className }: { progress: Progress; classNam
 export function CoachNote({ className }: { className?: string }) {
   return (
     <Panel id="coach-title" title="From your coach" className={className}>
-      <div className="flex flex-1 flex-col justify-center gap-1 pb-4">
-        <p className="text-[15px] leading-[22px] font-semibold text-ink-strong">
-          No note from your coach yet
-        </p>
-        <p className="text-[14px] leading-5 text-card-body">
-          When your coach writes to you, you’ll see it here.
-        </p>
+      {/* Empty, it reads like the rows of the tiles beside it: an icon, then what and when */}
+      <div className="flex items-center gap-3 py-1.5">
+        <span aria-hidden="true" className="flex w-8 shrink-0 justify-center">
+          {icon(ChatCircleTextIcon, 'text-accent-indigo')}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] leading-5 font-semibold text-ink-strong">
+            No note from your coach yet
+          </p>
+          <p className="text-[13px] leading-[18px] text-card-body">
+            When your coach writes to you, you’ll see it here.
+          </p>
+        </div>
       </div>
     </Panel>
   )

@@ -3,7 +3,13 @@ import { withLearner } from '@/lib/withLearner'
 import { useSyncExternalStore } from 'react'
 import { dayKey, mockFinished, startOfDay } from './activity'
 import { MOCKS, mockKindOf, mockProgress, MOCK_NAME, setQuestions } from './behavioral'
-import { CHAPTER_SHORT, technicalChaptersFor, type Chapter, type Role } from './curriculum'
+import {
+  CHAPTER_SHORT,
+  CURRICULA,
+  technicalChaptersFor,
+  type Chapter,
+  type Role,
+} from './curriculum'
 import { focusAreas } from './focus'
 import { testItems, testTopics } from './placement'
 import {
@@ -48,18 +54,8 @@ function pathQuestions(role: Role) {
   return [...path.values()]
 }
 
-// What the planner gets: the test by topic, the path questions still to do (a story or stories
-// question until Nailed It, a core or depth one until 8+), the mock interviews not yet passed, and
-// the study sessions for the student's weak concepts, most-missed first.
-export function planRequest(
-  role: Role,
-  goals: { interviewDate: string; bank: string; weeklyGoal: number },
-  progress: Progress,
-  today = dayKey(Date.now()),
-): PlanRequest {
-  const test = progress.placement?.role === role ? progress.placement : undefined
-  const items = test ? testItems(test, progress.drills) : []
-  const results = new Map(items.map((i) => [i.question.id, i.result]))
+// The study sessions that teach the student's weak concepts, most-missed first.
+function weakSessions(progress: Progress): PlanRequest['sessions'] {
   const sessions = new Map<string, PlanRequest['sessions'][number]>()
   for (const { concept } of focusAreas(progress.drills, {}, progress.sessions).concepts) {
     const lesson = concept.lessons[0]
@@ -74,6 +70,21 @@ export function planRequest(
     s.weak.push(concept.title)
     sessions.set(lesson, s)
   }
+  return [...sessions.values()]
+}
+
+// What the planner gets: the test by topic, the path questions still to do (a story or stories
+// question until Nailed It, a core or depth one until 8+), the mock interviews not yet passed, and
+// the study sessions for the student's weak concepts, most-missed first.
+export function planRequest(
+  role: Role,
+  goals: { interviewDate: string; bank: string; weeklyGoal: number },
+  progress: Progress,
+  today = dayKey(Date.now()),
+): PlanRequest {
+  const test = progress.placement?.role === role ? progress.placement : undefined
+  const items = test ? testItems(test, progress.drills) : []
+  const results = new Map(items.map((i) => [i.question.id, i.result]))
   const todo = (x: QuestionInfo, stage: PlanStage) => {
     const score = lastScore(progress.drills[x.id])
     return stage === 'story' || stage === 'stories' ? bandOf(score) !== 'nailed' : (score ?? 0) < 8
@@ -96,7 +107,7 @@ export function planRequest(
         score: lastScore(progress.drills[x.id]) ?? null,
       })),
     mocks: MOCKS.filter((k) => !mockProgress(role, progress, k).passed),
-    sessions: [...sessions.values()],
+    sessions: weakSessions(progress),
   }
 }
 
@@ -331,6 +342,26 @@ export function weekItems(plan: StudyPlan, week: number, progress: Progress): Pl
         (m) => mockFinished(m) && mockKindOf(m) === k && since(m.updatedAt),
       ),
     })),
+  ]
+}
+
+// Before there's a plan, what to take this week, `rows` in all: the study sessions for the weak
+// concepts, most-missed first, then the next session not yet understood in each of the role's
+// topics (the ones that matter most first), and last the first mock interview not yet passed.
+export function unplannedWeek(role: Role, progress: Progress, rows: number): PlanItem[] {
+  const mock = MOCKS.find((k) => !mockProgress(role, progress, k).passed)
+  const understood = (id: string) =>
+    Object.values(progress.sessions[id] ?? {}).some((c) => c.status === 'understood')
+  const next = technicalChaptersFor(role).flatMap(
+    (chapter) =>
+      CURRICULA[chapter].flatMap((s) => s.lessons).find((l) => !understood(l.id))?.id ?? [],
+  )
+  const sessions = [...new Set([...weakSessions(progress).map((s) => s.id), ...next])]
+  return [
+    ...sessions
+      .slice(0, mock ? rows - 1 : rows)
+      .map((id) => ({ kind: 'session' as const, id, done: false })),
+    ...(mock ? [{ kind: 'mock' as const, id: mock, done: false }] : []),
   ]
 }
 

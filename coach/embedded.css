@@ -46,21 +46,21 @@ html:is([data-embedded-host='coach'], [data-embedded-host='books']) .app-shell {
 }
 :root,
 [data-theme='light'] {
-  --embedded-composer-ink: #1f242b;
-  --embedded-message-surface: #eef1f4;
+  --embedded-composer-ink: #1b2338;
+  --embedded-message-surface: #edf0f6;
   --embedded-focus: #06709e;
-  --embedded-control-border: #76828c;
+  --embedded-control-border: #727d8f;
   --embedded-mic-off: #b42318; /* the app's --color-weak */
-  --bg: #f6f8f9;
+  --bg: #f4f6fa;
   --shell: #fff;
   --surface: #fff;
-  --surface-2: #f6f8f9;
-  --surface-3: #eef1f4;
-  --surface-4: #e6eaee;
+  --surface-2: #f4f6fa;
+  --surface-3: #edf0f6;
+  --surface-4: #e4e8f0;
   --control-bg: #fff;
-  --text: #1f242b;
-  --muted: #58626b;
-  --subtle: #58626b;
+  --text: #1b2338;
+  --muted: #556074;
+  --subtle: #556074;
   --accent: #06709e;
   --accent-strong: #06709e;
   --link: #06709e;
@@ -70,11 +70,11 @@ html:is([data-embedded-host='coach'], [data-embedded-host='books']) .app-shell {
   --study-action-icon: #06709e;
   --action: #06709e;
   --action-hover: #055a80;
-  --action-ink: #f6f8f9;
-  --line: #dfe3e7;
-  --line-strong: #c4cace;
-  --divider: #dfe3e7;
-  --border-control: #c4cace;
+  --action-ink: #f4f6fa;
+  --line: #dce1ea;
+  --line-strong: #bfc6d2;
+  --divider: #dce1ea;
+  --border-control: #bfc6d2;
 }
 [data-theme='dark'] {
   --embedded-composer-ink: #e6e9ed;

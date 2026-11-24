@@ -3,24 +3,27 @@
    same names, same values; check-design-tokens.mjs and test_embedded_tokens.py fail when they drift.
    The third block points the upstream names at them, so the theme switch only redefines the mirror. */
 :root {
-  --color-page: #f6f8f9;
+  --color-page: #f4f6fa;
   --color-surface: #ffffff;
   --color-on-ink: #ffffff;
-  --color-ink-strong: #0f1318;
-  --color-ink: #1f242b;
-  --color-muted: #58626b;
-  --color-placeholder: #5f6972;
-  --color-icon-muted: #68737c;
-  --color-icon-faint: #7a8690;
-  --color-control-border: #76828c;
-  --color-tab: #e6eaee;
-  --color-search-icon: #6c7680;
-  --color-search-placeholder: #5f6972;
-  --color-row: #eef1f4;
-  --color-card-border: #dfe3e7;
-  --color-card-border-hover: #c4cace;
-  --color-card-body: #58626b;
+  --color-ink-strong: #0d1530;
+  --color-ink: #1b2338;
+  --color-muted: #556074;
+  --color-placeholder: #5d687a;
+  --color-icon-muted: #667186;
+  --color-icon-faint: #788398;
+  --color-control-border: #727d8f;
+  --color-tab: #e4e8f0;
+  --color-search-icon: #697488;
+  --color-search-placeholder: #5d687a;
+  --color-row: #edf0f6;
+  --color-card-border: #dce1ea;
+  --color-card-border-hover: #bfc6d2;
+  --color-card-body: #556074;
   --color-brand: #06709e;
+  --color-wsp-from: #0447a6;
+  --color-wsp-via: #1098d0;
+  --color-wsp-to: #66f2b0;
   --color-brand-soft: #e3f1f8;
   --color-focus: #06709e;
   --color-shaky: #8a5a12;
@@ -46,6 +49,9 @@
   --color-card-border-hover: #31425f;
   --color-card-body: #c2c9d0;
   --color-brand: #3fdcf2;
+  --color-wsp-from: #2f7fe6;
+  --color-wsp-via: #1098d0;
+  --color-wsp-to: #66f2b0;
   --color-brand-soft: #0e3550;
   --color-focus: #3fdcf2;
   --color-shaky: #e0a42c;
@@ -106,6 +112,13 @@ html {
   --icon-users: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
   --icon-list-checks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 17 2 2 4-4'/%3E%3Cpath d='m3 7 2 2 4-4'/%3E%3Cpath d='M13 6h8'/%3E%3Cpath d='M13 12h8'/%3E%3Cpath d='M13 18h8'/%3E%3C/svg%3E");
   --icon-file-text: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+  /* The section kinds, as the app's duotone Phosphor drawings (Home's tiles use the same) */
+  --icon-duo-user: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Cpath d=%27M192,96a64,64,0,1,1-64-64A64,64,0,0,1,192,96Z%27 opacity=%270.2%27/%3E%3Cpath d=%27M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z%27/%3E%3C/svg%3E');
+  --icon-duo-graduation-cap: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Cpath d=%27M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z%27/%3E%3C/svg%3E');
+  --icon-duo-briefcase: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Cpath d=%27M104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112ZM232,72V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56H80V48a24,24,0,0,1,24-24h48a24,24,0,0,1,24,24v8h40A16,16,0,0,1,232,72ZM96,56h64V48a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8ZM40,72v41.62A184.07,184.07,0,0,0,128,136a184,184,0,0,0,88-22.39V72ZM216,200V131.63A200.25,200.25,0,0,1,128,152a200.19,200.19,0,0,1-88-20.36V200H216Z%27/%3E%3C/svg%3E');
+  --icon-duo-users: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Cpath d=%27M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z%27/%3E%3C/svg%3E');
+  --icon-duo-list-checks: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Cpath d=%27M216,64V192H128V64Z%27 opacity=%270.2%27/%3E%3Cpath d=%27M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z%27/%3E%3C/svg%3E');
+  --icon-duo-file-text: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 256 256%27%3E%3Cpath d=%27M208,88H152V32Z%27 opacity=%270.2%27/%3E%3Cpath d=%27M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z%27/%3E%3C/svg%3E');
   --icon-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E");
   --icon-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
   --icon-eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E");
@@ -1926,27 +1939,33 @@ summary::marker {
 :root .section-disclosure-summary > strong::before {
   content: '';
   position: absolute;
-  top: 2px;
-  left: -28px;
-  width: 20px;
-  height: 20px;
-  background: var(--color-muted);
-  mask: var(--section-icon, var(--icon-file-text)) center / 20px no-repeat;
+  top: 1px;
+  left: -30px;
+  width: 22px;
+  height: 22px;
+  background: var(--section-tone, oklch(0.66 0.15 275));
+  mask: var(--section-icon, var(--icon-duo-file-text)) center / 22px no-repeat;
 }
+/* Each kind in its own accent, a small colourful duotone icon with no box, as on Home. */
 .section-editor-row:has(.personal-editor) {
-  --section-icon: var(--icon-user);
+  --section-icon: var(--icon-duo-user);
+  --section-tone: oklch(0.66 0.15 255);
 }
 .section-editor-row:has([data-field='degree']) {
-  --section-icon: var(--icon-graduation-cap);
+  --section-icon: var(--icon-duo-graduation-cap);
+  --section-tone: oklch(0.66 0.15 295);
 }
 .section-editor-row:has(.bullet-list) {
-  --section-icon: var(--icon-briefcase);
+  --section-icon: var(--icon-duo-briefcase);
+  --section-tone: oklch(0.77 0.15 75);
 }
 .section-editor-row[data-wsp-leadership]:has(.bullet-list) {
-  --section-icon: var(--icon-users);
+  --section-icon: var(--icon-duo-users);
+  --section-tone: oklch(0.68 0.15 355);
 }
 .section-editor-row:has(.entries > .detail-editor) {
-  --section-icon: var(--icon-list-checks);
+  --section-icon: var(--icon-duo-list-checks);
+  --section-tone: oklch(0.72 0.12 185);
 }
 :root .editor-disclosure-summary strong:not(.section-disclosure-summary > strong) {
   font-weight: 500;
@@ -2807,14 +2826,18 @@ summary::marker {
   min-height: 40px;
   padding: 0 8px;
   border: 1px solid var(--color-control-border);
+  border-radius: 10px;
   background: transparent;
   color: var(--color-ink);
   font-size: 14px;
   font-weight: 500;
   box-shadow: none;
 }
+/* A grouping choice is a tall card with a small example inside, so it takes card corners (a pill's
+   round ends would cut into its text). */
 :root .design-grouping-options button {
-  padding: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
   line-height: 20px;
 }
 :root
@@ -3640,11 +3663,16 @@ button.secondary,
 
 /* Resume Builder score card: resume score + skill match rings, breakdown, PDF read-back, job match.
    Scoped to #panel-score, #preview-score and the Review tab; nothing here reaches Networking. */
+/* The score rings fill with Wall Street Prep's gradient, like Home's weekly goal ring (the gradient
+   itself is drawn once by embedded.mjs). The plain colours stay as the fallback. */
 .score-progress {
   stroke: var(--color-danger);
 }
 [data-tone='okay'] .score-progress {
   stroke: var(--color-warning);
+}
+.score-track {
+  stroke: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
 /* The Review panel: "Resume checks" is a plain panel title, then an 8/12/16 rhythm down to the tabs. */
 #inspector .inspector-tabs {
@@ -4199,8 +4227,9 @@ button.secondary,
   width: 72px;
   min-height: 46px;
 }
-/* The count and its chevron stay together; the title wraps before them. */
+/* The count sits under the title with its chevron, at every width. */
 #panel-score .check-title > span {
+  display: block;
   white-space: nowrap;
 }
 #panel-score .check-detail > summary > .check-title:has(> span)::after {
@@ -7672,4 +7701,127 @@ button.secondary,
    at 32px tall it is already a full pill (16px), the most it can be */
 :root .coach-composer #coach-input {
   border-radius: 20px;
+}
+
+/* Review, with more weight. The two scores are tiles with a 56px ring each (the chosen one on the
+   Row tint, never cyan); a check to fix is a card with an outlined Resolve; Passed, How it's scored
+   and About these assessments are full-width rows with the chevron at the right. */
+#panel-score .score-summary {
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#panel-score .score-view,
+#panel-score .score-view:hover:not(:disabled) {
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 8px 12px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 14px;
+  font-size: 13.5px;
+  white-space: normal;
+}
+#panel-score .score-view:hover:not(:disabled) {
+  border-color: var(--color-card-border-hover);
+}
+#panel-score .score-view[aria-pressed='true'],
+#panel-score .score-view[aria-pressed='true']:hover {
+  border-color: var(--color-card-border-hover);
+  background: var(--color-row);
+  box-shadow: none;
+}
+#panel-score .score-view .review-score-ring {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
+#panel-score .score-view .review-score-ring svg {
+  stroke-width: 4;
+}
+#panel-score .check-list:not(.check-passed) > .check-row {
+  margin-bottom: 8px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+}
+#panel-score .check-list:not(.check-passed) > .check-row[data-tone='needs-review'] {
+  --check-tone: var(--color-warning);
+}
+#panel-score .check-row:has(> .check-actions:not(:empty)) > .check-detail > summary {
+  padding-inline-end: 92px;
+}
+#panel-score .check-row > .check-actions:not(:empty) {
+  top: 4px;
+  right: 12px;
+  width: auto;
+}
+#panel-score .check-actions > .text-button,
+#panel-score .check-actions > .text-button:hover:not(:disabled) {
+  min-height: 32px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 999px;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+#panel-score .check-actions > .text-button:hover:not(:disabled) {
+  background: var(--color-row);
+}
+#panel-score :is(.check-passed-all, .score-footer details) > summary {
+  width: 100%;
+  min-height: 48px;
+  border-top: 1px solid var(--color-divider);
+  color: var(--color-ink-strong);
+  font-size: 15px;
+  font-weight: 500;
+}
+#panel-score .check-list:not(.check-passed) + .check-passed-all > summary {
+  margin-top: 8px;
+}
+#panel-score :is(.check-passed-all, .score-footer details) > summary::after {
+  margin-inline-start: auto;
+}
+#panel-score .check-passed-all > summary > .check-count {
+  color: var(--color-muted);
+}
+#panel-score .score-footer {
+  padding-top: 0;
+}
+#panel-score #reanalyze {
+  min-height: 36px;
+  margin-block: 12px 16px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 999px;
+  color: var(--color-ink-strong);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#panel-score #reanalyze:hover:not(:disabled) {
+  background: var(--color-row);
+}
+
+/* The stage behind the paper, on screens wider than a phone: the Page tone with a fine dot grid, as a
+   drawing canvas, and the paper lifted off it by a soft shadow (drawn at the paper's zoom). */
+@media screen and (min-width: 701px) {
+  :root .preview-pane {
+    background:
+      radial-gradient(
+          circle,
+          color-mix(in srgb, var(--color-ink) 16%, transparent) 1px,
+          transparent 1.5px
+        )
+        0 0 / 20px 20px,
+      var(--color-page);
+  }
+  :root .paper-stage {
+    background: transparent;
+  }
+  :root .paper-stage > #preview {
+    box-shadow:
+      0 2px 4px rgb(13 21 48 / 0.08),
+      0 24px 60px rgb(13 21 48 / 0.14);
+  }
 }

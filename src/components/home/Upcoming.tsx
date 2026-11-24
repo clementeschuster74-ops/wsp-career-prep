@@ -1,9 +1,10 @@
+import { CalendarPlusIcon } from '@phosphor-icons/react'
 import { Plus } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
+import { useState, type ReactNode } from 'react'
 import { Field, Input, Panel, Select } from '@/components/report/Dashboard'
 import { StarIcon } from '@/components/questions/MetaIcons'
 import { primaryButton, quietButton } from '@/components/shared/buttons'
+import { DialogCard } from '@/components/shared/Modal'
 import { PROGRAMS, STAGES } from '@/data/applications'
 import { firmKey } from '@/data/firms'
 import { saveGoals } from '@/data/plan'
@@ -16,7 +17,6 @@ import {
   type Application,
 } from '@/lib/applicationDates'
 import { daysUntil, MAX_BANK, useGoals } from '@/lib/goals'
-import { exit, useHeightShift } from '@/lib/motion'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
@@ -74,47 +74,10 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
   const role = useRole()
   const banks = useBanks()
   const [form, setForm] = useState<Draft | null>(null)
-  // What opened the form, for focus to go back to
-  const back = useRef<HTMLElement | null>(null)
-  // The card's body keeps its height while the form is open, so the weekly goal under it doesn't
-  // move; only a form taller than the list grows it, in one ease (useHeightShift)
-  const body = useHeightShift<HTMLDivElement>(form)
-  const [rest, setRest] = useState(0)
-  // The card keeps its place on the page while the form is open: this box holds the height the card
-  // had, and the card lifts over what is under it when the form is taller, so nothing on Home moves.
-  // It goes back in line once the closing ease has ended.
-  const slot = useRef<HTMLDivElement>(null)
-  const [held, setHeld] = useState<number | null>(null)
-  const open = useRef(false)
-  // Opening or closing the form, what's shown fades out first; the new one then rises in (the
-  // form, enter-rise) or fades in (the list, useHeightShift) as the card eases to its height
-  const swap = (change: () => void, after?: () => void) =>
-    exit(body.current, () => {
-      flushSync(change)
-      body.current?.removeAttribute('data-closing')
-      after?.()
-    })
-  const edit = (draft: Draft, from: HTMLElement) => {
-    back.current = from
-    open.current = true
-    setRest(body.current?.offsetHeight ?? 0)
-    // The used height, to the fraction: a rounded one would nudge the card under it
-    setHeld(slot.current ? parseFloat(getComputedStyle(slot.current).height) : null)
-    swap(() => setForm(draft))
-  }
-  const closeForm = () => {
-    open.current = false
-    swap(
-      () => setForm(null),
-      () => {
-        back.current?.focus()
-        const land = () => {
-          if (!open.current) setHeld(null)
-        }
-        Promise.all((body.current?.getAnimations?.() ?? []).map((a) => a.finished)).then(land, land)
-      },
-    )
-  }
+  // The form opens as a dialog over Home, so the card and the tiles around it keep their place;
+  // closing it puts focus back on what opened it (Modal)
+  const edit = (draft: Draft) => setForm(draft)
+  const closeForm = () => setForm(null)
   // The study plan's interview: the bank (optional) and the day; null clears it
   const setInterview = (bank: string, interviewDate: string | null) =>
     saveGoals(goals, { ...goals, bank, interviewDate }, role, progress)
@@ -132,181 +95,175 @@ export function Upcoming({ progress, className }: { progress: Progress; classNam
   const banksShown = listed.slice(0, listed.length < ROWS ? ROWS - 1 : ROWS - 2)
   const more = listed.length - banksShown.length
   return (
-    <div
-      ref={slot}
-      style={held === null ? undefined : { height: held }}
-      className={cn('relative flex min-w-0 flex-col @2xl:min-h-0', className)}
-    >
+    <>
       <Panel
         id="upcoming-title"
         title="Coming up"
-        className={cn(
-          'flex-1',
-          held !== null && 'absolute inset-x-0 top-0 z-10 min-h-full shadow-lg',
-        )}
+        className={className}
         action={
-          // A plus at the card's top right, like Weekly goal's pencil; while the form is open it turns
-          // and fades away (inert, not removed, so focus can come back to it)
-          <button
-            type="button"
-            onClick={(e) => edit({ kind: 'closes', firm: '', date: '' }, e.currentTarget)}
-            aria-label="Add a date"
-            inert={!!form}
-            className={cn(
-              'touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-[color,background-color,opacity,rotate,scale] duration-(--motion-disclosure) ease-(--motion-ease-out) hover:bg-row hover:text-ink-strong motion-reduce:transition-none',
-              form && 'scale-75 rotate-90 opacity-0',
-            )}
-          >
-            <Plus aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
-          </button>
+          // A plus at the card's top right, like Weekly goal's pencil. Without an interview the
+          // first row adds a date already (the form's What takes any kind), so there is no plus
+          days === null ? undefined : (
+            <button
+              type="button"
+              onClick={() => edit({ kind: 'closes', firm: '', date: '' })}
+              aria-label="Add a date"
+              className="touch-target -mr-2 flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+            >
+              <Plus aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
+            </button>
+          )
         }
       >
-        <div
-          ref={body}
-          style={form ? { minHeight: rest } : undefined}
-          // flex-auto, not flex-1: its height (which useHeightShift animates) is what it starts from
-          className="fade-swap flex min-h-0 flex-auto flex-col"
-        >
-          <div className="flex min-h-0 flex-1 flex-col">
-            {form ? (
-              <DateForm
-                draft={form}
-                onSave={(next) => {
-                  // Moving a date between the interview and the tracker clears where it was
-                  if (form.id === INTERVIEW && next.kind !== 'interview') setInterview('', null)
-                  if (form.id && form.id !== INTERVIEW && next.kind === 'interview')
-                    removeApplication(form.id)
-                  if (next.kind === 'interview')
-                    setInterview(next.firm.trim().slice(0, MAX_BANK), next.date)
-                  else
-                    saveApplication({
-                      id: form.id === INTERVIEW ? undefined : form.id,
-                      firm: next.firm,
-                      kind: next.kind,
-                      date: next.date,
-                    })
-                  closeForm()
-                }}
-                onDelete={() => {
-                  if (form.id === INTERVIEW) setInterview('', null)
-                  else if (form.id) removeApplication(form.id)
-                  closeForm()
-                }}
-                onCancel={closeForm}
-              />
-            ) : (
-              <ul aria-label="Dates coming up" className={LIST}>
-                <li className={FILL}>
-                  <button
-                    type="button"
-                    onClick={(e) =>
-                      edit(
-                        days === null ? { kind: 'interview', firm: '', date: '' } : interview,
-                        e.currentTarget,
-                      )
-                    }
-                    className={ROW}
-                  >
-                    {days === null ? (
-                      <span className="text-[15px] leading-5 font-semibold text-brand">
-                        Add your interview
-                      </span>
-                    ) : days < 0 ? (
-                      // Passed: one row to update it, no pill
-                      <span className="min-w-0">
-                        <span className="block text-[14px] font-medium break-words text-ink-strong">
-                          Your interview on {day(goals.interviewDate!)} has passed
-                        </span>
-                        <span className="block text-[13.5px] font-medium text-brand">
-                          Update the date
-                        </span>
-                      </span>
-                    ) : (
-                      <>
-                        <span className={NAME}>{goals.bank || 'Your interview'}</span>
-                        <Pill soon={days <= 7}>Interview · {countdown(days)}</Pill>
-                        <span className="sr-only">, {day(goals.interviewDate!, true)}, edit</span>
-                      </>
-                    )}
-                  </button>
-                </li>
-                {banksShown.map((b) => {
-                  // The program only tells two entries of one bank apart
-                  const twice = banks.filter((x) => firmKey(x.firm) === firmKey(b.firm)).length > 1
-                  return (
-                    <li key={b.id} className={FILL}>
-                      <button
-                        type="button"
-                        // An interview stage asks for the interview's day; a date opens to edit; with
-                        // none ahead, the form adds one
-                        onClick={(e) =>
-                          edit(
-                            b.interviewing
-                              ? { kind: 'interview', firm: b.firm, date: '' }
-                              : (b.next ?? {
-                                  id: `${b.id}:closes`,
-                                  firm: b.firm,
-                                  kind: 'closes',
-                                  date: '',
-                                }),
-                            e.currentTarget,
-                          )
-                        }
-                        className={ROW}
-                      >
-                        {/* The bank, then its interview stage or its next date */}
-                        <span className={NAME}>
-                          {b.firm}
-                          {twice && ` · ${PROGRAMS.find((p) => p.id === b.program)?.label}`}
-                        </span>
-                        {b.interviewing ? (
-                          <Pill soon>{STAGES.find((x) => x.id === b.interviewing)?.label}</Pill>
-                        ) : b.next ? (
-                          <Pill soon={daysUntil(b.next.date) <= 7}>
-                            {`${b.next.kind === 'opens' ? 'Opens' : 'Closes'} ${day(b.next.date)}`}
-                          </Pill>
-                        ) : (
-                          b.open && <Pill>Open</Pill>
-                        )}
-                      </button>
-                    </li>
-                  )
-                })}
-                {more > 0 && (
-                  <li className={FILL}>
-                    <button
-                      type="button"
-                      onClick={() => navigate(PAGE_PATH.applications)}
-                      className={ROW}
-                    >
-                      <span className="text-[14px] font-medium text-brand">
-                        {more} more in Applications
-                      </span>
-                    </button>
-                  </li>
-                )}
-                {listed.length === 0 && (
-                  <li className={FILL}>
-                    <button
-                      type="button"
-                      onClick={() => navigate(PAGE_PATH.applications)}
-                      className={ROW}
-                    >
-                      <span className="col-span-2 flex items-center gap-3">
-                        <StarIcon aria-hidden="true" className={ROW_ICON} />
-                        <span className="text-[14px] font-medium text-brand">
-                          Star banks to follow
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                )}
-              </ul>
-            )}
-          </div>
-        </div>
+        <ul aria-label="Dates coming up" className={LIST}>
+          <li className={FILL}>
+            <button
+              type="button"
+              onClick={() =>
+                edit(days === null ? { kind: 'interview', firm: '', date: '' } : interview)
+              }
+              className={ROW}
+            >
+              {days === null ? (
+                <span className="col-span-2 flex items-center gap-3">
+                  <CalendarPlusIcon
+                    aria-hidden="true"
+                    size={30}
+                    weight="duotone"
+                    className="shrink-0 text-accent-blue"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] leading-5 font-semibold text-ink-strong">
+                      Add your interview
+                    </span>
+                    <span className="block text-[13px] leading-[18px] text-card-body">
+                      To plan your weeks
+                    </span>
+                  </span>
+                </span>
+              ) : days < 0 ? (
+                // Passed: one row to update it, no pill
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-medium break-words text-ink-strong">
+                    Your interview on {day(goals.interviewDate!)} has passed
+                  </span>
+                  <span className="block text-[13.5px] font-medium text-brand">
+                    Update the date
+                  </span>
+                </span>
+              ) : (
+                <>
+                  <span className={NAME}>{goals.bank || 'Your interview'}</span>
+                  <Pill soon={days <= 7}>Interview · {countdown(days)}</Pill>
+                  <span className="sr-only">, {day(goals.interviewDate!, true)}, edit</span>
+                </>
+              )}
+            </button>
+          </li>
+          {banksShown.map((b) => {
+            // The program only tells two entries of one bank apart
+            const twice = banks.filter((x) => firmKey(x.firm) === firmKey(b.firm)).length > 1
+            return (
+              <li key={b.id} className={FILL}>
+                <button
+                  type="button"
+                  // An interview stage asks for the interview's day; a date opens to edit; with
+                  // none ahead, the form adds one
+                  onClick={() =>
+                    edit(
+                      b.interviewing
+                        ? { kind: 'interview', firm: b.firm, date: '' }
+                        : (b.next ?? {
+                            id: `${b.id}:closes`,
+                            firm: b.firm,
+                            kind: 'closes',
+                            date: '',
+                          }),
+                    )
+                  }
+                  className={ROW}
+                >
+                  {/* The bank, then its interview stage or its next date */}
+                  <span className={NAME}>
+                    {b.firm}
+                    {twice && ` · ${PROGRAMS.find((p) => p.id === b.program)?.label}`}
+                  </span>
+                  {b.interviewing ? (
+                    <Pill soon>{STAGES.find((x) => x.id === b.interviewing)?.label}</Pill>
+                  ) : b.next ? (
+                    <Pill soon={daysUntil(b.next.date) <= 7}>
+                      {`${b.next.kind === 'opens' ? 'Opens' : 'Closes'} ${day(b.next.date)}`}
+                    </Pill>
+                  ) : (
+                    b.open && <Pill>Open</Pill>
+                  )}
+                </button>
+              </li>
+            )
+          })}
+          {more > 0 && (
+            <li className={FILL}>
+              <button
+                type="button"
+                onClick={() => navigate(PAGE_PATH.applications)}
+                className={ROW}
+              >
+                <span className="text-[14px] font-medium text-brand">
+                  {more} more in Applications
+                </span>
+              </button>
+            </li>
+          )}
+          {listed.length === 0 && (
+            <li className={FILL}>
+              <button
+                type="button"
+                onClick={() => navigate(PAGE_PATH.applications)}
+                className={ROW}
+              >
+                <span className="col-span-2 flex items-center gap-3">
+                  <StarIcon aria-hidden="true" className={ROW_ICON} />
+                  <span className="text-[14px] font-medium text-brand">Star banks to follow</span>
+                </span>
+              </button>
+            </li>
+          )}
+        </ul>
       </Panel>
-    </div>
+      {form && (
+        <DialogCard
+          title={form.id && form.date ? `Edit ${form.firm || 'your interview'}` : 'Add a date'}
+          width={400}
+          onClose={closeForm}
+        >
+          <DateForm
+            draft={form}
+            onSave={(next) => {
+              // Moving a date between the interview and the tracker clears where it was
+              if (form.id === INTERVIEW && next.kind !== 'interview') setInterview('', null)
+              if (form.id && form.id !== INTERVIEW && next.kind === 'interview')
+                removeApplication(form.id)
+              if (next.kind === 'interview')
+                setInterview(next.firm.trim().slice(0, MAX_BANK), next.date)
+              else
+                saveApplication({
+                  id: form.id === INTERVIEW ? undefined : form.id,
+                  firm: next.firm,
+                  kind: next.kind,
+                  date: next.date,
+                })
+              closeForm()
+            }}
+            onDelete={() => {
+              if (form.id === INTERVIEW) setInterview('', null)
+              else if (form.id) removeApplication(form.id)
+              closeForm()
+            }}
+            onCancel={closeForm}
+          />
+        </DialogCard>
+      )}
+    </>
   )
 }
 
@@ -317,8 +274,7 @@ const today = () => {
 }
 
 // One date to add or edit: the firm (optional for an interview), then what and when side by side;
-// Delete once it's saved, then Cancel and Save on the right, at the card's foot. Small enough to
-// fit the card.
+// Delete once it's saved, then Cancel and Save on the right. It opens in a dialog (DialogCard).
 function DateForm({
   draft,
   onSave,
@@ -346,7 +302,7 @@ function DateForm({
         e.preventDefault()
         onCancel()
       }}
-      className="enter-rise @container flex flex-1 flex-col"
+      className="@container mt-2 flex flex-col"
     >
       <Field label="Firm">
         <Input
@@ -381,8 +337,7 @@ function DateForm({
           />
         </Field>
       </div>
-      {/* At the card's foot, where the list ended */}
-      <div className="mt-auto flex items-center gap-2 pt-4">
+      <div className="flex items-center gap-2 pt-5">
         {saved && (
           <button type="button" onClick={onDelete} className={cn(quietButton, 'min-h-11 px-4')}>
             Delete

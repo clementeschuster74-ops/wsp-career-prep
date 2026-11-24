@@ -102,13 +102,19 @@ export function WeeklyGoal({ progress, className }: { progress: Progress; classN
       }
     >
       <div
-        className="flex flex-1 flex-col"
+        className="flex flex-1 items-center gap-4"
         onKeyDown={(e) => {
           if (e.key !== 'Escape' || !editing) return
           e.preventDefault()
           setEditing(false)
         }}
       >
+        {/* What counts toward it; it makes way for the − and + while the goal is changed */}
+        {!editing && (
+          <p className="max-w-[16ch] text-[14px] leading-5 text-card-body">
+            Questions answered and concepts studied this week.
+          </p>
+        )}
         <GoalRing
           done={done}
           goal={goals.weeklyGoal}
@@ -166,7 +172,7 @@ function GoalRing({
       </button>
     )
   return (
-    <div className={cn('relative mt-1 flex-1', reached ? 'min-h-24' : 'min-h-20')}>
+    <div className={cn('relative mt-1 flex-1 self-stretch', reached ? 'min-h-24' : 'min-h-20')}>
       <div className="absolute inset-0 flex items-center justify-center gap-4">
         {stepper(-1)}
         <div className="relative aspect-square h-full max-h-40 shrink-0">
