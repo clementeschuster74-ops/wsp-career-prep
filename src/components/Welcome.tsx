@@ -9,12 +9,7 @@ import {
 } from 'react'
 import loginArt from '@/assets/home/login-hero.webp'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
-import {
-  brandButton,
-  primaryButton,
-  quietButton,
-  secondaryButton,
-} from '@/components/shared/buttons'
+import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
 import { ROLES } from '@/data/curriculum'
 import { useProgress } from '@/data/progress'
 import { setGoals, useGoals } from '@/lib/goals'
@@ -89,8 +84,9 @@ const subline = 'max-w-[34ch] text-[clamp(17px,1.6vw,19px)] leading-snug text-ca
 const big = 'min-h-12 px-5 text-[15px] sm:px-6'
 // The quiet ones beside them (Skip, Not sure yet, Back) sit a little tighter.
 const small = cn(quietButton, 'min-h-12 px-4 text-[15px]')
-// Change role and Change name on the welcome back: outlined, the same height.
-const change = cn(secondaryButton, 'min-h-12 px-5 text-[15px]')
+// Change role and Change name on the welcome back: quiet words under the log-in, their text in
+// line with the fields.
+const change = cn(quietButton, 'min-h-11 px-3 text-[14px]')
 
 // The welcome's own full screen. On a wide window it is split: the student art fills the left
 // side, with the logo over it, and the log-in or the setup step sits on the plain page at the
@@ -244,12 +240,12 @@ function useStepIn(key: unknown, from: number) {
 // Its focus is the field's own edge in the focus color with a soft halo (index.css), not a ring
 // standing off it.
 const field =
-  'welcome-field block h-12 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[16px] text-ink-strong'
+  'welcome-field block h-11 max-w-full rounded-lg border border-control-border bg-surface px-3.5 text-[16px] text-ink-strong'
 function LogInForm({ onLogIn }: { onLogIn: () => void }) {
   const email = useQuietFocus<HTMLInputElement>()
   return (
     <Form onSubmit={onLogIn} className="mt-8 flex max-w-[400px] flex-col gap-4 lg:max-w-none">
-      <label className="text-[14px] font-medium text-ink">
+      <label className="text-[13.5px] font-medium text-ink">
         Email
         <input
           ref={email}
@@ -260,15 +256,17 @@ function LogInForm({ onLogIn }: { onLogIn: () => void }) {
           className={cn(field, 'mt-1.5 w-full')}
         />
       </label>
-      <label className="text-[14px] font-medium text-ink">
+      <label className="text-[13.5px] font-medium text-ink">
         Password
         <input type="password" autoComplete="off" required className={cn(field, 'mt-1.5 w-full')} />
       </label>
-      <button type="submit" className={cn(brandButton, big, 'mt-2 w-full gap-2')}>
+      <button
+        type="submit"
+        className={cn(brandButton, 'mt-2 min-h-11 w-full px-5 text-[15px] font-semibold')}
+      >
         Log in
-        <ArrowRight className="size-4" strokeWidth={2} />
       </button>
-      <p className="mt-2 border-t border-card-border pt-4 text-[13px] leading-snug text-muted">
+      <p className="text-[13px] leading-snug text-muted">
         Demo log-in: any email and password works. Nothing you type here is saved or sent.
       </p>
     </Form>
@@ -626,8 +624,8 @@ function Return({ onEnter }: { onEnter: () => void }) {
               Preparing for <span className="font-medium text-brand">{role}</span>.
             </p>
             <LogInForm onLogIn={onEnter} />
-            {/* Outlined, so they read as buttons; together when a narrow screen wraps them */}
-            <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+            {/* Quiet, under a hairline, so the log-in stays the one thing to do */}
+            <div className="mt-6 -ml-3 flex flex-wrap gap-1 border-t border-card-border pt-3 pl-0">
               <button
                 ref={changeRole}
                 type="button"

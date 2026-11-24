@@ -1,4 +1,4 @@
-import { ArrowRight, MoveRight, Snowflake } from 'lucide-react'
+import { ArrowRight, MoveRight, Snowflake, Target } from 'lucide-react'
 import {
   useEffect,
   useId,
@@ -458,13 +458,22 @@ function NextStep({
         className="next-hero-art pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[right_top]"
       />
       <div className="max-w-[58%] max-[420px]:max-w-none">
-        {/* The card's place and its button say it is the next step; the name is for screen readers */}
-        <h2 id="next-title" className="sr-only">
+        {/* Says what the card is, over the name of the step */}
+        <h2
+          id="next-title"
+          className="next-hero-label mb-1.5 text-[14px] leading-5 font-semibold text-white/80"
+        >
           Your next step
         </h2>
         <p className="next-hero-title text-[clamp(28px,3.3vw,42px)] leading-[1.1] text-balance break-words text-white">
           {title}
         </p>
+        {stage?.id === 'story' && (
+          <p className="mt-2 hidden max-w-[30ch] text-[15px] leading-[21px] text-white/85 @4xl:block">
+            Build a clear, confident story for interviews, and back it up with the skills and reps
+            to win.
+          </p>
+        )}
         <button
           type="button"
           onClick={() => navigateFromHome(to)}
@@ -711,7 +720,8 @@ function WeakSpots({ progress, className }: { progress: Progress; className?: st
   return (
     <Panel id="weak-title" title="Weak spots" className={className}>
       {weak.length ? (
-        <ul className="-mx-2 -mb-1.5 flex flex-col">
+        // The rows share the tile's height, up to 72px each, so three leave no gap under them
+        <ul className="-mx-2 -mb-1.5 flex flex-1 flex-col">
           {weak.slice(0, WEAK_SHOWN).map((w) => (
             <WeakRow key={w.concept.id} weak={w} />
           ))}
@@ -732,7 +742,7 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
       : `${PAGE_PATH.coaching}/${w.concept.lessons[0]}?focus=${encodeURIComponent(w.concept.id)}`
   const action = w.learned ? 'Test yourself' : 'Learn'
   return (
-    <li className="flex border-t border-card-border first:border-t-0">
+    <li className="flex max-h-[72px] flex-1 border-t border-card-border first:border-t-0">
       <button
         type="button"
         onClick={() => navigateFromHome(to)}
@@ -741,14 +751,10 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
         aria-label={`${action}: ${w.concept.title}, ${CHAPTER_SHORT[w.concept.topic]}${n > 0 ? `, ${n} missed` : ''}${w.shaky ? ', Shaky in study' : ''}`}
         className={cn(HOME_ROW, 'min-h-11! py-0.5')}
       >
+        <Target aria-hidden="true" className="size-5 shrink-0 text-mark-weak" strokeWidth={2} />
         <span className="min-w-0 flex-1 text-[15px] leading-5 font-semibold break-words text-ink-strong">
           {w.concept.title}
         </span>
-        <ArrowRight
-          aria-hidden="true"
-          className="size-4 shrink-0 text-brand transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-          strokeWidth={2}
-        />
       </button>
     </li>
   )

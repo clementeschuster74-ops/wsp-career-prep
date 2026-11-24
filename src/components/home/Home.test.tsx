@@ -147,13 +147,13 @@ test('Coming up adds the interview in the date form (Interview, the firm optiona
   const user = userEvent.setup()
   render(<Home />)
   const upcoming = within(screen.getByRole('region', { name: 'Coming up' }))
-  // One row of cyan words, no question above it and no pill
+  // One row with its icon and what it's for, no question above it and no pill
   expect(upcoming.queryByRole('heading', { name: 'When is your interview?' })).toBeNull()
-  const add = upcoming.getByRole('button', { name: 'Add your interview' })
+  const add = upcoming.getByRole('button', { name: /^Add your interview/ })
   expect(add).not.toHaveClass('border')
   await user.click(add)
   // The same small form as every date, set to Interview: no role or weekly goal in it
-  const form = within(upcoming.getByRole('form', { name: 'Add a date' }))
+  const form = within(screen.getByRole('form', { name: 'Add a date' }))
   expect(form.getByRole('combobox', { name: 'What' })).toHaveValue('interview')
   expect(form.getAllByRole('combobox')).toHaveLength(1)
   expect(form.getByRole('textbox', { name: 'Firm' })).toHaveFocus()
@@ -174,11 +174,11 @@ test('Coming up adds the interview in the date form (Interview, the firm optiona
   expect(upcoming.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
   await user.click(upcoming.getByRole('button', { name: /^Goldman Sachs.*edit$/ }))
   expect(
-    within(upcoming.getByRole('form', { name: 'Edit Goldman Sachs' })).getByRole('combobox', {
+    within(screen.getByRole('form', { name: 'Edit Goldman Sachs' })).getByRole('combobox', {
       name: 'What',
     }),
   ).toHaveValue('interview')
-  await user.click(upcoming.getByRole('button', { name: 'Cancel' }))
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
   // With the interview set, This week's row is the way to the plan: cyan words and an arrow
   const week = within(screen.getByRole('region', { name: 'This week' }))
   expect(week.getByRole('button', { name: 'Take the placement test' })).toHaveClass('w-full')
@@ -210,10 +210,12 @@ test('Coming up lists the application dates still ahead, openings before closing
   // The interview's row first; a date already passed isn't listed
   expect(rows()).toEqual([INTERVIEW_ROW, expect.stringMatching(/^LazardOpens \w{3} \d{1,2}$/)])
 
-  await user.click(upcoming.getByRole('button', { name: 'Add a date' }))
-  const form = within(upcoming.getByRole('form', { name: 'Add a date' }))
+  // Without an interview there is no plus: its row opens the form, and What takes any kind
+  expect(upcoming.queryByRole('button', { name: 'Add a date' })).toBeNull()
+  await user.click(upcoming.getByRole('button', { name: /^Add your interview/ }))
+  const form = within(screen.getByRole('form', { name: 'Add a date' }))
   expect(form.getByRole('textbox', { name: 'Firm' })).toHaveFocus()
-  expect(form.getByRole('combobox', { name: 'What' })).toHaveValue('closes')
+  await user.selectOptions(form.getByRole('combobox', { name: 'What' }), 'closes')
   await user.type(form.getByRole('textbox', { name: 'Firm' }), ' Goldman Sachs ')
   await user.type(form.getByLabelText('When'), dayFrom(11))
   await user.click(form.getByRole('button', { name: 'Save' }))
@@ -238,7 +240,7 @@ test('Coming up lists the application dates still ahead, openings before closing
     }),
   )
   await user.click(
-    within(upcoming.getByRole('form', { name: 'Edit Goldman Sachs' })).getByRole('button', {
+    within(screen.getByRole('form', { name: 'Edit Goldman Sachs' })).getByRole('button', {
       name: 'Delete',
     }),
   )
@@ -336,8 +338,8 @@ test('with no bank starred and no date, Coming up sends the student to the track
   const user = userEvent.setup()
   render(<Home />)
   const upcoming = within(screen.getByRole('region', { name: 'Coming up' }))
-  // A plus still adds a date by hand
-  expect(upcoming.getByRole('button', { name: 'Add a date' })).toBeInTheDocument()
+  // No plus beside the row that adds a date already
+  expect(upcoming.queryByRole('button', { name: 'Add a date' })).toBeNull()
   const row = upcoming.getByRole('button', { name: 'Star banks to follow' })
   expect(row.querySelector('svg')).not.toBeNull()
   expect(upcoming.queryByText('Add an application date')).toBeNull()
@@ -516,9 +518,9 @@ test('This week lists the plan’s week, done ones ticked; the count opens the w
   const week = within(screen.getByRole('region', { name: 'This week' }))
   // A session, the week's questions together, then the mock
   expect(week.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-    `${lesson.title}Study session`,
-    '2 questions2 of 2 drilled, done',
-    'A technical mockMock interview',
+    `${lesson.title}, Study session`,
+    '2 questions, 2 of 2 drilled, done',
+    'A technical mock, Mock interview',
   ])
   const chip = week.getByRole('button', { name: '1 of 3 done. View your plan' })
   await user.click(chip)
