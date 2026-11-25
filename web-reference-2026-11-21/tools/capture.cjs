@@ -7,7 +7,12 @@ const { mkdirSync, writeFileSync } = require('node:fs')
 const OUT = process.argv[2]
 const ORIGIN = process.argv[3] || 'http://localhost:5241'
 const SIZES = {
-  mobile: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  mobile: {
+    viewport: { width: 375, height: 812 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  },
   'laptop-l': { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 }
 const ROUTES = [
@@ -37,13 +42,19 @@ const ROUTES = [
     for (const theme of ['light', 'dark']) {
       const dir = `${OUT}/${size}/${theme}`
       mkdirSync(dir, { recursive: true })
-      const context = await browser.newContext({ ...opts, colorScheme: theme, reducedMotion: 'reduce' })
+      const context = await browser.newContext({
+        ...opts,
+        colorScheme: theme,
+        reducedMotion: 'reduce',
+      })
       await context.addInitScript((t) => localStorage.setItem('theme', t), theme)
       const page = await context.newPage()
       const shot = async (name) => {
         await page.waitForTimeout(900)
         await page.screenshot({ path: `${dir}/${name}.png` })
-        const tall = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 4)
+        const tall = await page.evaluate(
+          () => document.documentElement.scrollHeight > innerHeight + 4,
+        )
         if (tall) await page.screenshot({ path: `${dir}/${name}.full.png`, fullPage: true })
       }
       const step = async (name, role, label) => {
@@ -80,7 +91,8 @@ const ROUTES = [
         }
         await shot(name)
         const at = new URL(page.url())
-        if (at.pathname + at.search !== path) notes.push(`${size}/${theme}/${name}: ${path} landed on ${at.pathname}${at.search}`)
+        if (at.pathname + at.search !== path)
+          notes.push(`${size}/${theme}/${name}: ${path} landed on ${at.pathname}${at.search}`)
       }
       await context.close()
     }
