@@ -7,7 +7,6 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from 'react'
-import loginArt from '@/assets/home/login-hero.webp'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
 import { ROLES } from '@/data/curriculum'
@@ -80,19 +79,16 @@ const display =
 const displaySize = 'text-[clamp(36px,4vw,48px)]'
 const question =
   'text-[clamp(30px,3vw,36px)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-ink-strong'
-const subline = 'max-w-[34ch] text-[clamp(17px,1.6vw,19px)] leading-snug text-card-body'
+const subline = 'mx-auto max-w-[34ch] text-[clamp(17px,1.6vw,19px)] leading-snug text-card-body'
 const big = 'min-h-12 px-5 text-[15px] sm:px-6'
 // The quiet ones beside them (Skip, Not sure yet, Back) sit a little tighter.
 const small = cn(quietButton, 'min-h-12 px-4 text-[15px]')
-// Change role and Change name on the welcome back: quiet words under the log-in, their text in
-// line with the fields.
+// Change role and Change name on the welcome back: quiet words under the log-in.
 const change = cn(quietButton, 'min-h-11 px-3 text-[14px]')
 
-// The welcome's own full screen. On a wide window it is split: the student art fills the left
-// side, with the logo over it, and the log-in or the setup step sits on the plain page at the
-// right. Narrower, the art is a banner across the top, the logo on its clear side, and the step
-// is on the page under it. The log-in is as tall as what it holds (`center`); a setup step keeps
-// one height, so it stays put as the steps change.
+// The welcome's own full screen: the blue bar with the logo across the top, and the log-in or the
+// setup step centered on the plain page under it, its text centered too. The log-in is as tall
+// as what it holds (`center`); a setup step keeps one height, so it stays put as the steps change.
 // Buttons are pills, as everywhere; fields and choices take the 8px corner.
 function Screen({
   aside,
@@ -104,41 +100,23 @@ function Screen({
   children: ReactNode
 }) {
   const form = useRef<HTMLDivElement>(null)
-  // One calm fade in of the form side (none under reduced motion). The art holds still, so moving
+  // One calm fade in of the step (none under reduced motion). The bar holds still, so moving
   // between log-in and setup doesn't blink it.
   useLayoutEffect(() => play(form.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure'), [])
   return (
-    <main className="grid min-h-dvh grid-rows-[auto_1fr] bg-page lg:grid-cols-[54%_1fr] lg:grid-rows-1">
-      <div className="login-art relative isolate m-3 mb-0 flex h-[24dvh] min-h-32 items-center justify-end overflow-hidden rounded-card p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:m-0 lg:h-auto lg:items-start lg:justify-start lg:rounded-none lg:p-10">
-        <img
-          src={loginArt}
-          alt=""
-          width={1672}
-          height={941}
-          className="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[left_20%] lg:object-left"
-        />
-        <img src={wspLogoDark} alt="Wall Street Prep" className="h-6 w-fit lg:h-7" />
-      </div>
-      <div
-        ref={form}
-        className="flex min-w-0 flex-col px-4 sm:px-8 lg:justify-center lg:border-l lg:border-card-border lg:py-8"
-      >
+    <main className="flex min-h-dvh flex-col bg-page">
+      <header className="welcome-bar px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-4">
+        <img src={wspLogoDark} alt="Wall Street Prep" className="h-[18px] w-auto" />
+      </header>
+      <div ref={form} className="flex min-w-0 flex-1 flex-col justify-center px-4 sm:px-8">
         <div
           className={cn(
-            'welcome-card mx-auto flex w-full max-w-[520px] flex-1 flex-col lg:max-w-[400px] lg:flex-none',
-            !center && 'lg:min-h-[30rem]',
+            'welcome-card mx-auto flex w-full max-w-[440px] flex-col py-8 text-center',
+            !center && 'min-h-[32rem]',
           )}
         >
-          {aside && <div className="flex min-h-11 justify-end pt-4 lg:pt-0">{aside}</div>}
-          <div
-            className={
-              center
-                ? 'my-auto py-8 lg:my-0 lg:py-0'
-                : 'mt-[clamp(24px,8vh,120px)] pb-8 lg:mt-4 lg:pb-0'
-            }
-          >
-            {children}
-          </div>
+          {aside && <div className="mb-4 flex min-h-11 justify-center">{aside}</div>}
+          {children}
         </div>
       </div>
     </main>
@@ -180,15 +158,15 @@ function Form({
   )
 }
 
-// The buttons under each step, pinned to the bottom of the screen when the step is taller than it
-// (a phone, or 200% zoom), so Continue is always in reach. The main action comes first and stays
-// in the same place on every step; Back sits at the end (its label hidden on narrow screens).
+// The buttons under each step, centered, pinned to the bottom of the screen when the step is
+// taller than it (a phone, or 200% zoom), so Continue is always in reach. The main action comes
+// first; Back sits at the end (its label hidden on narrow screens).
 function Actions({ back, children }: { back?: ReactNode; children: ReactNode }) {
   return (
     // Content scrolling under it fades out above it rather than being cut mid-line
-    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-(--welcome-bg) pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-(--welcome-bg) sm:gap-3 lg:pb-0">
+    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center justify-center gap-2 bg-(--welcome-bg) pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-(--welcome-bg) sm:gap-3 lg:pb-0">
       {children}
-      {back && <span className="ml-auto">{back}</span>}
+      {back}
     </div>
   )
 }
@@ -240,11 +218,11 @@ function useStepIn(key: unknown, from: number) {
 // Its focus is the field's own edge in the focus color with a soft halo (index.css), not a ring
 // standing off it.
 const field =
-  'welcome-field block h-11 max-w-full rounded-lg border border-control-border bg-surface px-3.5 text-[16px] text-ink-strong'
+  'welcome-field mx-auto block h-11 max-w-full rounded-lg border border-control-border bg-surface px-3.5 text-[16px] text-ink-strong'
 function LogInForm({ onLogIn }: { onLogIn: () => void }) {
   const email = useQuietFocus<HTMLInputElement>()
   return (
-    <Form onSubmit={onLogIn} className="mt-8 flex max-w-[400px] flex-col gap-4 lg:max-w-none">
+    <Form onSubmit={onLogIn} className="mt-8 flex flex-col gap-4">
       <label className="text-[13.5px] font-medium text-ink">
         Email
         <input
@@ -446,7 +424,7 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
           <label
             key={r}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus motion-reduce:transition-none',
+              'flex min-h-11 cursor-pointer items-center justify-center gap-3 rounded-lg border px-4 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus motion-reduce:transition-none',
               r === role
                 ? 'border-brand bg-brand-soft font-medium text-brand'
                 : 'border-card-border bg-surface text-ink hover:bg-row',
@@ -562,12 +540,11 @@ function Done({ name, back, onEnter }: { name: string; back: ReactNode; onEnter:
   )
 }
 
-// Every later landing: a welcome back, by name if there is one, with the role it's set up for, over
-// the log-in. The role and name can be changed here. Someone who never picked a role is asked for
+// Every later landing: a welcome back, by name if there is one, over the log-in. The role and name
+// can be changed here. Someone who never picked a role is asked for
 // it first.
 function Return({ onEnter }: { onEnter: () => void }) {
   const { name } = useLearner()
-  const role = useRole()
   const [view, setView] = useState<'greet' | 'role' | 'name'>(() =>
     roleChosen() ? 'greet' : 'role',
   )
@@ -619,13 +596,9 @@ function Return({ onEnter }: { onEnter: () => void }) {
         ) : (
           <>
             <Greeting lead="Welcome back" name={name} />
-            <p className={cn(subline, 'mt-6')}>
-              {/* The role in the brand color, as it shows when chosen */}
-              Preparing for <span className="font-medium text-brand">{role}</span>.
-            </p>
             <LogInForm onLogIn={onEnter} />
             {/* Quiet, under a hairline, so the log-in stays the one thing to do */}
-            <div className="mt-6 -ml-3 flex flex-wrap gap-1 border-t border-card-border pt-3 pl-0">
+            <div className="mt-6 flex flex-wrap justify-center gap-1 border-t border-card-border pt-3">
               <button
                 ref={changeRole}
                 type="button"

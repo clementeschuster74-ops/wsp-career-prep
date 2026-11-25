@@ -659,9 +659,10 @@ one link: a check (empty until done), the title, where it stands, an arrow.
 
 A landing moment before the app (`src/components/Welcome.tsx`), once per tab, when the app opens
 on Home (`/`, `/home` or an old `/progress` link, no query); deep links and reloads mid-task go straight in. Its own
-full screen on Page, no sidebar: a top bar (the logo; during setup, a quiet count of three short
-meter bars and "1 of 3") over a 760px column whose content is anchored at the same height on every
-step, so nothing jumps.
+full screen on Page, no sidebar: a Wall Street Prep blue bar across the top with the white logo
+(`.welcome-bar`, deeper blue in the dark theme), and under it a 440px column centered on the page,
+its text and buttons centered too (typed text stays left). During setup a quiet count (three short
+meter bars and "1 of 3") sits above the step, and the step keeps one height, so nothing jumps.
 
 - **New students** (no name or skip saved, and no progress, goals or role from earlier use): a
   landing (for now a placeholder: a one-line welcome and Get started), then setup,

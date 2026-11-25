@@ -329,7 +329,7 @@ select {
 /* Home's first screen: one column on a phone; two from 576px, the hero across both; from 896px
    three equal columns, the hero and the coach's note on top (at least 200px), then two equal rows
    of tiles, which share what the window leaves: This week over the weekly goal on the left, your
-   progress across the two columns beside the goal, the two joined as one tile. Once This week lists a plan's rows it needs the
+   progress across the two columns beside the goal. Once This week lists a plan's rows it needs the
    height: it runs down the left, and the goal sits beside it. */
 .home-grid {
   display: grid;
@@ -355,17 +355,6 @@ select {
       'hero hero coach'
       'week weak coming'
       'goal progress progress';
-  }
-  /* The weekly goal and your progress read as one wide tile, a hairline between them */
-  .home-grid:not(:has(> .area-week.has-plan)) > .area-goal {
-    margin-right: -12px;
-    border-right: 0;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-  .home-grid:not(:has(> .area-week.has-plan)) > .area-progress {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
   }
   .home-grid:has(> .area-week.has-plan) {
     grid-template-areas:
@@ -609,24 +598,12 @@ select {
   background: #0b3350;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
-/* The log-in's art: a banner on a phone or tablet, the left side of the split from 1024px. It
-   takes the art's own navy while the image loads. A scrim keeps the logo clear: toward the art's
-   empty side on the banner, across the top on the split. */
-.login-art {
-  background: #0a2444;
+/* The welcome's top bar: Wall Street Prep blue under the white logo, deeper in the dark theme. */
+.welcome-bar {
+  background: #0b8ecc;
 }
-.login-art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, transparent 45%, rgb(6 18 40 / 0.55) 100%);
-  pointer-events: none;
-}
-@media (min-width: 1024px) {
-  .login-art::after {
-    background: linear-gradient(180deg, rgb(6 18 40 / 0.6) 0%, transparent 18%);
-  }
+.dark .welcome-bar {
+  background: #0b4f72;
 }
 /* A welcome field in focus: its own edge in the focus color, with a soft halo. The transparent
    outline is what forced-colors mode draws. */
