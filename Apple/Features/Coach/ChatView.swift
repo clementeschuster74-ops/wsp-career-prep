@@ -596,6 +596,10 @@ struct ChatView: View {
     @State private var position = ScrollPosition(edge: .bottom)
     /// Scrolled up more than a screen from the end.
     @State private var farFromEnd = false
+    /// The message just sent here, kept at the top of the screen while its reply comes in.
+    @State private var pinned: String?
+    /// The conversation's visible height, so that exchange fills a screen.
+    @State private var viewport: CGFloat = 0
     @FocusState private var focused: Bool
 
     @Environment(ChatModel.self) private var model
@@ -690,6 +694,8 @@ struct ChatView: View {
         .onChange(of: bridge.pending) { take() }
         // Another chat, or a new one: the response being read is no longer on screen.
         .onChange(of: model.threadId) { old, _ in
+            // Another chat opens at its end; a new chat's first message stays at the top.
+            if old != nil { pinned = nil }
             voice.hush()
             // Another chat (not the new one's first message) is not the conversation voice joined.
             if old != nil { live.stop() }
@@ -826,6 +832,25 @@ struct ChatView: View {
     private var empty: Bool { model.messages.isEmpty && !model.replying }
 
     private var conversation: some View {
+        ScrollViewReader { proxy in
+            conversationScroll
+                .onChange(of: pinned) { _, id in
+                    guard id != nil else { return }
+                    // Once the exchange is laid out a screen tall, its message goes to the top.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(50))
+                        withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                            proxy.scrollTo(Self.exchange, anchor: .top)
+                        }
+                    }
+                }
+        }
+    }
+
+    /// The exchange being answered, for scrolling its message to the top.
+    private static let exchange = "exchange"
+
+    private var conversationScroll: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
                 if let notice = model.notice {
@@ -843,42 +868,26 @@ struct ChatView: View {
                 }
                 let origin = model.branchOrigin
                 let turns = ChatModel.turns(model.messages, inherited: origin?.inheritedMessageCount)
-                let originAfter = ChatModel.originTurn(turns, origin)
-                // "Coach can make mistakes" shows once, under the conversation's first reply.
-                let firstReply = turns.first { $0.role == .assistant }?.id
-                ForEach(turns) { turn in
-                    let last = turn.role == .assistant && turn.id == turns.last?.id
-                    // A reply being regenerated gives way to the new one streaming in below, except a
-                    // branch's last copied reply: as in the bundle, the new one is a turn of its own.
-                    if !(last && model.replying && turn.id != originAfter) {
-                        let index = min(shownVersion[turn.id] ?? turn.versions.count - 1, turn.versions.count - 1)
-                        let message = turn.versions[index]
-                        MessageRow(
-                            message: message, copied: $copied, bubbleMax: bubbleMax,
-                            reading: voice.speaking && reading == message.id, onRead: { read(message) },
-                            disclaimer: turn.id == firstReply,
-                            version: index, versionCount: turn.versions.count,
-                            onVersion: { shownVersion[turn.id] = $0 },
-                            onRegenerate: last && model.end == nil
-                                ? { shownVersion[turn.id] = nil; model.regenerate(in: catalog) } : nil,
-                            onBranch: model.replying ? nil : { model.branch(at: message.id) })
-                            .transition(Motion.transition(reduceMotion: reduceMotion))
-                    }
-                    if let origin, turn.id == originAfter {
-                        BranchOriginLine(origin: origin, source: model.branchSource(origin)) {
-                            model.open(origin.sourceThreadId)
+                let cut = pinned.flatMap { id in turns.firstIndex { $0.id == id } } ?? turns.count
+                rows(Array(turns[..<cut]), of: turns, origin: origin)
+                // The message just sent sits at the top of the screen and the reply writes itself
+                // under it, as ChatGPT's: the exchange is at least a screen tall, so it can.
+                if cut < turns.count || model.replying || model.end != nil {
+                VStack(alignment: .leading, spacing: 20) {
+                    rows(Array(turns[cut...]), of: turns, origin: origin)
+                    if model.replying {
+                        if model.reply.isEmpty {
+                            Typing(label: "Coach is responding.", text: "Coach is responding.")
+                        } else {
+                            CoachRichText(text: model.reply)
                         }
                     }
-                }
-                if model.replying {
-                    if model.reply.isEmpty {
-                        Typing(label: "Coach is responding.", text: "Coach is responding.")
-                    } else {
-                        CoachRichText(text: model.reply)
+                    if let end = model.end {
+                        endRow(end)
                     }
                 }
-                if let end = model.end {
-                    endRow(end)
+                .frame(maxWidth: .infinity, minHeight: pinned == nil ? nil : max(0, viewport - 32), alignment: .topLeading)
+                .id(Self.exchange)
                 }
             }
             .motion(Motion.reveal, value: model.messages.count)
@@ -891,13 +900,23 @@ struct ChatView: View {
         // A new or short chat sits on the composer, as the Coach's phone layout puts it.
         .defaultScrollAnchor(.bottom)
         .defaultScrollAnchor(.bottom, for: .alignment)
-        .defaultScrollAnchor(.bottom, for: .sizeChanges)
+        // An old chat follows its end; a message just sent stays put while its reply grows.
+        .defaultScrollAnchor(pinned == nil ? .bottom : .top, for: .sizeChanges)
         .scrollPosition($position)
         .onScrollGeometryChange(for: Bool.self) { geometry in
-            geometry.contentSize.height - geometry.visibleRect.maxY > geometry.containerSize.height
+            // More than a screen from the end; under a message just sent, as soon as the reply
+            // runs past the screen.
+            geometry.contentSize.height - geometry.visibleRect.maxY > (pinned == nil ? geometry.containerSize.height : 48)
         } action: { _, far in
             farFromEnd = far
         }
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.containerSize.height
+        } action: { _, height in
+            viewport = height
+        }
+        .onChange(of: model.messages.last { $0.role == .user }?.id, initial: true) { pin() }
+        .onChange(of: model.replying) { pin() }
         .scrollDismissesKeyboard(.interactively)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .overlay(alignment: .bottom) {
@@ -911,6 +930,44 @@ struct ChatView: View {
     /// The Coach's Jump to latest message (embedded.css:880-947): a round button floating centered
     /// over the end of the conversation once it's scrolled up more than a screen. While a reply
     /// streams, three dots replace its arrow.
+    /// The turns' rows: each message, and the line under the reply a branch starts after.
+    @ViewBuilder
+    private func rows(_ shown: [ChatModel.Turn], of turns: [ChatModel.Turn], origin: CoachChats.BranchOrigin?) -> some View {
+        let originAfter = ChatModel.originTurn(turns, origin)
+        // "Coach can make mistakes" shows once, under the conversation's first reply.
+        let firstReply = turns.first { $0.role == .assistant }?.id
+        ForEach(shown) { turn in
+            let last = turn.role == .assistant && turn.id == turns.last?.id
+            // A reply being regenerated gives way to the new one streaming in below, except a
+            // branch's last copied reply: as in the bundle, the new one is a turn of its own.
+            if !(last && model.replying && turn.id != originAfter) {
+                let index = min(shownVersion[turn.id] ?? turn.versions.count - 1, turn.versions.count - 1)
+                let message = turn.versions[index]
+                MessageRow(
+                    message: message, copied: $copied, bubbleMax: bubbleMax,
+                    reading: voice.speaking && reading == message.id, onRead: { read(message) },
+                    disclaimer: turn.id == firstReply,
+                    version: index, versionCount: turn.versions.count,
+                    onVersion: { shownVersion[turn.id] = $0 },
+                    onRegenerate: last && model.end == nil
+                        ? { shownVersion[turn.id] = nil; model.regenerate(in: catalog) } : nil,
+                    onBranch: model.replying ? nil : { model.branch(at: message.id) })
+                    .transition(Motion.transition(reduceMotion: reduceMotion))
+            }
+            if let origin, turn.id == originAfter {
+                BranchOriginLine(origin: origin, source: model.branchSource(origin)) {
+                    model.open(origin.sourceThreadId)
+                }
+            }
+        }
+    }
+
+    /// A message being answered (not an old chat opened) goes to the top of the screen.
+    private func pin() {
+        guard model.replying, let id = model.messages.last(where: { $0.role == .user })?.id, pinned != id else { return }
+        pinned = id
+    }
+
     private var jumpToLatest: some View {
         Button {
             withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
@@ -1030,7 +1087,8 @@ struct ChatView: View {
                 onCancelDictate: { speech.abort() },
                 level: { speech.level() },
                 onDictate: { dictate() },
-                onVoice: { startVoice() },
+                // A temporary chat has no voice (as ChatGPT's): Send keeps the end slot.
+                onVoice: model.temporary ? nil : { startVoice() },
                 voiceReady: live.voiceReady,
                 actions: [.addFiles { importing = true }],
                 error: live.statusLine ?? micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),

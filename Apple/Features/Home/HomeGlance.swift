@@ -14,7 +14,7 @@ import SwiftUI
 struct HomeShortcuts: View {
     let report: Readiness.Report
     let spacing: CGFloat
-    /// iPhone carries the level in the bar (`LevelBarItem`); the wide layout keeps the cell here.
+    /// iPhone carries the level under its greeting (`HomeLevelRow`); the wide layout keeps the cell here.
     var showsLevel = true
 
     @Environment(Router.self) private var router
@@ -224,51 +224,111 @@ private struct LevelSheet: View {
 /// The weekly goal in the bar, beside the streak (owner, 2026-11-01): a small ring filling with
 /// this week's count, the count over the goal beside it, and the goal's sheet on a tap. Reached, the
 /// ring is Progress Green.
-/// The level at the top of iPhone Home (owner, 2026-11-07): its name over a thin Progress Green bar
-/// to the next level, opening the same sheet as the cell.
-struct LevelBarItem: View {
+/// The level under iPhone Home's greeting (Home.tsx `Level`): the cap, the level's name, how it's
+/// worked out behind the (i), and Wall Street Prep's gradient bar toward the next level.
+struct HomeLevelRow: View {
     let report: Readiness.Report
 
     @State private var open = false
+    @State private var data = false
 
     var body: some View {
         let line = HomeRules.levelLine(report)
-        Button {
-            open = true
-        } label: {
-            // The level as a run from this title to the next (owner, 2026-11-08): "Intern ▬▬
-            // Analyst", the next level's name in Muted; at the top level the bar alone, full.
-            let t = report.technical
-            let share = LevelCell.share(t)
-            let next = t.done || t.levelIndex + 1 >= Readiness.LEVELS.count ? nil : Readiness.LEVELS[t.levelIndex + 1].rawValue
-            HStack(spacing: 5) {
-                Text(verbatim: line.level)
-                    .font(.inter(.bold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.inkStrong)
-                    .fixedSize()
-                ProgressView(value: share)
-                    .progressViewStyle(MeterStyle(track: Color.progress.opacity(0.18), height: 8, fill: .progress))
-                    .frame(width: 32)
-                if let next {
-                    Text(verbatim: next)
-                        .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(.muted)
-                        .fixedSize()
+        HStack(spacing: Space.tight) {
+            Image("home-cap")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 64, height: 44)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.hair) {
+                HStack(spacing: Space.hair) {
+                    Text(verbatim: line.level)
+                        .textStyle(.title)
+                        .foregroundStyle(.inkStrong)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        open = true
+                    } label: {
+                        Image(icon: "lucide.info")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(.iconMuted)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    // 44 pt to touch around the 24 pt line.
+                    .padding(.vertical, -10)
+                    .accessibilityLabel("How your level is worked out")
+                    Spacer(minLength: 0)
+                    // The web's "⋯" beside the level: export, import and reset (ProgressMenu.tsx).
+                    Button {
+                        data = true
+                    } label: {
+                        Image(icon: "lucide.ellipsis")
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(.iconMuted)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, -10)
+                    .accessibilityLabel("Your data")
                 }
+                GradientBar(value: report.technical.progress)
             }
-            .fixedSize()
-            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        // Its whole width: the bar would otherwise squeeze it and cut the name.
-        .fixedSize()
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(line.label)
-        .accessibilityHint("Shows how your level is worked out")
-        .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $open) {
             LevelSheet(report: report)
+        }
+        .sheet(isPresented: $data) {
+            // The actions bring their own "Data" heading; the grabber closes the sheet.
+            ScrollView {
+                ProgressActions()
+                    .padding(.horizontal, Space.gutter)
+                    .padding(.vertical, Space.section)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .background(.page)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+/// Weekly goal on iPhone Home (Dashboard.tsx `WeeklyGoal`): the ring that fills with this week's
+/// questions and concepts; the pencil opens the goal's sheet, where − and + step it.
+struct WeeklyGoalTile: View {
+    let progress: Progress.State
+
+    @Environment(GoalsStore.self) private var goalsStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The pencil turns the card into its own editor, as the web's: − and + either side of the ring.
+    @State private var editing = false
+
+    var body: some View {
+        HomeTile("Weekly goal") {
+            Button {
+                withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { editing.toggle() }
+            } label: {
+                Image(icon: editing ? "lucide.check" : "lucide.pencil")
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(editing ? Color.brand : .iconMuted)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, -12)
+            .accessibilityLabel(editing ? "Done changing weekly goal" : "Change weekly goal")
+        } content: {
+            HStack(spacing: Space.loose) {
+                if editing { GoalStepper(by: -1).transition(.opacity) }
+                GoalRing(done: Activity.practiceThisWeek(progress), goal: goalsStore.goals.weeklyGoal, size: 84)
+                if editing { GoalStepper(by: 1).transition(.opacity) }
+            }
+            .frame(maxWidth: .infinity)
+            .sensoryFeedback(.selection, trigger: goalsStore.goals.weeklyGoal)
         }
     }
 }
@@ -329,9 +389,6 @@ private struct WeeklyGoalSheet: View {
     let progress: Progress.State
 
     @Environment(GoalsStore.self) private var goalsStore
-    @Environment(RoleStore.self) private var roles
-    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
-    @Environment(\.content) private var catalog
     @Environment(\.dismiss) private var dismiss
     /// The header's and the content's heights, so the sheet is as tall as what it holds.
     @State private var header: CGFloat = 62
@@ -340,16 +397,15 @@ private struct WeeklyGoalSheet: View {
     var body: some View {
         let goal = goalsStore.goals.weeklyGoal
         let done = Activity.practiceThisWeek(progress)
-        let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: goal) ?? 0
         VStack(spacing: 0) {
             SheetHeader("Weekly goal") { dismiss() }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { header = $0 }
             ScrollView {
                 VStack(spacing: Space.loose) {
                     HStack(spacing: Space.loose) {
-                        stepper(-1, disabled: at <= 0)
+                        GoalStepper(by: -1)
                         GoalRing(done: done, goal: goal)
-                        stepper(1, disabled: at >= GoalsStore.WEEKLY_GOALS.count - 1)
+                        GoalStepper(by: 1)
                     }
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     // The week, day by day, under the ring.
@@ -367,11 +423,23 @@ private struct WeeklyGoalSheet: View {
         .sensoryFeedback(.selection, trigger: goal)
         .sensoryFeedback(.success, trigger: done >= goal) { was, now in !was && now }
     }
+}
 
-    /// A round − or +: steps the goal and saves it at once.
-    private func stepper(_ by: Int, disabled: Bool) -> some View {
+/// A round − or +: steps the weekly goal (5 to 50) and saves it at once. The goal's sheet and its
+/// Home card share it.
+struct GoalStepper: View {
+    let by: Int
+
+    @Environment(GoalsStore.self) private var goalsStore
+    @Environment(RoleStore.self) private var roles
+    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
+    @Environment(\.content) private var catalog
+
+    var body: some View {
+        let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: goalsStore.goals.weeklyGoal) ?? 0
+        let disabled = !GoalsStore.WEEKLY_GOALS.indices.contains(at + by)
         Button {
-            step(by)
+            step()
         } label: {
             Image(icon: by < 0 ? "lucide.minus" : "lucide.plus")
                 .font(.system(size: 18, weight: .semibold))
@@ -386,7 +454,7 @@ private struct WeeklyGoalSheet: View {
         .accessibilityLabel(by < 0 ? "Lower weekly goal" : "Raise weekly goal")
     }
 
-    private func step(_ by: Int) {
+    private func step() {
         let was = goalsStore.goals
         guard let at = GoalsStore.WEEKLY_GOALS.firstIndex(of: was.weeklyGoal),
               GoalsStore.WEEKLY_GOALS.indices.contains(at + by) else { return }
@@ -402,8 +470,15 @@ private struct GoalRing: View {
     let done: Int
     let goal: Int
 
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 128
+    @ScaledMetric private var size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// 128 pt in the goal's sheet, 84 in Home's tile (the web's ring).
+    init(done: Int, goal: Int, size: CGFloat = 128) {
+        self.done = done
+        self.goal = goal
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+    }
 
     var body: some View {
         let part = min(1, Double(done) / Double(max(1, goal)))
@@ -424,7 +499,7 @@ private struct GoalRing: View {
                         .background(Color.progress, in: .circle)
                 }
                 Text(String(done))
-                    .textStyle(.largeTitle)
+                    .font(.display(size > 100 ? .largeTitle : .title2))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.inkStrong)

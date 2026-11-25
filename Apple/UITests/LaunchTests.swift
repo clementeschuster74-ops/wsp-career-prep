@@ -12,32 +12,14 @@ final class LaunchTests: XCTestCase {
             app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
         }
         #endif
+        // A new student: the log-in, the three setup questions, then Home.
+        app.launchArguments += ["-UITestFreshStore"]
         app.launch()
+        ParityShots.enter(app)
 
-        let started = app.buttons["Get started"]
-        if started.waitForExistence(timeout: 10) {
-            started.tap()
-            let skip = app.buttons["Skip"]
-            XCTAssertTrue(skip.waitForExistence(timeout: 10))
-            skip.tap()
-            app.buttons["Continue"].tap()
-            let noDate = app.buttons["Not sure yet"]
-            XCTAssertTrue(noDate.waitForExistence(timeout: 10))
-            noDate.tap()
-            app.buttons["Continue"].tap()
-            let home = app.buttons["Start preparing"]
-            XCTAssertTrue(home.waitForExistence(timeout: 10))
-            home.tap()
-        }
-
-        // The welcome comes first on every launch (the web's once a session), and Home has no list:
-        // the bank's list is Questions > All questions (a tab on iPhone, a sidebar row on iPad), a
-        // segment that phones name "All".
-        let enter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Let'")).firstMatch
-        if enter.waitForExistence(timeout: 30) { enter.tap() }
-        // The app's own tab bar (PhoneTabBar.swift) on iPhone; the sidebar's row on iPad.
-        let tab = app.otherElements["Tab bar"].buttons["Questions"]
-        (tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch).tap()
+        // The bank's list is Questions > All questions, a segment that phones name "All". Opened by
+        // its link: the Coach's start screen has no tab bar.
+        ParityShots.open("/questions", in: app)
         let all = app.buttons.matching(NSPredicate(format: "label IN {'All questions', 'All'}")).firstMatch
         XCTAssertTrue(all.waitForExistence(timeout: 10), "Questions never showed its tabs.")
         all.tap()
@@ -49,7 +31,19 @@ final class LaunchTests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
 
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch.tap()
-        XCTAssertTrue(app.buttons["Reveal answer"].waitForExistence(timeout: 10), "The question page never showed.")
+        let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch
+        // iPad and Mac rows end in an Open question button; an iPhone row shows it under its answer.
+        if !open.waitForExistence(timeout: 5) {
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Walk me through the three financial'")).firstMatch.tap()
+        }
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "No way to open the question showed.")
+        // By its place on screen: the tab bar's container makes XCTest call the link not hittable.
+        open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let opened = app.buttons["Reveal answer"].waitForExistence(timeout: 10)
+        let end = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        end.name = "Question"
+        end.lifetime = .keepAlways
+        add(end)
+        XCTAssertTrue(opened, "The question page never showed.")
     }
 }

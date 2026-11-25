@@ -484,6 +484,75 @@ struct SelectButton<Value: Hashable>: View {
     }
 }
 
+/// The web's `<select>` as a field: the chosen value in Ink at the leading edge and a down chevron
+/// at the end, on Surface inside a Field Border hairline, as wide as it's given. The role picker
+/// and the phone's topic select are this.
+struct SelectField<Value: Hashable>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: [(value: Value, label: String)]
+
+    var body: some View {
+        let value = options.first { $0.value == selection }?.label ?? ""
+        let shape = RoundedRectangle(cornerRadius: Corner.control, style: .continuous)
+        ActionMenu(title: title, items: ActionMenuItem.choices(options, $selection)) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.tight) {
+                Text(verbatim: value)
+                    .textStyle(.calloutMedium)
+                    .foregroundStyle(.inkStrong)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(icon: "lucide.chevron-down")
+                    .imageScale(.small)
+                    .foregroundStyle(.iconMuted)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, Space.snug)
+            .padding(.vertical, Space.tight)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(Color.surface, in: shape)
+            .overlay(shape.strokeBorder(Color.fieldBorder))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(value)
+    }
+}
+
+/// The role being prepared for, as the web's RolePicker beside a page's title (Path, Questions).
+struct RolePicker: View {
+    @Environment(RoleStore.self) private var roles
+
+    var body: some View {
+        SelectField(
+            title: "Preparing for",
+            selection: Binding(get: { roles.role }, set: { roles.setRole($0) }),
+            options: Curriculum.ROLES.map { (value: $0, label: $0) })
+    }
+}
+
+/// A page's title on iPhone, as the web's `h1`: its icon in Prep Cyan when it has one, then the name.
+struct PageTitle: View {
+    let title: String
+    var icon: String?
+
+    var body: some View {
+        HStack(spacing: Space.tight) {
+            if let icon {
+                Image(icon: icon)
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(.brand)
+                    .accessibilityHidden(true)
+            }
+            Text(title)
+                .textStyle(.headline)
+                .foregroundStyle(.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
 /// A row that opens the web's menu (Figma "Row v2" with a value): the title, the chosen value in
 /// Card Body and a down chevron. The menu opens downward from the row, right-aligned to it as the
 /// web's selects open. At accessibility sizes the value goes under the title.

@@ -31,6 +31,8 @@ struct HomeHero: View {
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.homeGrow) private var grow
 
     private struct Asked: Equatable {
         let body: String
@@ -51,14 +53,20 @@ struct HomeHero: View {
         let pickId = asked?.body == request ? asked?.pickId : NextStep.cachedPick(request)?.pick?.id
         let picked = steps.first { $0.id == pickId } ?? steps.first
         let hero = HomeRules.hero(data.here, data.hereItems, picked: picked, in: catalog)
-        VStack(alignment: .leading, spacing: 0) {
-            stage(hero)
-            start(hero)
-                .padding(.top, Space.base)
+        Group {
+            if isRegularWidth {
+                VStack(alignment: .leading, spacing: 0) {
+                    stage(hero)
+                    start(hero)
+                        .padding(.top, Space.base)
+                }
+                // 16 pt inside, as every tile; the deeper blue leads the page.
+                .padding(Space.base)
+                .homeGroupCard(.deep)
+            } else {
+                phone(hero)
+            }
         }
-        // 16 pt inside, as every tile; the deeper blue leads the page.
-        .padding(Space.base)
-        .homeGroupCard(.deep)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Your next step")
         // The AI's pick lands a moment after the page: a crossfade, not a jump.
@@ -114,14 +122,64 @@ struct HomeHero: View {
         }
     }
 
+    /// The web's `.next-hero` on a phone: the student art over deep navy in either theme, a scrim
+    /// across it so the white name reads, and the 3D cyan button.
+    private func phone(_ hero: HomeRules.Hero) -> some View {
+        let navy = Color(red: 0.043, green: 0.200, blue: 0.314)
+        let shape = RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
+        return VStack(alignment: .leading, spacing: Space.base) {
+            Text(verbatim: hero.title)
+                .font(.display(.title, weight: .black))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                open(hero)
+            } label: {
+                HStack(spacing: Space.tight) {
+                    Text("Start mock")
+                    Image(icon: "lucide.arrow-right")
+                        .font(.system(size: 17, weight: .bold))
+                        .accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(Button3DStyle())
+            .accessibilityLabel(hero.label)
+        }
+        .padding(.horizontal, Space.loose)
+        .padding(.vertical, Space.gutter)
+        .frame(maxWidth: .infinity, minHeight: 168 + grow, alignment: .leading)
+        .background {
+            navy
+                .overlay(alignment: .topTrailing) {
+                    Image("home-hero").resizable().scaledToFill().accessibilityHidden(true)
+                }
+                .overlay {
+                    LinearGradient(
+                        stops: [
+                            .init(color: navy, location: 0),
+                            .init(color: navy.opacity(0.88), location: 0.6),
+                            .init(color: navy.opacity(0.72), location: 1),
+                        ],
+                        startPoint: .leading, endPoint: .trailing)
+                }
+        }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Color.white.opacity(0.08)))
+    }
+
+    private func open(_ hero: HomeRules.Hero) {
+        if hero.numbers.isEmpty {
+            router.openAddress(hero.to, in: catalog)
+        } else {
+            CoachMode.openMockList(hero.title, hero.numbers, in: catalog, router: router)
+        }
+    }
+
     /// The one action: a mock interview on what's left of the stage.
     private func start(_ hero: HomeRules.Hero) -> some View {
         Button {
-            if hero.numbers.isEmpty {
-                router.openAddress(hero.to, in: catalog)
-            } else {
-                CoachMode.openMockList(hero.title, hero.numbers, in: catalog, router: router)
-            }
+            open(hero)
         } label: {
             Text("Start mock").frame(maxWidth: .infinity)
         }

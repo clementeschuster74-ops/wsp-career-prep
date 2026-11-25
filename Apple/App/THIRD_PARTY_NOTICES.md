@@ -1,7 +1,7 @@
 # Third-party notices
 
 The Wall Street Prep app bundles these third-party works. This file ships inside the app, next to
-the Inter license (`Fonts/Inter-OFL.txt`). It doesn't grant any rights to Wall Street Prep content.
+the Inter and Nunito licenses (`Fonts/Inter-OFL.txt`, `Fonts/Nunito-OFL.txt`; both SIL Open Font License 1.1). It doesn't grant any rights to Wall Street Prep content.
 
 - **Lucide** (ISC; its Feather-derived icons, such as `download` and `upload`, are MIT): the
   `Assets.xcassets/Lucide` symbols, outlined from lucide-react by `Apple/scripts/make-symbols.py`.

@@ -85,6 +85,10 @@ struct LiveVoiceRulesTests {
         #expect(LiveVoiceRules.serverError(status: 404, code: nil) == .notConfigured)
         #expect(LiveVoiceRules.serverError(status: 401, code: nil) == .notConfigured)
         #expect(LiveVoiceRules.serverError(status: 429, code: nil) == .busy)
+        // The day's allowance used up waits until tomorrow; a busy moment, a minute.
+        #expect(LiveVoiceRules.serverError(status: 429, code: nil, retryAfter: 60) == .busy)
+        #expect(LiveVoiceRules.serverError(status: 429, code: nil, retryAfter: 34866) == .limit)
+        #expect(LiveVoiceRules.retryAfter(in: Data(#"{"error":"rate_limited","retryAfter":34866}"#.utf8)) == 34866)
         #expect(LiveVoiceRules.serverError(status: 500, code: nil) == .provider)
         #expect(LiveVoiceRules.message(for: .busy) == "Voice is busy right now. Try again in a few minutes.")
         #expect(LiveVoiceRules.message(for: .network) == "Couldn't reach voice. Check your connection and try again.")

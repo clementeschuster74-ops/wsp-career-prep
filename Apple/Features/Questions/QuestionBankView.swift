@@ -558,13 +558,12 @@ struct QuestionBankView: View {
         .navigationTitle("Questions")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        // iPhone: no visible title (clemente, 2026-10-16: "its obvious"); the tab names the page and
-        // the title stays for VoiceOver and back buttons, so the view tabs start under the bar.
-        .toolbar(removing: isRegularWidth ? nil : .title)
-        // The tab root's profile initials on iPhone.
+        // iPhone, as Home's bar and the web's: the profile at the start, the logo in the middle.
         .toolbar {
             if !isRegularWidth {
-                ProfileBarItem()
+                ToolbarItem(placement: .topBarLeading) { ProfileButton(inSidebar: false) }
+                    .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .principal) { Logo(height: 22) }
             }
         }
         #endif
@@ -580,8 +579,15 @@ struct QuestionBankView: View {
     /// The view tabs, over every view, under the bar's title "Questions" (hidden on iPhone, where the
     /// tab names the page; VoiceOver still reads it).
     private func header(_ selected: QuestionBank.ViewTab, inList: Bool = false) -> some View {
-        viewTabs(selected, inList: inList)
-            .padding(.top, isRegularWidth ? 24 : 4)
+        VStack(alignment: .leading, spacing: Space.snug) {
+            // iPhone, as the web's phones: the page's title, then who it's for.
+            if !isRegularWidth {
+                PageTitle(title: "Questions", icon: "lucide.library-big")
+                RolePicker()
+            }
+            viewTabs(selected, inList: inList)
+        }
+        .padding(.top, isRegularWidth ? 24 : 4)
     }
 
     /// The web's view tabs as the system's segmented control. On phones the short names (All, Mine,

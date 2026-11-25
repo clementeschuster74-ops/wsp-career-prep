@@ -46,6 +46,11 @@ struct HomeRulesTests {
         #expect(HomeRules.best(14) == "Best: 14")
     }
 
+    /// The web's stages (activity.test.ts): unlit, an ember, then one more every ten days, 11 at most.
+    @Test func theFlameGainsAStageEveryTenDays() {
+        #expect([0, 1, 9, 10, 19, 20, 99, 100, 365].map(StreakFlame.stage) == [0, 1, 1, 2, 2, 3, 10, 11, 11])
+    }
+
     /// The flame grows on a log scale: 10 days is its own size, 100 days about double, within 0.85–2.
     @Test func theFlameGrowsTenfoldRunsTwice() {
         #expect(HomeRules.flameScale(10) == 1)
