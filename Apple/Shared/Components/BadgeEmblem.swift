@@ -14,20 +14,23 @@ struct BadgeEmblem: View {
     /// A Phosphor icon's name, e.g. `ChatCircleDots`.
     let icon: String
     let earned: Bool
+    /// The next one to earn: ringed in cyan, its icon showing.
+    let next: Bool
     @ScaledMetric private var size: CGFloat
 
     /// The emblem of a badge by its id (`BY_ID` and `BY_KIND`: its own icon, else its kind's), and
     /// the metal its id's tier sets.
-    init(id: String, kind: BadgeArt.Kind, earned: Bool, size: CGFloat = 72) {
-        self.init(kind: kind, metal: BadgeArt.metal(id: id, kind: kind), icon: BadgeArt.icon(id: id, kind: kind), earned: earned, size: size)
+    init(id: String, kind: BadgeArt.Kind, earned: Bool, next: Bool = false, size: CGFloat = 72) {
+        self.init(kind: kind, metal: BadgeArt.metal(id: id, kind: kind), icon: BadgeArt.icon(id: id, kind: kind), earned: earned, next: next, size: size)
     }
 
     /// An emblem by its parts.
-    init(kind: BadgeArt.Kind, metal: BadgeArt.Metal, icon: String, earned: Bool, size: CGFloat = 72) {
+    init(kind: BadgeArt.Kind, metal: BadgeArt.Metal, icon: String, earned: Bool, next: Bool = false, size: CGFloat = 72) {
         self.kind = kind
         self.metal = metal
         self.icon = icon
         self.earned = earned
+        self.next = next
         _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
     }
 
@@ -48,6 +51,13 @@ struct BadgeEmblem: View {
                     .foregroundStyle(LinearGradient(gradient: BadgeArt.iconGradient, startPoint: .bottomLeading, endPoint: .topTrailing))
                     .position(x: size / 2, y: cy / BadgeArt.box.height * height)
             }
+            // Locked, big enough to read: a lock in it (the next to earn shows its own icon).
+            if !earned, size >= 36 {
+                Image(icon: next ? BadgeArt.symbol(icon, earned: false) : "lock.fill")
+                    .font(.system(size: size * 0.34))
+                    .foregroundStyle(next ? Color.brand : .iconFaint)
+                    .position(x: size / 2, y: cy / BadgeArt.box.height * height)
+            }
         }
         .frame(width: size, height: height)
         .accessibilityHidden(true)
@@ -62,7 +72,9 @@ struct BadgeEmblem: View {
             context.fill(BadgeArt.ribbon, with: .color(BadgeArt.ribbonColor))
         }
         guard earned else {
-            context.stroke(outline, with: .color(.cardBorderHover), style: StrokeStyle(lineWidth: 4, lineJoin: .round))
+            // A soft silhouette; the next to earn ringed in cyan.
+            context.fill(outline, with: .color(.row))
+            context.stroke(outline, with: .color(next ? .brand : .cardBorderHover), style: StrokeStyle(lineWidth: 4, lineJoin: .round))
             return
         }
         context.fill(outline, with: .linearGradient(BadgeArt.fill, startPoint: CGPoint(x: box.midX, y: box.minY), endPoint: CGPoint(x: box.midX, y: box.maxY)))

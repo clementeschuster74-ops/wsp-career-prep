@@ -10,7 +10,7 @@ enum LiveVoiceStatus: String, Sendable {
 
 /// liveVoice.ts `LiveVoiceErrorCode`.
 enum LiveVoiceErrorCode: String, Sendable {
-    case microphone, notConfigured = "not-configured", busy, network, provider, audio
+    case microphone, notConfigured = "not-configured", busy, limit, network, provider, audio
 }
 
 enum LiveVoiceEndReason: Sendable { case user, idle, limit, hidden, replaced }
@@ -76,6 +76,7 @@ enum LiveVoiceRules {
         switch code {
         case .notConfigured: VOICE_UNAVAILABLE
         case .busy: "Voice is busy right now. Try again in a few minutes."
+        case .limit: "Voice has reached today's limit. It starts again tomorrow. You can keep typing."
         case .network: "Couldn't reach voice. Check your connection and try again."
         case .provider: "Voice couldn't start. Try again, or keep typing."
         case .microphone: MICROPHONE
@@ -136,7 +137,16 @@ enum LiveVoiceRules {
     /// The gateway's error codes (liveVoice.ts SERVER_ERRORS); a missing, rejected or used-up key
     /// all mean voice can't run on this server. Without a known code: 404 and 401/403 mean there is
     /// no voice behind this gateway for this student, 429 is the admission limit, else the provider.
-    static func serverError(status: Int, code: String?) -> LiveVoiceErrorCode {
+    /// A 429 that says to wait longer than `LIMIT_SECONDS` is the day's allowance used up
+    /// (server.py `admit`: Retry-After runs to tomorrow), not a busy moment.
+    static let LIMIT_SECONDS = 900
+
+    /// The gateway's `retryAfter` (seconds) in an admission error's body.
+    static func retryAfter(in data: Data) -> Int? {
+        ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["retryAfter"] as? Int
+    }
+
+    static func serverError(status: Int, code: String?, retryAfter: Int? = nil) -> LiveVoiceErrorCode {
         switch code {
         case "VOICE_NOT_CONFIGURED", "VOICE_ACCESS", "VOICE_QUOTA": return .notConfigured
         case "VOICE_BUSY": return .busy
@@ -145,7 +155,7 @@ enum LiveVoiceRules {
         }
         switch status {
         case 404, 401, 403: return .notConfigured
-        case 429: return .busy
+        case 429: return (retryAfter ?? 0) > LIMIT_SECONDS ? .limit : .busy
         default: return .provider
         }
     }

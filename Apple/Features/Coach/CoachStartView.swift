@@ -95,7 +95,6 @@ struct CoachStartView: View {
     @Environment(LearnerStore.self) private var learner
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.shellNewConversation) private var newConversation
     @Environment(ChatModel.self) private var chat
     #if os(iOS)
     @Environment(\.openCoachDrawer) private var openDrawer
@@ -178,11 +177,16 @@ struct CoachStartView: View {
                 ToolbarItem(placement: .principal) { centredSwitch }
                     .sharedBackgroundVisibility(.hidden)
             }
-            // ChatGPT's corner: on the Chat tab, Temporary chat; New chat is in the drawer.
-            if tab == .chat {
-                TemporaryChatItem(on: chat.temporary) { chat.setTemporary(!chat.temporary) }
-            } else if let newConversation {
-                NewConversationItem(action: newConversation)
+            // ChatGPT's corner on an empty start screen: Temporary chat, the same button on Chat and
+            // on Study (clemente, 2026-11-21: "make the icon the same"). From Study it opens Chat
+            // with Temporary chat on; New chat is in the drawer and in a conversation's bar.
+            TemporaryChatItem(on: temporary) {
+                if tab == .chat {
+                    chat.setTemporary(!chat.temporary)
+                } else {
+                    chat.setTemporary(true)
+                    tab = .chat
+                }
             }
             #if os(iOS)
             // iPhone: ChatGPT's sidebar button, opening the Chats drawer; iPad and Mac have the
@@ -379,7 +383,8 @@ struct CoachStartView: View {
                     speech.start(from: draft)
                 }
             },
-            onVoice: {
+            // A temporary chat has no voice (as ChatGPT's): Send keeps the end slot.
+            onVoice: temporary ? nil : {
                 // Read the words before stopping: `text` reads the draft once listening ends.
                 let text = self.text
                 speech.stop()

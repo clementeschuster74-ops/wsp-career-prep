@@ -575,13 +575,11 @@ enum HomeRules {
         (.first, "Firsts"), (.level, "Readiness"), (.category, "Categories"), (.nailed, "Nailed It"),
         (.learning, "Learning"), (.streak, "Streaks"), (.mock, "Mock interviews"), (.game, "Brain Teasers"),
     ]
-
-    /// Achievements on Home (Achievements.tsx `AchievementsCard`): the latest three earned (before
-    /// any, the first three to earn, greyed), the count badge nearest to earned once one is started,
-    /// else the next first to earn.
-    nonisolated static func achievementsCard(_ badges: [Badges.Status]) -> (shown: [Badges.Status], next: (badge: Badges.Status, part: Double)?, first: Badges.Status?) {
-        let earned = badges.filter(\.earned)
-        let latest = Array(earned.stableSorted { ($0.at ?? 0) > ($1.at ?? 0) }.prefix(3))
+    /// Achievements.tsx `AchievementsCard`: the latest earned (before any is, the first ones to
+    /// earn), then the one to earn next: the count badge you're nearest to once you've started on
+    /// one, else the next first to earn. Three and the next, or four when there is none.
+    nonisolated static func achievementsCard(_ badges: [Badges.Status]) -> (shown: [Badges.Status], target: Badges.Status?) {
+        let latest = badges.filter(\.earned).stableSorted { ($0.at ?? 0) > ($1.at ?? 0) }
         let firsts = badges.filter { $0.kind == .first && !$0.earned }
         let next = badges
             .compactMap { b -> (badge: Badges.Status, part: Double)? in
@@ -589,8 +587,10 @@ enum HomeRules {
                 return (b, Double(have) / Double(need))
             }
             .stableSorted { $0.part > $1.part }
-            .first
-        return (latest.isEmpty ? Array(firsts.prefix(3)) : latest, next, next == nil ? firsts.first : nil)
+            .first?.badge
+        let target = next ?? firsts.first
+        let lead = latest.isEmpty ? firsts.filter { $0.id != target?.id } : latest
+        return (Array(lead.prefix(target == nil ? 4 : 3)) + (target.map { [$0] } ?? []), target)
     }
 
     /// "Earned Oct 17", "Earned", "3 of 10" or "Not yet".

@@ -66,10 +66,12 @@ enum TextStyle: CaseIterable {
         }
     }
 
-    /// Registers the bundled Inter once at launch, for this process only.
+    /// Registers the bundled Inter and Nunito once at launch, for this process only.
     static func registerFonts() {
-        guard let url = Bundle.main.url(forResource: "InterVariable", withExtension: "ttf") else { return }
-        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        for name in ["InterVariable", "Nunito"] {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "ttf") else { continue }
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
     }
 }
 
@@ -79,6 +81,22 @@ extension Font {
     /// `TextStyle` is SwiftUI's own, hence the module name.)
     static func inter(_ weight: WSPPrep.TextStyle.Weight, size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         .custom(weight.postScriptName, size: size, relativeTo: style)
+    }
+}
+
+extension Font {
+    /// Home's display face, for the greeting, the hero and the tiles' titles (the web's
+    /// `--font-display`): Nunito ExtraBold (800), or Black (900), at the web's size for a system
+    /// text style, scaling with Dynamic Type.
+    static func display(_ style: Font.TextStyle, weight: Font.Weight = .heavy) -> Font {
+        let size: CGFloat = switch style {
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 24
+        case .title3: 19
+        default: 17
+        }
+        return .custom(weight == .black ? "Nunito-Black" : "Nunito-ExtraBold", size: size, relativeTo: style)
     }
 }
 

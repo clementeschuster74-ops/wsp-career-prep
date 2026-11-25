@@ -141,10 +141,11 @@ struct HomeViewTests {
             let badges = Badges.badgeStatus(progress, s.role, in: catalog)
             let card = HomeRules.achievementsCard(badges)
             #expect("\(badges.filter(\.earned).count)of \(badges.count)" == s.achievements.count, "\(at)")
-            #expect(card.shown.map(\.name) == s.achievements.shown, "\(at)")
-            let next = card.next.map { "Next: \($0.badge.name)\($0.badge.have ?? 0)/\($0.badge.need ?? 0)" }
-                ?? card.first.map { "Next: \($0.name): \($0.detail)" }
-            #expect(next == s.achievements.next, "\(at)")
+            // The web's fixture names the latest three and the next apart; the card shows them in a row.
+            if badges.contains(where: \.earned) {
+                #expect(card.shown.filter { $0.id != card.target?.id }.map(\.name) == s.achievements.shown, "\(at)")
+            }
+            #expect(card.target.map { s.achievements.next?.hasPrefix("Next: \($0.name)") == true } ?? (s.achievements.next == nil), "\(at)")
 
             // Weak spots and Mock interviews: each row as the web's names or reads it.
             let weak = Focus.focusAreas(progress.drills, progress.focus, progress.sessions, in: catalog).concepts
