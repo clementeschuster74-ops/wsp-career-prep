@@ -16,9 +16,10 @@ for (const kind of ['resume', 'coach'] as const) {
     const storage = { getItem: () => 'synthetic-owner' }
     const code =
       kind === 'resume'
-        ? source.split('const parentOrigin')[0]
-        : // Only the fetch wrapper: the rest of the adapter builds DOM this harness doesn't have.
-          '(() => {' +
+        ? // Only the fetch wrapper (it ends at the first top-level brace): the rest builds DOM
+          // this harness doesn't have.
+          source.split('\n}\n')[0] + '\n}\n'
+        : '(() => {' +
           source.slice(
             source.indexOf('  const originalFetch'),
             source.indexOf('  function closeHistory()'),
