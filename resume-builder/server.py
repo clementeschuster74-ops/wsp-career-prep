@@ -6,9 +6,11 @@ from urllib.parse import parse_qs, urlsplit, unquote
 from hashlib import sha256
 from email.utils import formatdate, parsedate_to_datetime
 from http.cookies import CookieError, SimpleCookie
+from contextlib import ExitStack
 import argparse
 import base64
 import binascii
+import gzip
 import http.client
 import hmac
 import json
@@ -21,7 +23,9 @@ import mimetypes
 import os
 import re
 import select
+import shutil
 import socket
+from stat import S_ISDIR
 import time
 from threading import BoundedSemaphore, Condition, Event, Lock, Thread
 
@@ -79,6 +83,58 @@ def file_cache(path, content_type):
     if HASHED_ASSET.fullmatch(path):
         return 'private, max-age=31536000, immutable'
     return STATIC_CACHE if content_type.startswith(('image/', 'font/')) else 'private, no-cache'
+
+
+# Text files go out gzip-coded to a browser that accepts it: the app's JavaScript is 4.1 MB as built and
+# 1.2 MB coded, the Coach page 8.9 MB and 3.3 MB. A file is coded the first time it is asked for, into a
+# folder only this process can use (removed when it exits), and that copy serves until the file changes.
+# Nothing is written beside the source files, which are hash-pinned. Images, fonts and documents are
+# already compressed and go as they are.
+COMPRESSIBLE = re.compile(r'\.(?:html|js|mjs|css|json|svg|map|txt|md|webmanifest|wasm)$')
+GZIP_DIR = tempfile.TemporaryDirectory(prefix='wsp-gzip-')
+
+
+def accepts_gzip(header):
+    for part in (header or '').lower().split(','):
+        coding, _, quality = part.partition(';')
+        if coding.strip() in {'gzip', 'x-gzip'}:
+            return not re.fullmatch(r'\s*q\s*=\s*0(?:\.0*)?\s*', quality)
+    return False
+
+
+def gzip_copy(source):
+    # The open file's gzip copy, open for reading, or None when it can't be made or isn't smaller: the
+    # file then goes as it is. Two requests may code the same file at once; each renames its own
+    # finished copy into place.
+    before = os.fstat(source.fileno())
+    if before.st_size < 1024:
+        return None
+    key = f'{os.path.realpath(source.name)}\0{before.st_mtime_ns}\0{before.st_ctime_ns}\0{before.st_size}'
+    copy = Path(GZIP_DIR.name, sha256(key.encode()).hexdigest())
+    try:
+        # Still the folder this process made: a shared temporary folder's own cleanup may have removed
+        # it, and a folder someone else then made under its name is not read.
+        folder = os.lstat(GZIP_DIR.name)
+        if not S_ISDIR(folder.st_mode) or folder.st_uid != os.getuid() or folder.st_mode & 0o077:
+            return None
+        if not copy.is_file():
+            with tempfile.NamedTemporaryFile(dir=GZIP_DIR.name, delete=False) as partial:
+                try:
+                    with gzip.GzipFile(fileobj=partial, mode='wb', mtime=0) as coded:
+                        shutil.copyfileobj(source, coded, 65536)
+                    after = os.fstat(source.fileno())
+                    # A file rewritten while it was read, or one that grew when coded, is not kept.
+                    if ((after.st_mtime_ns, after.st_size) != (before.st_mtime_ns, before.st_size)
+                            or partial.tell() >= before.st_size):
+                        return None
+                    os.replace(partial.name, copy)
+                finally:
+                    source.seek(0)
+                    if os.path.exists(partial.name):
+                        os.unlink(partial.name)
+        return copy.open('rb')
+    except OSError:
+        return None
 
 
 def public_origin(value):
@@ -580,12 +636,17 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return False
 
-    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, cache='private, no-cache', cookie=None):
+    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, packed=None, encoding=None, cache='private, no-cache', cookie=None):
         # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
+        # `encoding` is None for a reply that is never coded, 'identity' for one that could have been
+        # (caches then keep the two apart), 'gzip' for a body already gzip-coded. `packed` is the open
+        # gzip copy of `source`, sent in its place under its own ETag.
         tag = modified = None
+        if packed:
+            encoding = 'gzip'
         if source:
             stat = os.fstat(source.fileno())
-            tag = f'"{stat.st_mtime_ns:x}-{stat.st_ctime_ns:x}-{stat.st_size:x}"'
+            tag = f'"{stat.st_mtime_ns:x}-{stat.st_ctime_ns:x}-{stat.st_size:x}{"-gzip" if packed else ""}"'
             # Chromium ignores an ETag on this HTTP/1.0 server's own responses, so Last-Modified goes
             # too, but only once its second is over: a rewrite within it would look unchanged.
             if int(stat.st_mtime) < int(time.time()):
@@ -596,7 +657,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', content_type)
         if getattr(self, 'retry_after', 0):
             self.send_header('Retry-After', str(self.retry_after))
-        self.send_header('Content-Length', str(stat.st_size if source else len(body)))
+        self.send_header('Content-Length', str(os.fstat((packed or source).fileno()).st_size if source else len(body)))
+        if encoding:
+            self.send_header('Vary', 'Accept-Encoding')
+            if encoding != 'identity':
+                self.send_header('Content-Encoding', encoding)
         self.send_header('Cache-Control', cache if tag else 'no-store')
         if tag:
             self.send_header('ETag', tag)
@@ -630,7 +695,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.command != 'HEAD' and status != 304:
                 if source:
-                    while chunk := source.read(65536):
+                    while chunk := (packed or source).read(65536):
                         self.wfile.write(chunk)
                 else:
                     self.wfile.write(body)
@@ -1060,8 +1125,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(404, b'Not found\n', 'text/plain; charset=utf-8')
             return self.error(404, 'Build the Wall Street Prep app and Resume Builder assets before opening this page.')
         mime = 'text/javascript' if target.suffix in {'.js', '.mjs'} else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
-        with target.open('rb') as source:
-            self.respond(200, None, mime, embedded=embedded, coach=coach, source=source, cache=file_cache(path, mime))
+        compressible = bool(COMPRESSIBLE.search(target.name))
+        with target.open('rb') as source, ExitStack() as opened:
+            packed = compressible and accepts_gzip(self.headers.get('Accept-Encoding')) and gzip_copy(source)
+            self.respond(200, None, mime, embedded=embedded, coach=coach, source=source,
+                         packed=opened.enter_context(packed) if packed else None,
+                         encoding='identity' if compressible else None, cache=file_cache(path, mime))
 
     do_GET = dispatch
     do_POST = dispatch
