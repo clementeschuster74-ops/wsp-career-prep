@@ -22,4 +22,6 @@ for (const file of Object.values(files)) {
 // A session's concepts in order (every session has a syllabus).
 export const syllabusFor = (lessonId: string) => SYLLABI[lessonId] ?? []
 
-export const conceptTitle = (id: string): string | undefined => TITLES[id]
+// Only a concept's own id: a link can carry any text ("constructor"), which is no concept.
+export const conceptTitle = (id: string): string | undefined =>
+  Object.hasOwn(TITLES, id) ? TITLES[id] : undefined

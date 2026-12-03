@@ -5,6 +5,7 @@ import { createElement } from 'react'
 import { test } from 'vitest'
 import { CURRICULA } from '@/data/curriculum'
 import type { Conversation } from '@/data/progress'
+import { syllabusWithGoals } from '@/data/goals'
 import { syllabusFor, type SessionStatus, type SyllabusItem } from '@/data/syllabus'
 import { SessionRail, SessionSheetButton } from '@/components/session/SessionRail'
 
@@ -59,7 +60,7 @@ test('session rail goldens', () => {
   ]
   const cases = []
   for (const lessonId of lessons) {
-    const syllabus = syllabusFor(lessonId)
+    const syllabus = syllabusWithGoals(lessonId)
     for (const [name, status] of Object.entries(statuses(syllabus))) {
       const currents = [null, syllabus[0].id, syllabus[syllabus.length - 1].id, 'done']
       for (const [ci, current] of currents.entries()) {

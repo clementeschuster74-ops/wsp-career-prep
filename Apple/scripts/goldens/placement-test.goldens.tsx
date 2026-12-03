@@ -8,6 +8,7 @@ import { selectTest } from '@/data/placement'
 import { buildPlan, planRequest } from '@/data/plan'
 import { backupText, currentProgress, recordDrill, resetProgress, savePlacement } from '@/data/progress'
 import { chapterOf, questionById } from '@/data/questionIndex'
+import { withKeyPoints } from '@/data/rubrics'
 import { setGoals, type Goals } from '@/lib/goals'
 import { setRole } from '@/lib/role'
 
@@ -43,7 +44,7 @@ function answer(items: string[], answered: number) {
   const stoppedTopic = chapterOf(questionById(items[0])!)
   let n = 0
   for (const id of first) {
-    const x = questionById(id)!
+    const x = withKeyPoints(questionById(id)!)
     const inStopped = chapterOf(x) === stoppedTopic
     const verdict = inStopped ? 'needs-work' : (['ready', 'almost', 'needs-work'] as const)[n++ % 3]
     const kept = (x.keyPoints ?? []).filter((p) => !/^Watch out:\s*/i.test(p))

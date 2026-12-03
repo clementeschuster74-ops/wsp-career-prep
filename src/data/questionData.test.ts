@@ -240,6 +240,8 @@ test('concept and tag projections preserve every item, borrowed title, goal and 
     // The same list each time, as an effect's dependency needs.
     expect(syllabusWithGoals(lesson)).toBe(syllabusWithGoals(lesson))
   }
+  // A link can carry any text as its concept: an object's own property names are no concept.
+  expect(conceptItem('constructor')).toBeNull()
   for (const [id, title] of Object.entries(titles))
     expect(conceptItem(id)).toEqual(
       Object.values(syllabi)
