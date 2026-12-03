@@ -3,27 +3,23 @@
 // question tags) without loading any questions, so the Study Sessions pages stay light.
 
 export type SessionStatus = 'understood' | 'shaky'
-export type SyllabusItem = { id: string; title: string; goal: string }
+// A session's concept, and with what the student should understand by the end of it (the goals
+// load apart, with the session: data/goals).
+export type SyllabusConcept = { id: string; title: string }
+export type SyllabusItem = SyllabusConcept & { goal: string }
 
 import files from 'virtual:wsp-data/concepts'
 
 const TITLES: Record<string, string> = {}
-const SYLLABI: Record<string, SyllabusItem[]> = {}
+const SYLLABI: Record<string, SyllabusConcept[]> = {}
 // Titles first: a syllabus can borrow a concept from another topic's file.
 for (const file of Object.values(files)) for (const c of file.concepts) TITLES[c.id] = c.title
 for (const file of Object.values(files)) {
   for (const [lesson, items] of Object.entries(file.syllabus ?? {}))
-    SYLLABI[lesson] = items.map((i) => ({ id: i.concept, title: TITLES[i.concept], goal: i.goal }))
+    SYLLABI[lesson] = items.map((id) => ({ id, title: TITLES[id] }))
 }
 
 // A session's concepts in order (every session has a syllabus).
 export const syllabusFor = (lessonId: string) => SYLLABI[lessonId] ?? []
 
-// A concept by id (for a session opened on it from Focus Areas), with a generic goal when it
-// isn't in that session's syllabus.
-export const conceptItem = (id: string): SyllabusItem | null =>
-  TITLES[id]
-    ? (Object.values(SYLLABI)
-        .flat()
-        .find((i) => i.id === id) ?? { id, title: TITLES[id], goal: `Understand ${TITLES[id]}.` })
-    : null
+export const conceptTitle = (id: string): string | undefined => TITLES[id]

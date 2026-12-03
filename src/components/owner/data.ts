@@ -283,7 +283,7 @@ export async function ownerPost(path: string, body: unknown) {
 
 // The app's own question data, to name each question and its topic: loaded with this page only.
 type Catalog = {
-  byNumber: (n: string) => QuestionInfo | undefined
+  byNumber: (n: string) => (QuestionInfo & { keyPoints?: string[] }) | undefined
   topicOf: (n: string) => string
   lessonTitle: (id: string) => string
   conceptTitle: (id: string) => string
@@ -296,17 +296,21 @@ export function useCatalog() {
       import('@/data/questionIndex'),
       import('@/data/sessions'),
       import('@/data/syllabus'),
-    ]).then(([q, sessions, syllabus]) => {
+      import('@/data/rubrics'),
+    ]).then(([q, sessions, syllabus, rubrics]) => {
       if (!live) return
       setCatalog({
-        byNumber: (n) => q.questionByNumber(n),
+        byNumber: (n) => {
+          const x = q.questionByNumber(n)
+          return x ? rubrics.withKeyPoints(x) : undefined
+        },
         topicOf: (n) => {
           const x = q.questionByNumber(n)
           const chapter = x && (q.chapterOf(x) as Chapter | undefined)
           return chapter ? CHAPTER_SHORT[chapter] : 'Other'
         },
         lessonTitle: (id) => sessions.findLesson(id)?.lesson.title ?? id,
-        conceptTitle: (id) => syllabus.conceptItem(id)?.title ?? id,
+        conceptTitle: (id) => syllabus.conceptTitle(id) ?? id,
       })
     })
     return () => {

@@ -12,7 +12,7 @@ import {
   useProgress,
 } from '@/data/progress'
 import { currentUrl, historyState, navigate } from '@/lib/router'
-import { conceptItem, syllabusFor } from '@/data/syllabus'
+import { conceptItem, syllabusWithGoals } from '@/data/goals'
 import {
   TUTOR_OFFLINE,
   findLesson,
@@ -82,7 +82,7 @@ export function SessionView({
   const lessonId = session.lessonId
   const found = lessonId ? findLesson(lessonId) : null
   const lesson = found?.lesson
-  const syllabus = lessonId ? syllabusFor(lessonId) : []
+  const syllabus = lessonId ? syllabusWithGoals(lessonId) : []
   // From Focus Areas, `focus` is a concept id (older links carried its title).
   const focusItem = focus ? conceptItem(focus) : null
   const focusTitle = focusItem?.title ?? focus

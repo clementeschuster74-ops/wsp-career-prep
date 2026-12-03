@@ -25,6 +25,7 @@ import {
   type MockInterview,
 } from '@/data/progress'
 import { questionByNumber } from '@/data/questionIndex'
+import { withKeyPoints } from '@/data/rubrics'
 import { MOCK_NAME, PASS, mockKindOf, mockResult } from '@/data/behavioral'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
@@ -202,8 +203,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     if (!activeRef.current || !text || busyRef.current || !m.current) return
     // Resolved before anything is cleared or locked: a question gone from the catalog must not eat
     // the answer or leave the composer stuck busy.
-    const x = questionByNumber(m.current.number)
-    if (!x) return
+    const bare = questionByNumber(m.current.number)
+    if (!bare) return
+    const x = withKeyPoints(bare)
     busyRef.current = true
     speech.abort()
     setDraft('')
