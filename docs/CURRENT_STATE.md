@@ -519,8 +519,10 @@ the ignored `.workspace-runtime/`.
 - **Workspace login tries**: after thirty wrong passwords from one address (an IPv6 /64) in 10
   minutes, that address gets 429 `LOGIN_LOCKED` with `Retry-After: 600` until they end, even with
   the right password (`access` in `resume-builder/server.py`). A request without a password is only
-  asked for one. The trade-offs: everyone behind that address (a campus network) waits with it; a
-  saved wrong password counts on every request that carries it; a page elsewhere that keeps opening
+  asked for one. The trade-offs: everyone behind that address (a campus network) waits with it; the
+  same wrong password sent again (a saved one that is out of date) counts once; the cap slows one
+  address, not a guesser with thousands of them, and once 20,000 addresses hold counts a new one is
+  refused only its wrong tries; a page elsewhere that keeps opening
   the workspace with made-up passwords can lock its visitor's address; and where every visitor
   arrives from one proxy address (no `WSP_TRUSTED_PROXY_CIDRS`) there is no cap at all, so set the
   proxy's range on any host that has one and use a long password. The Apple app shows this 429 as
