@@ -228,6 +228,15 @@ function useFitZoom(
     const fit = () => {
       const last = first.lastElementChild
       if (!last) return
+      const style = getComputedStyle(frame)
+      const width =
+        frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      // Too narrow for the three columns (a phone): the zoom is 1 whatever the cards measure, so
+      // Home is not laid out twice more to find that out.
+      if (width <= RAIL_AT) {
+        if (zoom !== 1) set(1)
+        return
+      }
       const scrolled = window.scrollY
       // The tiles at their own height while measured; after, they stretch over what's left
       el.style.setProperty('--tiles-grow', '0')
@@ -236,9 +245,6 @@ function useFitZoom(
       const limit = window.innerHeight - 12
       const bottom = () => last.getBoundingClientRect().bottom + window.scrollY
       const top = el.getBoundingClientRect().top + window.scrollY
-      const style = getComputedStyle(frame)
-      const width =
-        frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
       const fits = Math.min((limit - top) / (bottom() - top), width / RAIL_AT, 1.5)
       if (fits > 1) set(Math.floor(fits * 100) / 100)
       // A bigger zoom leaves the text less room, so it rewraps and the cards grow: come down a step
@@ -551,8 +557,9 @@ function PracticeStreak({ progress, next }: { progress: Progress; next?: Item })
   const dismiss = () => exit(dialog.current, () => dialog.current?.close())
   useLayoutEffect(() => {
     const d = dialog.current
-    const b = button.current?.getBoundingClientRect()
-    if (!open || !d || !b) return
+    // Measured only once open: read while closed, it laid Home out on every mount for nothing.
+    const b = open && button.current?.getBoundingClientRect()
+    if (!d || !b) return
     if (!d.open) d.showModal()
     // Placed in window pixels, then divided by Home's zoom (index.css), which scales its CSS pixels
     const z = (d as Element & { currentCSSZoom?: number }).currentCSSZoom ?? 1

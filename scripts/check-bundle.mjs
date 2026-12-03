@@ -30,10 +30,11 @@ export function bundleSizes(manifest, read) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
   const sizes = bundleSizes(manifest, (file) => readFileSync(resolve('dist', file)))
-  // Gzip bytes measured by `npm run build` on 2026-11-10 (the old Wave0 initial baseline, 911,956,
-  // let the first load triple unnoticed). A build more than 5% over either fails; rebaseline only
-  // for an intended growth, with the new measurement.
-  const baseline = { initialGzip: 293478, allGzip: 1173634 }
+  // Gzip bytes measured by `npm run build` on 2026-12-03. The initial files are now only what the
+  // log-in screen needs (the app is its own file, fetched alongside; it was 293,478 with the app
+  // inside). A build more than 5% over either fails; rebaseline only for an intended growth, with
+  // the new measurement.
+  const baseline = { initialGzip: 102850, allGzip: 1175864 }
   console.log(
     JSON.stringify({
       ...sizes,

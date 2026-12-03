@@ -11,24 +11,11 @@ import { MA } from './chapters/ma'
 import { MODELING } from './chapters/modeling'
 import { VALUATION } from './chapters/valuation'
 import type { Section } from './lessons'
+import { CHAPTERS, type Chapter, type Role } from './names'
 
 export { type Lesson, type LessonStatus, type Section } from './lessons'
 
-// Interview topics, shared with the Question Bank. Most follow the Red Book's technical chapters;
-// Financial Modeling, Brainteasers, and Behavioral don't come from it.
-export const CHAPTERS = [
-  'Accounting',
-  'EV / Equity Value / Capital Structure',
-  'Valuation',
-  'M&A',
-  'LBO / Sponsors',
-  'Financial Modeling / Excel Logic',
-  'Corporate Finance / Markets',
-  'Brainteasers',
-  'Industry / Deal Judgment',
-  'Behavioral / Practical Judgment',
-] as const
-export type Chapter = (typeof CHAPTERS)[number]
+export { CHAPTERS, ROLES, type Chapter, type Role } from './names'
 
 // Short labels for the sidebar's filter button.
 export const CHAPTER_SHORT: Record<Chapter, string> = {
@@ -69,22 +56,7 @@ export const ICON_FILLS = [
   '#f5a3c7', // pink
 ]
 
-// Roles a student can prepare for, and how much each chapter matters for that role. The Red Book
-// chapters come from its "Prioritize Based on the Specific Role" table (p. 10): a full Harvey ball
-// is high, a half or three-quarter ball is medium, a quarter or empty ball is low. EV follows
-// Valuation, and Corporate Finance / Markets follows Capital Markets. Modeling, Brainteasers, and
-// Behavioral aren't in the table, so those are our own estimates. Industry questions depend on
-// the group rather than the role.
-export const ROLES = [
-  'Investment Banking',
-  'Private Equity',
-  'Restructuring',
-  'Hedge Fund / Equity Research',
-  'Corporate FP&A',
-  'Sales & Trading',
-] as const
-export type Role = (typeof ROLES)[number]
-
+// How much each chapter matters for each role (the roles themselves are in ./names).
 export type Priority = 'high' | 'medium' | 'low' | 'varies'
 
 type RoleChapter = Exclude<Chapter, 'Industry / Deal Judgment'>
