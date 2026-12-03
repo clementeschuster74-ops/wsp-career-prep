@@ -8,3 +8,21 @@ export function workspaceOrigin(location: Pick<Location, 'origin' | 'protocol'>)
 export function loadedModule(frame: HTMLIFrameElement | null, adapter: string): boolean {
   return !!frame?.contentDocument?.querySelector(`script[src="${adapter}"]`)
 }
+
+// How much of a module's frame has arrived: the text of its page parsed so far plus the files it
+// has finished fetching. 0 before the page starts to arrive and when it can't be read. A count that
+// grew since the last look is a slow connection, not a failure: the 9 MB Coach takes over a minute
+// on slow 4G, and the Resume Builder's code is still coming in 15 seconds after its page's `load`
+// (measured), both far past the 15 quiet seconds a frame gets to say it's ready (the frames' `watch`).
+export function loadProgress(frame: HTMLIFrameElement | null): number {
+  try {
+    const page = frame?.contentDocument
+    if (!page || page.URL === 'about:blank') return 0
+    return (
+      (page.documentElement?.textContent?.length ?? 0) +
+      (frame?.contentWindow?.performance.getEntriesByType?.('resource').length ?? 0)
+    )
+  } catch {
+    return 0
+  }
+}

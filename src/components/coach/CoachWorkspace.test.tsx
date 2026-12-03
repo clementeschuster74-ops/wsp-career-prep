@@ -169,3 +169,20 @@ it('explains direct-file mode instead of mounting a cross-origin Coach frame', (
   expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
   root.unmount()
 })
+
+it('waits for a page still arriving on a slow connection, and offers Reconnect once it stops', () => {
+  vi.useFakeTimers()
+  const root = render(<CoachWorkspace />)
+  const page = (screen.getByTitle('Coach workspace') as HTMLIFrameElement).contentDocument!
+  const html = page.appendChild(page.createElement('html'))
+  for (const arrived of ['<head>', '<head><script>', '<head><script>…']) {
+    html.textContent = arrived
+    act(() => vi.advanceTimersByTime(15000))
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
+  }
+  // Leaving and returning doesn't start the wait over.
+  root.rerender(<CoachWorkspace active={false} />)
+  root.rerender(<CoachWorkspace />)
+  act(() => vi.advanceTimersByTime(15000)) // nothing more came in
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+})
