@@ -504,16 +504,13 @@ the ignored `.workspace-runtime/`.
   (`file://`, after `npm run build:single`) works for the interview content; the embedded
   modules need the HTTP workspace.
 
-## Hosting (Render)
+## Hosting
 
-- Source of truth: the private `clementeschuster74-ops/wsp-career-prep` repository, branch
-  `career-workspace-release`.
-- Render service `resume-builder` (in "Muffin's workspace", 512 MiB instance, Docker, no disk)
-  builds from that branch and **auto-deploys every push**. It replaced the earlier Resume Builder
-  service and kept its URL and provider settings. Dockerfile `./Dockerfile`, context `.`, health
-  path `/healthz`; the HTTPS origin comes from `RENDER_EXTERNAL_URL`.
-- `render.yaml` is an optional Blueprint for a separate new free service. Do not apply it to the
-  existing service; the live service's settings and keys are in the Render dashboard.
+- Source of truth: the private `clementeschuster74-ops/wsp-career-prep` repository, branch `main`.
+- **Never deploy to Render.** The app no longer runs there: its Render service was deleted on
+  2026-12-03, `render.yaml` is gone, and `.claude/settings.json` denies Claude Code's Render tools.
+  The hosted-mode notes below describe how the code behaves on any HTTPS host: Dockerfile
+  `./Dockerfile`, context `.`, health path `/healthz`, origin from `WSP_PUBLIC_ORIGIN`.
 - `WORKSPACE_PUBLIC_ACCESS=true` disables the browser login prompt while keeping Host, Origin and
   path checks and server-only provider keys. The app and AI endpoints are public, so provider usage
   is billed to the service's accounts. Saved resumes, contacts and conversations stay in each
@@ -561,8 +558,6 @@ the ignored `.workspace-runtime/`.
   returns 200 as soon as the gateway serves files, even while children are still starting; the
   body reports each child's readiness and `draining` (`resume-builder/server.py:672-679`). API
   calls wait up to `WSP_READY_TIMEOUT` for their child (`resume-builder/server.py:289-291`). V
-  The live service's health-check path is set in the Render dashboard; `render.yaml:9` only
-  describes the Blueprint. R
 - **`GET /version`** is proxied to the Interview API (`resume-builder/server.py:660-661`,
   `server/http.ts:74`) and returns `{sha, builtAt}`. Both are baked in when the API is built
   (`scripts/build-api.mjs:3-20`): the SHA from `RENDER_GIT_COMMIT` or `git rev-parse HEAD`, else the
@@ -578,10 +573,8 @@ the ignored `.workspace-runtime/`.
 
 ### Rollback
 
-1. **Previous deploy**: Render dashboard, the service's Events or Deploys list, "Rollback" on the
-   last good deploy. Confirm with `GET /version`. R
-2. **Code**: `git revert` and push to `career-workspace-release`. The service auto-deploys every
-   push, so this is a production deploy and the user's decision.
+1. **Previous deploy**: none; nothing is deployed, and nothing is ever deployed to Render.
+2. **Code**: `git revert` on `main`. Pushing is the user's decision.
 3. **Kill switch**: set `AI_DISABLED=1`. The gateway then answers 503 `ai_unavailable` with
    `Retry-After: 60` to every paid route and to background job-search admission, before anything
    is proxied, and the owner key does not bypass it (`resume-builder/server.py:196-199`,
@@ -636,14 +629,10 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `RESUME_APP_PORT`, `RESUME_BIND_HOST`, `RESUME_PUBLIC_ORIGIN` | `runtime/resume/deployment.py:7`; `runtime/resume/deployment.py:29`; `runtime/resume/deployment.py:14`                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:117`)                                 | Resume engine listener                                                                                                                                                                                                                                           | no                                  |
 | `VITE_HIDE_DEMO` (build time)                                 | `src/components/sidebar/DemoMenu.tsx:10`                                                                                                                                                                                                                                                       | unset: the demo menu shows                                                               | Not set by the `Dockerfile` (see U8)                                                                                                                                                                                                                             | no                                  |
 
-`render.yaml` describes a different free service and lists only `NODE_ENV`,
-`WORKSPACE_PUBLIC_ACCESS` and five provider settings (`render.yaml:1-24`); no shipped first-party
-code reads `NODE_ENV`.
-
 ### Owner key (`WSP_OWNER_KEY`)
 
 1. Generate a long random value (for example `openssl rand -base64 32`) and set it as
-   `WSP_OWNER_KEY` in the Render service's environment, then let the service restart.
+   `WSP_OWNER_KEY` in the hosted service's environment, then let the service restart.
 2. In each browser, on each origin, open devtools once and run
    `localStorage.setItem('wsp-owner-key', '<value>')`. Nothing in the app writes this key; it is
    only read (`src/lib/ownerFetch.ts:15`, `resume-builder/embedded.mjs:8`, `coach/embedded.js:39`,
@@ -715,23 +704,23 @@ students their name, role and practice are shared with Wall Street Prep.
   read 403. The gateway never forwards cookies to its services, and `scripts/start-workspace.py`
   hides `WSP_OWNER_PASSWORD` and `DATABASE_URL` from them.
 - **Hosted** the gateway uses Postgres where `DATABASE_URL` points; without it reports and usage get
-  503 and the dialogs say they weren't sent, rather than keep data a restart erases (a Render free
-  instance loses its files at every deploy, restart and spin-down). The browser stops sending usage
-  after the first 503.
-- **To switch it on** (not done; the owner decides): create a Render Postgres database (a paid plan;
-  the free one expires) in the service's region, set the web service's `DATABASE_URL` to its
-  Internal Database URL, set `WSP_OWNER_PASSWORD`, and deploy. Tables are created on first use. The
-  owner then opens `/command-center` and signs in; the profile card links there from then on.
+  503 and the dialogs say they weren't sent, rather than keep data a restart erases (an instance
+  without a disk loses its files at every deploy, restart and spin-down). The browser stops sending
+  usage after the first 503.
+- **To switch it on** (not done; the owner decides): create a Postgres database (never on Render)
+  near the host, set the service's `DATABASE_URL` to it, set `WSP_OWNER_PASSWORD`, and deploy.
+  Tables are created on first use. The owner then opens `/command-center` and signs in; the profile
+  card links there from then on.
 - **Reads and the owner's edits** need the sign-in (else 403): `GET /api/owner/summary?days=7|30|90&role=`,
   `GET /api/owner/visitor?id=<browser id>`, `GET /api/reports` (the latest 500, newest first),
   `POST /api/owner/student` (`{visitor, name, role}`).
 - **Writes**: `POST /api/reports` (16 KB; 20 per browser and 300 in all every 10 minutes) and
   `POST /api/events` (32 KB, at most 50 events; 60 batches per browser and 6,000 in all every 10
-  minutes, by browser ID because on Render every student arrives from the proxy's address). A report
-  retried with the same ID is kept once; so is an event. Malformed events are dropped, the rest of
-  their batch kept. A refusal (404, 429, 503) rests the browser's sending for 10 minutes.
+  minutes, by browser ID because behind a proxy every student arrives from the proxy's address). A
+  report retried with the same ID is kept once; so is an event. Malformed events are dropped, the
+  rest of their batch kept. A refusal (404, 429, 503) rests the browser's sending for 10 minutes.
 - **Size**: events grow about 150 bytes each; nothing deletes them yet. Check the database's disk use
-  in the Render dashboard and add a retention rule before it matters.
+  and add a retention rule before it matters.
 
 ### Provider spend caps (user action)
 
@@ -748,7 +737,7 @@ cap, and where, is R:
 
 | Limit                 | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Evidence                                                                                                                                                                                                                                                                                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Instance memory       | 512 MiB (live service, per this document); `render.yaml` says `plan: free`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | "Hosting (Render)" above; `render.yaml:5`; R for the live plan                                                                                                                                                                                                                                                                         |
+| Instance memory       | 512 MiB, the budget the image is built and checked for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | "Deployment" above (`check-small-instance.mjs`)                                                                                                                                                                                                                                                                                        |
 | Node heaps            | Coach and Interview API: `--max-old-space-size=64 --max-semi-space-size=4`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `scripts/start-workspace.py:119`, `scripts/start-workspace.py:121`                                                                                                                                                                                                                                                                     |
 | Proxied requests      | `WSP_MAX_REQUESTS` 16 (POST bodies included, so at most 16 sit in memory, apart from the loopback-only 1 KiB internal admission); each further one waits 1 s on its own, then gets JSON 503 `ai_unavailable` with `Retry-After: 1`. Under saturation Resume fonts and API calls fail fast rather than queue                                                                                                                                                                                                                                                                   | `resume-builder/server.py:637-643`, `resume-builder/server.py:326-330`                                                                                                                                                                                                                                                                 |
 | Accepted sockets      | 128 per gateway (class constant, no env var). At the cap a new connection closes the oldest of those whose request line and headers have not all arrived yet (normally one that has sent nothing), and that request never runs; more than 128 new connections arriving between a client's connect and its headers can still close that client; only when all 128 have a request being handled does the next get a raw HTTP/1.0 503 for any path. A request being handled, including a slow download, is never closed for room; a socket that sends nothing for 20 s is closed | `resume-builder/server.py:226`, `resume-builder/server.py:242-276`, `resume-builder/server.py:307-313`                                                                                                                                                                                                                                 |

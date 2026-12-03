@@ -80,9 +80,9 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 - Don't stop processes you didn't start. Ports 18895, 18896, 4195 and `.workspace-port` may be the
   user's live session; test on spare ports and pass all four gateway port flags.
 - Cleanup: inventory first, move to Trash, ask before deleting.
-- Git: `clementeschuster74-ops/wsp-career-prep`, branch `career-workspace-release`. Every push
-  deploys to Render (https://resume-builder-mbce.onrender.com). Don't commit, push or deploy unless
-  asked.
+- Git: `clementeschuster74-ops/wsp-career-prep`, branch `main`, the only branch. Don't commit,
+  push or deploy unless asked.
+- Never deploy to Render. The app no longer runs there; `.claude/settings.json` blocks Render tools.
 
 ## Reports
 
