@@ -447,6 +447,53 @@ dictation were removed; Gemini live voice before them.
   `live_voice.py`'s own limiter of six starts per 10 minutes (`resume-builder/live_voice.py:29`,
   `resume-builder/live_voice.py:279`); no other production caller uses that limiter.
 
+## Module loading
+
+The Coach and the Resume Builder (with Networking) are same-origin frames that start when they are
+first opened and say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB
+page; the Resume Builder's page waits for about 30 files and 870 kB of fonts.
+
+- **Background download** (`src/lib/prefetchModules.ts`): once the app's first screen is up and its
+  own pages are in, the modules' files download for the browser's cache, so opening a module reads
+  them from disk. Nothing of a module runs: the Coach's page is fetched by a hidden frame with an
+  empty `sandbox` (only a frame fills the cache entry a frame reads), the rest with `fetch`. It runs
+  only where the browser says the connection is 4G or better without Save-Data
+  (`navigator.connection`, so Chromium only; Safari and Firefox load as before), once a day per
+  browser and only marked done when every response was good, and it stops for the visit as soon as
+  a module is opened. `prefetchModules.test.ts` fails when the packaged Resume Builder page loads a
+  file the list lacks.
+- **Slow links**: the "not connected" screen comes once 15 seconds pass with nothing new arriving
+  in a module's frame (its page's text, or a file it finished fetching; `loadProgress`,
+  `src/lib/workspace.ts`), not 15 seconds after it was opened, so a slow download isn't called a
+  failure and a stalled one still is. Checked cold on a 4x-slowed phone: on slow 4G both modules
+  open with no failure screen (before, both showed it), and at 750 kbps the Coach still opens
+  (148 s). The Resume Builder there fails at 48 s through its own 20-second start limit
+  (`resume-builder/app/startup.mjs`, generated from upstream); Reconnect then carries on from the
+  cache. A link on which no single file finishes within 15 seconds also still reads as stalled.
+- **Resume scores**: the adapter draws a library card's score from the saved one for that version
+  instead of asking `/api/analyze` again when the list is redrawn mid-run
+  (`resume-builder/embedded.mjs` `scoreLibrary`).
+- **Measure**: `node scripts/bench-modules.mjs [runs] [profiles]` against a local workspace (see its
+  header). Compare builds by serving each on its own port on an idle machine.
+
+Measured 2026-12-03, median of 3, time from opening to the ready message, before (main at
+`9d615b7`) and after, both served by the same local gateway (no compression) in a cloud container.
+Phones are 390x844 with the CPU slowed 4x; fast 4G is 9 Mbps and 60 ms, slow 4G 1.6 Mbps and 150 ms.
+
+| Opened from Home once it is quiet | Coach before | Coach after | Resume Builder before | Resume Builder after |
+| --------------------------------- | ------------ | ----------- | --------------------- | -------------------- |
+| Desktop, no throttling            | 1.35 s       | 1.22 s      | 0.64 s                | 0.58 s               |
+| Phone, fast 4G                    | 11.8 s       | 5.7 s       | 4.2 s                 | 2.9 s                |
+| Phone, slow 4G                    | 48.7 s       | 5.8 s       | 15.9 s                | 4.3 s                |
+
+Bytes on the wire for that open fall from 8.8 MB to 56 kB (Coach) and from 2.5 MB to 272 kB
+(Resume Builder). A module opened directly, or before the download has finished, loads as before
+(cold on slow 4G: Coach 72 s, Resume Builder 30 s), now without the false "not connected" screen.
+The one cost measured: a Coach opened 3 seconds after Home on fast 4G, just as the download starts,
+took 11.9 to 12.7 s against 11.6 to 11.7 s (two runs of 3); the Resume Builder showed no difference.
+What remains is the modules' own start-up work on a slow phone (about 5 s for the Coach, inside
+its frozen bundle) and the download itself for a first open in Safari or Firefox.
+
 ## Repository layout and generated files
 
 `src/` is the source of truth; `README.md` "Layout" maps it, and `CLAUDE.md` "Generated files" lists

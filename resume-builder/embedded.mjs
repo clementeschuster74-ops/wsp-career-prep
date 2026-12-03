@@ -87,21 +87,30 @@ async function scoreLibrary() {
         unscored.has(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
       )
         continue
-      const response = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ resume, sourceText: '' }),
-      })
-      // The service is busy or down: stop. One resume it refuses must not hold up the rest.
-      if (response.status === 429 || response.status >= 500) return
-      const score = response.ok ? (await response.json()).ats?.score : null
+      // A list redrawn while its cards were being scored comes round again: the score this version
+      // already has is drawn, never asked for twice.
+      const kept = (JSON.parse(localStorage.getItem('wsp-resume-scores:v1')) ?? {})[resume.id]
+      let score =
+        kept?.revision === resume.revision && kept.updatedAt === resume.updatedAt
+          ? kept.score
+          : null
       if (!Number.isInteger(score)) {
-        unscored.add(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
-        continue
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ resume, sourceText: '' }),
+        })
+        // The service is busy or down: stop. One resume it refuses must not hold up the rest.
+        if (response.status === 429 || response.status >= 500) return
+        score = response.ok ? (await response.json()).ats?.score : null
+        if (!Number.isInteger(score)) {
+          unscored.add(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
+          continue
+        }
+        const scores = JSON.parse(localStorage.getItem('wsp-resume-scores:v1')) ?? {}
+        scores[resume.id] = { score, revision: resume.revision, updatedAt: resume.updatedAt }
+        localStorage.setItem('wsp-resume-scores:v1', JSON.stringify(scores))
       }
-      const scores = JSON.parse(localStorage.getItem('wsp-resume-scores:v1')) ?? {}
-      scores[resume.id] = { score, revision: resume.revision, updatedAt: resume.updatedAt }
-      localStorage.setItem('wsp-resume-scores:v1', JSON.stringify(scores))
       if (!card.isConnected) continue
       const badge = Object.assign(document.createElement('span'), {
         className: 'library-score',

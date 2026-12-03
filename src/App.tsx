@@ -14,6 +14,7 @@ import { secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { SaveNotice } from '@/components/shared/SaveNotice'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
+import { prefetchModules } from '@/lib/prefetchModules'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
@@ -56,13 +57,19 @@ const Home = lazy(() => homeModule.then((m) => ({ default: m.Home })))
 // Once the first screen is up, fetch the other big pages in the background so they open fast:
 // after the question data every page shares, so a page still loading it isn't slowed down.
 const prefetch = () =>
-  Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')]).then(() => {
-    void import('@/data/demo')
-    void import('@/components/questions/QuestionBank')
-    void import('@/components/mock/MockInterviews')
-    void import('@/components/mock/MockHome')
-    void import('@/components/coach/SessionLists')
-  })
+  Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')])
+    .then(() =>
+      Promise.allSettled([
+        import('@/data/demo'),
+        import('@/components/questions/QuestionBank'),
+        import('@/components/mock/MockInterviews'),
+        import('@/components/mock/MockHome'),
+        import('@/components/coach/SessionLists'),
+      ]),
+    )
+    // Last, once those are in, the embedded modules' files (Resume Builder, the Coach), for the
+    // browser's cache.
+    .then(prefetchModules)
 if (typeof window !== 'undefined')
   window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
 

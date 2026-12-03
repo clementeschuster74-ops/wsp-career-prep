@@ -1,0 +1,176 @@
+// How long the embedded modules (the AI Coach's chat, Resume Builder) take to open, from the
+// navigation or the in-app route change to the module's own ready message, with the bytes on the
+// wire: opened directly on a cold and a warm browser cache, and opened from Home once Home has gone
+// quiet and 3 seconds after it loads. Medians of the runs, per profile. No provider request.
+//
+//   WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/bench-modules.mjs [runs] [profiles]
+//
+// Profiles (comma-separated; all by default): desktop (no throttling), mobile-fast4g (9 Mbps down,
+// 60 ms RTT) and mobile-slow4g (1.6 Mbps down, 150 ms RTT, Lighthouse's mobile preset), both phones
+// at 390x844 with the CPU slowed 4x. Each run uses a fresh on-disk browser profile: a private
+// window's in-memory cache won't hold the 9 MB Coach page. Compare two builds by serving each on
+// its own port and running this against both on the same idle machine.
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const origin = process.env.WSP_WORKSPACE_ORIGIN
+if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
+  console.error(
+    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+  )
+  process.exit(1)
+}
+const source =
+  process.env.WSP_RESUME_SOURCE || resolve(import.meta.dirname, '../.workspace-runtime/resume')
+const { chromium } = await import(
+  pathToFileURL(resolve(source, 'node_modules/playwright/index.mjs'))
+)
+
+const PROFILES = {
+  desktop: { viewport: { width: 1440, height: 900 } },
+  'mobile-fast4g': { cpu: 4, net: { down: 9e6 / 8, up: 1.5e6 / 8, rtt: 60 } },
+  'mobile-slow4g': { cpu: 4, net: { down: 1.6e6 / 8, up: 750e3 / 8, rtt: 150 } },
+}
+const READY = { '/ask': 'wsp-coach-ready', '/resume-builder': 'wsp-resume-ready' }
+const runs = Number(process.argv[2] ?? 3)
+const wanted = (process.argv[3] ?? Object.keys(PROFILES).join(',')).split(',')
+if (!(Number.isInteger(runs) && runs > 0) || wanted.some((name) => !PROFILES[name])) {
+  console.error(`Usage: bench-modules.mjs [runs] [${Object.keys(PROFILES).join(',')}]`)
+  process.exit(1)
+}
+const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]
+const WAIT = 600000
+
+async function open(profile) {
+  const dir = mkdtempSync(`${tmpdir()}/wsp-bench-`)
+  const phone = !profile.viewport
+  const context = await chromium.launchPersistentContext(dir, {
+    viewport: profile.viewport ?? { width: 390, height: 844 },
+    isMobile: phone,
+    hasTouch: phone,
+  })
+  // In the top page: past the demo log-in, as a student already in the app; when each module first
+  // says it's ready; and whether the shell ever showed its "not connected" screen.
+  await context.addInitScript(() => {
+    if (window.top !== window) return
+    try {
+      sessionStorage.setItem('welcomed', '1')
+    } catch {
+      // The log-in then shows on Home; the direct opens still measure.
+    }
+    window.__ready = {}
+    window.__failed = false
+    addEventListener('message', (event) => {
+      const type = event.data?.type
+      if (type === 'wsp-coach-ready' || type === 'wsp-resume-ready')
+        window.__ready[type] ??= performance.now()
+    })
+    new MutationObserver(() => {
+      window.__failed ||= [...document.querySelectorAll('h1')].some((h) =>
+        /not connected|couldn’t finish/.test(h.textContent),
+      )
+    }).observe(document, { subtree: true, childList: true, characterData: true })
+  })
+  const page = context.pages()[0]
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Network.enable')
+  if (profile.net)
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: profile.net.rtt,
+      downloadThroughput: profile.net.down,
+      uploadThroughput: profile.net.up,
+    })
+  if (profile.cpu) await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu })
+  // Bytes from the network only: a page's inline data: fonts are reported as loads too.
+  const net = { bytes: 0 }
+  const fetched = new Set()
+  cdp.on('Network.requestWillBeSent', (event) => {
+    if (event.request.url.startsWith('http')) fetched.add(event.requestId)
+  })
+  cdp.on('Network.loadingFinished', (event) => {
+    if (fetched.has(event.requestId)) net.bytes += event.encodedDataLength
+  })
+  const ready = (route) =>
+    page
+      .waitForFunction((type) => window.__ready[type], READY[route], { timeout: WAIT })
+      .then((handle) => handle.jsonValue())
+  return {
+    page,
+    net,
+    ready,
+    close: async () => {
+      await context.close()
+      rmSync(dir, { recursive: true, force: true })
+    },
+  }
+}
+
+// A direct open of the module's address; ms counts from the navigation.
+async function direct(session, route) {
+  session.net.bytes = 0
+  await session.page.goto(origin + route, { waitUntil: 'commit', timeout: WAIT })
+  const ms = Math.round(await session.ready(route))
+  const failed = await session.page.evaluate(() => window.__failed)
+  await session.page.waitForLoadState('networkidle', { timeout: WAIT })
+  return { ms, kB: Math.round(session.net.bytes / 1024), failed }
+}
+
+// Opened from Home by the app's own route change, `after` Home went quiet or a few ms past its load.
+async function fromHome(session, route, after) {
+  await session.page.goto(`${origin}/home`, { waitUntil: 'load', timeout: WAIT })
+  if (after === 'quiet') {
+    await session.page.waitForLoadState('networkidle', { timeout: WAIT })
+    await session.page.waitForTimeout(1500)
+    await session.page.waitForLoadState('networkidle', { timeout: WAIT })
+  } else await session.page.waitForTimeout(after)
+  session.net.bytes = 0
+  const start = await session.page.evaluate((path) => {
+    const now = performance.now()
+    history.pushState({}, '', path)
+    dispatchEvent(new PopStateEvent('popstate'))
+    return now
+  }, route)
+  const ms = Math.round((await session.ready(route)) - start)
+  return { ms, kB: Math.round(session.net.bytes / 1024) }
+}
+
+// A fresh browser profile for one measurement, removed again even when the measurement throws.
+async function withSession(profile, measure) {
+  const session = await open(profile)
+  try {
+    await measure(session)
+  } finally {
+    await session.close()
+  }
+}
+
+const summary = (rows) => ({
+  ms: median(rows.map((row) => row.ms)),
+  runs: rows.map((row) => row.ms),
+  kB: median(rows.map((row) => row.kB)),
+  ...(rows.some((row) => row.failed) && { failedShown: true }),
+})
+
+for (const name of wanted) {
+  for (const route of Object.keys(READY)) {
+    const rows = { cold: [], warm: [], 'from quiet Home': [], 'from Home +3 s': [] }
+    for (let run = 0; run < runs; run++) {
+      await withSession(PROFILES[name], async (session) => {
+        rows.cold.push(await direct(session, route))
+        rows.warm.push(await direct(session, route))
+      })
+      for (const [label, after] of [
+        ['from quiet Home', 'quiet'],
+        ['from Home +3 s', 3000],
+      ])
+        await withSession(PROFILES[name], async (session) =>
+          rows[label].push(await fromHome(session, route, after)),
+        )
+    }
+    for (const [label, values] of Object.entries(rows))
+      console.log(name, route, label, JSON.stringify(summary(values)))
+  }
+}

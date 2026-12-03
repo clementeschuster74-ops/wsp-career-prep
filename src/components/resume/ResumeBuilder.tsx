@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { loadedModule, workspaceOrigin } from '@/lib/workspace'
+import { loadedModule, loadProgress, workspaceOrigin } from '@/lib/workspace'
+import { yieldPrefetch } from '@/lib/prefetchModules'
 import { currentGoals, daysUntil, MAX_BANK, type Goals } from '@/lib/goals'
 import { currentRole } from '@/lib/role'
 import { currentProgress } from '@/data/progress'
@@ -53,6 +54,8 @@ export function ResumeBuilder({
     setAttempt((n) => n + 1)
   }
   const title = view === 'networking' ? 'Networking' : 'Resume Builder'
+  // Opening takes the connection from any background download of the modules (lib/prefetchModules).
+  useEffect(yieldPrefetch, [])
   const activeRef = useRef(active)
   const viewRef = useRef(view)
   const requestSequence = useRef(0)
@@ -88,16 +91,25 @@ export function ResumeBuilder({
       origin,
     )
 
+  // The frame has 15 seconds to say it's ready. A page or its files still arriving on a slow
+  // connection haven't failed: it is looked at again for as long as more keeps coming in. Once 15
+  // seconds pass with nothing new, it gets the Reconnect screen.
+  const timer = useRef(0)
+  const watch = (seen = 0) => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      const arrived = loadProgress(frame.current)
+      if (arrived > seen) watch(arrived)
+      else setStatus((s) => (s === 'ready' ? s : 'unavailable'))
+    }, 15000)
+  }
   useEffect(() => {
     if (!origin) return
-    const timer = window.setTimeout(
-      () => setStatus((s) => (s === 'ready' ? s : 'unavailable')),
-      15000,
-    )
+    watch()
     const ready = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== frame.current?.contentWindow) return
       if (event.data?.type === 'wsp-resume-ready') {
-        window.clearTimeout(timer)
+        window.clearTimeout(timer.current)
         setStatus('ready')
         sendTheme()
         sendActive()
@@ -117,7 +129,7 @@ export function ResumeBuilder({
           })
           .catch(() => {})
       } else if (event.data?.type === 'wsp-resume-failed') {
-        window.clearTimeout(timer)
+        window.clearTimeout(timer.current)
         failed()
       } else if (
         event.data?.type === 'wsp-resume-view' &&
@@ -128,7 +140,7 @@ export function ResumeBuilder({
         if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current)
           return
         pendingRequest.current = null
-        window.clearTimeout(timer)
+        window.clearTimeout(timer.current)
         setStatus('ready')
         if (event.data.view !== viewRef.current)
           navigate(event.data.view === 'networking' ? '/networking' : '/resume-builder', {
@@ -140,11 +152,11 @@ export function ResumeBuilder({
     const observer = new MutationObserver(sendTheme)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     return () => {
-      window.clearTimeout(timer)
+      window.clearTimeout(timer.current)
       window.removeEventListener('message', ready)
       observer.disconnect()
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders and failed would re-add the listener and restart the 15s timer on every render
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders, watch and failed would re-add the listener and restart the 15s timer on every render
   }, [attempt, origin])
 
   return (

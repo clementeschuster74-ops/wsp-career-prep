@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { loadedModule, workspaceOrigin } from '@/lib/workspace'
+import { loadedModule, loadProgress, workspaceOrigin } from '@/lib/workspace'
+import { yieldPrefetch } from '@/lib/prefetchModules'
 import { ReconnectButton, RETRY_SHOWN_MS } from '@/components/shared/ReconnectButton'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
@@ -31,6 +32,8 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     setAttempt((n) => n + 1)
   }
   const role = useRole()
+  // Opening takes the connection from any background download of the modules (lib/prefetchModules).
+  useEffect(yieldPrefetch, [])
   const synchronize = useCallback(() => {
     if (!origin) return
     frame.current?.contentWindow?.postMessage({ type: 'wsp-coach-navigate', view, role }, origin)
@@ -64,12 +67,26 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     // oxlint-disable-next-line react/set-state-in-effect -- posted to the frame (an external system) only once it's ready, then dropped so a reload never resends it
     setRequest(null)
   }, [status, request, origin])
+  // The frame has 15 seconds to say it's ready. A page or its files still arriving on a slow
+  // connection haven't failed: it is looked at again for as long as more keeps coming in. Once 15
+  // seconds pass with nothing new, it gets the Reconnect screen.
+  const timer = useRef(0)
+  const watch = (seen = 0) => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      const arrived = loadProgress(frame.current)
+      if (arrived > seen) watch(arrived)
+      else setStatus((s) => (s === 'ready' ? s : 'unavailable'))
+    }, 15000)
+  }
+  // Its own effect: the one below runs again whenever the page or role changes.
+  useEffect(() => {
+    if (origin) watch()
+    return () => window.clearTimeout(timer.current)
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- watch only reads refs; as a dep it would restart the count on every render
+  }, [attempt, origin])
   useEffect(() => {
     if (!origin) return
-    const timer = window.setTimeout(
-      () => setStatus((s) => (s === 'ready' ? s : 'unavailable')),
-      15000,
-    )
     const ready = (event: MessageEvent) => {
       if (
         event.origin !== origin ||
@@ -81,7 +98,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
         if (active) navigate('/mock-interviews/new')
         return
       }
-      window.clearTimeout(timer)
+      window.clearTimeout(timer.current)
       setStatus('ready')
       synchronize()
     }
@@ -89,7 +106,6 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     const observer = new MutationObserver(synchronize)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     return () => {
-      window.clearTimeout(timer)
       window.removeEventListener('message', ready)
       observer.disconnect()
     }

@@ -174,3 +174,21 @@ it('sets the Progress interview date only from its own editor, for a real date n
     window.location.origin,
   )
 })
+
+it("waits while the editor's files keep arriving after its page has loaded, and offers Reconnect once they stop", () => {
+  vi.useFakeTimers()
+  render(<ResumeBuilder active />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  const page = frame.contentDocument!
+  page.appendChild(page.createElement('html')).innerHTML = '<script src="embedded.mjs"></script>'
+  let files = 0
+  frame.contentWindow!.performance.getEntriesByType = () => Array(files)
+  act(() => frame.dispatchEvent(new Event('load')))
+  // Measured on slow 4G: the page has loaded at 15 seconds, its code is all in at 30.
+  for (files of [48, 61, 80]) {
+    act(() => vi.advanceTimersByTime(15000))
+    expect(screen.getByText('Opening Resume Builder…')).toBeInTheDocument()
+  }
+  act(() => vi.advanceTimersByTime(15000)) // nothing more came in
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+})
