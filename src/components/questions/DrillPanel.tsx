@@ -31,7 +31,7 @@ import {
 } from '@/data/progress'
 import type { Question } from '@/data/questions'
 import { TUTOR_OFFLINE, findLesson } from '@/data/sessions'
-import { syllabusFor } from '@/data/syllabus'
+import { syllabusWithGoals } from '@/data/goals'
 import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
 import { smooth } from '@/lib/motion'
@@ -311,7 +311,7 @@ export function DrillPanel({
   // (server/session.ts), tracking concepts and saving progress, and it opens knowing this
   // drill and the student's record on the session's concepts.
   const progress = useProgress()
-  const syllabus = lesson ? syllabusFor(lesson.id) : []
+  const syllabus = lesson ? syllabusWithGoals(lesson.id) : []
   const studyStatus = Object.fromEntries(
     Object.entries((lesson && progress.sessions[lesson.id]) || {}).map(([id, v]) => [id, v.status]),
   )

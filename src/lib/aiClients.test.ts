@@ -8,7 +8,7 @@ import {
   aiInterviewSummary,
 } from './interviewAI'
 import { questionById } from '@/data/questions'
-import { syllabusFor } from '@/data/syllabus'
+import { syllabusWithGoals } from '@/data/goals'
 
 const question = questionById('acc-statements-001')!
 const turn = {
@@ -20,7 +20,7 @@ const turn = {
   last: false,
   followUps: false,
 }
-const syllabus = syllabusFor('acc-fs-3')
+const syllabus = syllabusWithGoals('acc-fs-3')
 const session = {
   lesson: { title: '', intro: '' },
   syllabus,

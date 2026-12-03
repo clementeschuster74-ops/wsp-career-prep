@@ -8,7 +8,10 @@ import * as bank from './questions'
 import * as progress from './progress'
 import projectedConcepts from 'virtual:wsp-data/concepts'
 import projectedTags from 'virtual:wsp-data/tags'
-import { syllabusFor, conceptItem } from './syllabus'
+import projectedGoals from 'virtual:wsp-data/goals'
+import { conceptItem, syllabusWithGoals } from './goals'
+import { withKeyPoints } from './rubrics'
+import { syllabusFor } from './syllabus'
 import { normalize } from '@/lib/utils'
 import type { Question } from './questionMeta'
 import merged from './merged.json'
@@ -40,11 +43,18 @@ test('derived bank reassembles all 1852 effective questions and aliases in sourc
   expect(QUESTIONS).toEqual(original)
   expect(Object.values(QUESTIONS).flat()).toHaveLength(1852)
   for (const [section, questions] of Object.entries(original)) {
-    // The eager metadata never carries the lazy answer side.
-    expect(QUESTION_INFO[section]).toEqual(
-      questions.map(({ a: _a, framework: _f, coachTip: _t, ...info }) => info),
+    // The eager metadata never carries the lazy answer side or the key points, which come back
+    // from the rubrics for whatever scores an answer.
+    const eager = questions.map(
+      ({ a: _a, framework: _f, coachTip: _t, keyPoints: _k, ...info }) => info,
     )
-    for (const x of questions) {
+    expect(QUESTION_INFO[section]).toEqual(eager)
+    for (const [i, x] of questions.entries()) {
+      expect(withKeyPoints(QUESTION_INFO[section][i])).toEqual({
+        ...eager[i],
+        keyPoints: x.keyPoints,
+      })
+      expect(withKeyPoints(x)).toEqual(x)
       expect(questionById(x.id)).toEqual(x)
       for (const n of [x.number, ...(x.aliases ?? [])])
         expect(questionByNumber(n.toLowerCase())).toBe(questionById(x.id))
@@ -195,11 +205,23 @@ const conceptSource = import.meta.glob<ConceptSource>('./concepts/*.json', {
 })
 test('concept and tag projections preserve every item, borrowed title, goal and first occurrence', () => {
   const entries = Object.entries(conceptSource)
+  // Each session's concepts, and apart from them each one's goal, in the same order.
+  const syllabus = (x: ConceptSource, pick: 'concept' | 'goal') =>
+    Object.fromEntries(
+      Object.entries(x.syllabus ?? {}).map(([lesson, items]) => [
+        lesson,
+        items.map((i) => i[pick]),
+      ]),
+    )
   const expectedConcepts = Object.fromEntries(
-    entries.map(([path, { tags: _tags, ...x }]) => [path.replace(/^.*\/|\.json$/g, ''), x]),
+    entries.map(([path, x]) => [
+      path.replace(/^.*\/|\.json$/g, ''),
+      { concepts: x.concepts, ...(x.syllabus && { syllabus: syllabus(x, 'concept') }) },
+    ]),
   )
   expect(Object.keys(projectedConcepts)).toEqual(Object.keys(expectedConcepts))
   expect(projectedConcepts).toEqual(expectedConcepts)
+  expect(projectedGoals).toEqual(Object.assign({}, ...entries.map(([, x]) => syllabus(x, 'goal'))))
   expect(projectedTags).toEqual(Object.assign({}, ...entries.map(([, x]) => x.tags)))
   const titles = Object.fromEntries(
     entries.flatMap(([, x]) => x.concepts.map((c) => [c.id, c.title])),
@@ -212,7 +234,12 @@ test('concept and tag projections preserve every item, borrowed title, goal and 
       ]),
     ),
   )
-  for (const [lesson, items] of Object.entries(syllabi)) expect(syllabusFor(lesson)).toEqual(items)
+  for (const [lesson, items] of Object.entries(syllabi)) {
+    expect(syllabusWithGoals(lesson)).toEqual(items)
+    expect(syllabusFor(lesson)).toEqual(items.map(({ id, title }) => ({ id, title })))
+    // The same list each time, as an effect's dependency needs.
+    expect(syllabusWithGoals(lesson)).toBe(syllabusWithGoals(lesson))
+  }
   for (const [id, title] of Object.entries(titles))
     expect(conceptItem(id)).toEqual(
       Object.values(syllabi)

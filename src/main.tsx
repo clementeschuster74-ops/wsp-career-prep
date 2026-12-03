@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { Crashed } from '@/components/Crashed'
 import { Welcome } from '@/components/Welcome'
+import '@/lib/landing'
 import { lazyPage } from '@/lib/lazyPage'
 
-// The app is a file of its own, asked for as this one starts: the log-in paints without waiting
-// for it, and it is usually here by the time the student is through.
+// The app is a file of its own, asked for as this one starts (and the page the visit lands on
+// with it: lib/landing): the log-in paints without waiting for it, and it is usually here by the
+// time the student is through.
 const App = lazyPage(() => import('./App.tsx').then((m) => m.default))
 void App.preload()
 

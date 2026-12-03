@@ -14,9 +14,20 @@ declare module 'virtual:wsp-data/concepts' {
     string,
     {
       concepts: { id: string; title: string; lessons: string[] }[]
-      syllabus?: Record<string, { concept: string; goal: string }[]>
+      // Each session's concept ids, in teaching order.
+      syllabus?: Record<string, string[]>
     }
   >
+  export default value
+}
+// What to understand by the end of each of a session's concepts, in the same order.
+declare module 'virtual:wsp-data/goals' {
+  const value: Record<string, string[]>
+  export default value
+}
+// Each section's key points, question by question in the questions' order (null: none).
+declare module 'virtual:wsp-data/rubrics' {
+  const value: Record<string, (string[] | null)[]>
   export default value
 }
 declare module 'virtual:wsp-data/tags' {

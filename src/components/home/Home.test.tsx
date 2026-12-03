@@ -5,6 +5,7 @@ import { storyQuestions } from '@/data/behavioral'
 import { TOP_BAR_END } from '@/data/nav'
 import { recordDrill, resetProgress } from '@/data/progress'
 import { questionByNumber } from '@/data/questionIndex'
+import { withKeyPoints } from '@/data/rubrics'
 import { setRole } from '@/lib/role'
 import { Home } from './Home'
 
@@ -394,7 +395,7 @@ test('Weak spots: three whole-row buttons, the name and an arrow, with no count 
   })
   recordDrill(questionByNumber('ACC-6')!.id, {
     verdict: 'almost',
-    points: questionByNumber('ACC-6')!
+    points: withKeyPoints(questionByNumber('ACC-6')!)
       .keyPoints!.filter((p) => !/^Watch out/.test(p))
       .map(() => 'missed'),
   })

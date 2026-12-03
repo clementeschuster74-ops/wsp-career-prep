@@ -40,7 +40,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   // were one, 293,478). A build more than 5% over any of them fails; rebaseline only for an
   // intended growth, with the new measurement.
   assert(sizes.startGzip > sizes.initialGzip, 'Missing the app chunk')
-  const baseline = { initialGzip: 102876, startGzip: 300923, allGzip: 1175913 }
+  const baseline = { initialGzip: 103312, startGzip: 220760, allGzip: 1174819 }
   console.log(
     JSON.stringify({
       ...sizes,

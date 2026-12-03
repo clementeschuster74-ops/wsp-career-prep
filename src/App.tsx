@@ -6,7 +6,7 @@ import { FilterMenu } from '@/components/questions/FilterControls'
 import { StatusIcon } from '@/components/home/CurriculumSections'
 import type { LessonStatus } from '@/data/curriculum'
 import { PlaceholderPage } from '@/components/home/PlaceholderPage'
-import { Applications } from '@/components/applications/Applications'
+import { PlacementTest } from '@/components/report/PlacementTestPage'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
 import { CoachStart } from '@/components/coach/CoachStart'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
@@ -16,7 +16,6 @@ import { SaveNotice } from '@/components/shared/SaveNotice'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
-import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { BadgeWatcher } from '@/components/home/BadgeWatcher'
 import { CHAPTERS, CURRICULA, type Chapter } from '@/data/curriculum'
@@ -25,6 +24,7 @@ import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
+import { landing } from '@/lib/landing'
 import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
@@ -48,16 +48,32 @@ const CommandCenter = lazyPage(() =>
 const SessionsOverview = lazyPage(() =>
   import('@/components/coach/SessionLists').then((m) => m.SessionsOverview),
 )
-// Home is the landing page: its code starts loading with the app, not after the first render.
+// A study session and the Applications tracker are files of their own too: neither is on the
+// first screen, and a session brings its syllabus' goal text with it.
+const SessionView = lazyPage(() =>
+  import('@/components/session/SessionView').then((m) => m.SessionView),
+)
+const Applications = lazyPage(() =>
+  import('@/components/applications/Applications').then((m) => m.Applications),
+)
 const Home = lazyPage(() => import('@/components/home/Home').then((m) => m.Home))
-void Home.preload()
 // Once the first screen is up, fetch the other big pages in the background so they open at once:
-// after the question data every page shares, so a page still loading it isn't slowed down.
+// after the page this visit landed on (its file started with the app's: lib/landing) and the
+// question data every page shares, so neither is slowed down.
 const prefetch = () =>
-  Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')]).then(() =>
+  Promise.allSettled([landing, import('@/data/focus'), import('@/data/questionIndex')]).then(() =>
     Promise.allSettled([
       import('@/data/demo'),
-      ...[QuestionBank, MockInterviews, MockHome, SessionsOverview].map((page) => page.preload()),
+      ...[
+        Home,
+        QuestionBank,
+        MockInterviews,
+        MockHome,
+        SessionsOverview,
+        SessionView,
+        Applications,
+        PlacementTest,
+      ].map((page) => page.preload()),
     ]),
   )
 // This file can arrive after the page's load event (it loads behind the log-in), which then never
