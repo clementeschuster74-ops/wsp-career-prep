@@ -4,6 +4,7 @@ from datetime import date, datetime, timezone
 from http.client import HTTPConnection
 from pathlib import Path
 from unittest import mock
+import gzip
 import json
 import re
 import tempfile
@@ -733,7 +734,9 @@ class EndpointTests(unittest.TestCase):
             status, headers, body = self.get(server)
             self.assertEqual(status, 200)
             self.assertEqual(headers['Content-Type'], 'application/json')
-            self.assertEqual(headers['Cache-Control'], 'no-store')
+            self.assertEqual(headers['Cache-Control'], 'private, no-cache')  # Kept by the browser, checked on every use.
+            self.assertEqual(headers['Vary'], 'Accept-Encoding')
+            self.assertNotIn('Content-Encoding', headers)
             data = json.loads(body)
             self.assertEqual(set(data), {'sources', 'jobs'})
             self.assertEqual(data['jobs'][0]['role'], '2028 Summer Analyst (New York)')
@@ -741,6 +744,37 @@ class EndpointTests(unittest.TestCase):
             self.assertEqual(self.get(server, 'HEAD')[0], 200)
             self.assertEqual(self.get(server, 'POST')[0], 405)
             self.assertEqual(self.get(server, 'GET', '/api/tracker', {'Origin': 'https://other.example'})[0], 403)  # Same-origin rules still apply.
+
+    def test_the_feed_is_gzipped_on_request_and_not_sent_again_until_a_board_changes(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        posts = [lever_post('a', '2028 Summer Analyst (New York)')]
+        now = [1_800_000_000]
+        tracker = tf.Tracker(sources=[lever_source()], directory=folder.name, client=lambda deadline: Fake({'/postings/': posts}),
+                             clock=lambda: now[0], autostart=False)
+        tracker.refresh()
+        with mock.patch.object(tf, 'TRACKER', tracker), listener() as server:
+            plain = self.get(server)
+            status, headers, body = self.get(server, headers={'Accept-Encoding': 'br, gzip'})
+            self.assertEqual((status, headers['Content-Encoding'], headers['Vary']), (200, 'gzip', 'Accept-Encoding'))
+            self.assertEqual(int(headers['Content-Length']), len(body))
+            self.assertEqual(gzip.decompress(body), plain[2])
+            self.assertNotEqual(headers['ETag'], plain[1]['ETag'])  # Two representations, two tags.
+            self.assertEqual(self.get(server, headers={'Accept-Encoding': 'gzip;q=0'})[2], plain[2])
+            for accept, tag in (('gzip', headers['ETag']), ('', plain[1]['ETag'])):
+                status, again, nothing = self.get(server, headers={'Accept-Encoding': accept, 'If-None-Match': tag})
+                self.assertEqual((status, nothing, again['ETag']), (304, b'', tag))
+            self.assertEqual(self.get(server, headers={'If-None-Match': headers['ETag']})[0], 200)  # The other form's tag.
+            now[0] += 120  # Rebuilt after a minute with nothing new: the same tag, and the same gzip object.
+            packed = tracker.reply()
+            self.assertEqual(self.get(server, headers={'If-None-Match': plain[1]['ETag']})[0], 304)
+            self.assertIs(tracker.reply()[1], packed[1])
+            posts.append(lever_post('b', '2028 Summer Analyst (Chicago)'))
+            now[0] += tf.REFRESH
+            tracker.refresh()
+            status, headers, body = self.get(server, headers={'Accept-Encoding': 'gzip', 'If-None-Match': headers['ETag']})
+            self.assertEqual(status, 200)
+            self.assertEqual(len(json.loads(gzip.decompress(body))['jobs']), 2)
 
 
 if __name__ == '__main__':
