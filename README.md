@@ -16,8 +16,8 @@ Vite + React 19 + TypeScript + Tailwind CSS v4, with packaged Python and Node se
 
 Double-click `Start WSP Workspace.command` or run `npm run start:workspace` (needs `uv`, `node` 22
 and `npm`), then use the HTTP tab it opens for Resume Builder, Networking and the Coach. It keeps
-its port in `.workspace-port` so saved browser data stays on the same origin. Ports, keys and the
-Render service are in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md); saved-data migration is in
+its port in `.workspace-port` so saved browser data stays on the same origin. Ports, keys and
+hosting are in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md); saved-data migration is in
 [resume-builder/README.md](resume-builder/README.md).
 
 Rebuild the interview application with `npm run build && npm run build:single && npm run build:api`.

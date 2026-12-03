@@ -102,7 +102,7 @@ so reload, Back and shared links work. Voice first, typing always available.
   try). Underneath, a score is 0 to 10 and a taught answer is capped at 4. The one number left is a
   mock interview's average, on its results. A weak spot is a concept that fell short in 2+
   questions, needed teaching, or was left shaky in a study session.
-- Distributed as a standalone HTML file and as a combined workspace hosted on Render.
+- Distributed as a standalone HTML file and as a combined workspace.
 - Open decisions: Wealth Management role; behavioral answers as advice vs first-person samples;
   the score trend; resume-based mock questions; past drill attempts per question; where the student
   model lives once it outgrows the browser.
