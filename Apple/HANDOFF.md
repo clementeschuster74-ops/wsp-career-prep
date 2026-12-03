@@ -113,7 +113,6 @@ Report a problem, Ask Coach and the drill need networking or the Coach, so they 
 > Resume the native SwiftUI app on branch `apple-native`. Read `Apple/HANDOFF.md` and everything
 > it lists under "Read first", then finish phase 0 (`check.sh`, `STATUS.md`) and build phase 1
 > following its plan. Commit after each green step. Never push to or deploy from the web app's
-> repo (`clementeschuster74-ops/wsp-career-prep`, where every push to `career-workspace-release`
-> deploys Render). Never touch ports 18895, 18896 or 4195, or processes you didn't start. Final
+> repo (`clementeschuster74-ops/wsp-career-prep`), and never deploy to Render. Never touch ports 18895, 18896 or 4195, or processes you didn't start. Final
 > report, outcome first: a table of what was built, checked and left unverified; screenshots; the
 > commit list; the next phase's first step.
