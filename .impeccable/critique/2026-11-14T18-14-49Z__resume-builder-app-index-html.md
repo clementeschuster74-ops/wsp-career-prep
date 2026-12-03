@@ -2,7 +2,7 @@
 target: Rewrite to fit dialog, narrow, failure state
 total_score: 19
 max_score: 40
-na_heuristics: 
+na_heuristics:
 p0_count: 1
 p1_count: 4
 timestamp: 2026-11-14T18-14-49Z
