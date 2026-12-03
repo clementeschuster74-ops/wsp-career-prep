@@ -13,7 +13,7 @@ crossing its gate. Phase 1 is **not implemented**.
 - iOS, iPadOS and macOS only. No Developer team; simulator signing and Mac Sign to Run Locally.
 - CloudKit and AI through a local gateway come later. No live voice, Resume Builder, Networking,
   Books, Apple TV, visionOS or watchOS work in this session.
-- Local commits on `apple-native` only; never push/deploy or change `career-workspace-release`.
+- Local commits on `apple-native` only; never push/deploy or change `main`.
 - Do not use ports 18895/18896/4195, the `ios-simulator-html-d148c5` worktree, or other sessions'
   processes/simulators.
 - Requested Opus 5.5 high subagents are unavailable in this Codex runtime; no substitute spawned.

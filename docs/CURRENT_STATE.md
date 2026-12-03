@@ -506,8 +506,7 @@ the ignored `.workspace-runtime/`.
 
 ## Hosting (Render)
 
-- Source of truth: the private `clementeschuster74-ops/wsp-career-prep` repository, branch
-  `career-workspace-release`.
+- Source of truth: the private `clementeschuster74-ops/wsp-career-prep` repository, branch `main`.
 - Render service `resume-builder` (in "Muffin's workspace", 512 MiB instance, Docker, no disk)
   builds from that branch and **auto-deploys every push**. It replaced the earlier Resume Builder
   service and kept its URL and provider settings. Dockerfile `./Dockerfile`, context `.`, health
@@ -580,7 +579,7 @@ the ignored `.workspace-runtime/`.
 
 1. **Previous deploy**: Render dashboard, the service's Events or Deploys list, "Rollback" on the
    last good deploy. Confirm with `GET /version`. R
-2. **Code**: `git revert` and push to `career-workspace-release`. The service auto-deploys every
+2. **Code**: `git revert` and push to `main`. The service auto-deploys every
    push, so this is a production deploy and the user's decision.
 3. **Kill switch**: set `AI_DISABLED=1`. The gateway then answers 503 `ai_unavailable` with
    `Retry-After: 60` to every paid route and to background job-search admission, before anything

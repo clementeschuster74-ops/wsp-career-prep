@@ -121,5 +121,5 @@ their own merits.
 ## Action Items (after a decision)
 
 1. [ ] Check which of these keys are actually set on the live Render service.
-2. [ ] Apply the chosen option on a branch; every push to `career-workspace-release` deploys.
+2. [ ] Apply the chosen option on a branch; every push to `main` deploys.
 3. [ ] Update the docs listed above in the same change.

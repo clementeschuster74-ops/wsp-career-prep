@@ -6,9 +6,9 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  # Render deploys the release branch only once its checks pass (render.yaml), so a run there is
+  # Render deploys `main` only once its checks pass (render.yaml), so a run there is
   # never cancelled by the next push: every released commit gets a finished run.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/career-workspace-release' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   gates:
     runs-on: ubuntu-24.04

@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     region: ohio
-    branch: career-workspace-release
+    branch: main
     # Deploy a pushed commit only after its CI run passes (.github/workflows/ci.yml).
     autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile

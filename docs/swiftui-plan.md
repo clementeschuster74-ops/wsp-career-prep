@@ -149,7 +149,7 @@ The agent stops and asks only when it hits one of the decisions in section 7, a 
 Rules for an unattended run (from `CLAUDE.md` and memory):
 
 - Work on branch `apple-native` only. Commit locally after each green phase step.
-- Never push, never merge into `career-workspace-release`, never deploy. A push to that branch deploys Render.
+- Never push, never merge into `main`, never deploy. A push to `main` deploys Render.
 - Never stop the user's processes or use ports 18895, 18896 or 4195. Test against a local gateway on spare ports, passing all four port flags.
 - Leave the `ios-simulator-html-d148c5` worktree alone. It has uncommitted mobile work.
 - Subagents: Opus 5.5 at high effort, with non-overlapping file ownership. The main thread integrates and verifies.
