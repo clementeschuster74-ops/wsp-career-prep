@@ -7,10 +7,12 @@ import { startTransition, useEffect, useState, type ComponentType } from 'react'
 // fallback throttle). Every first open of a page already fetched was a blank 300 ms, and so was
 // Home on a repeat visit.
 //
-// A page mounts in two steps. Its first render is empty, so the click that opened it paints at
-// once (the phone menu closes, the sidebar's mark moves). The page itself then renders as a
-// transition, which React works through in slices without blocking the next tap or key, and shows
-// the moment it is done.
+// A page's first open is in two steps. Its first render is empty, so the click that opened it
+// paints at once (the phone menu closes, the sidebar's mark moves). The page itself then renders
+// as a transition, which React works through in slices without blocking the next tap or key, and
+// shows the moment it is done. Once it has shown, every later mount renders it at once, as
+// React.lazy does: going back to a page lands on its content (and its scroll position), and a page
+// that remounts in place doesn't blink.
 //
 // `preload` asks for the file ahead of the first render (a failed request can be asked for again).
 // A file that can't be loaded throws from the page's render, as a failed React.lazy does, so
@@ -18,6 +20,7 @@ import { startTransition, useEffect, useState, type ComponentType } from 'react'
 export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>) {
   let Loaded: ComponentType<P> | undefined
   let loading: Promise<ComponentType<P>> | undefined
+  let shown = false
   const preload = () =>
     (loading ??= load().then(
       (page) => (Loaded = page),
@@ -27,11 +30,19 @@ export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>
       },
     ))
   function Page(props: P) {
-    const [state, setState] = useState<{ Page?: ComponentType<P> } | { error: unknown }>({})
+    const [state, setState] = useState<{ Page?: ComponentType<P> } | { error: unknown }>(() =>
+      shown ? { Page: Loaded } : {},
+    )
     useEffect(() => {
       let live = true
-      const show = (page: ComponentType<P>) =>
-        live && startTransition(() => setState({ Page: page }))
+      const show = (page: ComponentType<P>) => {
+        shown = true
+        // Nothing to do for a page that mounted already showing.
+        if (live)
+          startTransition(() =>
+            setState((was) => ('Page' in was && was.Page ? was : { Page: page })),
+          )
+      }
       if (Loaded) show(Loaded)
       else preload().then(show, (error: unknown) => live && setState({ error }))
       return () => {

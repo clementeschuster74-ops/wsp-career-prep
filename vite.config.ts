@@ -53,7 +53,8 @@ function appShell(): Plugin {
   return {
     name: 'app-shell',
     apply: 'build',
-    buildEnd() {
+    buildEnd(error) {
+      if (error) return // The build's own failure is the one to report.
       const app = [...this.getModuleIds()].find((id) => /src[\\/]App\.tsx$/.test(id))
       if (!app) return this.error('src/App.tsx is not in the build')
       shell.clear()

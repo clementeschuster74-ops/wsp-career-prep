@@ -89,9 +89,13 @@ def file_cache(path, content_type):
 # 1.2 MB coded, the Coach page 8.9 MB and 3.3 MB. A file is coded the first time it is asked for, into a
 # folder only this process can use (removed when it exits), and that copy serves until the file changes.
 # Nothing is written beside the source files, which are hash-pinned. Images, fonts and documents are
-# already compressed and go as they are.
+# already compressed and go as they are. Where no temporary folder can be made, every file does.
 COMPRESSIBLE = re.compile(r'\.(?:html|js|mjs|css|json|svg|map|txt|md|webmanifest|wasm)$')
-GZIP_DIR = tempfile.TemporaryDirectory(prefix='wsp-gzip-')
+try:
+    GZIP_DIR = tempfile.TemporaryDirectory(prefix='wsp-gzip-')
+except OSError:
+    GZIP_DIR = None
+GZIP_SOURCES = {}  # Each copy's name: the file it was made from, as (path, modified, changed, size).
 
 
 def accepts_gzip(header):
@@ -102,15 +106,29 @@ def accepts_gzip(header):
     return False
 
 
+def drop_stale_copies():
+    # The copies of files since rebuilt or removed, so a workspace left running through many builds
+    # keeps one copy per file it still has.
+    for name, (path, *then) in list(GZIP_SOURCES.items()):
+        try:
+            now = os.stat(path)
+            fresh = [now.st_mtime_ns, now.st_ctime_ns, now.st_size] == then
+        except OSError:
+            fresh = False
+        if not fresh:
+            GZIP_SOURCES.pop(name, None)
+            Path(GZIP_DIR.name, name).unlink(missing_ok=True)
+
+
 def gzip_copy(source):
     # The open file's gzip copy, open for reading, or None when it can't be made or isn't smaller: the
     # file then goes as it is. Two requests may code the same file at once; each renames its own
     # finished copy into place.
     before = os.fstat(source.fileno())
-    if before.st_size < 1024:
+    if not GZIP_DIR or before.st_size < 1024:
         return None
-    key = f'{os.path.realpath(source.name)}\0{before.st_mtime_ns}\0{before.st_ctime_ns}\0{before.st_size}'
-    copy = Path(GZIP_DIR.name, sha256(key.encode()).hexdigest())
+    stamp = (os.path.realpath(source.name), before.st_mtime_ns, before.st_ctime_ns, before.st_size)
+    copy = Path(GZIP_DIR.name, sha256('\0'.join(map(str, stamp)).encode()).hexdigest())
     try:
         # Still the folder this process made: a shared temporary folder's own cleanup may have removed
         # it, and a folder someone else then made under its name is not read.
@@ -118,20 +136,23 @@ def gzip_copy(source):
         if not S_ISDIR(folder.st_mode) or folder.st_uid != os.getuid() or folder.st_mode & 0o077:
             return None
         if not copy.is_file():
-            with tempfile.NamedTemporaryFile(dir=GZIP_DIR.name, delete=False) as partial:
-                try:
-                    with gzip.GzipFile(fileobj=partial, mode='wb', mtime=0) as coded:
-                        shutil.copyfileobj(source, coded, 65536)
-                    after = os.fstat(source.fileno())
-                    # A file rewritten while it was read, or one that grew when coded, is not kept.
-                    if ((after.st_mtime_ns, after.st_size) != (before.st_mtime_ns, before.st_size)
-                            or partial.tell() >= before.st_size):
-                        return None
-                    os.replace(partial.name, copy)
-                finally:
-                    source.seek(0)
-                    if os.path.exists(partial.name):
-                        os.unlink(partial.name)
+            partial = tempfile.NamedTemporaryFile(dir=GZIP_DIR.name, delete=False)
+            try:
+                # Closed, so whole on disk, before it takes its name: another request reads it from then.
+                with partial, gzip.GzipFile(fileobj=partial, mode='wb', mtime=0) as coded:
+                    shutil.copyfileobj(source, coded, 65536)
+                after = os.fstat(source.fileno())
+                # A file rewritten while it was read, or one that grew when coded, is not kept.
+                if ((after.st_mtime_ns, after.st_size) != (before.st_mtime_ns, before.st_size)
+                        or os.path.getsize(partial.name) >= before.st_size):
+                    return None
+                os.replace(partial.name, copy)
+                GZIP_SOURCES[copy.name] = stamp
+                drop_stale_copies()
+            finally:
+                source.seek(0)
+                if os.path.exists(partial.name):
+                    os.unlink(partial.name)
         return copy.open('rb')
     except OSError:
         return None

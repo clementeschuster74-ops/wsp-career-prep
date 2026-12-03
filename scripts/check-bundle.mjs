@@ -20,27 +20,33 @@ export function bundleSizes(manifest, read) {
   const js = (names) => [...new Set(names)].filter((name) => name.endsWith('.js'))
   const gzip = (names) =>
     js(names).reduce((total, name) => total + gzipSync(read(name), { level: 9 }).length, 0)
+  const initial = [...files]
+  // The app's own file and what it imports: main.tsx asks for them beside the entry on every visit.
+  const app = Object.keys(manifest).find((key) => manifest[key].name === 'app')
+  if (app) visit(app)
   return {
-    initialGzip: gzip(files),
+    initialGzip: gzip(initial),
+    startGzip: gzip(files),
     allGzip: gzip(Object.values(manifest).map((item) => item.file)),
-    initialFiles: js(files).sort(),
+    initialFiles: js(initial).sort(),
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
   const sizes = bundleSizes(manifest, (file) => readFileSync(resolve('dist', file)))
-  // Gzip bytes measured by `npm run build` on 2026-12-03. The initial files are now only what the
-  // log-in screen needs (the app is its own file, fetched alongside; it was 293,478 with the app
-  // inside). A build more than 5% over either fails; rebaseline only for an intended growth, with
-  // the new measurement.
-  const baseline = { initialGzip: 102850, allGzip: 1175864 }
+  // Gzip bytes measured by `npm run build` on 2026-12-03. The initial files are what the log-in
+  // screen needs; the start files add the app, which is its own file fetched alongside (the two
+  // were one, 293,478). A build more than 5% over any of them fails; rebaseline only for an
+  // intended growth, with the new measurement.
+  assert(sizes.startGzip > sizes.initialGzip, 'Missing the app chunk')
+  const baseline = { initialGzip: 102876, startGzip: 300923, allGzip: 1175913 }
   console.log(
     JSON.stringify({
       ...sizes,
       baseline,
       initialTarget: 450000,
-      targetMet: sizes.initialGzip <= 450000,
+      targetMet: sizes.startGzip <= 450000,
     }),
   )
   for (const key of Object.keys(baseline))

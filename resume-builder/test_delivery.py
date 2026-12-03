@@ -72,10 +72,21 @@ class HeaderTests(unittest.TestCase):
     def test_gzip_copy_follows_the_file_and_falls_back_to_the_file_itself(self):
         with TemporaryDirectory() as root:
             file = Path(root, 'page.js')
-            for text in (b'a' * 5000, b'b' * 6000):  # A rewritten file gets a new copy.
-                file.write_bytes(text)
-                with file.open('rb') as source, server.gzip_copy(source) as copy:
-                    self.assertEqual((gzip.decompress(copy.read()), source.tell()), (text, 0))
+            cache = Path(root, 'cache')
+            cache.mkdir(mode=0o700)
+            replace = server.os.replace
+
+            def whole_then_named(partial, copy):  # Another request may read the copy from its naming on.
+                self.assertEqual(gzip.decompress(Path(partial).read_bytes()), file.read_bytes())
+                replace(partial, copy)
+
+            # A rewritten file gets a new copy, and the copy of what it was goes.
+            with patch.object(server.GZIP_DIR, 'name', str(cache)), patch.object(server.os, 'replace', whole_then_named):
+                for text in (b'a' * 5000, b'b' * 6000):
+                    file.write_bytes(text)
+                    with file.open('rb') as source, server.gzip_copy(source) as copy:
+                        self.assertEqual((gzip.decompress(copy.read()), source.tell()), (text, 0))
+                    self.assertEqual(len(list(cache.iterdir())), 1)
             file.write_bytes(b'tiny')
             with file.open('rb') as source:
                 self.assertIsNone(server.gzip_copy(source))

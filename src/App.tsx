@@ -54,11 +54,12 @@ void Home.preload()
 // Once the first screen is up, fetch the other big pages in the background so they open at once:
 // after the question data every page shares, so a page still loading it isn't slowed down.
 const prefetch = () =>
-  Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')]).then(() => {
-    void import('@/data/demo')
-    for (const page of [QuestionBank, MockInterviews, MockHome, SessionsOverview])
-      void page.preload()
-  })
+  Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')]).then(() =>
+    Promise.allSettled([
+      import('@/data/demo'),
+      ...[QuestionBank, MockInterviews, MockHome, SessionsOverview].map((page) => page.preload()),
+    ]),
+  )
 // This file can arrive after the page's load event (it loads behind the log-in), which then never
 // comes again.
 if (typeof window !== 'undefined') {
