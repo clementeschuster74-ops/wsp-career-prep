@@ -862,6 +862,13 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   `node scripts/check-mobile-workflows.mjs` (touch, persistence, short-screen forms);
   `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
   Screenshots go to `output/mobile/`.
+- Speed: `node scripts/measure-load.mjs http://127.0.0.1:<port>` times how the app opens (the
+  log-in, Home for a returning student, a link straight to Questions) and responds (opening pages,
+  switching topics, searching) on a desktop, a slow 4G phone and a slow 3G phone, as medians over
+  cold-cache runs. To compare two builds, run it against each on the same idle machine. The
+  gateway sends text files gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the
+  numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in,
+  the app's frame or Home need grow more than 5% (`scripts/check-bundle.mjs`).
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions
