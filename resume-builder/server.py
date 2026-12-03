@@ -102,7 +102,7 @@ def accepts_gzip(header):
     for part in (header or '').lower().split(','):
         coding, _, quality = part.partition(';')
         if coding.strip() in {'gzip', 'x-gzip'}:
-            return not re.fullmatch(r'\s*q\s*=\s*0(?:\.0*)?\s*', quality)
+            return not re.fullmatch(r'\s*q\s*=\s*0(?:\.0*)?\s*', quality.partition(';')[0])
     return False
 
 
