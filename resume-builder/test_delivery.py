@@ -59,7 +59,7 @@ class HeaderTests(unittest.TestCase):
                 self.assertEqual(request(port, '/', {'Accept-Encoding': 'gzip', **headers})[0], expected)
             status, head, body = request(port, '/', {'Accept-Encoding': 'gzip'}, 'HEAD')
             self.assertEqual((status, body, head['Content-Length']), (200, b'', coded['Content-Length']))
-            for refused in ('identity', 'gzip;q=0', 'gzip; q=0.0', 'br', ''):
+            for refused in ('identity', 'gzip;q=0', 'gzip; q=0.0', 'gzip; q=0.0;x=1', 'br', ''):
                 self.assertEqual(request(port, '/', {'Accept-Encoding': refused})[2], original, refused)
             # The Coach page keeps the policy read from its uncoded source; an image is never coded.
             status, coach, body = request(port, '/coach/', {'Accept-Encoding': 'gzip'})
