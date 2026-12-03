@@ -74,7 +74,9 @@ export function questionData() {
           data = Object.assign({}, ...Object.values(concepts).map((file) => file.tags))
         else return
       }
-      return `export default ${JSON.stringify(data)};`
+      // As a JSON string, which a browser reads about twice as fast as the same data written as
+      // a JavaScript object: megabytes of it are parsed before Home or the question list shows.
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});`
     },
   }
 }

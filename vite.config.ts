@@ -45,6 +45,28 @@ function phosphorWeights(): Plugin {
   }
 }
 
+// The app's frame: everything src/App.tsx imports without an import(), in one file (the 'app' group
+// below), as '$initial' is for the entry. It loads behind the log-in, and it must not wait for the
+// question data: a module the frame shares with that data (the curriculum, its icons) belongs here.
+const shell = new Set<string>()
+function appShell(): Plugin {
+  return {
+    name: 'app-shell',
+    apply: 'build',
+    buildEnd() {
+      const app = [...this.getModuleIds()].find((id) => /src[\\/]App\.tsx$/.test(id))
+      if (!app) return this.error('src/App.tsx is not in the build')
+      shell.clear()
+      const queue = [app]
+      for (let id; (id = queue.pop());) {
+        if (shell.has(id)) continue
+        shell.add(id)
+        queue.push(...(this.getModuleInfo(id)?.importedIds ?? []))
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 // Resume Builder, the Coach and their APIs live behind the workspace gateway (`npm run
 // start:workspace`, which reads the Keychain key). The dev server forwards them there, so they work
@@ -86,7 +108,7 @@ export default defineConfig(({ mode }) => {
     if (env[key] && !process.env[key]) process.env[key] = env[key]
   }
   return {
-    plugins: [questionData(), phosphorWeights(), react(), tailwindcss(), drillApi()],
+    plugins: [questionData(), phosphorWeights(), appShell(), react(), tailwindcss(), drillApi()],
     build: {
       manifest: true,
       rolldownOptions: {
@@ -101,6 +123,7 @@ export default defineConfig(({ mode }) => {
               // The first screen's modules in one file, and the question data the other pages load
               // after it in another, rather than one file per shared piece.
               { name: 'progress', tags: ['$initial'], priority: 1 },
+              { name: 'app', test: (id: string) => shell.has(id), priority: 1 },
               {
                 name: 'questionIndex',
                 test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|activity|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:questions|tags)$/,

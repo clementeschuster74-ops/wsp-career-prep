@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
 import { SESSION_STATUSES } from '@/data/sessionStatus'
@@ -25,46 +25,47 @@ import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
+import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
 import { navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// The Question Bank carries ~2,000 questions, so it loads only when opened.
-const QuestionBank = lazy(() =>
-  import('@/components/questions/QuestionBank').then((m) => ({ default: m.QuestionBank })),
+// Each of these pages is a file of its own (lib/lazyPage): they read the ~2,000 questions, which
+// load apart from the app's frame.
+const QuestionBank = lazyPage(() =>
+  import('@/components/questions/QuestionBank').then((m) => m.QuestionBank),
 )
-// Mock Interviews draw on the same questions too.
-const MockInterviews = lazy(() =>
-  import('@/components/mock/MockInterviews').then((m) => ({ default: m.MockInterviews })),
+const MockInterviews = lazyPage(() =>
+  import('@/components/mock/MockInterviews').then((m) => m.MockInterviews),
 )
 // Mock interview's catalog, and the study library's overview, read the same data.
-const MockHome = lazy(() =>
-  import('@/components/mock/MockHome').then((m) => ({ default: m.MockHome })),
+const MockHome = lazyPage(() => import('@/components/mock/MockHome').then((m) => m.MockHome))
+const CommandCenter = lazyPage(() =>
+  import('@/components/owner/CommandCenter').then((m) => m.CommandCenter),
 )
-const CommandCenter = lazy(() =>
-  import('@/components/owner/CommandCenter').then((m) => ({ default: m.CommandCenter })),
+const SessionsOverview = lazyPage(() =>
+  import('@/components/coach/SessionLists').then((m) => m.SessionsOverview),
 )
-const SessionsOverview = lazy(() =>
-  import('@/components/coach/SessionLists').then((m) => ({ default: m.SessionsOverview })),
-)
-// Progress, the landing page, reads the same questions, so it loads on demand too.
 // Home is the landing page: its code starts loading with the app, not after the first render.
-const homeModule = import('@/components/home/Home')
-const Home = lazy(() => homeModule.then((m) => ({ default: m.Home })))
-// Once the first screen is up, fetch the other big pages in the background so they open fast:
+const Home = lazyPage(() => import('@/components/home/Home').then((m) => m.Home))
+void Home.preload()
+// Once the first screen is up, fetch the other big pages in the background so they open at once:
 // after the question data every page shares, so a page still loading it isn't slowed down.
 const prefetch = () =>
   Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')]).then(() => {
     void import('@/data/demo')
-    void import('@/components/questions/QuestionBank')
-    void import('@/components/mock/MockInterviews')
-    void import('@/components/mock/MockHome')
-    void import('@/components/coach/SessionLists')
+    for (const page of [QuestionBank, MockInterviews, MockHome, SessionsOverview])
+      void page.preload()
   })
-if (typeof window !== 'undefined')
-  window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
+// This file can arrive after the page's load event (it loads behind the log-in), which then never
+// comes again.
+if (typeof window !== 'undefined') {
+  const whenIdle = () => (window.requestIdleCallback ?? setTimeout)(prefetch)
+  if (document.readyState === 'complete') whenIdle()
+  else window.addEventListener('load', whenIdle)
+}
 
 // "Build your own session" is switched off for now. Its pieces are still in the repo
 // (BuildSessionPanel, StartSessionButton, data/matching.ts, custom sessions in data/sessions.ts)
