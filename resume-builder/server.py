@@ -206,7 +206,12 @@ def body_limit(path):
 
 def trusted_ip(peer, forwarded, networks):
     def address(value):
-        parsed = ipaddress.ip_address(value.strip())
+        value = value.strip()
+        if value.startswith('['):  # Some proxies add the port: [2001:db8::1]:51234 or 203.0.113.7:51234.
+            value = value[1:].partition(']')[0]
+        elif value.count(':') == 1:
+            value = value.partition(':')[0]
+        parsed = ipaddress.ip_address(value)
         return parsed.ipv4_mapped if isinstance(parsed, ipaddress.IPv6Address) and parsed.ipv4_mapped else parsed
     peer = remote = address(peer)
     # Only configured immediate proxies can vouch for the rightmost untrusted hop. Hops are read from the
@@ -339,6 +344,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
             print('WSP_OWNER_PASSWORD is shorter than 15 characters, so the command center sign-in is off.', flush=True)
             self.owner_password = ''
         self.windows = {}  # kind -> {key: (10-minute window start, count)}, for limited().
+        self.wrong_passwords = {}  # Visitor address -> digest of the last wrong workspace password it sent.
         self.signed_out = {}  # Owner session cookie -> its expiry: signing out ends that session here too.
         self.draining = Event()
         self.active = Condition()
@@ -585,8 +591,19 @@ class Handler(BaseHTTPRequestHandler):
         if not self.headers.get_all('Authorization'):
             return 401
         right = self.authenticated()
+        weight = 0
+        if not right:
+            # The same wrong password again tells a guesser nothing, and it is what a saved one that is out
+            # of date looks like on every request: it counts once.
+            key, tried = self.client_key(), sha256(','.join(self.headers.get_all('Authorization')).encode()).digest()
+            with self.server.controls.lock:
+                last = self.server.wrong_passwords
+                weight = int(last.get(key) != tried)
+                if key not in last and len(last) >= 20000:
+                    last.clear()  # Forgetting only makes a repeat count once more.
+                last[key] = tried
         # Checked and counted in one step, so tries sent at the same moment can't slip past the cap.
-        if self.address_limited('workspace-login', 30, 0 if right else 1):
+        if self.address_limited('workspace-login', 30, weight):
             return 429
         return 200 if right else 401
 
@@ -954,13 +971,14 @@ class Handler(BaseHTTPRequestHandler):
             windows = self.server.windows.setdefault(kind, {})
             if key not in windows and len(windows) >= 20000:
                 windows = self.server.windows[kind] = {k: v for k, v in windows.items() if moment - v[0] <= 600}
-                if len(windows) >= 20000:
-                    return weight > 0  # A check alone of a key never counted has nothing to refuse.
+                if weight and len(windows) >= 20000:
+                    return True
             for slot, cap in ((key, each), (None, overall)):
                 start, count = windows.get(slot, (moment, 0))
                 if moment - start > 600:
                     start, count = moment, 0
-                windows[slot] = (start, count + weight)
+                if weight:  # A check alone leaves no record of its key.
+                    windows[slot] = (start, count + weight)
                 if count >= cap:
                     return True
         return False

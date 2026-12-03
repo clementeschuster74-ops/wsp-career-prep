@@ -141,9 +141,11 @@ class AdmissionTests(unittest.TestCase):
             # Junk before the proxy's entry, or the visitor's own header line ahead of the proxy's: still them.
             self.assertEqual(post(server, ['not-an-address, 203.0.113.7']), 429)
             self.assertEqual(post(server, ['198.51.100.9', '203.0.113.7']), 429)
+            self.assertEqual(post(server, ['203.0.113.7:51234']), 429)  # Some proxies add the visitor's port.
             self.assertEqual(post(server, ['203.0.113.8']), 200)
         with listener(environment, EchoHandler) as server:  # Addresses in one IPv6 /64 are one visitor here too.
             self.assertEqual([post(server, [f'2001:db8:1:2::{n}']) for n in (1, 2, 3)], [200, 200, 429])
+            self.assertEqual(post(server, ['[2001:db8:1:2::4]:51234']), 429)
             self.assertEqual(post(server, ['2001:db8:1:3::1']), 200)
 
     def test_render_counts_each_visitor_by_cloudflare_address_which_forwarding_cannot_change(self):
@@ -386,7 +388,7 @@ class AdmissionTests(unittest.TestCase):
                     self.assertEqual(call(server, '/api/validate-backup', headers={**one, 'Content-Length': str(len(body))})[0], 503)
             finally:
                 server.controls.upload_slot.release()
-            self.assertEqual(server.windows['upload-seconds']['203.0.113.7'][1], 0)  # Checked, never charged.
+            self.assertNotIn('203.0.113.7', server.windows['upload-seconds'])  # Checked, never charged.
             self.assertEqual(call(server, '/api/validate-backup', body, one)[0], 200)
             self.assert_upload_slot_free(server)
 
@@ -416,7 +418,8 @@ class AdmissionTests(unittest.TestCase):
         with listener({'RENDER': 'true'}) as server:
             server.credentials = secret
             self.assertEqual(page(server, basic(secret)), 200)
-            statuses = [page(server, basic(b'test-user:wrong')) for _ in range(32)]
+            self.assertEqual(server.windows.get('workspace-login', {}), {})  # A right password leaves no record of its address.
+            statuses = [page(server, basic(b'test-user:wrong%d' % n)) for n in range(32)]
             self.assertEqual(statuses, [401] * 30 + [429] * 2)  # The 31st wrong password on is refused.
             self.assertEqual(page(server, basic(secret)), 429)  # So is a right guess, until the 10 minutes pass.
             connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
@@ -428,11 +431,20 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual([page(server) for _ in range(32)], [401] * 32)
             self.assertEqual(page(server, basic(b'test-user:wrong'), path='/healthz'), 200)
             self.assertEqual(page(server, basic(secret), '203.0.113.8'), 200)
+            # The lock ends with its 10 minutes.
+            server.windows['workspace-login'] = {key: (start - 601, count) for key, (start, count) in server.windows['workspace-login'].items()}
+            self.assertEqual(page(server, basic(secret)), 200)
+        # The same wrong password again (a saved one that is out of date) tells a guesser nothing: it counts once.
+        with listener({'RENDER': 'true'}) as server:
+            server.credentials = secret
+            self.assertEqual([page(server, basic(b'test-user:old')) for _ in range(40)], [401] * 40)
+            self.assertEqual(page(server, basic(secret)), 200)
+            self.assertEqual(server.windows['workspace-login']['203.0.113.7'][1], 1)
         # Tries sent at the same moment are counted one by one: never more than thirty answers.
         with listener({'RENDER': 'true'}) as server:
             server.credentials = secret
             with ThreadPoolExecutor(max_workers=16) as workers:
-                statuses = list(workers.map(lambda _: page(server, basic(b'test-user:wrong')), range(64)))
+                statuses = list(workers.map(lambda n: page(server, basic(b'test-user:wrong%d' % n)), range(64)))
             self.assertEqual((statuses.count(401), statuses.count(429)), (30, 34))
         # A flood of addresses with wrong passwords fills the table; someone new with the right one still gets in.
         with listener({'RENDER': 'true'}) as server:
