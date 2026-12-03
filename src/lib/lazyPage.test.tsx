@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { Component, type ReactNode } from 'react'
+import { renderToString } from 'react-dom/server'
 import { expect, test, vi } from 'vitest'
 import { lazyPage } from './lazyPage'
 
@@ -14,8 +15,8 @@ test('a page shows once its file arrives, and without a second request when it w
   await act(async () => arrive(Hello))
   expect(screen.getByText('Hello Ada')).toBeInTheDocument()
   first.unmount()
-  // Loaded: the page follows its empty first frame without asking for the file again.
-  expect(render(<Page name="Grace" />).container).toHaveTextContent('Hello Grace')
+  // Shown once: a later mount renders the page at once, without asking for the file again.
+  expect(renderToString(<Page name="Grace" />)).toContain('Grace')
   expect(load).toHaveBeenCalledTimes(1)
 })
 
