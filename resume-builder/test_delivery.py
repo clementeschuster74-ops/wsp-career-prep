@@ -44,7 +44,8 @@ class HeaderTests(unittest.TestCase):
 
     def test_text_files_go_gzip_coded_only_to_a_browser_that_accepts_it(self):
         original = (server.PROJECT / 'dist/index.html').read_bytes()
-        with gateway() as port:
+        # No Brotli copies here, as in a workspace whose build never made them: `br` is not offered.
+        with TemporaryDirectory() as none, patch.object(server, 'BROTLI_DIR', Path(none)), gateway() as port:
             status, plain, body = request(port, '/')
             self.assertEqual((status, body, plain['Vary']), (200, original, 'Accept-Encoding'))
             self.assertNotIn('Content-Encoding', plain)
@@ -71,6 +72,34 @@ class HeaderTests(unittest.TestCase):
             image = request(port, '/favicon.png', {'Accept-Encoding': 'gzip'})[1]
             self.assertNotIn('Content-Encoding', image)
             self.assertNotIn('Vary', image)
+
+    def test_a_file_goes_as_its_brotli_copy_only_when_the_build_made_one_for_what_it_holds_now(self):
+        original = (server.PROJECT / 'dist/index.html').read_bytes()
+        made = b'made by scripts/brotli-copies.mjs' * 8  # Sent as it is: the gateway never codes Brotli itself.
+        with TemporaryDirectory() as copies, patch.object(server, 'BROTLI_DIR', Path(copies)), \
+                patch.dict(server.BROTLI_NAMES, clear=True), gateway() as port:
+            copy = Path(copies, sha256(original).hexdigest() + '.br')
+            copy.write_bytes(made)
+            plain = request(port, '/')[1]
+            for accepted in ('gzip, deflate, br, zstd', 'BR'):
+                status, coded, body = request(port, '/', {'Accept-Encoding': accepted})
+                self.assertEqual((status, body), (200, made))
+                self.assertEqual((coded['Content-Encoding'], coded['Vary'], coded['Content-Type'], int(coded['Content-Length'])),
+                                 ('br', 'Accept-Encoding', 'text/html', len(made)))
+                self.assertEqual(coded['ETag'], plain['ETag'][:-1] + '-br"')
+                differs = {'ETag', 'Content-Length', 'Content-Encoding', 'Date', 'X-Request-Id'}
+                self.assertEqual(*({k: v for k, v in headers.items() if k not in differs} for headers in (coded, plain)))
+            for headers, expected in [({'If-None-Match': coded['ETag']}, 304), ({'If-None-Match': plain['ETag']}, 200)]:
+                self.assertEqual(request(port, '/', {'Accept-Encoding': 'br', **headers})[0], expected)
+            # A browser that refuses br gets gzip or the file; an image has no copy to get.
+            self.assertEqual(request(port, '/', {'Accept-Encoding': 'gzip, br;q=0'})[1]['Content-Encoding'], 'gzip')
+            self.assertEqual(request(port, '/', {'Accept-Encoding': 'identity'})[2], original)
+            self.assertNotIn('Content-Encoding', request(port, '/favicon.png', {'Accept-Encoding': 'br'})[1])
+            # A copy is found by what the file holds: one made from other bytes is never sent for it.
+            copy.rename(Path(copies, sha256(original + b' ').hexdigest() + '.br'))
+            status, coded, body = request(port, '/', {'Accept-Encoding': 'gzip, br'})
+            self.assertEqual((coded['Content-Encoding'], gzip.decompress(body)), ('gzip', original))
+            self.assertEqual(request(port, '/', {'Accept-Encoding': 'br'})[2], original)
 
     def test_gzip_copy_follows_the_file_and_falls_back_to_the_file_itself(self):
         with TemporaryDirectory() as root:

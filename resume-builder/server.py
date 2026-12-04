@@ -88,11 +88,11 @@ GZIP_TYPES = ('application/json', 'text/')
 GZIP_MIN, GZIP_MAX = 1024, 1024 * 1024
 
 
-def accepts_gzip(header):
-    """Whether an Accept-Encoding value lists gzip with a quality above zero."""
+def accepts_gzip(header, coding='gzip'):
+    """Whether an Accept-Encoding value lists gzip (or the coding given) with a quality above zero."""
     for part in (header or '').split(','):
         name, _, weight = part.lower().partition(';')
-        if name.strip() == 'gzip':
+        if name.strip() == coding:
             return re.fullmatch(r'\s*q\s*=\s*0(?:\.0*)?\s*', weight.partition(';')[0]) is None
     return False
 
@@ -164,6 +164,33 @@ def gzip_copy(source):
                 if os.path.exists(partial.name):
                     os.unlink(partial.name)
         return copy.open('rb')
+    except OSError:
+        return None
+
+
+# Brotli at its best setting is 14 to 23% smaller again than those gzip copies (the Coach page 2.5 MB),
+# but takes seconds per megabyte and far more memory than this process may use, so those copies are
+# made when the app is built (scripts/brotli-copies.mjs: the Dockerfile, the gate's speed check) and
+# only read here. Each is named by its file's SHA-256, so one is never sent for a file that has since
+# changed. Where the step never ran (a local workspace), every file goes as before.
+BROTLI_DIR = PROJECT / '.brotli'
+BROTLI_NAMES = {}  # A file as (path, modified, changed, size): its copy's name, hashed once.
+
+
+def brotli_copy(source):
+    # The open file's Brotli copy, open for reading, or None when there is none.
+    stat = os.fstat(source.fileno())
+    stamp = (os.path.realpath(source.name), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
+    try:
+        if stamp not in BROTLI_NAMES:
+            if len(BROTLI_NAMES) > 4096:  # A workspace left running through many builds.
+                BROTLI_NAMES.clear()
+            digest = sha256()
+            while chunk := source.read(65536):
+                digest.update(chunk)
+            source.seek(0)
+            BROTLI_NAMES[stamp] = digest.hexdigest() + '.br'
+        return (BROTLI_DIR / BROTLI_NAMES[stamp]).open('rb')
     except OSError:
         return None
 
@@ -761,14 +788,14 @@ class Handler(BaseHTTPRequestHandler):
         # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
         # `encoding` is None for a reply that is never coded, 'identity' for one that could have been
         # (caches then keep the two apart), 'gzip' for a body already gzip-coded. `packed` is the open
-        # gzip copy of `source`, sent in its place under its own ETag. `tag` is the ETag of a body
-        # that isn't a file (the job feed).
+        # coded copy of `source` (gzip, or Brotli when `encoding` says 'br'), sent in its place under
+        # its own ETag. `tag` is the ETag of a body that isn't a file (the job feed).
         modified = None
-        if packed:
+        if packed and encoding != 'br':
             encoding = 'gzip'
         if source:
             stat = os.fstat(source.fileno())
-            tag = f'"{stat.st_mtime_ns:x}-{stat.st_ctime_ns:x}-{stat.st_size:x}{"-gzip" if packed else ""}"'
+            tag = f'"{stat.st_mtime_ns:x}-{stat.st_ctime_ns:x}-{stat.st_size:x}{f"-{encoding}" if packed else ""}"'
             # Chromium ignores an ETag on this HTTP/1.0 server's own responses, so Last-Modified goes
             # too, but only once its second is over: a rewrite within it would look unchanged.
             if int(stat.st_mtime) < int(time.time()):
@@ -1314,10 +1341,12 @@ class Handler(BaseHTTPRequestHandler):
         mime = 'text/javascript' if target.suffix in {'.js', '.mjs'} else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
         compressible = bool(COMPRESSIBLE.search(target.name))
         with target.open('rb') as source, ExitStack() as opened:
-            packed = compressible and accepts_gzip(self.headers.get('Accept-Encoding')) and gzip_copy(source)
+            accepted = self.headers.get('Accept-Encoding')
+            brotli = compressible and accepts_gzip(accepted, 'br') and brotli_copy(source)
+            packed = brotli or compressible and accepts_gzip(accepted) and gzip_copy(source)
             self.respond(200, None, mime, embedded=embedded, coach=coach, source=source,
                          packed=opened.enter_context(packed) if packed else None,
-                         encoding='identity' if compressible else None, cache=file_cache(path, mime))
+                         encoding='br' if brotli else 'identity' if compressible else None, cache=file_cache(path, mime))
 
     do_GET = dispatch
     do_POST = dispatch
