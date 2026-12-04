@@ -1,8 +1,9 @@
 diff --git a/package-lock.json b/package-lock.json
-index a1b4e57..d30e65f 100644
 --- a/package-lock.json
 +++ b/package-lock.json
-@@ -2807,5 +2807,5 @@
+@@ -2805,9 +2805,9 @@
+       "license": "MIT"
+     },
      "node_modules/source-map-js": {
 -      "version": "1.2.1",
 -      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz",
@@ -11,3 +12,30 @@ index a1b4e57..d30e65f 100644
 +      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
 +      "integrity": "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==",
        "license": "BSD-3-Clause",
+       "engines": {
+         "node": ">=0.10.0"
+@@ -3226,9 +3226,9 @@
+       }
+     },
+     "node_modules/ws": {
+-      "version": "8.21.3",
+-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.21.3.tgz",
+-      "integrity": "sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==",
++      "version": "8.23.1",
++      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz",
++      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==",
+       "license": "MIT",
+       "engines": {
+         "node": ">=10.0.0"
+diff --git a/requirements.txt b/requirements.txt
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -2,7 +2,7 @@
+ python-docx==1.2.0
+ reportlab==4.4.9
+ pdfplumber==0.11.9
+-Pillow==12.3.0
++Pillow==13.0.0
+ lxml==6.1.1
+ pdfminer.six==20251230
+ pypdfium2==5.13.0

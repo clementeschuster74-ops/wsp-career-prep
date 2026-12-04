@@ -25,9 +25,11 @@ class HeaderTests(unittest.TestCase):
             for path in ('/', '/questions?topic=accounting', '/index.html'):
                 status, headers, body = request(port, path)
                 self.assertEqual((status, body), (200, original))
-                self.assertEqual(headers['Content-Security-Policy'], "frame-ancestors 'self'")
-                self.assertIn(expected_hash, headers['Content-Security-Policy-Report-Only'])
-                self.assertNotIn("'unsafe-inline'", headers['Content-Security-Policy-Report-Only'].split('script-src ')[1].split(';')[0])
+                # Enforced, not only reported: scripts run only from this origin or as the hashed theme script.
+                policy = headers['Content-Security-Policy']
+                self.assertEqual(policy.split('script-src ')[1].split(';')[0], f"'self' {expected_hash}")
+                self.assertTrue(policy.startswith("default-src 'self';") and policy.endswith("; frame-ancestors 'self'"), policy)
+                self.assertNotIn('Content-Security-Policy-Report-Only', headers)
                 expected = {'X-Frame-Options':'SAMEORIGIN', 'Permissions-Policy':'microphone=(self)',
                             'Strict-Transport-Security':'max-age=31536000', 'X-Robots-Tag':'noindex'}
                 for name, value in expected.items(): self.assertEqual(headers[name], value)
@@ -35,8 +37,16 @@ class HeaderTests(unittest.TestCase):
                 for method, validators, code in [('HEAD', {}, 200), ('GET', {'If-None-Match':headers['ETag']}, 304)]:
                     status, subsequent, body = request(port, path, validators, method)
                     self.assertEqual((status, body), (code, b''))
-                    for name in (*expected, 'Content-Security-Policy', 'Content-Security-Policy-Report-Only', 'ETag', 'Cache-Control'):
+                    for name in (*expected, 'Content-Security-Policy', 'ETag', 'Cache-Control'):
                         self.assertEqual(subsequent[name], headers[name])
+
+    @unittest.skipUnless((server.PROJECT / 'WSP Interview Prep.html').is_file(), 'needs `npm run build:single`')
+    def test_standalone_page_is_one_inline_script_so_its_policy_only_reports(self):
+        with gateway() as port:
+            status, headers, _ = request(port, '/WSP%20Interview%20Prep.html', method='HEAD')
+            self.assertEqual(status, 200)
+            self.assertEqual(headers['Content-Security-Policy'], "frame-ancestors 'self'")
+            self.assertIn("script-src 'self'", headers['Content-Security-Policy-Report-Only'])
 
     def test_question_data_preload_only_on_pages_that_read_it(self):
         manifest = json.loads((server.PROJECT / 'dist/.vite/manifest.json').read_text())

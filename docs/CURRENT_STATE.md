@@ -563,6 +563,27 @@ the ignored `.workspace-runtime/`.
   is billed to the service's accounts. Saved resumes, contacts and conversations stay in each
   visitor's browser. To restore private access, set it to `false` and set both
   `WORKSPACE_USERNAME` and `WORKSPACE_PASSWORD`. Hosted Gmail is disabled.
+- **Workspace login tries**: after thirty wrong passwords from one address (an IPv6 /64) in 10
+  minutes, that address gets 429 `LOGIN_LOCKED` with `Retry-After: 600` until they end, even with
+  the right password (`access` in `resume-builder/server.py`). A request without a password is only
+  asked for one. The trade-offs: everyone behind that address (a campus network) waits with it; the
+  same wrong password sent again (a saved one that is out of date) counts once; the cap slows one
+  address, not a guesser with thousands of them, and once 20,000 addresses hold counts a new one is
+  refused only its wrong tries; a page elsewhere that keeps opening
+  the workspace with made-up passwords can lock its visitor's address; and where every visitor
+  arrives from one proxy address (no `WSP_TRUSTED_PROXY_CIDRS`) there is no cap at all, so set the
+  proxy's range on any host that has one and use a long password. The Apple app shows this 429 as
+  unreachable, not as a wrong sign-in.
+- **Content security policy**: the app page's policy is enforced (`MAIN_CSP` in
+  `resume-builder/server.py`): scripts only from this origin plus the hashed pre-paint theme
+  script, connections only to this origin and `api.openai.com`, no plugins, same-origin frames.
+  `test_delivery.py` fails when the theme script's hash stops matching. The standalone
+  `WSP Interview Prep.html` is one inline script, so there the policy only reports. The Resume
+  Builder and the Coach keep their own enforced policies. After any change to a policy, to
+  `Permissions-Policy`, or to what a page loads, run `scripts/check-policy.mjs` against a workspace
+  on spare ports: it opens every page and embedded tool in a browser and fails on a violation, a
+  tool that does not open, a font that does not load, or a voice step the policy stops (spoken
+  line, dictation, GPT-Live's browser side). No provider is called.
 - **Memory**: native document PDF rendering once exceeded 512 MiB on the live instance (2026-10-06).
   Only the live workload proves the budget is safe. What keeps it down: Books data is not shipped;
   native exports and the visual Coach share one browser slot (a busy request gets a retry message
@@ -896,9 +917,10 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
 - **`npm run check`** runs the whole CI gate locally (`scripts/check.sh`; CI calls it): type check,
   lint, unit tests, the builds and bundle budget, the runtime manifest hashes, the API check, the
   question-data lock, whitespace, the gateway tests, the Coach patch checks, the Resume runtime's
-  offline tests and `npm audit` (the root app's production dependencies and, as the image installs
-  them, all of the Resume runtime's). Run it before a push; for a change, run the focused check that
-  covers it.
+  offline tests, `npm audit` (the root app's production dependencies and, as the image installs
+  them, all of the Resume runtime's) and `pip-audit` on both Python requirements files (install it
+  first: `python3 -m pip install pip-audit==2.10.1`). Run it before a push; for a change, run the
+  focused check that covers it.
 - Unit tests: `npm test` (Vitest). Gateway and launcher: `python3 -m unittest discover -s
 resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Small instance:
   `node runtime/coach/scripts/check-small-instance.mjs`.

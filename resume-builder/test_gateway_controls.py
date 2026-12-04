@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Event, Lock, Thread
 from unittest.mock import patch
+import base64
 import io
 import json
 import os
@@ -123,6 +124,29 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(trusted_ip('10.0.0.2', '203.0.113.7, 10.0.0.1', networks), '203.0.113.7')
         self.assertEqual(trusted_ip('10.0.0.2', 'garbage, 10.0.0.1', networks), '10.0.0.2')
         self.assertEqual(trusted_ip('::ffff:203.0.113.7', '', networks), '203.0.113.7')
+        # A visitor writes the entries before the proxy's own: junk or bulk there changes nothing.
+        self.assertEqual(trusted_ip('10.0.0.2', 'garbage, 203.0.113.7', networks), '203.0.113.7')
+        self.assertEqual(trusted_ip('10.0.0.2', 'x,' * 40000 + '203.0.113.7, 10.0.0.1', networks), '203.0.113.7')
+
+    def test_a_visitor_behind_a_trusted_proxy_cannot_drop_or_split_their_own_count(self):
+        environment = {'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32', 'AI_IP_DAILY_UNITS': '2'}
+        def post(server, lines):
+            with socket.create_connection(('127.0.0.1', server.server_port), timeout=3) as connection:
+                connection.sendall(('POST /api/drill HTTP/1.1\r\nHost: career.example\r\nOrigin: https://career.example\r\n'
+                                    'Content-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n'
+                                    + ''.join(f'X-Forwarded-For: {line}\r\n' for line in lines) + '\r\n{}').encode())
+                return int(connection.makefile('rb').readline().split()[1])
+        with listener(environment, EchoHandler) as server:
+            self.assertEqual([post(server, ['203.0.113.7']) for _ in range(2)], [200, 200])
+            # Junk before the proxy's entry, or the visitor's own header line ahead of the proxy's: still them.
+            self.assertEqual(post(server, ['not-an-address, 203.0.113.7']), 429)
+            self.assertEqual(post(server, ['198.51.100.9', '203.0.113.7']), 429)
+            self.assertEqual(post(server, ['203.0.113.7:51234']), 429)  # Some proxies add the visitor's port.
+            self.assertEqual(post(server, ['203.0.113.8']), 200)
+        with listener(environment, EchoHandler) as server:  # Addresses in one IPv6 /64 are one visitor here too.
+            self.assertEqual([post(server, [f'2001:db8:1:2::{n}']) for n in (1, 2, 3)], [200, 200, 429])
+            self.assertEqual(post(server, ['[2001:db8:1:2::4]:51234']), 429)
+            self.assertEqual(post(server, ['2001:db8:1:3::1']), 200)
 
     def test_render_counts_each_visitor_by_cloudflare_address_which_forwarding_cannot_change(self):
         with listener({'RENDER': 'true', 'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:
@@ -364,7 +388,7 @@ class AdmissionTests(unittest.TestCase):
                     self.assertEqual(call(server, '/api/validate-backup', headers={**one, 'Content-Length': str(len(body))})[0], 503)
             finally:
                 server.controls.upload_slot.release()
-            self.assertEqual(server.windows['upload-seconds']['203.0.113.7'][1], 0)  # Checked, never charged.
+            self.assertNotIn('203.0.113.7', server.windows['upload-seconds'])  # Checked, never charged.
             self.assertEqual(call(server, '/api/validate-backup', body, one)[0], 200)
             self.assert_upload_slot_free(server)
 
@@ -377,6 +401,62 @@ class AdmissionTests(unittest.TestCase):
             right = json.dumps({'password': password}).encode()
             self.assertEqual(call(server, '/api/owner/sign-in', right, {'CF-Connecting-IP': '203.0.113.8'})[0], 200)
             self.assertEqual(call(server, '/api/owner/sign-in', right, one)[0], 429)
+
+    def test_wrong_workspace_passwords_are_throttled_by_address(self):
+        secret = b'test-user:test-password'
+        basic = lambda value: 'Basic ' + base64.b64encode(value).decode()
+        def page(server, authorization=None, address='203.0.113.7', path='/'):
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            try:
+                connection.request('GET', path, headers={'Host': 'career.example', 'CF-Connecting-IP': address,
+                                                         **({'Authorization': authorization} if authorization else {})})
+                response = connection.getresponse()
+                response.read()
+                return response.status
+            finally:
+                connection.close()
+        with listener({'RENDER': 'true'}) as server:
+            server.credentials = secret
+            self.assertEqual(page(server, basic(secret)), 200)
+            self.assertEqual(server.windows.get('workspace-login', {}), {})  # A right password leaves no record of its address.
+            statuses = [page(server, basic(b'test-user:wrong%d' % n)) for n in range(32)]
+            self.assertEqual(statuses, [401] * 30 + [429] * 2)  # The 31st wrong password on is refused.
+            self.assertEqual(page(server, basic(secret)), 429)  # So is a right guess, until the 10 minutes pass.
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            connection.request('GET', '/', headers={'Host': 'career.example', 'CF-Connecting-IP': '203.0.113.7', 'Authorization': basic(secret)})
+            refusal = connection.getresponse()
+            self.assertEqual((refusal.getheader('Retry-After'), json.loads(refusal.read())['error']['code']), ('600', 'LOGIN_LOCKED'))
+            connection.close()
+            # A request without a password is only asked for one, health stays open, and others still sign in.
+            self.assertEqual([page(server) for _ in range(32)], [401] * 32)
+            self.assertEqual(page(server, basic(b'test-user:wrong'), path='/healthz'), 200)
+            self.assertEqual(page(server, basic(secret), '203.0.113.8'), 200)
+            # The lock ends with its 10 minutes.
+            server.windows['workspace-login'] = {key: (start - 601, count) for key, (start, count) in server.windows['workspace-login'].items()}
+            self.assertEqual(page(server, basic(secret)), 200)
+        # The same wrong password again (a saved one that is out of date) tells a guesser nothing: it counts once.
+        with listener({'RENDER': 'true'}) as server:
+            server.credentials = secret
+            self.assertEqual([page(server, basic(b'test-user:old')) for _ in range(40)], [401] * 40)
+            self.assertEqual(page(server, basic(secret)), 200)
+            self.assertEqual(server.windows['workspace-login']['203.0.113.7'][1], 1)
+        # Tries sent at the same moment are counted one by one: never more than thirty answers.
+        with listener({'RENDER': 'true'}) as server:
+            server.credentials = secret
+            with ThreadPoolExecutor(max_workers=16) as workers:
+                statuses = list(workers.map(lambda n: page(server, basic(b'test-user:wrong%d' % n)), range(64)))
+            self.assertEqual((statuses.count(401), statuses.count(429)), (30, 34))
+        # A flood of addresses with wrong passwords fills the table; someone new with the right one still gets in.
+        with listener({'RENDER': 'true'}) as server:
+            server.credentials = secret
+            server.windows['workspace-login'] = {f'198.51.100.{n}': (time.monotonic(), 1) for n in range(20000)}
+            self.assertEqual(page(server, basic(secret)), 200)
+            self.assertEqual(page(server, basic(b'test-user:wrong')), 429)
+        # Where every visitor arrives from one proxy address, wrong tries by one must not lock everyone out.
+        with listener() as server:
+            server.credentials = secret
+            self.assertEqual([page(server, basic(b'test-user:wrong')) for _ in range(40)], [401] * 40)
+            self.assertEqual(page(server, basic(secret)), 200)
 
     def test_one_address_cannot_spend_everyones_renders_or_anonymous_reports(self):
         from unittest.mock import Mock
