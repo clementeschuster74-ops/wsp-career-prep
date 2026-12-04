@@ -28,7 +28,7 @@ import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
-import { navigate, useLocation } from '@/lib/router'
+import { currentUrl, navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
@@ -68,8 +68,8 @@ const prefetch = () =>
       ]),
     )
     // Last, once those are in, the embedded modules (the Coach, Resume Builder) start in the
-    // background.
-    .then(warmModules)
+    // background while Home itself is open.
+    .then(() => warmModules(() => ['/', PAGE_PATH['report-card']].includes(currentUrl().pathname)))
 if (typeof window !== 'undefined')
   window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { keepFocusOut, loadedModule, loadProgress, workspaceOrigin } from '@/lib/workspace'
+import { keepFocusOut, loadedModule, whenStalled, workspaceOrigin } from '@/lib/workspace'
 import { ReconnectButton, RETRY_SHOWN_MS } from '@/components/shared/ReconnectButton'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
@@ -83,23 +83,17 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     // oxlint-disable-next-line react/set-state-in-effect -- posted to the frame (an external system) only once it's ready, then dropped so a reload never resends it
     setRequest(null)
   }, [status, request, origin])
-  // The frame has 15 seconds to say it's ready. A page or its files still arriving on a slow
-  // connection haven't failed: it is looked at again for as long as more keeps coming in. Once 15
-  // seconds pass with nothing new, it gets the Reconnect screen.
-  const timer = useRef(0)
-  const watch = (seen = 0) => {
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => {
-      const arrived = loadProgress(frame.current)
-      if (arrived > seen) watch(arrived)
-      else setStatus((s) => (s === 'ready' ? s : 'unavailable'))
-    }, 15000)
-  }
+  // Once 15 seconds pass with nothing new arriving in the frame, it gets the Reconnect screen
+  // (whenStalled, lib/workspace). Saying it's ready stops the count.
+  const stopWatch = useRef(() => {})
   // Its own effect: the one below runs again whenever the page or role changes.
   useEffect(() => {
-    if (origin) watch()
-    return () => window.clearTimeout(timer.current)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- watch only reads refs; as a dep it would restart the count on every render
+    if (!origin) return
+    stopWatch.current = whenStalled(
+      () => frame.current,
+      () => setStatus((s) => (s === 'ready' ? s : 'unavailable')),
+    )
+    return stopWatch.current
   }, [attempt, origin])
   useEffect(() => {
     if (!origin) return
@@ -114,7 +108,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
         if (active) navigate('/mock-interviews/new')
         return
       }
-      window.clearTimeout(timer.current)
+      stopWatch.current()
       setStatus('ready')
       synchronize()
     }
