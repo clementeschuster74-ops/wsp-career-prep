@@ -48,6 +48,25 @@ test('a file that fails to load throws from the render, and can be asked for aga
   expect(caught.mock.calls[0][0]).toBe(failure)
 })
 
+test('an optional piece whose file fails is left out, and its next mount asks again', async () => {
+  const load = vi
+    .fn<() => Promise<typeof Hello>>()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'))
+    .mockResolvedValueOnce(Hello)
+  const Card = lazyPage(load, true)
+  const first = render(
+    <p>
+      page <Card name="x" />
+    </p>,
+  )
+  await act(async () => {})
+  expect(load).toHaveBeenCalledTimes(1)
+  expect(first.container.textContent).toBe('page ')
+  first.unmount()
+  render(<Card name="again" />)
+  expect(await screen.findByText(/again/)).toBeInTheDocument()
+})
+
 test('a visit that goes straight in shows a page already here in one step; after it, or after the log-in, a page opens in two', async () => {
   const fresh = async () => {
     vi.resetModules()

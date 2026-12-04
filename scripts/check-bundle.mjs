@@ -79,7 +79,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const wording = Object.values(manifest).find((item) => item.name === 'questionText')?.file
   assert(wording, 'Missing the question wording chunk')
   assert(!closure(manifest, HOME).has(wording), 'Home waits for the question wording')
-  const baseline = { initialGzip: 104235, startGzip: 187138, homeGzip: 266646, allGzip: 1150009 }
+  const baseline = { initialGzip: 104284, startGzip: 174819, homeGzip: 254496, allGzip: 1152180 }
   console.log(
     JSON.stringify({
       ...sizes,
