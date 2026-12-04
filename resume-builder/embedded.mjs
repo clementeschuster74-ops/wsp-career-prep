@@ -688,7 +688,12 @@ if (editorSections) {
   // embedded.css). Measured against the narrower half-row column, never its current width, so a
   // field can't flip back and forth; DOM and tab order stay as they are.
   const measure = document.createElement('canvas').getContext('2d')
+  // Every field is measured before any is changed: a class set between two measurements makes the
+  // page lay itself out again for each field (0.15 s on a mid-range phone).
+  let measuredAt = 0 // the rail's width then; 0 when they changed while the rail was not shown
   const widenFields = () => {
+    measuredAt = editorSections.clientWidth
+    const wide = new Map()
     for (const grid of editorSections.querySelectorAll('.field-grid.two')) {
       if (grid.closest('.personal-editor') || !grid.clientWidth) continue
       const gap = parseFloat(getComputedStyle(grid).columnGap) || 0
@@ -702,12 +707,10 @@ if (editorSections) {
           parseFloat(style.paddingRight) -
           parseFloat(style.borderLeftWidth) -
           parseFloat(style.borderRightWidth)
-        input.parentElement.classList.toggle(
-          'field-wide',
-          measure.measureText(input.value).width > room,
-        )
+        wide.set(input.parentElement, measure.measureText(input.value).width > room)
       }
     }
+    for (const [field, cut] of wide) field.classList.toggle('field-wide', cut)
   }
   let widenFrame = 0
   const widenSoon = () => {
@@ -718,7 +721,11 @@ if (editorSections) {
     tagLeadership()
     widenSoon()
   }).observe(editorSections, { childList: true, subtree: true, characterData: true })
-  new ResizeObserver(widenSoon).observe(editorSections)
+  // Shown again at the width its fields were measured at (back from Networking), nothing has changed.
+  new ResizeObserver(() => {
+    const width = editorSections.clientWidth
+    if (width && width !== measuredAt) widenSoon()
+  }).observe(editorSections)
   editorSections.addEventListener('input', widenSoon)
   editorSections.addEventListener('toggle', widenSoon, true)
   tagLeadership()
