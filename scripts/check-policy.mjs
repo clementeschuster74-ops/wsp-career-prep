@@ -9,7 +9,6 @@
 // - an injected script that runs (the policy is only reporting, or gone).
 // The microphone is the browser's test device and every voice reply is made up here: no provider is
 // called. Usage: WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/check-policy.mjs
-import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 const origin = process.env.WSP_WORKSPACE_ORIGIN
@@ -67,18 +66,6 @@ const wav = (() => {
   bytes.writeUInt32LE(samples * 2, 40)
   return bytes
 })()
-// While the app page still takes its fonts from Google Fonts, their two hosts answer from here
-// (the policy is checked before a request leaves the browser, so a blocked one never arrives).
-const font = await readFile(
-  resolve(import.meta.dirname, '../resume-builder/app/assets/fonts/InterVariable.woff2'),
-)
-const fontCss = ['Inter', 'Nunito']
-  .map(
-    (family) =>
-      `@font-face{font-family:'${family}';font-weight:100 900;src:url(https://fonts.gstatic.com/s/check/${family}.woff2) format('woff2')}`,
-  )
-  .join('\n')
-
 const failures = []
 const fail = (message) => {
   failures.push(message)
@@ -144,23 +131,13 @@ try {
         if (location.pathname !== '/') sessionStorage.setItem('welcomed', '1')
       }
     }, theme)
-    const fontRequests = { 'fonts.googleapis.com': 0, 'fonts.gstatic.com': 0 }
-    await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => {
-      const host = new URL(route.request().url()).host
-      fontRequests[host]++
-      return host === 'fonts.gstatic.com'
-        ? route.fulfill({
-            contentType: 'font/woff2',
-            body: font,
-            headers: { 'Access-Control-Allow-Origin': '*' },
-          })
-        : route.fulfill({ contentType: 'text/css', body: fontCss })
-    })
     // Voice as a server with a provider key answers it.
     await context.route('**/api/voice/status', (route) => route.fulfill({ json: { voice: true } }))
-    await context.route('**/api/voice/transcribe', (route) =>
-      route.fulfill({ json: { text: 'Synthetic dictation' } }),
-    )
+    let pieces = 0 // Recorded pieces the composer sent to be transcribed.
+    await context.route('**/api/voice/transcribe', (route) => {
+      pieces++
+      return route.fulfill({ json: { text: 'Synthetic dictation' } })
+    })
     await context.route('**/api/voice', (route) =>
       route.fulfill({ contentType: 'audio/wav', body: wav }),
     )
@@ -235,20 +212,27 @@ try {
     await input.waitFor()
     await page.getByRole('button', { name: 'Start dictation', exact: true }).click()
     const stop = page.getByRole('button', { name: 'Stop dictation', exact: true })
-    const dictated = await stop
+    let step = 'the microphone did not start'
+    pieces = 0
+    await stop
       .waitFor({ timeout: 10_000 })
       .then(async () => {
+        step = 'dictation could not be stopped'
         await page.waitForTimeout(2500) // The test microphone beeps; a piece is recorded.
-        await stop.click()
+        await stop.click({ timeout: 5000 })
+        step = 'its words did not arrive'
         await page.waitForFunction(
           (element) => element.value.includes('Synthetic dictation'),
           await input.elementHandle(),
           { timeout: 15_000 },
         )
-        return true
+        step = ''
       })
-      .catch(() => false)
-    if (!dictated) fail(`${label}: dictation did not reach the composer`)
+      .catch(() => {})
+    if (step)
+      fail(
+        `${label}: dictation did not reach the composer: ${step} (${pieces} recorded pieces sent, composer holds ${JSON.stringify(await input.inputValue().catch(() => null))})`,
+      )
 
     // Voice, GPT-Live's browser side, in the app page (the Coach's voice runs there) and in the
     // Resume Builder's frame (its own policy, and the microphone the app page delegates to it).
@@ -278,9 +262,7 @@ try {
     })
     if (ran || expectViolation === true) fail(`${label}: an injected script was not blocked`)
 
-    console.log(
-      `${label}: ${PAGES.length} pages, ${violations.size} violations, font requests ${JSON.stringify(fontRequests)}`,
-    )
+    console.log(`${label}: ${PAGES.length} pages, ${violations.size} violations`)
     await context.close()
   }
 } finally {
