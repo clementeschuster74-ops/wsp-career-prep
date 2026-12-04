@@ -25,8 +25,8 @@
 // view redraws that view inside the packaged app, so it is budgeted as a first open: Networking
 // measured 161 to 224 ms, the Resume Builder 329 to 516 ms, which is over the owner's 300 ms for
 // an open after the first. In the gate's own workspace, with its synthetic data, the Resume
-// Builder's takes 560 ms (634 ms while the app waited for the frame's posted answer), too close
-// in single runs for a budget to tell the two apart: ResumeBuilder.test.tsx guards that, and the
+// Builder's took 346 and 560 ms (634 ms while the app waited for the frame's posted answer), too
+// unsteady in single runs for a budget to tell the two apart: ResumeBuilder.test.tsx guards that, and the
 // 700 ms guards against the 735 to 1,062 ms this open took before 2026-12-04. A module over budget
 // is measured once more before it fails: CI's runners differ a lot from run to run.
 import { mkdtempSync, rmSync } from 'node:fs'
