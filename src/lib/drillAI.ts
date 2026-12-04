@@ -39,8 +39,12 @@ const payload = (x: Question) => {
 }
 
 // Every drill call carries the student model, so the coaching can be tailored to them.
-const post = async <T>(body: object, valid: (value: unknown) => boolean, signal?: AbortSignal) =>
-  aiPost<T>('/api/drill', await withLearner(body), 25_000, valid, signal)
+const post = async <T>(
+  body: object,
+  valid: (value: unknown) => boolean,
+  signal?: AbortSignal,
+  onText?: (soFar: string) => void,
+) => aiPost<T>('/api/drill', await withLearner(body), 25_000, valid, signal, onText)
 const count = (x: Question) => (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length
 
 export const aiAttempt = (
@@ -54,6 +58,7 @@ export const aiAttempt = (
     answer: string
   },
   allowed?: () => boolean,
+  onText?: (soFar: string) => void,
 ) => {
   const attempt = (question: Question, signal?: AbortSignal) =>
     post<AIAttempt>(
@@ -64,24 +69,38 @@ export const aiAttempt = (
           value,
         ),
       signal,
+      onText,
     )
   // Placement keeps its rubric immediately; loading the ideal answer shares its existing deadline.
   return withAnswer(x, 25_000, attempt, allowed)
 }
 
-export const aiChat = (x: Question, points: Scored[], history: Turn[], message: string) =>
+export const aiChat = (
+  x: Question,
+  points: Scored[],
+  history: Turn[],
+  message: string,
+  onText?: (soFar: string) => void,
+) =>
   post<{ reply: string; off_topic: boolean; wants_retry: boolean }>(
     {
       kind: 'chat',
       question: payload(x),
-      points,
+      // Only what the server takes: a point scored by AI also carries a note, and one unknown field
+      // gets the whole request refused.
+      points: points.map(({ point, result }) => ({ point, result })),
       history,
       text: message,
     },
     (value) => validReply(drillChatReply, value),
+    undefined,
+    onText,
   )
 
-export const aiExplain = (x: Question, history: Turn[]) =>
-  post<{ explanation: string }>({ kind: 'explain', question: payload(x), history }, (value) =>
-    validReply(drillExplainReply, value),
+export const aiExplain = (x: Question, history: Turn[], onText?: (soFar: string) => void) =>
+  post<{ explanation: string }>(
+    { kind: 'explain', question: payload(x), history },
+    (value) => validReply(drillExplainReply, value),
+    undefined,
+    onText,
   )

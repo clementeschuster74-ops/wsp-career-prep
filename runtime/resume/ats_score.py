@@ -447,16 +447,16 @@ def _parse_checks(rows: list, text: str, experience_id: str | None) -> list[dict
     return [{"severity": severity, "status": status, "problem": problem} for severity, status, problem in checks]
 
 
-def ats_read(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str) -> tuple[dict, str]:
+def ats_read(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str, ink: list | None = None) -> tuple[dict, str]:
     """Score how this resume's exported PDF reads back, and return the text the parser read. `pdf` is None when no
     export exists. While contact or a core section couldn't be read from the uploaded file, the score is withheld
-    (None) with that reason."""
+    (None) with that reason. `ink` is filled as _parse_pdf fills it, for banker_block's layout."""
     today = date.fromisoformat(as_of)
     rows: list[dict] = []
     parsed, text, failed = None, "", False
     if pdf is not None:
         try:
-            parsed, text = _parse_pdf(pdf, "read-back.pdf", fit=False)
+            parsed, text = _parse_pdf(pdf, "read-back.pdf", fit=False, ink=ink)
         except Exception:  # A parser defect must not break analysis; it shows as an unread file.
             failed = True
     not_scored = not_scored_reason(resume)
@@ -485,8 +485,8 @@ def ats_read(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str)
             "parser": "read-back of the exported PDF by this app's resume parser", "explanation": EXPLANATION}, text
 
 
-def ats_block(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str) -> dict:
-    return ats_read(resume, pdf, page_fit, as_of)[0]
+def ats_block(resume: dict, pdf: bytes | None, page_fit: dict | None, as_of: str, ink: list | None = None) -> dict:
+    return ats_read(resume, pdf, page_fit, as_of, ink)[0]
 
 
 READ_SHARE = 0.2  # of the ring's score; the banker's read of content and layout is the rest

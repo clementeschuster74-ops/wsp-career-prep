@@ -324,6 +324,19 @@ turn carries.
   once with a reminder, then throws so the caller falls back (`server/deepseek.ts`). Drill,
   study, mock and next-step turns have 28 s; the plan has 75 s. The app, not the AI, controls the
   flow (for example, at most one retry in a drill).
+- **Shown as it is written.** A drill, study session, mock interview or mock setup turn asks with
+  `Accept: application/x-ndjson` (`src/lib/aiTransport.ts` `onText`). The API then asks DeepSeek
+  to stream, reads the words of the reply's `reply`, `explanation` or `follow_up` out of the JSON
+  as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
+  `{"text"}` for each new piece, `{"restart"}` when a rejected reply is being written again, then
+  `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). The words stand in for the
+  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A turn
+  that fails before its first words is the same JSON error as before, and a caller that doesn't
+  send the header (the plan, Up next, a mock's closing assessment, the QA agents) gets the one
+  whole reply. The API's log line carries `firstWords`, the milliseconds until the first words
+  left it. In a drill attempt and a mock answer the scores come before the reply in the JSON, so
+  the words start only once the judging is written. `node scripts/check-api.mjs` fails when any
+  of these turns stops streaming, using `scripts/stand-in-provider.mjs` in place of DeepSeek.
 - **The student model** (`src/data/learner.ts` `learnerModel`, `src/data/learnerSchema.ts`,
   `server/learner.ts`, `src/lib/withLearner.ts`): one compact picture of the student, sent with
   every AI turn: the study tutor and drill coach, the mock interviewer, Up next (`/api/plan/next`)
@@ -598,7 +611,22 @@ the ignored `.workspace-runtime/`.
   Back-end comparisons between two trees: `scripts/profile-backend.py`,
   `scripts/check-backend-equivalence.py`, `scripts/check-retrieval-performance.mjs` and
   `scripts/check-runtime-dependencies.mjs`; `profile-backend.py` uses temporary copies and unused
-  ports and never restarts running services.
+  ports and never restarts running services. API latency through the gateway (p50, p95, p99, one at
+  a time and in parallel, and bytes per reply): `node scripts/bench-backend.mjs <gateway origin>`,
+  against a workspace on spare ports with synthetic data, since it posts usage events.
+- **API time budget**: every non-AI route answers in under 150 ms at p95, one request at a time.
+  `scripts/check-api-speed.mjs` (part of `npm run check`) starts the four services on spare ports
+  with a synthetic Applications feed, a throwaway database and the stand-in AI provider, runs the
+  benchmark with `--budget 150`, and fails the gate when a route is over. Two routes are over and
+  held to their own limits in `scripts/bench-backend.mjs` until fixed: the resume check
+  (`/api/analyze`, about 210 ms: it builds the PDF and reads it back, once) and the Word export
+  (`/api/docx`, about 160 ms). The command center's summary is not in the gate: its time depends on
+  how many events exist.
+- **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
+  reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
+  Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
+  owner's data. `GET /api/tracker` keeps a gzip copy with its cached list and an ETag, so a browser
+  holding the current list gets a 304.
 
 ## Operations
 
@@ -856,7 +884,6 @@ cap, and where, is R:
 | Google Gemini with Google Search (job search)                                     | Firm names, careers URLs and the date; no user text found                                                                                                                                                                             | `runtime/resume/job_web_search.py:177`, `runtime/resume/job_web_search.py:207-208`                                                                               | Server file `runtime/resume/tmp/eb-bb-watch.json` (`runtime/resume/watch_jobs.py:17`)                                                                       | C                                                                                                                                                                              |
 | Brave `api.search.brave.com`                                                      | The typed Coach message only, as the query (up to 2,000 characters), only when Web Search is on                                                                                                                                       | `runtime/coach/scripts/coach-web-search.mjs:3-18`, `runtime/coach/scripts/coach-web-search.mjs:25-29`                                                            | none                                                                                                                                                        | C                                                                                                                                                                              |
 | Browser speech recognition (Chrome, Edge, Safari)                                 | Microphone audio, sent to the browser vendor's recognizer (Chrome: likely Google)                                                                                                                                                     | `src/lib/speech.ts:4-5`                                                                                                                                          | none                                                                                                                                                        | Vendor-side, R                                                                                                                                                                 |
-| Google Fonts                                                                      | Visitor IP and user agent on page load                                                                                                                                                                                                | `index.html:10-13`                                                                                                                                               | none                                                                                                                                                        | C                                                                                                                                                                              |
 
 The student model (`src/data/learner.ts`) goes to DeepSeek with every Interview API turn: bands,
 counts, dates and recent activity, no name, scores or contact details. The Coach's chat request
@@ -883,8 +910,8 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
   bundle's unlinked "Policy & accessibility" screen (`coach/index.html`). No notice found in
   drills, mock interviews or study sessions, and the synthetic voices are not labelled. V / C
 - **ePrivacy and localStorage**: browser storage is treated like cookies, R. The stored keys are
-  the user's own progress and preferences; no analytics or tracking code was found. Google Fonts
-  loads from Google (`index.html:10-13`). The main app has no privacy notice; the Coach bundle has
+  the user's own progress and preferences; no analytics or tracking code was found. The fonts
+  are served with the app (`src/assets/fonts/`), not from Google. The main app has no privacy notice; the Coach bundle has
   a "Policy & accessibility" screen, marked "counsel review required before publication", with a
   "Privacy and local data" section (`coach/index.html`). V / C
 - **Chrome speech recognition may send audio to Google**: the app uses the browser recognizer and
@@ -932,6 +959,13 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   `node scripts/check-mobile-workflows.mjs` (touch, persistence, short-screen forms);
   `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
   Screenshots go to `output/mobile/`.
+- Speed: `node scripts/measure-load.mjs http://127.0.0.1:<port>` times how the app opens (the
+  log-in, Home for a returning student, a link straight to Questions) and responds (opening pages,
+  switching topics, searching) on a desktop, a slow 4G phone and a slow 3G phone, as medians over
+  cold-cache runs. To compare two builds, run it against each on the same idle machine. The
+  gateway sends text files gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the
+  numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in,
+  the app's frame or Home need grow more than 5% (`scripts/check-bundle.mjs`).
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-import { CHAPTERS, type Chapter } from './curriculum'
+import { CHAPTERS, type Chapter } from './names'
 import { outOf10, type Delivery, type PointResult, type Verdict } from './drill'
 import { PLAN_MOCKS, type PlanReply } from './planSchema'
 import { track, trackQuestion } from '@/lib/analytics'

@@ -1,4 +1,4 @@
-import { ROLES, type Role } from '@/data/curriculum'
+import { ROLES, type Role } from '@/data/names'
 import { cleanName, currentLearner, graphemes, NAME_MAX, setLearner } from '@/lib/learner'
 import { currentRole, setRole } from '@/lib/role'
 

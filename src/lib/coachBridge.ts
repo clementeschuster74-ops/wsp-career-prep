@@ -3,12 +3,11 @@ import { endNote, LiveVoice, voiceUnavailable } from './liveVoice'
 import { OpenAIRecognition, playLine } from './openaiVoice'
 import { paceOrb } from './orb'
 import { navigate } from './router'
+import { ASK_PATH } from './routes'
 import { startWaveform } from './waveform'
 
 // Hands a request to the embedded Coach (the AI Coach's Ask mode) from elsewhere in the app: the
 // AI Coach start screen, or a question page. CoachWorkspace takes it once the Coach frame is ready.
-// Ask lives outside /coach/: the workspace gateway serves the Coach's own files under that path.
-export const ASK_PATH = '/ask'
 
 export type CoachRequest =
   | { kind: 'ask'; text: string; files?: CoachFile[] } // start a new chat with this message

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
 import { SESSION_STATUSES } from '@/data/sessionStatus'
@@ -6,7 +6,7 @@ import { FilterMenu } from '@/components/questions/FilterControls'
 import { StatusIcon } from '@/components/home/CurriculumSections'
 import type { LessonStatus } from '@/data/curriculum'
 import { PlaceholderPage } from '@/components/home/PlaceholderPage'
-import { Applications } from '@/components/applications/Applications'
+import { PlacementTest } from '@/components/report/PlacementTestPage'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
 import { CoachStart } from '@/components/coach/CoachStart'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
@@ -17,7 +17,6 @@ import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { useWarmModules, warmModules } from '@/lib/warmModules'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
-import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { BadgeWatcher } from '@/components/home/BadgeWatcher'
 import { CHAPTERS, CURRICULA, type Chapter } from '@/data/curriculum'
@@ -26,52 +25,69 @@ import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
+import { landing } from '@/lib/landing'
+import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
 import { currentUrl, navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// The Question Bank carries ~2,000 questions, so it loads only when opened.
-const QuestionBank = lazy(() =>
-  import('@/components/questions/QuestionBank').then((m) => ({ default: m.QuestionBank })),
+// Each of these pages is a file of its own (lib/lazyPage): they read the ~2,000 questions, which
+// load apart from the app's frame.
+const QuestionBank = lazyPage(() =>
+  import('@/components/questions/QuestionBank').then((m) => m.QuestionBank),
 )
-// Mock Interviews draw on the same questions too.
-const MockInterviews = lazy(() =>
-  import('@/components/mock/MockInterviews').then((m) => ({ default: m.MockInterviews })),
+const MockInterviews = lazyPage(() =>
+  import('@/components/mock/MockInterviews').then((m) => m.MockInterviews),
 )
 // Mock interview's catalog, and the study library's overview, read the same data.
-const MockHome = lazy(() =>
-  import('@/components/mock/MockHome').then((m) => ({ default: m.MockHome })),
+const MockHome = lazyPage(() => import('@/components/mock/MockHome').then((m) => m.MockHome))
+const CommandCenter = lazyPage(() =>
+  import('@/components/owner/CommandCenter').then((m) => m.CommandCenter),
 )
-const CommandCenter = lazy(() =>
-  import('@/components/owner/CommandCenter').then((m) => ({ default: m.CommandCenter })),
+const SessionsOverview = lazyPage(() =>
+  import('@/components/coach/SessionLists').then((m) => m.SessionsOverview),
 )
-const SessionsOverview = lazy(() =>
-  import('@/components/coach/SessionLists').then((m) => ({ default: m.SessionsOverview })),
+// A study session and the Applications tracker are files of their own too: neither is on the
+// first screen, and a session brings its syllabus' goal text with it.
+const SessionView = lazyPage(() =>
+  import('@/components/session/SessionView').then((m) => m.SessionView),
 )
-// Progress, the landing page, reads the same questions, so it loads on demand too.
-// Home is the landing page: its code starts loading with the app, not after the first render.
-const homeModule = import('@/components/home/Home')
-const Home = lazy(() => homeModule.then((m) => ({ default: m.Home })))
-// Once the first screen is up, fetch the other big pages in the background so they open fast:
-// after the question data every page shares, so a page still loading it isn't slowed down.
+const Applications = lazyPage(() =>
+  import('@/components/applications/Applications').then((m) => m.Applications),
+)
+const Home = lazyPage(() => import('@/components/home/Home').then((m) => m.Home))
+// Once the first screen is up, fetch the other big pages in the background so they open at once:
+// after the page this visit landed on (its file started with the app's: lib/landing) and the
+// question data every page shares, so neither is slowed down.
 const prefetch = () =>
-  Promise.allSettled([import('@/data/focus'), import('@/data/questionIndex')])
+  Promise.allSettled([landing, import('@/data/focus'), import('@/data/questionIndex')])
     .then(() =>
       Promise.allSettled([
         import('@/data/demo'),
-        import('@/components/questions/QuestionBank'),
-        import('@/components/mock/MockInterviews'),
-        import('@/components/mock/MockHome'),
-        import('@/components/coach/SessionLists'),
+        ...[
+          Home,
+          QuestionBank,
+          MockInterviews,
+          MockHome,
+          SessionsOverview,
+          SessionView,
+          Applications,
+          PlacementTest,
+        ].map((page) => page.preload()),
       ]),
     )
     // Last, once those are in, the embedded modules (the Coach, Resume Builder) start in the
     // background while Home itself is open.
     .then(() => warmModules(() => ['/', PAGE_PATH['report-card']].includes(currentUrl().pathname)))
-if (typeof window !== 'undefined')
-  window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
+// This file can arrive after the page's load event (it loads behind the log-in), which then never
+// comes again.
+if (typeof window !== 'undefined') {
+  const whenIdle = () => (window.requestIdleCallback ?? setTimeout)(prefetch)
+  if (document.readyState === 'complete') whenIdle()
+  else window.addEventListener('load', whenIdle)
+}
 
 // "Build your own session" is switched off for now. Its pieces are still in the repo
 // (BuildSessionPanel, StartSessionButton, data/matching.ts, custom sessions in data/sessions.ts)
