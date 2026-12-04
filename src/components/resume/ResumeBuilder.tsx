@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { loadedModule, workspaceOrigin } from '@/lib/workspace'
+import { keepFocusOut, loadedModule, whenStalled, workspaceOrigin } from '@/lib/workspace'
 import { currentGoals, daysUntil, MAX_BANK, type Goals } from '@/lib/goals'
 import { currentRole } from '@/lib/role'
 import { currentProgress } from '@/data/progress'
@@ -52,6 +52,20 @@ export function ResumeBuilder({
     setStatus('retrying')
     setAttempt((n) => n + 1)
   }
+  // Not open, the module stays laid out, unseen and out of reach (`inert`, index.css): its start-up
+  // measures and paints itself before it says it's ready, and opening it then takes one frame.
+  // `warming` marks one still starting unopened (lib/warmModules, or left mid-load), for the
+  // benchmark. A start that failed unseen is tried again when the module is opened.
+  const warming = !active && (status === 'loading' || status === 'retrying')
+  useEffect(() => (active ? undefined : keepFocusOut(() => frame.current)), [active])
+  const [wasActive, setWasActive] = useState(active)
+  if (active !== wasActive) {
+    setWasActive(active)
+    if (active && status === 'unavailable' && origin) {
+      setStatus('loading')
+      setAttempt((n) => n + 1)
+    }
+  }
   const title = view === 'networking' ? 'Networking' : 'Resume Builder'
   const activeRef = useRef(active)
   const viewRef = useRef(view)
@@ -88,16 +102,19 @@ export function ResumeBuilder({
       origin,
     )
 
+  // Once 15 seconds pass with nothing new arriving in the frame, it gets the Reconnect screen
+  // (whenStalled, lib/workspace). Saying it's ready stops the count.
+  const stopWatch = useRef(() => {})
   useEffect(() => {
     if (!origin) return
-    const timer = window.setTimeout(
+    stopWatch.current = whenStalled(
+      () => frame.current,
       () => setStatus((s) => (s === 'ready' ? s : 'unavailable')),
-      15000,
     )
     const ready = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== frame.current?.contentWindow) return
       if (event.data?.type === 'wsp-resume-ready') {
-        window.clearTimeout(timer)
+        stopWatch.current()
         setStatus('ready')
         sendTheme()
         sendActive()
@@ -117,7 +134,7 @@ export function ResumeBuilder({
           })
           .catch(() => {})
       } else if (event.data?.type === 'wsp-resume-failed') {
-        window.clearTimeout(timer)
+        stopWatch.current()
         failed()
       } else if (
         event.data?.type === 'wsp-resume-view' &&
@@ -128,7 +145,7 @@ export function ResumeBuilder({
         if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current)
           return
         pendingRequest.current = null
-        window.clearTimeout(timer)
+        stopWatch.current()
         setStatus('ready')
         if (event.data.view !== viewRef.current)
           navigate(event.data.view === 'networking' ? '/networking' : '/resume-builder', {
@@ -140,15 +157,20 @@ export function ResumeBuilder({
     const observer = new MutationObserver(sendTheme)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     return () => {
-      window.clearTimeout(timer)
+      stopWatch.current()
       window.removeEventListener('message', ready)
       observer.disconnect()
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders and failed would re-add the listener and restart the 15s timer on every render
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- as deps the senders and failed would re-add the listener and restart the stall count on every render
   }, [attempt, origin])
 
   return (
-    <section hidden={!active} aria-label={title} className="resume-workspace">
+    <section
+      inert={!active}
+      data-warming={warming || undefined}
+      aria-label={title}
+      className="resume-workspace"
+    >
       {status !== 'ready' && (
         <div
           className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-page px-10 text-center"

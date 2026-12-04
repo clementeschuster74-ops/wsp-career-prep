@@ -40,10 +40,10 @@ it('keeps the editor mounted between sections, trusts only its own ready message
     window.location.origin,
   )
   expect(screen.getByTitle('Resume Builder workspace')).toBe(reconnected)
-  expect(reconnected.closest('section')).toHaveAttribute('hidden')
+  expect(reconnected.closest('section')).toHaveAttribute('inert') // out of sight and reach (index.css)
   view.rerender(<ResumeBuilder active />)
   expect(screen.getByTitle('Resume Builder workspace')).toBe(reconnected)
-  expect(reconnected.closest('section')).not.toHaveAttribute('hidden')
+  expect(reconnected.closest('section')).not.toHaveAttribute('inert')
 })
 
 it('shows recovery as soon as the editor reports a startup failure', () => {
@@ -173,4 +173,51 @@ it('sets the Progress interview date only from its own editor, for a real date n
     { type: 'wsp-interview-date-saved', date: day(0) },
     window.location.origin,
   )
+})
+
+it("waits while the editor's files keep arriving after its page has loaded, and offers Reconnect once they stop", () => {
+  vi.useFakeTimers()
+  render(<ResumeBuilder active />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  const page = frame.contentDocument!
+  page.appendChild(page.createElement('html')).innerHTML = '<script src="embedded.mjs"></script>'
+  let files = 0
+  let requests = 0 // the editor's own fetches: not part of the download
+  frame.contentWindow!.performance.getEntriesByType = () =>
+    Array.from({ length: files + requests }, (_, i) => ({
+      initiatorType: i < files ? 'script' : 'fetch',
+    })) as unknown as PerformanceEntryList
+  act(() => frame.dispatchEvent(new Event('load')))
+  // Measured on slow 4G: the page has loaded at 15 seconds, its code is all in at 30.
+  for (files of [48, 61, 80]) {
+    act(() => vi.advanceTimersByTime(15000))
+    expect(screen.getByText('Opening Resume Builder…')).toBeInTheDocument()
+  }
+  requests = 5
+  act(() => vi.advanceTimersByTime(15000)) // nothing more came in
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+})
+
+it('starts unseen in the background and is shown at once when opened', () => {
+  const root = render(<ResumeBuilder active={false} />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  const section = frame.closest('section')!
+  // Laid out, so its start-up can measure and paint and opening it is one frame's work, but out
+  // of sight and reach until then (`inert`, index.css).
+  expect(section).not.toHaveAttribute('hidden')
+  expect(section).toHaveAttribute('inert')
+  expect(section).toHaveAttribute('data-warming')
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      source: frame.contentWindow,
+      data: { type: 'wsp-resume-ready' },
+    }),
+  )
+  expect(section).not.toHaveAttribute('data-warming')
+  root.rerender(<ResumeBuilder active />)
+  expect(screen.getByTitle('Resume Builder workspace')).toBe(frame)
+  expect(section).not.toHaveAttribute('inert')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
