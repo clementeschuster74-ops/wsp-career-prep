@@ -693,7 +693,10 @@ the ignored `.workspace-runtime/`.
   path checks and server-only provider keys. The app and AI endpoints are public, so provider usage
   is billed to the service's accounts. Saved resumes, contacts and conversations stay in each
   visitor's browser. To restore private access, set it to `false` and set both
-  `WORKSPACE_USERNAME` and `WORKSPACE_PASSWORD`. Hosted Gmail is disabled.
+  `WORKSPACE_USERNAME` and `WORKSPACE_PASSWORD`. A hosted workspace whose password is under 15
+  characters still starts, and its start-up log says so (`configuration` in
+  `scripts/start-workspace.py`; the owner's choice, 2026-12-04): the wrong-password limit below
+  counts by address, so length is what stops guessing. Hosted Gmail is disabled.
 - **Workspace login tries**: after thirty wrong passwords from one address (an IPv6 /64) in 10
   minutes, new sign-ins from that address get 429 `LOGIN_LOCKED` with `Retry-After: 600` until
   they end, even with the right password (`access` in `resume-builder/server.py`). A request
