@@ -25,6 +25,7 @@ import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { landing, LANDING } from '@/lib/landing'
+import { loadLessonIcons } from '@/lib/lessonIcons'
 import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
@@ -68,6 +69,7 @@ const prefetch = () =>
     .then(() =>
       Promise.allSettled([
         import('@/data/demo'),
+        loadLessonIcons(),
         ...[
           Home,
           QuestionBank,
@@ -88,7 +90,10 @@ const prefetch = () =>
     .then(() => warmModules(() => ['/', PAGE_PATH['report-card']].includes(currentUrl().pathname)))
 // The landing page's file is usually here before this one (lib/landing): at hand, it shows with
 // the frame in one step (lib/lazyPage). A failed request is the page's own to report.
-if (LANDING && LANDING !== 'ask')
+// The study library has no page file, only its lesson icons; the Coach's voice is its frame's to
+// ask for.
+if (LANDING === 'library') void loadLessonIcons()
+else if (LANDING && LANDING !== 'ask')
   void {
     bank: QuestionBank,
     home: Home,

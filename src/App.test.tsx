@@ -135,6 +135,15 @@ test('chapter tabs switch the curriculum', async () => {
   expect(screen.getByRole('heading', { name: 'Mental Math' })).toBeInTheDocument()
 })
 
+test('a lesson card draws its icon once the icons’ file is here', async () => {
+  library()
+  render(<App />)
+  const card = main()
+    .getAllByRole('button', { name: /^Margins, EBITDA & Non-Recurring Items/ })
+    .at(-1)!
+  await waitFor(() => expect(card.querySelector('svg.icon-duotone')).toBeInTheDocument())
+})
+
 test('clicking a card opens its coaching session, and back returns to the page', async () => {
   const user = userEvent.setup()
   library()
