@@ -5,6 +5,8 @@ to Wall Street Prep content or replace the applicable third-party licenses.
 
 Inter: /licenses/Inter-OFL.txt
 Source: https://github.com/rsms/inter/blob/master/LICENSE.txt
+Nunito: /licenses/Nunito-OFL.txt
+Source: https://github.com/googlefonts/nunito/blob/main/OFL.txt
 Lucide (including its Feather-derived icons): /licenses/Lucide-LICENSE.txt
 Phosphor Icons: /licenses/Phosphor-LICENSE.txt
 SuperDoc: /licenses/SuperDoc-LICENSE.txt

@@ -25,7 +25,8 @@ import {
 import type { Question } from '@/data/questionMeta'
 import { TOPIC_QUESTIONS, questionById } from '@/data/questions'
 import * as Sessions from '@/data/sessions'
-import { conceptItem, syllabusFor } from '@/data/syllabus'
+import { conceptItem, syllabusWithGoals } from '@/data/goals'
+import { syllabusFor } from '@/data/syllabus'
 import { MAX_BANK, daysUntil, interviewLine } from '@/lib/goals'
 import { NAME_MAX, cleanName, graphemes } from '@/lib/learner'
 import * as Lbo from '@/lib/paperLbo'
@@ -515,7 +516,7 @@ test('syllabus goldens', async () => {
   ]
   await out('wave1-syllabus.json', {
     syllabi: [...lessons.map((l) => l.lesson.id), 'nope'].map((id) => {
-      const items = syllabusFor(id)
+      const items = syllabusWithGoals(id)
       return {
         id,
         concepts: items.map((i) => i.id),

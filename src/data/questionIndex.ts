@@ -3,7 +3,8 @@ import { questionCatalog } from './questionCatalog'
 import { ownQuestion } from './progress'
 import type { QuestionInfo } from './questionMeta'
 
-// Rubrics remain synchronous for placement skips and offline scoring; ideal answers load separately.
+// The questions without their key points (data/rubrics, which whatever scores an answer imports,
+// so placement skips and offline scoring never wait for them) or their ideal answers (data/questions).
 export const QUESTION_INFO: Record<string, QuestionInfo[]> = sections
 export const { questionsIn, TOPIC_QUESTIONS, questionById, questionByNumber } =
   questionCatalog(QUESTION_INFO)
