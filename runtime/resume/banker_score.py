@@ -11,10 +11,7 @@ already made (first person, weak openers, line counts, contact, page fit) and th
 from __future__ import annotations
 
 from datetime import date
-from io import BytesIO
 import re
-
-import pdfplumber
 
 from ats_score import _date_point, _norm, date_problem
 from content_checks import FLUFF, RESULT, SUMMARY_TITLE, WEAK_OPENER
@@ -215,25 +212,20 @@ def _gpa(entry: dict) -> float | None:
     return None
 
 
-def _empty_bottom(pdf: bytes | None, page: dict) -> float | None:
-    """Share of a one-page PDF's text area left empty below its last line; None when there's no page to measure."""
-    if not pdf:
+def _empty_bottom(ink: list | None, page: dict) -> float | None:
+    """Share of a one-page PDF's text area left empty below its last line; None when there's no page to measure
+    (an unreadable export is the ATS check's to report). `ink` is what ats_block's read of the PDF filled."""
+    if not ink or len(ink) != 1 or ink[0][1] is None:
         return None
-    try:
-        with pdfplumber.open(BytesIO(pdf)) as document:
-            if len(document.pages) != 1 or not document.pages[0].chars:
-                return None
-            sheet = document.pages[0]
-            top, bottom = page["marginTopIn"] * 72, sheet.height - page["marginBottomIn"] * 72
-            return max(0.0, (bottom - max(char["bottom"] for char in sheet.chars)) / (bottom - top))
-    except Exception:  # an unreadable export is the ATS check's to report
-        return None
+    height, last = ink[0]
+    top, bottom = page["marginTopIn"] * 72, height - page["marginBottomIn"] * 72
+    return max(0.0, (bottom - last) / (bottom - top))
 
 
 def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = None) -> dict:
     """Score `resume` as a banker's first read. `analysis` is resume_core.analyze_resume's result and `ats` is
     ats_score.ats_block's, both for this resume; neither is changed. `layout` is what the exported PDF measured:
-    {"bullets": audit bulletLayouts, "pdf": the one-page PDF}; without it the layout rules are skipped."""
+    {"bullets": audit bulletLayouts, "ink": what ats_block's `ink` was filled with}; without it the layout rules are skipped."""
     today = date.fromisoformat(analysis["asOfDate"])
     fmt = resolve_design(_presentation(resume))["format"]
     visible = visible_node_ids(resume)
@@ -623,7 +615,7 @@ def banker_block(resume: dict, analysis: dict, ats: dict, layout: dict | None = 
         if most - fewest >= 2:
             add("uneven-roles", f"{_label(longest)} has {most} bullets and {_label(shortest)} has {fewest}. Even them out, about three each, "
                 "so no role looks padded or thin.", longest["id"], "role")
-    empty = _empty_bottom(layout.get("pdf"), resolve_design(_presentation(resume))["page"])
+    empty = _empty_bottom(layout.get("ink"), resolve_design(_presentation(resume))["page"])
     if empty is not None and empty >= 0.1:
         add("page-fill", f"About {round(empty * 100)}% of the page is empty at the bottom. Add a real detail, project or skills line so the "
             "page looks complete.", None, None, 3 if empty < 0.15 else 6 if empty < 0.25 else 9 if empty < 0.4 else 12)
