@@ -821,6 +821,16 @@ select {
 .module-workspace[data-loading] > iframe {
   visibility: hidden;
 }
+/* A module that isn't open, whether starting in the background (lib/warmModules) or left for
+   another page: laid out at the size it opens at, so it can measure and paint itself and opening
+   it is one frame's work, but never seen, reached or scrolled to. */
+.module-workspace[inert],
+.resume-workspace[inert] {
+  position: absolute;
+  inset: 0 0 auto;
+  margin-inline: 0;
+  visibility: hidden;
+}
 .app-workspace[data-ask] > .module-workspace {
   height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height));
 }
@@ -2136,7 +2146,7 @@ select {
     animation-delay: calc((sibling-index() - 1) * 30ms);
   }
   /* An embedded module fades in when ready, and again when shown. */
-  .module-workspace:not([data-loading]) > iframe {
+  .module-workspace:not([data-loading], [inert]) > iframe {
     animation: wsp-enter var(--motion-reveal) var(--motion-ease-out) backwards;
   }
   /* The Coach's panel eases in from the right: its content within its own box beside the card,

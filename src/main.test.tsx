@@ -38,7 +38,7 @@ test('a page file that fails to load reloads once per build', async () => {
   const first = await load()
   first.handle(first.chunk)
   expect(reload).toHaveBeenCalledTimes(1)
-  expect(sessionStorage.getItem('chunk-reload')).toMatch(/^\S+\/src\/main\.tsx$/) // This build's entry URL.
+  expect(sessionStorage.getItem('chunk-reload')).toMatch(/^\S+\/src\/lib\/reloadOnce\.ts$/) // A file of this build.
   const again = await load()
   again.handle(again.chunk)
   expect(reload).toHaveBeenCalledTimes(1)
@@ -51,7 +51,7 @@ test('builds served in turn during a deploy stop once each has reloaded', async 
   page.handle(page.chunk)
   expect(reload).toHaveBeenCalledTimes(1)
   expect(sessionStorage.getItem('chunk-reload')).toMatch(
-    /^https:\/\/career\.example\/assets\/index-other\.js \S+\/src\/main\.tsx$/,
+    /^https:\/\/career\.example\/assets\/index-other\.js \S+\/src\/lib\/reloadOnce\.ts$/,
   )
   page = await load()
   page.handle(page.chunk)

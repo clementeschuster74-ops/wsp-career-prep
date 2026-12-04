@@ -15,28 +15,14 @@ import { setGoals, useGoals } from '@/lib/goals'
 import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/learner'
 import { play } from '@/lib/motion'
 import { roleChosen, setRole, useRole } from '@/lib/role'
-import { currentUrl } from '@/lib/router'
-import { movedHome, PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { SEEN, welcomeDue } from '@/lib/welcomeDue'
 
 // The log-in before the app, once per tab, when it opens on Home (a deep link, a Home link with a
 // query, or a reload mid-task goes straight in). There are no accounts yet, so it is a demo: any
 // email and password is accepted, and neither is read, saved or sent. A new student logs in, then
 // a short setup: name, role and interview date, one at a time. Anyone who has used the app before
-// gets a welcome back, by name if they gave one.
-const SEEN = 'welcomed'
-
-function welcomeDue() {
-  try {
-    if (sessionStorage.getItem(SEEN)) return false
-  } catch {
-    // Storage can be blocked; then it shows on each landing.
-  }
-  // On a landing: the root or Home, at its address or an old one (/progress)
-  const url = currentUrl()
-  const path = movedHome(url.pathname) ?? url.pathname
-  return ['/', PAGE_PATH['report-card']].includes(path) && !url.search
-}
+// gets a welcome back, by name if they gave one. When it shows is lib/welcomeDue.
 
 // New means nothing saved yet: no name or skip, and no progress, goals or role from earlier use.
 function isNew(name: string, declined: boolean) {

@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { configDefaults } from 'vitest/config'
@@ -26,28 +28,121 @@ function drillApi(): Plugin {
 // Each phosphor icon ships six weights, and a build keeps only the ones drawn: duotone (lesson
 // icons, Home's stages ahead) and fill (status icons, earned badges, the stage you're on), plus
 // light for Path's two pictures (PathMap). Another weight would draw nothing: add it here first.
+// The curriculum's lesson icons, and Home's tiles and what's coming up, are only ever drawn in
+// duotone, so an icon that only those files import goes without its fill (two thirds of them).
+// Before drawing one of theirs filled, take its file out of DUOTONE_ONLY.
 const LIGHT = new Set(['BookOpenUser', 'ChatsCircle'])
+const DUOTONE_ONLY =
+  /^(?:data[\\/]lessonIcons\.ts|components[\\/]home[\\/](?:HomeTiles|Upcoming)\.tsx)$/
 function phosphorWeights(): Plugin {
+  const filled = new Set<string>()
+  let src = 'src'
   return {
     name: 'phosphor-weights',
     apply: 'build',
+    configResolved(config) {
+      src = `${config.root}/src`
+    },
+    buildStart() {
+      // The icons some other file imports, which may draw them filled.
+      for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' })) {
+        if (!/\.tsx?$/.test(file) || DUOTONE_ONLY.test(file)) continue
+        const source = readFileSync(`${src}/${file}`, 'utf8')
+        for (const [, names] of source.matchAll(
+          /import\s*\{([^}]*)\}\s*from\s*'@phosphor-icons\/react'/g,
+        ))
+          for (const name of names.split(',')) filled.add(name.trim().split(/\s+/)[0])
+      }
+    },
     transform(code, id) {
       const icon = /@phosphor-icons[\\/]react[\\/]dist[\\/]defs[\\/](\w+)\.es\.js$/.exec(id)?.[1]
       if (!icon) return
-      const keep = ['duotone', 'fill', ...(LIGHT.has(icon) ? ['light'] : [])].map(
-        (w) => new RegExp(`\\n  \\[\\n    "${w}",[\\s\\S]*?\\n  \\]`).exec(code)?.[0],
-      )
+      const fill = filled.has(`${icon}Icon`) || filled.has(icon)
+      const keep = [
+        'duotone',
+        ...(fill ? ['fill'] : []),
+        ...(LIGHT.has(icon) ? ['light'] : []),
+      ].map((w) => new RegExp(`\\n  \\[\\n    "${w}",[\\s\\S]*?\\n  \\]`).exec(code)?.[0])
       const weights = /new Map\(\[[\s\S]*\n\]\)/
       if (keep.some((x) => !x) || !weights.test(code))
         this.error(`${icon}: a weight to keep is missing`)
-      return code.replace(weights, `new Map([${keep.join(',')}\n])`)
+      const map = `new Map([${keep.join(',')}\n])`
+      // Asked for its fill all the same, an icon without one draws its duotone: the wrong
+      // weight, never an empty space.
+      return code.replace(weights, () =>
+        fill ? map : `((m) => m.set("fill", m.get("duotone")))(${map})`,
+      )
     },
   }
 }
 
-// The app's frame: everything src/App.tsx imports without an import(), in one file (the 'app' group
-// below), as '$initial' is for the entry. It loads behind the log-in, and it must not wait for the
-// question data: a module the frame shares with that data (the curriculum, its icons) belongs here.
+// Named imports from the icon packages become imports of each icon's own file. A package's index
+// file imports every icon, so in the module graph a module that names one icon reaches them all:
+// the app's frame (appShell, below) then held every icon that any page draws. Types stay imports
+// from the index, which leave nothing behind. A name with no file of its own stops the build.
+function iconFiles(): Plugin {
+  // Each package's folder of icon files, found the way an import finds the package.
+  let phosphor = ''
+  // Lucide's index, read once: each name (and alias) and the icon's file it is the default of.
+  const lucide = new Map<string, string>()
+  return {
+    name: 'icon-files',
+    apply: 'build',
+    enforce: 'pre',
+    configResolved(config) {
+      const require = createRequire(`${config.root}/`)
+      phosphor = `${dirname(require.resolve('@phosphor-icons/react'))}/csr`
+      const index = readFileSync(
+        `${dirname(require.resolve('lucide-react'))}/../esm/lucide-react.mjs`,
+        'utf8',
+      )
+      for (const [, names, icon] of index.matchAll(
+        /^export \{([^}]*)\} from '\.\/icons\/([\w-]+\.mjs)'/gm,
+      ))
+        for (const [, name] of names.matchAll(/default as (\w+)/g)) lucide.set(name, icon)
+    },
+    transform(code, id) {
+      if (id.includes('node_modules') || !/\.[jt]sx?$/.test(id)) return
+      const out = code.replace(
+        /\b(import|export)\s*\{([^}]*)\}\s*from\s*['"](lucide-react|@phosphor-icons\/react)['"]/g,
+        (all: string, kind: string, names: string, pkg: string) =>
+          names
+            .replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean)
+            .map((spec) => {
+              if (spec.startsWith('type ')) return `${kind} type { ${spec.slice(5)} } from '${pkg}'`
+              const [name, , local = name] = spec.split(/\s+/)
+              if (pkg === 'lucide-react') {
+                const path = `lucide-react/dist/esm/icons/${lucide.get(name)}`
+                if (!lucide.has(name))
+                  this.error(`${id}: lucide-react has no icon file for ${name}`)
+                return kind === 'import'
+                  ? `import ${local} from '${path}'`
+                  : `export { default as ${local} } from '${path}'`
+              }
+              const icon = name.replace(/Icon$/, '')
+              if (!existsSync(`${phosphor}/${icon}.es.js`))
+                this.error(`${id}: @phosphor-icons/react has no icon file for ${name}`)
+              return `${kind} { ${name} as ${local} } from '${pkg}/dist/csr/${icon}'`
+            })
+            .join(';') +
+          // The lines below keep their numbers.
+          '\n'.repeat(all.split('\n').length - 1),
+      )
+      return out === code ? undefined : { code: out, map: null }
+    },
+  }
+}
+
+// The first file to run and the app's frame: everything the page (src/boot.ts) and src/App.tsx
+// import without an import(), each in one file (the 'boot' and 'app' groups below), as '$initial'
+// is for the log-in (src/main.tsx, an entry of its own). Boot stays small and waits for nothing
+// (scripts/check-bundle.mjs holds it to that). The frame
+// loads behind the log-in, and it must not wait for the question data: a module the frame shares
+// with that data (the curriculum) belongs here.
+const boot = new Set<string>()
 const shell = new Set<string>()
 function appShell(): Plugin {
   return {
@@ -55,15 +150,50 @@ function appShell(): Plugin {
     apply: 'build',
     buildEnd(error) {
       if (error) return // The build's own failure is the one to report.
-      const app = [...this.getModuleIds()].find((id) => /src[\\/]App\.tsx$/.test(id))
-      if (!app) return this.error('src/App.tsx is not in the build')
-      shell.clear()
-      const queue = [app]
-      for (let id; (id = queue.pop());) {
-        if (shell.has(id)) continue
-        shell.add(id)
-        queue.push(...(this.getModuleInfo(id)?.importedIds ?? []))
+      for (const [file, modules] of [
+        ['index.html', boot],
+        ['src/App.tsx', shell],
+      ] as const) {
+        const root = [...this.getModuleIds()].find((id) => id.endsWith(`/${file}`))
+        if (!root) return this.error(`${file} is not in the build`)
+        modules.clear()
+        const queue = [root]
+        for (let id; (id = queue.pop());) {
+          if (modules.has(id)) continue
+          modules.add(id)
+          queue.push(...(this.getModuleInfo(id)?.importedIds ?? []))
+        }
       }
+    },
+  }
+}
+
+// The page asks for the log-in's file (src/main.tsx's) and what it imports as it is read, beside
+// the entry, though only the entry is a script of its: every visit needs them, and they would
+// otherwise wait a round trip for the entry to arrive and ask. Not in the one-file build, which
+// has nothing to ask for (scripts/build-single.mjs).
+function preloadLogin(): Plugin {
+  let base = '/'
+  return {
+    name: 'preload-login',
+    apply: (config, { command }) => command === 'build' && config.build?.modulePreload !== false,
+    configResolved(config) {
+      base = config.base
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        const chunks = Object.values(bundle ?? {}).filter((x) => x.type === 'chunk')
+        const main = chunks.find((x) => /src[\\/]main\.tsx$/.test(x.facadeModuleId ?? ''))
+        if (!main) return this.error('src/main.tsx has no file of its own')
+        // Not the page's own script, which the log-in's file imports back.
+        const page = chunks.find((x) => x.facadeModuleId?.endsWith('index.html'))?.fileName
+        return [main.fileName, ...main.imports.filter((file) => file !== page)].map((file) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: true, href: base + file },
+          injectTo: 'head' as const,
+        }))
+      },
     },
   }
 }
@@ -109,10 +239,21 @@ export default defineConfig(({ mode }) => {
     if (env[key] && !process.env[key]) process.env[key] = env[key]
   }
   return {
-    plugins: [questionData(), phosphorWeights(), appShell(), react(), tailwindcss(), drillApi()],
+    plugins: [
+      questionData(),
+      phosphorWeights(),
+      iconFiles(),
+      appShell(),
+      preloadLogin(),
+      react(),
+      tailwindcss(),
+      drillApi(),
+    ],
     build: {
       manifest: true,
       rolldownOptions: {
+        // The log-in is an entry beside the page's own (src/boot.ts), which asks for it.
+        input: { index: 'index.html', login: 'src/main.tsx' },
         output: {
           codeSplitting: {
             groups: [
@@ -123,20 +264,25 @@ export default defineConfig(({ mode }) => {
               },
               // The first screen's modules in one file, and the question data the other pages load
               // after it in another, rather than one file per shared piece.
-              { name: 'progress', tags: ['$initial'], priority: 1 },
-              // With the frame, the two small modules its lighter pages (a study session,
+              { name: 'boot', test: (id: string) => boot.has(id), priority: 2 },
+              { name: 'login', tags: ['$initial'], priority: 1 },
+              // With the frame, the small modules its lighter pages (a study session,
               // Applications) share with the question data, so those pages never wait for it:
               // scripts/check-bundle.mjs fails the build if they would.
               {
                 name: 'app',
                 test: (id: string) =>
                   shell.has(id) ||
-                  /src[\\/](?:data[\\/]activity|lib[\\/](?:withLearner|wording))\.ts$/.test(id),
+                  /src[\\/](?:data[\\/]activity|lib[\\/](?:ownerFetch|withLearner|wording))\.ts$/.test(
+                    id,
+                  ),
                 priority: 1,
               },
+              // The few small icons that pages outside the frame share, in one file and not one each.
+              { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, minShareCount: 2 },
               {
                 name: 'questionIndex',
-                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:questions|tags)$/,
+                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:index|tags|quick)$/,
               },
             ],
           },

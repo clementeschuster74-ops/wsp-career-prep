@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, Compass, Target, UsersRound, type LucideIcon } from 'lucide-react'
-import { ActionList, ActionRow } from './CoachStart'
+import { ActionList, ActionRow } from './ActionList'
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { WeakIcon } from '@/components/questions/MetaIcons'
 import { sourceQuestions } from '@/data/mock'
@@ -10,6 +10,7 @@ import { sessionItems, type SessionItem } from '@/data/sessionItems'
 import { matchingLessons } from '@/data/sessions'
 import { suggestionsFor } from '@/components/mock/suggestions'
 import { goTo, openMockSetup, type SessionType } from '@/lib/coachMode'
+import { useLessonIcons } from '@/lib/lessonIcons'
 import { useRole } from '@/lib/role'
 import { relativeDay } from '@/lib/utils'
 import { useWeakLessons } from '@/lib/weakLessons'
@@ -142,24 +143,33 @@ export function SessionsOverview({ onOpenLesson }: { onOpenLesson: (id: string) 
   const { progress, role, inProgress, finished } = useSessionData()
   const weak = useWeakLessons(progress)
   const [all, setAll] = useState(false)
+  const icons = useLessonIcons()
   // A suggestion as its lesson's icon and title; nothing to read past the name.
-  const card = (lesson: Lesson) => (
-    <button
-      key={lesson.id}
-      type="button"
-      className="study-card"
-      onClick={() => onOpenLesson(lesson.id)}
-    >
-      <lesson.icon
-        size={28}
-        weight="duotone"
-        aria-hidden="true"
-        className="icon-duotone shrink-0 text-ink-strong"
-        style={{ '--color-icon-fill': 'var(--color-tab)' } as CSSProperties}
-      />
-      <span className="text-[14px] font-semibold text-ink-strong">{lesson.title}</span>
-    </button>
-  )
+  const card = (lesson: Lesson) => {
+    const Icon = icons?.[lesson.icon]
+    return (
+      <button
+        key={lesson.id}
+        type="button"
+        className="study-card"
+        onClick={() => onOpenLesson(lesson.id)}
+      >
+        {/* Its place is kept while the icons' file is on its way (lib/lessonIcons) */}
+        {Icon ? (
+          <Icon
+            size={28}
+            weight="duotone"
+            aria-hidden="true"
+            className="icon-duotone shrink-0 text-ink-strong"
+            style={{ '--color-icon-fill': 'var(--color-tab)' } as CSSProperties}
+          />
+        ) : (
+          <span className="size-7 shrink-0" />
+        )}
+        <span className="text-[14px] font-semibold text-ink-strong">{lesson.title}</span>
+      </button>
+    )
+  }
   // Not what's already in progress above
   const forYou = forYouSessions(role, progress, weak, 6)
     .filter((p) => !inProgress.some((i) => i.id === p.lesson.id))

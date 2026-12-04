@@ -1,16 +1,18 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
 import { Crashed } from '@/components/Crashed'
 import { Welcome } from '@/components/Welcome'
-import '@/lib/landing'
+import { landing } from '@/lib/landing'
 import { lazyPage } from '@/lib/lazyPage'
+import { reloadOnce } from '@/lib/reloadOnce'
 
 // The app is a file of its own, asked for as this one starts (and the page the visit lands on
-// with it: lib/landing): the log-in paints without waiting for it, and it is usually here by the
-// time the student is through.
+// with it: lib/landing) unless boot.ts already has: the log-in paints without waiting for it, and
+// it is usually here by the time the student is through.
 const App = lazyPage(() => import('./App.tsx').then((m) => m.default))
-void App.preload()
+// A failed request is asked for again, and reported, when the app renders (lib/lazyPage).
+void App.preload().catch(() => {})
+void landing()
 
 // An error nothing catches unmounts the app, which left a blank page. A tab left open across a
 // deploy can ask for a page file the new build replaced: that reloads once per build to get the
@@ -21,18 +23,6 @@ window.addEventListener('vite:preloadError', (event) => {
   const error = (event as Event & { payload?: unknown }).payload
   if (error instanceof Object) chunkErrors.add(error)
 })
-const reloadOnce = () => {
-  try {
-    // Every build already reloaded for, so builds served in turn during a deploy stop too.
-    const tried = sessionStorage.getItem('chunk-reload')
-    if (tried?.split(' ').includes(import.meta.url)) return false
-    sessionStorage.setItem('chunk-reload', tried ? `${tried} ${import.meta.url}` : import.meta.url)
-  } catch {
-    return false // Storage blocked: nothing would stop a reload loop, so don't reload.
-  }
-  location.reload()
-  return true
-}
 const onUncaughtError = (error: unknown) => {
   reportError(error) // React's production default.
   if (error instanceof Object && chunkErrors.has(error) && reloadOnce()) return

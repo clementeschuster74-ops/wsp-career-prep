@@ -247,7 +247,10 @@ export function YourProgress({ r, className }: { r: Readiness; className?: strin
         <button
           type="button"
           onClick={() =>
-            document.getElementById('topics-title')?.scrollIntoView({
+            // In detail's heading until its cards are drawn, a moment after Home opens
+            (
+              document.getElementById('topics-title') ?? document.getElementById('progress-title')
+            )?.scrollIntoView({
               behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches
                 ? 'auto'
                 : 'smooth',

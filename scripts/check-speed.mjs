@@ -1,7 +1,13 @@
-// The API's time budget, run by `npm run check`: starts the workspace's four services on spare
-// ports with synthetic data and a stand-in AI provider, so nothing leaves this machine, then holds
-// every non-AI route to scripts/bench-backend.mjs's budget (150 ms at p95, the product's limit).
-//   node scripts/check-api-speed.mjs <the assembled Resume runtime, as the Dockerfile builds it>
+// The speed budgets, run by `npm run check`: starts the workspace's four services on spare ports
+// with synthetic data and a stand-in AI provider, so nothing leaves this machine, then holds
+// - every non-AI route to scripts/bench-backend.mjs's budget (150 ms at p95, the product's limit),
+// - the log-in and Home, on a slow 4G phone, to scripts/measure-load.mjs's loading budgets,
+// - the Coach, Resume Builder and Networking, opened from Home on that phone, to
+//   scripts/bench-modules.mjs's budgets.
+//   node scripts/check-speed.mjs <the assembled Resume runtime, as the Dockerfile builds it>
+// The loading check needs the Resume runtime's Playwright and its Chromium, from
+// WSP_RESUME_SOURCE (as the browser checks take it; CI installs both there), the runtime given, or
+// a workspace started here once. Without them it is skipped with a notice; in CI that fails.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -18,7 +24,7 @@ import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
 const resume = path.resolve(process.argv[2] ?? '')
-const temp = mkdtempSync(path.join(tmpdir(), 'wsp-api-speed-'))
+const temp = mkdtempSync(path.join(tmpdir(), 'wsp-speed-'))
 const [gateway, engine, coach, api] = [28910, 28911, 28912, 28913]
 // Children get this environment only, never inherited provider keys.
 const environment = { PATH: process.env.PATH, HOME: process.env.HOME }
@@ -135,23 +141,43 @@ try {
       if (Date.now() > deadline) throw new Error(`${route} did not answer`)
       await new Promise((resolve) => setTimeout(resolve, 250))
     }
-  // Not spawnSync: this process has to keep reading the services' logs while the benchmark runs.
-  const bench = spawn(
-    process.execPath,
-    [
-      'scripts/bench-backend.mjs',
-      origin,
-      '--budget',
-      '150',
-      '--runs',
-      '40',
-      '--repeat',
-      '3',
-      '--serial',
-    ],
-    { cwd: root, stdio: 'inherit', env: environment },
-  )
-  status = await new Promise((resolve) => bench.on('exit', resolve))
+  // Not spawnSync: this process has to keep reading the services' logs while a benchmark runs.
+  const run = (script, args, extra = {}) =>
+    new Promise((resolve) =>
+      spawn(process.execPath, [script, origin, ...args], {
+        cwd: root,
+        stdio: 'inherit',
+        env: { ...environment, ...extra },
+      }).on('exit', resolve),
+    )
+  status = await run('scripts/bench-backend.mjs', [
+    '--budget',
+    '150',
+    '--runs',
+    '40',
+    '--repeat',
+    '3',
+    '--serial',
+  ])
+  const playwright = [
+    process.env.WSP_RESUME_SOURCE,
+    resume,
+    path.join(root, '.workspace-runtime/resume'),
+  ].find((source) => source && existsSync(path.join(source, 'node_modules/playwright/index.mjs')))
+  if (status === 0 && playwright) {
+    const browser = {
+      WSP_RESUME_SOURCE: playwright,
+      ...(process.env.PLAYWRIGHT_BROWSERS_PATH && {
+        PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
+      }),
+    }
+    status =
+      (await run('scripts/measure-load.mjs', ['--check'], browser)) ||
+      (await run('scripts/bench-modules.mjs', ['--check'], browser))
+  } else if (status === 0) {
+    console.error('The loading budgets were not checked: the Resume runtime has no Playwright.')
+    if (process.env.CI) status = 1
+  }
 } finally {
   for (const child of children) {
     child.kill()

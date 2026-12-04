@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useState, type ComponentType } from 'react'
+import { welcomeDue } from './welcomeDue'
 
 // A page in a file of its own, shown as soon as that file is here and the page has rendered.
 //
@@ -14,9 +15,14 @@ import { startTransition, useEffect, useState, type ComponentType } from 'react'
 // React.lazy does: going back to a page lands on its content (and its scroll position), and a page
 // that remounts in place doesn't blink.
 //
+// The first screen of a visit that goes straight in is the exception: nothing has shown yet, so
+// there is no tap to answer, and a page whose file is already here renders with the frame around
+// it, in one step. After the log-in there is: the tap that finished it.
+//
 // `preload` asks for the file ahead of the first render (a failed request can be asked for again).
 // A file that can't be loaded throws from the page's render, as a failed React.lazy does, so
 // main.tsx's handler takes it: reload once for a replaced build, else the Crashed screen.
+let landed = typeof window !== 'undefined' && welcomeDue()
 export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>) {
   let Loaded: ComponentType<P> | undefined
   let loading: Promise<ComponentType<P>> | undefined
@@ -31,8 +37,12 @@ export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>
     ))
   function Page(props: P) {
     const [state, setState] = useState<{ Page?: ComponentType<P> } | { error: unknown }>(() =>
-      shown ? { Page: Loaded } : {},
+      shown || !landed ? { Page: Loaded } : {},
     )
+    const here = 'Page' in state && !!state.Page
+    useEffect(() => {
+      if (here) landed = true
+    }, [here])
     useEffect(() => {
       let live = true
       const show = (page: ComponentType<P>) => {

@@ -1,17 +1,3 @@
-import {
-  ChartBarIcon,
-  CompassIcon,
-  FlowArrowIcon,
-  HandshakeIcon,
-  InfinityIcon,
-  MoneyIcon,
-  PercentIcon,
-  ScalesIcon,
-  SlidersHorizontalIcon,
-  UsersThreeIcon,
-  WarningIcon,
-  WaveformIcon,
-} from '@phosphor-icons/react'
 import { lessons, type Section } from '../lessons'
 
 // Red Book: Valuation Questions (pp. 44–71). Equity value vs. enterprise value and capital
@@ -25,17 +11,17 @@ export const VALUATION: Section[] = [
       [
         'Valuation Approaches',
         "We'll compare intrinsic and relative valuation, when to use each method, and how private companies differ.",
-        CompassIcon,
+        'Compass',
       ],
       [
         'Free Cash Flow',
         "We'll define free cash flow, what it's meant to capture, and why some items are left out of it.",
-        MoneyIcon,
+        'Money',
       ],
       [
         'CAGR vs. IRR',
         "We'll separate CAGR from IRR, and see what each one captures that the other misses.",
-        PercentIcon,
+        'Percent',
       ],
     ]),
   },
@@ -47,32 +33,32 @@ export const VALUATION: Section[] = [
       [
         'Walk Me Through a DCF',
         "We'll go step by step through an unlevered DCF, from projecting free cash flow to arriving at implied value.",
-        FlowArrowIcon,
+        'FlowArrow',
       ],
       [
         'WACC & the Cost of Capital',
         "We'll build WACC from the cost of equity and after-tax cost of debt, and see how rates affect valuation.",
-        ScalesIcon,
+        'Scales',
       ],
       [
         'Beta & Risk',
         "We'll cover systematic vs. unsystematic risk, industry vs. regression betas, and how to unlever and relever beta.",
-        WaveformIcon,
+        'Waveform',
       ],
       [
         'Terminal Value',
         "We'll compare the perpetuity growth and exit multiple approaches and how to sanity-check the result.",
-        InfinityIcon,
+        'Infinity',
       ],
       [
         'Diluted Shares & DCF Adjustments',
         "We'll handle options, restricted stock, and convertibles in the share count, plus leases and tax rate changes.",
-        UsersThreeIcon,
+        'UsersThree',
       ],
       [
         'When a DCF Breaks Down & the DDM',
         "We'll discuss when a DCF is the wrong tool, like early-stage startups, and how the dividend discount model differs.",
-        WarningIcon,
+        'Warning',
       ],
     ]),
   },
@@ -84,17 +70,17 @@ export const VALUATION: Section[] = [
       [
         'Trading Comps',
         "We'll cover building a peer group, the pros and cons of trading comps, and why multiples differ across companies.",
-        ChartBarIcon,
+        'ChartBar',
       ],
       [
         'Transaction Comps',
         "We'll discuss what precedent deals tell you that trading comps can't, and the questions to ask about each deal.",
-        HandshakeIcon,
+        'Handshake',
       ],
       [
         'Choosing the Right Multiple',
         "We'll match numerators to denominators, compare P/E, PEG, and P/B, and decide when revenue beats EBITDA.",
-        SlidersHorizontalIcon,
+        'SlidersHorizontal',
       ],
     ]),
   },
