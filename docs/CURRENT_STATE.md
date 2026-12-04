@@ -570,13 +570,25 @@ the ignored `.workspace-runtime/`.
   a time and in parallel, and bytes per reply): `node scripts/bench-backend.mjs <gateway origin>`,
   against a workspace on spare ports with synthetic data, since it posts usage events.
 - **API time budget**: every non-AI route answers in under 150 ms at p95, one request at a time.
-  `scripts/check-api-speed.mjs` (part of `npm run check`) starts the four services on spare ports
+  `scripts/check-speed.mjs` (part of `npm run check`) starts the four services on spare ports
   with a synthetic Applications feed, a throwaway database and the stand-in AI provider, runs the
   benchmark with `--budget 150`, and fails the gate when a route is over. Two routes are over and
   held to their own limits in `scripts/bench-backend.mjs` until fixed: the resume check
   (`/api/analyze`, about 210 ms: it builds the PDF and reads it back, once) and the Word export
   (`/api/docx`, about 160 ms). The command center's summary is not in the gate: its time depends on
   how many events exist.
+- **Loading budgets**: the same check then opens the log-in and Home in headless Chromium as a
+  mid-range phone on slow 4G (1.6 Mbps, 150 ms round trip, CPU 4x slower), five times each, and
+  fails the gate when a median is over its budget in `scripts/measure-load.mjs` (`BUDGETS`): time
+  until the screen is usable, largest paint, layout shift and the compressed JavaScript Home waits
+  for. Each budget is listed beside the product's target (Home usable in 2.0 s on a first visit and
+  0.5 s on a repeat visit, largest paint 1.8 s, layout shift 0.05, 150 kB of JavaScript). A budget
+  is the slowest of GitHub's runners so far plus about 10 to 20% (their times differ by up to two
+  thirds between runs, so a row over its budget is measured once more), and only goes down: the
+  change that makes the app faster lowers it, until it is the target. The check uses the Resume runtime's
+  Playwright (`WSP_RESUME_SOURCE`, or a workspace started here once); CI installs it and its
+  Chromium apart from the checkout (`.github/workflows/ci.yml`), and a machine without them skips
+  the loading budgets with a notice.
 - **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
   reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
   Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
@@ -939,12 +951,15 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
   Screenshots go to `output/mobile/`.
 - Speed: `node scripts/measure-load.mjs http://127.0.0.1:<port>` times how the app opens (the
-  log-in, Home for a returning student, a link straight to Questions) and responds (opening pages,
-  switching topics, searching) on a desktop, a slow 4G phone and a slow 3G phone, as medians over
-  cold-cache runs. To compare two builds, run it against each on the same idle machine. The
-  gateway sends text files gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the
-  numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in,
-  the app's frame or Home need grow more than 5% (`scripts/check-bundle.mjs`).
+  log-in, Home on a first and a repeat visit, a link straight to Questions) and responds (taps,
+  each key of a search, scrolling and the menu's animation in frames per second) on a slow 4G
+  phone, and with `--profiles 4g,desktop,3g` on a desktop and a slow 3G phone too, as medians over
+  cold-cache runs. To compare two builds, run it against each on the same idle machine, in
+  alternation: single medians of five differ by up to a quarter between runs. `--check` holds the
+  build to the loading budgets (see Loading budgets above). The gateway sends text files
+  gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the numbers hold without a
+  compressing proxy in front. `npm run build` fails if the files the log-in, the app's frame or
+  Home need grow more than 5% (`scripts/check-bundle.mjs`).
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions
