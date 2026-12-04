@@ -19,12 +19,15 @@ export const LANDING =
         ? 'applications'
         : page === 'coaching' && subpath(path!, 'coaching')
           ? 'session'
-          : null
+          : page === 'coach'
+            ? 'coach'
+            : null
 const FILES = {
   bank: () => import('@/App').then(() => import('@/components/questions/QuestionBank')),
   home: () => import('@/components/home/Home'),
   applications: () => import('@/components/applications/Applications'),
   session: () => import('@/components/session/SessionView'),
+  coach: () => import('@/components/coach/CoachStart'),
 }
 let asked: Promise<unknown> | undefined
 export const landing = () => (asked ??= Promise.allSettled([LANDING && FILES[LANDING]()]))
