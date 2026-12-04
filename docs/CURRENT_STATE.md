@@ -611,7 +611,10 @@ and with its `.coach` folder, both Brotli-coded, median of 5): the page as sent 
 after Home on a first visit 19.3 to 15.0 s. The opens that download nothing are the same within
 the spread between runs (first open from a quiet Home 104 and 102 ms, reopen 52 and 80 ms, by its
 address with its files cached 4.5 and 4.9 s). The Coach opened in the app with each page, light
-and dark, at 1440 and 320 px, gives identical screenshots.
+and dark, at 1440 and 320 px, gives identical screenshots. What it costs: on a first visit straight
+to the Coach the text font arrives on its own, on slow 4G 0.4 to 1.3 s before the Coach shows
+itself (3 runs), so on a much slower link text can show in the system font for a moment; and the
+first answer with math fetches its fonts then.
 
 What remains: a module opened by its address, or before its background start has finished, still
 takes its own start-up (3 to 4 s with its files cached) or its download; the Coach's page still
