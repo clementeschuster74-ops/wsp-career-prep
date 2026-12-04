@@ -13,6 +13,7 @@ import { secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { SaveNotice } from '@/components/shared/SaveNotice'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
+import { useWarmModules, warmModules } from '@/lib/warmModules'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
 import { Sidebar } from '@/components/sidebar/Sidebar'
@@ -27,7 +28,7 @@ import { landing, LANDING } from '@/lib/landing'
 import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
-import { navigate, useLocation } from '@/lib/router'
+import { currentUrl, navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
@@ -63,22 +64,26 @@ const CoachStart = lazyPage(() => import('@/components/coach/CoachStart').then((
 // after the page this visit landed on (its file started with the app's: lib/landing) and the
 // question data every page shares, so neither is slowed down.
 const prefetch = () =>
-  Promise.allSettled([landing(), import('@/data/focus'), import('@/data/questionIndex')]).then(() =>
-    Promise.allSettled([
-      import('@/data/demo'),
-      ...[
-        Home,
-        QuestionBank,
-        MockInterviews,
-        MockHome,
-        SessionsOverview,
-        SessionView,
-        Applications,
-        PlacementTest,
-        CoachStart,
-      ].map((page) => page.preload()),
-    ]),
-  )
+  Promise.allSettled([landing(), import('@/data/focus'), import('@/data/questionIndex')])
+    .then(() =>
+      Promise.allSettled([
+        import('@/data/demo'),
+        ...[
+          Home,
+          QuestionBank,
+          MockInterviews,
+          MockHome,
+          SessionsOverview,
+          SessionView,
+          Applications,
+          PlacementTest,
+          CoachStart,
+        ].map((page) => page.preload()),
+      ]),
+    )
+    // Last, once those are in, the embedded modules (the Coach, Resume Builder) start in the
+    // background while Home itself is open.
+    .then(() => warmModules(() => ['/', PAGE_PATH['report-card']].includes(currentUrl().pathname)))
 // The landing page's file is usually here before this one (lib/landing): at hand, it shows with
 // the frame in one step (lib/lazyPage). A failed request is the page's own to report.
 if (LANDING)
@@ -133,6 +138,9 @@ export default function App() {
   if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
   const [coachVisited, setCoachVisited] = useState(askActive)
   if (askActive && !coachVisited) setCoachVisited(true)
+  // Both also start ahead of their first visit, in the background: the Coach, then the Resume
+  // Builder (lib/warmModules).
+  const warm = useWarmModules()
   // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background.
   useEffect(() => {
     const load = () => setCoachVisited(true)
@@ -312,7 +320,7 @@ export default function App() {
             </Suspense>
           </div>
         )}
-        {(resumeVisited || resumeActive) && (
+        {(resumeVisited || resumeActive || warm > 1) && (
           <ResumeBuilder
             active={resumeActive}
             view={page === 'networking' ? 'networking' : 'resume'}
@@ -323,7 +331,7 @@ export default function App() {
             <Breadcrumb mode="ask" />
           </div>
         )}
-        {coachVisited && <CoachWorkspace active={askActive} />}
+        {(coachVisited || warm > 0) && <CoachWorkspace active={askActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
           <CoachStart key={startKey} onOpenLesson={openLesson} focusDue={focusDue} />
         ) : session ? (

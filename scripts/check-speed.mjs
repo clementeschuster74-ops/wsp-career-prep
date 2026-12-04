@@ -1,7 +1,9 @@
 // The speed budgets, run by `npm run check`: starts the workspace's four services on spare ports
 // with synthetic data and a stand-in AI provider, so nothing leaves this machine, then holds
 // - every non-AI route to scripts/bench-backend.mjs's budget (150 ms at p95, the product's limit),
-// - the log-in and Home, on a slow 4G phone, to scripts/measure-load.mjs's loading budgets.
+// - the log-in and Home, on a slow 4G phone, to scripts/measure-load.mjs's loading budgets,
+// - the Coach, Resume Builder and Networking, opened from Home on that phone, to
+//   scripts/bench-modules.mjs's budgets.
 //   node scripts/check-speed.mjs <the assembled Resume runtime, as the Dockerfile builds it>
 // The loading check needs the Resume runtime's Playwright and its Chromium, from
 // WSP_RESUME_SOURCE (as the browser checks take it; CI installs both there), the runtime given, or
@@ -162,14 +164,17 @@ try {
     resume,
     path.join(root, '.workspace-runtime/resume'),
   ].find((source) => source && existsSync(path.join(source, 'node_modules/playwright/index.mjs')))
-  if (status === 0 && playwright)
-    status = await run('scripts/measure-load.mjs', ['--check'], {
+  if (status === 0 && playwright) {
+    const browser = {
       WSP_RESUME_SOURCE: playwright,
       ...(process.env.PLAYWRIGHT_BROWSERS_PATH && {
         PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
       }),
-    })
-  else if (status === 0) {
+    }
+    status =
+      (await run('scripts/measure-load.mjs', ['--check'], browser)) ||
+      (await run('scripts/bench-modules.mjs', ['--check'], browser))
+  } else if (status === 0) {
     console.error('The loading budgets were not checked: the Resume runtime has no Playwright.')
     if (process.env.CI) status = 1
   }
