@@ -46,6 +46,7 @@ import {
 import { bandLabel, bandOf } from '@/data/questionMeta'
 import { LEVELS, questionsToNext, readiness, type Readiness } from '@/data/readiness'
 import { useGoals } from '@/lib/goals'
+import { lazyPage } from '@/lib/lazyPage'
 import { exit } from '@/lib/motion'
 import { useRole } from '@/lib/role'
 import { navigateFromHome, useLocation } from '@/lib/router'
@@ -55,7 +56,6 @@ import { cn } from '@/lib/utils'
 import { HOME_ROW } from './row'
 import gradCap from '@/assets/home/grad-cap.webp'
 import heroArt from '@/assets/home/hero-character.webp'
-import { AchievementsCard, AllAchievements } from './Achievements'
 import { PathMap } from './PathMap'
 import { itemName } from './stages'
 import { StreakFlame } from './StreakFlame'
@@ -73,6 +73,13 @@ import { Upcoming } from './Upcoming'
 //   /path                Path: the five stages as a winding map (its own sidebar place)
 //   /home/test           the placement test
 //   /home/achievements   every achievement
+
+// The achievements (the card under In detail and the page of them all) and the emblems they draw
+// are a file of their own: no first screen shows them. The card is asked for when In detail is
+// drawn; without its file Home goes on without it.
+const achievements = () => import('./Achievements')
+const AllAchievements = lazyPage(() => achievements().then((m) => m.AllAchievements))
+const AchievementsCard = lazyPage(() => achievements().then((m) => m.AchievementsCard), true)
 
 export function Home() {
   const { path } = useLocation()

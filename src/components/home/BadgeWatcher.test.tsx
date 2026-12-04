@@ -27,3 +27,21 @@ test('an achievement waits for a running mock interview’s results', async () =
   await waitFor(() => expect(screen.getByText(/earned/)).toBeInTheDocument())
   expect(currentProgress().badges).toHaveProperty('first-nailed')
 })
+
+test('one achievement earned shows its emblem in the toast, once the emblems are here', async () => {
+  navigate(PAGE_PATH['report-card'])
+  const { container } = render(<BadgeWatcher />)
+  act(() =>
+    recordDrill(questionByNumber('ACC-5')!.id, {
+      verdict: 'needs-work',
+      points: ['missed', 'missed', 'missed'],
+    }),
+  )
+  // The badges' checks and the emblems are files of their own: slow to arrive on a busy machine
+  const slow = { timeout: 5000 }
+  expect(await screen.findByText(/^Achievement earned: /, {}, slow)).toBeInTheDocument()
+  await waitFor(
+    () => expect(container.querySelector('svg linearGradient')).toBeInTheDocument(),
+    slow,
+  )
+})
