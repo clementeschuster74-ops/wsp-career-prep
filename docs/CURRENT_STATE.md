@@ -504,6 +504,15 @@ faster: they start earlier.
   miniature in "Your resumes" is laid out only near the screen (`content-visibility`,
   `resume-builder/embedded.css`), and the editor's paired fields are not measured again when the
   editor shows at the width they were measured at (`widenFields`, `resume-builder/embedded.mjs`).
+  The app hears the frame's answer inside the frame, in the task that switched the view, and
+  applies it at once (`flushSync`), so the next paint shows the frame; the answer's posted copy
+  arrives after that paint and is dropped as already heard.
+- **Rules the browser can index** (2026-12-04): no selector in `resume-builder/embedded.css` ends
+  in a bare `:is(...)` list, which a browser tries on every element of every style pass. Lists
+  whose arguments weigh the same are written out; others carry a one-argument `:where()` in front,
+  once per argument (`:where(.a):is(.a, #b)`), which adds no weight and keeps `:is()` forgiving.
+  `resume-builder/test_embedded_rules.py` (in the gate) fails when one comes back. The packaged
+  `app/styles.css` still has such rules and cannot be edited here.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
@@ -547,9 +556,10 @@ faster: they start earlier.
   builds by serving each on its own port on an idle machine. With `--check` it measures only the
   budgeted opens on the slow 4G phone, once (and once more when over, since CI's runners differ a
   lot), and exits 1 when one is over: 700 ms for the first open from Home and 210 ms for a reopen
-  (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met), and 700 ms
+  (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met), and 500 ms
   for the Resume Builder or Networking opened after the other one was used ("after its other
-  view": the frame draws the view anew, so it is budgeted as a first open). The gate runs that
+  view": the frame draws the view anew; the Resume Builder's 376 ms is over the 300 ms target, so
+  this budget only keeps it from going back to 539 ms). The gate runs that
   (`scripts/check-speed.mjs`), so a change that takes the background start away, or makes opening
   slow again, fails CI.
 
@@ -649,8 +659,27 @@ the fields' re-measuring 146 ms (now none), on the phone profile with the networ
 rest is the packaged app saving, closing one view and drawing the other. Opens that need no switch
 are unchanged (Coach 66 and 49 ms, Resume Builder 84 and 51 ms, Networking again 40 ms).
 
-What remains: the Resume Builder opened after Networking was used takes 539 ms, over the 300 ms
-target for an open after the first, inside the packaged app; a module opened by its address, or before its background start has finished, still
+The frame shown with its answer, and indexed rules (2026-12-04, same phone and set-up, median of
+5; "before" is the table above):
+
+| Slow 4G mid-range phone                       | Before | After  | Runs after |
+| --------------------------------------------- | ------ | ------ | ---------- |
+| Resume Builder, after Networking was used     | 539 ms | 376 ms | 359 to 516 |
+| Networking, after the Resume Builder was used | 208 ms | 166 ms | 161 to 224 |
+| Networking, first open from Home              | 330 ms | 296 ms | 267 to 355 |
+
+The two slowest Resume Builder runs (516 and 440 ms) had tests running beside them; the gate's
+single run, on an idle machine, gave 329 and 382 ms. In a trace of that open on the 4x-slowed phone
+the app takes about 40 ms, the packaged app's switch 240 ms (it hides Networking, draws the library
+again and runs its resize handlers, forcing three style-and-layout passes), and the paint that
+shows the frame follows; before, another 150 ms passed waiting for the posted answer. The rewritten
+rules change that open little; they cut the style work of every pass in the Resume Builder by about
+a fifth (while it starts on that phone: 975 to 1,197 ms before, 807 to 834 ms after, three runs
+each), for 1.7 KB more as sent. Opens that need no switch are unchanged (Coach 68 and 59 ms, Resume
+Builder 89 and 57 ms, Networking again 39 ms).
+
+What remains: the Resume Builder opened after Networking was used takes 376 ms, over the 300 ms
+target for an open after the first, nearly all of it inside the packaged app; a module opened by its address, or before its background start has finished, still
 takes its own start-up (3 to 4 s with its files cached) or its download; the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
 be a file of its own only by changing that script and its hash in the page's policy; the Resume Builder's
