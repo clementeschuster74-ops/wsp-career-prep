@@ -22,6 +22,9 @@ def configuration(environment):
         raise ValueError('Set WSP_PUBLIC_ORIGIN or RENDER_EXTERNAL_URL to the hosted HTTPS origin.')
     if not auth and environment.get('WORKSPACE_PUBLIC_ACCESS') != 'true' and any(value for name, value in environment.items() if name.endswith('_API_KEY')):
         raise ValueError('Provider credentials require workspace login or explicit WORKSPACE_PUBLIC_ACCESS=true before hosting.')
+    # The login's wrong-password limit counts by address, and behind a proxy that isn't named there is none.
+    if auth and len(environment['WORKSPACE_PASSWORD']) < 15:
+        raise ValueError('WORKSPACE_PASSWORD must be 15 characters or more on a hosted workspace.')
     port = int(environment.get('PORT', '10000'))
     if not 1 <= port <= 65535 or port in {18895, 18896, 4194}:
         raise ValueError('PORT must be a valid public port distinct from the private service ports.')
