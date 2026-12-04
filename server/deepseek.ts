@@ -17,7 +17,14 @@ const MAX_STREAM_BYTES = 16 * MAX_REPLY_BYTES
 
 export const deepseekConfigured = () => !aiDisabled() && !!process.env.DEEPSEEK_API_KEY
 
-type Options = { maxTokens?: number; model?: string; retry?: string; timeoutMs?: number }
+type Options = {
+  maxTokens?: number
+  model?: string
+  retry?: string
+  timeoutMs?: number
+  // The reply's spoken keys (see spokenSoFar), when the caller knows which it asked for.
+  spoken?: readonly string[]
+}
 
 async function call(
   system: string,
@@ -26,12 +33,13 @@ async function call(
   maxTokens: number,
   model: string,
   signal: AbortSignal,
+  spoken?: readonly string[],
 ) {
   const store = requestContext.getStore()
   const usage = store?.usage
-  // A caller that shows the reply as it is written (request.ts) gets it streamed; every other call
-  // is the one whole reply it always was.
-  const say = store?.say
+  // A caller that shows the reply as it is written (request.ts) gets it streamed, when the reply
+  // has something said in it; every other call is the one whole reply it always was.
+  const say = spoken?.length ? store?.say : undefined
   if (usage) usage.provider = 'deepseek'
   const response = await fetch(DEEPSEEK_API_URL, {
     method: 'POST',
@@ -80,6 +88,7 @@ async function call(
   // A provider that answers a stream request with one JSON body is read as one.
   if (say && response.headers.get('content-type')?.startsWith('text/event-stream')) {
     let written = ''
+    let bytes = 0
     let said = ''
     let finished = false
     // The count comes once, at the end; a provider that repeats it is not counted twice.
@@ -91,8 +100,10 @@ async function call(
       const choice = chunk?.choices?.[0]
       if (typeof choice?.delta?.content === 'string' && choice.delta.content) {
         written += choice.delta.content
-        if (written.length > MAX_REPLY_BYTES) throw new BodyTooLarge('Body too large.')
-        const text = spokenSoFar(written)
+        // In bytes, as a whole reply is bounded.
+        bytes += Buffer.byteLength(choice.delta.content)
+        if (bytes > MAX_REPLY_BYTES) throw new BodyTooLarge('Body too large.')
+        const text = spokenSoFar(written, spoken!)
         if (text.length > said.length && text.startsWith(said)) {
           say(text.slice(said.length))
           said = text
@@ -138,12 +149,14 @@ async function* events(body: ReadableStream<Uint8Array> | null, limit: number) {
   }
 }
 
-// What the interviewer or tutor says, as far as it has been written: the text of the reply
-// object's first `reply` or `explanation` string that isn't empty (a mock's `follow_up`, which is
-// said in place of its reply, comes first), read from JSON that may still be arriving.
+// What the interviewer or tutor says, as far as it has been written, read from JSON that may still
+// be arriving: the reply object's `reply` or `explanation`, or a mock's `follow_up`, which is said
+// in place of its reply when it isn't empty. `keys` are the ones this reply has, in that order of
+// precedence: a key's text is given only once every key before it has arrived whole and empty, so
+// what is shown is what will be kept, in whatever order the model writes its keys.
 // Only whole characters are returned, and nothing when the JSON isn't the object asked for.
-const SPOKEN = new Set(['follow_up', 'reply', 'explanation'])
-export function spokenSoFar(json: string): string {
+const SPOKEN = ['follow_up', 'reply', 'explanation']
+export function spokenSoFar(json: string, keys: readonly string[]): string {
   let at = json.search(/\S/) + 1
   if (json[at - 1] !== '{') return ''
   const space = () => {
@@ -170,33 +183,43 @@ export function spokenSoFar(json: string): string {
     // Half of a surrogate pair waits for its other half.
     return { text: /[\ud800-\udbff]$/.test(text) ? text.slice(0, -1) : text, whole: false }
   }
+  // The spoken strings read so far; the last may still be arriving.
+  const seen = new Map<string, string | null>()
+  const said = () => {
+    for (const key of keys) {
+      const text = seen.get(key)
+      if (text !== '') return text ?? ''
+    }
+    return ''
+  }
   while (true) {
     space()
-    if (json[at] !== '"') return ''
+    if (json[at] !== '"') return said()
     const key = string()
     space()
-    if (!key.whole || json[at++] !== ':') return ''
+    if (!key.whole || json[at++] !== ':') return said()
     space()
     if (json[at] === '"') {
       const value = string()
-      if (SPOKEN.has(key.text) && (value.text || !value.whole)) return value.text
-      if (!value.whole) return ''
+      // An unfinished string that is still empty says nothing yet, about itself or what follows it.
+      if (keys.includes(key.text)) seen.set(key.text, value.whole || value.text ? value.text : null)
+      if (!value.whole) return said()
     } else {
       // Any other value: skipped to the comma that follows it at this depth.
       for (let depth = 0; ; at++) {
-        if (at >= json.length) return ''
+        if (at >= json.length) return said()
         const c = json[at]
         if (c === '"') {
-          if (!string().whole) return ''
+          if (!string().whole) return said()
           at--
         } else if (c === '{' || c === '[') depth++
         else if (c === '}' || c === ']') {
-          if (!depth--) return ''
+          if (!depth--) return said()
         } else if (c === ',' && !depth) break
       }
     }
     space()
-    if (json[at++] !== ',') return ''
+    if (json[at++] !== ',') return said()
   }
 }
 
@@ -218,6 +241,7 @@ export async function askDeepSeek<T>(
     model = DEEPSEEK_MODELS.expert,
     retry = 'Your previous reply broke the required JSON format. Reply again with one JSON object that follows every rule.',
     timeoutMs = 75_000,
+    spoken,
   }: Options = {},
 ): Promise<T> {
   if (aiDisabled()) throw new Error('AI unavailable.')
@@ -230,7 +254,7 @@ export async function askDeepSeek<T>(
     // What the first try said is being replaced, so a caller showing it starts over.
     if (attempt) requestContext.getStore()?.say?.(null)
     try {
-      const value = await call(system, input, reminder, maxTokens, model, signal)
+      const value = await call(system, input, reminder, maxTokens, model, signal, spoken)
       const checked = value === null ? null : check(value, attempt)
       if (checked !== null) return checked
       reminder = retry
@@ -302,6 +326,7 @@ export const askDeepSeekJson = <T>(
     {
       model,
       timeoutMs: 28_000,
+      spoken: SPOKEN.filter((key) => key in ((schema.properties as object | undefined) ?? {})),
       ...(rule && {
         retry: `Your previous reply broke the required JSON format or this rule: ${rule.reminder} Reply again with one JSON object that follows every rule.`,
       }),

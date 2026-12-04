@@ -280,20 +280,22 @@ export function DrillPanel({
         return { say: close, finished: true }
       }
       if (stage.kind === 'done') {
+        // Asking to try again, or drifting off the question a second time, gets the app's own
+        // line: the reply is written out only when it is what will be said.
+        const written = stage.drift < 1 && !wantsRetry(text)
         const ai = await aiChat(
           x,
           stage.score.points,
           history(convo?.messageStart),
           text,
-          // Asking to try again, or drifting off the question a second time, gets the app's own
-          // line: the reply is written out only when it is what will be said.
-          stage.drift >= 1 || wantsRetry(text) ? undefined : writing.onText,
+          written ? writing.onText : undefined,
         )
         if (!allowed()) return null
         const retry = ai ? ai.wants_retry : wantsRetry(text)
         if (retry) {
-          writing.onText('')
-          const again = `Sure. From the top: ${x.q}`
+          // A request only the AI recognised was answered in its own words, already written out:
+          // they stay, and the question follows.
+          const again = written && ai?.reply ? `${ai.reply} ${x.q}` : `Sure. From the top: ${x.q}`
           add({ from: 'coach', text: again })
           setStage({ kind: 'answer', attempt: 1 })
           return { say: again }

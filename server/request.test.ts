@@ -205,13 +205,36 @@ test('only the words of the reply are read from JSON still arriving', async () =
   const text = 'Good start.\nLead with EBITDA — "then" tax 📈.'
   // Every prefix gives a prefix of the reply: never another field, half an escape or half a character.
   for (let end = 0; end <= whole.length; end++) {
-    const said = spokenSoFar(whole.slice(0, end))
+    const said = spokenSoFar(whole.slice(0, end), ['reply'])
     expect(text.startsWith(said)).toBe(true)
     expect(said).not.toMatch(/[\ud800-\udbff]$/)
   }
-  expect(spokenSoFar(whole)).toBe(text)
-  expect(spokenSoFar('{"explanation":"It links the three stat')).toBe('It links the three stat')
-  expect(spokenSoFar('{"reply":"caf\\u00e9 \\ud83d\\udcc8 ok')).toBe('café 📈 ok')
+  expect(spokenSoFar(whole, ['reply'])).toBe(text)
+  expect(spokenSoFar('{"explanation":"It links the three stat', ['explanation'])).toBe(
+    'It links the three stat',
+  )
+  expect(spokenSoFar('{"reply":"caf\\u00e9 \\ud83d\\udcc8 ok', ['reply'])).toBe('café 📈 ok')
   for (const other of ['', '[{"reply":"x"}]', '"reply"', '{"reply":7}', '{"a":{"reply":"x"}}'])
-    expect(spokenSoFar(other)).toBe('')
+    expect(spokenSoFar(other, ['reply'])).toBe('')
+})
+
+test('a mock answer shows the text that will be kept, in whatever order its keys arrive', async () => {
+  const { spokenSoFar } = await import('./deepseek.ts')
+  const keys = ['follow_up', 'reply']
+  // The follow-up is said in place of the reply: the reply is never shown ahead of it.
+  const cases: [Record<string, unknown>, string][] = [
+    [{ results: ['hit'], follow_up: 'Why that multiple?', reply: 'Okay.' }, 'Why that multiple?'],
+    [{ results: ['hit'], follow_up: '', reply: 'Got it.' }, 'Got it.'],
+    [{ reply: 'Okay.', results: ['hit'], follow_up: 'Why that multiple?' }, 'Why that multiple?'],
+    [{ reply: 'Got it.', follow_up: '', results: ['hit'] }, 'Got it.'],
+  ]
+  for (const [reply, kept] of cases) {
+    const whole = JSON.stringify(reply)
+    for (let end = 0; end <= whole.length; end++)
+      expect(kept.startsWith(spokenSoFar(whole.slice(0, end), keys))).toBe(true)
+    expect(spokenSoFar(whole, keys)).toBe(kept)
+  }
+  // A reply with no follow_up key in its schema is not held back for one.
+  expect(spokenSoFar('{"reply":"Good st', ['reply'])).toBe('Good st')
+  expect(spokenSoFar('{"reply":"Good st', keys)).toBe('')
 })
