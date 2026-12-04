@@ -28,6 +28,7 @@ import {
   type SetupTurn,
 } from '@/data/progress'
 import { aiCoordinator } from '@/lib/interviewAI'
+import { followWriting, useWriting } from '@/lib/useWriting'
 import { useRole } from '@/lib/role'
 import { historyState, navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
@@ -192,6 +193,7 @@ export function MockCoordinator({
   const [step, setStep] = useState<Step>(ready ? 'confirm' : 'mix')
   const [picked, setPicked] = useState<Chapter[]>([])
   const [busy, setBusy] = useState(false)
+  const writing = useWriting()
   const busyRef = useRef(false)
   const count = (s: Source, r: Role = role) => sourceQuestions(s, r, lists).length
   const available = (s: MockSetup) => (s.source === 'all' ? null : count(s.source))
@@ -263,6 +265,9 @@ export function MockCoordinator({
             stage.getBoundingClientRect().top -
             bar
   }, [turns.length, busy, step])
+  useEffect(() => {
+    if (writing.soFar) followWriting(transcriptRef.current?.lastElementChild)
+  }, [writing.soFar])
 
   // Ask a question: the agent's line, then the question, and open its card.
   const ask = (next: Step, line: string, s = setup, r = role): SetupTurn => {
@@ -399,36 +404,40 @@ export function MockCoordinator({
     const open = step
     setTurns((all) => [...all, { from: 'student', text: message }])
     setBusy(true)
-    const ai = await aiCoordinator({
-      message,
-      answering: open && QUESTION[open],
-      role,
-      // The AI's request format has no list: only the rest of the setup goes.
-      setup: { ...setup, list: undefined },
-      roles: [...ROLES],
-      topics: [...CHAPTERS].filter((c) => c !== BEHAVIORAL),
-      lists: {
-        'needs-work': count('needs-work'),
-        starred: count('starred'),
-        'not-tried': count('not-tried'),
+    const ai = await aiCoordinator(
+      {
+        message,
+        answering: open && QUESTION[open],
+        role,
+        // The AI's request format has no list: only the rest of the setup goes.
+        setup: { ...setup, list: undefined },
+        roles: [...ROLES],
+        topics: [...CHAPTERS].filter((c) => c !== BEHAVIORAL),
+        lists: {
+          'needs-work': count('needs-work'),
+          starred: count('starred'),
+          'not-tried': count('not-tried'),
+        },
+        history: history.flatMap((t) =>
+          t.from === 'student'
+            ? [{ from: 'student' as const, text: t.text }]
+            : t.from === 'answered'
+              ? [
+                  { from: 'coach' as const, text: t.question },
+                  { from: 'student' as const, text: t.answer },
+                ]
+              : [
+                  {
+                    from: 'coach' as const,
+                    text: [t.text, t.bold, t.after].filter(Boolean).join(' '),
+                  },
+                ],
+        ),
       },
-      history: history.flatMap((t) =>
-        t.from === 'student'
-          ? [{ from: 'student' as const, text: t.text }]
-          : t.from === 'answered'
-            ? [
-                { from: 'coach' as const, text: t.question },
-                { from: 'student' as const, text: t.answer },
-              ]
-            : [
-                {
-                  from: 'coach' as const,
-                  text: [t.text, t.bold, t.after].filter(Boolean).join(' '),
-                },
-              ],
-      ),
-    })
+      writing.onText,
+    )
     busyRef.current = false
+    writing.end()
     setBusy(false)
     if (!valid()) return
     if (!ai) {
@@ -626,7 +635,11 @@ export function MockCoordinator({
         className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
       >
         <SetupThread turns={turns} />
-        {busy && <Typing label="Setting it up">Setting up your {role} interview</Typing>}
+        {busy && (
+          <Typing label="Setting it up" soFar={writing.soFar}>
+            Setting up your {role} interview
+          </Typing>
+        )}
       </section>
 
       <div
