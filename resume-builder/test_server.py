@@ -403,12 +403,16 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             supervisor.configuration(dict(environment, GEMINI_API_KEY='test-only'))
         private = dict(environment, GEMINI_API_KEY='test-only', WORKSPACE_USERNAME='test')
-        self.assertEqual(supervisor.configuration(dict(private, WORKSPACE_PASSWORD='synthetic-15-ch')), ('https://career.example', 10000))
-        # A hosted workspace's password is its real defence against guessing, so a short one does not start.
-        with self.assertRaisesRegex(ValueError, '15 characters'):
-            supervisor.configuration(dict(private, WORKSPACE_PASSWORD='synthetic-14-c'))
-        # With the login off (public access) the password is not used, whatever its length.
-        self.assertEqual(supervisor.configuration(dict(private, WORKSPACE_PASSWORD='short', WORKSPACE_PUBLIC_ACCESS='true')), ('https://career.example', 10000))
+        # A hosted workspace's password is its real defence against guessing: a short one still starts, as
+        # the owner chose, and the start-up log says so without repeating it. With the login off (public
+        # access) the password is not used, so nothing is said.
+        for password, extra, warned in (('synthetic-15-ch', {}, False), ('synthetic-14-c', {}, True),
+                                        ('short', {'WORKSPACE_PUBLIC_ACCESS': 'true'}, False)):
+            with self.subTest(password=password), patch('builtins.print') as said:
+                self.assertEqual(supervisor.configuration(dict(private, WORKSPACE_PASSWORD=password, **extra)), ('https://career.example', 10000))
+                lines = [call.args[0] for call in said.call_args_list]
+                self.assertEqual(['15 characters' in line for line in lines], [True] * warned)
+                self.assertFalse(any(password in line for line in lines))
 
     def test_supervisor_detects_exit_and_bounds_readiness(self):
         failed = Mock(returncode=2)
