@@ -188,9 +188,9 @@ try {
         const opened = await page
           .waitForFunction(
             () =>
-              document.querySelector('section:not([hidden]) iframe') &&
+              document.querySelector('section:not([inert]) iframe') &&
               !document.querySelector(
-                'section:not([hidden])[data-loading], section.resume-workspace:not([hidden]) [role="status"]',
+                'section:not([inert])[data-loading], section.resume-workspace:not([inert]) [role="status"]',
               ),
             null,
             { timeout: 30_000 },
