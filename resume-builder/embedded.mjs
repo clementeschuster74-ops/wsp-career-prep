@@ -26,6 +26,25 @@ window.fetch = (input, options) => {
   return nativeFetch(input, options)
 }
 
+// Until this module is opened the app keeps its frame unseen and inert (the app starts it in the
+// background, src/lib/warmModules), but focus taken in here would still take the keyboard from the
+// page the student is using, and app.js opens and focuses the library as it starts. So while the
+// frame is closed nothing in here takes focus, and a dialog, which takes it as it opens, hands it
+// straight back to where it was.
+const closed = () => window.frameElement?.closest('[inert]')
+const focus = HTMLElement.prototype.focus
+HTMLElement.prototype.focus = function (...args) {
+  if (!closed()) focus.apply(this, args)
+}
+const showModal = HTMLDialogElement.prototype.showModal
+HTMLDialogElement.prototype.showModal = function () {
+  const held = closed() && parent.document.activeElement
+  showModal.call(this)
+  if (!held) return
+  if (held === parent.document.body) window.frameElement.blur()
+  else held.focus({ preventScroll: true })
+}
+
 // The Resume rail opens at 456px (app.js's default is 380px), so section titles keep one line beside
 // their row actions and a long Role ("Investment Banking Summer Analyst, Industrials Group") fits. This runs before app.js reads the layout; a width the student
 // already has (dragged or saved) stays theirs.

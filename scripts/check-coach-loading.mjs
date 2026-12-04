@@ -58,7 +58,7 @@ try {
     })
     const page = await context.newPage()
     await page.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`)
-    await page.getByRole('status', { name: 'Loading Coach' }).waitFor()
+    await page.getByRole('status').filter({ hasText: 'Loading the Coach' }).waitFor()
     const iframe = page.locator('iframe[title="Coach workspace"]')
     assert.deepEqual(
       await iframe.evaluate((element) => ({
@@ -92,7 +92,9 @@ try {
       assert.equal(
         await iframe.evaluate(
           (element) =>
-            element.inert && element.closest('section').hidden && element.closest('section').inert,
+            element.inert &&
+            element.closest('section').inert &&
+            getComputedStyle(element).visibility === 'hidden',
         ),
         true,
       )
@@ -105,7 +107,7 @@ try {
             const composer = frame?.contentDocument?.querySelector('.coach-composer-input')
             if (
               !frame?.inert &&
-              !frame.closest('section').hidden &&
+              !frame.closest('section').inert &&
               composer?.getBoundingClientRect().height > 0 &&
               getComputedStyle(frame).visibility === 'visible'
             ) {
@@ -156,7 +158,7 @@ try {
       )
       await failed.clock.install()
       await failed.goto(`${origin}/WSP%20Interview%20Prep.html#/ask`)
-      await failed.getByRole('status', { name: 'Loading Coach' }).waitFor()
+      await failed.getByRole('status').filter({ hasText: 'Loading the Coach' }).waitFor()
       assert.equal(
         await failed
           .locator('iframe[title="Coach workspace"]')

@@ -57,29 +57,32 @@ export function whenStalled(
 // page if they had left it (a tap elsewhere). Returns the undo.
 export function keepFocusOut(frame: () => HTMLIFrameElement | null): () => void {
   let held: Element | null = document.activeElement
-  let later = 0
+  let on = true
   const hold = (event: FocusEvent) => {
     if (event.target !== frame()) held = event.target as Element
   }
   // Focus that left for the page itself is no longer held. Checked a moment later: focus taken by
   // the frame leaves the same way first.
   const left = () => {
-    later = window.setTimeout(() => {
+    window.setTimeout(() => {
       if (document.activeElement === document.body) held = null
     })
   }
+  // A moment later too: handed back while the frame is still taking it, the page would show the
+  // focus where it was and the keys would still go to the frame.
   const giveBack = () => {
-    const taker = frame()
-    if (document.activeElement !== taker) return
-    if (held instanceof HTMLElement && held.isConnected) held.focus({ preventScroll: true })
-    // Else to the page: the frame only lets go once it has finished taking the focus.
-    later = window.setTimeout(() => document.activeElement === taker && taker?.blur())
+    window.setTimeout(() => {
+      const taker = frame()
+      if (!on || document.activeElement !== taker) return
+      if (held instanceof HTMLElement && held.isConnected) held.focus({ preventScroll: true })
+      if (document.activeElement === taker) taker?.blur()
+    })
   }
   document.addEventListener('focusin', hold)
   document.addEventListener('focusout', left)
   window.addEventListener('blur', giveBack)
   return () => {
-    window.clearTimeout(later)
+    on = false
     document.removeEventListener('focusin', hold)
     document.removeEventListener('focusout', left)
     window.removeEventListener('blur', giveBack)
