@@ -1,7 +1,7 @@
 // How fast the app opens and responds, measured in headless Chromium against a running workspace's
 // production build.
 //   node scripts/measure-load.mjs [origin] [--runs 5] [--profiles 4g,desktop,3g] [--only load|interact] [--out file.json]
-//   node scripts/measure-load.mjs [origin] --check     the loading budgets below, on the slow 4G phone
+//   node scripts/measure-load.mjs [origin] --check     the budgets below, on the slow 4G phone
 // The origin defaults to WSP_WORKSPACE_ORIGIN. To compare two builds, run it against each on the
 // same machine with nothing else running, in alternation, and compare the medians it prints.
 //
@@ -36,7 +36,7 @@ const flag = (name, fallback) => {
 }
 const check = args.includes('--check')
 const RUNS = Number(flag('runs', 5))
-const only = check ? 'load' : flag('only', '')
+const only = flag('only', '')
 let seed
 
 // What `--check` holds a build to on the slow 4G phone (medians of the runs): [budget, target].
@@ -55,6 +55,14 @@ const BUDGETS = {
     jsKB: [220, 150],
   },
   'Home, repeat visit': { usable: [1100, 500] },
+}
+// The same for taps and keys, as the browser times them (input to next paint): the median, or
+// for a word typed fast its slowest key. Before a key showed ahead of its list, a key read 128 ms
+// here and 300 ms typed fast; budgets with room for a runner twice as slow as where they read
+// 32 and 64 ms, to come down to what GitHub's runners read.
+const TAP_BUDGETS = {
+  'search all questions, per key': [80, 50],
+  'search all questions, typed fast': [160, 100],
 }
 
 const kbps = (n) => (n * 1000) / 8
@@ -242,6 +250,15 @@ async function keys(page, name, input, text, out) {
     ;(out[name] ??= { ms: [], inp: [] }).inp.push(Math.max(0, ...events.map((e) => e[2])))
   }
 }
+// A word typed at a quick pace, so a key lands while the list still draws the one before it: the
+// slowest event of the word.
+async function typed(page, name, input, text, out) {
+  await page.evaluate(() => (window.__m.events.length = 0))
+  await input.pressSequentially(text, { delay: 120 })
+  await page.waitForTimeout(350)
+  const events = await page.evaluate(() => window.__m.events)
+  ;(out[name] ??= { ms: [], inp: [] }).inp.push(Math.max(0, ...events.map((e) => e[2])))
+}
 // Frames per second while `doIt` runs, the share of frames over 25 ms and the longest one.
 async function frames(page, name, doIt, out) {
   await page.evaluate(() => (window.__m.frames = []))
@@ -349,6 +366,9 @@ async function interact(browser, profile, out, fps) {
     { selector: 'main button', text: 'ACC-1' },
     out,
   )
+  await typed(page, 'search all questions, typed fast', search, 'ebitda', out)
+  await search.fill('')
+  await shown(page, { selector: 'main button', text: 'ACC-1' })
   await act(
     page,
     'open a question',
@@ -428,9 +448,20 @@ for (const name of profiles) {
     }
   }
   if (only !== 'load' && name !== '3g') {
-    const out = {}
+    let out = {}
     const fps = {}
     for (let i = 0; i < RUNS; i++) await interact(browser, profile, out, fps)
+    // As for a load: taps over their budget are measured once more, and the better figure kept.
+    const over = () =>
+      Object.entries(TAP_BUDGETS).filter(([label, [budget]]) => median(out[label].inp) > budget)
+    if (check && over().length) {
+      console.log(name.padEnd(8), `${over().map(([label]) => label)} (over, measuring again)`)
+      const first = out
+      out = {}
+      for (let i = 0; i < RUNS; i++) await interact(browser, profile, out, {})
+      for (const label of Object.keys(TAP_BUDGETS))
+        if (median(first[label].inp) < median(out[label].inp)) out[label] = first[label]
+    }
     for (const [label, v] of Object.entries(out)) {
       const row = { inp: median(v.inp), worstInp: Math.max(...v.inp), ms: median(v.ms) }
       report.interact[`${name} | ${label}`] = row
@@ -452,7 +483,16 @@ if (flag('out')) writeFileSync(flag('out'), JSON.stringify(report, null, 1))
 
 if (check) {
   let over = 0
-  console.log('\nLoading budgets, slow 4G phone, median of', RUNS)
+  console.log('\nBudgets, slow 4G phone, median of', RUNS)
+  for (const [label, [budget, target]] of Object.entries(TAP_BUDGETS)) {
+    const value = report.interact[`4g | ${label}`].inp
+    if (value > budget) over++
+    console.log(
+      `${value > budget ? 'OVER' : 'ok  '} ${label.padEnd(34)}`,
+      `${String(value).padStart(5)}  budget ${String(budget).padStart(5)}  target ${String(target).padStart(5)}`,
+      value <= target ? ' (meets the target)' : '',
+    )
+  }
   for (const [label, budgets] of Object.entries(BUDGETS))
     for (const [metric, [budget, target]] of Object.entries(budgets)) {
       const value = report.load[`4g | ${label}`][metric]
@@ -464,7 +504,9 @@ if (check) {
       )
     }
   if (over) {
-    console.error(`\n${over} over budget: the app loads slower or sends more than it did.`)
+    console.error(
+      `\n${over} over budget: the app loads or answers slower, or sends more, than it did.`,
+    )
     process.exit(1)
   }
 }

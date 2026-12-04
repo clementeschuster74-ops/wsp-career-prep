@@ -1,7 +1,7 @@
 // The speed budgets, run by `npm run check`: starts the workspace's four services on spare ports
 // with synthetic data and a stand-in AI provider, so nothing leaves this machine, then holds
 // - every non-AI route to scripts/bench-backend.mjs's budget (150 ms at p95, the product's limit),
-// - the log-in and Home, on a slow 4G phone, to scripts/measure-load.mjs's loading budgets,
+// - the log-in, Home and the question search, on a slow 4G phone, to scripts/measure-load.mjs's budgets,
 // - the Coach, Resume Builder and Networking, opened from Home on that phone, to
 //   scripts/bench-modules.mjs's budgets.
 // While that workspace and browser are up, scripts/check-policy.mjs runs against them too: the page

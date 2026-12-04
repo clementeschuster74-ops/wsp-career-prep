@@ -760,7 +760,11 @@ the ignored `.workspace-runtime/`.
   change that makes the app faster lowers it, until it is the target. The check uses the Resume runtime's
   Playwright (`WSP_RESUME_SOURCE`, or a workspace started here once); CI installs it and its
   Chromium apart from the checkout (`.github/workflows/ci.yml`), and a machine without them skips
-  the loading budgets with a notice.
+  the loading budgets with a notice. The same run then types in the question search on that phone
+  (`TAP_BUDGETS`): a key, and the slowest key of a word typed fast, from the key to the next paint
+  (the product's target is 50 ms a key). A letter shows before its list is told
+  (`src/components/shared/ListSearch.tsx`), a row that stays is not drawn again, and a changed
+  list draws its new rows a screen at a time (`src/components/questions/QuestionBank.tsx`).
 - **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
   reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
   Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
