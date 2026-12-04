@@ -1,4 +1,4 @@
-import sections from 'virtual:wsp-data/questions'
+import sections from 'virtual:wsp-data/index'
 import { questionCatalog } from './questionCatalog'
 import { ownQuestion } from './progress'
 import type { QuestionEntry, QuestionInfo } from './questionMeta'

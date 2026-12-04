@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { configDefaults } from 'vitest/config'
@@ -26,21 +26,50 @@ function drillApi(): Plugin {
 // Each phosphor icon ships six weights, and a build keeps only the ones drawn: duotone (lesson
 // icons, Home's stages ahead) and fill (status icons, earned badges, the stage you're on), plus
 // light for Path's two pictures (PathMap). Another weight would draw nothing: add it here first.
+// The curriculum's lesson icons, and Home's tiles and what's coming up, are only ever drawn in
+// duotone, so an icon that only those files import goes without its fill (two thirds of them).
+// Before drawing one of theirs filled, take its file out of DUOTONE_ONLY.
 const LIGHT = new Set(['BookOpenUser', 'ChatsCircle'])
+const DUOTONE_ONLY =
+  /^(?:data[\\/](?:chapters[\\/][\w-]+|lessons)\.ts|components[\\/]home[\\/](?:HomeTiles|Upcoming)\.tsx)$/
 function phosphorWeights(): Plugin {
+  const filled = new Set<string>()
+  let src = 'src'
   return {
     name: 'phosphor-weights',
     apply: 'build',
+    configResolved(config) {
+      src = `${config.root}/src`
+    },
+    buildStart() {
+      // The icons some other file imports, which may draw them filled.
+      for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' })) {
+        if (!/\.tsx?$/.test(file) || DUOTONE_ONLY.test(file)) continue
+        const source = readFileSync(`${src}/${file}`, 'utf8')
+        for (const [, names] of source.matchAll(
+          /import\s*\{([^}]*)\}\s*from\s*'@phosphor-icons\/react'/g,
+        ))
+          for (const name of names.split(',')) filled.add(name.trim().split(/\s+/)[0])
+      }
+    },
     transform(code, id) {
       const icon = /@phosphor-icons[\\/]react[\\/]dist[\\/]defs[\\/](\w+)\.es\.js$/.exec(id)?.[1]
       if (!icon) return
-      const keep = ['duotone', 'fill', ...(LIGHT.has(icon) ? ['light'] : [])].map(
-        (w) => new RegExp(`\\n  \\[\\n    "${w}",[\\s\\S]*?\\n  \\]`).exec(code)?.[0],
-      )
+      const fill = filled.has(`${icon}Icon`) || filled.has(icon)
+      const keep = [
+        'duotone',
+        ...(fill ? ['fill'] : []),
+        ...(LIGHT.has(icon) ? ['light'] : []),
+      ].map((w) => new RegExp(`\\n  \\[\\n    "${w}",[\\s\\S]*?\\n  \\]`).exec(code)?.[0])
       const weights = /new Map\(\[[\s\S]*\n\]\)/
       if (keep.some((x) => !x) || !weights.test(code))
         this.error(`${icon}: a weight to keep is missing`)
-      return code.replace(weights, `new Map([${keep.join(',')}\n])`)
+      const map = `new Map([${keep.join(',')}\n])`
+      // Asked for its fill all the same, an icon without one draws its duotone: the wrong
+      // weight, never an empty space.
+      return code.replace(weights, () =>
+        fill ? map : `((m) => m.set("fill", m.get("duotone")))(${map})`,
+      )
     },
   }
 }
@@ -174,19 +203,21 @@ export default defineConfig(({ mode }) => {
               // after it in another, rather than one file per shared piece.
               { name: 'boot', test: (id: string) => boot.has(id), priority: 2 },
               { name: 'login', tags: ['$initial'], priority: 1 },
-              // With the frame, the two small modules its lighter pages (a study session,
+              // With the frame, the small modules its lighter pages (a study session,
               // Applications) share with the question data, so those pages never wait for it:
               // scripts/check-bundle.mjs fails the build if they would.
               {
                 name: 'app',
                 test: (id: string) =>
                   shell.has(id) ||
-                  /src[\\/](?:data[\\/]activity|lib[\\/](?:withLearner|wording))\.ts$/.test(id),
+                  /src[\\/](?:data[\\/]activity|lib[\\/](?:ownerFetch|withLearner|wording))\.ts$/.test(
+                    id,
+                  ),
                 priority: 1,
               },
               {
                 name: 'questionIndex',
-                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:questions|tags)$/,
+                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:index|tags|quick)$/,
               },
             ],
           },

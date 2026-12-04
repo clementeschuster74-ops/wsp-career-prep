@@ -29,9 +29,9 @@ beforeEach(() => {
                 reply: 'Clean answer.',
               }
             : {
-                reply: 'That is another topic.',
+                reply: /shot/.test(body.text) ? 'Of course, go ahead.' : 'That is another topic.',
                 off_topic: /bonus/.test(body.text),
-                wants_retry: /again/.test(body.text),
+                wants_retry: /again|shot/.test(body.text),
               },
       }
     },
@@ -60,4 +60,20 @@ test('a reply is written out only when it is what the coach will say', async () 
     ['chat', false],
     ['chat', false],
   ])
+})
+
+test('a retry request only the AI recognises keeps the words it wrote, then asks the question', async () => {
+  const x = questionByNumber('ACC-5')!
+  const user = userEvent.setup()
+  render(<DrillPanel question={x} startMode="chat" onClose={() => {}} />)
+  const box = screen.getByRole('textbox', { name: 'Message' })
+  await user.type(box, 'Non-cash, the cash went out as capex, and it saves taxes.{Enter}')
+  await screen.findByRole('region', { name: 'Drill result' })
+  // Not one of the app's own retry words, so the reply was asked for as it is written: what was
+  // on screen is not swapped for another line.
+  await user.type(box, 'Can I take another shot?{Enter}')
+  // Followed by the question, in whichever of its wordings this drill asked.
+  expect(await screen.findByText(/^Of course, go ahead\. \S/)).toBeInTheDocument()
+  expect(screen.queryByText(/^Sure\. From the top:/)).not.toBeInTheDocument()
+  expect(asked.at(-1)).toMatchObject({ kind: 'chat', streamed: true })
 })

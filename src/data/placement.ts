@@ -3,17 +3,26 @@ import type { Verdict } from './drill'
 import { conceptsOf } from './focus'
 import type { TestResult } from './planSchema'
 import { lastScore, type DrillRecord, type Placement } from './progress'
-import { chapterOf, questionById, type QuestionEntry as Question } from './questionIndex'
+import {
+  chapterOf,
+  questionById,
+  QUESTION_INFO,
+  type QuestionEntry as Question,
+} from './questionIndex'
 import { yourList } from './relevance'
-import quickNumbers from 'virtual:wsp-data/placement'
+import quick from 'virtual:wsp-data/quick'
 
 // The placement test (docs/CURRENT_STATE.md): about 50 questions from the role's list, one
 // answer each, scored like a drill. Only questions labelled as quick placement items are used:
 // answerable aloud in about 2 minutes and scored on their key points (./placement, one file per
 // question file, keyed by question number).
 
-const QUICK = new Set(quickNumbers)
-const isQuick = (x: Question) => QUICK.has(x.number)
+const QUICK = new Set(
+  Object.entries(QUESTION_INFO).flatMap(([section, questions]) =>
+    questions.filter((_, i) => quick[section][i] === '1').map((x) => x.number),
+  ),
+)
+export const isQuick = (x: Question) => QUICK.has(x.number)
 
 export const TEST_SIZE = 50
 // The countdown on each question: a pace, never a cut-off.
