@@ -14,6 +14,7 @@ import {
   type MockInterview,
 } from './progress'
 import { TOPIC_QUESTIONS } from './questionIndex'
+import { withKeyPoints } from './rubrics'
 import { syllabusFor } from './syllabus'
 import { dayKey } from './activity'
 import type { Goals } from '@/lib/goals'
@@ -52,7 +53,7 @@ function heavy(role: (typeof ROLES)[number], now: number): Goals {
   const drills: ReturnType<typeof currentProgress>['drills'] = {}
   const questions = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c]).slice(0, 900)
   for (const [i, x] of questions.entries()) {
-    const n = (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length || 4
+    const n = (withKeyPoints(x).keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length || 4
     const attempts = [0, 1, 2].map((k) => ({
       at: now - (i * 3 + k) * 3_600_000,
       verdict: 'needs-work' as const,

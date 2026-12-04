@@ -5,6 +5,7 @@ from hashlib import sha256
 from threading import Event
 from unittest.mock import Mock, patch
 import base64
+import gzip
 import json
 import re
 import unittest
@@ -40,6 +41,67 @@ class HeaderTests(unittest.TestCase):
                     self.assertEqual((status, body), (code, b''))
                     for name in (*expected, 'Content-Security-Policy', 'ETag', 'Cache-Control'):
                         self.assertEqual(subsequent[name], headers[name])
+
+    def test_text_files_go_gzip_coded_only_to_a_browser_that_accepts_it(self):
+        original = (server.PROJECT / 'dist/index.html').read_bytes()
+        with gateway() as port:
+            status, plain, body = request(port, '/')
+            self.assertEqual((status, body, plain['Vary']), (200, original, 'Accept-Encoding'))
+            self.assertNotIn('Content-Encoding', plain)
+            for accepted in ('gzip', 'br;q=1.0, GZIP;q=0.8, *;q=0.1'):
+                status, coded, body = request(port, '/', {'Accept-Encoding': accepted})
+                self.assertEqual((status, gzip.decompress(body)), (200, original))
+                self.assertEqual((coded['Content-Encoding'], coded['Vary'], coded['Content-Type'], int(coded['Content-Length'])),
+                                 ('gzip', 'Accept-Encoding', 'text/html', len(body)))
+                self.assertLess(len(body), len(original))
+                # Each coding has its own ETag; every other header (the policies, nosniff, the preload) is the same.
+                self.assertEqual(coded['ETag'], plain['ETag'][:-1] + '-gzip"')
+                differs = {'ETag', 'Content-Length', 'Content-Encoding', 'Date', 'X-Request-Id'}
+                self.assertEqual(*({k: v for k, v in headers.items() if k not in differs} for headers in (coded, plain)))
+            for headers, expected in [({'If-None-Match': coded['ETag']}, 304), ({'If-None-Match': plain['ETag']}, 200)]:
+                self.assertEqual(request(port, '/', {'Accept-Encoding': 'gzip', **headers})[0], expected)
+            status, head, body = request(port, '/', {'Accept-Encoding': 'gzip'}, 'HEAD')
+            self.assertEqual((status, body, head['Content-Length']), (200, b'', coded['Content-Length']))
+            for refused in ('identity', 'gzip;q=0', 'gzip; q=0.0', 'gzip; q=0.0;x=1', 'br', ''):
+                self.assertEqual(request(port, '/', {'Accept-Encoding': refused})[2], original, refused)
+            # The Coach page keeps the policy read from its uncoded source; an image is never coded.
+            status, coach, body = request(port, '/coach/', {'Accept-Encoding': 'gzip'})
+            self.assertEqual(gzip.decompress(body), (server.PROJECT / 'coach/index.html').read_bytes())
+            self.assertIn("frame-ancestors 'self'", coach['Content-Security-Policy'])
+            image = request(port, '/favicon.png', {'Accept-Encoding': 'gzip'})[1]
+            self.assertNotIn('Content-Encoding', image)
+            self.assertNotIn('Vary', image)
+
+    def test_gzip_copy_follows_the_file_and_falls_back_to_the_file_itself(self):
+        with TemporaryDirectory() as root:
+            file = Path(root, 'page.js')
+            cache = Path(root, 'cache')
+            cache.mkdir(mode=0o700)
+            replace = server.os.replace
+
+            def whole_then_named(partial, copy):  # Another request may read the copy from its naming on.
+                self.assertEqual(gzip.decompress(Path(partial).read_bytes()), file.read_bytes())
+                replace(partial, copy)
+
+            # A rewritten file gets a new copy, and the copy of what it was goes.
+            with patch.object(server.GZIP_DIR, 'name', str(cache)), patch.object(server.os, 'replace', whole_then_named):
+                for text in (b'a' * 5000, b'b' * 6000):
+                    file.write_bytes(text)
+                    with file.open('rb') as source, server.gzip_copy(source) as copy:
+                        self.assertEqual((gzip.decompress(copy.read()), source.tell()), (text, 0))
+                    self.assertEqual(len(list(cache.iterdir())), 1)
+            file.write_bytes(b'tiny')
+            with file.open('rb') as source:
+                self.assertIsNone(server.gzip_copy(source))
+            file.write_bytes(b'a' * 5000)
+            # A cache folder that is gone, or one another account could write to, is not used.
+            folder = Path(root, 'missing')
+            with file.open('rb') as source, patch.object(server.GZIP_DIR, 'name', str(folder)):
+                self.assertIsNone(server.gzip_copy(source))
+                folder.mkdir()
+                folder.chmod(0o777)
+                self.assertIsNone(server.gzip_copy(source))
+                self.assertEqual(source.read(), b'a' * 5000)
 
     @unittest.skipUnless((server.PROJECT / 'WSP Interview Prep.html').is_file(), 'needs `npm run build:single`')
     def test_standalone_page_is_one_inline_script_so_its_policy_only_reports(self):

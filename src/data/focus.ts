@@ -35,8 +35,7 @@ for (const [path, file] of Object.entries(files)) {
   if (!topic) continue
   // Sessions that actually teach a concept (it's in their syllabus) come first, so "Learn it"
   // opens the session built for it rather than one that only touches on it.
-  const teaches = (lesson: string, id: string) =>
-    !!file.syllabus?.[lesson]?.some((i) => i.concept === id)
+  const teaches = (lesson: string, id: string) => !!file.syllabus?.[lesson]?.includes(id)
   for (const c of file.concepts) {
     const taught = Object.keys(file.syllabus ?? {}).filter((l) => teaches(l, c.id))
     const lessons = [...new Set([...taught, ...c.lessons])]

@@ -7,6 +7,7 @@ import {
   type MockInterview,
 } from './progress'
 import type { QuestionInfo as Question } from './questionMeta'
+import { withKeyPoints } from './rubrics'
 import { yourList } from './relevance'
 import { syllabusFor } from './syllabus'
 import { midSentence } from '@/lib/utils'
@@ -29,7 +30,7 @@ const DAY = 24 * 60 * 60 * 1000
 
 // A drill's key point results that score `score` out of 10 on this question.
 function pointsFor(x: Question, score: number): PointResult[] {
-  const n = (x.keyPoints ?? []).filter((p) => !isWatchOut(p)).length || 4
+  const n = (withKeyPoints(x).keyPoints ?? []).filter((p) => !isWatchOut(p)).length || 4
   const hits = Math.round((score / 10) * n)
   return Array.from({ length: n }, (_, i) => (i < hits ? 'hit' : 'missed'))
 }

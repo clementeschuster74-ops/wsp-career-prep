@@ -1,7 +1,8 @@
 import { sessionTurn } from '../server/session.ts'
 import type { Turn } from '../server/deepseek.ts'
 import { findLesson } from '@/data/sessions'
-import { conceptItem, syllabusFor, type SessionStatus, type SyllabusItem } from '@/data/syllabus'
+import { conceptItem, syllabusWithGoals as syllabusFor } from '@/data/goals'
+import type { SessionStatus, SyllabusItem } from '@/data/syllabus'
 import {
   judge,
   majors,
