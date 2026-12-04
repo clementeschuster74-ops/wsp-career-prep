@@ -21,7 +21,9 @@ import { workspaceOrigin } from './workspace'
 export const COACH_PAGE = '/coach/?view=coach'
 async function download(url: string) {
   const slow = Date.now() + 4000
-  const reader = (await fetch(url)).body!.getReader()
+  const response = await fetch(url)
+  if (!response.ok) return // the workspace is not serving it: nothing to start
+  const reader = response.body!.getReader()
   for (let bytes = 0; ;) {
     const { done, value } = await reader.read()
     if (done) return true
