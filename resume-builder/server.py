@@ -51,7 +51,8 @@ MAIN_CSP = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwM
 
 # Content-hashed bundles (Vite's /assets/name-<hash>.js, SuperDoc's chunks) never change under a name;
 # images and fonts may be a day old; code and HTML revalidate on every load, so a deploy is never mixed.
-HASHED_ASSET = re.compile(r'/(?:assets|resume-builder/assets/superdoc)/(?:.*/)?[^/]*-[\w-]{8}\.(?:js|css|woff2)')
+HASHED_ASSET = re.compile(r'/(?:assets|resume-builder/assets/superdoc)/(?:.*/)?[^/]*-[\w-]{8}\.(?:js|css|woff2)'
+                          r'|/coach/files/[0-9a-f]{16}\.(?:woff2|png)')
 STATIC_CACHE = 'private, max-age=86400'
 
 
