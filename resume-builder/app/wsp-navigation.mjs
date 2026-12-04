@@ -12,6 +12,13 @@ export function installWorkspaceNavigation({
   let pending = Promise.resolve()
   let returnToLibrary = true
   const currentView = () => (document.body.dataset.appSection === 'crm' ? 'networking' : 'resume')
+  // The editor measures itself when the frame changes size, and what it measures while Networking
+  // covers it is wrong. So it measures again on the way back, but only then: measuring (the
+  // paper's fit, every full line) was a fifth of the switch on a mid-range phone.
+  let resized = false
+  window.addEventListener('resize', () => {
+    if (currentView() === 'networking') resized = true
+  })
   window.addEventListener('wsp-resume-navigate', (event) => {
     const { view, requestId } = event.detail || {}
     if (!['resume', 'networking'].includes(view) || !Number.isSafeInteger(requestId)) return
@@ -39,7 +46,8 @@ export function installWorkspaceNavigation({
           } else {
             crmWorkspace.hide()
             if (returnToLibrary) openResumeLibrary()
-            window.dispatchEvent(new Event('resize'))
+            if (resized) window.dispatchEvent(new Event('resize'))
+            resized = false
           }
         }
       } catch (error) {
