@@ -532,7 +532,11 @@ the ignored `.workspace-runtime/`.
   script, connections only to this origin and `api.openai.com`, no plugins, same-origin frames.
   `test_delivery.py` fails when the theme script's hash stops matching. The standalone
   `WSP Interview Prep.html` is one inline script, so there the policy only reports. The Resume
-  Builder and the Coach keep their own enforced policies.
+  Builder and the Coach keep their own enforced policies. After any change to a policy, to
+  `Permissions-Policy`, or to what a page loads, run `scripts/check-policy.mjs` against a workspace
+  on spare ports: it opens every page and embedded tool in a browser and fails on a violation, a
+  tool that does not open, a font that does not load, or a voice step the policy stops (spoken
+  line, dictation, GPT-Live's browser side). No provider is called.
 - **Memory**: native document PDF rendering once exceeded 512 MiB on the live instance (2026-10-06).
   Only the live workload proves the budget is safe. What keeps it down: Books data is not shipped;
   native exports and the visual Coach share one browser slot (a busy request gets a retry message
