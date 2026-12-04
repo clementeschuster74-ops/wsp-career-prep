@@ -2,7 +2,7 @@ import { PASS, type Milestone, type MilestoneGroup, type MockKind } from './beha
 import { drillSetUrl, setUrl, tierStart } from './drillOrder'
 import { lastScore, type DrillRecord } from './progress'
 import { bandLabel, bandOf, type ScoreBand } from './questionMeta'
-import { questionByNumber, type QuestionInfo as Question } from './questionIndex'
+import { questionByNumber, type QuestionEntry as Question } from './questionIndex'
 import { GOAL_AVERAGE, TOP, type Readiness } from './readiness'
 import { PAGE_PATH } from '@/lib/routes'
 

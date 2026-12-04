@@ -1,5 +1,5 @@
 import answers from 'virtual:wsp-data/answers'
-import { QUESTION_INFO } from './questionIndex'
+import { QUESTION_INFO } from './questionText'
 import { questionCatalog } from './questionCatalog'
 import { loadedQuestions, type Question } from './questionMeta'
 import { ownQuestion } from './progress'

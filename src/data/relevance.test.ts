@@ -2,21 +2,28 @@ import { expect, test } from 'vitest'
 import { ROLES } from './curriculum'
 import { questionByNumber, TOPIC_QUESTIONS } from './questionIndex'
 import { askTierOf, inPrep, tierOf, yourList, yourListFlat } from './relevance'
-import files from 'virtual:wsp-data/tiers'
+import ratings from 'virtual:wsp-data/tiers'
 import { questionsUrl, readQuestionView } from '@/lib/routes'
 
 const all = Object.values(TOPIC_QUESTIONS).flat()
-const rated = Object.assign({}, ...Object.values(files)) as Record<
-  string,
-  { tiers: Record<string, string> }
->
+// The source: one file per topic, each question's rating per role by its number.
+const rated: Record<string, { tiers: Record<string, string> }> = Object.assign(
+  {},
+  ...Object.values(import.meta.glob('./askTiers/*.json', { eager: true, import: 'default' })),
+)
 
-test('every question is rated for all 6 roles', () => {
+test('every question is rated for all 6 roles, and keeps the rating its file gives it', () => {
   expect(ROLES).toHaveLength(6)
+  expect(ratings.roles).toEqual(ROLES)
   expect(all).toHaveLength(1852)
+  expect(Object.keys(rated).sort()).toEqual(all.map((x) => x.number).sort())
   for (const x of all)
-    for (const r of ROLES)
+    for (const r of ROLES) {
       expect(['always', 'usually', 'sometimes', 'never']).toContain(rated[x.number]?.tiers[r])
+      expect(askTierOf(r, x)).toBe(rated[x.number].tiers[r])
+    }
+  // The student's own questions aren't rated.
+  expect(askTierOf('Investment Banking', { ...all[0], number: 'MY-1' })).toBe('never')
   // The opening accounting question is always asked for Investment Banking
   expect(askTierOf('Investment Banking', questionByNumber('ACC-1')!)).toBe('always')
 })

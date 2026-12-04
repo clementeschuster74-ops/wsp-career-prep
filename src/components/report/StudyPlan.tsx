@@ -22,6 +22,7 @@ import { useRole } from '@/lib/role'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, PLAN_PATH, TEST_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { useWording } from '@/lib/wording'
 
 // The study plan on Home, in This week until the week's items are there: the way in to the
 // placement test, the plan being built, or out of date; the whole plan is in a dialog (at
@@ -260,6 +261,9 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
 // One item of the week: a study session, a question or a mock interview, ticked once done.
 function PlanRow({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
   const x = item.kind === 'question' ? questionByNumber(item.id) : null
+  // Home opens without the questions' wording: a row shown before it arrives (its number, for
+  // that moment) is drawn again with its question.
+  useWording()
   return (
     <button
       type="button"

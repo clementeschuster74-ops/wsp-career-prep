@@ -3,7 +3,7 @@ import type { Verdict } from './drill'
 import { conceptsOf } from './focus'
 import type { TestResult } from './planSchema'
 import { lastScore, type DrillRecord, type Placement } from './progress'
-import { chapterOf, questionById, type QuestionInfo as Question } from './questionIndex'
+import { chapterOf, questionById, type QuestionEntry as Question } from './questionIndex'
 import { yourList } from './relevance'
 import quickNumbers from 'virtual:wsp-data/placement'
 

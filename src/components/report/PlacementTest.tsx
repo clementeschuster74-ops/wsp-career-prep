@@ -31,7 +31,12 @@ import {
   useProgress,
   type Placement,
 } from '@/data/progress'
-import { chapterOf, questionById, type QuestionInfo as Question } from '@/data/questionIndex'
+import {
+  chapterOf,
+  questionById,
+  withText,
+  type QuestionInfo as Question,
+} from '@/data/questionText'
 import { withKeyPoints } from '@/data/rubrics'
 import { TIER_LABEL } from '@/data/questionMeta'
 import { tierOf } from '@/data/relevance'
@@ -289,7 +294,7 @@ function Ask({
   role: Role
   onAnswer: (x: Question, answer: string | null) => void
 }) {
-  const x = item.question
+  const x = withText(item.question)
   const id = useId()
   const [text, setText] = useState('')
   const [left, setLeft] = useState(SECONDS_PER_QUESTION)
@@ -529,7 +534,8 @@ function Results({ test }: { test: Placement }) {
         <ul className="mt-2 divide-y divide-card-border border-y border-card-border">
           {items
             .filter((i) => i.result)
-            .map(({ question: x, result }) => {
+            .map(({ question, result }) => {
+              const x = withText(question)
               const { label, Icon } = RESULT[result!]
               return (
                 <li key={x.id}>

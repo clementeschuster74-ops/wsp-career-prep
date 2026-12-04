@@ -1,7 +1,7 @@
 import { CHAPTERS, type Chapter } from './curriculum'
 import type { PointResult } from './drill'
 import type { Attempt, DrillRecord } from './progress'
-import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
+import { QUESTION_INFO, TOPIC_QUESTIONS, type QuestionEntry as Question } from './questionIndex'
 import { syllabusFor } from './syllabus'
 
 // Focus Areas: what to work on, worked out from drill results.
@@ -13,7 +13,7 @@ import { syllabusFor } from './syllabus'
 
 export type Concept = { id: string; title: string; lessons: string[]; topic: Chapter }
 import files from 'virtual:wsp-data/concepts'
-import TAGS from 'virtual:wsp-data/tags'
+import tagged from 'virtual:wsp-data/tags'
 
 // Files are named by topic, e.g. accounting.json for Accounting.
 const TOPIC_FILE: Record<string, Chapter> = {
@@ -44,7 +44,14 @@ for (const [path, file] of Object.entries(files)) {
 }
 
 // The concept each scored key point tests (in order). Every question is tagged.
-export const conceptsOf = (x: Question) => TAGS[x.number] ?? []
+const TAGS = new Map(
+  Object.entries(QUESTION_INFO).flatMap(([section, questions]) =>
+    questions.map(
+      (x, i) => [x.number, tagged.tags[section][i].map((at) => tagged.ids[at])] as const,
+    ),
+  ),
+)
+export const conceptsOf = (x: Question) => TAGS.get(x.number) ?? []
 
 const ALL = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
 // Every question that tests a concept, in the topic's usual order.

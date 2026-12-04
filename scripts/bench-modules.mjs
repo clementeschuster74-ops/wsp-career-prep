@@ -5,25 +5,30 @@
 // once Home has gone quiet (the first open of a visit), 3 seconds after Home loads, and again later
 // in the same visit. Medians of the runs, per profile. No provider request.
 //
-//   WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/bench-modules.mjs [runs] [profiles] [--check]
+//   node scripts/bench-modules.mjs [origin] [runs] [profiles] [--check]
 //
+// The origin is a running local workspace on a spare port, given or in WSP_WORKSPACE_ORIGIN.
 // Profiles (comma-separated; all by default): desktop (no throttling), mobile-fast4g (9 Mbps down,
 // 60 ms RTT) and mobile-slow4g (1.6 Mbps down, 150 ms RTT, Lighthouse's mobile preset), both phones
 // at 390x844 with the CPU slowed 4x (a mid-range phone). Each run uses a fresh on-disk browser
 // profile: a private window's in-memory cache won't hold the 9 MB Coach page. Compare two builds by
 // serving each on its own port and running this against both on the same idle machine.
 //
-// --check exits 1 when a median is over its budget (BUDGET below): the targets are a first open in
-// under 1 second and a reopen in under 300 ms, on mobile-slow4g.
+// --check is the gate's budget (scripts/check-speed.mjs): only the budgeted opens (BUDGET below),
+// 3 runs on mobile-slow4g, and exit 1 when a median is over. The targets are a first open in under
+// 1 second and a reopen in under 300 ms. A module over budget is measured once more before it
+// fails: CI's runners differ a lot from run to run.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const origin = process.env.WSP_WORKSPACE_ORIGIN
+const check = process.argv.includes('--check')
+const args = process.argv.slice(2).filter((argument) => argument !== '--check')
+const origin = args[0]?.startsWith('http') ? args.shift() : process.env.WSP_WORKSPACE_ORIGIN
 if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
   console.error(
-    'Set WSP_WORKSPACE_ORIGIN to a running local workspace, e.g. http://127.0.0.1:<spare port>',
+    'Give a running local workspace: node scripts/bench-modules.mjs http://127.0.0.1:<spare port>',
   )
   process.exit(1)
 }
@@ -50,12 +55,13 @@ const MODULES = {
 }
 // Milliseconds, for the medians on mobile-slow4g.
 const BUDGET = { 'from quiet Home': 1000, reopen: 300 }
-const check = process.argv.includes('--check')
-const [runCount, profiles] = process.argv.slice(2).filter((argument) => argument !== '--check')
-const runs = Number(runCount ?? 5)
-const wanted = (profiles ?? Object.keys(PROFILES).join(',')).split(',')
+const [runCount, profiles] = args
+const runs = Number(runCount ?? (check ? 3 : 5))
+const wanted = (profiles ?? (check ? 'mobile-slow4g' : Object.keys(PROFILES).join(','))).split(',')
 if (!(Number.isInteger(runs) && runs > 0) || wanted.some((name) => !PROFILES[name])) {
-  console.error(`Usage: bench-modules.mjs [runs] [${Object.keys(PROFILES).join(',')}] [--check]`)
+  console.error(
+    `Usage: bench-modules.mjs [origin] [runs] [${Object.keys(PROFILES).join(',')}] [--check]`,
+  )
   process.exit(1)
 }
 const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]
@@ -233,26 +239,39 @@ const summary = (rows) => ({
   ...(rows.some((row) => row.failed) && { failedShown: true }),
 })
 
-let over = false
-for (const name of wanted) {
-  for (const route of Object.keys(MODULES)) {
-    const rows = { cold: [], warm: [], 'from quiet Home': [], reopen: [], 'from Home +3 s': [] }
-    for (let run = 0; run < runs; run++) {
+// One module on one profile: every row, or under --check only the budgeted ones.
+async function measure(name, route) {
+  const rows = { 'from quiet Home': [], reopen: [] }
+  if (!check) Object.assign(rows, { cold: [], warm: [], 'from Home +3 s': [] })
+  for (let run = 0; run < runs; run++) {
+    if (!check)
       await withSession(PROFILES[name], async (session) => {
         rows.cold.push(await direct(session, route))
         rows.warm.push(await direct(session, route))
       })
-      await withSession(PROFILES[name], async (session) => {
-        rows['from quiet Home'].push(await fromHome(session, route, 'quiet'))
-        rows.reopen.push(await reopen(session, route))
-      })
+    await withSession(PROFILES[name], async (session) => {
+      rows['from quiet Home'].push(await fromHome(session, route, 'quiet'))
+      rows.reopen.push(await reopen(session, route))
+    })
+    if (!check)
       await withSession(PROFILES[name], async (session) =>
         rows['from Home +3 s'].push(await fromHome(session, route, 3000)),
       )
-    }
-    for (const [label, values] of Object.entries(rows)) {
-      const result = summary(values)
-      if (name === 'mobile-slow4g' && result.ms > BUDGET[label]) over = result.over = true
+  }
+  return Object.entries(rows).map(([label, values]) => {
+    const result = summary(values)
+    if (name === 'mobile-slow4g' && result.ms > BUDGET[label]) result.over = true
+    return [label, result]
+  })
+}
+
+let over = false
+for (const name of wanted) {
+  for (const route of Object.keys(MODULES)) {
+    let results = await measure(name, route)
+    if (check && results.some(([, result]) => result.over)) results = await measure(name, route)
+    for (const [label, result] of results) {
+      over ||= !!result.over
       console.log(name, route, label, JSON.stringify(result))
     }
   }

@@ -2,7 +2,7 @@ import { CHAPTER_SHORT, chaptersFor, type Chapter, type Role } from './curriculu
 import { setQuestions as storySetQuestions, type QuestionSet } from './behavioral'
 import { lastScore, type DrillRecord } from './progress'
 import { chapterOf, questionByNumber, questionsByIds, TOPIC_QUESTIONS } from './questionIndex'
-import type { QuestionInfo as Question } from './questionMeta'
+import type { QuestionEntry as Question } from './questionMeta'
 import { askTierOf, inPrep, TIER_RANK, tierOf } from './relevance'
 import { PAGE_PATH, questionsUrl, type DrillSet, type QuestionView } from '@/lib/routes'
 

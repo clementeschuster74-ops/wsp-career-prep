@@ -205,15 +205,15 @@ Importance flows down from the question's rating (concepts and sessions derive t
 `src/data/relevance.ts`); weakness flows up from drills (`src/data/focus.ts`). All of it is
 in `src/data/`:
 
-| Path                         | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `questions/`, `variants/`    | 1,852 questions in 10 topics and 26 section files (`src/data/questionData.test.ts`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:32-46`). Locked: never edit.                                                                                                                                                                                                                         |
-| `askTiers/`                  | One file per topic, keyed by question number: `{ tiers: { <role>: always \| usually \| sometimes \| never }, why }`. Only `tiers` reaches the browser (`scripts/question-data.mjs:51-59`).                                                                                                                                                                                                                                                                    |
-| `concepts/`                  | Per topic: `concepts` (1,026 in all), `tags` (each question's scored key points mapped to concepts) and `syllabus` (each study session's concept list).                                                                                                                                                                                                                                                                                                       |
-| `chapters/`, `curriculum.ts` | The 107 study sessions in 26 sections; topics, roles and each topic's priority per role, from the Red Book.                                                                                                                                                                                                                                                                                                                                                   |
-| `placement/`                 | Per section, keyed by question number: `{ quick, seconds }`. `quick`: answerable aloud in about 2 minutes and scored on its key points (`src/data/placement.ts:11-13`); `seconds` (30 to 120) is unused. Only the `quick` numbers reach the browser (`scripts/question-data.mjs:60-66`). New questions are labelled by the same rule, which also excludes anything needing paper, Excel or a personal story, with a blind second pass on a random 10% sample. |
-| `progress.ts`                | Everything the student has done, in `localStorage['question-progress']` (version 2): stars, tags, drills, study sessions and conversations, mocks, `placement`, `plan`, notes, own questions, sets, `badges` and `games`. On read, the saved work of the 252 merged questions moves to the question kept.                                                                                                                                                     |
-| `merged.json`                | `{ ids, numbers }`, 252 each: the old ID and number of every merged question and the question it was merged into. Cumulative; a key is never a live ID.                                                                                                                                                                                                                                                                                                       |
+| Path                         | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `questions/`, `variants/`    | 1,852 questions in 10 topics and 26 section files (`src/data/questionData.test.ts`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:30-44`). Locked: never edit.                                                                                                                                                                                                                          |
+| `askTiers/`                  | One file per topic, keyed by question number: `{ tiers: { <role>: always \| usually \| sometimes \| never }, why }`. Only `tiers` reaches the browser (`scripts/question-data.mjs:74-94`).                                                                                                                                                                                                                                                                     |
+| `concepts/`                  | Per topic: `concepts` (1,026 in all), `tags` (each question's scored key points mapped to concepts) and `syllabus` (each study session's concept list).                                                                                                                                                                                                                                                                                                        |
+| `chapters/`, `curriculum.ts` | The 107 study sessions in 26 sections; topics, roles and each topic's priority per role, from the Red Book.                                                                                                                                                                                                                                                                                                                                                    |
+| `placement/`                 | Per section, keyed by question number: `{ quick, seconds }`. `quick`: answerable aloud in about 2 minutes and scored on its key points (`src/data/placement.ts:11-13`); `seconds` (30 to 120) is unused. Only the `quick` numbers reach the browser (`scripts/question-data.mjs:95-101`). New questions are labelled by the same rule, which also excludes anything needing paper, Excel or a personal story, with a blind second pass on a random 10% sample. |
+| `progress.ts`                | Everything the student has done, in `localStorage['question-progress']` (version 2): stars, tags, drills, study sessions and conversations, mocks, `placement`, `plan`, notes, own questions, sets, `badges` and `games`. On read, the saved work of the 252 merged questions moves to the question kept.                                                                                                                                                      |
+| `merged.json`                | `{ ids, numbers }`, 252 each: the old ID and number of every merged question and the question it was merged into. Cumulative; a key is never a live ID.                                                                                                                                                                                                                                                                                                        |
 
 - **A question** (`src/data/questionMeta.ts`) has a permanent number (`ACC-12`), its study
   session(s), the question, an ideal answer written as speech, 3-4 key points (a last "Watch out:"
@@ -500,11 +500,13 @@ faster: they start earlier.
 - **Resume scores**: the adapter draws a library card's score from the saved one for that version
   instead of asking `/api/analyze` (local, no AI) again when the list is redrawn mid-run
   (`resume-builder/embedded.mjs` `scoreLibrary`).
-- **Measure and budget**: `node scripts/bench-modules.mjs [runs] [profiles] [--check]` against a
+- **Measure and budget**: `node scripts/bench-modules.mjs [origin] [runs] [profiles]` against a
   local workspace (see its header) times each module opened directly (cold and warm cache), from
-  Home once Home has gone quiet, 3 seconds after Home loads, and again later in the visit.
-  `--check` exits 1 when a median on the slow 4G phone is over budget: 1 second for the first open
-  from Home, 300 ms for a reopen. Compare builds by serving each on its own port on an idle machine.
+  Home once Home has gone quiet, 3 seconds after Home loads, and again later in the visit. Compare
+  builds by serving each on its own port on an idle machine. With `--check` it measures only the
+  budgeted opens on the slow 4G phone, 3 runs, and exits 1 when a median is over: 1 second for the
+  first open from Home, 300 ms for a reopen. The gate runs that (`scripts/check-speed.mjs`), so a
+  change that takes the background start away, or makes opening slow again, fails CI.
 
 Measured 2026-12-04 on the production build in a cloud container: main at `05da0e0` against this
 change, both behind the same local gateway. Median of 5, phone at 390x844 with the CPU slowed 4x on
@@ -533,8 +535,7 @@ finish about 30 s (Coach) and 40 s (Resume Builder) after Home loads.
 What remains: a module opened by its address, or before its background start has finished, still
 takes its own start-up (3 to 4 s with its files cached) or its download; Safari and Firefox get no
 background start; switching between the Resume Builder and Networking inside the frame takes 330 to
-430 ms on the phone, inside the packaged app; and the budget check is not in CI yet (it needs the
-whole workspace running).
+430 ms on the phone, inside the packaged app.
 
 ## Repository layout and generated files
 
@@ -606,16 +607,18 @@ the ignored `.workspace-runtime/`.
   visitor's browser. To restore private access, set it to `false` and set both
   `WORKSPACE_USERNAME` and `WORKSPACE_PASSWORD`. Hosted Gmail is disabled.
 - **Workspace login tries**: after thirty wrong passwords from one address (an IPv6 /64) in 10
-  minutes, that address gets 429 `LOGIN_LOCKED` with `Retry-After: 600` until they end, even with
-  the right password (`access` in `resume-builder/server.py`). A request without a password is only
-  asked for one. The trade-offs: everyone behind that address (a campus network) waits with it; the
-  same wrong password sent again (a saved one that is out of date) counts once; the cap slows one
-  address, not a guesser with thousands of them, and once 20,000 addresses hold counts a new one is
-  refused only its wrong tries; a page elsewhere that keeps opening
-  the workspace with made-up passwords can lock its visitor's address; and where every visitor
-  arrives from one proxy address (no `WSP_TRUSTED_PROXY_CIDRS`) there is no cap at all, so set the
-  proxy's range on any host that has one and use a long password. The Apple app shows this 429 as
-  unreachable, not as a wrong sign-in.
+  minutes, new sign-ins from that address get 429 `LOGIN_LOCKED` with `Retry-After: 600` until
+  they end, even with the right password (`access` in `resume-builder/server.py`). A request
+  without a password is only asked for one, and the same wrong password sent again (a saved one
+  that is out of date) counts once. A browser that signed in before the lock carries on: the app
+  page gave it a `wsp_known` cookie, which only this process can make and which still needs the
+  right password. The trade-offs: new sign-ins behind that address (a campus network) wait with
+  it, as does the Apple app, which has no cookie and shows this 429 as unreachable; a page
+  elsewhere that keeps opening the workspace with made-up passwords can lock its visitor's
+  address for new sign-ins; the cap slows one address, not a guesser with thousands of them, and
+  once 20,000 addresses hold counts a new one is refused only its wrong tries; and where every
+  visitor arrives from one proxy address (no `WSP_TRUSTED_PROXY_CIDRS`) there is no cap at all,
+  so set the proxy's range on any host that has one and use a long password.
 - **Content security policy**: the app page's policy is enforced (`MAIN_CSP` in
   `resume-builder/server.py`): scripts only from this origin plus the hashed pre-paint theme
   script, connections only to this origin and `api.openai.com`, no plugins, same-origin frames.
@@ -644,13 +647,25 @@ the ignored `.workspace-runtime/`.
   a time and in parallel, and bytes per reply): `node scripts/bench-backend.mjs <gateway origin>`,
   against a workspace on spare ports with synthetic data, since it posts usage events.
 - **API time budget**: every non-AI route answers in under 150 ms at p95, one request at a time.
-  `scripts/check-api-speed.mjs` (part of `npm run check`) starts the four services on spare ports
+  `scripts/check-speed.mjs` (part of `npm run check`) starts the four services on spare ports
   with a synthetic Applications feed, a throwaway database and the stand-in AI provider, runs the
   benchmark with `--budget 150`, and fails the gate when a route is over. Two routes are over and
   held to their own limits in `scripts/bench-backend.mjs` until fixed: the resume check
   (`/api/analyze`, about 210 ms: it builds the PDF and reads it back, once) and the Word export
   (`/api/docx`, about 160 ms). The command center's summary is not in the gate: its time depends on
   how many events exist.
+- **Loading budgets**: the same check then opens the log-in and Home in headless Chromium as a
+  mid-range phone on slow 4G (1.6 Mbps, 150 ms round trip, CPU 4x slower), five times each, and
+  fails the gate when a median is over its budget in `scripts/measure-load.mjs` (`BUDGETS`): time
+  until the screen is usable, largest paint, layout shift and the compressed JavaScript Home waits
+  for. Each budget is listed beside the product's target (Home usable in 2.0 s on a first visit and
+  0.5 s on a repeat visit, largest paint 1.8 s, layout shift 0.05, 150 kB of JavaScript). A budget
+  is the slowest of GitHub's runners so far plus about 10 to 20% (their times differ by up to two
+  thirds between runs, so a row over its budget is measured once more), and only goes down: the
+  change that makes the app faster lowers it, until it is the target. The check uses the Resume runtime's
+  Playwright (`WSP_RESUME_SOURCE`, or a workspace started here once); CI installs it and its
+  Chromium apart from the checkout (`.github/workflows/ci.yml`), and a machine without them skips
+  the loading budgets with a notice.
 - **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
   reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
   Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
@@ -733,6 +748,7 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `WSP_READY_TIMEOUT`                                           | `resume-builder/server.py:233`                                                                                                                                                                                                                                                                 | 15 s (0 to 90)                                                                           | How long an API call waits for its child                                                                                                                                                                                                                         | no                                  |
 | `WSP_DRAIN_TIMEOUT`                                           | `resume-builder/server.py:234`                                                                                                                                                                                                                                                                 | 10 s (0 to 20)                                                                           | Shutdown drain                                                                                                                                                                                                                                                   | no                                  |
 | `WSP_TRUSTED_PROXY_CIDRS`                                     | `resume-builder/server.py:186-187`                                                                                                                                                                                                                                                             | empty                                                                                    | Proxies allowed to vouch for `X-Forwarded-For` (`resume-builder/server.py:148-162`)                                                                                                                                                                              | no                                  |
+| `WSP_BROWSERS_PER_ADDRESS`                                    | `resume-builder/server.py` (`GatewayControls`)                                                                                                                                                                                                                                                 | 3 (1 to 1000)                                                                            | How many browsers' allowance one visitor address may use between its browsers (Limiter caveats, "Per browser")                                                                                                                                                   | no                                  |
 | `AI_MAX_INFLIGHT`                                             | `server/request.ts:82-83`                                                                                                                                                                                                                                                                      | 8                                                                                        | Node API AI calls at once; read per request                                                                                                                                                                                                                      | no                                  |
 | `WSP_INTERNAL_AI_TOKEN`                                       | `resume-builder/server.py:184`; `runtime/resume/job_web_search.py:138`                                                                                                                                                                                                                         | random per start (`scripts/start-workspace.py:99`)                                       | Authenticates the Resume engine's background admission (`resume-builder/server.py:367-388`)                                                                                                                                                                      | yes                                 |
 | `WSP_INTERNAL_GATEWAY_ORIGIN`                                 | `runtime/resume/job_web_search.py:139`                                                                                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:118`)                                 | Where background admission is requested                                                                                                                                                                                                                          | no                                  |
@@ -895,6 +911,29 @@ cap, and where, is R:
   `WSP_MAX_REQUESTS_PER_CLIENT` (6) request slots, and per-address caps on usage events,
   reports and document renders. Without that header everyone shares the proxy's address and only
   the overall caps apply (`resume-builder/server.py`, `client_ip`/`client_key`). R
+- **Per browser.** Students often share one address (a campus network, or a host's proxy), so
+  where the workspace is hosted the app page gives each browser a random cookie, `wsp_visitor`,
+  and AI calls (`AI_IP_CALLS_PER_10MIN`, `AI_IP_DAILY_UNITS`), document renders and job-board
+  refreshes are counted by it: each browser has its own allowance. Anyone can make a cookie up, so
+  an address also has a pool for all its browsers together: `WSP_BROWSERS_PER_ADDRESS` (3)
+  browsers' worth, and never more than half of everyone's (the day's budget, the overall renders
+  and refreshes). A workspace for one class behind one address sets it to the size of the class
+  and raises `AI_DAILY_BUDGET` to match, since the class still ends at half of that; with the
+  defaults one address can spend 500 of the day's 1,000 units (300 before browsers were counted).
+  A browser is counted by itself while the tables have room (4,096 browsers at once, more than
+  the default day's budget can admit); past that it shares its address's allowance.
+  Every limit is checked before any is counted, so a browser that keeps asking after its own
+  allowance ends costs nobody else a turn. Behind a proxy whose address everyone shares (no
+  `WSP_TRUSTED_PROXY_CIDRS`) the pool is ten browsers' worth of AI calls for everyone and the
+  day's budget is the only cap on units, so name the proxy's range on any host that has one, and
+  let nothing reach the gateway's port except that proxy. A browser without the cookie (the Apple
+  app) shares one allowance with the others at its address, as before. The cookie names nobody,
+  ends with the browser session and is never stored or logged by the gateway. A second one,
+  `wsp_known`, marks a browser that has signed in with the right workspace password: when wrong
+  passwords lock its address, it carries on and only new sign-ins wait. Still shared by design:
+  the day's AI budget, four AI calls at once, 16 requests at once, six request slots and three
+  Resume coach runs per address, and the address caps on usage events and reports. Checked by
+  `test_gateway_controls.py`. V
 - **Classified by exact path.** Paid routes are matched on the decoded path, so `/api/` and
   `/coach-api/` paths with `;` parameters get 404 (`resume-builder/server.py:635-636`): the Resume
   engine ignores such parameters (`runtime/resume/server.py:469`) and they would otherwise skip
@@ -989,14 +1028,18 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
   Screenshots go to `output/mobile/`.
 - Speed: `node scripts/measure-load.mjs http://127.0.0.1:<port>` times how the app opens (the
-  log-in, Home for a returning student, a link straight to Questions) and responds (opening pages,
-  switching topics, searching) on a desktop, a slow 4G phone and a slow 3G phone, as medians over
-  cold-cache runs. To compare two builds, run it against each on the same idle machine. The
-  gateway sends text files gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the
-  numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in,
-  the app's frame or Home need grow more than 5% (`scripts/check-bundle.mjs`).
-- Module speed: `node scripts/bench-modules.mjs 5 mobile-slow4g --check` times how the Coach, Resume
-  Builder and Networking open and fails over budget (see "Module loading"); about 35 minutes.
+  log-in, Home on a first and a repeat visit, a link straight to Questions) and responds (taps,
+  each key of a search, scrolling and the menu's animation in frames per second) on a slow 4G
+  phone, and with `--profiles 4g,desktop,3g` on a desktop and a slow 3G phone too, as medians over
+  cold-cache runs. To compare two builds, run it against each on the same idle machine, in
+  alternation: single medians of five differ by up to a quarter between runs. `--check` holds the
+  build to the loading budgets (see Loading budgets above). The gateway sends text files
+  gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the numbers hold without a
+  compressing proxy in front. `npm run build` fails if the files the log-in, the app's frame or
+  Home need grow more than 5% (`scripts/check-bundle.mjs`).
+- Module speed: `node scripts/bench-modules.mjs` times how the Coach, Resume Builder and Networking
+  open (see "Module loading"; all rows, 5 runs, about 35 minutes). `--check` measures only the
+  budgeted rows, 3 runs, and fails over budget; the gate runs it (`scripts/check-speed.mjs`).
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions

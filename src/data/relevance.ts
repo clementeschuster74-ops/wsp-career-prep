@@ -1,9 +1,9 @@
 import { chaptersFor, type Chapter, type Role } from './curriculum'
 import { conceptsOf } from './focus'
 import type { ListTier } from './questionMeta'
-import { TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
+import { QUESTION_INFO, TOPIC_QUESTIONS, type QuestionEntry as Question } from './questionIndex'
 import { syllabusFor } from './syllabus'
-import files from 'virtual:wsp-data/tiers'
+import ratings from 'virtual:wsp-data/tiers'
 
 // What matters for a role, in one place (docs/CURRENT_STATE.md). Every question is rated per
 // role by how often it's asked: always, usually, sometimes or never (./askTiers, one file per topic
@@ -15,14 +15,18 @@ export type AskTier = ListTier | 'never'
 // A question's tier for the role, or other when it's never asked or isn't rated.
 export type Tier = ListTier | 'other'
 
-const BY_NUMBER: Record<string, { tiers: Record<Role, AskTier> }> = Object.assign(
-  {},
-  ...Object.values(files),
+// Each question's ratings as they're stored: a letter per role, in the roles' order.
+const LETTERS = new Map(
+  Object.entries(QUESTION_INFO).flatMap(([section, questions]) =>
+    questions.map((x, i) => [x.number, ratings.tiers[section][i]] as const),
+  ),
 )
+const COLUMN = new Map(ratings.roles.map((role, i) => [role, i]))
+const RATING: Record<string, AskTier> = { a: 'always', u: 'usually', s: 'sometimes', n: 'never' }
 
 // A question's rating for the role. The student's own questions aren't rated.
 export const askTierOf = (role: Role, x: Question): AskTier =>
-  BY_NUMBER[x.number]?.tiers[role] ?? 'never'
+  RATING[LETTERS.get(x.number)?.[COLUMN.get(role) ?? -1] ?? ''] ?? 'never'
 
 export function tierOf(role: Role, x: Question): Tier {
   const t = askTierOf(role, x)

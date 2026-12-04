@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
-import { DEFAULT_SETUP, startMock } from '@/data/mock'
+import { DEFAULT_SETUP } from '@/data/mock'
+import { startMock } from '@/data/mockRun'
 import { currentProgress, recordDrill, resetProgress, saveMock } from '@/data/progress'
 import { questionByNumber } from '@/data/questionIndex'
 import { navigate } from '@/lib/router'

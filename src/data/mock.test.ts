@@ -6,17 +6,16 @@ import {
   interviewPool,
   listSetup,
   MAX_COUNT,
-  nextQuestion,
   roundOpening,
   setupLine,
   setupSentence,
   nextTarget,
   pickNext,
   sourceQuestions,
-  startMock,
   topicOf,
   type MockSetup,
 } from './mock'
+import { nextQuestion, startMock } from './mockRun'
 import { questionByNumber, TOPIC_QUESTIONS } from './questions'
 import { tierOf } from './relevance'
 
