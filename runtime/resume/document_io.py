@@ -1653,9 +1653,9 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True, ink: list | None 
             if len(pdf.pages) > 50:
                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
             # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
-            pages = [_pdf_page_text(page) for page in pdf.pages]
-            if ink is not None:
+            if ink is not None:  # before the text is rebuilt: a line the reader can't sort out still leaves the page measured
                 ink.extend((page.height, max((char["bottom"] for char in page.chars), default=None)) for page in pdf.pages)
+            pages = [_pdf_page_text(page) for page in pdf.pages]
             text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join([main for main, _ in pages] + [aside for _, aside in pages if aside]))
     except ImportUploadError:
         raise

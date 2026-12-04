@@ -69,7 +69,7 @@
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "c6def7d9c2daf045a1c3e20452f5580b23a920db178bdc8a5320fbb0714e40f7"
+      "packagedSha256": "ff2794af0b7eb870483f07fc8b5cf5538360d1e32108e46e45ee088db951012d"
     },
     {
       "path": "resume/gmail_service.py",
