@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import App from '@/App'
 import { setLearner } from '@/lib/learner'
 import { setRole } from '@/lib/role'
@@ -26,6 +26,42 @@ const logIn = async (user: ReturnType<typeof userEvent.setup>) => {
 
 // The shared setup saves a role before each test; a new student has none.
 beforeEach(() => localStorage.removeItem('role'))
+
+// The browser's idle moments, counted from before the app's file runs.
+const idle = vi.hoisted(() => (globalThis.requestIdleCallback = vi.fn()))
+
+// First in this file: no welcome screen has been drawn yet.
+test('the screen a visit opens on shows at once, and the app loads its other pages only once it shows', async () => {
+  const user = userEvent.setup()
+  const animate = vi.fn()
+  Object.assign(Element.prototype, { animate })
+  window.matchMedia = () =>
+    ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }) as unknown as MediaQueryList
+  setRole('Investment Banking') // Someone who has been here: the log-in leads straight in.
+  const first = render(
+    <Welcome>
+      <App />
+    </Welcome>,
+  )
+  // No fade on the page's first paint, and nothing but the log-in at work behind it.
+  expect(heading()).toHaveTextContent('Welcome back.')
+  expect(animate).not.toHaveBeenCalled()
+  await new Promise((done) => setTimeout(done, 1100)) // Longer than the app waits once it shows.
+  expect(idle).not.toHaveBeenCalled()
+  await logIn(user)
+  await waitFor(() => expect(idle).toHaveBeenCalledTimes(1), { timeout: 3000 })
+  // A later screen fades in, as each step does.
+  first.unmount()
+  sessionStorage.clear()
+  open()
+  expect(animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], expect.anything())
+  Reflect.deleteProperty(Element.prototype, 'animate')
+  Reflect.deleteProperty(window, 'matchMedia')
+})
 
 test('first open: log-in, name, role, interview date, then Home', async () => {
   const user = userEvent.setup()

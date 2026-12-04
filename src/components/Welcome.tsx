@@ -76,6 +76,7 @@ const change = cn(quietButton, 'min-h-11 px-3 text-[14px]')
 // setup step centered on the plain page under it, its text centered too. The log-in is as tall
 // as what it holds (`center`); a setup step keeps one height, so it stays put as the steps change.
 // Buttons are pills, as everywhere; fields and choices take the 8px corner.
+let opened = false
 function Screen({
   aside,
   center,
@@ -87,8 +88,12 @@ function Screen({
 }) {
   const form = useRef<HTMLDivElement>(null)
   // One calm fade in of the step (none under reduced motion). The bar holds still, so moving
-  // between log-in and setup doesn't blink it.
-  useLayoutEffect(() => play(form.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure'), [])
+  // between log-in and setup doesn't blink it. Not the screen a visit opens on: that one is the
+  // page's first paint, and a fade would only show its words later.
+  useLayoutEffect(() => {
+    if (opened) play(form.current, [{ opacity: 0 }, { opacity: 1 }], 'disclosure')
+    opened = true
+  }, [])
   return (
     <main className="flex min-h-dvh flex-col bg-page">
       <header className="welcome-bar px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-4">

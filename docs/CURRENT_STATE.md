@@ -1167,8 +1167,12 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   budgeted rows, once, and fails over budget; the gate runs it (`scripts/check-speed.mjs`).
 - How the app's files load: the page's one script is `src/boot.ts`, a few kB that waits for
   nothing. A visit that opens on the log-in gets the log-in's file (`src/main.tsx`) and React
-  first, and the app's frame and the landing page behind them. A visit that goes straight in (a
-  reload, a deep link) has boot ask for the frame and the landing page at once, alongside the
+  first, and the app's frame and the landing page behind them. Nothing else loads behind the
+  log-in: the app's other pages, the modules' background start and the service worker begin once
+  the app itself shows (`src/App.tsx`), and the log-in's form is in the page's first paint, with no
+  fade. Lighthouse mobile on the log-in reads performance 99 to 100 and accessibility 100; with
+  the fade, and the rest of the app loading behind the log-in, it read 58. A visit that goes
+  straight in (a reload, a deep link) has boot ask for the frame and the landing page at once, alongside the
   log-in's file and React, and shows its first screen in one step (`src/lib/lazyPage.tsx`).
   The build fails if boot grows past 8,000 bytes gzip, which it would if it imported React.
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
