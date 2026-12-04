@@ -13,11 +13,13 @@ import { workspaceOrigin } from './workspace'
 // an interview with its voice and streamed replies; it waits there for a pause in the student's
 // input; and the modules start one at a time: a tap can only land on one module's start-up.
 //
-// The first step is the Coach's page alone, 3.3 MB compressed, downloaded into the browser's cache
-// where its frame then finds it. A download takes none of the app's thread, so the Coach's start-up
-// begins at a pause of its own, not whenever the download ends. It is also the speed check, in
-// every browser: the page's first megabyte (about 0.3 MB on the wire) not in within four seconds is
-// under about 0.7 Mbps, and the rest is left for when the student opens the Coach.
+// The first step is the Coach's page alone, 2.5 MB as sent (3.3 MB where the build made no Brotli
+// copy), downloaded into the browser's cache where its frame then finds it. A download takes none
+// of the app's thread, so the Coach's start-up begins at a pause of its own, not whenever the
+// download ends. It is also the speed check, in every browser: the page's first megabyte (about a
+// tenth of it) not in within four seconds is a page that would take 40 seconds or more (a link
+// under about 0.5 Mbps, or 0.6 where the page goes gzipped), and the rest is left for when the
+// student opens the Coach.
 export const COACH_PAGE = '/coach/?view=coach'
 async function download(url: string) {
   const slow = Date.now() + 4000

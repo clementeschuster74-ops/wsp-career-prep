@@ -6,7 +6,7 @@ RUN npm ci --include=dev
 COPY . .
 # The demo-progress menu is for reviewing the prototype, not for students.
 ENV VITE_HIDE_DEMO=true
-# Then the Brotli copies of every text file the gateway serves: made here, never while serving.
+# Then the Brotli copies of the app's and the modules' text files: made here, never while serving.
 RUN npm run build && npm run build:single && npm run build:api && node scripts/brotli-copies.mjs
 
 FROM python:3.12-slim-bookworm
