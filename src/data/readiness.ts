@@ -2,7 +2,7 @@ import { MOCKS, milestones, mockProgress } from './behavioral'
 import { technicalChaptersFor, type Role } from './curriculum'
 import { lastScore, type DrillRecord, type Progress } from './progress'
 import { bandOf } from './questionMeta'
-import type { QuestionInfo as Question } from './questionIndex'
+import type { QuestionEntry as Question } from './questionIndex'
 import { yourList, type ListTopic } from './relevance'
 
 // Readiness: how ready the student is for a role, from how they've drilled (Home's level).

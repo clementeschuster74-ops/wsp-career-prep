@@ -1,7 +1,7 @@
 import { mockFinished } from './activity'
 import { BEHAVIORAL_CHAPTER, type Role } from './curriculum'
 import { lastScore, type MockInterview, type Progress } from './progress'
-import { questionByNumber, TOPIC_QUESTIONS } from './questionIndex'
+import { questionByNumber, TOPIC_QUESTIONS, wordingOf } from './questionIndex'
 import { bandOf } from './questionMeta'
 import { askTierOf } from './relevance'
 
@@ -100,7 +100,8 @@ export const setQuestions = (role: Role, set: QuestionSet): string[] =>
   set === 'story' ? storyQuestions(role) : [...STORIES, FOR_ROLE[role].piece.number]
 
 // A question's name as a milestone: the question, without a closing period.
-const nameOf = (number: string) => (questionByNumber(number)?.q ?? number).replace(/\.$/, '')
+const nameOf = (number: string) =>
+  (wordingOf(questionByNumber(number)) ?? number).replace(/\.$/, '')
 
 export function milestones(role: Role, progress: Progress): Milestone[] {
   const { piece } = FOR_ROLE[role]
@@ -108,7 +109,8 @@ export function milestones(role: Role, progress: Progress): Milestone[] {
     id: number,
     group,
     name,
-    detail: `Nail “${questionByNumber(number)?.q ?? ''}”`,
+    // The signature piece is a technical question: named until the wordings load (lib/wording).
+    detail: `Nail “${wordingOf(questionByNumber(number)) ?? name}”`,
     done: nailed(progress, number),
     number,
   })

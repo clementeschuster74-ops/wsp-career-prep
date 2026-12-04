@@ -10,7 +10,6 @@ import {
   average,
   interviewPool,
   lengthLabel,
-  nextQuestion,
   nextTarget,
   outOf,
   pickNext,
@@ -28,6 +27,7 @@ import {
   type Source,
   type Target,
 } from '@/data/mock'
+import { nextQuestion } from '@/data/mockRun'
 import type { DrillRecord, MockInterview } from '@/data/progress'
 import { TOPIC_QUESTIONS } from '@/data/questions'
 

@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { DEFAULT_SETUP, startMock } from '@/data/mock'
+import { DEFAULT_SETUP } from '@/data/mock'
+import { startMock } from '@/data/mockRun'
 import { mockById, resetProgress, saveMock } from '@/data/progress'
 import { InterviewRunner } from './InterviewRunner'
 

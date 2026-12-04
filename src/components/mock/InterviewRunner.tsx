@@ -6,7 +6,6 @@ import {
   answerSeconds,
   average,
   INTERVIEWERS,
-  nextQuestion,
   nextTarget,
   outOf,
   roundOpening,
@@ -16,6 +15,7 @@ import {
   type MockSetup,
   type Target,
 } from '@/data/mock'
+import { nextQuestion } from '@/data/mockRun'
 import {
   mockById,
   progressWriteGuard,
@@ -24,7 +24,7 @@ import {
   useProgress,
   type MockInterview,
 } from '@/data/progress'
-import { questionByNumber } from '@/data/questionIndex'
+import { questionByNumber } from '@/data/questionText'
 import { withKeyPoints } from '@/data/rubrics'
 import { MOCK_NAME, PASS, mockKindOf, mockResult } from '@/data/behavioral'
 import type { Role } from '@/data/curriculum'

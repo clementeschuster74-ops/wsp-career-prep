@@ -293,7 +293,7 @@ export function useCatalog() {
   useEffect(() => {
     let live = true
     void Promise.all([
-      import('@/data/questionIndex'),
+      import('@/data/questionText'),
       import('@/data/sessions'),
       import('@/data/syllabus'),
       import('@/data/rubrics'),
