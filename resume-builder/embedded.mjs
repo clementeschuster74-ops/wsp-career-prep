@@ -139,9 +139,9 @@ if (libraryGrid) {
   scoreLibrary()
 }
 
-const parentOrigin = document.referrer ? new URL(document.referrer).origin : null
-const allowedOrigins = new Set([location.origin, 'http://127.0.0.1:5188', 'null'])
-const targetOrigin = parentOrigin && parentOrigin !== 'null' ? parentOrigin : '*'
+// The app frames this page from its own origin only (the gateway sends frame-ancestors 'self'), so
+// messages are taken from, and sent to, that origin alone.
+const targetOrigin = location.origin
 let ready = false
 let pendingNavigation = null
 let observedView = 'resume'
@@ -193,12 +193,7 @@ voiceModeObserver.observe(voicePanel, { attributes: true, attributeFilter: ['hid
 synchronizeVoiceMode()
 
 window.addEventListener('message', (event) => {
-  if (
-    event.source !== parent ||
-    !allowedOrigins.has(event.origin) ||
-    (parentOrigin && event.origin !== parentOrigin)
-  )
-    return
+  if (event.source !== parent || event.origin !== location.origin) return
   if (event.data?.type === 'wsp-theme') applyTheme(event.data.theme)
   if (event.data?.type === 'wsp-workspace-active' && event.data.active === false)
     window.dispatchEvent(new Event('wsp-workspace-inactive'))

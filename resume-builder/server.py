@@ -40,8 +40,10 @@ BODY_RATE = 128 * 1024  # bytes per second a request body must keep up after BOD
 UPLOAD_SECONDS = 300  # seconds each visitor address may hold the large-upload slot (body read plus upstream call) per 10 minutes
 RESUME_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 
-# The exact pre-paint theme script in index.html; test_delivery verifies the built bytes.
-MAIN_CSP_REPORT_ONLY = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwMiXsVcrrHllF/GkLRXqyrk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.openai.com; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"
+# The app page's policy, enforced: its scripts run only from this origin, plus the exact pre-paint theme
+# script in index.html (test_delivery verifies the built bytes), so injected markup can't run code or send
+# the student's saved work elsewhere. The standalone file is one inline script, so there it only reports.
+MAIN_CSP = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwMiXsVcrrHllF/GkLRXqyrk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.openai.com; media-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"
 
 
 # Content-hashed bundles (Vite's /assets/name-<hash>.js, SuperDoc's chunks) never change under a name;
@@ -204,19 +206,31 @@ def body_limit(path):
 
 def trusted_ip(peer, forwarded, networks):
     def address(value):
-        parsed = ipaddress.ip_address(value.strip())
+        value = value.strip()
+        if value.startswith('['):  # Some proxies add the port: [2001:db8::1]:51234 or 203.0.113.7:51234.
+            value = value[1:].partition(']')[0]
+        elif value.count(':') == 1:
+            value = value.partition(':')[0]
+        parsed = ipaddress.ip_address(value)
         return parsed.ipv4_mapped if isinstance(parsed, ipaddress.IPv6Address) and parsed.ipv4_mapped else parsed
-    remote = address(peer)
-    if not forwarded or len(forwarded) > 2048 or not any(remote in network for network in networks):
-        return str(remote)
-    try:
-        chain = [address(value) for value in forwarded.split(',')]
-    except ValueError:
-        return str(remote)
-    # Only configured immediate proxies can vouch for the rightmost untrusted hop.
-    while chain and any(remote in network for network in networks):
-        remote = chain.pop()
+    peer = remote = address(peer)
+    # Only configured immediate proxies can vouch for the rightmost untrusted hop. Hops are read from the
+    # right and no further than that one: the visitor writes the entries before it, so junk or bulk there
+    # must not make them look like the proxy, which no per-address limit counts.
+    hops = forwarded.rsplit(',', 16)[-16:] if forwarded else []
+    while hops and any(remote in network for network in networks):
+        try:
+            remote = address(hops.pop())
+        except ValueError:
+            return str(peer)
     return str(remote)
+
+
+def address_block(value):
+    """The unit the per-address limits count: one IPv6 visitor usually holds a whole /64 and could take a
+    fresh address per request."""
+    ip = ipaddress.ip_address(value)
+    return str(ipaddress.ip_network(f'{ip}/64', strict=False)) if ip.version == 6 else str(ip)
 
 
 def setting(environment, name, default, *, minimum=1, maximum=1000000):
@@ -330,6 +344,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
             print('WSP_OWNER_PASSWORD is shorter than 15 characters, so the command center sign-in is off.', flush=True)
             self.owner_password = ''
         self.windows = {}  # kind -> {key: (10-minute window start, count)}, for limited().
+        self.wrong_passwords = {}  # Visitor address -> digest of the last wrong workspace password it sent.
         self.signed_out = {}  # Owner session cookie -> its expiry: signing out ends that session here too.
         self.draining = Event()
         self.active = Condition()
@@ -555,8 +570,6 @@ class Handler(BaseHTTPRequestHandler):
                 and (self.headers.get('Sec-Fetch-Site') != 'cross-site' or public_navigation))
 
     def authenticated(self):
-        if not self.server.credentials or (self.command == 'GET' and self.path == '/healthz'):
-            return True
         authorization = self.headers.get('Authorization', '')
         if len(self.headers.get_all('Authorization', [])) != 1 or len(authorization) > 8192:
             return False
@@ -566,6 +579,33 @@ class Handler(BaseHTTPRequestHandler):
             return hmac.compare_digest(sha256(supplied).digest(), sha256(self.server.credentials).digest())
         except (binascii.Error, ValueError):
             return False
+
+    def access(self):
+        """200, 401 (ask for the workspace password) or 429: after thirty wrong passwords from one address in
+        10 minutes, that address is refused until they end, a right guess too, so guessing goes nowhere. A
+        request without a password is only asked for one and never counts. Everyone behind that address
+        waits with it, and nobody elsewhere does; where every visitor arrives from one proxy address there
+        is no cap (address_limited), since one person's wrong tries would lock all of them out."""
+        if not self.server.credentials or (self.command == 'GET' and self.path == '/healthz'):
+            return 200
+        if not self.headers.get_all('Authorization'):
+            return 401
+        right = self.authenticated()
+        weight = 0
+        if not right:
+            # The same wrong password again tells a guesser nothing, and it is what a saved one that is out
+            # of date looks like on every request: it counts once.
+            key, tried = self.client_key(), sha256(','.join(self.headers.get_all('Authorization')).encode()).digest()
+            with self.server.controls.lock:
+                last = self.server.wrong_passwords
+                weight = int(last.get(key) != tried)
+                if key not in last and len(last) >= 20000:
+                    last.clear()  # Forgetting only makes a repeat count once more.
+                last[key] = tried
+        # Checked and counted in one step, so tries sent at the same moment can't slip past the cap.
+        if self.address_limited('workspace-login', 30, weight):
+            return 429
+        return 200 if right else 401
 
     def unchanged(self, tag, mtime):
         # Proxies that compress (Render's Cloudflare) weaken ETags, so match weakly, in a list or *;
@@ -620,8 +660,11 @@ class Handler(BaseHTTPRequestHandler):
         elif content_type == 'text/html':
             if link := question_data_link(self.path):
                 self.send_header('Link', link)
-            self.send_header('Content-Security-Policy', "frame-ancestors 'self'")
-            self.send_header('Content-Security-Policy-Report-Only', MAIN_CSP_REPORT_ONLY)
+            if source and Path(source.name).parent == PROJECT:  # The standalone file; the app page is in dist/.
+                self.send_header('Content-Security-Policy', "frame-ancestors 'self'")
+                self.send_header('Content-Security-Policy-Report-Only', MAIN_CSP)
+            else:
+                self.send_header('Content-Security-Policy', MAIN_CSP + "; frame-ancestors 'self'")
             self.send_header('X-Frame-Options', 'SAMEORIGIN')
             self.send_header('Permissions-Policy', 'microphone=(self)')
             self.send_header('Strict-Transport-Security', 'max-age=31536000')
@@ -778,21 +821,19 @@ class Handler(BaseHTTPRequestHandler):
             values = self.headers.get_all('CF-Connecting-IP', [])
             if len(values) == 1:
                 try:
-                    ip = ipaddress.ip_address(trusted_ip(values[0], '', ()))
+                    return address_block(trusted_ip(values[0], '', ()))
                 except ValueError:
                     pass
-                else:
-                    # One IPv6 visitor usually holds a whole /64 and could take a fresh address per request.
-                    return str(ipaddress.ip_network(f'{ip}/64', strict=False)) if ip.version == 6 else str(ip)
-        forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
-        return trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
+        # Several header lines are one list in order (RFC 9110), so a line the visitor sent ahead of the proxy's counts for nothing.
+        forwarded = ','.join(self.headers.get_all('X-Forwarded-For', []))
+        return address_block(trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies))
 
     def client_key(self):
         """This visitor's own address when hosted, or None when it's only the proxy's (shared by everyone)."""
         if not self.server.public_origin:
             return None
         ip = self.client_ip()
-        return None if ip == trusted_ip(self.client_address[0], '', ()) else ip
+        return None if ip == address_block(trusted_ip(self.client_address[0], '', ())) else ip
 
     def admit(self, weight):
         key = self.client_key()
@@ -930,13 +971,14 @@ class Handler(BaseHTTPRequestHandler):
             windows = self.server.windows.setdefault(kind, {})
             if key not in windows and len(windows) >= 20000:
                 windows = self.server.windows[kind] = {k: v for k, v in windows.items() if moment - v[0] <= 600}
-                if len(windows) >= 20000:
+                if weight and len(windows) >= 20000:
                     return True
             for slot, cap in ((key, each), (None, overall)):
                 start, count = windows.get(slot, (moment, 0))
                 if moment - start > 600:
                     start, count = moment, 0
-                windows[slot] = (start, count + weight)
+                if weight:  # A check alone leaves no record of its key.
+                    windows[slot] = (start, count + weight)
                 if count >= cap:
                     return True
         return False
@@ -967,7 +1009,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.internal_admission()
         if not self.allowed():
             return self.error(403, 'Only this workspace may access the service.')
-        if not self.authenticated():
+        access = self.access()
+        if access == 429:
+            self.retry_after = 600
+            return self.respond(429, json.dumps({'error': {'code': 'LOGIN_LOCKED', 'message': 'Too many wrong passwords from this network. Wait 10 minutes, then try again.'}, 'requestId': self.request_id}).encode())
+        if access == 401:
             return self.respond(401, json.dumps({'error': {'code': 'AUTH_REQUIRED', 'message': 'Sign in to this workspace.'}, 'requestId': self.request_id}).encode(), authenticate=True)
         if any(segment in {'.', '..'} for segment in path.split('/')):
             return self.error(403, 'Invalid asset or endpoint path.')
