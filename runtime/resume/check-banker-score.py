@@ -8,6 +8,7 @@ import pdfplumber
 
 from ats_score import ats_block, ring_score
 from banker_score import ALMOST, NAILED, band, banker_block
+import document_io
 from document_io import audit_with_page_fit
 from resume_core import DEMO_LIBRARY, analyze_resume
 
@@ -108,6 +109,10 @@ pdfplumber.open = lambda *args, **kwargs: opens.append(1) or pdf_open(*args, **k
 assert run(deepcopy(AVERY), layout=True) == laid_out
 pdfplumber.open = pdf_open
 assert len(opens) == 1, len(opens)
+# A page whose text the reader can't rebuild is still measured: the ATS check reports the read, page-fill stays.
+rebuild, read, document_io._pdf_page_text = document_io._pdf_page_text, run.ats, lambda page: 1 / 0
+assert finding(run(deepcopy(AVERY), layout=True), "page-fill")["points"] == 6 and run.ats["checks"][0]["status"] == "fail"
+document_io._pdf_page_text, run.ats = rebuild, read
 # The same page full, with full-line bullets, reaches the 90s; the layout rules keep that rare.
 assert ring_score(run.ats, clean)["score"] >= 90 and 78 <= ring_score(run.ats, laid_out)["score"] <= 85
 
