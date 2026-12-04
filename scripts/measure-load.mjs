@@ -47,12 +47,12 @@ let seed
 // measured, until it is the target. The bytes are the same on every machine and are held exactly.
 // Times in ms, sizes in kB as sent (Brotli where the gateway has a copy, else gzip).
 const BUDGETS = {
-  'log-in, new student': { usable: [1900, 2000], lcp: [2100, 1800] },
+  'log-in, new student': { usable: [1600, 2000], lcp: [1900, 1800] },
   'Home, first visit': {
-    usable: [3200, 2000],
-    lcp: [3200, 1800],
+    usable: [2850, 2000],
+    lcp: [2850, 1800],
     cls: [0.05, 0.05],
-    jsKB: [222, 150],
+    jsKB: [220, 150],
   },
   'Home, repeat visit': { usable: [1100, 500] },
 }
