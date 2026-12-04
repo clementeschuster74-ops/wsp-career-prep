@@ -820,10 +820,11 @@ select {
 .module-workspace[data-loading] > iframe {
   visibility: hidden;
 }
-/* A module starting in the background before it is opened (lib/warmModules): laid out at the size
-   it opens at, so it can measure and paint itself, but never seen, reached or scrolled to. */
-.module-workspace[data-warming],
-.resume-workspace[data-warming] {
+/* A module that isn't open, whether starting in the background (lib/warmModules) or left for
+   another page: laid out at the size it opens at, so it can measure and paint itself and opening
+   it is one frame's work, but never seen, reached or scrolled to. */
+.module-workspace[inert],
+.resume-workspace[inert] {
   position: absolute;
   inset: 0 0 auto;
   margin-inline: 0;

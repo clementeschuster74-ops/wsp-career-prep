@@ -40,10 +40,10 @@ it('keeps the editor mounted between sections, trusts only its own ready message
     window.location.origin,
   )
   expect(screen.getByTitle('Resume Builder workspace')).toBe(reconnected)
-  expect(reconnected.closest('section')).toHaveAttribute('hidden')
+  expect(reconnected.closest('section')).toHaveAttribute('inert') // out of sight and reach (index.css)
   view.rerender(<ResumeBuilder active />)
   expect(screen.getByTitle('Resume Builder workspace')).toBe(reconnected)
-  expect(reconnected.closest('section')).not.toHaveAttribute('hidden')
+  expect(reconnected.closest('section')).not.toHaveAttribute('inert')
 })
 
 it('shows recovery as soon as the editor reports a startup failure', () => {
@@ -197,10 +197,11 @@ it('starts unseen in the background and is shown at once when opened', () => {
   const root = render(<ResumeBuilder active={false} />)
   const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
   const section = frame.closest('section')!
-  // Laid out so its start-up can measure and paint, but out of sight and reach (data-warming).
+  // Laid out, so its start-up can measure and paint and opening it is one frame's work, but out
+  // of sight and reach until then (`inert`, index.css).
   expect(section).not.toHaveAttribute('hidden')
-  expect(section).toHaveAttribute('data-warming')
   expect(section).toHaveAttribute('inert')
+  expect(section).toHaveAttribute('data-warming')
   fireEvent(
     window,
     new MessageEvent('message', {
@@ -209,10 +210,9 @@ it('starts unseen in the background and is shown at once when opened', () => {
       data: { type: 'wsp-resume-ready' },
     }),
   )
-  expect(section).toHaveAttribute('hidden')
+  expect(section).not.toHaveAttribute('data-warming')
   root.rerender(<ResumeBuilder active />)
   expect(screen.getByTitle('Resume Builder workspace')).toBe(frame)
-  expect(section).not.toHaveAttribute('hidden')
   expect(section).not.toHaveAttribute('inert')
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
