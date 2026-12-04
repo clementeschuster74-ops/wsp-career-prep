@@ -93,6 +93,24 @@ async function open(profile) {
   cdp.on('Network.loadingFinished', (event) => {
     if (fetched.has(event.requestId)) net.bytes += event.encodedDataLength
   })
+  // Quiet is 2 seconds with nothing in flight, in any frame. Playwright's own "networkidle" can wait
+  // for good: an error reply the page never reads (/api/plan/next with no AI key) never finishes.
+  const flying = new Set()
+  let last = Date.now()
+  const landed = (request) => {
+    flying.delete(request)
+    last = Date.now()
+  }
+  page.on('request', (request) => {
+    flying.add(request)
+    last = Date.now()
+  })
+  page.on('requestfinished', landed)
+  page.on('requestfailed', landed)
+  page.on('response', (response) => response.status() >= 400 && landed(response.request()))
+  const quiet = async () => {
+    while (flying.size || Date.now() - last < 2000) await page.waitForTimeout(250)
+  }
   const ready = (route) =>
     page
       .waitForFunction((type) => window.__ready[type], READY[route], { timeout: WAIT })
@@ -101,6 +119,7 @@ async function open(profile) {
     page,
     net,
     ready,
+    quiet,
     close: async () => {
       await context.close()
       rmSync(dir, { recursive: true, force: true })
@@ -114,18 +133,15 @@ async function direct(session, route) {
   await session.page.goto(origin + route, { waitUntil: 'commit', timeout: WAIT })
   const ms = Math.round(await session.ready(route))
   const failed = await session.page.evaluate(() => window.__failed)
-  await session.page.waitForLoadState('networkidle', { timeout: WAIT })
+  await session.quiet()
   return { ms, kB: Math.round(session.net.bytes / 1024), failed }
 }
 
 // Opened from Home by the app's own route change, `after` Home went quiet or a few ms past its load.
 async function fromHome(session, route, after) {
   await session.page.goto(`${origin}/home`, { waitUntil: 'load', timeout: WAIT })
-  if (after === 'quiet') {
-    await session.page.waitForLoadState('networkidle', { timeout: WAIT })
-    await session.page.waitForTimeout(1500)
-    await session.page.waitForLoadState('networkidle', { timeout: WAIT })
-  } else await session.page.waitForTimeout(after)
+  if (after === 'quiet') await session.quiet()
+  else await session.page.waitForTimeout(after)
   session.net.bytes = 0
   const start = await session.page.evaluate((path) => {
     const now = performance.now()
