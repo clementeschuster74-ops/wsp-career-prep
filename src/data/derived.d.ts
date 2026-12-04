@@ -1,5 +1,10 @@
 declare module 'virtual:wsp-data/questions' {
-  const value: Record<string, import('./questionMeta').QuestionInfo[]>
+  const value: Record<string, import('./questionMeta').QuestionEntry[]>
+  export default value
+}
+// Each section's wordings, question by question in the questions' order.
+declare module 'virtual:wsp-data/wording' {
+  const value: Record<string, Pick<import('./questionMeta').Question, 'q' | 'variants'>[]>
   export default value
 }
 declare module 'virtual:wsp-data/answers' {
@@ -30,15 +35,16 @@ declare module 'virtual:wsp-data/rubrics' {
   const value: Record<string, (string[] | null)[]>
   export default value
 }
+// The concept each of a question's scored key points tests, as places in `ids`, question by
+// question in the questions' order.
 declare module 'virtual:wsp-data/tags' {
-  const value: Record<string, string[]>
+  const value: { ids: string[]; tags: Record<string, number[][]> }
   export default value
 }
+// How often each question is asked: a letter per role (always, usually, sometimes, never) in
+// `roles`' order, question by question in the questions' order. None: not rated.
 declare module 'virtual:wsp-data/tiers' {
-  const value: Record<
-    string,
-    Record<string, { tiers: Record<import('./curriculum').Role, import('./relevance').AskTier> }>
-  >
+  const value: { roles: import('./curriculum').Role[]; tiers: Record<string, string[]> }
   export default value
 }
 declare module 'virtual:wsp-data/placement' {

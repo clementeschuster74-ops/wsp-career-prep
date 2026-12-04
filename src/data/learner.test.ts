@@ -13,7 +13,7 @@ import {
   resetProgress,
   type MockInterview,
 } from './progress'
-import { TOPIC_QUESTIONS } from './questionIndex'
+import { TOPIC_QUESTIONS } from './questionText'
 import { withKeyPoints } from './rubrics'
 import { syllabusFor } from './syllabus'
 import { dayKey } from './activity'

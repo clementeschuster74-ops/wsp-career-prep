@@ -50,15 +50,23 @@ const project = (kind) => {
   if (!code.startsWith(head) || !code.endsWith(tail)) fail(`unexpected ${kind} module`)
   return JSON.parse(JSON.parse(code.slice(head.length, -tail.length)))
 }
-// The web loads the key points and the answer side apart from the questions; the app bundles whole
-// questions.
+// The web loads the wording, the key points and the answer side apart from the questions; the app
+// bundles whole questions.
 const info = project('questions')
+const wording = project('wording')
 const answers = project('answers')
 const rubrics = project('rubrics')
 const questions = Object.fromEntries(
   Object.entries(info).map(([section, xs]) => [
     section,
-    xs.map((x, i) => ({ ...x, ...(rubrics[section][i] && { keyPoints: rubrics[section][i] }), ...answers[section][i] })),
+    // In the source's order, as before: the wording ahead of the difficulty.
+    xs.map(({ q: _q, difficulty, ...x }, i) => ({
+      ...x,
+      ...wording[section][i],
+      difficulty,
+      ...(rubrics[section][i] && { keyPoints: rubrics[section][i] }),
+      ...answers[section][i],
+    })),
   ]),
 )
 // Likewise each session's concepts and their goals: the app reads them as { concept, goal } items.
@@ -76,7 +84,6 @@ const concepts = Object.fromEntries(
     },
   ]),
 )
-const tiers = Object.assign({}, ...Object.values(project('tiers')))
 
 const curriculum = await import(pathToFileURL(resolve(data, 'curriculum.ts')))
 const chapters = curriculum.CHAPTERS.map((name) => ({
@@ -100,8 +107,13 @@ const readDir = (dir) =>
   Object.fromEntries(
     readdirSync(resolve(data, dir))
       .filter((f) => f.endsWith('.json'))
+      .sort()
       .map((f) => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(resolve(data, dir, f), 'utf8'))]),
   )
+// The ratings (with their review notes, dropped below) and the concept tags, as the source keeps
+// them: by question number. The web stores both by position instead.
+const tiers = Object.assign({}, ...Object.values(readDir('askTiers')))
+const tags = Object.assign({}, ...Object.values(readDir('concepts')).map((file) => file.tags))
 const reviewed = readDir('variants')
 const source = Object.entries(readDir('questions')).flatMap(([section, xs]) => {
   const ids = Object.fromEntries(xs.map((x) => [x.number, x.id]))
@@ -147,7 +159,7 @@ writeFileSync(
     questions,
     tiers: Object.fromEntries(Object.entries(tiers).map(([n, { tiers }]) => [n, tiers])),
     concepts,
-    tags: project('tags'),
+    tags,
     placement: project('placement'),
     merged,
   }),

@@ -16,10 +16,10 @@ import {
   setupSentence,
   sourceQuestions,
   SOURCES,
-  startMock,
   type MockSetup,
   type Source,
 } from '@/data/mock'
+import { startMock } from '@/data/mockRun'
 import {
   progressWriteGuard,
   saveMock,
