@@ -744,7 +744,9 @@ the ignored `.workspace-runtime/`.
 - **API time budget**: every non-AI route answers in under 150 ms at p95, one request at a time.
   `scripts/check-speed.mjs` (part of `npm run check`) starts the four services on spare ports
   with a synthetic Applications feed, a throwaway database and the stand-in AI provider, runs the
-  benchmark with `--budget 150`, and fails the gate when a route is over. Two routes are over and
+  benchmark with `--budget 150`, and fails the gate when a route is over. The database is SQLite
+  in memory, so a write is timed for our own work and not for the disk's flush (two thirds of a
+  usage write on a local disk, and 200 ms a write on one slow CI runner). Two routes are over and
   held to their own limits in `scripts/bench-backend.mjs` until fixed: the resume check
   (`/api/analyze`, about 210 ms: it builds the PDF and reads it back, once) and the Word export
   (`/api/docx`, about 160 ms). The command center's summary is not in the gate: its time depends on
