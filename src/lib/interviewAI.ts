@@ -22,15 +22,21 @@ const payload = (x: Question) => ({
 })
 export type Format = 'coffee-chat' | 'resume-story'
 
-const post = <T>(body: unknown, valid: (value: unknown) => boolean, signal?: AbortSignal) =>
-  aiPost<T>('/api/interview', body, 30_000, valid, signal)
+type OnText = (soFar: string) => void
+const post = <T>(
+  body: unknown,
+  valid: (value: unknown) => boolean,
+  signal?: AbortSignal,
+  onText?: OnText,
+) => aiPost<T>('/api/interview', body, 30_000, valid, signal, onText)
 // The answer and summary turns carry the student model, so follow-ups and the assessment can be
 // tailored to them; scoring never depends on it.
 const postTailored = async <T>(
   body: object,
   valid: (value: unknown) => boolean,
   signal?: AbortSignal,
-) => post<T>(await withLearner(body), valid, signal)
+  onText?: OnText,
+) => post<T>(await withLearner(body), valid, signal, onText)
 const count = (x: Question) => (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length
 
 // The mock asks from question metadata; the ideal answer loads when the student answers.
@@ -47,6 +53,7 @@ export const aiInterviewAnswer = (
     long?: boolean
   },
   allowed?: () => boolean,
+  onText?: OnText,
 ) =>
   withAnswer(
     x,
@@ -62,6 +69,7 @@ export const aiInterviewAnswer = (
         { kind: 'answer', role, question: payload(question), ...turn },
         (value) => validReply(interviewAnswerReply(count(question)), value),
         signal,
+        onText,
       ),
     allowed,
   )
@@ -71,6 +79,7 @@ export const aiInterviewFollowUp = (
   x: Question | QuestionInfo,
   turn: { last: boolean; history: Turn[]; answer: string; format?: Format },
   allowed?: () => boolean,
+  onText?: OnText,
 ) =>
   withAnswer(
     x,
@@ -85,6 +94,7 @@ export const aiInterviewFollowUp = (
         },
         (value) => validReply(interviewFollowUpReply(count(question)), value),
         signal,
+        onText,
       ),
     allowed,
   )
@@ -118,16 +128,22 @@ export type CoordinatorReply = {
   reply: string
   note: string
 }
-export const aiCoordinator = (req: {
-  message: string
-  answering: string | null
-  role: string
-  setup: Record<string, unknown>
-  roles: string[]
-  topics: string[]
-  lists: Record<'needs-work' | 'starred' | 'not-tried', number>
-  history: Turn[]
-}) =>
-  post<CoordinatorReply>({ kind: 'coordinator', ...req }, (value) =>
-    validReply(coordinatorReply(req.roles, req.topics), value),
+export const aiCoordinator = (
+  req: {
+    message: string
+    answering: string | null
+    role: string
+    setup: Record<string, unknown>
+    roles: string[]
+    topics: string[]
+    lists: Record<'needs-work' | 'starred' | 'not-tried', number>
+    history: Turn[]
+  },
+  onText?: OnText,
+) =>
+  post<CoordinatorReply>(
+    { kind: 'coordinator', ...req },
+    (value) => validReply(coordinatorReply(req.roles, req.topics), value),
+    undefined,
+    onText,
   )
