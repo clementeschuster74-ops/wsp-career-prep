@@ -472,11 +472,18 @@ faster: they start earlier.
 - **Background start** (`src/lib/warmModules.ts`): once the app's first screen is up and its own
   pages are in, the Coach starts in the background, then the Resume Builder, so opening one shows a
   module that is already running. A frame shares the app's thread, and a module's start-up runs
-  tasks of up to 0.8 s there on a mid-range phone, so a module starts only while Home itself is open
-  (never under a drill, a study session or an interview), at a 2-second pause in the student's
-  input, and one at a time. It runs only where the browser says the connection is 4G or better
-  without Save-Data (`navigator.connection`, so Chromium only; in Safari and Firefox a module starts
-  when it is opened, as before).
+  tasks of up to 0.8 s there on a mid-range phone, so each step begins only while Home itself is
+  open (never under a drill, a study session or an interview), at a 2-second pause in the student's
+  input, and one at a time.
+- **The Coach's page is downloaded first**, by the app, into the browser's cache where the Coach's
+  frame then finds it (the frame's request is answered 304; checked in Chromium). A download takes
+  none of the app's thread, so the Coach's start-up begins at a pause of its own on Home, not
+  whenever its 3.3 MB arrive, wherever the student is by then. The download is also the speed
+  check, in every browser: the page's first megabyte (about 0.3 MB on the wire) not in within four
+  seconds is under about 0.7 Mbps, and the rest is left for when the student opens the Coach; so
+  is everything when the workspace answers with an error or the browser says the student is saving
+  data (Save-Data, Chromium only). The Resume Builder's roughly 30 files are found only by running
+  its page, so its download and start-up still come together, in its frame.
 - **Unopened, a module stays laid out**: its section is `inert` and `visibility: hidden` at the
   size it opens at (`src/index.css`), not `display: none`. Both modules wait for an animation frame
   before they say they are ready, which a frame that isn't laid out never gets, and a module that
@@ -533,10 +540,35 @@ instead of 70 to 100 ms; taps from about a second on are unaffected, and an idle
 modules started does no extra work. On a first visit over slow 4G the downloads behind the start
 finish about 30 s (Coach) and 40 s (Resume Builder) after Home loads.
 
+Downloading the Coach first (2026-12-04, same phone and set-up, main at `32d2494` against the
+change, median of 5): the background start no longer needs the browser to say the connection is 4G,
+which only Chromium does. As a browser that says nothing (Chromium with `navigator.connection`
+removed, standing in for Safari and Firefox):
+
+| Slow 4G phone, no connection information | Coach before | Coach after | Resume Builder before | Resume Builder after | Networking before | Networking after |
+| ---------------------------------------- | ------------ | ----------- | --------------------- | -------------------- | ----------------- | ---------------- |
+| First open, from Home once it is quiet   | 19.7 s       | 91 ms       | 8.79 s                | 95 ms                | 8.73 s            | 136 ms           |
+| Opened again later in the visit          | 49 ms        | 50 ms       | 61 ms                 | 66 ms                | 45 ms             | 38 ms            |
+
+In Chromium as it is, every row of the first table measured the same before and after, within the
+spread between runs (first open 84, 72 and 149 ms before, 72, 86 and 119 ms after).
+
+A student who leaves Home for a drill while the Coach is still downloading (3 runs each): on main
+the Coach's start-up then ran under the drill, 11 to 12 tasks of over 50 ms on the app's thread,
+the longest 0.9 to 1.1 s, 3.6 to 4.6 s in all, and the Coach then opened in 56 to 111 ms. Now
+nothing of the Coach runs under the drill (1 to 2 such tasks, the drill's own, 0.5 to 0.7 s in
+all); the Coach starts at the student's next pause on Home, or when it is opened, which from that
+drill takes its start-up, 5.1 to 7.7 s. Also tried and dropped: downloading the Coach on any page.
+It brought that open down to 4.7 s but took the line from whatever the student had opened (a
+module opened 3 seconds after Home 1 s later, the Coach opened by its address with its files cached
+6.0 s instead of 4.3 s; one run each).
+
 What remains: a module opened by its address, or before its background start has finished, still
-takes its own start-up (3 to 4 s with its files cached) or its download; Safari and Firefox get no
-background start; switching between the Resume Builder and Networking inside the frame takes 330 to
-430 ms on the phone, inside the packaged app.
+takes its own start-up (3 to 4 s with its files cached) or its download; the Resume Builder's
+download and start-up still come together, so its start-up can run under a page the student left
+Home for; Safari and Firefox are covered by the code path but were not run (only Chromium is
+installed where this was measured); switching between the Resume Builder and Networking inside the
+frame takes 330 to 430 ms on the phone, inside the packaged app.
 
 ## Repository layout and generated files
 
