@@ -3,7 +3,10 @@
 // the navigation to the module's own ready message; and opened inside the app, timed from the route
 // change to the module's frame being on screen with nothing over it and a frame painted: from Home
 // once Home has gone quiet (the first open of a visit), 3 seconds after Home loads, and again later
-// in the same visit. Medians of the runs, per profile. No provider request.
+// in the same visit. The Resume Builder and Networking are two views of one frame, which the app
+// keeps unseen until it shows the view asked for (ResumeBuilder.tsx), so their times include the
+// switch; each is also opened after the other was used ("after its other view"). Medians of the
+// runs, per profile. No provider request.
 //
 //   node scripts/bench-modules.mjs [origin] [runs] [profiles] [--check]
 //
@@ -17,9 +20,12 @@
 // --check is the gate's budget (scripts/check-speed.mjs): only the budgeted opens (BUDGET below),
 // once each on mobile-slow4g, to keep the gate short, and exit 1 when one is over. The budgets are
 // a first open in under 700 ms and a reopen in under 210 ms: the owner's targets of 1 second and
-// 300 ms, tightened 30% once they were met (measured: 37 to 205 ms and 22 to 134 ms). What this
-// guards against, the background start being lost, is 3 seconds or more. A module over budget is
-// measured once more before it fails: CI's runners differ a lot from run to run.
+// 300 ms, tightened 30% once they were met (measured: 37 to 388 ms and 22 to 134 ms). What this
+// guards against, the background start being lost, is 3 seconds or more. An open after the other
+// view is over the 300 ms target (the frame redraws the view inside the packaged app: Networking
+// 216 to 288 ms, the Resume Builder 478 to 532 ms); its 600 ms keeps it from going back to the
+// 735 to 1,062 ms it took before 2026-12-04. A module over budget is measured once more before it
+// fails: CI's runners differ a lot from run to run.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -61,7 +67,7 @@ const MODULES = {
   },
 }
 // Milliseconds, for the medians on mobile-slow4g.
-const BUDGET = { 'from quiet Home': 700, reopen: 210 }
+const BUDGET = { 'from quiet Home': 700, reopen: 210, 'after its other view': 600 }
 const [runCount, profiles] = args
 const runs = Number(runCount ?? (check ? 1 : 5))
 const wanted = (profiles ?? (check ? 'mobile-slow4g' : Object.keys(PROFILES).join(','))).split(',')
