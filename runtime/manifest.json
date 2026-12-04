@@ -32,7 +32,7 @@
     "A justified bullet whose last line ends near the margin (line_refine POLICY stretchGapPt) is drawn flush in the PDF; its layout reports the natural gap and stretched, and the Review check reads the policy (resume-full-line.patch)",
     "Bounded paid transports, redacted request logs and background Gemini admission",
     "Resume Arial falls back to Liberation Sans where Arial is not installed",
-    "Resume lockfile takes source-map-js 1.2.2"
+    "Resume dependencies take source-map-js 1.2.2, ws 8.23.1 and Pillow 13.0.0"
   ],
   "files": [
     {
@@ -138,7 +138,7 @@
     {
       "path": "resume/requirements.txt",
       "sourceSha256": "c48bdbbf1cc7f802dfd1c8adf6c8cd27ab988201a83ad19b96a8e8d3163b5089",
-      "packagedSha256": "c48bdbbf1cc7f802dfd1c8adf6c8cd27ab988201a83ad19b96a8e8d3163b5089"
+      "packagedSha256": "cc03f88e1c96c3497774618c344dab21f3de73929234e0312c1aeb18da2c8cd7"
     },
     {
       "path": "resume/package.json",
@@ -148,7 +148,7 @@
     {
       "path": "resume/package-lock.json",
       "sourceSha256": "629ff1be57294e2784d400249585ad178bfce782e40ed58f254b9c1bda8a9e3e",
-      "packagedSha256": "9fb13bed28cb0d8ce72e970a2914d8d20b6b127ed9ed302a3b0839c9294694b7"
+      "packagedSha256": "da396c07ae3ccffd24389acee978ba0781fbb467790c4cee219387d41bf1d7cd"
     },
     {
       "path": "resume/template/Anonymized_Random_Resume.docx",
