@@ -437,23 +437,25 @@ test('Score trend: no subtitle, band marks on the gridlines, and one short line 
   ).toBeInTheDocument()
 })
 
-test('Achievements is the count and the badges, with no progress row under them', () => {
+// The card's file is its own (lib/lazyPage), so it arrives a moment after Home.
+test('Achievements is the count and the badges, with no progress row under them', async () => {
   resetProgress()
   setRole(IB)
   render(<Home />)
-  const card = screen.getByRole('region', { name: 'Achievements' })
+  const card = await screen.findByRole('region', { name: 'Achievements' })
   expect(within(card).getByRole('list', { name: 'First to earn' })).toBeInTheDocument()
   expect(within(card).queryByText(/^Next:/)).not.toBeInTheDocument()
 })
 
-test('Achievements names the next badge with how far along it is, once one is earned', () => {
+test('Achievements names the next badge with how far along it is, once one is earned', async () => {
   resetProgress()
   setRole(IB)
   recordDrill(questionByNumber('ACC-5')!.id, { verdict: 'ready', points: ['hit', 'hit', 'hit'] })
   render(<Home />)
-  const list = within(screen.getByRole('region', { name: 'Achievements' })).getByRole('list', {
-    name: 'Latest earned and next',
-  })
+  const list = within(await screen.findByRole('region', { name: 'Achievements' })).getByRole(
+    'list',
+    { name: 'Latest earned and next' },
+  )
   expect(within(list).getByLabelText(/^Next: .+, \d+ of \d+$/)).toBeInTheDocument()
 })
 
@@ -530,7 +532,7 @@ test('This week lists the plan’s week, done ones ticked; the count opens the w
   resetProgress()
 })
 
-test('From your coach says no note has come; Your progress shows three parts; In detail ends with Achievements', () => {
+test('From your coach says no note has come; Your progress shows three parts; In detail ends with Achievements', async () => {
   resetProgress()
   setRole(IB)
   window.history.replaceState(null, '', '/home')
@@ -545,7 +547,7 @@ test('From your coach says no note has come; Your progress shows three parts; In
     'Mocks, 0% done',
   ])
   const detail = screen.getByRole('region', { name: 'In detail' })
-  expect(within(detail).getByRole('region', { name: 'Achievements' })).toBeInTheDocument()
+  expect(await within(detail).findByRole('region', { name: 'Achievements' })).toBeInTheDocument()
 })
 
 test("In detail's cards are drawn after Home's first screen, not with it", () => {
