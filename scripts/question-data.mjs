@@ -137,13 +137,19 @@ export default Object.fromEntries(Object.entries(JSON.parse(${JSON.stringify(JSO
           roles,
           tiers: perQuestion((x) => (rated[x.number] ? letters(rated[x.number]) : '')),
         }
-      } else if (kind === 'placement') {
-        // The numbers labelled quick placement items (their timing isn't used).
+      } else if (kind === 'placement' || kind === 'quick') {
+        // The numbers labelled quick placement items (their timing isn't used). The pages load
+        // 'quick': a 1 or a 0 per question, in the questions' order.
         data = Object.values(read('placement')).flatMap((labels) =>
           Object.entries(labels)
             .filter(([, label]) => label.quick)
             .map(([n]) => n),
         )
+        if (kind === 'quick') {
+          const quick = new Set(data)
+          data = perQuestion((x) => +quick.has(x.number))
+          for (const section in data) data[section] = data[section].join('')
+        }
       } else {
         const concepts = read('concepts')
         // Each session's concepts, and apart from them what to understand by the end of each (the

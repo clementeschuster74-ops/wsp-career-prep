@@ -3,9 +3,30 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { CoachWorkspace } from './CoachWorkspace'
 import { openCoach } from '@/lib/coachBridge'
 
+// The app's voice is here, as it is once App has fetched it ahead: the frame starts at once.
+beforeAll(() => import('@/lib/coachVoice'))
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.doUnmock('@/lib/coachVoice')
+})
+
+it('starts the frame once the app’s voice is here, and offers Reconnect when that file fails', async () => {
+  const voice = window.wspLiveVoice
+  delete window.wspLiveVoice
+  vi.doMock('@/lib/coachVoice', () => {
+    throw new Error('offline')
+  })
+  render(<CoachWorkspace />)
+  expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
+  expect(await screen.findByRole('heading', { name: 'Coach is not connected' })).toBeVisible()
+  expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
+
+  vi.doUnmock('@/lib/coachVoice')
+  fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }))
+  expect(await screen.findByTitle('Coach workspace')).toBeInTheDocument()
+  window.wspLiveVoice = voice
 })
 
 it('rejects foreign and stale readiness, recovers, suspends while hidden, and destroys on unmount', () => {

@@ -1,4 +1,4 @@
-import { selectTest, testItems, TEST_SIZE } from './placement'
+import { isQuick, selectTest, testItems, TEST_SIZE } from './placement'
 import { MOCKS } from './behavioral'
 import { planRequest, rulePlan } from './plan'
 import {
@@ -30,6 +30,14 @@ const wrong = (at: number): DrillRecord => ({
 describe('placement test', () => {
   const ids = selectTest(ROLE, {})
   const questions = ids.map((id) => questionById(id)!)
+
+  it('knows the quick questions as the source labels them (sent as a 1 or 0 per question)', () => {
+    const all = Object.values(TOPIC_QUESTIONS).flat()
+    expect(all.filter(isQuick).map((x) => x.number)).toEqual(
+      all.filter((x) => quick.includes(x.number)).map((x) => x.number),
+    )
+    expect(all.filter(isQuick).length).toBeGreaterThan(TEST_SIZE)
+  })
 
   it('picks 50 different questions from the role list, spread across its topics', () => {
     expect(ids).toHaveLength(TEST_SIZE)
