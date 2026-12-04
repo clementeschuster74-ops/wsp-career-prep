@@ -4,6 +4,12 @@
 set -euxo pipefail
 cd "$(dirname "$0")/.."
 
+# The last step audits the Python dependencies; say so now, not after ten minutes of other checks.
+python3 -c 'import pip_audit' 2>/dev/null || {
+  echo 'npm run check needs pip-audit on Python 3.12, as CI has: python3 -m pip install pip-audit==2.10.1' >&2
+  exit 1
+}
+
 npm run typecheck
 npm run lint
 npm run format:check
@@ -17,9 +23,9 @@ const stale = require('./runtime/manifest.json').files.filter((f) => createHash(
 if (stale.length) { console.error('Stale packagedSha256:', stale.map((f) => f.path)); process.exit(1) }"
 node scripts/check-api.mjs
 node scripts/question-hashes.mjs # question data unchanged
-# Whitespace in every tracked file as it is on disk; patches, PDFs and the generated, hash-pinned
-# voice_service.py are exempt.
-git diff --check "$(git hash-object -t tree /dev/null)" -- . ':!*.patch' ':!*.pdf' ':!runtime/resume/voice_service.py'
+# Whitespace in every tracked file as it is on disk; patches, PDFs, font licences (kept as their
+# authors wrote them) and the generated, hash-pinned voice_service.py are exempt.
+git diff --check "$(git hash-object -t tree /dev/null)" -- . ':!*.patch' ':!*.pdf' ':!*-OFL.txt' ':!runtime/resume/voice_service.py'
 python3 -m unittest discover -s resume-builder -p 'test_*.py'
 node runtime/coach/scripts/check-provider-guards.mjs
 node runtime/coach/scripts/check-native-search.mjs
@@ -36,3 +42,6 @@ cp resume-builder/embedded.css resume-builder/embedded.mjs "$resume"/
 # Audit reads the lockfile, so no install is needed.
 npm audit --omit=dev --audit-level=high
 npm audit --audit-level=high --prefix runtime/resume
+# Fail on any known advisory in the Python dependencies the image installs (the Resume runtime reads
+# uploaded resumes with them). Needs pip-audit, which ci.yml installs.
+python3 -m pip_audit -r runtime/resume/requirements.txt -r resume-builder/requirements.txt
