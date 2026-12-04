@@ -186,7 +186,44 @@ class HeaderTests(unittest.TestCase):
                 with patch.object(server, 'PROJECT', Path(root)):
                     self.assertIsNone(server.question_data_link('/'))
 
-    def test_missing_bundle_is_a_plain_uncached_404(self):
+    def test_resume_page_names_what_it_starts_with(self):
+        links = server.resume_start_links().split(', ')
+        named = [re.fullmatch(r'</resume-builder/([\w.-]+)>; rel=modulepreload(; as=json)?', link) for link in links[:-1]]
+        self.assertTrue(all(named), links)
+        names = [link[1] for link in named]
+        # What startup.mjs imports and what that imports, all the way down: not startup.mjs itself (the
+        # page names it), nor what the app loads later, nor another page's code.
+        self.assertEqual(names[0], 'app.js')
+        self.assertLess({'state.mjs', 'crm-state.mjs', 'design.json'}, set(names))
+        self.assertFalse({'startup.mjs', 'coach-rich-text.bundle.js', 'docs-render.mjs'} & set(names))
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual([bool(link[2]) for link in named], [name.endswith('.json') for name in names])
+        self.assertEqual(links[-1], '</api/bootstrap>; rel=preload; as=fetch; crossorigin')
+        with gateway() as port:
+            status, headers, _ = request(port, '/resume-builder/')
+            self.assertEqual((status, headers['Link']), (200, ', '.join(links)))
+            self.assertEqual(request(port, '/resume-builder/', {'If-None-Match': headers['ETag']})[1]['Link'], headers['Link'])
+            for path in ('/resume-builder/docs-render.html', '/resume-builder/app.js', '/resume-builder'):
+                self.assertNotIn('Link', request(port, path)[1])
+
+    def test_resume_page_names_only_files_that_are_there_and_imported_at_the_top(self):
+        with TemporaryDirectory() as root:
+            app = Path(root, 'app')
+            app.mkdir()
+            (app / 'startup.mjs').write_text('const { init } = await import("./app.js");\n')
+            (app / 'app.js').write_text('import {\n  a,\n} from "./a.mjs";\nimport \'./gone.mjs\';\nexport * from "./a.mjs";\n'
+                                        'const later = () => import("./later.js");\nconst text = "see ./notes.mjs";\n')
+            (app / 'a.mjs').write_text('import fields from "./fields.json" with { type: "json" };\nimport "./app.js";\n')
+            for name in ('later.js', 'notes.mjs'):
+                (app / name).write_text('')
+            (app / 'fields.json').write_text('{"from": "./later.js"}')
+            with patch.object(server, 'ROOT', Path(root)):
+                self.assertEqual(server.resume_start_links(),
+                                 '</resume-builder/app.js>; rel=modulepreload, </resume-builder/a.mjs>; rel=modulepreload, '
+                                 '</resume-builder/fields.json>; rel=modulepreload; as=json, </api/bootstrap>; rel=preload; as=fetch; crossorigin')
+                (app / 'startup.mjs').unlink()
+                self.assertEqual(server.resume_start_links(), '</api/bootstrap>; rel=preload; as=fetch; crossorigin')
+
         with gateway() as port:
             for path in ('/assets/ReportCard-00000000.js', '/assets/index-00000000.css'):
                 for method in ('GET', 'HEAD'):
