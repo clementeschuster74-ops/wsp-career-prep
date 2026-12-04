@@ -1,4 +1,4 @@
-// Brotli copies of the text files the gateway serves (resume-builder/server.py, `brotli_copy`): the
+// Brotli copies of the text files the gateway serves (resume-builder/server.py, `built_copy`): the
 // app's build, the Resume Builder and the Coach's page. Brotli at its best setting is 14 to 24%
 // smaller than the gzip copies the gateway makes itself (the Coach's page 2.5 MB against 3.3 MB),
 // but takes seconds per megabyte and a lot of memory, so the copies are made here, once, when the
@@ -11,7 +11,15 @@
 // written beside the source files. Copies no file here has any more are removed. The name says
 // nothing of the settings below: delete `.brotli` after changing them.
 import { createHash } from 'node:crypto'
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { brotliCompress, constants } from 'node:zlib'
@@ -20,11 +28,14 @@ const root = resolve(import.meta.dirname, '..')
 const out = join(root, '.brotli')
 // The gateway's own rule (COMPRESSIBLE and the 1 KiB floor in server.py).
 const TEXT = /\.(?:html|js|mjs|css|json|svg|map|txt|md|webmanifest|wasm)$/
+// `.coach` is the Coach's page as scripts/split-coach.mjs makes it, where that has run.
 const files = [
-  ...['dist', 'resume-builder/app'].flatMap((folder) =>
-    readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => join(entry.parentPath, entry.name)),
+  ...['dist', 'resume-builder/app', '.coach'].flatMap((folder) =>
+    existsSync(join(root, folder))
+      ? readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => join(entry.parentPath, entry.name))
+      : [],
   ),
   ...['coach/index.html', 'coach/embedded.js', 'coach/embedded.css'].map((file) =>
     join(root, file),
@@ -44,6 +55,8 @@ await Promise.all(
     const text = readFileSync(file)
     if (text.length < 1024) return
     const name = `${createHash('sha256').update(text).digest('hex')}.br`
+    // The Coach's page where its split page goes in its place: that one is coded, in `.coach`.
+    if (existsSync(join(root, '.coach', name.replace(/br$/, 'html')))) return
     if (kept.has(name) || (kept.add(name), have.has(name))) return // made already, now or before
     const coded = await compress(text, {
       params: {

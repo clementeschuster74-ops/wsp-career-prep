@@ -5,7 +5,11 @@ import { awardBadges, useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
 import { navigate, useLocation } from '@/lib/router'
 import { ACHIEVEMENTS_PATH, PAGE_PATH } from '@/lib/routes'
-import { BadgeEmblem } from './BadgeEmblem'
+import { lazyPage } from '@/lib/lazyPage'
+
+// The emblems are a file of their own, with the achievements: asked for when a badge is earned.
+// Its place in the toast is kept, so the text doesn't move when it arrives.
+const BadgeEmblem = lazyPage(() => import('./BadgeEmblem').then((m) => m.BadgeEmblem), true)
 
 // Watches progress for newly earned achievements (data/badges), records them, and says so once in
 // a small toast at the top right (under the phone's top bar), clear of every composer and Next
@@ -51,7 +55,9 @@ export function BadgeWatcher() {
       {toast && (
         <div className="enter-fade fixed top-4 right-5 z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-1 pr-1 pl-3.5 text-[13px] text-on-ink shadow-lg max-[900px]:top-[calc(68px+env(safe-area-inset-top))]">
           {toast.badge ? (
-            <BadgeEmblem id={toast.badge.id} kind={toast.badge.kind} earned size={24} />
+            <span className="flex w-6 shrink-0">
+              <BadgeEmblem id={toast.badge.id} kind={toast.badge.kind} earned size={24} />
+            </span>
           ) : (
             <Award aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
           )}
