@@ -420,7 +420,7 @@ dictation were removed; Gemini live voice before them.
   routes 2 and 4 units, provider `openai`). The browser side is `src/lib/openaiVoice.ts`: `playLine`
   and `OpenAIRecognition`, which records with MediaRecorder, cuts at each pause and transcribes only
   pieces that held speech, in the browser recognizer's shape, so `useSpeech` and the Coach frame
-  (`coach/embedded.js`, through `coachBridge`) use it unchanged; the Resume Builder keeps its own WAV
+  (`coach/embedded.js`, through `src/lib/coachVoice.ts`) use it unchanged; the Resume Builder keeps its own WAV
   recorder against the same endpoint. Stop shows "Transcribing…" until the last words land. A failed
   line falls back to the browser's voice; a failed transcription says so and the tab then uses the
   browser's recognizer (where there is one).
