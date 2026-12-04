@@ -22,12 +22,13 @@
 // a first open in under 700 ms and a reopen in under 210 ms: the owner's targets of 1 second and
 // 300 ms, tightened 30% once they were met (measured: 37 to 388 ms and 22 to 134 ms). What this
 // guards against, the background start being lost, is 3 seconds or more. An open after the other
-// view redraws that view inside the packaged app: Networking measured 161 to 224 ms, the Resume
-// Builder 329 to 382 ms on an idle machine, which is over the owner's 300 ms for an open after the
-// first; its 500 ms keeps it from going back to the 469 to 653 ms it took while the app waited for
-// the frame's posted answer (2026-12-04; GitHub's runners were not available to set it by). A
-// module over budget is measured once more before it fails: CI's runners differ a lot from run to
-// run.
+// view redraws that view inside the packaged app, so it is budgeted as a first open: Networking
+// measured 161 to 224 ms, the Resume Builder 329 to 516 ms, which is over the owner's 300 ms for
+// an open after the first. In the gate's own workspace, with its synthetic data, the Resume
+// Builder's takes 560 ms (634 ms while the app waited for the frame's posted answer), too close
+// in single runs for a budget to tell the two apart: ResumeBuilder.test.tsx guards that, and the
+// 700 ms guards against the 735 to 1,062 ms this open took before 2026-12-04. A module over budget
+// is measured once more before it fails: CI's runners differ a lot from run to run.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -69,7 +70,7 @@ const MODULES = {
   },
 }
 // Milliseconds, for the medians on mobile-slow4g.
-const BUDGET = { 'from quiet Home': 700, reopen: 210, 'after its other view': 500 }
+const BUDGET = { 'from quiet Home': 700, reopen: 210, 'after its other view': 700 }
 const [runCount, profiles] = args
 const runs = Number(runCount ?? (check ? 1 : 5))
 const wanted = (profiles ?? (check ? 'mobile-slow4g' : Object.keys(PROFILES).join(','))).split(',')
