@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { loadedModule, workspaceOrigin } from '@/lib/workspace'
+import { keepFocusOut, loadedModule, whenStalled, workspaceOrigin } from '@/lib/workspace'
 import { ReconnectButton, RETRY_SHOWN_MS } from '@/components/shared/ReconnectButton'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
+import { coachSettled } from '@/lib/warmModules'
 import { takeCoachRequest, type CoachRequest } from '@/lib/coachBridge'
 
 const view = 'coach'
@@ -29,6 +30,24 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     retriedAt.current = Date.now()
     setStatus('retrying')
     setAttempt((n) => n + 1)
+  }
+  // Not open, the module stays laid out, unseen and out of reach (`inert`, index.css): its start-up
+  // measures and paints itself before it says it's ready, and opening it then takes one frame.
+  // `warming` marks one still starting unopened (lib/warmModules, or left mid-load), for the
+  // benchmark. A start that failed unseen is tried again when the module is opened.
+  const warming = !active && (status === 'loading' || status === 'retrying')
+  useEffect(() => (active ? undefined : keepFocusOut(() => frame.current)), [active])
+  // Started or failed, the Resume Builder may start in the background next (lib/warmModules).
+  useEffect(() => {
+    if (status === 'ready' || status === 'unavailable') coachSettled()
+  }, [status])
+  const [wasActive, setWasActive] = useState(active)
+  if (active !== wasActive) {
+    setWasActive(active)
+    if (active && status === 'unavailable' && origin) {
+      setStatus('loading')
+      setAttempt((n) => n + 1)
+    }
   }
   const role = useRole()
   const synchronize = useCallback(() => {
@@ -64,12 +83,20 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     // oxlint-disable-next-line react/set-state-in-effect -- posted to the frame (an external system) only once it's ready, then dropped so a reload never resends it
     setRequest(null)
   }, [status, request, origin])
+  // Once 15 seconds pass with nothing new arriving in the frame, it gets the Reconnect screen
+  // (whenStalled, lib/workspace). Saying it's ready stops the count.
+  const stopWatch = useRef(() => {})
+  // Its own effect: the one below runs again whenever the page or role changes.
   useEffect(() => {
     if (!origin) return
-    const timer = window.setTimeout(
+    stopWatch.current = whenStalled(
+      () => frame.current,
       () => setStatus((s) => (s === 'ready' ? s : 'unavailable')),
-      15000,
     )
+    return stopWatch.current
+  }, [attempt, origin])
+  useEffect(() => {
+    if (!origin) return
     const ready = (event: MessageEvent) => {
       if (
         event.origin !== origin ||
@@ -81,7 +108,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
         if (active) navigate('/mock-interviews/new')
         return
       }
-      window.clearTimeout(timer)
+      stopWatch.current()
       setStatus('ready')
       synchronize()
     }
@@ -89,7 +116,6 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     const observer = new MutationObserver(synchronize)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     return () => {
-      window.clearTimeout(timer)
       window.removeEventListener('message', ready)
       observer.disconnect()
     }
@@ -99,8 +125,8 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     <section
       aria-label={title}
       className="module-workspace @container"
-      hidden={!active}
       inert={!active}
+      data-warming={warming || undefined}
       data-loading={status !== 'ready' || undefined}
     >
       {status === 'loading' ? (
