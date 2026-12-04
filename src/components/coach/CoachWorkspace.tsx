@@ -4,7 +4,7 @@ import { keepFocusOut, loadedModule, whenStalled, workspaceOrigin } from '@/lib/
 import { ReconnectButton, RETRY_SHOWN_MS } from '@/components/shared/ReconnectButton'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
-import { coachSettled } from '@/lib/warmModules'
+import { COACH_PAGE, coachSettled } from '@/lib/warmModules'
 import { takeCoachRequest, type CoachRequest } from '@/lib/coachBridge'
 
 const view = 'coach'
@@ -200,7 +200,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
         <iframe
           key={attempt}
           ref={frame}
-          src={`${origin}/coach/?view=${view}`}
+          src={origin + COACH_PAGE}
           title={`${title} workspace`}
           allow="microphone; clipboard-write; web-share"
           inert={!active || status !== 'ready'}
