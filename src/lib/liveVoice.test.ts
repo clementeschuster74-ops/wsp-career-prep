@@ -11,6 +11,8 @@ import {
   useLiveComposer,
   useLiveVoice,
 } from './liveVoice'
+// Installs window.wspCoachContext, which a voice answer reads; in the app it loads with App.tsx.
+import './coachBridge'
 
 test('transcript deltas group into turns by speaker', () => {
   let turns = appendDelta([], 'user', 'What is')

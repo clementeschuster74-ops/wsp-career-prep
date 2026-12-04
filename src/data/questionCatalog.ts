@@ -10,12 +10,17 @@ export const numberOf = (x: Pick<QuestionInfo, 'number'>) => x.number
 // Both projections keep one stable object per ID, including aliases and ordered lists.
 export function questionCatalog<T extends QuestionInfo>(sections: Record<string, T[]>) {
   const questionsIn = (sectionId: string) => sections[sectionId] ?? []
+  // Each number's digits are read once, not on every comparison of the sort.
+  const order = new Map<T, number>()
+  const digits = (x: T) => {
+    let n = order.get(x)
+    if (n === undefined) order.set(x, (n = Number(x.number.replace(/\D/g, ''))))
+    return n
+  }
   const TOPIC_QUESTIONS = Object.fromEntries(
     CHAPTERS.map((c) => [
       c,
-      CURRICULA[c]
-        .flatMap((s) => questionsIn(s.id))
-        .sort((x, y) => Number(x.number.replace(/\D/g, '')) - Number(y.number.replace(/\D/g, ''))),
+      CURRICULA[c].flatMap((s) => questionsIn(s.id)).sort((x, y) => digits(x) - digits(y)),
     ]),
   ) as Record<Chapter, T[]>
   const all = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])

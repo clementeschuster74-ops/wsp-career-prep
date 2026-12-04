@@ -837,7 +837,6 @@ cap, and where, is R:
 | Google Gemini with Google Search (job search)                                     | Firm names, careers URLs and the date; no user text found                                                                                                                                                                             | `runtime/resume/job_web_search.py:177`, `runtime/resume/job_web_search.py:207-208`                                                                               | Server file `runtime/resume/tmp/eb-bb-watch.json` (`runtime/resume/watch_jobs.py:17`)                                                                       | C                                                                                                                                                                              |
 | Brave `api.search.brave.com`                                                      | The typed Coach message only, as the query (up to 2,000 characters), only when Web Search is on                                                                                                                                       | `runtime/coach/scripts/coach-web-search.mjs:3-18`, `runtime/coach/scripts/coach-web-search.mjs:25-29`                                                            | none                                                                                                                                                        | C                                                                                                                                                                              |
 | Browser speech recognition (Chrome, Edge, Safari)                                 | Microphone audio, sent to the browser vendor's recognizer (Chrome: likely Google)                                                                                                                                                     | `src/lib/speech.ts:4-5`                                                                                                                                          | none                                                                                                                                                        | Vendor-side, R                                                                                                                                                                 |
-| Google Fonts                                                                      | Visitor IP and user agent on page load                                                                                                                                                                                                | `index.html:10-13`                                                                                                                                               | none                                                                                                                                                        | C                                                                                                                                                                              |
 
 The student model (`src/data/learner.ts`) goes to DeepSeek with every Interview API turn: bands,
 counts, dates and recent activity, no name, scores or contact details. The Coach's chat request
@@ -864,8 +863,8 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
   bundle's unlinked "Policy & accessibility" screen (`coach/index.html`). No notice found in
   drills, mock interviews or study sessions, and the synthetic voices are not labelled. V / C
 - **ePrivacy and localStorage**: browser storage is treated like cookies, R. The stored keys are
-  the user's own progress and preferences; no analytics or tracking code was found. Google Fonts
-  loads from Google (`index.html:10-13`). The main app has no privacy notice; the Coach bundle has
+  the user's own progress and preferences; no analytics or tracking code was found. The fonts
+  are served with the app (`src/assets/fonts/`), not from Google. The main app has no privacy notice; the Coach bundle has
   a "Policy & accessibility" screen, marked "counsel review required before publication", with a
   "Privacy and local data" section (`coach/index.html`). V / C
 - **Chrome speech recognition may send audio to Google**: the app uses the browser recognizer and
@@ -913,6 +912,13 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   `node scripts/check-mobile-workflows.mjs` (touch, persistence, short-screen forms);
   `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
   Screenshots go to `output/mobile/`.
+- Speed: `node scripts/measure-load.mjs http://127.0.0.1:<port>` times how the app opens (the
+  log-in, Home for a returning student, a link straight to Questions) and responds (opening pages,
+  switching topics, searching) on a desktop, a slow 4G phone and a slow 3G phone, as medians over
+  cold-cache runs. To compare two builds, run it against each on the same idle machine. The
+  gateway sends text files gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the
+  numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in,
+  the app's frame or Home need grow more than 5% (`scripts/check-bundle.mjs`).
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions

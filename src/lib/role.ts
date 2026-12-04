@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { ROLES, type Role } from '@/data/curriculum'
+import { ROLES, type Role } from '@/data/names'
 
 // The role the student is preparing for, remembered across the app: Questions, the plan and
 // Progress follow it (see data/relevance). Investment Banking by default.
