@@ -142,28 +142,59 @@ function iconFiles(): Plugin {
 // (scripts/check-bundle.mjs holds it to that). The frame
 // loads behind the log-in, and it must not wait for the question data: a module the frame shares
 // with that data (the curriculum) belongs here.
+//
+// The modules Home shares with the other pages that read the question data (a mock interview's
+// suggestions, the student model, a menu) are one file, 'homeShared', not a dozen: each file is
+// a request, a browser makes six at a time, and Home's small files queued behind the frame's,
+// the last of them arriving up to 0.2 s after everything else on a slow connection. What Home
+// shares with a file that doesn't wait for the question data (Applications, a study session,
+// the lesson icons) stays apart, so that file still doesn't.
 const boot = new Set<string>()
 const shell = new Set<string>()
+const homeShared = new Set<string>()
+const HOME = 'src/components/home/Home.tsx'
+// The question data: the 'questionIndex' group below.
+const QUESTION_DATA =
+  /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:index|tags|quick)$/
 function appShell(): Plugin {
   return {
     name: 'app-shell',
     apply: 'build',
     buildEnd(error) {
       if (error) return // The build's own failure is the one to report.
+      const ids = [...this.getModuleIds()]
+      // Every module these import without an import().
+      const reach = (roots: string[], modules = new Set<string>()) => {
+        for (let id; (id = roots.pop());) {
+          if (modules.has(id)) continue
+          modules.add(id)
+          roots.push(...(this.getModuleInfo(id)?.importedIds ?? []))
+        }
+        return modules
+      }
+      const module = (file: string) =>
+        ids.find((id) => id.endsWith(`/${file}`)) ?? this.error(`${file} is not in the build`)
       for (const [file, modules] of [
         ['index.html', boot],
         ['src/App.tsx', shell],
       ] as const) {
-        const root = [...this.getModuleIds()].find((id) => id.endsWith(`/${file}`))
-        if (!root) return this.error(`${file} is not in the build`)
         modules.clear()
-        const queue = [root]
-        for (let id; (id = queue.pop());) {
-          if (modules.has(id)) continue
-          modules.add(id)
-          queue.push(...(this.getModuleInfo(id)?.importedIds ?? []))
-        }
+        reach([module(file)], modules)
       }
+      // Every file asked for with an import(), by whether it waits for the question data.
+      const data = reach(ids.filter((id) => QUESTION_DATA.test(id)))
+      const pages = new Set(
+        ids.flatMap((id) => this.getModuleInfo(id)?.dynamicallyImportedIds ?? []),
+      )
+      const [heavy, light] = [new Set<string>(), new Set<string>()]
+      for (const page of pages) {
+        const needs = reach([page])
+        const waits = [...needs].some((id) => QUESTION_DATA.test(id))
+        if (page !== module(HOME)) for (const id of needs) (waits ? heavy : light).add(id)
+      }
+      homeShared.clear()
+      for (const id of reach([module(HOME)]))
+        if (heavy.has(id) && ![boot, data, light].some((set) => set.has(id))) homeShared.add(id)
     },
   }
 }
@@ -278,12 +309,16 @@ export default defineConfig(({ mode }) => {
                   ),
                 priority: 1,
               },
+              // Those modules and no others: not what they import from a lighter page's files.
+              {
+                name: 'homeShared',
+                test: (id: string) => homeShared.has(id),
+                priority: 1,
+                includeDependenciesRecursively: false,
+              },
               // The few small icons that pages outside the frame share, in one file and not one each.
               { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, minShareCount: 2 },
-              {
-                name: 'questionIndex',
-                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:index|tags|quick)$/,
-              },
+              { name: 'questionIndex', test: QUESTION_DATA },
             ],
           },
         },
