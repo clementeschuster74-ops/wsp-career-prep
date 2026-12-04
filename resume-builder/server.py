@@ -173,27 +173,33 @@ def gzip_copy(source):
 # made when the app is built (scripts/brotli-copies.mjs: the Dockerfile, the gate's speed check) and
 # only read here. Each is named by its file's SHA-256, so one is never sent for a file that has since
 # changed. Where the step never ran (a local workspace), every file goes as before.
+#
+# The Coach's page is made the same way (scripts/split-coach.mjs): `.coach/<its SHA-256>.html` is that
+# page without the fonts and images its stylesheet embeds, which are beside it and served at
+# /coach/files/. It goes in the page's place, and has a Brotli copy of its own.
 BROTLI_DIR = PROJECT / '.brotli'
-BROTLI_NAMES = {}  # A file as (path, modified, changed, size): its copy's name, hashed once.
+COACH_FILES = PROJECT / '.coach'
+COACH_FILE = re.compile(r'files/([0-9a-f]{16}\.(?:woff2|png))')
+BUILT_NAMES = {}  # A file as (path, modified, changed, size): its SHA-256, hashed once.
 
 
-def brotli_copy(source):
-    # The open file's Brotli copy, open for reading, or None when there is none.
+def built_copy(source, folder, suffix):
+    # What the build made of the open file, `folder/<its SHA-256><suffix>`, open for reading, or None when there is none.
     stat = os.fstat(source.fileno())
     stamp = (os.path.realpath(source.name), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
-    name = BROTLI_NAMES.get(stamp)
+    name = BUILT_NAMES.get(stamp)
     try:
         if not name:
-            if len(BROTLI_NAMES) > 4096:  # A workspace left running through many builds.
-                BROTLI_NAMES.clear()
+            if len(BUILT_NAMES) > 4096:  # A workspace left running through many builds.
+                BUILT_NAMES.clear()
             digest = sha256()
             try:
                 while chunk := source.read(65536):
                     digest.update(chunk)
             finally:
                 source.seek(0)  # Whatever is sent is read from the start.
-            name = BROTLI_NAMES[stamp] = digest.hexdigest() + '.br'
-        return (BROTLI_DIR / name).open('rb')
+            name = BUILT_NAMES[stamp] = digest.hexdigest()
+        return (folder / (name + suffix)).open('rb')
     except OSError:
         return None
 
@@ -1322,7 +1328,9 @@ class Handler(BaseHTTPRequestHandler):
         coach = path.startswith('/coach/')
         if coach:
             base, name = PROJECT / 'coach', path.removeprefix('/coach/') or 'index.html'
-            if name not in {'index.html', 'embedded.js', 'embedded.css'}:
+            if file := COACH_FILE.fullmatch(name):
+                base, name = COACH_FILES, file[1]
+            elif name not in {'index.html', 'embedded.js', 'embedded.css'}:
                 return self.error(404, 'Unknown Coach asset.')
         elif path in {'/resume-builder/embedded.css', '/resume-builder/embedded.mjs'}:
             base, name = ROOT, path.rsplit('/', 1)[1]
@@ -1344,8 +1352,10 @@ class Handler(BaseHTTPRequestHandler):
         mime = 'text/javascript' if target.suffix in {'.js', '.mjs'} else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
         compressible = bool(COMPRESSIBLE.search(target.name))
         with target.open('rb') as source, ExitStack() as opened:
+            if coach and name == 'index.html' and (split := built_copy(source, COACH_FILES, '.html')):
+                source = opened.enter_context(split)
             accepted = self.headers.get('Accept-Encoding')
-            brotli = compressible and accepts_gzip(accepted, 'br') and brotli_copy(source)
+            brotli = compressible and accepts_gzip(accepted, 'br') and built_copy(source, BROTLI_DIR, '.br')
             packed = brotli or compressible and accepts_gzip(accepted) and gzip_copy(source)
             self.respond(200, None, mime, embedded=embedded, coach=coach, source=source,
                          packed=opened.enter_context(packed) if packed else None,
