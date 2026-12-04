@@ -1,5 +1,6 @@
 """Gateway trust-boundary regression checks; no application services required."""
 import base64
+import gzip
 import importlib.util
 import json
 from contextlib import contextmanager, ExitStack
@@ -291,6 +292,55 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(kwargs['headers']['Origin'], 'http://127.0.0.1:2')
         self.assertEqual(kwargs['headers']['Sec-Fetch-Site'], 'same-origin')
         self.assertNotIn('Authorization', kwargs['headers'])
+
+    def test_whole_json_replies_are_gzipped_on_request_and_streams_pass_through(self):
+        big = json.dumps({'resume': ['Led the diligence workstream'] * 200}).encode()
+        replies = {'/api/bootstrap': ('application/json; charset=utf-8', big, True),
+                   '/api/pdf': ('application/pdf', big, True),  # Not text: as it comes.
+                   '/api/firm-directory': ('application/json', b'{"firms":[]}', True),  # Too small to gain.
+                   '/api/jobs': ('application/json', big, False),  # No length, as a stream has none.
+                   '/api/analyze': ('application/json', big[:-9], 'short')}  # Cut off upstream.
+        class Backend(BaseHTTPRequestHandler):
+            def do_GET(self):
+                kind, body, length = replies[self.path]
+                self.send_response(200)
+                self.send_header('Content-Type', kind)
+                self.send_header('ETag', '"upstream"')
+                if length:
+                    self.send_header('Content-Length', str(len(body) + (9 if length == 'short' else 0)))
+                self.end_headers()
+                if self.command == 'GET':
+                    self.wfile.write(body)
+            do_HEAD = do_GET
+            def log_message(self, *_args):
+                pass
+        backend = ThreadingHTTPServer(('127.0.0.1', 0), Backend)
+        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread.start()
+        class ForwardHandler(Handler):
+            def proxy(self, port=None, path=None):
+                return super().proxy(backend.server_port, path)
+        try:
+            with gateway(handler=ForwardHandler) as port:
+                status, headers, body = request(port, '/api/bootstrap', {'Accept-Encoding': 'gzip, deflate, br'})
+                self.assertEqual((status, headers['Content-Encoding'], headers['Vary']), (200, 'gzip', 'Accept-Encoding'))
+                self.assertEqual(int(headers['Content-Length']), len(body))
+                self.assertLess(len(body), len(big) // 5)
+                self.assertEqual(gzip.decompress(body), big)
+                self.assertNotIn('ETag', headers)  # Upstream's tag names the bytes it sent, not these.
+                for path, accept in (('/api/bootstrap', ''), ('/api/bootstrap', 'gzip;Q=0, identity'), ('/api/bootstrap', 'gzip; q=0.0;x=1'),
+                                     ('/api/pdf', 'gzip'), ('/api/firm-directory', 'gzip'), ('/api/jobs', 'gzip')):
+                    status, headers, body = request(port, path, {'Accept-Encoding': accept})
+                    self.assertEqual((status, body, headers['ETag']), (200, replies[path][1], '"upstream"'), (path, accept))
+                    self.assertNotIn('Content-Encoding', headers, (path, accept))
+                    self.assertEqual(headers.get('Vary'), 'Accept-Encoding' if path == '/api/bootstrap' else None, (path, accept))
+                status, headers, body = request(port, '/api/bootstrap', {'Accept-Encoding': 'gzip'}, 'HEAD')
+                self.assertEqual((status, body, headers['Content-Length'], headers['Vary']), (200, b'', str(len(big)), 'Accept-Encoding'))
+                self.assertEqual(request(port, '/api/analyze', {'Accept-Encoding': 'gzip'})[0], 503)  # Never half a reply.
+        finally:
+            backend.shutdown()
+            backend.server_close()
+            thread.join()
 
     def test_configuration_validation_and_paid_provider_gate(self):
         for value in ('http://career.example', 'https://user:pass@career.example', 'https://career.example/', 'https://career.example?x=1', 'https://career.example#x', 'https://career.example:99999', 'https://career.example\n'):

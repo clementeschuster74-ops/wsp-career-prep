@@ -551,7 +551,14 @@ the ignored `.workspace-runtime/`.
   Back-end comparisons between two trees: `scripts/profile-backend.py`,
   `scripts/check-backend-equivalence.py`, `scripts/check-retrieval-performance.mjs` and
   `scripts/check-runtime-dependencies.mjs`; `profile-backend.py` uses temporary copies and unused
-  ports and never restarts running services.
+  ports and never restarts running services. API latency through the gateway (p50, p95, p99, one at
+  a time and in parallel, and bytes per reply): `node scripts/bench-backend.mjs <gateway origin>`,
+  against a workspace on spare ports with synthetic data, since it posts usage events.
+- **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
+  reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
+  Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
+  owner's data. `GET /api/tracker` keeps a gzip copy with its cached list and an ETag, so a browser
+  holding the current list gets a 304.
 
 ## Operations
 
