@@ -524,8 +524,9 @@ class Handler(BaseHTTPRequestHandler):
                 pdf = audit.pop("pdf", None)
                 analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"],
                                           as_of=assessment["asOfDate"])
-                ats = ats_block(resume, pdf, audit["pageFit"], analysis["asOfDate"])
-                banker = banker_block(resume, analysis, ats, {"bullets": audit["bulletLayouts"], "pdf": pdf})
+                ink: list = []  # the exported PDF is read once: the ATS read-back also measures where the page's text ends
+                ats = ats_block(resume, pdf, audit["pageFit"], analysis["asOfDate"], ink)
+                banker = banker_block(resume, analysis, ats, {"bullets": audit["bulletLayouts"], "ink": ink})
                 self._send_json({**analysis, "ats": ring_score(ats, banker), "banker": banker, "assessmentContext": assessment, "audit": audit})
             elif path == "/api/quality-review":
                 self._send_json(quality_review.review(validate_resume(data.get("resume"))))

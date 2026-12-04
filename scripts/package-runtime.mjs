@@ -280,6 +280,12 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-fit.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-full-line.patch'], {
   cwd: root,
 })
+// /api/analyze reads the exported PDF once: the ATS read-back also measures where the page's text
+// ends, which banker_score.py's page-fill rule used to open the PDF again for (check-banker-score.py
+// covers it).
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-read-once.patch'], {
+  cwd: root,
+})
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
 for (const file of [
@@ -344,6 +350,7 @@ await writeFile(
         "Resume analysis adds a deterministic banker's score beside the ATS score (resume-banker.patch)",
         "Fit line fills the bullet's current lines from the bullet, its entry, the resume and what the task inherently involves (additions computed from where their words are found; one line fewer only when the user asks): the model cuts the bullet into fixed text and sites of true alternatives; the engine combines them, keeps the exact PDF window (the full-line window for a justified bullet), runs every check, measures the best few in HTML and a proofread call gates them (resume-fit.patch)",
         'A justified bullet whose last line ends near the margin (line_refine POLICY stretchGapPt) is drawn flush in the PDF; its layout reports the natural gap and stretched, and the Review check reads the policy (resume-full-line.patch)',
+        'Resume analysis reads the exported PDF once: the ATS read-back measures where the text ends for the page-fill rule (resume-read-once.patch)',
         'Bounded paid transports, redacted request logs and background Gemini admission',
         'Resume Arial falls back to Liberation Sans where Arial is not installed',
         'Resume dependencies take source-map-js 1.2.2, ws 8.23.1 and Pillow 13.0.0',
