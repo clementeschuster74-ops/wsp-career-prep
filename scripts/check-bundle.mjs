@@ -31,18 +31,23 @@ export function bundleSizes(manifest, read) {
     for (const imported of item.imports ?? []) visit(imported)
   }
   assert(manifest['index.html']?.isEntry, 'Missing application entry')
-  visit('index.html')
+  const named = (name) => Object.keys(manifest).find((key) => manifest[key].name === name)
   const js = (names) => [...new Set(names)].filter((name) => name.endsWith('.js'))
   const gzip = (names) =>
     js(names).reduce((total, name) => total + gzipSync(read(name), { level: 9 }).length, 0)
+  // The first file to run, which only decides what to ask for (src/boot.ts).
+  visit('index.html')
+  const boot = [...files]
+  // The log-in's file and what it imports: the page asks for them beside the entry on every visit.
+  if (named('login')) visit(named('login'))
   const initial = [...files]
-  // The app's own file and what it imports: main.tsx asks for them beside the entry on every visit.
-  const app = Object.keys(manifest).find((key) => manifest[key].name === 'app')
-  if (app) visit(app)
+  // The app's own file and what it imports, asked for by the entry or as the log-in starts.
+  if (named('app')) visit(named('app'))
   const start = [...files]
   // Home, the page most visits land on, which starts loading with them (lib/landing).
   if (manifest[HOME]) visit(HOME)
   return {
+    bootGzip: gzip(boot),
     initialGzip: gzip(initial),
     startGzip: gzip(start),
     homeGzip: gzip(files),
@@ -55,11 +60,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
   const sizes = bundleSizes(manifest, (file) => readFileSync(resolve('dist', file)))
   // Gzip bytes measured by `npm run build` on 2026-12-04. The initial files are what the log-in
-  // screen needs; the start files add the app, which is its own file fetched alongside (the two
-  // were one, 293,478); the Home files add what Home needs to show (the questions without their
+  // screen needs (the first file to run, the log-in's and React); the start files add the app,
+  // which is its own file fetched alongside (the two were one, 293,478); the Home files add what Home needs to show (the questions without their
   // wording among them; with it they were 389,534). The target for the Home files is 150,000.
   // A build more than 5% over any of them fails; rebaseline only for an intended growth, with the
   // new measurement.
+  // The first file to run decides what to ask for and waits for nothing: were React or the log-in
+  // among its imports, a visit that goes straight in would ask for the app a round trip later.
+  assert(sizes.bootGzip <= 8000, 'The first file to run (src/boot.ts) is over 8,000 bytes')
+  assert(sizes.initialGzip > sizes.bootGzip, 'Missing the log-in chunk')
   assert(sizes.startGzip > sizes.initialGzip, 'Missing the app chunk')
   assert(sizes.homeGzip > sizes.startGzip, 'Missing the Home page')
   const data = Object.values(manifest).find((item) => item.name === 'questionIndex')?.file
@@ -70,7 +79,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const wording = Object.values(manifest).find((item) => item.name === 'questionText')?.file
   assert(wording, 'Missing the question wording chunk')
   assert(!closure(manifest, HOME).has(wording), 'Home waits for the question wording')
-  const baseline = { initialGzip: 103444, startGzip: 222250, homeGzip: 316544, allGzip: 1158656 }
+  const baseline = { initialGzip: 104235, startGzip: 187138, homeGzip: 266646, allGzip: 1150009 }
   console.log(
     JSON.stringify({
       ...sizes,

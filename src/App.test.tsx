@@ -135,6 +135,15 @@ test('chapter tabs switch the curriculum', async () => {
   expect(screen.getByRole('heading', { name: 'Mental Math' })).toBeInTheDocument()
 })
 
+test('a lesson card draws its icon once the icons’ file is here', async () => {
+  library()
+  render(<App />)
+  const card = main()
+    .getAllByRole('button', { name: /^Margins, EBITDA & Non-Recurring Items/ })
+    .at(-1)!
+  await waitFor(() => expect(card.querySelector('svg.icon-duotone')).toBeInTheDocument())
+})
+
 test('clicking a card opens its coaching session, and back returns to the page', async () => {
   const user = userEvent.setup()
   library()
@@ -145,8 +154,9 @@ test('clicking a card opens its coaching session, and back returns to the page',
       .getAllByRole('button', { name: /^Margins, EBITDA & Non-Recurring Items/ })
       .at(-1)!,
   )
-  // AI Coach / the fixed mode / the session, and the composer shows the mode, not a chip
-  expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
+  // AI Coach / the fixed mode / the session, and the composer shows the mode, not a chip. The
+  // session's page is a file of its own, which may still be on its way at the click.
+  expect(await screen.findByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
     /^AI Coach\/Study\/Margins, EBITDA & Non-Recurring Items/,
   )
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')

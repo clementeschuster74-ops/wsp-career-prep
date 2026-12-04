@@ -329,7 +329,9 @@ turn carries.
   to stream, reads the words of the reply's `reply`, `explanation` or `follow_up` out of the JSON
   as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
   `{"text"}` for each new piece, `{"restart"}` when a rejected reply is being written again, then
-  `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). The words stand in for the
+  `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). A mock's `follow_up` is said
+  in place of its `reply`, so the reply is never sent ahead of it: what is shown is what is kept,
+  in whatever order the model writes its keys. The words stand in for the
   typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A turn
   that fails before its first words is the same JSON error as before, and a caller that doesn't
   send the header (the plan, Up next, a mock's closing assessment, the QA agents) gets the one
@@ -418,7 +420,7 @@ dictation were removed; Gemini live voice before them.
   routes 2 and 4 units, provider `openai`). The browser side is `src/lib/openaiVoice.ts`: `playLine`
   and `OpenAIRecognition`, which records with MediaRecorder, cuts at each pause and transcribes only
   pieces that held speech, in the browser recognizer's shape, so `useSpeech` and the Coach frame
-  (`coach/embedded.js`, through `coachBridge`) use it unchanged; the Resume Builder keeps its own WAV
+  (`coach/embedded.js`, through `src/lib/coachVoice.ts`) use it unchanged; the Resume Builder keeps its own WAV
   recorder against the same endpoint. Stop shows "Transcribing…" until the last words land. A failed
   line falls back to the browser's voice; a failed transcription says so and the tab then uses the
   browser's recognizer (where there is one).
@@ -459,6 +461,146 @@ dictation were removed; Gemini live voice before them.
   `start_session(..., quota_checked=True)` (`resume-builder/server.py:551`), which skips
   `live_voice.py`'s own limiter of six starts per 10 minutes (`resume-builder/live_voice.py:29`,
   `resume-builder/live_voice.py:279`); no other production caller uses that limiter.
+
+## Module loading
+
+The Coach and the Resume Builder (with Networking, a view of the same frame) are same-origin frames
+that say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB page (2.5 MB
+as sent, Brotli-coded; 3.3 MB gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
+to 4 seconds of its own start-up work on a mid-range phone, inside bundles this repo does not build
+(`coach/index.html` is frozen, `resume-builder/app/` is generated). So they are not made to start
+faster: they start earlier.
+
+- **Background start** (`src/lib/warmModules.ts`): once the app's first screen is up and its own
+  pages are in, the Coach starts in the background, then the Resume Builder, so opening one shows a
+  module that is already running. A frame shares the app's thread, and a module's start-up runs
+  tasks of up to 0.8 s there on a mid-range phone, so each step begins only while Home itself is
+  open (never under a drill, a study session or an interview), at a 2-second pause in the student's
+  input, and one at a time.
+- **The Coach's page is downloaded first**, by the app, into the browser's cache where the Coach's
+  frame then finds it (the frame's request is answered 304; checked in Chromium). A download takes
+  none of the app's thread, so the Coach's start-up begins at a pause of its own on Home, not
+  whenever its 2.5 MB arrive, wherever the student is by then. The download is also the speed
+  check, in every browser: the page's first megabyte (about a tenth of it: 0.23 MB on the wire
+  Brotli-coded, 0.32 MB gzipped) not in within four seconds is a page that would take 40 seconds
+  or more (a link under about 0.5 Mbps, or 0.6 gzipped), and the rest is left for when the student
+  opens the Coach; so
+  is everything when the workspace answers with an error or the browser says the student is saving
+  data (Save-Data, Chromium only). The Resume Builder's roughly 30 files are found only by running
+  its page, so its download and start-up still come together, in its frame.
+- **Unopened, a module stays laid out**: its section is `inert` and `visibility: hidden` at the
+  size it opens at (`src/index.css`), not `display: none`. Both modules wait for an animation frame
+  before they say they are ready, which a frame that isn't laid out never gets, and a module that
+  has already measured and painted itself opens in one frame. The same holds for a module the
+  student has left for another page.
+- **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
+  starts, which would take the keyboard from whatever the student is using even though the frame is
+  inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
+  and gives the library its focus when the frame is first opened (`resume-builder/embedded.mjs`); the shell also hands back any focus an unopened module takes
+  (`keepFocusOut`, `src/lib/workspace.ts`). Checked by typing in Home's search while each module
+  starts: every key lands in the field.
+- **Slow links**: the "not connected" screen comes once 15 seconds pass with nothing new arriving
+  in a module's frame, looked at every 5 (`whenStalled`, `src/lib/workspace.ts`: its page's text,
+  or a file the page finished loading; the module's own `fetch` calls don't count), not 15 seconds
+  after it was opened. A slow download isn't called a failure, a stalled one still is, and a page
+  that loads but never says it is ready gets the screen after 15 to 20 seconds. A start that failed
+  in the background is tried again when the module is opened. At 750 kbps the Coach still opens
+  (148 s); the Resume Builder there fails at 48 s through its own 20-second start limit
+  (`resume-builder/app/startup.mjs`, generated from upstream), and Reconnect then carries on from
+  the cache.
+- **Compression**: the gateway sends every text file of 1 KiB or more coded. For the app's build
+  and both modules (not the standalone page, which stays gzip), a browser that accepts Brotli gets
+  the copy the build made (`node scripts/brotli-copies.mjs`, quality 11, into
+  `.brotli/<SHA-256 of the file>.br`; the Dockerfile and the gate run it): 14 to 24% smaller than
+  gzip. The copy is found by the file's hash, so one is never sent for a file that has changed
+  since, and a file with no copy (a local workspace started without the step, a browser without
+  `br`) goes gzip-coded or plain as before. Brotli is never made while serving: at that quality
+  the 118 copies take 24 s on four cores and 464 MB, and the hosted instance has neither to spare.
+- **Resume scores**: the adapter draws a library card's score from the saved one for that version
+  instead of asking `/api/analyze` (local, no AI) again when the list is redrawn mid-run
+  (`resume-builder/embedded.mjs` `scoreLibrary`).
+- **Measure and budget**: `node scripts/bench-modules.mjs [origin] [runs] [profiles]` against a
+  local workspace (see its header) times each module opened directly (cold and warm cache), from
+  Home once Home has gone quiet, 3 seconds after Home loads, and again later in the visit. Compare
+  builds by serving each on its own port on an idle machine. With `--check` it measures only the
+  budgeted opens on the slow 4G phone, once (and once more when over, since CI's runners differ a
+  lot), and exits 1 when one is over: 700 ms for the first open from Home and 210 ms for a reopen
+  (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met). The gate runs that (`scripts/check-speed.mjs`), so a
+  change that takes the background start away, or makes opening slow again, fails CI.
+
+Measured 2026-12-04 on the production build in a cloud container: main at `05da0e0` against this
+change, both behind the same local gateway. Median of 5, phone at 390x844 with the CPU slowed 4x on
+slow 4G (1.6 Mbps down, 150 ms). In-app opens are timed from the route change until the module's
+frame is on screen with nothing over it and a frame has painted.
+
+| Slow 4G mid-range phone                | Coach before | Coach after | Resume Builder before | Resume Builder after | Networking before | Networking after |
+| -------------------------------------- | ------------ | ----------- | --------------------- | -------------------- | ----------------- | ---------------- |
+| First open, from Home once it is quiet | 19.7 s       | 66 ms       | 9.08 s                | 75 ms                | 8.87 s            | 82 ms            |
+| Opened again later in the visit        | 51 ms        | 47 ms       | 342 ms                | 48 ms                | 77 ms             | 40 ms            |
+| Opened 3 s after Home, first visit     | 22.9 s       | 22.4 s      | 11.3 s                | 11.2 s               | 11.5 s            | 11.3 s           |
+| Opened by its address, files cached    | 4.18 s       | 3.92 s      | 3.45 s                | 3.25 s               | 3.94 s            | 3.61 s           |
+| Opened by its address, first visit     | 27.1 s       | 26.7 s      | 15.0 s                | 15.0 s               | 15.3 s            | 15.1 s           |
+
+On main the first open from Home is the module's whole download and start-up; with its files
+already cached it took 3.3 to 4.0 s (measured 2026-12-03 on a build of the same changes without the
+background start). Opened by its address on a first visit, the Coach on main showed the false "not
+connected" screen during its download; it no longer does.
+
+What it costs, measured on the phone profile with the network unthrottled: a tap on Home that lands
+within a few tenths of a second of a module starting answers in about 350 ms (worst run 672 ms)
+instead of 70 to 100 ms; taps from about a second on are unaffected, and an idle Home with both
+modules started does no extra work. On a first visit over slow 4G the downloads behind the start
+finish about 30 s (Coach) and 40 s (Resume Builder) after Home loads.
+
+Downloading the Coach first (2026-12-04, same phone and set-up, main at `32d2494` against the
+change, median of 5): the background start no longer needs the browser to say the connection is 4G,
+which only Chromium does. As a browser that says nothing (Chromium with `navigator.connection`
+removed, standing in for Safari and Firefox):
+
+| Slow 4G phone, no connection information | Coach before | Coach after | Resume Builder before | Resume Builder after | Networking before | Networking after |
+| ---------------------------------------- | ------------ | ----------- | --------------------- | -------------------- | ----------------- | ---------------- |
+| First open, from Home once it is quiet   | 19.7 s       | 91 ms       | 8.79 s                | 95 ms                | 8.73 s            | 136 ms           |
+| Opened again later in the visit          | 49 ms        | 50 ms       | 61 ms                 | 66 ms                | 45 ms             | 38 ms            |
+
+In Chromium as it is, every row of the first table measured the same before and after, within the
+spread between runs (first open 84, 72 and 149 ms before, 72, 86 and 119 ms after).
+
+A student who leaves Home for a drill while the Coach is still downloading (3 runs each): on main
+the Coach's start-up then ran under the drill, 11 to 12 tasks of over 50 ms on the app's thread,
+the longest 0.9 to 1.1 s, 3.6 to 4.6 s in all, and the Coach then opened in 56 to 111 ms. Now
+nothing of the Coach runs under the drill (1 to 2 such tasks, the drill's own, 0.5 to 0.7 s in
+all); the Coach starts at the student's next pause on Home, or when it is opened, which from that
+drill takes its start-up, 5.1 to 7.7 s. Also tried and dropped: downloading the Coach on any page.
+It brought that open down to 4.7 s but took the line from whatever the student had opened (a
+module opened 3 seconds after Home 1 s later, the Coach opened by its address with its files cached
+6.0 s instead of 4.3 s; one run each).
+
+Brotli copies (2026-12-04, same phone and set-up, one build at `9a4fd0f` behind one gateway,
+without and with its `.brotli` folder, median of 5). What is sent: the Coach's page 3,316,773 to
+2,534,270 bytes, the Resume Builder's text files 441,216 to 360,741, Home's JavaScript 267.0 to
+227.1 kB.
+
+| Slow 4G mid-range phone                | Coach gzip | Coach Brotli | Resume Builder gzip | Resume Builder Brotli | Networking gzip | Networking Brotli |
+| -------------------------------------- | ---------- | ------------ | ------------------- | --------------------- | --------------- | ----------------- |
+| Opened by its address, first visit     | 27.7 s     | 22.0 s       | 15.6 s              | 14.5 s                | 15.9 s          | 14.9 s            |
+| Opened 3 s after Home, first visit     | 24.1 s     | 18.8 s       | 12.6 s              | 10.9 s                | 12.5 s          | 11.0 s            |
+| Opened by its address, files cached    | 4.95 s     | 4.44 s       | 3.89 s              | 3.26 s                | 4.09 s          | 3.96 s            |
+| First open, from Home once it is quiet | 126 ms     | 84 ms        | 127 ms              | 98 ms                 | 98 ms           | 138 ms            |
+| Opened again later in the visit        | 70 ms      | 57 ms        | 80 ms               | 57 ms                 | 42 ms           | 48 ms             |
+
+The first two rows are the download and moved in every run (the Coach's five first visits took
+27.2 to 28.3 s gzipped and 21.5 to 22.1 s Brotli-coded); the last three download nothing and
+differ within the spread between runs. Home on the same build (`scripts/measure-load.mjs`, 5
+runs): usable on a first visit in 2.88 s gzipped and 2.61 s Brotli-coded, the log-in in 1.34 and
+1.29 s, Questions by its link in 7.10 and 6.34 s; a repeat visit downloads nothing (0.96 and
+1.02 s).
+
+What remains: a module opened by its address, or before its background start has finished, still
+takes its own start-up (3 to 4 s with its files cached) or its download; the Resume Builder's
+download and start-up still come together, so its start-up can run under a page the student left
+Home for; Safari and Firefox are covered by the code path but were not run (only Chromium is
+installed where this was measured); switching between the Resume Builder and Networking inside the
+frame takes 330 to 430 ms on the phone, inside the packaged app.
 
 ## Repository layout and generated files
 
@@ -572,13 +714,25 @@ the ignored `.workspace-runtime/`.
   a time and in parallel, and bytes per reply): `node scripts/bench-backend.mjs <gateway origin>`,
   against a workspace on spare ports with synthetic data, since it posts usage events.
 - **API time budget**: every non-AI route answers in under 150 ms at p95, one request at a time.
-  `scripts/check-api-speed.mjs` (part of `npm run check`) starts the four services on spare ports
+  `scripts/check-speed.mjs` (part of `npm run check`) starts the four services on spare ports
   with a synthetic Applications feed, a throwaway database and the stand-in AI provider, runs the
   benchmark with `--budget 150`, and fails the gate when a route is over. Two routes are over and
   held to their own limits in `scripts/bench-backend.mjs` until fixed: the resume check
   (`/api/analyze`, about 210 ms: it builds the PDF and reads it back, once) and the Word export
   (`/api/docx`, about 160 ms). The command center's summary is not in the gate: its time depends on
   how many events exist.
+- **Loading budgets**: the same check then opens the log-in and Home in headless Chromium as a
+  mid-range phone on slow 4G (1.6 Mbps, 150 ms round trip, CPU 4x slower), five times each, and
+  fails the gate when a median is over its budget in `scripts/measure-load.mjs` (`BUDGETS`): time
+  until the screen is usable, largest paint, layout shift and the compressed JavaScript Home waits
+  for. Each budget is listed beside the product's target (Home usable in 2.0 s on a first visit and
+  0.5 s on a repeat visit, largest paint 1.8 s, layout shift 0.05, 150 kB of JavaScript). A budget
+  is the slowest of GitHub's runners so far plus about 10 to 20% (their times differ by up to two
+  thirds between runs, so a row over its budget is measured once more), and only goes down: the
+  change that makes the app faster lowers it, until it is the target. The check uses the Resume runtime's
+  Playwright (`WSP_RESUME_SOURCE`, or a workspace started here once); CI installs it and its
+  Chromium apart from the checkout (`.github/workflows/ci.yml`), and a machine without them skips
+  the loading budgets with a notice.
 - **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
   reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
   Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
@@ -590,16 +744,18 @@ the ignored `.workspace-runtime/`.
 ### Deployment
 
 - **Image** (`Dockerfile`): a `node:22-bookworm-slim` stage runs `npm ci --include=dev` and
-  `npm run build && npm run build:single && npm run build:api` (`Dockerfile:1-7`). The runtime is
+  `npm run build && npm run build:single && npm run build:api`, then makes the Brotli copies
+  (`node scripts/brotli-copies.mjs`; `Dockerfile:1-10`). The runtime is
   `python:3.12-slim-bookworm` with that Node copied in, root `npm ci --omit=dev`, the Resume
-  Python requirements and Playwright Chromium (`Dockerfile:9-20`). It copies `dist/`,
-  `dist-api/` and the single HTML file, assembles `runtime/resume` from `resume-builder/app`, and
-  runs as uid 10001 (`Dockerfile:21-31`). The build fails unless `verify-renderer.mjs`,
-  `check-bind.py`, `check-packaged.mjs` and `check-small-instance.mjs` pass (`Dockerfile:32-35`).
+  Python requirements and Playwright Chromium (`Dockerfile:12-24`). It copies `dist/`,
+  `dist-api/`, the single HTML file and `.brotli/`, assembles `runtime/resume` from
+  `resume-builder/app`, and runs as uid 10001 (`Dockerfile:25-36`). The build fails unless
+  `verify-renderer.mjs`, `check-bind.py`, `check-packaged.mjs` and `check-small-instance.mjs` pass
+  (`Dockerfile:37-40`).
   Outside the image, `check-packaged.mjs` takes `RESUME_PYTHON` and `RESUME_TEST_NODE_MODULES`
   (`runtime/resume/check-packaged.mjs:19-23`).
   `scripts/package-runtime.mjs` is not run in the image; `runtime/` is its committed output. V
-- **Start**: `CMD python scripts/start-workspace.py` on port 10000 (`Dockerfile:36-37`). The
+- **Start**: `CMD python scripts/start-workspace.py` on port 10000 (`Dockerfile:41-42`). The
   supervisor exits 1 without `WSP_PUBLIC_ORIGIN` or `RENDER_EXTERNAL_URL`, and refuses any
   `*_API_KEY` without a login or `WORKSPACE_PUBLIC_ACCESS=true`
   (`scripts/start-workspace.py:18-28`). It starts the gateway first
@@ -941,12 +1097,25 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
   Screenshots go to `output/mobile/`.
 - Speed: `node scripts/measure-load.mjs http://127.0.0.1:<port>` times how the app opens (the
-  log-in, Home for a returning student, a link straight to Questions) and responds (opening pages,
-  switching topics, searching) on a desktop, a slow 4G phone and a slow 3G phone, as medians over
-  cold-cache runs. To compare two builds, run it against each on the same idle machine. The
-  gateway sends text files gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the
-  numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in,
-  the app's frame or Home need grow more than 5% (`scripts/check-bundle.mjs`).
+  log-in, Home on a first and a repeat visit, a link straight to Questions) and responds (taps,
+  each key of a search, scrolling and the menu's animation in frames per second) on a slow 4G
+  phone, and with `--profiles 4g,desktop,3g` on a desktop and a slow 3G phone too, as medians over
+  cold-cache runs. To compare two builds, run it against each on the same idle machine, in
+  alternation: single medians of five differ by up to a quarter between runs. `--check` holds the
+  build to the loading budgets (see Loading budgets above). The gateway sends text files
+  coded itself, as Brotli where the build made the copies and as gzip otherwise (`brotli_copy`,
+  `gzip_copy` in `resume-builder/server.py`; see "Compression" under Module loading), so the
+  numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in, the app's frame or
+  Home need grow more than 5% (`scripts/check-bundle.mjs`).
+- Module speed: `node scripts/bench-modules.mjs` times how the Coach, Resume Builder and Networking
+  open (see "Module loading"; all rows, 5 runs, about 35 minutes). `--check` measures only the
+  budgeted rows, once, and fails over budget; the gate runs it (`scripts/check-speed.mjs`).
+- How the app's files load: the page's one script is `src/boot.ts`, a few kB that waits for
+  nothing. A visit that opens on the log-in gets the log-in's file (`src/main.tsx`) and React
+  first, and the app's frame and the landing page behind them. A visit that goes straight in (a
+  reload, a deep link) has boot ask for the frame and the landing page at once, alongside the
+  log-in's file and React, and shows its first screen in one step (`src/lib/lazyPage.tsx`).
+  The build fails if boot grows past 8,000 bytes gzip, which it would if it imported React.
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions

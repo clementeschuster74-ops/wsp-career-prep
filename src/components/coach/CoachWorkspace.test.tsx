@@ -3,9 +3,30 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { CoachWorkspace } from './CoachWorkspace'
 import { openCoach } from '@/lib/coachBridge'
 
+// The app's voice is here, as it is once App has fetched it ahead: the frame starts at once.
+beforeAll(() => import('@/lib/coachVoice'))
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.doUnmock('@/lib/coachVoice')
+})
+
+it('starts the frame once the app’s voice is here, and offers Reconnect when that file fails', async () => {
+  const voice = window.wspLiveVoice
+  delete window.wspLiveVoice
+  vi.doMock('@/lib/coachVoice', () => {
+    throw new Error('offline')
+  })
+  render(<CoachWorkspace />)
+  expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
+  expect(await screen.findByRole('heading', { name: 'Coach is not connected' })).toBeVisible()
+  expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
+
+  vi.doUnmock('@/lib/coachVoice')
+  fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }))
+  expect(await screen.findByTitle('Coach workspace')).toBeInTheDocument()
+  window.wspLiveVoice = voice
 })
 
 it('rejects foreign and stale readiness, recovers, suspends while hidden, and destroys on unmount', () => {
@@ -52,7 +73,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
   expect(frame).toHaveAttribute('aria-hidden', 'false')
   const post = vi.spyOn(frame.contentWindow!, 'postMessage')
   root.rerender(<CoachWorkspace active={false} />)
-  expect(frame).not.toBeVisible()
+  expect(frame.closest('section')).toHaveAttribute('inert') // out of sight and reach (index.css)
   expect(frame).toHaveAttribute('inert')
   expect(post).toHaveBeenCalledWith(
     { type: 'wsp-coach-visibility', active: false },
@@ -168,4 +189,57 @@ it('explains direct-file mode instead of mounting a cross-origin Coach frame', (
   expect(screen.getByText(/Wall Street Prep workspace launcher/)).toBeInTheDocument()
   expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
   root.unmount()
+})
+
+it('waits for a page still arriving on a slow connection, and offers Reconnect once it stops', () => {
+  vi.useFakeTimers()
+  const root = render(<CoachWorkspace />)
+  const page = (screen.getByTitle('Coach workspace') as HTMLIFrameElement).contentDocument!
+  const html = page.appendChild(page.createElement('html'))
+  for (const arrived of ['<head>', '<head><script>', '<head><script>…']) {
+    html.textContent = arrived
+    act(() => vi.advanceTimersByTime(15000))
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
+  }
+  // Leaving and returning doesn't start the wait over.
+  root.rerender(<CoachWorkspace active={false} />)
+  root.rerender(<CoachWorkspace />)
+  act(() => vi.advanceTimersByTime(15000)) // nothing more came in
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+})
+
+it('starts unseen in the background, is shown at once when opened, and tries again if that start failed', () => {
+  vi.useFakeTimers()
+  const root = render(<CoachWorkspace active={false} />)
+  const frame = screen.getByTitle('Coach workspace') as HTMLIFrameElement
+  const section = frame.closest('section')!
+  // Laid out, so its start-up can paint and opening it is one frame's work, but out of sight and
+  // reach until then (`inert`, index.css).
+  expect(section).not.toHaveAttribute('hidden')
+  expect(section).toHaveAttribute('inert')
+  expect(section).toHaveAttribute('data-warming')
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      source: frame.contentWindow,
+      data: { type: 'wsp-coach-ready' },
+    }),
+  )
+  expect(section).toHaveAttribute('inert')
+  expect(section).not.toHaveAttribute('data-warming')
+  root.rerender(<CoachWorkspace />)
+  expect(screen.getByTitle('Coach workspace')).toBe(frame) // the same, started frame
+  expect(section).not.toHaveAttribute('inert')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  root.unmount()
+
+  const again = render(<CoachWorkspace active={false} />)
+  act(() => vi.advanceTimersByTime(15000)) // never ready
+  expect(screen.getByTitle('Coach workspace').closest('section')).not.toHaveAttribute(
+    'data-warming',
+  )
+  again.rerender(<CoachWorkspace />)
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
+  expect(screen.queryByRole('button', { name: 'Reconnect' })).not.toBeInTheDocument()
 })

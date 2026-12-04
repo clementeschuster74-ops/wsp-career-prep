@@ -14,6 +14,8 @@ node_modules
 dist
 dist-ssr
 dist-api/
+# Brotli copies of the built text files (`node scripts/brotli-copies.mjs`), read by the gateway.
+.brotli/
 *.local
 __pycache__/
 *.py[cod]

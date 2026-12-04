@@ -26,6 +26,28 @@ window.fetch = (input, options) => {
   return nativeFetch(input, options)
 }
 
+// Until this module is opened the app keeps its frame unseen and inert (the app starts it in the
+// background, src/lib/warmModules), but focus taken in here would still take the keyboard from the
+// page the student is using, and app.js opens and focuses the library as it starts. So while the
+// frame is closed nothing in here takes focus, and a dialog, which takes it as it opens, hands it
+// straight back to where it was. What asked for focus last gets it when the frame is first opened,
+// as it would have had the module started then.
+const closed = () => window.frameElement?.closest('[inert]')
+const focus = HTMLElement.prototype.focus
+let wantsFocus = null
+HTMLElement.prototype.focus = function (...args) {
+  if (closed()) wantsFocus = this
+  else focus.apply(this, args)
+}
+const showModal = HTMLDialogElement.prototype.showModal
+HTMLDialogElement.prototype.showModal = function () {
+  const held = closed() && parent.document.activeElement
+  showModal.call(this)
+  if (!held) return
+  if (held === parent.document.body) window.frameElement.blur()
+  else held.focus({ preventScroll: true })
+}
+
 // The Resume rail opens at 456px (app.js's default is 380px), so section titles keep one line beside
 // their row actions and a long Role ("Investment Banking Summer Analyst, Industrials Group") fits. This runs before app.js reads the layout; a width the student
 // already has (dragged or saved) stays theirs.
@@ -87,21 +109,30 @@ async function scoreLibrary() {
         unscored.has(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
       )
         continue
-      const response = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ resume, sourceText: '' }),
-      })
-      // The service is busy or down: stop. One resume it refuses must not hold up the rest.
-      if (response.status === 429 || response.status >= 500) return
-      const score = response.ok ? (await response.json()).ats?.score : null
+      // A list redrawn while its cards were being scored comes round again: the score this version
+      // already has is drawn, never asked for twice.
+      const kept = (JSON.parse(localStorage.getItem('wsp-resume-scores:v1')) ?? {})[resume.id]
+      let score =
+        kept?.revision === resume.revision && kept.updatedAt === resume.updatedAt
+          ? kept.score
+          : null
       if (!Number.isInteger(score)) {
-        unscored.add(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
-        continue
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ resume, sourceText: '' }),
+        })
+        // The service is busy or down: stop. One resume it refuses must not hold up the rest.
+        if (response.status === 429 || response.status >= 500) return
+        score = response.ok ? (await response.json()).ats?.score : null
+        if (!Number.isInteger(score)) {
+          unscored.add(`${resume.id} ${resume.revision} ${resume.updatedAt}`)
+          continue
+        }
+        const scores = JSON.parse(localStorage.getItem('wsp-resume-scores:v1')) ?? {}
+        scores[resume.id] = { score, revision: resume.revision, updatedAt: resume.updatedAt }
+        localStorage.setItem('wsp-resume-scores:v1', JSON.stringify(scores))
       }
-      const scores = JSON.parse(localStorage.getItem('wsp-resume-scores:v1')) ?? {}
-      scores[resume.id] = { score, revision: resume.revision, updatedAt: resume.updatedAt }
-      localStorage.setItem('wsp-resume-scores:v1', JSON.stringify(scores))
       if (!card.isConnected) continue
       const badge = Object.assign(document.createElement('span'), {
         className: 'library-score',
@@ -188,6 +219,10 @@ window.addEventListener('message', (event) => {
   if (event.data?.type === 'wsp-theme') applyTheme(event.data.theme)
   if (event.data?.type === 'wsp-workspace-active' && event.data.active === false)
     window.dispatchEvent(new Event('wsp-workspace-inactive'))
+  if (event.data?.type === 'wsp-workspace-active' && event.data.active && !closed()) {
+    wantsFocus?.focus({ preventScroll: true })
+    wantsFocus = null
+  }
   if (
     event.data?.type === 'wsp-resume-navigate' &&
     ['resume', 'networking'].includes(event.data.view) &&

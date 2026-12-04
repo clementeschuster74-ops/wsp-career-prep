@@ -50,4 +50,14 @@ jobs:
       - run: python -m pip install -r runtime/resume/requirements.txt -r resume-builder/requirements.txt
       # The gate's Python advisory check (scripts/check.sh).
       - run: python -m pip install pip-audit==2.10.1
+      # The loading budgets (scripts/check-speed.mjs) open the app in a browser: the Resume
+      # runtime's pinned Playwright and its Chromium, installed apart from the checkout so every
+      # other step sees the tree as it is.
+      - run: |
+          mkdir "$RUNNER_TEMP/browser"
+          cp runtime/resume/package.json runtime/resume/package-lock.json "$RUNNER_TEMP/browser"/
+          npm ci --prefix "$RUNNER_TEMP/browser"
+          npx --prefix "$RUNNER_TEMP/browser" playwright install --with-deps chromium
       - run: npm run check
+        env:
+          WSP_RESUME_SOURCE: ${{ runner.temp }}/browser

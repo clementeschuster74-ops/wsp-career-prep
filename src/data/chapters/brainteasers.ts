@@ -1,12 +1,3 @@
-import {
-  CalculatorIcon,
-  DiceFiveIcon,
-  HourglassIcon,
-  LightbulbIcon,
-  MapTrifoldIcon,
-  PaintBrushIcon,
-  PercentIcon,
-} from '@phosphor-icons/react'
 import { lessons, type Section } from '../lessons'
 
 // Not a Red Book chapter, apart from the open-ended valuation questions (p. 51). The point is the
@@ -20,12 +11,12 @@ export const BRAINTEASERS: Section[] = [
       [
         'Market Sizing',
         "We'll break a question like how many gas stations are in the US into assumptions you can defend.",
-        MapTrifoldIcon,
+        'MapTrifold',
       ],
       [
         'Valuing the Unusual',
         "We'll work through open-ended questions like how you'd value a painting, a sports team, or a pizza shop.",
-        PaintBrushIcon,
+        'PaintBrush',
       ],
     ]),
   },
@@ -37,17 +28,17 @@ export const BRAINTEASERS: Section[] = [
       [
         'Probability & Expected Value',
         "We'll reason through dice, cards, and coin-flip games, and when a bet is worth taking.",
-        DiceFiveIcon,
+        'DiceFive',
       ],
       [
         'Classic Logic Puzzles',
         "We'll tackle puzzles like the two ropes that burn unevenly, and how to think out loud when you're stuck.",
-        HourglassIcon,
+        'Hourglass',
       ],
       [
         'Thinking Out Loud',
         "We'll practice structuring an answer you don't know yet, so the interviewer can follow your reasoning.",
-        LightbulbIcon,
+        'Lightbulb',
       ],
     ]),
   },
@@ -59,12 +50,12 @@ export const BRAINTEASERS: Section[] = [
       [
         'Percentages & Quick Multiplication',
         "We'll build shortcuts for percentages, growth rates, and multiplying large numbers without a calculator.",
-        PercentIcon,
+        'Percent',
       ],
       [
         'Compounding & the Rule of 72',
         "We'll estimate doubling times, returns, and multiples in your head, and check the answer makes sense.",
-        CalculatorIcon,
+        'Calculator',
       ],
     ]),
   },

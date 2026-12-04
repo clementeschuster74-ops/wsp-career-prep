@@ -1,5 +1,5 @@
-import { ClipboardList, Clock, FileText, Target, UsersRound, type LucideIcon } from 'lucide-react'
-import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { ClipboardList, FileText, Target, UsersRound } from 'lucide-react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { AIComposer, attachQuestion, useComposerFiles } from '@/components/shared/AIComposer'
 import { LiveVoiceView } from '@/components/shared/LiveVoice'
 import { shown, useLiveComposer } from '@/lib/liveVoice'
@@ -22,6 +22,7 @@ import { COACH_START_DRAFT, useComposerDraft } from '@/lib/composerDraft'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { useSpeech } from '@/lib/speech'
+import { ActionList, ActionRow } from './ActionList'
 import { CoachSwitch } from './CoachSwitch'
 import { SessionPicker } from './ModePicker'
 
@@ -53,7 +54,14 @@ const AttachedQuestion = lazy(() =>
 //   button starts setup in voice, with the message if one is typed). Study's voice button opens
 //   the matching session in voice (with the message as its first turn, if one is typed), and
 //   otherwise talks with the Coach in place, as Chat's does: voice is just another way to talk.
-export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => void }) {
+export function CoachStart({
+  onOpenLesson,
+  focusDue,
+}: {
+  onOpenLesson: (id: string) => void
+  // Asked once as the page mounts: whether New conversation opened it, ready to type.
+  focusDue?: () => boolean
+}) {
   const [tab, setTab] = useState<CoachTab>(coachTab.get)
   const [type, setType] = useState<SessionType>(sessionType.get)
   // Kept for the tab, so leaving the page and coming back finds the message; sending clears it.
@@ -79,6 +87,9 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   }, [live.snapshot.transcript])
   const role = useRole()
   const field = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (focusDue?.()) field.current?.focus()
+  }, [focusDue])
   const panelId = useId()
   const mode = tab === 'chat' ? 'ask' : type
   const m = COACH_MODES[mode]
@@ -351,65 +362,5 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
         </div>
       </div>
     </div>
-  )
-}
-
-// A short list of actions above the composer, like a chat app's starters.
-export function ActionList({
-  title,
-  hideTitle = false,
-  children,
-}: {
-  title: string
-  // Named for screen readers only, when the rows speak for themselves.
-  hideTitle?: boolean
-  children: ReactNode
-}) {
-  const id = useId()
-  return (
-    <section className="coach-actions enter-fade" aria-labelledby={id}>
-      <div className="coach-actions-head">
-        <h2 id={id} className={hideTitle ? 'sr-only' : undefined}>
-          {title}
-        </h2>
-      </div>
-      <ul>{children}</ul>
-    </section>
-  )
-}
-
-// One action: a small muted icon and the title, which wraps rather than cuts. A mock suggestion adds
-// its length with a clock. `hidden` is said to screen readers only (where it stands, and when).
-export function ActionRow({
-  icon: Icon,
-  title,
-  time,
-  hidden,
-  onClick,
-}: {
-  icon: LucideIcon
-  title: string
-  time?: string
-  hidden?: string
-  onClick: () => void
-}) {
-  return (
-    <li>
-      <button type="button" className="coach-action" onClick={onClick}>
-        <span className="coach-action-icon">
-          <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block">{title}</span>
-          {time && (
-            <span className="coach-action-meta">
-              <Clock className="size-3.5" strokeWidth={2} aria-hidden="true" />
-              {time}
-            </span>
-          )}
-          {hidden && <span className="sr-only">, {hidden}</span>}
-        </span>
-      </button>
-    </li>
   )
 }

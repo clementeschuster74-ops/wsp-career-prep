@@ -16,27 +16,13 @@ const fail = (message) => {
 }
 if (!out) fail('usage: node export-content.mjs <output content.json>')
 
-// curriculum.ts imports Phosphor icons for its lesson cards; the app only needs their names.
-const iconNames = [
-  ...new Set(
-    readdirSync(resolve(data, 'chapters')).flatMap((file) =>
-      [...readFileSync(resolve(data, 'chapters', file), 'utf8').matchAll(/import\s*{([^}]*)}\s*from\s*'@phosphor-icons\/react'/g)]
-        .flatMap((m) => m[1].split(',').map((s) => s.trim()).filter(Boolean)),
-    ),
-  ),
-]
-const icons = iconNames.map((n) => `export const ${n} = ${JSON.stringify(n.replace(/Icon$/, ''))};`).join('\n')
+// src/data imports its own files without their extension.
 register(
   'data:text/javascript,' +
     encodeURIComponent(`
 export async function resolve(specifier, context, next) {
-  if (specifier === '@phosphor-icons/react') return { url: 'wsp:icons', shortCircuit: true }
   if (/^\\.\\.?\\//.test(specifier) && !/\\.[cm]?[jt]s$/.test(specifier)) return next(specifier + '.ts', context)
   return next(specifier, context)
-}
-export async function load(url, context, next) {
-  if (url === 'wsp:icons') return { format: 'module', source: ${JSON.stringify(icons)}, shortCircuit: true }
-  return next(url, context)
 }`),
 )
 
