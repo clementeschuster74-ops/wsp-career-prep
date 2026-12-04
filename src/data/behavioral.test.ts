@@ -11,7 +11,7 @@ import {
 import { ROLES } from './curriculum'
 import merged from './merged.json'
 import type { MockInterview, Progress } from './progress'
-import { questionByNumber, TOPIC_QUESTIONS } from './questionIndex'
+import { questionByNumber, TOPIC_QUESTIONS } from './questionText'
 import { withKeyPoints } from './rubrics'
 import { askTierOf } from './relevance'
 

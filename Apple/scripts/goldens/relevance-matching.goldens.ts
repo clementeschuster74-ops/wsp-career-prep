@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'vitest'
 import { CHAPTERS, CURRICULA, ROLES } from '@/data/curriculum'
 import { keywords, matchLessons } from '@/data/matching'
-import { TOPIC_QUESTIONS } from '@/data/questionIndex'
+import { TOPIC_QUESTIONS } from '@/data/questionText'
 import { conceptTiers, sessionCoverage, topicQuestionsFor, yourList } from '@/data/relevance'
 
 // Real outputs of the web's relevance.ts and matching.ts for the native parity tests
