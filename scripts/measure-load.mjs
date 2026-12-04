@@ -36,7 +36,7 @@ const flag = (name, fallback) => {
 }
 const check = args.includes('--check')
 const RUNS = Number(flag('runs', 5))
-const only = flag('only', '')
+const only = check ? '' : flag('only', '')
 let seed
 
 // What `--check` holds a build to on the slow 4G phone (medians of the runs): [budget, target].
@@ -367,8 +367,10 @@ async function interact(browser, profile, out, fps) {
     out,
   )
   await typed(page, 'search all questions, typed fast', search, 'ebitda', out)
+  // The next step starts from a list that has finished drawing, as every step does.
   await search.fill('')
   await shown(page, { selector: 'main button', text: 'ACC-1' })
+  await page.waitForTimeout(400)
   await act(
     page,
     'open a question',
