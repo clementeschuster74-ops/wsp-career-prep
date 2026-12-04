@@ -23,6 +23,14 @@ vi.mock('@/lib/speech', async (original) => ({
   useVoice: () => ({ speaking: false, say: vi.fn(), hush: vi.fn() }),
 }))
 
+// The start page is a file of its own (lib/lazyPage): once it has shown, every later render has it
+// at once, as on a second visit.
+beforeAll(async () => {
+  window.history.replaceState(null, '', '/coach')
+  const { unmount } = render(<App />)
+  await screen.findByRole('tab', { name: 'Chat' }, { timeout: 8000 })
+  unmount()
+})
 beforeEach(() => {
   resetProgress()
   takeCoachRequest()

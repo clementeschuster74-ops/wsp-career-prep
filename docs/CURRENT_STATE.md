@@ -329,7 +329,9 @@ turn carries.
   to stream, reads the words of the reply's `reply`, `explanation` or `follow_up` out of the JSON
   as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
   `{"text"}` for each new piece, `{"restart"}` when a rejected reply is being written again, then
-  `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). The words stand in for the
+  `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). A mock's `follow_up` is said
+  in place of its `reply`, so the reply is never sent ahead of it: what is shown is what is kept,
+  in whatever order the model writes its keys. The words stand in for the
   typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A turn
   that fails before its first words is the same JSON error as before, and a caller that doesn't
   send the header (the plan, Up next, a mock's closing assessment, the QA agents) gets the one
@@ -418,7 +420,7 @@ dictation were removed; Gemini live voice before them.
   routes 2 and 4 units, provider `openai`). The browser side is `src/lib/openaiVoice.ts`: `playLine`
   and `OpenAIRecognition`, which records with MediaRecorder, cuts at each pause and transcribes only
   pieces that held speech, in the browser recognizer's shape, so `useSpeech` and the Coach frame
-  (`coach/embedded.js`, through `coachBridge`) use it unchanged; the Resume Builder keeps its own WAV
+  (`coach/embedded.js`, through `src/lib/coachVoice.ts`) use it unchanged; the Resume Builder keeps its own WAV
   recorder against the same endpoint. Stop shows "Transcribing…" until the last words land. A failed
   line falls back to the browser's voice; a failed transcription says so and the tab then uses the
   browser's recognizer (where there is one).

@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, Compass, Target, UsersRound, type LucideIcon } from 'lucide-react'
-import { ActionList, ActionRow } from './CoachStart'
+import { ActionList, ActionRow } from './ActionList'
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { WeakIcon } from '@/components/questions/MetaIcons'
 import { sourceQuestions } from '@/data/mock'
