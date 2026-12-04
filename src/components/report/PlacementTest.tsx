@@ -32,6 +32,7 @@ import {
   type Placement,
 } from '@/data/progress'
 import { chapterOf, questionById, type QuestionInfo as Question } from '@/data/questionIndex'
+import { withKeyPoints } from '@/data/rubrics'
 import { TIER_LABEL } from '@/data/questionMeta'
 import { tierOf } from '@/data/relevance'
 import { aiAttempt } from '@/lib/drillAI'
@@ -195,7 +196,7 @@ function Start({ role }: { role: Role }) {
 }
 
 // A drill score for "I don't know": every key point missed.
-const blank = (x: Question): DrillScore => ({
+const blank = (x: { keyPoints?: string[] }): DrillScore => ({
   points: (x.keyPoints ?? [])
     .filter((p) => !isWatchOut(p))
     .map((point) => ({ point, result: 'missed' })),
@@ -223,7 +224,8 @@ function Runner({ test }: { test: Placement }) {
     replan(role, goals, { ...progress, placement: done })
   }, [finished, test, role, goals, progress])
 
-  const submit = (x: Question, answer: string | null) => {
+  const submit = (bare: Question, answer: string | null) => {
+    const x = withKeyPoints(bare)
     const valid = progressWriteGuard(x.id)
     setPending((p) => [...p, x.id])
     const save = (score: DrillScore, byRules: boolean) => {

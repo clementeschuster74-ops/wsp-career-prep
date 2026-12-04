@@ -27,8 +27,9 @@ export type Question = {
   aliases?: string[]
 }
 
-// Metadata only: the answer side (answer, framework, coach tip) loads with the full questions.
-export type QuestionInfo = Omit<Question, 'a' | 'framework' | 'coachTip'>
+// What every page reads. The key points load with whatever scores an answer (data/rubrics), and
+// the answer side (answer, framework, coach tip) with the full questions.
+export type QuestionInfo = Omit<Question, 'a' | 'framework' | 'coachTip' | 'keyPoints'>
 
 // Set when the full questions' chunk runs (a page or the idle prefetch loaded it), so code holding
 // metadata can use the full question at once instead of waiting a frame for import().

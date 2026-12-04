@@ -43,17 +43,38 @@ export async function load(url, context, next) {
 const { questionData } = await import(pathToFileURL(resolve(root, 'scripts/question-data.mjs')))
 const plugin = questionData()
 plugin.configResolved({ root })
-const project = (kind) =>
-  JSON.parse(
-    plugin.load
-      .call({ addWatchFile() {} }, '\0virtual:wsp-data/' + kind)
-      .replace(/^export default /, '')
-      .replace(/;$/, ''),
-  )
+// Each module is `export default JSON.parse("<its data as JSON text>");`.
+const project = (kind) => {
+  const code = plugin.load.call({ addWatchFile() {} }, '\0virtual:wsp-data/' + kind)
+  const [head, tail] = ['export default JSON.parse(', ');']
+  if (!code.startsWith(head) || !code.endsWith(tail)) fail(`unexpected ${kind} module`)
+  return JSON.parse(JSON.parse(code.slice(head.length, -tail.length)))
+}
+// The web loads the key points and the answer side apart from the questions; the app bundles whole
+// questions.
 const info = project('questions')
 const answers = project('answers')
+const rubrics = project('rubrics')
 const questions = Object.fromEntries(
-  Object.entries(info).map(([section, xs]) => [section, xs.map((x, i) => ({ ...x, ...answers[section][i] }))]),
+  Object.entries(info).map(([section, xs]) => [
+    section,
+    xs.map((x, i) => ({ ...x, ...(rubrics[section][i] && { keyPoints: rubrics[section][i] }), ...answers[section][i] })),
+  ]),
+)
+// Likewise each session's concepts and their goals: the app reads them as { concept, goal } items.
+const goals = project('goals')
+const concepts = Object.fromEntries(
+  Object.entries(project('concepts')).map(([section, file]) => [
+    section,
+    {
+      ...file,
+      ...(file.syllabus && {
+        syllabus: Object.fromEntries(
+          Object.entries(file.syllabus).map(([lesson, ids]) => [lesson, ids.map((concept, i) => ({ concept, goal: goals[lesson][i] }))]),
+        ),
+      }),
+    },
+  ]),
 )
 const tiers = Object.assign({}, ...Object.values(project('tiers')))
 
@@ -95,6 +116,8 @@ if (new Set(bundled.map((x) => x.id)).size !== bundled.length) fail('duplicate q
 if (JSON.stringify(sourceKeys) !== JSON.stringify(bundledKeys)) fail('question IDs or numbers differ from src/data/questions')
 for (const x of bundled)
   if (!curriculum.ROLES.every((role) => tiers[x.number]?.tiers[role])) fail(`${x.number} has no rating for every role`)
+const sourcePoints = Object.fromEntries(source.map((x) => [x.id, JSON.stringify(x.keyPoints)]))
+for (const x of bundled) if (JSON.stringify(x.keyPoints) !== sourcePoints[x.id]) fail(`${x.number}'s key points differ from src/data/questions`)
 const sections = new Set(chapters.flatMap((c) => c.sections.map((s) => s.id)))
 for (const section of Object.keys(questions)) if (!sections.has(section)) fail(`section ${section} is in no topic`)
 
@@ -123,7 +146,7 @@ writeFileSync(
     priorities,
     questions,
     tiers: Object.fromEntries(Object.entries(tiers).map(([n, { tiers }]) => [n, tiers])),
-    concepts: project('concepts'),
+    concepts,
     tags: project('tags'),
     placement: project('placement'),
     merged,

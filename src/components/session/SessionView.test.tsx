@@ -1,14 +1,14 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { conversationById, recordSessionConcept, resetProgress } from '@/data/progress'
-import { syllabusFor } from '@/data/syllabus'
+import { syllabusWithGoals } from '@/data/goals'
 import { drillQuestions } from '@/data/drillOrder'
 import { currentRole } from '@/lib/role'
 import { SessionView } from './SessionView'
 
 // A fake tutor standing in for server/session.ts: opens on the first concept, then marks it
 // understood after the student's answer and moves to the second.
-const syllabus = syllabusFor('acc-fs-3')
+const syllabus = syllabusWithGoals('acc-fs-3')
 const calls: { text: string; focus: { id: string } | null }[] = []
 beforeEach(() => {
   resetProgress()

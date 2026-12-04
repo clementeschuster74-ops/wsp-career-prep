@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { test, vi } from 'vitest'
 import { CURRICULA } from '@/data/curriculum'
+import { syllabusWithGoals } from '@/data/goals'
 import { syllabusFor } from '@/data/syllabus'
 import { aiSession } from '@/lib/sessionAI'
 import { checkSession } from '../../../server/validation'
@@ -39,7 +40,7 @@ test('sessionAI goldens', async () => {
   const cases = []
   const replySets: Record<string, Record<string, unknown>> = {}
   for (const lessonId of lessons) {
-    const syllabus = syllabusFor(lessonId)
+    const syllabus = syllabusWithGoals(lessonId)
     const [first, last] = [syllabus[0], syllabus[syllabus.length - 1]]
     const focus = { id: 'synthetic-focus', title: 'Synthetic focus', goal: 'Understand it.' }
     const lesson = { title: `Lesson ${lessonId}`, intro: 'Synthetic intro.' }
