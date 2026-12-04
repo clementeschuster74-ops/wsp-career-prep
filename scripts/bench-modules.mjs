@@ -1,9 +1,9 @@
 // How long the embedded modules (the AI Coach's chat, Resume Builder, Networking) take to open, with
-// the bytes on the wire. Per module: opened directly on a cold and a warm browser cache; opened from
-// Home once Home has gone quiet (the first open of a visit) and 3 seconds after it loads; and
-// opened again later in the same visit. A first open counts from the navigation or the in-app
-// route change to the module's own ready message; a reopen, to the frame being back on screen with
-// a frame painted. Medians of the runs, per profile. No provider request.
+// the bytes on the wire. Per module: opened directly on a cold and a warm browser cache, timed from
+// the navigation to the module's own ready message; and opened inside the app, timed from the route
+// change to the module's frame being on screen with nothing over it and a frame painted: from Home
+// once Home has gone quiet (the first open of a visit), 3 seconds after Home loads, and again later
+// in the same visit. Medians of the runs, per profile. No provider request.
 //
 //   WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/bench-modules.mjs [runs] [profiles] [--check]
 //
@@ -112,10 +112,12 @@ async function open(profile) {
   cdp.on('Network.loadingFinished', (event) => {
     if (fetched.has(event.requestId)) net.bytes += event.encodedDataLength
   })
-  // Quiet is 2 seconds with nothing in flight, in any frame. Playwright's own "networkidle" can wait
-  // for good: an error reply the page never reads (/api/plan/next with no AI key) never finishes.
+  // Quiet is 4 seconds with nothing in flight in any frame and no module starting in the
+  // background (they start 2 seconds apart, lib/warmModules). Playwright's own "networkidle" can
+  // wait for good: an error reply the page never reads (/api/plan/next with no AI key) never
+  // finishes.
   const flying = new Set()
-  let last = Date.now()
+  let last = 0
   const landed = (request) => {
     flying.delete(request)
     last = Date.now()
@@ -128,7 +130,11 @@ async function open(profile) {
   page.on('requestfailed', landed)
   page.on('response', (response) => response.status() >= 400 && landed(response.request()))
   const quiet = async () => {
-    while (flying.size || Date.now() - last < 2000) await page.waitForTimeout(250)
+    for (let calm = Date.now(); Date.now() - calm < 4000;) {
+      await page.waitForTimeout(250)
+      const warming = await page.evaluate(() => !!document.querySelector('[data-warming]'))
+      if (flying.size || last > calm || warming) calm = Date.now()
+    }
   }
   const ready = async (route) => {
     const types = MODULES[route].ready
@@ -165,50 +171,48 @@ async function direct(session, route) {
   return { ms, kB: Math.round(session.net.bytes / 1024), failed }
 }
 
-// Opened from Home by the app's own route change, `after` Home went quiet or a few ms past its load.
+// The app's own route change to `path`; ms until that module's frame is on screen with nothing over
+// it and a frame has been painted (for Home, until the next frame). A module that started in the
+// background is ready before it is opened, so its ready message can't time this.
+const show = (session, path) =>
+  session.page.evaluate(
+    async ({ path, title }) => {
+      const start = performance.now()
+      history.pushState({}, '', path)
+      dispatchEvent(new PopStateEvent('popstate'))
+      const shown = () => {
+        const frame = document.querySelector(`iframe[title="${title}"]`)
+        return (
+          frame?.checkVisibility({ visibilityProperty: true }) &&
+          !frame.inert &&
+          !frame.closest('section').querySelector('[role="status"]')
+        )
+      }
+      do await new Promise(requestAnimationFrame)
+      while (title && !shown())
+      await new Promise(requestAnimationFrame)
+      return Math.round(performance.now() - start)
+    },
+    { path, title: MODULES[path]?.frame },
+  )
+
+// Opened from Home, `after` Home went quiet or a few ms past its load.
 async function fromHome(session, route, after) {
   await session.page.goto(`${origin}/home`, { waitUntil: 'load', timeout: WAIT })
   if (after === 'quiet') await session.quiet()
   else await session.page.waitForTimeout(after)
   session.net.bytes = 0
-  const start = await session.page.evaluate((path) => {
-    const now = performance.now()
-    history.pushState({}, '', path)
-    dispatchEvent(new PopStateEvent('popstate'))
-    return now
-  }, route)
-  const ms = Math.round((await session.ready(route)) - start)
+  const ms = await show(session, route)
+  await session.ready(route)
   return { ms, kB: Math.round(session.net.bytes / 1024) }
 }
 
-// Opened again in the same visit, after a second on Home: until the module's frame is back on
-// screen with nothing over it, and a frame has been painted.
+// Opened again in the same visit, after a second on Home.
 async function reopen(session, route) {
-  const go = (path) =>
-    session.page.evaluate(
-      async ({ path, title }) => {
-        const start = performance.now()
-        history.pushState({}, '', path)
-        dispatchEvent(new PopStateEvent('popstate'))
-        const shown = () => {
-          const frame = document.querySelector(`iframe[title="${title}"]`)
-          return (
-            frame?.checkVisibility() &&
-            !frame.inert &&
-            !frame.closest('section').querySelector('[role="status"]')
-          )
-        }
-        do await new Promise(requestAnimationFrame)
-        while (title && !shown())
-        await new Promise(requestAnimationFrame)
-        return Math.round(performance.now() - start)
-      },
-      { path, title: path === route && MODULES[route].frame },
-    )
-  await go('/home')
+  await show(session, '/home')
   await session.page.waitForTimeout(1000)
   session.net.bytes = 0
-  const ms = await go(route)
+  const ms = await show(session, route)
   return { ms, kB: Math.round(session.net.bytes / 1024) }
 }
 

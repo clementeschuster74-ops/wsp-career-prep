@@ -52,7 +52,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
   expect(frame).toHaveAttribute('aria-hidden', 'false')
   const post = vi.spyOn(frame.contentWindow!, 'postMessage')
   root.rerender(<CoachWorkspace active={false} />)
-  expect(frame).not.toBeVisible()
+  expect(frame.closest('section')).toHaveAttribute('inert') // out of sight and reach (index.css)
   expect(frame).toHaveAttribute('inert')
   expect(post).toHaveBeenCalledWith(
     { type: 'wsp-coach-visibility', active: false },
@@ -192,10 +192,11 @@ it('starts unseen in the background, is shown at once when opened, and tries aga
   const root = render(<CoachWorkspace active={false} />)
   const frame = screen.getByTitle('Coach workspace') as HTMLIFrameElement
   const section = frame.closest('section')!
-  // Laid out so its start-up can paint, but out of sight and reach (data-warming, index.css).
+  // Laid out, so its start-up can paint and opening it is one frame's work, but out of sight and
+  // reach until then (`inert`, index.css).
   expect(section).not.toHaveAttribute('hidden')
-  expect(section).toHaveAttribute('data-warming')
   expect(section).toHaveAttribute('inert')
+  expect(section).toHaveAttribute('data-warming')
   fireEvent(
     window,
     new MessageEvent('message', {
@@ -204,17 +205,19 @@ it('starts unseen in the background, is shown at once when opened, and tries aga
       data: { type: 'wsp-coach-ready' },
     }),
   )
-  expect(section).toHaveAttribute('hidden')
+  expect(section).toHaveAttribute('inert')
   expect(section).not.toHaveAttribute('data-warming')
   root.rerender(<CoachWorkspace />)
   expect(screen.getByTitle('Coach workspace')).toBe(frame) // the same, started frame
-  expect(frame).toBeVisible()
+  expect(section).not.toHaveAttribute('inert')
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
   root.unmount()
 
   const again = render(<CoachWorkspace active={false} />)
   act(() => vi.advanceTimersByTime(15000)) // never ready
-  expect(screen.getByTitle('Coach workspace').closest('section')).toHaveAttribute('hidden')
+  expect(screen.getByTitle('Coach workspace').closest('section')).not.toHaveAttribute(
+    'data-warming',
+  )
   again.rerender(<CoachWorkspace />)
   expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
   expect(screen.queryByRole('button', { name: 'Reconnect' })).not.toBeInTheDocument()

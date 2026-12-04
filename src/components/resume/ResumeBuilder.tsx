@@ -52,9 +52,10 @@ export function ResumeBuilder({
     setStatus('retrying')
     setAttempt((n) => n + 1)
   }
-  // Not open, but still starting (ahead of its first visit, lib/warmModules, or left mid-load): it
-  // stays laid out, unseen, because its start-up measures and paints itself before it says it's
-  // ready. A start that failed unseen is tried again when the module is opened.
+  // Not open, the module stays laid out, unseen and out of reach (`inert`, index.css): its start-up
+  // measures and paints itself before it says it's ready, and opening it then takes one frame.
+  // `warming` marks one still starting unopened (lib/warmModules, or left mid-load), for the
+  // benchmark. A start that failed unseen is tried again when the module is opened.
   const warming = !active && (status === 'loading' || status === 'retrying')
   useEffect(() => (active ? undefined : keepFocusOut(() => frame.current)), [active])
   const [wasActive, setWasActive] = useState(active)
@@ -171,7 +172,6 @@ export function ResumeBuilder({
 
   return (
     <section
-      hidden={!active && !warming}
       inert={!active}
       data-warming={warming || undefined}
       aria-label={title}
