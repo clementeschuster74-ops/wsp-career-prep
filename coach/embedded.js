@@ -547,6 +547,71 @@
     },
     true,
   )
+  // The response menu opens below its answer, never flipped up over it. Where the composer, pinned at
+  // the bottom, is in the way, the conversation scrolls up, before the first paint, to show the whole
+  // menu above it: by what the menu lacks, but never so far that the menu's own button leaves the
+  // top (in a short window the menu keeps the room there is and scrolls inside). To scroll into, the
+  // conversation's end gains that room (coach/embedded.css). Closing puts the conversation back
+  // where it was. Each menu is measured with the last one's room gone, so one opened from another
+  // lands right too.
+  let lifted = null // the conversation and how far it scrolled for the open menu
+  function menuRoom() {
+    const root = document.documentElement.style
+    if (lifted) {
+      lifted.session.scrollBy({ top: -lifted.by, behavior: 'instant' })
+      root.removeProperty('--wsp-menu-room')
+      lifted = null
+    }
+    const session = responseMenu?.closest('.coach-session')
+    if (!session) return
+    responseMenu.style.maxHeight = ''
+    const box = (element) => element.getBoundingClientRect()
+    const dock = session.querySelector('.coach-composer-dock')
+    const menu = box(responseMenu)
+    const short = menu.bottom - (dock ? box(dock).top : innerHeight)
+    if (short <= 0) return
+    // 16px: the fade at the conversation's top.
+    const by = Math.min(
+      short,
+      Math.max(0, box(responseMenu.parentElement).top - box(session).top - 16),
+    )
+    // What a short conversation leaves empty above the composer, which room would only fill: of a
+    // large room, the part that doesn't become scrolling (and a pixel, as these heights are rounded).
+    root.setProperty('--wsp-menu-room', '9999px')
+    const empty = Math.max(0, 9999 - (session.scrollHeight - session.clientHeight))
+    root.setProperty('--wsp-menu-room', `${by + empty + 1}px`)
+    if (by < short) {
+      responseMenu.style.maxHeight = `${menu.height - short + by}px`
+      responseMenu.style.overflowY = 'auto'
+    }
+    const from = session.scrollTop
+    session.scrollBy({ top: by, behavior: 'instant' })
+    lifted = { session, by: session.scrollTop - from }
+  }
+  // Once the Coach has settled in its new size (it goes back to the conversation's end).
+  addEventListener('resize', () => responseMenu && frames().then(menuRoom))
+  // A press outside the menu closes it. Its room stays until that press is over (a tap's click can
+  // come a moment after the finger lifts), so what was pressed is still under the pointer.
+  let pressed = false
+  let pressEnd = 0
+  const released = () => {
+    clearTimeout(pressEnd)
+    pressed = false
+    if (!responseMenu) menuRoom()
+  }
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.button !== 0) return // a right-click may never end in pointerup
+      pressed = true
+      clearTimeout(pressEnd)
+    },
+    true,
+  )
+  document.addEventListener('pointerup', () => (pressEnd = setTimeout(released, 350)), true)
+  document.addEventListener('pointercancel', released, true)
+  document.addEventListener('click', () => setTimeout(released), true)
+  addEventListener('blur', released)
   function tailorCoach() {
     if (hostView !== 'coach') return
     fitComposer()
@@ -556,21 +621,7 @@
     const menu = document.querySelector('.coach-view .coach-response-menu')
     if (menu !== responseMenu) {
       responseMenu = menu
-      // Below the answer, unless that would cover the composer: then above it. Measured before
-      // the first paint, so it never flashes in the wrong place.
-      const composer = document.querySelector('.coach-view .coach-composer')
-      if (
-        menu &&
-        composer &&
-        menu.getBoundingClientRect().bottom > composer.getBoundingClientRect().top
-      )
-        menu.setAttribute('data-wsp-above', '')
-      // Below-answer menus may extend past the transcript edge; reveal them once.
-      if (menu && hostActive)
-        requestAnimationFrame(() => {
-          if (menu.isConnected)
-            menu.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
-        })
+      if (menu || !pressed) menuRoom()
     }
     // Empty chat history should not take a third of the workspace on first entry.
     // Invoke the original close action once; later user choices remain in charge.

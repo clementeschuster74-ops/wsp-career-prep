@@ -31,14 +31,15 @@ const REPLY = '**EBITDA** is earnings before interest, taxes, depreciation and a
 
 // Installed in every frame before its scripts (so before coach/embedded.js wraps them).
 function fakes() {
-  // The browser's recognizer: hears window.__heard while recording, and one late phrase after stop().
-  window.__heard = ['What is EBITDA']
-  window.__late = 'and how is it used'
+  // The browser's recognizer: hears top.__heard while recording, and one late phrase after stop().
+  // On the top window, since the Coach's dictation runs the app's recognizer there (coachVoice).
+  top.__heard = ['What is EBITDA']
+  top.__late = 'and how is it used'
   class Recognition extends EventTarget {
     start() {
       setTimeout(() => {
         this.onstart?.()
-        for (const text of window.__heard) setTimeout(() => this.say(text), 150)
+        for (const text of top.__heard) setTimeout(() => this.say(text), 150)
       }, 30)
     }
     say(text) {
@@ -51,7 +52,7 @@ function fakes() {
     }
     stop() {
       setTimeout(() => {
-        if (window.__late) this.say(window.__late)
+        if (top.__late) this.say(top.__late)
         const event = new Event('end')
         this.onend?.(event)
         this.dispatchEvent(event)
@@ -445,8 +446,8 @@ try {
 
     // Nothing heard: Stop leaves Send as it was, and Send just stops and returns to the field.
     await frame.evaluate(() => {
-      window.__heard = []
-      window.__late = ''
+      top.__heard = []
+      top.__late = ''
     })
     for (const press of ['Stop dictation', 'Send']) {
       await frame.getByRole('button', { name: 'Start dictation', exact: true }).click()
@@ -487,8 +488,8 @@ try {
     // draft or nothing, with the caret in the field; nothing is sent. At 1440 and 390 (motion on)
     // the first Cancel runs after the recorder's frames.
     await frame.evaluate(() => {
-      window.__heard = ['What is EBITDA']
-      window.__late = 'and how is it used'
+      top.__heard = ['What is EBITDA']
+      top.__late = 'and how is it used'
     })
     const frames = shoot && reducedMotion !== 'reduce'
     for (const draft of ['My draft  ', '']) {

@@ -57,7 +57,8 @@ try {
           const s = getComputedStyle(el)
           return [s.width, s.height, s.borderRadius]
         }),
-        ['44px', '44px', '50%'],
+        // The Resume Builder draws its controls at 36px; their touch target is checked below.
+        surface === 'coach' ? ['44px', '44px', '50%'] : ['36px', '36px', '50%'],
       )
       for (const theme of ['dark', 'light']) {
         await page.evaluate(
@@ -73,6 +74,8 @@ try {
         )
         await input.fill('')
         await input.blur()
+        const edge = () => composer.evaluate((el) => getComputedStyle(el).borderTopColor)
+        const atRest = await edge()
         if (width === 1440 || width === 390)
           await page.screenshot({ path: resolve(output, `${surface}-${width}-${theme}-empty.png`) })
         await input.fill('Synthetic composer check')
@@ -99,18 +102,33 @@ try {
         assert.equal(styles.outline, 'none')
         assert.equal(styles.shadow, 'none')
         assert.equal(styles.font, '16px')
-        assert.equal(styles.radius, surface === 'coach' ? '28px' : '22px')
-        // The Coach's pill shows no ring, only the caret (DESIGN.md "AI Composer").
-        assert.equal(styles.ring, surface === 'coach' ? 'none' : 'solid')
+        assert.equal(styles.radius, '28px')
+        // No ring around either while typing: the Coach's pill shows only the caret (DESIGN.md "AI
+        // Composer"), and the Resume Builder's hairline steps up to Control Border.
+        assert.equal(styles.ring, 'none')
+        if (surface === 'resume')
+          assert.notEqual(await edge(), atRest, 'A stronger edge while typing')
         const geometry = await composer.evaluate((el) => {
           const box = el.getBoundingClientRect(),
             style = getComputedStyle(el)
           const controls = [...el.querySelectorAll('button')]
             .filter((button) => button.checkVisibility())
-            .map((button) => ({
-              name: button.getAttribute('aria-label'),
-              box: button.getBoundingClientRect().toJSON(),
-            }))
+            .map((button) => {
+              const box = button.getBoundingClientRect()
+              const x = box.x + box.width / 2,
+                y = box.y + box.height / 2
+              return {
+                name: button.getAttribute('aria-label'),
+                box: box.toJSON(),
+                // 44px across and down answer to the button, whatever size it is drawn at.
+                target: [
+                  [x - 21, y],
+                  [x + 21, y],
+                  [x, y - 21],
+                  [x, y + 21],
+                ].every((point) => button.contains(document.elementFromPoint(...point))),
+              }
+            })
           return {
             box: box.toJSON(),
             padding: style.padding,
@@ -119,11 +137,11 @@ try {
             overflow: document.documentElement.scrollWidth > innerWidth,
           }
         })
-        assert.equal(geometry.padding, surface === 'coach' ? '4px 8px' : '12px')
+        assert.equal(geometry.padding, surface === 'coach' ? '4px 8px' : '8px')
         assert.ok(geometry.box.height >= (surface === 'coach' ? 54 : 76))
         assert.equal(geometry.overflow, false, `${surface}: no horizontal overflow`)
-        for (const { name, box } of geometry.controls) {
-          assert.ok(box.width >= 44 && box.height >= 44, `${surface}: ${name} touch target`)
+        for (const { name, box, target } of geometry.controls) {
+          assert.ok(target, `${surface}: ${name} touch target`)
           assert.ok(
             box.x >= geometry.box.x && box.right <= geometry.box.right + 1,
             `${surface}: ${name} inside composer`,
@@ -202,7 +220,7 @@ try {
     await context.close()
   }
   console.log(
-    'PASS: isolated Coach and Resume composers, dark/light, 1440/390/320/430, blank-send gating, multiline and long drafts, 44px controls without overlap, no ring on the Coach pill, attachments, unavailable voice (button kept, dimmed, status line, draft kept, no Gemini panel), and Resume permissions. No provider submissions.',
+    'PASS: isolated Coach and Resume composers, dark/light, 1440/390/320/430, blank-send gating, multiline and long drafts, 44px touch targets without overlap, no ring on the Coach pill, attachments, unavailable voice (button kept, dimmed, status line, draft kept, no Gemini panel), and Resume permissions. No provider submissions.',
   )
 } finally {
   await browser.close()

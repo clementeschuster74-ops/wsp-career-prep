@@ -219,91 +219,13 @@ try {
       await checkMenu(attachment, 'Nested question chooser')
       await host.keyboard.press('Escape')
       await attachment.waitFor({ state: 'detached' })
-      const historyToggle = page
-        .locator('.coach-control-rail > button[aria-controls="coach-chat-list"]')
-        .first()
-      if ((await historyToggle.getAttribute('aria-expanded')) !== 'true')
-        await historyToggle.click()
-      const activeRow = page.locator('.coach-history-row[data-active="true"]')
-      await activeRow.waitFor()
-      const checkSelection = async () => {
-        const colors = await activeRow.evaluate((element) => {
-          const style = getComputedStyle(element)
-          return {
-            background: style.backgroundColor,
-            surface: style.getPropertyValue('--surface-3').trim(),
-          }
-        })
-        assert.deepEqual(
-          rgb(colors.background),
-          rgb(colors.surface),
-          'Selected chat uses the shared green-tinted surface, not edition blue',
-        )
-        for (const label of await activeRow.locator('strong, time').all()) {
-          assert.ok(
-            contrast(
-              await label.evaluate((element) => getComputedStyle(element).color),
-              colors.background,
-            ) >= 4.5,
-            'Selected chat title and timestamp remain readable',
-          )
-        }
-        assert.equal(
-          await activeRow.locator('.coach-chat-select').getAttribute('aria-current'),
-          'page',
-        )
-      }
-      await host.screenshot({ path: `output/coach-menu/selected-history-${width}-${theme}.png` })
-      await checkSelection()
-      await activeRow.hover()
-      await checkSelection()
-      await activeRow.locator('.coach-history-pin-trigger').click()
+      // The Coach's own chats rail, list and their menus stay hidden: the app's sidebar owns chats.
       assert.equal(
-        await activeRow.locator('.coach-history-pin-trigger').getAttribute('aria-pressed'),
-        'true',
+        await page
+          .locator('.coach-control-rail')
+          .evaluate((rail) => getComputedStyle(rail).display),
+        'none',
       )
-      await checkSelection()
-      const historyTrigger = page.locator('.coach-history-menu-trigger').first()
-      await historyTrigger.click()
-      const history = page.locator('.coach-history-menu')
-      await history.waitFor()
-      await checkMenu(history, 'History menu')
-      const separator = await history.locator('[role="separator"]').evaluate((element) => ({
-        color: getComputedStyle(element).backgroundColor,
-        expected: getComputedStyle(element).getPropertyValue('--line').trim(),
-      }))
-      assert.deepEqual(
-        rgb(separator.color),
-        rgb(separator.expected),
-        'History separator uses the shared border token',
-      )
-      await host.keyboard.press('Escape')
-      await history.waitFor({ state: 'detached' })
-      await page.waitForFunction(() =>
-        document.activeElement?.classList.contains('coach-history-menu-trigger'),
-      )
-      const closeHistory = page.locator('.coach-history-close:visible')
-      await host.keyboard.press('Tab')
-      await closeHistory.focus()
-      assert.ok(
-        await closeHistory.evaluate((element) => element.matches(':focus-visible')),
-        'Close is reached with keyboard navigation',
-      )
-      const focus = await closeHistory.evaluate((element) => {
-        const style = getComputedStyle(element)
-        return {
-          color: style.outlineColor,
-          expected: style.getPropertyValue('--focus-ring').trim(),
-          width: style.outlineWidth,
-        }
-      })
-      assert.deepEqual(
-        rgb(focus.color),
-        rgb(focus.expected),
-        'Close focus uses the host theme, not edition blue',
-      )
-      assert.ok(parseFloat(focus.width) >= 2, 'Keyboard focus stays visible')
-      await closeHistory.click()
       await page.locator('.coach-composer-input').first().fill('Retain the theme-check draft.')
       await host.evaluate(() => {
         location.hash = '#/coach'
@@ -315,14 +237,12 @@ try {
         await page.locator('.coach-composer-input').first().inputValue(),
         'Retain the theme-check draft.',
       )
-      await historyToggle.click()
-      await checkSelection()
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
         false,
       )
       console.log(
-        `PASS ${width}px ${theme}: themed selection/hover/focus, pin, response/history/attachment menus, nested chooser, readable text, keyboard/Escape, retained draft; synthetic response only`,
+        `PASS ${width}px ${theme}: themed hover, response/attachment menus, nested chooser, readable text, keyboard/Escape, retained draft; synthetic response only`,
       )
       await context.close()
     }

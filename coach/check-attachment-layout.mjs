@@ -96,9 +96,8 @@ try {
       await menu.waitFor()
       await page.keyboard.press('Escape')
       await menu.waitFor({ state: 'detached' })
-      assert.ok(
-        await frame.locator('.coach-add-context').evaluate((e) => e === document.activeElement),
-      )
+      // Focus comes back a frame after the menu goes.
+      await frame.waitForFunction(() => document.activeElement?.matches('.coach-add-context'))
       console.log(
         `PASS ${width}x${height}/${theme}: menu bounds, keyboard question search/attachment, draft and Escape focus`,
       )
