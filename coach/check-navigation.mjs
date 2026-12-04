@@ -65,9 +65,11 @@ try {
   )
   await frame.locator('.coach-history-drawer').waitFor({ state: 'detached' })
   await page.waitForFunction(() => document.activeElement?.id === 'host-toggle')
-  await frame.getByRole('button', { name: 'Show chats', exact: true }).click()
-  await frame.getByRole('button', { name: 'Hide chats', exact: true }).waitFor()
-  await frame.getByRole('button', { name: 'Hide chats', exact: true }).click()
+  // The app's sidebar owns chats: the Coach's own rail and its "Show chats" stay hidden.
+  assert.equal(
+    await frame.locator('.coach-control-rail').evaluate((rail) => getComputedStyle(rail).display),
+    'none',
+  )
   await page.setViewportSize({ width: 1126, height: 768 })
   await page.setViewportSize({ width: 1600, height: 900 })
   await page.waitForFunction(

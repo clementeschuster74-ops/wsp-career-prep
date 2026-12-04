@@ -67,16 +67,15 @@ try {
           .nth(turn - 1)
         await answer.waitFor()
         const trigger = answer.locator('.coach-response-menu-wrap > button')
+        await trigger.hover() // once it has stopped moving
+        const closed = await trigger.boundingBox()
         await trigger.click()
         const menu = answer.getByRole('menu')
         await menu.waitFor()
         await page.waitForTimeout(100)
         const triggerBox = await trigger.boundingBox(),
           menuBox = await menu.boundingBox()
-        const transcript = await frame
-          .locator('[data-coach-scroll-root="true"]')
-          .first()
-          .boundingBox()
+        const composer = await frame.locator('.coach-composer').first().boundingBox()
         assert.ok(
           menuBox.y >= triggerBox.y + triggerBox.height + 4,
           'Menu opens below the response actions',
@@ -86,8 +85,8 @@ try {
           'Menu stays inside the screen',
         )
         assert.ok(
-          menuBox.y + menuBox.height <= transcript.y + transcript.height + 1,
-          'Complete menu remains visible at the transcript bottom',
+          menuBox.y + menuBox.height <= composer.y,
+          'The whole menu shows above the composer',
         )
         await page.screenshot({ path: `output/coach-menu/below-${width}-${theme}-${turn}.png` })
         const items = menu.getByRole('menuitem')
@@ -98,9 +97,10 @@ try {
         assert.equal(await menu.count(), 0)
         assert.equal(await trigger.evaluate((el) => el === document.activeElement), true)
         assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
+        assert.deepEqual(await trigger.boundingBox(), closed, 'The conversation is back in place')
       }
       console.log(
-        `PASS ${width} ${theme}: below-answer menu, edge visibility, keyboard dismissal/focus; synthetic replies only`,
+        `PASS ${width} ${theme}: menu below the answer and above the composer, keyboard dismissal/focus, conversation back in place; synthetic replies only`,
       )
       await context.close()
     }
