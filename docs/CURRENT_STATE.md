@@ -507,6 +507,25 @@ faster: they start earlier.
   The app hears the frame's answer inside the frame, in the task that switched the view, and
   applies it at once (`flushSync`), so the next paint shows the frame; the answer's posted copy
   arrives after that paint and is dropped as already heard.
+- **The editor is measured only when it can be seen** (2026-12-04): under the library, Networking
+  or the start-up screen the adapter does not measure the paired fields and does not fetch the
+  document editor's files (`covered`, `resume-builder/embedded.mjs`); both happen once the editor
+  is uncovered. Before, opening Networking closed the library, which started a download of the
+  document editor (megabytes) for nobody. Back from Networking the packaged app measures the editor
+  again every time (what it measured under Networking can be wrong, and a fit check on a hidden
+  paper blocks downloads); when the library covers the editor, the library is painted first
+  (`resume-builder/navigation.mjs`, packaged by a copy as `app/wsp-navigation.mjs`;
+  `src/components/resume/navigation.test.ts` holds the two equal).
+- **The Resume Builder's page names what it starts with** (2026-12-04): opened by its address, the
+  page asked for `startup.mjs`, that for `app.js`, that for fifteen modules, those for more, and
+  then for `/api/bootstrap`, each a round trip even with every file cached (code is revalidated on
+  every load). The page's reply now carries a `Link` header naming every module `startup.mjs`
+  reaches through imports at the top of a file, and the first data request
+  (`resume_start_links`, `resume-builder/server.py`; read from the files, so a rebuild needs no
+  list kept by hand), and the browser asks for them at once. What the app loads later (the rich
+  text bundle, the document editor) is not named. Checked in Chromium: each file is requested
+  once and the console is quiet. Safari and Firefox were not run; a browser that ignores a hint
+  asks as before.
 - **Rules the browser can index** (2026-12-04): no selector in `resume-builder/embedded.css` ends
   in a bare `:is(...)` list, which a browser tries on every element of every style pass. Lists
   whose arguments weigh the same are written out; others carry a one-argument `:where()` in front,
