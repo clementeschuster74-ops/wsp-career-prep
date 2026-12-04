@@ -43,12 +43,12 @@ for (const [path, file] of Object.entries(files)) {
   }
 }
 
-// The concept each scored key point tests (in order). Every question is tagged.
+// The concept each scored key point tests (in order). Every question is tagged, by its concepts'
+// places among every concept, file by file.
+const IDS = Object.values(files).flatMap((file) => file.concepts.map((c) => c.id))
 const TAGS = new Map(
   Object.entries(QUESTION_INFO).flatMap(([section, questions]) =>
-    questions.map(
-      (x, i) => [x.number, tagged.tags[section][i].map((at) => tagged.ids[at])] as const,
-    ),
+    questions.map((x, i) => [x.number, tagged[section][i].map((at) => IDS[at])] as const),
   ),
 )
 export const conceptsOf = (x: Question) => TAGS.get(x.number) ?? []
