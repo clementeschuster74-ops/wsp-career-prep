@@ -37,8 +37,8 @@ export function YourList({
           drill={progress.drills[x.id]}
           note={progress.notes[x.id]}
           quickOpen={quickId === x.id}
-          onQuickToggle={(on) => onQuickToggle(on ? x.id : null)}
-          onOpen={() => onOpen(x)}
+          onQuickToggle={onQuickToggle}
+          onOpen={onOpen}
         />
       ))}
     </ul>

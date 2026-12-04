@@ -17,6 +17,9 @@ import {
   Fragment,
   Suspense,
   lazy,
+  startTransition,
+  useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -187,23 +190,26 @@ export function QuestionBank({
   const headed = (c: Chapter) => c !== chapter && (chapter === null || !!q)
   // One list per topic, sorted across the whole topic rather than by section. Each view builds
   // only its own list (an open question builds its own below), so a keystroke filters just that.
+  // A topic is filtered once a render, whoever asks: its list, its tab's count, what stays hidden.
+  const filtered = new Map<Chapter, { listed: Question[]; hidden: number }>()
+  const filter = (c: Chapter) => {
+    let found = filtered.get(c)
+    if (!found) {
+      const all = topicQuestions(c).filter(matches)
+      const listed = all.filter(visible)
+      filtered.set(c, (found = { listed, hidden: all.length - listed.length }))
+    }
+    return found
+  }
+  const listFor = (c: Chapter) => filter(c).listed
   const groups = open
     ? []
     : listChapters
-        .map((c) => ({
-          chapter: c,
-          questions: order(topicQuestions(c).filter((x) => matches(x) && visible(x))),
-        }))
+        .map((c) => ({ chapter: c, questions: order(listFor(c)) }))
         .filter((g) => g.questions.length > 0)
   const shown = groups.reduce((n, g) => n + g.questions.length, 0)
   // What these filters and this search would show if the questions outside the role weren't hidden.
-  const hidden =
-    open || showOutside
-      ? 0
-      : listChapters.reduce(
-          (n, c) => n + topicQuestions(c).filter((x) => matches(x) && !visible(x)).length,
-          0,
-        )
+  const hidden = open || showOutside ? 0 : listChapters.reduce((n, c) => n + filter(c).hidden, 0)
 
   // How many are outside the role: the hidden ones, or (once shown) those on screen, each tagged.
   const outside = showOutside
@@ -246,6 +252,24 @@ export function QuestionBank({
     })
     .filter((g) => g.questions.length > 0)
 
+  // A changed list keeps the rows it had and draws its new ones a screen at a time: the first
+  // screen with the change, the rest right after it, so no step holds a key or a tap for long.
+  // Back from a question the list is whole at once, for its place on the page.
+  const pageIds = open ? null : pageGroups.flatMap((g) => g.questions.map((x) => x.id)).join(' ')
+  const [drawn, setDrawn] = useState({ ids: pageIds, had: new Set<string>(), rows: Infinity })
+  const isDrawn = (id: string, nth: number) => nth < drawn.rows || drawn.had.has(id)
+  if (drawn.ids !== pageIds)
+    setDrawn({
+      ids: pageIds,
+      had: new Set(drawn.ids?.split(' ').filter(isDrawn)),
+      rows: drawn.ids === null || pageIds === null ? Infinity : screenRows(),
+    })
+  const more = drawn.ids === pageIds && drawn.rows < Math.min(pageSize, total - first)
+  useEffect(() => {
+    if (more) startTransition(() => setDrawn((d) => ({ ...d, rows: d.rows + screenRows() })))
+  }, [more, drawn])
+  let nth = 0
+
   const narrowed =
     !!q ||
     tiers.length > 0 ||
@@ -283,6 +307,12 @@ export function QuestionBank({
     )
     window.scrollTo(0, 0)
   }
+  // One function for every row and render, so a row is drawn again only when it changes.
+  const latestOpen = useRef(openQuestion)
+  useLayoutEffect(() => {
+    latestOpen.current = openQuestion
+  })
+  const onOpen = useCallback((x: Question) => latestOpen.current(x), [])
 
   // The filters as facets (Frequency, Difficulty, Score), each a set of buttons with
   // icons. `set` applies a change: on the list it narrows the list, on a question it narrows the
@@ -479,8 +509,6 @@ export function QuestionBank({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- frozen: only a new drill or question rebuilds it
     [sealedKey, open?.number, fresh, role],
   )
-
-  const listFor = (t: Chapter) => topicQuestions(t).filter((x) => matches(x) && visible(x))
 
   // From All questions, the topic as filtered when the question opened, frozen while questions are
   // open: drilling or starring under a filter (say Shaky) doesn't reshuffle Previous and Next. A new
@@ -871,25 +899,28 @@ export function QuestionBank({
                       </div>
                     )}
                     <ul className="question-list">
-                      {g.questions.map((x) => (
-                        <QuestionRow
-                          key={x.id}
-                          question={x}
-                          tier={tierOf(role, x)}
-                          notAsked={
-                            showOutside && !isOwn(x) && tierOf(role, x) === 'other'
-                              ? notAsked
-                              : undefined
-                          }
-                          starred={!!progress.starred[x.id]}
-                          tag={progress.tags[x.id]}
-                          drill={progress.drills[x.id]}
-                          note={progress.notes[x.id]}
-                          quickOpen={quickId === x.id}
-                          onQuickToggle={(on) => setQuickId(on ? x.id : null)}
-                          onOpen={() => openQuestion(x)}
-                        />
-                      ))}
+                      {g.questions.map(
+                        (x) =>
+                          isDrawn(x.id, nth++) && (
+                            <QuestionRow
+                              key={x.id}
+                              question={x}
+                              tier={tierOf(role, x)}
+                              notAsked={
+                                showOutside && !isOwn(x) && tierOf(role, x) === 'other'
+                                  ? notAsked
+                                  : undefined
+                              }
+                              starred={!!progress.starred[x.id]}
+                              tag={progress.tags[x.id]}
+                              drill={progress.drills[x.id]}
+                              note={progress.notes[x.id]}
+                              quickOpen={quickId === x.id}
+                              onQuickToggle={setQuickId}
+                              onOpen={onOpen}
+                            />
+                          ),
+                      )}
                     </ul>
                   </section>
                 ))}
@@ -938,6 +969,9 @@ export function QuestionBank({
 }
 
 const PAGE_SIZES = [50, 100, 150, 250, 500]
+// More rows than a window shows: a row is at least 97px tall, and no window is taller than its
+// screen (asking for the window's own height would lay the page out again at every step).
+const screenRows = () => Math.ceil(window.screen.height / 100) || 10
 const PAGE_SIZE_KEY = 'question-page-size'
 
 // The chosen page size is a per-browser convenience, so it's remembered across visits.
