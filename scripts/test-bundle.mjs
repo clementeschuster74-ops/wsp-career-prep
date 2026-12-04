@@ -8,10 +8,9 @@ test('counts shared and cyclic static imports once and excludes deferred code fr
     'index.html': {
       file: 'entry.js',
       isEntry: true,
-      imports: ['shared'],
-      dynamicImports: ['lazy'],
+      dynamicImports: ['shared', 'lazy'],
     },
-    shared: { file: 'shared.js', imports: ['index.html'] },
+    shared: { file: 'shared.js', name: 'login', imports: ['index.html'] },
     lazy: { file: 'lazy.js', imports: ['shared'] },
     shell: { file: 'app.js', name: 'app', imports: ['shared', 'shellPart'] },
     shellPart: { file: 'part.js' },
@@ -29,6 +28,7 @@ test('counts shared and cyclic static imports once and excludes deferred code fr
   const bytes = (names) =>
     names.reduce((sum, name) => sum + gzipSync(files[name], { level: 9 }).length, 0)
   const sizes = bundleSizes(manifest, (name) => Buffer.from(files[name]))
+  assert.equal(sizes.bootGzip, bytes(['entry.js']))
   assert.equal(sizes.initialGzip, bytes(['entry.js', 'shared.js']))
   assert.equal(sizes.startGzip, bytes(['entry.js', 'shared.js', 'app.js', 'part.js']))
   assert.equal(sizes.homeGzip, bytes(Object.keys(files)))

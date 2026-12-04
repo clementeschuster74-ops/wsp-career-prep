@@ -960,6 +960,12 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the numbers hold without a
   compressing proxy in front. `npm run build` fails if the files the log-in, the app's frame or
   Home need grow more than 5% (`scripts/check-bundle.mjs`).
+- How the app's files load: the page's one script is `src/boot.ts`, a few kB that waits for
+  nothing. A visit that opens on the log-in gets the log-in's file (`src/main.tsx`) and React
+  first, and the app's frame and the landing page behind them. A visit that goes straight in (a
+  reload, a deep link) has boot ask for the frame and the landing page at once, alongside the
+  log-in's file and React, and shows its first screen in one step (`src/lib/lazyPage.tsx`).
+  The build fails if boot grows past 8,000 bytes gzip, which it would if it imported React.
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions
