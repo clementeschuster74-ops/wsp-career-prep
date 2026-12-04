@@ -8,7 +8,6 @@ import type { LessonStatus } from '@/data/curriculum'
 import { PlaceholderPage } from '@/components/home/PlaceholderPage'
 import { PlacementTest } from '@/components/report/PlacementTestPage'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
-import { CoachStart } from '@/components/coach/CoachStart'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
 import { secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
@@ -57,6 +56,9 @@ const Applications = lazyPage(() =>
   import('@/components/applications/Applications').then((m) => m.Applications),
 )
 const Home = lazyPage(() => import('@/components/home/Home').then((m) => m.Home))
+// The Coach's start page brings the composer and voice with it, which no other part of the frame
+// needs.
+const CoachStart = lazyPage(() => import('@/components/coach/CoachStart').then((m) => m.CoachStart))
 // Once the first screen is up, fetch the other big pages in the background so they open at once:
 // after the page this visit landed on (its file started with the app's: lib/landing) and the
 // question data every page shares, so neither is slowed down.
@@ -73,15 +75,20 @@ const prefetch = () =>
         SessionView,
         Applications,
         PlacementTest,
+        CoachStart,
       ].map((page) => page.preload()),
     ]),
   )
 // The landing page's file is usually here before this one (lib/landing): at hand, it shows with
 // the frame in one step (lib/lazyPage). A failed request is the page's own to report.
 if (LANDING)
-  void { bank: QuestionBank, home: Home, applications: Applications, session: SessionView }[
-    LANDING
-  ].preload().catch(() => {})
+  void {
+    bank: QuestionBank,
+    home: Home,
+    applications: Applications,
+    session: SessionView,
+    coach: CoachStart,
+  }[LANDING].preload().catch(() => {})
 // This file can arrive after the page's load event (it loads behind the log-in), which then never
 // comes again.
 if (typeof window !== 'undefined') {

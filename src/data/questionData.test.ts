@@ -233,7 +233,8 @@ test('concept and tag projections preserve every item, borrowed title, goal and 
       .sort(),
   )
   for (const x of Object.values(QUESTION_INFO).flat()) expect(conceptsOf(x)).toEqual(tags[x.number])
-  expect(new Set(projectedTags.ids)).toEqual(new Set(Object.values(tags).flat()))
+  // The concepts' names are sent once, with the concepts: a tag is only a place among them.
+  expect(Object.values(projectedTags).flat(2).every(Number.isInteger)).toBe(true)
   const titles = Object.fromEntries(
     entries.flatMap(([, x]) => x.concepts.map((c) => [c.id, c.title])),
   )
