@@ -5,7 +5,6 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit, unquote
 from hashlib import sha256
 from email.utils import formatdate, parsedate_to_datetime
-from http.cookies import CookieError, SimpleCookie
 import argparse
 import base64
 import binascii
@@ -261,6 +260,12 @@ def setting(environment, name, default, *, minimum=1, maximum=1000000):
     return value
 
 
+# Behind a proxy whose address every visitor shares, all browsers together may use this many browsers'
+# AI allowance (GatewayControls.admit): about what four AI calls at once can serve, so it stops a flood
+# of made-up cookies, not a class.
+PROXY_SHARE = 10
+
+
 class GatewayControls:
     MAX_BUCKETS = 4096
 
@@ -284,6 +289,11 @@ class GatewayControls:
         self.lock = Lock()
         self.buckets = {}
         self.spent_by = {}  # Today's units per visitor address, so one visitor can't spend everyone's budget.
+        self.browsers, self.spent_browsers = {}, {}  # The same two counts per browser cookie (see admit).
+        self.pools, self.spent_pools = {}, {}  # And per address, for all its browsers together.
+        # How many browsers' allowance one address may use: 3 as usage has (60 events a browser, 180 an
+        # address); a workspace for one class behind one address sets the size of the class.
+        self.address_share = setting(environment, 'WSP_BROWSERS_PER_ADDRESS', 3, maximum=1000)
         self.held = {}  # Request slots each visitor address holds now.
         self.day, self.spent = int(wall() // 86400), 0
         self.ai_slots = BoundedSemaphore(setting(environment, 'WSP_MAX_AI_REQUESTS', 4, maximum=32))
@@ -308,7 +318,24 @@ class GatewayControls:
             if not self.held[ip]:
                 del self.held[ip]
 
-    def admit(self, ip, weight, *, hosted, owner='', background=False, known=False):
+    def room(self, table, key, now):
+        """Whether this key can be counted: it is already, or there is space once idle buckets go."""
+        if key not in table and len(table) >= self.MAX_BUCKETS:
+            for idle in [k for k, value in table.items() if now - value[1] >= 600]:
+                del table[idle]
+        return key in table or len(table) < self.MAX_BUCKETS
+
+    def admit(self, ip, weight, *, hosted, owner='', background=False, known=False, visitor=None):
+        """A call must fit two counts of calls, and of the day's units, and one that fits no further spends
+        nothing: every check comes before any count, so a browser that keeps asking costs nobody else a turn.
+        - Its own: its browser's, by the `wsp_visitor` cookie (Handler.visitor), so students behind one
+          address are not one visitor; without a cookie (the Apple app) its address's, which those
+          browsers share as every browser did before.
+        - Its address's pool, for all browsers there together, since anyone can make a cookie up:
+          `address_share` browsers' worth where `ip` is the visitor's own address (`known`), and of the
+          day's units never more than half the day's budget. Where `ip` is a proxy's that every visitor
+          shares, PROXY_SHARE browsers' worth of calls; where proxies are named and this peer isn't one
+          (someone who came straight here), one browser's worth, as before."""
         with self.lock:
             if self.disabled:
                 return 503, 60
@@ -316,31 +343,43 @@ class GatewayControls:
             if not hosted or (bypass and not background):
                 return 200, 0
             now = self.clock()
-            if not background:
-                if ip not in self.buckets and len(self.buckets) >= self.MAX_BUCKETS:
-                    self.buckets = {key: value for key, value in self.buckets.items() if now - value[1] < 600}
-                    if len(self.buckets) >= self.MAX_BUCKETS:
-                        return 503, 60
-                tokens, last = self.buckets.get(ip, (self.capacity, now))
-                tokens = min(self.capacity, tokens + max(0, now - last) * self.capacity / 600)
-                self.buckets[ip] = (tokens, now)
-                if tokens < 1:
-                    return 429, max(1, math.ceil((1 - tokens) * 600 / self.capacity))
-                self.buckets[ip] = (tokens - 1, now)
             day = int(self.wall() // 86400)
             if day > self.day:
-                self.day, self.spent, self.spent_by = day, 0, {}
+                self.day, self.spent, self.spent_by, self.spent_browsers, self.spent_pools = day, 0, {}, {}, {}
             until_tomorrow = max(1, math.ceil((self.day + 1) * 86400 - self.wall()))
-            # Only where addresses tell visitors apart; behind one shared proxy address this would stop everyone.
-            mine = known and not background
-            if mine and (self.spent_by.get(ip, 0) + weight > self.client_daily
-                         or (ip not in self.spent_by and len(self.spent_by) >= self.MAX_BUCKETS)):
-                return 429, until_tomorrow
+            if visitor and not (self.room(self.browsers, visitor, now)
+                                and (visitor in self.spent_browsers or len(self.spent_browsers) < self.MAX_BUCKETS)):
+                visitor = None  # No room to count another browser (a flood of made-up cookies): it counts with those that have none.
+            draws, spends = [], []
+            if not background:
+                share = self.address_share if known else 1 if self.trusted_proxies else PROXY_SHARE
+                draws = [(self.pools, ip, self.capacity * share),
+                         (self.browsers, visitor, self.capacity) if visitor else (self.buckets, ip, self.capacity)]
+                if not all(self.room(table, key, now) for table, key, _ in draws):
+                    return 503, 60
+                # By address only where addresses tell visitors apart; behind one shared proxy address that would stop everyone.
+                if known:
+                    spends.append((self.spent_pools, ip, min(self.client_daily * self.address_share, max(self.client_daily, self.budget // 2))))
+                if visitor:
+                    spends.append((self.spent_browsers, visitor, self.client_daily))
+                elif known:
+                    spends.append((self.spent_by, ip, self.client_daily))
+            left = []
+            for table, key, capacity in draws:
+                tokens, last = table.get(key, (capacity, now))
+                left.append(min(capacity, tokens + max(0, now - last) * capacity / 600))
+                if left[-1] < 1:
+                    return 429, max(1, math.ceil((1 - left[-1]) * 600 / capacity))
+            for table, key, cap in spends:
+                if table.get(key, 0) + weight > cap or (key not in table and len(table) >= self.MAX_BUCKETS):
+                    return 429, until_tomorrow
             if self.spent + weight > self.budget:
                 return 503, until_tomorrow
+            for (table, key, _), tokens in zip(draws, left):
+                table[key] = (tokens - 1, now)
             self.spent += weight
-            if mine:
-                self.spent_by[ip] = self.spent_by.get(ip, 0) + weight
+            for table, key, _ in spends:
+                table[key] = table.get(key, 0) + weight
             return 200, 0
 
 
@@ -363,6 +402,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
             self.owner_password = ''
         self.windows = {}  # kind -> {key: (10-minute window start, count)}, for limited().
         self.wrong_passwords = {}  # Visitor address -> digest of the last wrong workspace password it sent.
+        self.browser_key = os.urandom(32)  # Signs the cookie of a browser that has signed in (Handler.known_browser).
         self.signed_out = {}  # Owner session cookie -> its expiry: signing out ends that session here too.
         self.draining = Event()
         self.active = Condition()
@@ -435,6 +475,9 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def version_string(self):
+        return 'workspace'  # The Server header; the default names the Python version.
+
     def parse_request(self):
         parsed = super().parse_request()  # Reads the headers too, so a socket trickling them stays closable for room.
         with self.server.active:
@@ -601,9 +644,10 @@ class Handler(BaseHTTPRequestHandler):
     def access(self):
         """200, 401 (ask for the workspace password) or 429: after thirty wrong passwords from one address in
         10 minutes, that address is refused until they end, a right guess too, so guessing goes nowhere. A
-        request without a password is only asked for one and never counts. Everyone behind that address
-        waits with it, and nobody elsewhere does; where every visitor arrives from one proxy address there
-        is no cap (address_limited), since one person's wrong tries would lock all of them out."""
+        request without a password is only asked for one and never counts. Only new sign-ins wait: a
+        browser there that signed in before carries on (known_browser), and nobody elsewhere waits. Where
+        every visitor arrives from one proxy address there is no cap (address_limited), since one person's
+        wrong tries would stop every new sign-in."""
         if not self.server.credentials or (self.command == 'GET' and self.path == '/healthz'):
             return 200
         if not self.headers.get_all('Authorization'):
@@ -622,8 +666,15 @@ class Handler(BaseHTTPRequestHandler):
                 last[key] = tried
         # Checked and counted in one step, so tries sent at the same moment can't slip past the cap.
         if self.address_limited('workspace-login', 30, weight):
-            return 429
+            # Only new sign-ins wait: a browser that signed in before the lock carries on, with the right password.
+            return 200 if right and self.known_browser() else 429
         return 200 if right else 401
+
+    def known_browser(self):
+        """This browser signed in before with the right workspace password: its cookie from the app page says so,
+        and only this process can make one (a restart ends them all, as it ends the locks)."""
+        made = hmac.new(self.server.browser_key, self.server.credentials, 'sha256').hexdigest()
+        return hmac.compare_digest(self.cookie('wsp_known').encode(), made.encode())
 
     def unchanged(self, tag, mtime):
         # Proxies that compress (Render's Cloudflare) weaken ETags, so match weakly, in a list or *;
@@ -691,6 +742,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Content-Security-Policy-Report-Only', MAIN_CSP)
             else:
                 self.send_header('Content-Security-Policy', MAIN_CSP + "; frame-ancestors 'self'")
+            # Two cookies that end with the browser session and name nobody: the browser's own count for the
+            # AI allowance (visitor), and that it has signed in to this workspace (known_browser).
+            if self.server.public_origin:
+                issue = lambda value: self.send_header('Set-Cookie', value + '; Path=/; HttpOnly; SameSite=Lax'
+                                                       + ('; Secure' if self.server.public_origin.startswith('https://') else ''))
+                if not self.visitor():
+                    issue(f'wsp_visitor={uuid.uuid4().hex}')
+                if self.server.credentials and self.authenticated() and not self.known_browser():
+                    issue('wsp_known=' + hmac.new(self.server.browser_key, self.server.credentials, 'sha256').hexdigest())
             self.send_header('X-Frame-Options', 'SAMEORIGIN')
             self.send_header('Permissions-Policy', 'microphone=(self)')
             self.send_header('Strict-Transport-Security', 'max-age=31536000')
@@ -790,8 +850,10 @@ class Handler(BaseHTTPRequestHandler):
         upstream = HTTPConnection('127.0.0.1', port, timeout=600)
         headers = {key: self.headers[key] for key in ['Content-Type', 'Accept', 'X-CRM-Request', 'X-WSP-Deep-Think', 'X-WSP-Web-Search', 'Idempotency-Key'] if key in self.headers}
         headers['X-Request-Id'] = self.request_id
-        key = self.client_key()
-        if key:  # Per-visitor caps in the Resume engine (coach_run); a hash, so it never sees the address.
+        # Per-visitor caps in the Resume engine (coach_run), by a hash so it never sees the address. By the
+        # browser's cookie only where there is no address: made-up cookies must not each hold run slots.
+        key = self.client_key() or self.visitor()
+        if key:
             headers['X-WSP-Visitor'] = hmac.new(VISITOR_KEY, key.encode(), sha256).hexdigest()[:32]
         if body is not None:
             headers['Content-Length'] = str(self.body_length)
@@ -882,7 +944,21 @@ class Handler(BaseHTTPRequestHandler):
     def admit(self, weight):
         key = self.client_key()
         return self.server.controls.admit(key or self.client_ip(), weight, hosted=bool(self.server.public_origin),
-                                          owner=self.owner_key(), known=key is not None)
+                                          owner=self.owner_key(), known=key is not None, visitor=self.visitor())
+
+    def cookie(self, name):
+        # Read straight from the header: a cookie parser gives up on all of them when another on this site
+        # has a value it can't read (a space, a quote, JSON).
+        found = re.search(rf'(?:^|;)\s*{name}=([^;]*)', self.headers.get('Cookie', ''))
+        return found[1].strip() if found else ''
+
+    def visitor(self):
+        """This browser's random cookie, given with the app page where the workspace is hosted: what its AI
+        allowance is counted by. It names nobody, is never stored or logged here, and ends with the browser
+        session. None without one (the Apple app, a first request) or with a value of another shape. Anyone
+        can make one up, which is why an address has a pool too (GatewayControls.admit)."""
+        value = self.cookie('wsp_visitor')
+        return value if self.server.public_origin and re.fullmatch(r'[0-9a-f]{32}', value) else None
 
     def owner_key(self):
         return self.headers.get('X-WSP-Owner', '') if len(self.headers.get_all('X-WSP-Owner', [])) == 1 else ''
@@ -892,12 +968,7 @@ class Handler(BaseHTTPRequestHandler):
         password = self.server.owner_password
         if not password:
             return not self.server.public_origin
-        cookie = SimpleCookie()
-        try:
-            cookie.load(self.headers.get('Cookie', ''))
-        except CookieError:
-            return False
-        value = cookie['wsp_owner'].value if 'wsp_owner' in cookie else ''
+        value = self.cookie('wsp_owner')
         expires = value.partition('.')[0]
         valid = (re.fullmatch(r'[0-9]{1,12}', expires) is not None and int(expires) > time.time()
                  and hmac.compare_digest(value.encode(), owner_session(password, int(expires)).encode()))
@@ -1032,6 +1103,22 @@ class Handler(BaseHTTPRequestHandler):
         key = self.client_key()
         return key is not None and self.limited(kind, key, each, 10 ** 9, weight)
 
+    def visitor_limited(self, kind, each, overall):
+        """Counts as GatewayControls.admit counts AI calls, so students behind one address are not one visitor:
+        by browser where it has its cookie (else by its address), for its address's browsers together
+        (`address_share` of them, never more than half of everyone's), and for everyone. The two shared
+        counts are checked before anything is counted, so a call they refuse starts no count for a made-up
+        cookie, and the browser's own before they are spent, so one that keeps asking costs nobody a turn."""
+        visitor, address = self.visitor(), self.client_key()
+        share = min(each * self.server.controls.address_share, max(each, overall // 2))
+        if self.limited(kind, 'all', overall, overall, 0) or (address is not None and self.limited(kind + '-address', address, share, 10 ** 9, 0)):
+            return True
+        if self.limited(kind + '-browser', visitor, each, 10 ** 9) if visitor else self.address_limited(kind + '-ip', each):
+            return True
+        if address is not None and self.limited(kind + '-address', address, share, 10 ** 9):
+            return True  # Another of its browsers took the last of the share since the check.
+        return self.limited(kind, 'all', overall, overall)
+
     def events(self, store):
         # Usage is best effort: the browser backs off on a refusal rather than retry.
         if not store:
@@ -1111,11 +1198,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
             return self.proxy(self.server.interview_port)
-        if path in DOC_RENDERS and (self.address_limited('render-ip', 60) or self.limited('render', 'all', 600, 600)):
+        if path in DOC_RENDERS and self.visitor_limited('render', 60, 600):
             return self.admission_error(429, 60)
         # A refresh fetches every firm's job board, so visitors share a small allowance of them.
         if (path == '/api/jobs' and self.command == 'POST' and body_field(self.request_body, 'refresh') is True
-                and (self.address_limited('jobs-refresh-ip', 6) or self.limited('jobs-refresh', 'all', 60, 60))):
+                and self.visitor_limited('jobs-refresh', 6, 60)):
             return self.admission_error(429, 60)
         if path.startswith(('/api/', '/fonts/')):
             return self.proxy()
