@@ -9,7 +9,7 @@ import {
 } from 'react'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
 import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
-import { ROLES } from '@/data/curriculum'
+import { ROLES } from '@/data/names'
 import { useProgress } from '@/data/progress'
 import { setGoals, useGoals } from '@/lib/goals'
 import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/learner'

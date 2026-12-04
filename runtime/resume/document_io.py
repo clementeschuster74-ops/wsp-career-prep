@@ -1640,8 +1640,10 @@ def _pdf_page_text(page) -> tuple[str, str]:
     return "\n".join(texts[:-1] if aside else texts), texts[-1] if aside else ""
 
 
-def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, str]:
-    """(resume, text) read from a PDF; fit=False skips the presentation fitting (an extra PDF build)."""
+def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True, ink: list | None = None) -> tuple[dict, str]:
+    """(resume, text) read from a PDF; fit=False skips the presentation fitting (an extra PDF build). `ink` is filled
+    with each page's (height, bottom of its lowest character or None), so a caller that needs both the text and
+    where it ends reads the PDF once: the read is most of /api/analyze's time."""
     if not raw.startswith(b"%PDF"):
         raise ImportUploadError("CORRUPT_FILE", "The PDF file is corrupt or has an invalid PDF signature.", 422)
     try:
@@ -1652,6 +1654,8 @@ def _parse_pdf(raw: bytes, filename: str, *, fit: bool = True) -> tuple[dict, st
                 raise ImportUploadError("FILE_TOO_LARGE", "The PDF has more than the 50-page safe parsing limit.", 413)
             # A glyph a PDF font lacks extracts as a control character: lose that character, not the file.
             pages = [_pdf_page_text(page) for page in pdf.pages]
+            if ink is not None:
+                ink.extend((page.height, max((char["bottom"] for char in page.chars), default=None)) for page in pdf.pages)
             text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", "\n".join([main for main, _ in pages] + [aside for _, aside in pages if aside]))
     except ImportUploadError:
         raise

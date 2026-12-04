@@ -12,6 +12,7 @@ import { ROLES } from './curriculum'
 import merged from './merged.json'
 import type { MockInterview, Progress } from './progress'
 import { questionByNumber, TOPIC_QUESTIONS } from './questionIndex'
+import { withKeyPoints } from './rubrics'
 import { askTierOf } from './relevance'
 
 const blank = {
@@ -27,7 +28,7 @@ const blank = {
 
 // A drill on this question, nailed (every point hit) or not.
 const drilled = (number: string, nailed: boolean) => {
-  const x = questionByNumber(number)!
+  const x = withKeyPoints(questionByNumber(number)!)
   const points = (x.keyPoints ?? []).filter((p) => !/^Watch out/.test(p)).map(() => 'hit')
   if (!nailed) points[0] = 'missed'
   return {

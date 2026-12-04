@@ -3,6 +3,7 @@ import { QUESTION_INFO } from './questionIndex'
 import { questionCatalog } from './questionCatalog'
 import { loadedQuestions, type Question } from './questionMeta'
 import { ownQuestion } from './progress'
+import { RUBRICS } from './rubrics'
 import { normalize } from '@/lib/utils'
 
 export { DIFFICULTIES, type Difficulty, type Question } from './questionMeta'
@@ -12,7 +13,10 @@ export { chapterOf, numberOf } from './questionCatalog'
 export const QUESTIONS: Record<string, Question[]> = Object.fromEntries(
   Object.entries(QUESTION_INFO).map(([section, questions]) => [
     section,
-    questions.map((x, i) => ({ ...x, ...answers[section][i] })),
+    questions.map((x, i) => {
+      const keyPoints = RUBRICS[section][i]
+      return { ...x, ...(keyPoints && { keyPoints }), ...answers[section][i] }
+    }),
   ]),
 )
 export const { questionsIn, TOPIC_QUESTIONS, questionById, questionByNumber } =

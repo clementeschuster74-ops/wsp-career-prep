@@ -1,6 +1,5 @@
 import type { Chapter } from '@/data/curriculum'
 import type { Page } from '@/data/nav'
-import { ASK_PATH } from './coachBridge'
 import {
   DIFFICULTIES,
   LIST_TIERS,
@@ -37,6 +36,8 @@ import {
 //   /path                       Path: the five stages as a winding map (old /home/path links too)
 //   /applications               the application tracker (?show=<stage|mine>&sort=<id>&q=<text>)
 // "/" and anything unknown show Home, the landing page.
+// Ask lives outside /coach/: the workspace gateway serves the Coach's own files under that path.
+export const ASK_PATH = '/ask'
 export const PAGE_PATH: Record<Page, string> = {
   'question-bank': '/questions',
   coaching: '/sessions',

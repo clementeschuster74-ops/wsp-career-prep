@@ -408,7 +408,10 @@ export function Sidebar({
     media?.addEventListener?.('change', changed)
     return () => media?.removeEventListener?.('change', changed)
   }, [])
-  useEffect(() => {
+  // A layout effect: picking a page closes the menu in the same update that draws the page, and
+  // its cleanup must lift `inert` before that page is first styled. Lifted after (a plain effect),
+  // every element of the new page was styled a second time, 160 ms on a slow phone.
+  useLayoutEffect(() => {
     if (!mobile || collapsed) return
     const main = document.querySelector<HTMLElement>('main.app-workspace')
     const wasInert = main?.inert ?? false

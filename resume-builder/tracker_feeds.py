@@ -15,6 +15,7 @@ from pathlib import Path
 from threading import Lock, Thread
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+import gzip
 import json
 import os
 import re
@@ -748,6 +749,7 @@ class Tracker:
         self._sources, self._directory = sources, directory
         self.ready = self.thread = None
         self.body, self.built = None, 0  # The response, kept until something changes (or a minute passes: the flags depend on the time).
+        self.packed = None  # (body, its gzip, its ETag): made once per distinct body, not once per rebuild.
 
     def day(self):
         return datetime.fromtimestamp(self.clock(), timezone.utc).date().isoformat()
@@ -901,11 +903,19 @@ class Tracker:
 
     def response(self):
         """The JSON for GET /api/tracker, from what is cached; it never waits for a refresh."""
+        return self.reply()[0]
+
+    def reply(self):
+        """(the JSON, the same gzipped, its ETag). The list is some 200 KB and changes only when boards
+        are read again (every 3 hours), so until then a browser that has it is told so (304), and one
+        that hasn't gets about a tenth."""
         self.start()
         with self.lock:
             if self.body is None or self.clock() - self.built > 60:
                 self.body, self.built = json.dumps(self.build(), ensure_ascii=False, separators=(',', ':')).encode(), self.clock()
-            return self.body
+            if self.packed is None or self.packed[0] != self.body:
+                self.packed = (self.body, gzip.compress(self.body, 6, mtime=0), f'"{sha256(self.body).hexdigest()[:32]}"')
+            return self.packed
 
     def build(self):
         now = self.clock()
