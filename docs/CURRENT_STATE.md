@@ -504,7 +504,8 @@ faster: they start earlier.
   local workspace (see its header) times each module opened directly (cold and warm cache), from
   Home once Home has gone quiet, 3 seconds after Home loads, and again later in the visit. Compare
   builds by serving each on its own port on an idle machine. With `--check` it measures only the
-  budgeted opens on the slow 4G phone, 3 runs, and exits 1 when a median is over: 1 second for the
+  budgeted opens on the slow 4G phone, once (and once more when over, since CI's runners differ a
+  lot), and exits 1 when one is over: 1 second for the
   first open from Home, 300 ms for a reopen. The gate runs that (`scripts/check-speed.mjs`), so a
   change that takes the background start away, or makes opening slow again, fails CI.
 
@@ -1039,7 +1040,13 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   Home need grow more than 5% (`scripts/check-bundle.mjs`).
 - Module speed: `node scripts/bench-modules.mjs` times how the Coach, Resume Builder and Networking
   open (see "Module loading"; all rows, 5 runs, about 35 minutes). `--check` measures only the
-  budgeted rows, 3 runs, and fails over budget; the gate runs it (`scripts/check-speed.mjs`).
+  budgeted rows, once, and fails over budget; the gate runs it (`scripts/check-speed.mjs`).
+- How the app's files load: the page's one script is `src/boot.ts`, a few kB that waits for
+  nothing. A visit that opens on the log-in gets the log-in's file (`src/main.tsx`) and React
+  first, and the app's frame and the landing page behind them. A visit that goes straight in (a
+  reload, a deep link) has boot ask for the frame and the landing page at once, alongside the
+  log-in's file and React, and shows its first screen in one step (`src/lib/lazyPage.tsx`).
+  The build fails if boot grows past 8,000 bytes gzip, which it would if it imported React.
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.
 
 ## Open decisions

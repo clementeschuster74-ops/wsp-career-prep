@@ -1,4 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
+import { current, currentUrl, fileMode } from './currentUrl'
+
+export { currentUrl }
 
 // A minimal router over the browser's History API: the URL is the source of truth for what's on
 // screen, so reload, Back/Forward, and shared links all land in the same place. The prototype's
@@ -12,14 +15,6 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
-const fileMode = () => window.location.protocol === 'file:' || import.meta.env.MODE === 'standalone'
-const current = () =>
-  fileMode()
-    ? window.location.hash.slice(1) || '/home'
-    : window.location.pathname + window.location.search
-
-export const currentUrl = () => new URL(current(), 'https://local.invalid')
-
 // `replace` swaps the current history entry instead of adding one: for filter toggles, typing,
 // and stepping between questions, so Back returns to the previous page rather than every tweak.
 // `state` rides along on the entry (e.g. to know a question was opened from the list).
