@@ -45,9 +45,13 @@ function phosphorWeights(): Plugin {
   }
 }
 
-// The app's frame: everything src/App.tsx imports without an import(), in one file (the 'app' group
-// below), as '$initial' is for the entry. It loads behind the log-in, and it must not wait for the
-// question data: a module the frame shares with that data (the curriculum, its icons) belongs here.
+// The first file to run and the app's frame: everything the page (src/boot.ts) and src/App.tsx
+// import without an import(), each in one file (the 'boot' and 'app' groups below), as '$initial'
+// is for the log-in (src/main.tsx, an entry of its own). Boot stays small and waits for nothing
+// (scripts/check-bundle.mjs holds it to that). The frame
+// loads behind the log-in, and it must not wait for the question data: a module the frame shares
+// with that data (the curriculum, its icons) belongs here.
+const boot = new Set<string>()
 const shell = new Set<string>()
 function appShell(): Plugin {
   return {
@@ -55,15 +59,50 @@ function appShell(): Plugin {
     apply: 'build',
     buildEnd(error) {
       if (error) return // The build's own failure is the one to report.
-      const app = [...this.getModuleIds()].find((id) => /src[\\/]App\.tsx$/.test(id))
-      if (!app) return this.error('src/App.tsx is not in the build')
-      shell.clear()
-      const queue = [app]
-      for (let id; (id = queue.pop());) {
-        if (shell.has(id)) continue
-        shell.add(id)
-        queue.push(...(this.getModuleInfo(id)?.importedIds ?? []))
+      for (const [file, modules] of [
+        ['index.html', boot],
+        ['src/App.tsx', shell],
+      ] as const) {
+        const root = [...this.getModuleIds()].find((id) => id.endsWith(`/${file}`))
+        if (!root) return this.error(`${file} is not in the build`)
+        modules.clear()
+        const queue = [root]
+        for (let id; (id = queue.pop());) {
+          if (modules.has(id)) continue
+          modules.add(id)
+          queue.push(...(this.getModuleInfo(id)?.importedIds ?? []))
+        }
       }
+    },
+  }
+}
+
+// The page asks for the log-in's file (src/main.tsx's) and what it imports as it is read, beside
+// the entry, though only the entry is a script of its: every visit needs them, and they would
+// otherwise wait a round trip for the entry to arrive and ask. Not in the one-file build, which
+// has nothing to ask for (scripts/build-single.mjs).
+function preloadLogin(): Plugin {
+  let base = '/'
+  return {
+    name: 'preload-login',
+    apply: (config, { command }) => command === 'build' && config.build?.modulePreload !== false,
+    configResolved(config) {
+      base = config.base
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        const chunks = Object.values(bundle ?? {}).filter((x) => x.type === 'chunk')
+        const main = chunks.find((x) => /src[\\/]main\.tsx$/.test(x.facadeModuleId ?? ''))
+        if (!main) return this.error('src/main.tsx has no file of its own')
+        // Not the page's own script, which the log-in's file imports back.
+        const page = chunks.find((x) => x.facadeModuleId?.endsWith('index.html'))?.fileName
+        return [main.fileName, ...main.imports.filter((file) => file !== page)].map((file) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: true, href: base + file },
+          injectTo: 'head' as const,
+        }))
+      },
     },
   }
 }
@@ -109,10 +148,20 @@ export default defineConfig(({ mode }) => {
     if (env[key] && !process.env[key]) process.env[key] = env[key]
   }
   return {
-    plugins: [questionData(), phosphorWeights(), appShell(), react(), tailwindcss(), drillApi()],
+    plugins: [
+      questionData(),
+      phosphorWeights(),
+      appShell(),
+      preloadLogin(),
+      react(),
+      tailwindcss(),
+      drillApi(),
+    ],
     build: {
       manifest: true,
       rolldownOptions: {
+        // The log-in is an entry beside the page's own (src/boot.ts), which asks for it.
+        input: { index: 'index.html', login: 'src/main.tsx' },
         output: {
           codeSplitting: {
             groups: [
@@ -123,7 +172,8 @@ export default defineConfig(({ mode }) => {
               },
               // The first screen's modules in one file, and the question data the other pages load
               // after it in another, rather than one file per shared piece.
-              { name: 'progress', tags: ['$initial'], priority: 1 },
+              { name: 'boot', test: (id: string) => boot.has(id), priority: 2 },
+              { name: 'login', tags: ['$initial'], priority: 1 },
               // With the frame, the two small modules its lighter pages (a study session,
               // Applications) share with the question data, so those pages never wait for it:
               // scripts/check-bundle.mjs fails the build if they would.
