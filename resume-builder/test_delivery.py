@@ -34,6 +34,7 @@ class HeaderTests(unittest.TestCase):
                             'Strict-Transport-Security':'max-age=31536000', 'X-Robots-Tag':'noindex'}
                 for name, value in expected.items(): self.assertEqual(headers[name], value)
                 self.assertNotIn('Cross-Origin-Opener-Policy', headers)
+                self.assertEqual(headers['Server'], 'workspace')  # Not the Python version it runs on.
                 for method, validators, code in [('HEAD', {}, 200), ('GET', {'If-None-Match':headers['ETag']}, 304)]:
                     status, subsequent, body = request(port, path, validators, method)
                     self.assertEqual((status, body), (code, b''))

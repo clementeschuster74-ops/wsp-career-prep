@@ -530,16 +530,18 @@ the ignored `.workspace-runtime/`.
   visitor's browser. To restore private access, set it to `false` and set both
   `WORKSPACE_USERNAME` and `WORKSPACE_PASSWORD`. Hosted Gmail is disabled.
 - **Workspace login tries**: after thirty wrong passwords from one address (an IPv6 /64) in 10
-  minutes, that address gets 429 `LOGIN_LOCKED` with `Retry-After: 600` until they end, even with
-  the right password (`access` in `resume-builder/server.py`). A request without a password is only
-  asked for one. The trade-offs: everyone behind that address (a campus network) waits with it; the
-  same wrong password sent again (a saved one that is out of date) counts once; the cap slows one
-  address, not a guesser with thousands of them, and once 20,000 addresses hold counts a new one is
-  refused only its wrong tries; a page elsewhere that keeps opening
-  the workspace with made-up passwords can lock its visitor's address; and where every visitor
-  arrives from one proxy address (no `WSP_TRUSTED_PROXY_CIDRS`) there is no cap at all, so set the
-  proxy's range on any host that has one and use a long password. The Apple app shows this 429 as
-  unreachable, not as a wrong sign-in.
+  minutes, new sign-ins from that address get 429 `LOGIN_LOCKED` with `Retry-After: 600` until
+  they end, even with the right password (`access` in `resume-builder/server.py`). A request
+  without a password is only asked for one, and the same wrong password sent again (a saved one
+  that is out of date) counts once. A browser that signed in before the lock carries on: the app
+  page gave it a `wsp_known` cookie, which only this process can make and which still needs the
+  right password. The trade-offs: new sign-ins behind that address (a campus network) wait with
+  it, as does the Apple app, which has no cookie and shows this 429 as unreachable; a page
+  elsewhere that keeps opening the workspace with made-up passwords can lock its visitor's
+  address for new sign-ins; the cap slows one address, not a guesser with thousands of them, and
+  once 20,000 addresses hold counts a new one is refused only its wrong tries; and where every
+  visitor arrives from one proxy address (no `WSP_TRUSTED_PROXY_CIDRS`) there is no cap at all,
+  so set the proxy's range on any host that has one and use a long password.
 - **Content security policy**: the app page's policy is enforced (`MAIN_CSP` in
   `resume-builder/server.py`): scripts only from this origin plus the hashed pre-paint theme
   script, connections only to this origin and `api.openai.com`, no plugins, same-origin frames.
@@ -649,6 +651,7 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `WSP_READY_TIMEOUT`                                           | `resume-builder/server.py:233`                                                                                                                                                                                                                                                                 | 15 s (0 to 90)                                                                           | How long an API call waits for its child                                                                                                                                                                                                                         | no                                  |
 | `WSP_DRAIN_TIMEOUT`                                           | `resume-builder/server.py:234`                                                                                                                                                                                                                                                                 | 10 s (0 to 20)                                                                           | Shutdown drain                                                                                                                                                                                                                                                   | no                                  |
 | `WSP_TRUSTED_PROXY_CIDRS`                                     | `resume-builder/server.py:186-187`                                                                                                                                                                                                                                                             | empty                                                                                    | Proxies allowed to vouch for `X-Forwarded-For` (`resume-builder/server.py:148-162`)                                                                                                                                                                              | no                                  |
+| `WSP_BROWSERS_PER_ADDRESS`                                    | `resume-builder/server.py` (`GatewayControls`)                                                                                                                                                                                                                                                 | 3 (1 to 1000)                                                                            | How many browsers' allowance one visitor address may use between its browsers (Limiter caveats, "Per browser")                                                                                                                                                   | no                                  |
 | `AI_MAX_INFLIGHT`                                             | `server/request.ts:82-83`                                                                                                                                                                                                                                                                      | 8                                                                                        | Node API AI calls at once; read per request                                                                                                                                                                                                                      | no                                  |
 | `WSP_INTERNAL_AI_TOKEN`                                       | `resume-builder/server.py:184`; `runtime/resume/job_web_search.py:138`                                                                                                                                                                                                                         | random per start (`scripts/start-workspace.py:99`)                                       | Authenticates the Resume engine's background admission (`resume-builder/server.py:367-388`)                                                                                                                                                                      | yes                                 |
 | `WSP_INTERNAL_GATEWAY_ORIGIN`                                 | `runtime/resume/job_web_search.py:139`                                                                                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:118`)                                 | Where background admission is requested                                                                                                                                                                                                                          | no                                  |
@@ -811,6 +814,29 @@ cap, and where, is R:
   `WSP_MAX_REQUESTS_PER_CLIENT` (6) request slots, and per-address caps on usage events,
   reports and document renders. Without that header everyone shares the proxy's address and only
   the overall caps apply (`resume-builder/server.py`, `client_ip`/`client_key`). R
+- **Per browser.** Students often share one address (a campus network, or a host's proxy), so
+  where the workspace is hosted the app page gives each browser a random cookie, `wsp_visitor`,
+  and AI calls (`AI_IP_CALLS_PER_10MIN`, `AI_IP_DAILY_UNITS`), document renders and job-board
+  refreshes are counted by it: each browser has its own allowance. Anyone can make a cookie up, so
+  an address also has a pool for all its browsers together: `WSP_BROWSERS_PER_ADDRESS` (3)
+  browsers' worth, and never more than half of everyone's (the day's budget, the overall renders
+  and refreshes). A workspace for one class behind one address sets it to the size of the class
+  and raises `AI_DAILY_BUDGET` to match, since the class still ends at half of that; with the
+  defaults one address can spend 500 of the day's 1,000 units (300 before browsers were counted).
+  A browser is counted by itself while the tables have room (4,096 browsers at once, more than
+  the default day's budget can admit); past that it shares its address's allowance.
+  Every limit is checked before any is counted, so a browser that keeps asking after its own
+  allowance ends costs nobody else a turn. Behind a proxy whose address everyone shares (no
+  `WSP_TRUSTED_PROXY_CIDRS`) the pool is ten browsers' worth of AI calls for everyone and the
+  day's budget is the only cap on units, so name the proxy's range on any host that has one, and
+  let nothing reach the gateway's port except that proxy. A browser without the cookie (the Apple
+  app) shares one allowance with the others at its address, as before. The cookie names nobody,
+  ends with the browser session and is never stored or logged by the gateway. A second one,
+  `wsp_known`, marks a browser that has signed in with the right workspace password: when wrong
+  passwords lock its address, it carries on and only new sign-ins wait. Still shared by design:
+  the day's AI budget, four AI calls at once, 16 requests at once, six request slots and three
+  Resume coach runs per address, and the address caps on usage events and reports. Checked by
+  `test_gateway_controls.py`. V
 - **Classified by exact path.** Paid routes are matched on the decoded path, so `/api/` and
   `/coach-api/` paths with `;` parameters get 404 (`resume-builder/server.py:635-636`): the Resume
   engine ignores such parameters (`runtime/resume/server.py:469`) and they would otherwise skip
