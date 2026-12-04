@@ -1,7 +1,12 @@
 import { CHAPTERS, type Chapter } from './curriculum'
 import type { PointResult } from './drill'
 import type { Attempt, DrillRecord } from './progress'
-import { QUESTION_INFO, TOPIC_QUESTIONS, type QuestionEntry as Question } from './questionIndex'
+import {
+  QUESTION_INFO,
+  questionById,
+  TOPIC_QUESTIONS,
+  type QuestionEntry as Question,
+} from './questionIndex'
 import { syllabusFor } from './syllabus'
 
 // Focus Areas: what to work on, worked out from drill results.
@@ -169,6 +174,21 @@ export type PracticeQuestion = {
   learn: { lesson: string; concept: string } | null
 }
 
+// The concepts with something behind them: a drill of one of their questions, or a study
+// session's mark. Only these can be weak or understood, so the rest of the ~1,000 are never looked
+// at: each would scan its questions for attempts and find none, four times as Home opens.
+function practiced(
+  drills: Record<string, DrillRecord>,
+  study: Record<string, { status: 'understood' | 'shaky'; at: number }>,
+) {
+  const ids = new Set(Object.keys(study))
+  for (const [id, record] of Object.entries(drills)) {
+    const x = record.attempts?.length ? questionById(id) : undefined
+    if (x) for (const concept of conceptsOf(x)) ids.add(concept)
+  }
+  return ids
+}
+
 // The latest study-session result for each concept, across sessions.
 function latestStudy(
   sessions: Record<string, Record<string, { status: 'understood' | 'shaky'; at: number }>>,
@@ -196,7 +216,10 @@ export function conceptsUnderstood(
       ),
     ),
   ]
-  const understood = ids.filter((id) => conceptState(id, drills, study[id]).understood).length
+  const some = practiced(drills, study)
+  const understood = ids.filter(
+    (id) => some.has(id) && conceptState(id, drills, study[id]).understood,
+  ).length
   return { understood, total: ids.length }
 }
 
@@ -227,8 +250,10 @@ export function focusAreas(
   sessions: Record<string, Record<string, { status: 'understood' | 'shaky'; at: number }>> = {},
 ): { concepts: WeakConcept[]; questions: PracticeQuestion[] } {
   const study = latestStudy(sessions)
+  const some = practiced(drills, study)
   const concepts: WeakConcept[] = []
   for (const id of Object.keys(CONCEPTS)) {
+    if (!some.has(id)) continue
     const { missedIn: found, weak, shaky, learned } = conceptState(id, drills, study[id])
     if (!weak) continue
     const missedIn = [...found].reverse()
@@ -246,10 +271,9 @@ export function focusAreas(
 
   // A question to practice: its latest drill fell short, but not because of a weak concept (those
   // show under the concept); or the student added it and hasn't drilled it to a 9 or 10 since.
-  const byId = Object.fromEntries(ALL.map((x) => [x.id, x]))
   const questions: PracticeQuestion[] = []
   for (const [id, record] of Object.entries(drills)) {
-    const x = byId[id]
+    const x = questionById(id)
     const last = record.attempts?.at(-1)
     if (!x || !last || last.verdict === 'ready' || focus[id]) continue
     const shortOn = missedIn(x, last)
@@ -263,7 +287,7 @@ export function focusAreas(
     })
   }
   for (const [id, at] of Object.entries(focus)) {
-    const x = byId[id]
+    const x = questionById(id)
     if (!x) continue
     const record = drills[id]
     if (record && record.at > at && record.verdict === 'ready') continue
