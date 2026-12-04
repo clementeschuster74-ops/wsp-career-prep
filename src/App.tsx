@@ -24,7 +24,7 @@ import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
-import { landing } from '@/lib/landing'
+import { landing, LANDING } from '@/lib/landing'
 import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
 import { startView } from '@/lib/analytics'
@@ -61,7 +61,7 @@ const Home = lazyPage(() => import('@/components/home/Home').then((m) => m.Home)
 // after the page this visit landed on (its file started with the app's: lib/landing) and the
 // question data every page shares, so neither is slowed down.
 const prefetch = () =>
-  Promise.allSettled([landing, import('@/data/focus'), import('@/data/questionIndex')]).then(() =>
+  Promise.allSettled([landing(), import('@/data/focus'), import('@/data/questionIndex')]).then(() =>
     Promise.allSettled([
       import('@/data/demo'),
       ...[
@@ -76,6 +76,12 @@ const prefetch = () =>
       ].map((page) => page.preload()),
     ]),
   )
+// The landing page's file is usually here before this one (lib/landing): at hand, it shows with
+// the frame in one step (lib/lazyPage). A failed request is the page's own to report.
+if (LANDING)
+  void { bank: QuestionBank, home: Home, applications: Applications, session: SessionView }[
+    LANDING
+  ].preload().catch(() => {})
 // This file can arrive after the page's load event (it loads behind the log-in), which then never
 // comes again.
 if (typeof window !== 'undefined') {

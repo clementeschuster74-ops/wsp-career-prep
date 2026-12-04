@@ -10,7 +10,8 @@ const result = await build({
     assetsInlineLimit: Infinity,
     cssCodeSplit: false,
     modulePreload: false,
-    rolldownOptions: { output: { codeSplitting: false } },
+    // One entry: the page's (the log-in's file is an entry of its own in the site's build).
+    rolldownOptions: { input: 'index.html', output: { codeSplitting: false } },
   },
 })
 const output = result.output
