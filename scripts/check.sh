@@ -39,7 +39,9 @@ cp resume-builder/embedded.css resume-builder/embedded.mjs "$resume"/
 (cd "$resume" && npm run test:offline)
 # The speed budgets on the whole workspace, started on spare ports: every non-AI route's p95, then
 # how fast the log-in and Home open on a slow 4G phone and how much JavaScript Home waits for.
-# The Brotli copies first, as the Dockerfile makes them: the budgets measure what a hosted browser is sent.
+# The split Coach page and the Brotli copies first, as the Dockerfile makes them: the budgets
+# measure what a hosted browser is sent.
+node scripts/split-coach.mjs
 node scripts/brotli-copies.mjs
 node scripts/check-speed.mjs "$resume"
 # Fail on any high or critical advisory in the root app's production dependencies and in all of the

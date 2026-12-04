@@ -4,6 +4,8 @@
 // - the log-in and Home, on a slow 4G phone, to scripts/measure-load.mjs's loading budgets,
 // - the Coach, Resume Builder and Networking, opened from Home on that phone, to
 //   scripts/bench-modules.mjs's budgets.
+// While that workspace and browser are up, scripts/check-policy.mjs runs against them too: the page
+// security policy must not break a page, a module, fonts or voice.
 //   node scripts/check-speed.mjs <the assembled Resume runtime, as the Dockerfile builds it>
 // The loading check needs the Resume runtime's Playwright and its Chromium, from
 // WSP_RESUME_SOURCE (as the browser checks take it; CI installs both there), the runtime given, or
@@ -173,7 +175,8 @@ try {
     }
     status =
       (await run('scripts/measure-load.mjs', ['--check'], browser)) ||
-      (await run('scripts/bench-modules.mjs', ['--check'], browser))
+      (await run('scripts/bench-modules.mjs', ['--check'], browser)) ||
+      (await run('scripts/check-policy.mjs', [], { ...browser, WSP_WORKSPACE_ORIGIN: origin }))
   } else if (status === 0) {
     console.error('The loading budgets were not checked: the Resume runtime has no Playwright.')
     if (process.env.CI) status = 1

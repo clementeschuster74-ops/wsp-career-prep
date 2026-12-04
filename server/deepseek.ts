@@ -150,12 +150,13 @@ async function* events(body: ReadableStream<Uint8Array> | null, limit: number) {
 }
 
 // What the interviewer or tutor says, as far as it has been written, read from JSON that may still
-// be arriving: the reply object's `reply` or `explanation`, or a mock's `follow_up`, which is said
-// in place of its reply when it isn't empty. `keys` are the ones this reply has, in that order of
-// precedence: a key's text is given only once every key before it has arrived whole and empty, so
-// what is shown is what will be kept, in whatever order the model writes its keys.
+// be arriving: the reply object's `reply` or `explanation`, a mock's `follow_up`, which is said
+// in place of its reply when it isn't empty, or its closing assessment's `overall`. `keys` are
+// the ones this reply has, in that order of precedence: a key's text is given only once every key
+// before it has arrived whole and empty, so what is shown is what will be kept, in whatever order
+// the model writes its keys.
 // Only whole characters are returned, and nothing when the JSON isn't the object asked for.
-const SPOKEN = ['follow_up', 'reply', 'explanation']
+const SPOKEN = ['follow_up', 'reply', 'explanation', 'overall']
 export function spokenSoFar(json: string, keys: readonly string[]): string {
   let at = json.search(/\S/) + 1
   if (json[at - 1] !== '{') return ''

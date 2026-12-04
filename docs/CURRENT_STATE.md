@@ -326,16 +326,19 @@ turn carries.
   flow (for example, at most one retry in a drill).
 - **Shown as it is written.** A drill, study session, mock interview or mock setup turn asks with
   `Accept: application/x-ndjson` (`src/lib/aiTransport.ts` `onText`). The API then asks DeepSeek
-  to stream, reads the words of the reply's `reply`, `explanation` or `follow_up` out of the JSON
-  as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
+  to stream, reads the words of the reply's `reply`, `explanation`, `follow_up` or (a mock's
+  closing assessment) `overall` out of the JSON as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
   `{"text"}` for each new piece, `{"restart"}` when a rejected reply is being written again, then
   `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). A mock's `follow_up` is said
   in place of its `reply`, so the reply is never sent ahead of it: what is shown is what is kept,
   in whatever order the model writes its keys. The words stand in for the
-  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A turn
+  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A
+  mock's closing assessment opens the results with its first words and is written out there,
+  where it stays (`InterviewRunner.tsx`); until then the interview, with the interviewer's last
+  line, stays on screen. A turn
   that fails before its first words is the same JSON error as before, and a caller that doesn't
-  send the header (the plan, Up next, a mock's closing assessment, the QA agents) gets the one
-  whole reply. The API's log line carries `firstWords`, the milliseconds until the first words
+  send the header gets the one whole reply: the plan (built in the background behind "Building
+  your plan…"), Up next (the rule-based step shows meanwhile) and the QA agents. The API's log line carries `firstWords`, the milliseconds until the first words
   left it. In a drill attempt and a mock answer the scores come before the reply in the JSON, so
   the words start only once the judging is written. `node scripts/check-api.mjs` fails when any
   of these turns stops streaming, using `scripts/stand-in-provider.mjs` in place of DeepSeek.
@@ -465,8 +468,8 @@ dictation were removed; Gemini live voice before them.
 ## Module loading
 
 The Coach and the Resume Builder (with Networking, a view of the same frame) are same-origin frames
-that say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB page (2.5 MB
-as sent, Brotli-coded; 3.3 MB gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
+that say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB page (1.6 MB
+as sent, split and Brotli-coded; 2.5 MB whole; 3.3 MB whole and gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
 to 4 seconds of its own start-up work on a mid-range phone, inside bundles this repo does not build
 (`coach/index.html` is frozen, `resume-builder/app/` is generated). So they are not made to start
 faster: they start earlier.
@@ -480,11 +483,10 @@ faster: they start earlier.
 - **The Coach's page is downloaded first**, by the app, into the browser's cache where the Coach's
   frame then finds it (the frame's request is answered 304; checked in Chromium). A download takes
   none of the app's thread, so the Coach's start-up begins at a pause of its own on Home, not
-  whenever its 2.5 MB arrive, wherever the student is by then. The download is also the speed
-  check, in every browser: the page's first megabyte (about a tenth of it: 0.23 MB on the wire
-  Brotli-coded, 0.32 MB gzipped) not in within four seconds is a page that would take 40 seconds
-  or more (a link under about 0.5 Mbps, or 0.6 gzipped), and the rest is left for when the student
-  opens the Coach; so
+  whenever its 1.6 MB arrive, wherever the student is by then. The download is also the speed
+  check, in every browser: the page's first megabyte (0.23 MB on the wire Brotli-coded, 0.32 MB
+  gzipped) not in within four seconds is a link under about 0.5 Mbps (0.6 gzipped), where the page
+  would take half a minute or more, and the rest is left for when the student opens the Coach; so
   is everything when the workspace answers with an error or the browser says the student is saving
   data (Save-Data, Chromium only). The Resume Builder's roughly 30 files are found only by running
   its page, so its download and start-up still come together, in its frame.
@@ -516,6 +518,17 @@ faster: they start earlier.
   since, and a file with no copy (a local workspace started without the step, a browser without
   `br`) goes gzip-coded or plain as before. Brotli is never made while serving: at that quality
   the 118 copies take 24 s on four cores and 464 MB, and the hosted instance has neither to spare.
+- **The Coach's page is split** when the app is built (`node scripts/split-coach.mjs`, before the
+  Brotli copies): its stylesheet embeds 21 fonts and 3 images as base64 (1.3 MB of the page, and
+  0.9 MB of the 2.5 MB it was sent as, since no compression shrinks them). The step writes them to
+  `.coach/` as files, served at `/coach/files/<start of its SHA-256>.woff2|png`, with a page that
+  points at them, `.coach/<SHA-256 of coach/index.html>.html`, which the gateway sends in the
+  page's place. `coach/index.html` itself is not changed, and only `url(data:…)` in its stylesheet
+  is replaced: no script is touched, so the page's own security policy, which pins its scripts by
+  hash, holds as it is. A plain open then fetches the text font (346 kB) and one icon image
+  (31 kB) beside the page; the 20 math fonts (260 kB) and the other images load when something
+  uses them. Where the step never ran, or `coach/index.html` has changed since, the page goes
+  whole as before.
 - **Resume scores**: the adapter draws a library card's score from the saved one for that version
   instead of asking `/api/analyze` (local, no AI) again when the list is redrawn mid-run
   (`resume-builder/embedded.mjs` `scoreLibrary`).
@@ -595,8 +608,21 @@ runs): usable on a first visit in 2.88 s gzipped and 2.61 s Brotli-coded, the lo
 1.29 s, Questions by its link in 7.10 and 6.34 s; a repeat visit downloads nothing (0.96 and
 1.02 s).
 
+The Coach's page split (2026-12-04, same phone and set-up, one build behind one gateway, without
+and with its `.coach` folder, both Brotli-coded, median of 5): the page as sent 2,534,270 to
+1,601,929 bytes; the Coach opened by its address on a first visit 21.9 to 18.3 s; opened 3 seconds
+after Home on a first visit 19.3 to 15.0 s. The opens that download nothing are the same within
+the spread between runs (first open from a quiet Home 104 and 102 ms, reopen 52 and 80 ms, by its
+address with its files cached 4.5 and 4.9 s). The Coach opened in the app with each page, light
+and dark, at 1440 and 320 px, gives identical screenshots. What it costs: on a first visit straight
+to the Coach the text font arrives on its own, on slow 4G 0.4 to 1.3 s before the Coach shows
+itself (3 runs), so on a much slower link text can show in the system font for a moment; and the
+first answer with math fetches its fonts then.
+
 What remains: a module opened by its address, or before its background start has finished, still
-takes its own start-up (3 to 4 s with its files cached) or its download; the Resume Builder's
+takes its own start-up (3 to 4 s with its files cached) or its download; the Coach's page still
+embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
+be a file of its own only by changing that script and its hash in the page's policy; the Resume Builder's
 download and start-up still come together, so its start-up can run under a page the student left
 Home for; Safari and Firefox are covered by the code path but were not run (only Chromium is
 installed where this was measured); switching between the Resume Builder and Networking inside the
@@ -670,7 +696,10 @@ the ignored `.workspace-runtime/`.
   path checks and server-only provider keys. The app and AI endpoints are public, so provider usage
   is billed to the service's accounts. Saved resumes, contacts and conversations stay in each
   visitor's browser. To restore private access, set it to `false` and set both
-  `WORKSPACE_USERNAME` and `WORKSPACE_PASSWORD`. Hosted Gmail is disabled.
+  `WORKSPACE_USERNAME` and `WORKSPACE_PASSWORD`. A hosted workspace whose password is under 15
+  characters still starts, and its start-up log says so (`configuration` in
+  `scripts/start-workspace.py`; the owner's choice, 2026-12-04): the wrong-password limit below
+  counts by address, so length is what stops guessing. Hosted Gmail is disabled.
 - **Workspace login tries**: after thirty wrong passwords from one address (an IPv6 /64) in 10
   minutes, new sign-ins from that address get 429 `LOGIN_LOCKED` with `Retry-After: 600` until
   they end, even with the right password (`access` in `resume-builder/server.py`). A request
@@ -689,11 +718,12 @@ the ignored `.workspace-runtime/`.
   script, connections only to this origin and `api.openai.com`, no plugins, same-origin frames.
   `test_delivery.py` fails when the theme script's hash stops matching. The standalone
   `WSP Interview Prep.html` is one inline script, so there the policy only reports. The Resume
-  Builder and the Coach keep their own enforced policies. After any change to a policy, to
-  `Permissions-Policy`, or to what a page loads, run `scripts/check-policy.mjs` against a workspace
-  on spare ports: it opens every page and embedded tool in a browser and fails on a violation, a
-  tool that does not open, a font that does not load, or a voice step the policy stops (spoken
-  line, dictation, GPT-Live's browser side). No provider is called.
+  Builder and the Coach keep their own enforced policies. `scripts/check-policy.mjs` opens every
+  page and embedded tool in a browser and fails on a violation, a tool that does not open, a font
+  that does not load, or a voice step the policy stops (spoken line, dictation, GPT-Live's browser
+  side). No provider is called. The gate runs it on every change, against the workspace
+  `scripts/check-speed.mjs` starts; to run it alone, point `WSP_WORKSPACE_ORIGIN` at a workspace
+  on spare ports.
 - **Memory**: native document PDF rendering once exceeded 512 MiB on the live instance (2026-10-06).
   Only the live workload proves the budget is safe. What keeps it down: Books data is not shipped;
   native exports and the visual Coach share one browser slot (a busy request gets a retry message
@@ -1101,7 +1131,7 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   cold-cache runs. To compare two builds, run it against each on the same idle machine, in
   alternation: single medians of five differ by up to a quarter between runs. `--check` holds the
   build to the loading budgets (see Loading budgets above). The gateway sends text files
-  coded itself, as Brotli where the build made the copies and as gzip otherwise (`brotli_copy`,
+  coded itself, as Brotli where the build made the copies and as gzip otherwise (`built_copy`,
   `gzip_copy` in `resume-builder/server.py`; see "Compression" under Module loading), so the
   numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in, the app's frame or
   Home need grow more than 5% (`scripts/check-bundle.mjs`).
