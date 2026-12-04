@@ -3,7 +3,12 @@ import { bandLabel, bandOf } from '@/data/questionMeta'
 import { learnerModel } from '@/data/learner'
 import { planApplies, planWeek, weekItems } from '@/data/plan'
 import { currentProgress, lastScore } from '@/data/progress'
-import { chapterOf, questionsByIds, type QuestionInfo as Question } from '@/data/questionIndex'
+import {
+  chapterOf,
+  questionsByIds,
+  withText,
+  type QuestionInfo as Question,
+} from '@/data/questionText'
 import { reportCard } from '@/data/readiness'
 import { askTierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
@@ -65,7 +70,7 @@ export function coachContext(now = Date.now()): string {
     // Always-asked questions for this role not practiced yet, two per topic, by priority.
     notPracticedYet: card.topics
       .flatMap((t) => t.untested.filter((x) => askTierOf(role, x) === 'always').slice(0, 2))
-      .map((x) => asked(x)),
+      .map((x) => asked(withText(x))),
     starred: questionsByIds(Object.keys(progress.starred)).map((x) => x.number),
     mastered: questionsByIds(tagged('mastered')).map((x) => x.number),
   }

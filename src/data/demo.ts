@@ -7,6 +7,7 @@ import {
   type MockInterview,
 } from './progress'
 import type { QuestionInfo as Question } from './questionMeta'
+import { withText } from './questionText'
 import { withKeyPoints } from './rubrics'
 import { yourList } from './relevance'
 import { syllabusFor } from './syllabus'
@@ -51,7 +52,7 @@ function drill(x: Question, scores: number[], daysAgo: number): DrillRecord {
 export function loadDemoProgress(role: Role) {
   // Technical topics only, as Home's By topic lists them
   const list = yourList(role).filter((t) => t.topic !== BEHAVIORAL_CHAPTER)
-  const [t1, t2, t3, t4] = list.map((t) => [...t.always, ...t.usually])
+  const [t1, t2, t3, t4] = list.map((t) => [...t.always, ...t.usually].map(withText))
   const drills: Record<string, DrillRecord> = {}
   const add = (qs: Question[], scores: number[], daysAgo: number) =>
     qs.forEach((x, i) => {

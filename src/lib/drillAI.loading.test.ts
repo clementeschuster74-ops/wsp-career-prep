@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { questionById } from '@/data/questions'
-import { questionById as infoById } from '@/data/questionIndex'
+import { questionById as infoById } from '@/data/questionText'
 
 const full = questionById('acc-statements-001')!
 const info = infoById(full.id)!

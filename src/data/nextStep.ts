@@ -1,6 +1,6 @@
 import { ownerFetch } from '@/lib/ownerFetch'
 import { useEffect, useState } from 'react'
-import type { QuestionInfo as Question } from './questionIndex'
+import type { QuestionEntry as Question } from './questionIndex'
 import type { TopicGrade } from './readiness'
 import { questionsUrl, type QuestionView } from '@/lib/routes'
 
