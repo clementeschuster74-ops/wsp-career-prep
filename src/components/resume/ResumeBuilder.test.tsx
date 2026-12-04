@@ -95,6 +95,19 @@ it('keeps the frame unseen while it switches to the view it was opened on', () =
   expect(section).toHaveAttribute('data-held')
   act(() => vi.advanceTimersByTime(2000))
   expect(section).not.toHaveAttribute('data-held')
+  // The answer given inside the frame is applied as it is given, not when its posted copy arrives:
+  // the frame is shown before this call returns, with nothing left to flush.
+  fireEvent.load(frame)
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() })
+  view.rerender(<ResumeBuilder active={false} view="networking" />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).toHaveAttribute('data-held')
+  const answer = (detail: object) =>
+    frame.contentWindow!.dispatchEvent(new CustomEvent('wsp-resume-view', { detail }))
+  answer({ view: 'resume', requestId: asked() - 1 }) // an older request's answer
+  expect(section).toHaveAttribute('data-held')
+  answer({ view: 'resume', requestId: asked() })
+  expect(section).not.toHaveAttribute('data-held')
 })
 
 it('shows recovery as soon as the editor reports a startup failure', () => {

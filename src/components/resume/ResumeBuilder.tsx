@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { navigate } from '@/lib/router'
 import { keepFocusOut, loadedModule, whenStalled, workspaceOrigin } from '@/lib/workspace'
 import { currentGoals, daysUntil, MAX_BANK, type Goals } from '@/lib/goals'
@@ -120,6 +121,21 @@ export function ResumeBuilder({
   // Once 15 seconds pass with nothing new arriving in the frame, it gets the Reconnect screen
   // (whenStalled, lib/workspace). Saying it's ready stops the count.
   const stopWatch = useRef(() => {})
+  // The frame says which view it shows: unasked when the student changes it there, or in answer
+  // to the latest request. An answer to an older request is dropped.
+  const answered = (data?: { view?: unknown; requestId?: unknown } | null) => {
+    if (data?.view !== 'resume' && data?.view !== 'networking') return
+    setFrameView(data.view)
+    if (!activeRef.current) return
+    const id = data.requestId
+    if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current) return
+    pendingRequest.current = null
+    stopWatch.current()
+    setStatus('ready')
+    setHeld(false)
+    if (data.view !== viewRef.current)
+      navigate(data.view === 'networking' ? '/networking' : '/resume-builder', { replace: true })
+  }
   useEffect(() => {
     if (!origin) return
     stopWatch.current = whenStalled(
@@ -151,24 +167,7 @@ export function ResumeBuilder({
       } else if (event.data?.type === 'wsp-resume-failed') {
         stopWatch.current()
         failed()
-      } else if (
-        event.data?.type === 'wsp-resume-view' &&
-        ['resume', 'networking'].includes(event.data.view)
-      ) {
-        setFrameView(event.data.view)
-        if (!activeRef.current) return
-        const id = event.data.requestId
-        if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current)
-          return
-        pendingRequest.current = null
-        stopWatch.current()
-        setStatus('ready')
-        setHeld(false)
-        if (event.data.view !== viewRef.current)
-          navigate(event.data.view === 'networking' ? '/networking' : '/resume-builder', {
-            replace: true,
-          })
-      }
+      } else if (event.data?.type === 'wsp-resume-view') answered(event.data)
     }
     window.addEventListener('message', ready)
     const observer = new MutationObserver(sendTheme)
@@ -256,6 +255,12 @@ export function ResumeBuilder({
           allow="microphone"
           onLoad={() => {
             if (!loadedModule(frame.current, 'embedded.mjs')) failed()
+            // The frame's answer, heard as it is given and applied at once, so the paint that
+            // follows the switch already shows the frame. Its posted copy (above) arrives after
+            // that paint, a tenth of a second later on a phone, and is then an old answer.
+            frame.current?.contentWindow?.addEventListener('wsp-resume-view', (event) =>
+              flushSync(() => answered((event as CustomEvent).detail)),
+            )
             sendTheme()
             sendActive()
             sendView()
