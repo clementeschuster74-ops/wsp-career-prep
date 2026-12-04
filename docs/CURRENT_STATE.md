@@ -326,16 +326,19 @@ turn carries.
   flow (for example, at most one retry in a drill).
 - **Shown as it is written.** A drill, study session, mock interview or mock setup turn asks with
   `Accept: application/x-ndjson` (`src/lib/aiTransport.ts` `onText`). The API then asks DeepSeek
-  to stream, reads the words of the reply's `reply`, `explanation` or `follow_up` out of the JSON
-  as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
+  to stream, reads the words of the reply's `reply`, `explanation`, `follow_up` or (a mock's
+  closing assessment) `overall` out of the JSON as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
   `{"text"}` for each new piece, `{"restart"}` when a rejected reply is being written again, then
   `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). A mock's `follow_up` is said
   in place of its `reply`, so the reply is never sent ahead of it: what is shown is what is kept,
   in whatever order the model writes its keys. The words stand in for the
-  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A turn
+  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A
+  mock's closing assessment opens the results with its first words and is written out there,
+  where it stays (`InterviewRunner.tsx`); until then the interview, with the interviewer's last
+  line, stays on screen. A turn
   that fails before its first words is the same JSON error as before, and a caller that doesn't
-  send the header (the plan, Up next, a mock's closing assessment, the QA agents) gets the one
-  whole reply. The API's log line carries `firstWords`, the milliseconds until the first words
+  send the header gets the one whole reply: the plan (built in the background behind "Building
+  your plan…"), Up next (the rule-based step shows meanwhile) and the QA agents. The API's log line carries `firstWords`, the milliseconds until the first words
   left it. In a drill attempt and a mock answer the scores come before the reply in the JSON, so
   the words start only once the judging is written. `node scripts/check-api.mjs` fails when any
   of these turns stops streaming, using `scripts/stand-in-provider.mjs` in place of DeepSeek.

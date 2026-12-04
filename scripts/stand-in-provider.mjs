@@ -12,7 +12,8 @@ const SAID = 'Good start. Lead with net income, then walk it through the cash fl
 
 function sample(schema, key) {
   if (schema.enum) return schema.enum[0]
-  if (schema.type === 'string') return ['reply', 'explanation'].includes(key) ? SAID : 'Stand-in.'
+  if (schema.type === 'string')
+    return ['reply', 'explanation', 'overall'].includes(key) ? SAID : 'Stand-in.'
   if (schema.type === 'boolean') return false
   if (schema.type === 'array')
     return Array.from({ length: schema.minItems ?? 0 }, () => sample(schema.items))
