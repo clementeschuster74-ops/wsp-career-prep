@@ -168,7 +168,7 @@ def gzip_copy(source):
         return None
 
 
-# Brotli at its best setting is 14 to 23% smaller again than those gzip copies (the Coach page 2.5 MB),
+# Brotli at its best setting is 14 to 24% smaller again than those gzip copies (the Coach page 2.5 MB),
 # but takes seconds per megabyte and far more memory than this process may use, so those copies are
 # made when the app is built (scripts/brotli-copies.mjs: the Dockerfile, the gate's speed check) and
 # only read here. Each is named by its file's SHA-256, so one is never sent for a file that has since
@@ -181,16 +181,19 @@ def brotli_copy(source):
     # The open file's Brotli copy, open for reading, or None when there is none.
     stat = os.fstat(source.fileno())
     stamp = (os.path.realpath(source.name), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
+    name = BROTLI_NAMES.get(stamp)
     try:
-        if stamp not in BROTLI_NAMES:
+        if not name:
             if len(BROTLI_NAMES) > 4096:  # A workspace left running through many builds.
                 BROTLI_NAMES.clear()
             digest = sha256()
-            while chunk := source.read(65536):
-                digest.update(chunk)
-            source.seek(0)
-            BROTLI_NAMES[stamp] = digest.hexdigest() + '.br'
-        return (BROTLI_DIR / BROTLI_NAMES[stamp]).open('rb')
+            try:
+                while chunk := source.read(65536):
+                    digest.update(chunk)
+            finally:
+                source.seek(0)  # Whatever is sent is read from the start.
+            name = BROTLI_NAMES[stamp] = digest.hexdigest() + '.br'
+        return (BROTLI_DIR / name).open('rb')
     except OSError:
         return None
 
