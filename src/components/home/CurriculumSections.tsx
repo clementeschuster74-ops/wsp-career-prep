@@ -1,4 +1,4 @@
-import { CheckCircleIcon, CircleHalfIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, CircleHalfIcon } from '@phosphor-icons/react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   CHAPTERS,
@@ -8,9 +8,10 @@ import {
   type LessonStatus,
   type Section,
 } from '@/data/curriculum'
-import type { Lesson } from '@/data/lessons'
+import type { Lesson, LessonIcon as IconName } from '@/data/lessons'
 import { useProgress } from '@/data/progress'
 import { sessionStatus } from '@/data/sessionStatus'
+import { useLessonIcons } from '@/lib/lessonIcons'
 import { cn, normalize } from '@/lib/utils'
 
 const STATUS_LABEL: Record<LessonStatus, string> = {
@@ -192,11 +193,13 @@ function SectionHeader({
   )
 }
 
-// The ink outline with a solid fill in the row's color (see .icon-duotone in index.css).
-export function LessonIcon({ icon: Icon }: { icon: PhosphorIcon }) {
+// The ink outline with a solid fill in the row's color (see .icon-duotone in index.css). Its place
+// is kept while the icons' file is on its way (lib/lessonIcons).
+export function LessonIcon({ icon }: { icon: IconName }) {
+  const Icon = useLessonIcons()?.[icon]
   return (
     <span className="flex size-[47px] shrink-0 items-center justify-center">
-      <Icon size={36} weight="duotone" className="icon-duotone text-ink-strong" />
+      {Icon && <Icon size={36} weight="duotone" className="icon-duotone text-ink-strong" />}
     </span>
   )
 }
