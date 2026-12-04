@@ -575,6 +575,26 @@ It brought that open down to 4.7 s but took the line from whatever the student h
 module opened 3 seconds after Home 1 s later, the Coach opened by its address with its files cached
 6.0 s instead of 4.3 s; one run each).
 
+Brotli copies (2026-12-04, same phone and set-up, one build at `9a4fd0f` behind one gateway,
+without and with its `.brotli` folder, median of 5). What is sent: the Coach's page 3,316,773 to
+2,534,270 bytes, the Resume Builder's text files 441,216 to 360,741, Home's JavaScript 267.0 to
+227.1 kB.
+
+| Slow 4G mid-range phone                | Coach gzip | Coach Brotli | Resume Builder gzip | Resume Builder Brotli | Networking gzip | Networking Brotli |
+| -------------------------------------- | ---------- | ------------ | ------------------- | --------------------- | --------------- | ----------------- |
+| Opened by its address, first visit     | 27.7 s     | 22.0 s       | 15.6 s              | 14.5 s                | 15.9 s          | 14.9 s            |
+| Opened 3 s after Home, first visit     | 24.1 s     | 18.8 s       | 12.6 s              | 10.9 s                | 12.5 s          | 11.0 s            |
+| Opened by its address, files cached    | 4.95 s     | 4.44 s       | 3.89 s              | 3.26 s                | 4.09 s          | 3.96 s            |
+| First open, from Home once it is quiet | 126 ms     | 84 ms        | 127 ms              | 98 ms                 | 98 ms           | 138 ms            |
+| Opened again later in the visit        | 70 ms      | 57 ms        | 80 ms               | 57 ms                 | 42 ms           | 48 ms             |
+
+The first two rows are the download and moved in every run (the Coach's five first visits took
+27.2 to 28.3 s gzipped and 21.5 to 22.1 s Brotli-coded); the last three download nothing and
+differ within the spread between runs. Home on the same build (`scripts/measure-load.mjs`, 5
+runs): usable on a first visit in 2.88 s gzipped and 2.61 s Brotli-coded, the log-in in 1.34 and
+1.29 s, Questions by its link in 7.10 and 6.34 s; a repeat visit downloads nothing (0.96 and
+1.02 s).
+
 What remains: a module opened by its address, or before its background start has finished, still
 takes its own start-up (3 to 4 s with its files cached) or its download; the Resume Builder's
 download and start-up still come together, so its start-up can run under a page the student left
