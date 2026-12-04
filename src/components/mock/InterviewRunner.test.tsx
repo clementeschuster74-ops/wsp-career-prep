@@ -425,6 +425,58 @@ test('a Superday breaks between rounds instead of ending after the first', async
   expect(howItWent.getByText(/Round 1: Nailed It · Round 2: —$/)).toBeInTheDocument()
 })
 
+test('the closing assessment opens the results with its first words and is written out there', async () => {
+  const user = userEvent.setup()
+  const answering = globalThis.fetch
+  const summary = { overall: 'A steady interview.', strengths: ['Structure'], improve: ['Depth'] }
+  // The summary as the server sends it while it is written (server/request.ts), a line at a time.
+  let write!: (line: object) => void
+  let asked = false
+  vi.stubGlobal('fetch', async (url: string, init: { body: string; headers: object }) => {
+    if (JSON.parse(init.body).kind !== 'summary') return answering(url, init as RequestInit)
+    asked = 'Accept' in init.headers
+    return new Response(
+      new ReadableStream({
+        start(controller) {
+          write = (line) => {
+            controller.enqueue(new TextEncoder().encode(`${JSON.stringify(line)}\n`))
+            if ('done' in line) controller.close()
+          }
+        },
+      }),
+      { headers: { 'Content-Type': 'application/x-ndjson' } },
+    )
+  })
+  const m = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', length: 'quick' },
+    'Investment Banking',
+    { drills: {}, starred: {} },
+  )
+  saveMock(m)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
+  for (let i = 0; i < 8; i++) {
+    await user.type(screen.getByRole('textbox', { name: 'Your answer' }), `Answer ${i + 1}{Enter}`)
+    if (i < 7) await screen.findByText(`${i + 2} of 8`)
+  }
+  // Until its first words, the interview stays: the interviewer's closing line is still on screen.
+  await vi.waitFor(() => expect(asked).toBe(true))
+  expect(screen.getByRole('region', { name: 'Interview' })).toBeInTheDocument()
+  write({ text: 'A steady' })
+  // The results, already passed, with the assessment as far as it is written.
+  const went = within(await screen.findByRole('region', { name: 'How it went' }))
+  expect(went.getByRole('status', { name: 'Writing the assessment' })).toHaveTextContent('A steady')
+  expect(went.getByText('Passed: this counts as a technical mock passed.')).toBeInTheDocument()
+  expect(mockById(m.id)?.done).toBeFalsy()
+  write({ text: ' interview.' })
+  await vi.waitFor(() => expect(went.getByRole('status')).toHaveTextContent('A steady interview.'))
+  // Finished: the same words stay, now saved, with the two lists.
+  write({ done: summary })
+  expect(await went.findByText('Structure')).toBeInTheDocument()
+  expect(went.getByText('A steady interview.')).toBeInTheDocument()
+  expect(went.queryByRole('status')).not.toBeInTheDocument()
+  expect(mockById(m.id)).toMatchObject({ done: true, summary })
+})
+
 test('while voice connects, Send waits and keeps the typed answer; once live, it goes to the interviewer', async () => {
   const user = userEvent.setup()
   const m = startMock(

@@ -63,12 +63,34 @@ export function InterviewRunner({
   onNew: () => void
 }) {
   const progress = useProgress()
+  // The closing assessment as far as it has been written. Its first words open the results (the
+  // interview is over by then), and the rest is written there, where it stays.
+  const [closing, setClosing] = useState<{ id: string; soFar: string } | null>(null)
   const m = progress.mocks[id]
   if (!m) return <p className="pt-12 text-[14px] text-muted">This mock interview isn’t here.</p>
-  return m.done ? <Results m={m} onNew={onNew} /> : <Running key={m.id} m={m} active={active} />
+  if (m.done) return <Results m={m} onNew={onNew} />
+  return closing?.id === id ? (
+    <Results m={{ ...m, done: true }} writing={closing.soFar} onNew={onNew} />
+  ) : (
+    <Running
+      key={m.id}
+      m={m}
+      active={active}
+      onClosing={(soFar) => setClosing(soFar === null ? null : { id, soFar })}
+    />
+  )
 }
 
-function Running({ m, active }: { m: MockInterview; active: boolean }) {
+function Running({
+  m,
+  active,
+  onClosing,
+}: {
+  m: MockInterview
+  active: boolean
+  // The closing assessment's words so far; null once it has been saved or given up on.
+  onClosing: (soFar: string | null) => void
+}) {
   const activeRef = useRef(active)
   const busyRef = useRef(false)
   const [interviewValid] = useState(() => progressWriteGuard(m.id))
@@ -198,9 +220,11 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
             delivery: a.delivery,
           })),
           setup.format,
+          onClosing,
         )
       : null
     if (valid()) save({ ...mockById(next.id)!, done: true, summary: summary ?? undefined })
+    onClosing(null)
   }
 
   async function send(said?: string) {
@@ -564,7 +588,8 @@ function RoundBreak({
 }
 
 // The assessment once it's over: how it went overall, per round for a Superday, and each question.
-function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
+// `writing` is the written assessment still arriving: its words so far, '' while it starts over.
+function Results({ m, writing, onNew }: { m: MockInterview; writing?: string; onNew: () => void }) {
   const answers = m.rounds.flatMap((r) => r.answers)
   const avg = average(answers.map((a) => a.score))
   const setup = m.setup as MockSetup
@@ -617,6 +642,18 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
               <List title="What to work on" items={m.summary.improve} />
             </div>
           </>
+        ) : writing ? (
+          // Looks like the paragraph it becomes; a screen reader hears only that it is being written.
+          <p
+            role="status"
+            aria-label="Writing the assessment"
+            className="mt-4 text-[14.5px] leading-[1.6] text-ink-strong"
+          >
+            <span className="sr-only">Writing the assessment</span>
+            <span aria-hidden="true">{writing}</span>
+          </p>
+        ) : writing === '' ? (
+          <Typing label="Writing the assessment" />
         ) : (
           <p className="mt-3 text-[13px] text-card-body">
             {answers.length === 0

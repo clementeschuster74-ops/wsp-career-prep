@@ -217,6 +217,14 @@ const turns = {
       answer: 'A',
     },
   ],
+  'mock assessment': [
+    '/api/interview',
+    {
+      kind: 'summary',
+      role: 'Investment Banking',
+      answers: [{ q: 'Q', score: 6, takeaway: '' }],
+    },
+  ],
 }
 const streaming = await start(
   ['--import', './scripts/stand-in-provider.mjs', 'dist-api/server.mjs'],
