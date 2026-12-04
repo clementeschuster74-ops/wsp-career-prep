@@ -45,14 +45,14 @@ let seed
 // another), so a change that makes the app clearly slower fails and a slow runner does not. It
 // only ever goes down, in the change that makes the app faster and by as much as that change
 // measured, until it is the target. The bytes are the same on every machine and are held exactly.
-// Times in ms, sizes in kB gzip.
+// Times in ms, sizes in kB as sent (Brotli where the gateway has a copy, else gzip).
 const BUDGETS = {
   'log-in, new student': { usable: [1900, 2000], lcp: [2100, 1800] },
   'Home, first visit': {
     usable: [3200, 2000],
     lcp: [3200, 1800],
     cls: [0.05, 0.05],
-    jsKB: [272, 150],
+    jsKB: [222, 150],
   },
   'Home, repeat visit': { usable: [1100, 500] },
 }
@@ -210,7 +210,7 @@ async function load(browser, profile, spec) {
       cls: Math.round(m.cls * 1000) / 1000,
       // Main-thread blocking up to 2.5 s after the screen is shown.
       tbt: Math.round(m.long.reduce((n, [, d]) => n + Math.max(0, d - 50), 0)),
-      // What arrived before the page was usable, as sent (gzip).
+      // What arrived before the page was usable, as sent (Brotli or gzip).
       jsKB: kB(js),
       jsFiles: js.filter((e) => e.responseEnd <= usable).length,
       allKB: kB(all),
