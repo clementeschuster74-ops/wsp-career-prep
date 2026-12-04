@@ -30,11 +30,14 @@ window.fetch = (input, options) => {
 // background, src/lib/warmModules), but focus taken in here would still take the keyboard from the
 // page the student is using, and app.js opens and focuses the library as it starts. So while the
 // frame is closed nothing in here takes focus, and a dialog, which takes it as it opens, hands it
-// straight back to where it was.
+// straight back to where it was. What asked for focus last gets it when the frame is first opened,
+// as it would have had the module started then.
 const closed = () => window.frameElement?.closest('[inert]')
 const focus = HTMLElement.prototype.focus
+let wantsFocus = null
 HTMLElement.prototype.focus = function (...args) {
-  if (!closed()) focus.apply(this, args)
+  if (closed()) wantsFocus = this
+  else focus.apply(this, args)
 }
 const showModal = HTMLDialogElement.prototype.showModal
 HTMLDialogElement.prototype.showModal = function () {
@@ -216,6 +219,10 @@ window.addEventListener('message', (event) => {
   if (event.data?.type === 'wsp-theme') applyTheme(event.data.theme)
   if (event.data?.type === 'wsp-workspace-active' && event.data.active === false)
     window.dispatchEvent(new Event('wsp-workspace-inactive'))
+  if (event.data?.type === 'wsp-workspace-active' && event.data.active && !closed()) {
+    wantsFocus?.focus({ preventScroll: true })
+    wantsFocus = null
+  }
   if (
     event.data?.type === 'wsp-resume-navigate' &&
     ['resume', 'networking'].includes(event.data.view) &&

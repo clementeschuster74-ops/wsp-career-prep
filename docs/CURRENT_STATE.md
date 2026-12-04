@@ -484,8 +484,8 @@ faster: they start earlier.
   student has left for another page.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
-  inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back
-  (`resume-builder/embedded.mjs`); the shell also hands back any focus an unopened module takes
+  inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
+  and gives the library its focus when the frame is first opened (`resume-builder/embedded.mjs`); the shell also hands back any focus an unopened module takes
   (`keepFocusOut`, `src/lib/workspace.ts`). Checked by typing in Home's search while each module
   starts: every key lands in the field.
 - **Slow links**: the "not connected" screen comes once 15 seconds pass with nothing new arriving
