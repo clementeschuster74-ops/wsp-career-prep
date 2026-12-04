@@ -34,6 +34,7 @@ import { TUTOR_OFFLINE, findLesson } from '@/data/sessions'
 import { syllabusWithGoals } from '@/data/goals'
 import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
+import { followWriting, useWriting } from '@/lib/useWriting'
 import { smooth } from '@/lib/motion'
 import { speechSupported, useSpeech, useVoice } from '@/lib/speech'
 import { cn } from '@/lib/utils'
@@ -163,6 +164,7 @@ export function DrillPanel({
   // rules do. Returns what the interviewer says next, and whether the drill just finished (results
   // are for reading, so voice mode steps aside for them).
   const [busy, setBusy] = useState(false)
+  const writing = useWriting()
   const respond = async (text: string): Promise<{ say: string; finished?: boolean } | null> => {
     const renewed = studyConvo && !studyConvo.allowed()
     const convo = renewed ? startStudyConversation(messages.length) : studyConvo
@@ -177,14 +179,22 @@ export function DrillPanel({
       if (stage.kind === 'answer') {
         const peeked = stage.peeked || answerShown
         const final = stage.attempt === 2 || !!stage.helped
-        const ai = await aiAttempt(x, {
-          attempt: stage.attempt,
-          final,
-          helped: !!stage.helped,
-          nudged: !!stage.nudged,
-          history: history(convo?.messageStart),
-          answer: text,
-        })
+        const ai = await aiAttempt(
+          x,
+          {
+            attempt: stage.attempt,
+            final,
+            helped: !!stage.helped,
+            nudged: !!stage.nudged,
+            history: history(convo?.messageStart),
+            answer: text,
+          },
+          undefined,
+          // A second non-answer is taught instead, so that reply would be shown and then dropped.
+          stage.reasked && !stage.helped ? undefined : writing.onText,
+        )
+        // What was written becomes a message below; anything still to come starts from the mark.
+        writing.end()
         if (!allowed()) return null
         const fromAI = ai && scoreFromAI(x, ai)
         let score = fromAI || scoreAnswer(x, text)
@@ -202,7 +212,7 @@ export function DrillPanel({
             return { say: line }
           }
           const taught =
-            (await aiExplain(x, history(convo?.messageStart)))?.explanation ||
+            (await aiExplain(x, history(convo?.messageStart), writing.onText))?.explanation ||
             explainFromKeyPoints(x)
           if (!allowed()) return null
           const sayBack = `${taught} Now give me the answer in your own words.`
@@ -270,10 +280,19 @@ export function DrillPanel({
         return { say: close, finished: true }
       }
       if (stage.kind === 'done') {
-        const ai = await aiChat(x, stage.score.points, history(convo?.messageStart), text)
+        const ai = await aiChat(
+          x,
+          stage.score.points,
+          history(convo?.messageStart),
+          text,
+          // Asking to try again, or drifting off the question a second time, gets the app's own
+          // line: the reply is written out only when it is what will be said.
+          stage.drift >= 1 || wantsRetry(text) ? undefined : writing.onText,
+        )
         if (!allowed()) return null
         const retry = ai ? ai.wants_retry : wantsRetry(text)
         if (retry) {
+          writing.onText('')
           const again = `Sure. From the top: ${x.q}`
           add({ from: 'coach', text: again })
           setStage({ kind: 'answer', attempt: 1 })
@@ -302,6 +321,7 @@ export function DrillPanel({
       if (reply) setStage({ kind: 'study', current: reply.current })
       return { say }
     } finally {
+      writing.end()
       setBusy(false)
     }
   }
@@ -320,13 +340,14 @@ export function DrillPanel({
     current: string | null,
     allowed: () => boolean,
     messageStart = 0,
+    onText = writing.onText,
   ) => {
     if (!lesson || !syllabus.length) return null
     const last = messages
       .slice(messageStart)
       .reverse()
       .find((m) => m.from === 'result')
-    const reply = await aiSession({
+    const turn = {
       lesson: { title: lesson.title, intro: lesson.intro },
       syllabus,
       status: studyStatus,
@@ -353,7 +374,8 @@ export function DrillPanel({
       inline: true,
       history: history(messageStart),
       text,
-    })
+    }
+    const reply = await aiSession(turn, undefined, onText)
     if (!reply || !allowed()) return null
     for (const u of reply.updates) recordSessionConcept(lesson.id, u.concept, u.status)
     const marked = reply.updates.map((u) => u.concept)
@@ -408,11 +430,16 @@ export function DrillPanel({
     )
     setStage({ kind: 'study', current: null })
     setBusy(true)
-    const reply = await studyTurn('', null, allowed, messageStart).finally(() => setBusy(false))
-    if (!allowed()) return
     // Says first that this is one of the real study sessions, also under Study Sessions, started
     // here; the coach (or, without AI, a plain question) picks up from there.
     const lead = `OK, this question is covered in our ${lesson.title} study session. You can always find it under Study Sessions, but we'll start it right here.`
+    const reply = await studyTurn('', null, allowed, messageStart, (soFar) =>
+      writing.onText(soFar && `${lead} ${soFar}`),
+    ).finally(() => {
+      writing.end()
+      setBusy(false)
+    })
+    if (!allowed()) return
     const say = `${lead} ${
       reply?.reply ||
       'Before we get into it, what do you already know about this, and which part feels least clear?'
@@ -610,6 +637,9 @@ export function DrillPanel({
     else if (messages.length > 1)
       endRef.current?.scrollIntoView({ block: 'nearest', behavior: smooth() })
   }, [messages.length, lastFrom])
+  useEffect(() => {
+    if (writing.soFar) followWriting(endRef.current)
+  }, [writing.soFar])
 
   return (
     // The Coach's panel: a side panel from 1024px, full screen below. It fills the panel's height:
@@ -676,7 +706,10 @@ export function DrillPanel({
                 <p
                   key={m.id}
                   data-speaker="coach"
-                  className={cn('wsp-conversation-message', arrived(m.id))}
+                  className={cn(
+                    'wsp-conversation-message',
+                    !writing.wrote(m.text) && arrived(m.id),
+                  )}
                 >
                   {m.text}
                 </p>
@@ -726,7 +759,7 @@ export function DrillPanel({
                 </div>
               ),
             )}
-            {busy && <Typing label="Coach is thinking" />}
+            {busy && <Typing label="Coach is thinking" soFar={writing.soFar} />}
             {/* Kept in view as the conversation grows */}
             <div ref={endRef} />
           </div>

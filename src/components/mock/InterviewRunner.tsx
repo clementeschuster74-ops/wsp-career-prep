@@ -29,6 +29,7 @@ import { withKeyPoints } from '@/data/rubrics'
 import { MOCK_NAME, PASS, mockKindOf, mockResult } from '@/data/behavioral'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
+import { followWriting, useWriting } from '@/lib/useWriting'
 import { useSpeech } from '@/lib/speech'
 import { AIComposer, Typing } from '../shared/AIComposer'
 import { Breadcrumb } from '../shared/Breadcrumb'
@@ -94,6 +95,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
 
   const [draft, setDraft] = useComposerDraft(`mock:${m.id}`)
   const [busy, setBusy] = useState(false)
+  const writing = useWriting()
   const speech = useSpeech()
   const transcriptRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -146,6 +148,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const transcript = transcriptRef.current
     if (transcript) transcript.scrollTop = transcript.scrollHeight
   }, [turns.length, busy, view])
+  useEffect(() => {
+    if (writing.soFar) followWriting(transcriptRef.current?.lastElementChild)
+  }, [writing.soFar])
   useEffect(() => () => pauseMode(), [])
   // Starting from setup removes the option that had focus: it goes on to the answer box instead.
   useEffect(() => {
@@ -231,7 +236,10 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
           x,
           { last, history, answer: text, format: setup.format },
           valid,
+          writing.onText,
         )
+        // What was written is saved as a turn below; the closing assessment starts from the mark.
+        writing.end()
         if (!valid()) return
         const prior = r.answers.at(-1)!
         // The first answer's delivery still caps the question
@@ -272,7 +280,9 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         x,
         { followUps, last, history, answer: text, format: setup.format, ...(long ? { long } : {}) },
         valid,
+        writing.onText,
       )
+      writing.end()
       if (!valid()) return
       const points =
         ai && ai.results.length === must.length
@@ -312,6 +322,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       )
     } finally {
       busyRef.current = false
+      writing.end()
       setBusy(false)
       if (activeRef.current && view === 'chat') inputRef.current?.focus()
     }
@@ -412,7 +423,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
                 t.from === 'coach' ? (
                   <p
                     key={i}
-                    className={`${arrived(i)} wsp-conversation-message`}
+                    className={`${writing.wrote(t.text) ? '' : arrived(i)} wsp-conversation-message`}
                     data-speaker="coach"
                   >
                     {t.text}
@@ -425,7 +436,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
                   </div>
                 ),
               )}
-              {busy && <Typing label="Interviewer is thinking" />}
+              {busy && <Typing label="Interviewer is thinking" soFar={writing.soFar} />}
             </section>
           )}
           {/* Pinned, so where the stage has to scroll (a narrow, short screen) the controls stay in view */}

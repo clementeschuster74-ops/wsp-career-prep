@@ -7,7 +7,13 @@ export type Usage = {
   outputTokens: number
   cacheTokens: number
 }
-export const requestContext = new AsyncLocalStorage<{ signal: AbortSignal; usage: Usage }>()
+// `say` is there when the caller shows the reply as it is written: it takes each new piece of what
+// the interviewer or tutor says, or null when a rejected reply is being written again from the start.
+export const requestContext = new AsyncLocalStorage<{
+  signal: AbortSignal
+  usage: Usage
+  say?: (text: string | null) => void
+}>()
 // The same values as the gateway and runtime/resume/provider_guard.py.
 export const aiDisabled = () => /^\s*(1|true|yes)\s*$/i.test(process.env.AI_DISABLED ?? '')
 let active = 0
@@ -60,6 +66,8 @@ export async function endpoint<T>(
   let admitted = false
   let finished = false
   let failure: string | undefined
+  // Milliseconds until the first words of a streamed reply left for the browser.
+  let firstWords: number | undefined
   const finish = (status: number) => {
     if (finished) return
     finished = true
@@ -70,6 +78,7 @@ export async function endpoint<T>(
         route: new URL(request.url).pathname,
         status,
         ms: Math.round(performance.now() - start),
+        ...(firstWords !== undefined && { firstWords }),
         ...usage,
         ...(failure && { failure }),
       }),
@@ -81,6 +90,8 @@ export async function endpoint<T>(
     return response
   }
   let response: Response
+  // A streamed reply is finished, and its in-flight slot freed, when its last line is written.
+  let streaming = false
   try {
     const configuredLimit = Number(process.env.AI_MAX_INFLIGHT ?? 8)
     const limit = Number.isInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 8
@@ -104,10 +115,73 @@ export async function endpoint<T>(
             request.signal.throwIfAborted()
             active++
             admitted = true
-            const result = await requestContext.run({ signal: request.signal, usage }, () =>
+            // A browser that asks for it (Accept: application/x-ndjson) gets the reply's words as
+            // they are written, one JSON object a line: {"text"} for each new piece, {"restart"}
+            // when a rejected reply starts over, then {"done": the checked reply} or {"error"}.
+            // Until the first words exist nothing is sent, so a turn that fails or finishes before
+            // them is the same plain JSON reply, with the same status, as an unstreamed one.
+            const lines: string[] = []
+            let out: ReadableStreamDefaultController<Uint8Array> | undefined
+            const encoder = new TextEncoder()
+            const line = (item: unknown) => {
+              const text = JSON.stringify(item) + '\n'
+              try {
+                if (out) out.enqueue(encoder.encode(text))
+                else lines.push(text)
+              } catch {
+                // The browser left; the turn's signal has already cancelled the work.
+              }
+            }
+            let spoke!: () => void
+            const speaking = new Promise<'speaking'>(
+              (resolve) => (spoke = () => resolve('speaking')),
+            )
+            const say = /\bapplication\/x-ndjson\b/.test(request.headers.get('accept') ?? '')
+              ? (text: string | null) => {
+                  if (text === null)
+                    return void (firstWords !== undefined && line({ restart: true }))
+                  firstWords ??= Math.round(performance.now() - start)
+                  line({ text })
+                  spoke()
+                }
+              : undefined
+            const turn = requestContext.run({ signal: request.signal, usage, say }, () =>
               run(value),
             )
-            response = result instanceof Response ? result : json(200, result)
+            if ((await Promise.race([speaking, turn.then(() => 'done' as const)])) === 'done') {
+              const result = await turn
+              response = result instanceof Response ? result : json(200, result)
+            } else {
+              streaming = true
+              response = new Response(
+                new ReadableStream<Uint8Array>({
+                  start(controller) {
+                    out = controller
+                    for (const text of lines) controller.enqueue(encoder.encode(text))
+                  },
+                }),
+                { headers: { 'Content-Type': 'application/x-ndjson' } },
+              )
+              void turn
+                .then(
+                  (result) => {
+                    line({ done: result })
+                    finish(200)
+                  },
+                  (cause) => {
+                    failure = failureReason(cause)
+                    line({ error: 'ai_unavailable', requestId: id })
+                    finish(502)
+                  },
+                )
+                .then(() => {
+                  try {
+                    out?.close()
+                  } catch {
+                    // Already closed by the browser leaving.
+                  }
+                })
+            }
           }
         }
       }
@@ -132,7 +206,7 @@ export async function endpoint<T>(
   } catch {
     // A body that isn't JSON, or headers that can't change: it goes as it is.
   }
-  finish(response.status)
+  if (!streaming) finish(response.status)
   return response
 }
 
