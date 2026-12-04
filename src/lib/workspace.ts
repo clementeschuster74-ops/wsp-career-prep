@@ -26,3 +26,24 @@ export function loadProgress(frame: HTMLIFrameElement | null): number {
     return 0
   }
 }
+
+// Keeps the keyboard out of a module that isn't open. The Resume Builder focuses its library as it
+// starts, and `inert` on the frame doesn't stop that: focus would leave whatever the student is
+// using for a frame they can't see. It goes straight back to where it was. Returns the undo.
+export function keepFocusOut(frame: () => HTMLIFrameElement | null): () => void {
+  let held = document.activeElement
+  const hold = (event: FocusEvent) => {
+    if (event.target !== frame()) held = event.target as Element
+  }
+  const giveBack = () => {
+    if (document.activeElement !== frame()) return
+    if (held instanceof HTMLElement && held.isConnected) held.focus({ preventScroll: true })
+    else frame()?.blur()
+  }
+  document.addEventListener('focusin', hold)
+  window.addEventListener('blur', giveBack)
+  return () => {
+    document.removeEventListener('focusin', hold)
+    window.removeEventListener('blur', giveBack)
+  }
+}

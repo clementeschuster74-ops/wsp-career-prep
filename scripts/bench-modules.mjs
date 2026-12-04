@@ -1,15 +1,20 @@
-// How long the embedded modules (the AI Coach's chat, Resume Builder) take to open, from the
-// navigation or the in-app route change to the module's own ready message, with the bytes on the
-// wire: opened directly on a cold and a warm browser cache, and opened from Home once Home has gone
-// quiet and 3 seconds after it loads. Medians of the runs, per profile. No provider request.
+// How long the embedded modules (the AI Coach's chat, Resume Builder, Networking) take to open, with
+// the bytes on the wire. Per module: opened directly on a cold and a warm browser cache; opened from
+// Home once Home has gone quiet (the first open of a visit) and 3 seconds after it loads; and
+// opened again later in the same visit. A first open counts from the navigation or the in-app
+// route change to the module's own ready message; a reopen, to the frame being back on screen with
+// a frame painted. Medians of the runs, per profile. No provider request.
 //
-//   WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/bench-modules.mjs [runs] [profiles]
+//   WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/bench-modules.mjs [runs] [profiles] [--check]
 //
 // Profiles (comma-separated; all by default): desktop (no throttling), mobile-fast4g (9 Mbps down,
 // 60 ms RTT) and mobile-slow4g (1.6 Mbps down, 150 ms RTT, Lighthouse's mobile preset), both phones
-// at 390x844 with the CPU slowed 4x. Each run uses a fresh on-disk browser profile: a private
-// window's in-memory cache won't hold the 9 MB Coach page. Compare two builds by serving each on
-// its own port and running this against both on the same idle machine.
+// at 390x844 with the CPU slowed 4x (a mid-range phone). Each run uses a fresh on-disk browser
+// profile: a private window's in-memory cache won't hold the 9 MB Coach page. Compare two builds by
+// serving each on its own port and running this against both on the same idle machine.
+//
+// --check exits 1 when a median is over its budget (BUDGET below): the targets are a first open in
+// under 1 second and a reopen in under 300 ms, on mobile-slow4g.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -33,11 +38,24 @@ const PROFILES = {
   'mobile-fast4g': { cpu: 4, net: { down: 9e6 / 8, up: 1.5e6 / 8, rtt: 60 } },
   'mobile-slow4g': { cpu: 4, net: { down: 1.6e6 / 8, up: 750e3 / 8, rtt: 150 } },
 }
-const READY = { '/ask': 'wsp-coach-ready', '/resume-builder': 'wsp-resume-ready' }
-const runs = Number(process.argv[2] ?? 3)
-const wanted = (process.argv[3] ?? Object.keys(PROFILES).join(',')).split(',')
+// Each module's route, the messages that say it is ready there (the last to come counts), and its
+// frame. Networking is a view of the Resume Builder's frame.
+const MODULES = {
+  '/ask': { ready: ['wsp-coach-ready'], frame: 'Coach workspace' },
+  '/resume-builder': { ready: ['wsp-resume-ready'], frame: 'Resume Builder workspace' },
+  '/networking': {
+    ready: ['wsp-resume-ready', 'wsp-resume-view networking'],
+    frame: 'Resume Builder workspace',
+  },
+}
+// Milliseconds, for the medians on mobile-slow4g.
+const BUDGET = { 'from quiet Home': 1000, reopen: 300 }
+const check = process.argv.includes('--check')
+const [runCount, profiles] = process.argv.slice(2).filter((argument) => argument !== '--check')
+const runs = Number(runCount ?? 5)
+const wanted = (profiles ?? Object.keys(PROFILES).join(',')).split(',')
 if (!(Number.isInteger(runs) && runs > 0) || wanted.some((name) => !PROFILES[name])) {
-  console.error(`Usage: bench-modules.mjs [runs] [${Object.keys(PROFILES).join(',')}]`)
+  console.error(`Usage: bench-modules.mjs [runs] [${Object.keys(PROFILES).join(',')}] [--check]`)
   process.exit(1)
 }
 const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]
@@ -63,9 +81,10 @@ async function open(profile) {
     window.__ready = {}
     window.__failed = false
     addEventListener('message', (event) => {
-      const type = event.data?.type
+      const { type, view } = event.data ?? {}
       if (type === 'wsp-coach-ready' || type === 'wsp-resume-ready')
         window.__ready[type] ??= performance.now()
+      if (type === 'wsp-resume-view') window.__ready[`${type} ${view}`] ??= performance.now()
     })
     new MutationObserver(() => {
       window.__failed ||= [...document.querySelectorAll('h1')].some((h) =>
@@ -111,10 +130,19 @@ async function open(profile) {
   const quiet = async () => {
     while (flying.size || Date.now() - last < 2000) await page.waitForTimeout(250)
   }
-  const ready = (route) =>
-    page
-      .waitForFunction((type) => window.__ready[type], READY[route], { timeout: WAIT })
+  const ready = async (route) => {
+    const types = MODULES[route].ready
+    const at = await page
+      .waitForFunction(
+        (types) => types.every((type) => window.__ready[type]) && window.__ready,
+        types,
+        {
+          timeout: WAIT,
+        },
+      )
       .then((handle) => handle.jsonValue())
+    return Math.max(...types.map((type) => at[type]))
+  }
   return {
     page,
     net,
@@ -153,6 +181,37 @@ async function fromHome(session, route, after) {
   return { ms, kB: Math.round(session.net.bytes / 1024) }
 }
 
+// Opened again in the same visit, after a second on Home: until the module's frame is back on
+// screen with nothing over it, and a frame has been painted.
+async function reopen(session, route) {
+  const go = (path) =>
+    session.page.evaluate(
+      async ({ path, title }) => {
+        const start = performance.now()
+        history.pushState({}, '', path)
+        dispatchEvent(new PopStateEvent('popstate'))
+        const shown = () => {
+          const frame = document.querySelector(`iframe[title="${title}"]`)
+          return (
+            frame?.checkVisibility() &&
+            !frame.inert &&
+            !frame.closest('section').querySelector('[role="status"]')
+          )
+        }
+        do await new Promise(requestAnimationFrame)
+        while (title && !shown())
+        await new Promise(requestAnimationFrame)
+        return Math.round(performance.now() - start)
+      },
+      { path, title: path === route && MODULES[route].frame },
+    )
+  await go('/home')
+  await session.page.waitForTimeout(1000)
+  session.net.bytes = 0
+  const ms = await go(route)
+  return { ms, kB: Math.round(session.net.bytes / 1024) }
+}
+
 // A fresh browser profile for one measurement, removed again even when the measurement throws.
 async function withSession(profile, measure) {
   const session = await open(profile)
@@ -170,23 +229,31 @@ const summary = (rows) => ({
   ...(rows.some((row) => row.failed) && { failedShown: true }),
 })
 
+let over = false
 for (const name of wanted) {
-  for (const route of Object.keys(READY)) {
-    const rows = { cold: [], warm: [], 'from quiet Home': [], 'from Home +3 s': [] }
+  for (const route of Object.keys(MODULES)) {
+    const rows = { cold: [], warm: [], 'from quiet Home': [], reopen: [], 'from Home +3 s': [] }
     for (let run = 0; run < runs; run++) {
       await withSession(PROFILES[name], async (session) => {
         rows.cold.push(await direct(session, route))
         rows.warm.push(await direct(session, route))
       })
-      for (const [label, after] of [
-        ['from quiet Home', 'quiet'],
-        ['from Home +3 s', 3000],
-      ])
-        await withSession(PROFILES[name], async (session) =>
-          rows[label].push(await fromHome(session, route, after)),
-        )
+      await withSession(PROFILES[name], async (session) => {
+        rows['from quiet Home'].push(await fromHome(session, route, 'quiet'))
+        rows.reopen.push(await reopen(session, route))
+      })
+      await withSession(PROFILES[name], async (session) =>
+        rows['from Home +3 s'].push(await fromHome(session, route, 3000)),
+      )
     }
-    for (const [label, values] of Object.entries(rows))
-      console.log(name, route, label, JSON.stringify(summary(values)))
+    for (const [label, values] of Object.entries(rows)) {
+      const result = summary(values)
+      if (name === 'mobile-slow4g' && result.ms > BUDGET[label]) over = result.over = true
+      console.log(name, route, label, JSON.stringify(result))
+    }
   }
+}
+if (check && over) {
+  console.error('Over budget: see "over" above.')
+  process.exit(1)
 }

@@ -14,7 +14,7 @@ import { secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { SaveNotice } from '@/components/shared/SaveNotice'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
-import { prefetchModules } from '@/lib/prefetchModules'
+import { useWarmModules, warmModules } from '@/lib/warmModules'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
@@ -67,9 +67,9 @@ const prefetch = () =>
         import('@/components/coach/SessionLists'),
       ]),
     )
-    // Last, once those are in, the embedded modules' files (Resume Builder, the Coach), for the
-    // browser's cache.
-    .then(prefetchModules)
+    // Last, once those are in, the embedded modules (the Coach, Resume Builder) start in the
+    // background.
+    .then(warmModules)
 if (typeof window !== 'undefined')
   window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
 
@@ -109,6 +109,9 @@ export default function App() {
   if (page === 'mock-interviews' && !mockVisited) setMockVisited(true)
   const [coachVisited, setCoachVisited] = useState(askActive)
   if (askActive && !coachVisited) setCoachVisited(true)
+  // Both also start ahead of their first visit, in the background: the Coach, then the Resume
+  // Builder (lib/warmModules).
+  const warm = useWarmModules()
   // A request for the Coach from another page (a pin, lib/coachBridge) loads it in the background.
   useEffect(() => {
     const load = () => setCoachVisited(true)
@@ -282,7 +285,7 @@ export default function App() {
             </Suspense>
           </div>
         )}
-        {(resumeVisited || resumeActive) && (
+        {(resumeVisited || resumeActive || warm > 1) && (
           <ResumeBuilder
             active={resumeActive}
             view={page === 'networking' ? 'networking' : 'resume'}
@@ -293,7 +296,7 @@ export default function App() {
             <Breadcrumb mode="ask" />
           </div>
         )}
-        {coachVisited && <CoachWorkspace active={askActive} />}
+        {(coachVisited || warm > 0) && <CoachWorkspace active={askActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
           <CoachStart key={startKey} onOpenLesson={openLesson} />
         ) : session ? (

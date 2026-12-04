@@ -820,6 +820,15 @@ select {
 .module-workspace[data-loading] > iframe {
   visibility: hidden;
 }
+/* A module starting in the background before it is opened (lib/warmModules): laid out at the size
+   it opens at, so it can measure and paint itself, but never seen, reached or scrolled to. */
+.module-workspace[data-warming],
+.resume-workspace[data-warming] {
+  position: absolute;
+  inset: 0 0 auto;
+  margin-inline: 0;
+  visibility: hidden;
+}
 .app-workspace[data-ask] > .module-workspace {
   height: calc(100dvh - var(--app-nav-height, 0px) - var(--interview-header-height));
 }

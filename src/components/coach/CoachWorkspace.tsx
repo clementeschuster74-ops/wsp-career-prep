@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { loadedModule, loadProgress, workspaceOrigin } from '@/lib/workspace'
-import { yieldPrefetch } from '@/lib/prefetchModules'
+import { keepFocusOut, loadedModule, loadProgress, workspaceOrigin } from '@/lib/workspace'
 import { ReconnectButton, RETRY_SHOWN_MS } from '@/components/shared/ReconnectButton'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { useRole } from '@/lib/role'
+import { coachSettled } from '@/lib/warmModules'
 import { takeCoachRequest, type CoachRequest } from '@/lib/coachBridge'
 
 const view = 'coach'
@@ -31,9 +31,24 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     setStatus('retrying')
     setAttempt((n) => n + 1)
   }
+  // Not open, but still starting (ahead of its first visit, lib/warmModules, or left mid-load): it
+  // stays laid out, unseen, because its start-up measures and paints itself before it says it's
+  // ready. A start that failed unseen is tried again when the module is opened.
+  const warming = !active && (status === 'loading' || status === 'retrying')
+  useEffect(() => (active ? undefined : keepFocusOut(() => frame.current)), [active])
+  // Started or failed, the Resume Builder may start in the background next (lib/warmModules).
+  useEffect(() => {
+    if (status === 'ready' || status === 'unavailable') coachSettled()
+  }, [status])
+  const [wasActive, setWasActive] = useState(active)
+  if (active !== wasActive) {
+    setWasActive(active)
+    if (active && status === 'unavailable' && origin) {
+      setStatus('loading')
+      setAttempt((n) => n + 1)
+    }
+  }
   const role = useRole()
-  // Opening takes the connection from any background download of the modules (lib/prefetchModules).
-  useEffect(yieldPrefetch, [])
   const synchronize = useCallback(() => {
     if (!origin) return
     frame.current?.contentWindow?.postMessage({ type: 'wsp-coach-navigate', view, role }, origin)
@@ -115,8 +130,9 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
     <section
       aria-label={title}
       className="module-workspace @container"
-      hidden={!active}
+      hidden={!active && !warming}
       inert={!active}
+      data-warming={warming || undefined}
       data-loading={status !== 'ready' || undefined}
     >
       {status === 'loading' ? (
