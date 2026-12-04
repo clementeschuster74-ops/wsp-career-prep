@@ -232,6 +232,10 @@ body {
   position: absolute;
   inset: -4px;
 }
+/* Measured from inside the 1px border these three have, so one more to reach 44px. */
+:root .coach-composer :is(#coach-send, #coach-mic, #coach-live)::after {
+  inset: -5px;
+}
 :root .coach-composer #coach-send {
   border: 1px solid var(--color-border);
   background: transparent;

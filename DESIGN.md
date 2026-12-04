@@ -415,8 +415,10 @@ Refined and restrained.
 - **Direction:** a menu opens downward from its control, never flipped up over it; when the window
   is short below, the page scrolls to make room (`makeRoomBelow`, `src/lib/dropDown.ts`) and the
   menu keeps the room there is, scrolling inside. Only a composer pinned to the window's bottom
-  opens up. The sidebar footer's Profile and Demo menus open up from the window's foot today: an
-  exception the owner hasn't confirmed (2026-11-02 audit).
+  opens up. In the AI Coach chat the menu under the last answer has the pinned composer below it:
+  the conversation gains that room at its end and scrolls up, so the menu shows whole above the
+  composer (`coach/embedded.js`). The sidebar footer's Profile and Demo menus open up from the
+  window's foot today: an exception the owner hasn't confirmed (2026-11-02 audit).
 - **Chosen option:** bold Prep Cyan on the Brand Soft tint, with no check icon (single choice).
   Multi-select in the Applications filters still draws check boxes: also awaiting a decision.
 - **One per job:** `ActionMenu` for a control's actions, `FilterMenu` (`FilterControls.tsx`) for
@@ -546,9 +548,10 @@ conversation, grows with its input, makes send and stop obvious, and preserves d
 behavior. As in ChatGPT it is a filled pill (Page with 6% Ink) with no box around it: its 1px
 border is transparent, drawn only in forced colors, and focus shows no ring, just the caret in
 the field. The conversation fades out as it scrolls under it (a 24px fade to Page above the
-composer), and nothing shows below it. In the AI Coach chat it is one row at every width (below
-360px its controls and field sit 4px apart so "Ask Coach" stays on one line), and its dictation and
-voice states follow the two paragraphs below: the recorder fills the bar with the same Cancel and
+composer), and nothing shows below it. In the AI Coach chat it is one row at every width (up to
+365px its controls and field sit 4px apart, and touch up to 335px, so "Ask Coach" stays on one
+line even where a scrollbar takes room), and its dictation and voice states follow the two
+paragraphs below: the recorder fills the bar with the same Cancel and
 waveform (`coach/embedded.js` adds Cancel in place of "+") and Send sends in one press, and voice
 shows the small orb, Mute and End with one status line just above the bar ("Coach is responding."
 steps aside for it; in a new chat it sits under the bar).

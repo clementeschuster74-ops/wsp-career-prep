@@ -318,8 +318,16 @@ html[data-embedded-host='coach']
 }
 /* With the voice button back, the narrowest phones keep "Ask Coach" on one line: the 44px controls
    and the field sit 4px apart, as in the Coach's own composer, and the words start at the field's
-   edge (the + icon's own 12px inset still separates them). */
-@media (max-width: 360px) {
+   edge (the + icon's own 12px inset still separates them). Where a scrollbar takes 15px of the
+   width (a narrow window on Windows or Linux) the line needs more: up to 335px the controls and
+   field touch (the clamp: 0 or 4px), and at phone widths the field keeps no room for a scrollbar
+   of its own. */
+@media (max-width: 480px) {
+  html[data-embedded-host='coach'] .coach-view .coach-session .coach-composer-input {
+    scrollbar-gutter: auto;
+  }
+}
+@media (max-width: 365px) {
   html[data-embedded-host='coach']
     .app-shell
     .coach-view
@@ -331,7 +339,7 @@ html[data-embedded-host='coach']
     .coach-session
     .coach-composer[data-conversation-first='true']
     > .coach-composer-actions {
-    column-gap: 4px;
+    column-gap: clamp(0px, (100vw - 335px) * 99, 4px);
   }
   html[data-embedded-host='coach']
     .app-shell
@@ -1311,13 +1319,14 @@ html[data-embedded-host='coach'] .coach-question-chooser-results li > button:foc
   }
 }
 /* Existing chat/voice motion stays owned by Coach; menu feedback follows the shared shell. */
+/* The response menu opens below its answer, never above it. Where the composer is in the way, the
+   conversation ends with room to scroll up into (--wsp-menu-room, coach/embedded.js). */
 html[data-embedded-host='coach'] .coach-response-menu {
   top: calc(100% + 6px);
   bottom: auto;
 }
-html[data-embedded-host='coach'] .coach-response-menu[data-wsp-above] {
-  top: auto;
-  bottom: calc(100% + 6px);
+html[data-embedded-host='coach'] .coach-transcript-shell {
+  margin-bottom: var(--wsp-menu-room, 0px);
 }
 /* Regenerate is the native row's one image icon, drawn edge to edge at 26px, so it read larger and
    heavier than Copy, Share and More; draw its glyph in their 24px box at about their 1.75px stroke. */
