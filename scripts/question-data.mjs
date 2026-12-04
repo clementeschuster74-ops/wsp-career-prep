@@ -104,7 +104,11 @@ export function questionData() {
                 difficulty: questions.map((x) => x.difficulty[0]).join(''),
                 ...('q' in questions[0] && { q: questions.map((x) => x.q) }),
               }
-              if (JSON.stringify(rows(section, c)) !== JSON.stringify(questions))
+              // As the browser gets them: through JSON.
+              if (
+                JSON.stringify(rows(section, JSON.parse(JSON.stringify(c)))) !==
+                JSON.stringify(questions)
+              )
                 this.error(`questions: ${section} has a question its columns cannot hold`)
               return [section, c]
             }),

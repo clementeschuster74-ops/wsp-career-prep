@@ -34,14 +34,18 @@ const DUOTONE_ONLY =
   /^(?:data[\\/](?:chapters[\\/][\w-]+|lessons)\.ts|components[\\/]home[\\/](?:HomeTiles|Upcoming)\.tsx)$/
 function phosphorWeights(): Plugin {
   const filled = new Set<string>()
+  let src = 'src'
   return {
     name: 'phosphor-weights',
     apply: 'build',
+    configResolved(config) {
+      src = `${config.root}/src`
+    },
     buildStart() {
       // The icons some other file imports, which may draw them filled.
-      for (const file of readdirSync('src', { recursive: true, encoding: 'utf8' })) {
+      for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' })) {
         if (!/\.tsx?$/.test(file) || DUOTONE_ONLY.test(file)) continue
-        const source = readFileSync(`src/${file}`, 'utf8')
+        const source = readFileSync(`${src}/${file}`, 'utf8')
         for (const [, names] of source.matchAll(
           /import\s*\{([^}]*)\}\s*from\s*'@phosphor-icons\/react'/g,
         ))

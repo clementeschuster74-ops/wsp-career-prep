@@ -189,14 +189,20 @@ export default function App() {
   }
   // The sidebar's New conversation: the AI Coach start on its last tab, fresh (remounted, so an
   // unsent message there is cleared; nothing saved is touched) and ready to type.
+  // The start page takes the focus as it mounts: on its first open it shows a moment after the
+  // click, or once its file is here (lib/lazyPage).
   const [startKey, setStartKey] = useState(0)
+  const focusStart = useRef(false)
   const newConversation = () => {
     goTo(PAGE_PATH.coach)
     setStartKey((k) => k + 1)
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>('.coach-start textarea')?.focus(),
-    )
+    focusStart.current = true
   }
+  const [focusDue] = useState(() => () => {
+    const due = focusStart.current
+    focusStart.current = false
+    return due
+  })
   // Remember where the student is in each section, for coming back to it from the sidebar.
   const search = params.toString()
   useEffect(() => rememberPlace(path, search), [path, search])
@@ -319,7 +325,7 @@ export default function App() {
         )}
         {coachVisited && <CoachWorkspace active={askActive} />}
         {resumeActive || page === 'practice-tools' || askActive ? null : page === 'coach' ? (
-          <CoachStart key={startKey} onOpenLesson={openLesson} />
+          <CoachStart key={startKey} onOpenLesson={openLesson} focusDue={focusDue} />
         ) : session ? (
           <SessionView
             key={`${lessonId}:${sessionKey}`}
