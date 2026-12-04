@@ -460,6 +460,84 @@ dictation were removed; Gemini live voice before them.
   `live_voice.py`'s own limiter of six starts per 10 minutes (`resume-builder/live_voice.py:29`,
   `resume-builder/live_voice.py:279`); no other production caller uses that limiter.
 
+## Module loading
+
+The Coach and the Resume Builder (with Networking, a view of the same frame) are same-origin frames
+that say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB page (3.3 MB
+gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
+to 4 seconds of its own start-up work on a mid-range phone, inside bundles this repo does not build
+(`coach/index.html` is frozen, `resume-builder/app/` is generated). So they are not made to start
+faster: they start earlier.
+
+- **Background start** (`src/lib/warmModules.ts`): once the app's first screen is up and its own
+  pages are in, the Coach starts in the background, then the Resume Builder, so opening one shows a
+  module that is already running. A frame shares the app's thread, and a module's start-up runs
+  tasks of up to 0.8 s there on a mid-range phone, so a module starts only while Home itself is open
+  (never under a drill, a study session or an interview), at a 2-second pause in the student's
+  input, and one at a time. It runs only where the browser says the connection is 4G or better
+  without Save-Data (`navigator.connection`, so Chromium only; in Safari and Firefox a module starts
+  when it is opened, as before).
+- **Unopened, a module stays laid out**: its section is `inert` and `visibility: hidden` at the
+  size it opens at (`src/index.css`), not `display: none`. Both modules wait for an animation frame
+  before they say they are ready, which a frame that isn't laid out never gets, and a module that
+  has already measured and painted itself opens in one frame. The same holds for a module the
+  student has left for another page.
+- **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
+  starts, which would take the keyboard from whatever the student is using even though the frame is
+  inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
+  and gives the library its focus when the frame is first opened (`resume-builder/embedded.mjs`); the shell also hands back any focus an unopened module takes
+  (`keepFocusOut`, `src/lib/workspace.ts`). Checked by typing in Home's search while each module
+  starts: every key lands in the field.
+- **Slow links**: the "not connected" screen comes once 15 seconds pass with nothing new arriving
+  in a module's frame, looked at every 5 (`whenStalled`, `src/lib/workspace.ts`: its page's text,
+  or a file the page finished loading; the module's own `fetch` calls don't count), not 15 seconds
+  after it was opened. A slow download isn't called a failure, a stalled one still is, and a page
+  that loads but never says it is ready gets the screen after 15 to 20 seconds. A start that failed
+  in the background is tried again when the module is opened. At 750 kbps the Coach still opens
+  (148 s); the Resume Builder there fails at 48 s through its own 20-second start limit
+  (`resume-builder/app/startup.mjs`, generated from upstream), and Reconnect then carries on from
+  the cache.
+- **Resume scores**: the adapter draws a library card's score from the saved one for that version
+  instead of asking `/api/analyze` (local, no AI) again when the list is redrawn mid-run
+  (`resume-builder/embedded.mjs` `scoreLibrary`).
+- **Measure and budget**: `node scripts/bench-modules.mjs [origin] [runs] [profiles]` against a
+  local workspace (see its header) times each module opened directly (cold and warm cache), from
+  Home once Home has gone quiet, 3 seconds after Home loads, and again later in the visit. Compare
+  builds by serving each on its own port on an idle machine. With `--check` it measures only the
+  budgeted opens on the slow 4G phone, once (and once more when over, since CI's runners differ a
+  lot), and exits 1 when one is over: 1 second for the
+  first open from Home, 300 ms for a reopen. The gate runs that (`scripts/check-speed.mjs`), so a
+  change that takes the background start away, or makes opening slow again, fails CI.
+
+Measured 2026-12-04 on the production build in a cloud container: main at `05da0e0` against this
+change, both behind the same local gateway. Median of 5, phone at 390x844 with the CPU slowed 4x on
+slow 4G (1.6 Mbps down, 150 ms). In-app opens are timed from the route change until the module's
+frame is on screen with nothing over it and a frame has painted.
+
+| Slow 4G mid-range phone                | Coach before | Coach after | Resume Builder before | Resume Builder after | Networking before | Networking after |
+| -------------------------------------- | ------------ | ----------- | --------------------- | -------------------- | ----------------- | ---------------- |
+| First open, from Home once it is quiet | 19.7 s       | 66 ms       | 9.08 s                | 75 ms                | 8.87 s            | 82 ms            |
+| Opened again later in the visit        | 51 ms        | 47 ms       | 342 ms                | 48 ms                | 77 ms             | 40 ms            |
+| Opened 3 s after Home, first visit     | 22.9 s       | 22.4 s      | 11.3 s                | 11.2 s               | 11.5 s            | 11.3 s           |
+| Opened by its address, files cached    | 4.18 s       | 3.92 s      | 3.45 s                | 3.25 s               | 3.94 s            | 3.61 s           |
+| Opened by its address, first visit     | 27.1 s       | 26.7 s      | 15.0 s                | 15.0 s               | 15.3 s            | 15.1 s           |
+
+On main the first open from Home is the module's whole download and start-up; with its files
+already cached it took 3.3 to 4.0 s (measured 2026-12-03 on a build of the same changes without the
+background start). Opened by its address on a first visit, the Coach on main showed the false "not
+connected" screen during its download; it no longer does.
+
+What it costs, measured on the phone profile with the network unthrottled: a tap on Home that lands
+within a few tenths of a second of a module starting answers in about 350 ms (worst run 672 ms)
+instead of 70 to 100 ms; taps from about a second on are unaffected, and an idle Home with both
+modules started does no extra work. On a first visit over slow 4G the downloads behind the start
+finish about 30 s (Coach) and 40 s (Resume Builder) after Home loads.
+
+What remains: a module opened by its address, or before its background start has finished, still
+takes its own start-up (3 to 4 s with its files cached) or its download; Safari and Firefox get no
+background start; switching between the Resume Builder and Networking inside the frame takes 330 to
+430 ms on the phone, inside the packaged app.
+
 ## Repository layout and generated files
 
 `src/` is the source of truth; `README.md` "Layout" maps it, and `CLAUDE.md` "Generated files" lists
@@ -960,6 +1038,9 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   gzip-coded itself (`gzip_copy` in `resume-builder/server.py`), so the numbers hold without a
   compressing proxy in front. `npm run build` fails if the files the log-in, the app's frame or
   Home need grow more than 5% (`scripts/check-bundle.mjs`).
+- Module speed: `node scripts/bench-modules.mjs` times how the Coach, Resume Builder and Networking
+  open (see "Module loading"; all rows, 5 runs, about 35 minutes). `--check` measures only the
+  budgeted rows, once, and fails over budget; the gate runs it (`scripts/check-speed.mjs`).
 - How the app's files load: the page's one script is `src/boot.ts`, a few kB that waits for
   nothing. A visit that opens on the log-in gets the log-in's file (`src/main.tsx`) and React
   first, and the app's frame and the landing page behind them. A visit that goes straight in (a

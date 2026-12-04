@@ -78,6 +78,7 @@ try {
       createMediaStreamSource() {
         return { connect() {} }
       }
+      async resume() {}
       async close() {
         this.state = 'closed'
       }
@@ -355,8 +356,8 @@ try {
     'Typing while voice is on runs a Coach turn and voice says the reply',
   )
   await input.fill('Synthetic unsent draft stays here.')
-  await page.getByRole('button', { name: 'Progress', exact: true }).click()
-  await page.locator('.report-title').waitFor()
+  await page.getByRole('button', { name: 'Home', exact: true }).click()
+  await page.locator('main h1').first().waitFor()
   snapshot = await state()
   check(
     snapshot.tracks.every((track) => track.stopped) &&
