@@ -2,9 +2,11 @@
 // keep-alive connections where the server allows them. Point it at a workspace on spare ports with
 // synthetic data and a synthetic provider, never at a live one: it posts usage events and reports.
 //   node scripts/bench-backend.mjs http://127.0.0.1:<gateway> [--api http://127.0.0.1:<interview api>]
-//     [--runs 300] [--json out.json] [--owner]
+//     [--runs 300] [--repeat 5] [--budget 150] [--json out.json] [--owner]
 // Each route: `runs` requests one at a time, then the same number 8 at a time (4 for AI routes, the
-// gateway's own limit). Reports p50, p95 and p99 in milliseconds, requests a second and bytes.
+// gateway's own limit), `repeat` times over. Reports the median across repeats of p50, p95 and p99
+// in milliseconds, requests a second and bytes. With --budget, exits 1 when a non-AI route's p95,
+// one request at a time, is over that many milliseconds (the product's limit is 150).
 import http from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
@@ -14,6 +16,8 @@ const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : u
 const gateway = new URL(args[0] ?? '')
 const api = option('--api') && new URL(option('--api'))
 const runs = Math.max(1, Number(option('--runs') ?? 300) || 0)
+const repeat = Math.max(1, Number(option('--repeat') ?? 1) || 0)
+const budget = Number(option('--budget')) || 0
 
 const id = () => randomUUID()
 const events = () => ({
@@ -37,21 +41,34 @@ const drill = () => ({
   history: [],
   text: 'Why discount at WACC?',
 })
+// The Resume Builder's own requests carry the résumé being edited: the demo one it opens with.
+const resume = await fetch(new URL('/api/bootstrap', gateway))
+  .then((response) => response.json())
+  .then((boot) => () => ({ resume: boot.canonicalResume, sourceText: '' }))
 const cases = [
   { name: 'GET /healthz', path: '/healthz' },
+  { name: 'GET /version', path: '/version' },
   { name: 'GET /api/voice/status', path: '/api/voice/status' },
   { name: 'GET /api/drill/status', path: '/api/drill/status' },
   api && { name: 'GET /api/drill/status (direct)', path: '/api/drill/status', origin: api },
-  { name: 'POST /api/drill', path: '/api/drill', body: drill, parallel: 4 },
+  { name: 'POST /api/drill', path: '/api/drill', body: drill, parallel: 4, ai: true },
   api && {
     name: 'POST /api/drill (direct)',
     path: '/api/drill',
     body: drill,
     origin: api,
     parallel: 4,
+    ai: true,
   },
   { name: 'GET /api/tracker', path: '/api/tracker' },
   { name: 'GET /api/bootstrap', path: '/api/bootstrap' },
+  { name: 'GET /api/firm-directory', path: '/api/firm-directory' },
+  { name: 'POST /api/analyze', path: '/api/analyze', body: resume, runs: 60 },
+  { name: 'POST /api/validate', path: '/api/validate', body: resume },
+  { name: 'POST /api/audit', path: '/api/audit', body: resume, runs: 60 },
+  { name: 'POST /api/pdf', path: '/api/pdf', body: resume, runs: 60 },
+  { name: 'POST /api/docx', path: '/api/docx', body: resume, runs: 60 },
+  { name: 'GET /coach-api/study-playlists/status', path: '/coach-api/study-playlists/status' },
   { name: 'POST /api/events', path: '/api/events', body: events },
   args.includes('--owner') && {
     name: 'GET /api/owner/summary',
@@ -101,7 +118,7 @@ function once(agent, origin, test) {
 async function run(test, parallel) {
   const origin = test.origin ?? gateway
   const agent = new http.Agent({ keepAlive: true, maxSockets: parallel })
-  const total = test.runs ?? runs
+  const total = Math.min(runs, test.runs ?? runs)
   for (let i = 0; i < Math.min(20, total); i++) await once(agent, origin, test)
   const results = []
   const start = performance.now()
@@ -127,17 +144,49 @@ async function run(test, parallel) {
   }
 }
 
+const median = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]
 const report = {}
+const over = []
 for (const test of cases) {
   const parallel = test.parallel ?? 8
-  report[test.name] = {
-    serial: await run(test, 1),
-    [`parallel${parallel}`]: await run(test, parallel),
+  const modes = { serial: [], [`parallel${parallel}`]: [] }
+  for (let i = 0; i < repeat; i++) {
+    modes.serial.push(await run(test, 1))
+    modes[`parallel${parallel}`].push(await run(test, parallel))
   }
-  const row = report[test.name]
-  for (const [mode, r] of Object.entries(row))
+  const row = (report[test.name] = {})
+  for (const [mode, results] of Object.entries(modes)) {
+    const statuses = {}
+    for (const result of results)
+      for (const [status, count] of Object.entries(result.statuses))
+        statuses[status] = (statuses[status] ?? 0) + count
+    const r = (row[mode] = {
+      ...Object.fromEntries(
+        ['p50', 'p95', 'p99', 'perSecond', 'bytes'].map((key) => [
+          key,
+          median(results.map((result) => result[key])),
+        ]),
+      ),
+      statuses,
+    })
     console.log(
-      `${test.name.padEnd(34)} ${mode.padEnd(10)} p50 ${String(r.p50).padStart(8)}  p95 ${String(r.p95).padStart(8)}  p99 ${String(r.p99).padStart(8)}  ${String(r.perSecond).padStart(6)}/s  ${String(r.bytes).padStart(7)} B  ${JSON.stringify(r.statuses)}`,
+      `${test.name.padEnd(38)} ${mode.padEnd(10)} p50 ${String(r.p50).padStart(8)}  p95 ${String(r.p95).padStart(8)}  p99 ${String(r.p99).padStart(8)}  ${String(r.perSecond).padStart(6)}/s  ${String(r.bytes).padStart(7)} B  ${JSON.stringify(r.statuses)}`,
+    )
+  }
+  // A route that fails is not a fast route: anything but 200s counts against the budget too.
+  if (
+    budget &&
+    !test.ai &&
+    (row.serial.p95 > budget || Object.keys(row.serial.statuses).join() !== '200')
+  )
+    over.push(
+      `${test.name}: p95 ${row.serial.p95} ms, statuses ${JSON.stringify(row.serial.statuses)}`,
     )
 }
 if (option('--json')) writeFileSync(option('--json'), JSON.stringify(report, null, 2))
+if (over.length) {
+  console.error(
+    `Over the ${budget} ms budget for non-AI routes (p95, one request at a time):\n${over.join('\n')}`,
+  )
+  process.exit(1)
+}
