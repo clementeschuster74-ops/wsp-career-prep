@@ -7,12 +7,13 @@
 //
 // Load: a cold cache each run (a new browser context), timed to the frame after the screen's own
 // content is drawn, and to when the page can answer a tap (no long task still running). A repeat
-// visit reloads with everything cached. Interact: the app loaded and idle, then real taps and
-// keys, each timed as the browser times it (input to next paint) and to the frame that shows the
-// result, with the network unlimited so only the device is timed; scrolling and the menu's
-// animation are counted in frames. Medians over the runs. The network and CPU limits are
-// Chromium's own emulation, not a real phone. A returning student is the app's own demo progress
-// (the sidebar's Demo progress menu), loaded once at the start.
+// visit reloads with everything cached (the second visit: from the service worker's copy, where
+// the build has one), and once more with the network off. Interact: the app loaded and idle, then
+// real taps and keys, each timed as the browser times it (input to next paint) and to the frame
+// that shows the result, with the network unlimited so only the device is timed; scrolling and
+// the menu's animation are counted in frames. Medians over the runs. The network and CPU limits
+// are Chromium's own emulation, not a real phone. A returning student is the app's own demo
+// progress (the sidebar's Demo progress menu), loaded once at the start.
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { writeFileSync } from 'node:fs'
@@ -55,6 +56,8 @@ const BUDGETS = {
     jsKB: [220, 150],
   },
   'Home, repeat visit': { usable: [1100, 500] },
+  // With no network at all: the service worker's copy (public/sw.js). No reading is over.
+  'Home, offline': { usable: [1100, 500] },
 }
 // The same for taps and keys, as the browser times them (input to next paint): the median, or
 // for a word typed fast its slowest key. Before a key showed ahead of its list, a key read 128 ms
@@ -176,6 +179,15 @@ const LOADS = {
   // A student with history opening Home with nothing cached, then again with everything cached.
   'Home, first visit': { path: '/home', seeded: true, welcomed: true, ready: HOME },
   'Home, repeat visit': { path: '/home', seeded: true, welcomed: true, warm: true, ready: HOME },
+  // And again with the network gone.
+  'Home, offline': {
+    path: '/home',
+    seeded: true,
+    welcomed: true,
+    warm: true,
+    offline: true,
+    ready: HOME,
+  },
   // A shared link straight to the question list.
   'Questions, by link': {
     path: '/questions',
@@ -191,12 +203,31 @@ async function load(browser, profile, spec) {
     await s.page.goto(origin + spec.path, { waitUntil: 'load' })
     await shown(s.page, spec.ready)
     await s.page.waitForTimeout(4000) // The idle prefetch of the other pages fills the cache.
+    // And the service worker, where the build has one, keeps the page and those files: the
+    // visit measured next opens from its copy.
+    const worker = () =>
+      fetch('/sw.js').then((r) => r.ok && /javascript/.test(r.headers.get('Content-Type')))
+    // (Asked in a loop: Playwright's waitForFunction takes a promise for a yes.)
+    const kept = () => caches.match('/').then(Boolean)
+    if (await s.page.evaluate(worker))
+      for (let tries = 300; !(await s.page.evaluate(kept)); tries--) {
+        if (!tries) throw new Error('The service worker kept nothing within 30 s.')
+        await s.page.waitForTimeout(100)
+      }
   }
   await s.throttle()
-  await (spec.warm
-    ? s.page.reload({ waitUntil: 'commit' })
-    : s.page.goto(origin + spec.path, { waitUntil: 'commit' }))
-  const ready = await shown(s.page, spec.ready)
+  if (spec.offline) await s.context.setOffline(true)
+  let ready
+  try {
+    await (spec.warm
+      ? s.page.reload({ waitUntil: 'commit' })
+      : s.page.goto(origin + spec.path, { waitUntil: 'commit' }))
+    ready = await shown(s.page, spec.ready, spec.offline ? 30_000 : undefined)
+  } catch (error) {
+    if (!spec.offline) throw error
+    await s.context.close()
+    return { usable: null } // Nothing opened without a network.
+  }
   await s.page.waitForTimeout(2500)
   const result = await s.page.evaluate((ready) => {
     const m = window.__m
@@ -498,11 +529,12 @@ if (check) {
   for (const [label, budgets] of Object.entries(BUDGETS))
     for (const [metric, [budget, target]] of Object.entries(budgets)) {
       const value = report.load[`4g | ${label}`][metric]
-      if (value > budget) over++
+      const fails = value == null || value > budget
+      if (fails) over++
       console.log(
-        `${value > budget ? 'OVER' : 'ok  '} ${label.padEnd(22)} ${metric.padEnd(7)}`,
+        `${fails ? 'OVER' : 'ok  '} ${label.padEnd(22)} ${metric.padEnd(7)}`,
         `${String(value).padStart(7)}  budget ${String(budget).padStart(5)}  target ${String(target).padStart(5)}`,
-        value <= target ? ' (meets the target)' : '',
+        value != null && value <= target ? ' (meets the target)' : '',
       )
     }
   if (over) {

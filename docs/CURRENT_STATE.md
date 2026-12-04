@@ -765,6 +765,29 @@ the ignored `.workspace-runtime/`.
   (the product's target is 50 ms a key). A letter shows before its list is told
   (`src/components/shared/ListSearch.tsx`), a row that stays is not drawn again, and a changed
   list draws its new rows a screen at a time (`src/components/questions/QuestionBank.tsx`).
+- **Offline and repeat visits**: a served build has a service worker (`public/sw.js`, registered
+  by `src/lib/offline.ts` once the first screen and the background fetch of the other pages are
+  done; not in development, not the one-file build). It keeps the app's page and its built files
+  (`/assets/`) in the browser, and nothing else: no API reply, no module file, nothing a student
+  writes. A later visit opens from that copy at once, with or without a network, while the
+  server's page is asked for behind it. A new build (or the same page under a new security
+  policy) replaces the copy whole: the files its page links, each kept file the build replaced in
+  its new version (found by name in `/.vite/manifest.json`) and what those import are fetched,
+  then the page is kept, then the old files go, so what is kept can always open offline. A page
+  nobody has touched yet then reloads into the new build (once per build,
+  `src/lib/reloadOnce.ts`); a page in use, or one whose keyboard is in a module's frame, is left
+  alone and has it on its next visit. A tab left open across a new build that asks for a file the
+  build replaced: the kept page goes before the tab hears of the miss, so its one reload reaches
+  the server and keeps the new build. Where the workspace asks for its password again (a 401 for
+  the page) the worker removes itself and what it kept, and the open pages reload into the
+  browser's own prompt; the kept app shows for a moment first, with no data from the server.
+  Where the address stops serving a build listing (another project on the same local port) the
+  worker removes itself too. The embedded modules, the AI and anything else from the API need
+  the network, and pictures are kept as they are seen. Working on the app: after a rebuild, the
+  first load of an open tab shows the build it kept and then reloads itself; a tab already
+  clicked in needs one more reload. The speed check opens Home with the network off
+  (`Home, offline` in `BUDGETS`), and `src/lib/offline.test.ts` runs the worker against a
+  stand-in server and cache.
 - **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
   reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
   Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the

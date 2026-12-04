@@ -28,6 +28,7 @@ import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { fileMode } from '@/lib/currentUrl'
 import { landing, LANDING } from '@/lib/landing'
+import { keepOffline } from '@/lib/offline'
 import { loadLessonIcons } from '@/lib/lessonIcons'
 import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
@@ -92,6 +93,8 @@ const prefetch = () =>
     // waits for (CoachWorkspace, which asks again if this request failed).
     .then(() => import('@/lib/coachVoice').catch(() => {}))
     .then(() => warmModules(() => ['/', PAGE_PATH['report-card']].includes(currentUrl().pathname)))
+    // And with all of that in the browser's cache, the service worker keeps it for the next visit.
+    .finally(keepOffline)
 // The landing page's file is usually here before this one (lib/landing): at hand, it shows with
 // the frame in one step (lib/lazyPage). A failed request is the page's own to report.
 // The study library has no page file, only its lesson icons; the Coach's voice is its frame's to
