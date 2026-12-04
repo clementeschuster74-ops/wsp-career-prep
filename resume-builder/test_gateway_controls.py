@@ -246,6 +246,15 @@ class AdmissionTests(unittest.TestCase):
             self.assertNotIn('203.0.113.7', json.dumps(sent))
             call(server, '/api/coach-run/cancel', headers={'X-WSP-Visitor': 'f' * 32})  # No visitor address: none sent.
             self.assertNotIn('X-WSP-Visitor', upstream.request.call_args.kwargs['headers'])
+            # An address stays one visitor there whatever cookies it sends, so made-up ones can't each hold run
+            # slots; only without an address is the browser's cookie the visitor, and it is never sent on.
+            sent = []
+            for n, address in ((1, {'CF-Connecting-IP': '203.0.113.7'}), (2, {'CF-Connecting-IP': '203.0.113.7'}), (1, {}), (2, {})):
+                response.read1.side_effect = [b'{}', b'']
+                call(server, '/api/coach-run/cancel', headers={**address, 'Cookie': f'theme=dark; wsp_visitor={n:032x}'})
+                sent.append(upstream.request.call_args.kwargs['headers']['X-WSP-Visitor'])
+            self.assertEqual((sent[0] == sent[1], len(set(sent))), (True, 3))
+            self.assertNotIn(f'{1:032x}', sent)
 
     def test_body_caps_preserve_resume_contract_and_proxy_headers(self):
         self.assertGreaterEqual(body_limit('/api/coach'), 26_990_508)
@@ -405,14 +414,15 @@ class AdmissionTests(unittest.TestCase):
     def test_wrong_workspace_passwords_are_throttled_by_address(self):
         secret = b'test-user:test-password'
         basic = lambda value: 'Basic ' + base64.b64encode(value).decode()
-        def page(server, authorization=None, address='203.0.113.7', path='/'):
+        def page(server, authorization=None, address='203.0.113.7', path='/', cookie=None, cookies=False):
             connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
             try:
                 connection.request('GET', path, headers={'Host': 'career.example', 'CF-Connecting-IP': address,
-                                                         **({'Authorization': authorization} if authorization else {})})
+                                                         **({'Authorization': authorization} if authorization else {}),
+                                                         **({'Cookie': cookie} if cookie else {})})
                 response = connection.getresponse()
                 response.read()
-                return response.status
+                return '; '.join(value.partition(';')[0] for value in response.headers.get_all('Set-Cookie', [])) if cookies else response.status
             finally:
                 connection.close()
         with listener({'RENDER': 'true'}) as server:
@@ -434,6 +444,22 @@ class AdmissionTests(unittest.TestCase):
             # The lock ends with its 10 minutes.
             server.windows['workspace-login'] = {key: (start - 601, count) for key, (start, count) in server.windows['workspace-login'].items()}
             self.assertEqual(page(server, basic(secret)), 200)
+        # Only new sign-ins wait out a lock: a browser that signed in before it, from that address or any, carries on.
+        with listener({'RENDER': 'true'}) as server:
+            server.credentials = secret
+            self.assertEqual(page(server, basic(b'test-user:wrong'), cookies=True), '')  # A wrong password earns no cookie.
+            known = page(server, basic(secret), cookies=True)
+            self.assertRegex(known, r'wsp_known=[0-9a-f]{64}')
+            self.assertNotIn('wsp_known', page(server, basic(secret), cookie=known, cookies=True))  # Given once.
+            self.assertEqual([page(server, basic(b'test-user:wrong%d' % n)) for n in range(31)][-1], 429)
+            self.assertEqual(page(server, basic(secret)), 429)
+            self.assertEqual(page(server, basic(secret), cookie=known), 200)
+            self.assertEqual(page(server, basic(b'test-user:wrong'), cookie=known), 429)  # Still only with the right password.
+            self.assertEqual(page(server, basic(secret), cookie='wsp_known=' + 'a' * 64), 429)  # Not one this gateway made.
+            with listener({'RENDER': 'true'}) as other:  # Nor one another process made (a restart ends them).
+                other.credentials = secret
+                other.windows['workspace-login'] = {'203.0.113.7': (time.monotonic(), 31)}
+                self.assertEqual(page(other, basic(secret), cookie=known), 429)
         # The same wrong password again (a saved one that is out of date) tells a guesser nothing: it counts once.
         with listener({'RENDER': 'true'}) as server:
             server.credentials = secret
@@ -458,13 +484,174 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual([page(server, basic(b'test-user:wrong')) for _ in range(40)], [401] * 40)
             self.assertEqual(page(server, basic(secret)), 200)
 
+    def test_students_behind_one_address_each_get_their_own_ai_allowance(self):
+        browser = lambda n: {'Cookie': f'wsp_visitor={n:032x}'}
+        # Every student arrives from one proxy address: each browser has its own calls, not a share of 60.
+        with listener({}, EchoHandler) as server:
+            statuses = [call(server, headers=browser(n % 30))[0] for n in range(90)]
+            self.assertEqual(statuses, [200] * 90)
+            statuses = [call(server, headers=browser(99))[0] for _ in range(61)]
+            self.assertEqual(statuses, [200] * 60 + [429])  # One browser's own allowance still ends.
+            self.assertEqual(call(server, headers=browser(1))[0], 200)
+            # Another cookie on the site that a cookie parser can't read does not hide the browser's own.
+            odd = {'Cookie': 'consent={"a":1,"b":2}; name=Jane Doe; wsp_visitor=' + 'c' * 32}
+            self.assertEqual([call(server, headers=odd)[0] for _ in range(61)], [200] * 60 + [429])
+            # A cookie that isn't one of ours counts as none: those browsers share the address's allowance.
+            statuses = [call(server, headers={'Cookie': f'wsp_visitor=made-up-{n}'})[0] for n in range(61)]
+            self.assertEqual(statuses, [200] * 60 + [429])
+        # A campus behind one address of its own: each browser has its allowance, and the address three of them,
+        # so made-up cookies don't each get a fresh one.
+        campus = lambda n: {**browser(n), 'X-Forwarded-For': '203.0.113.7'}
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
+            statuses = [call(server, headers=campus(n))[0] for n in range(200)]
+            self.assertEqual((statuses[:180], set(statuses[180:])), ([200] * 180, {429}))
+            self.assertEqual(call(server, headers={'X-Forwarded-For': '203.0.113.7'})[0], 429)  # Without a cookie too.
+            self.assertEqual(call(server, headers={**browser(1), 'X-Forwarded-For': '203.0.113.8'})[0], 200)
+        # The day's units go by browser the same way.
+        with listener({'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:
+            self.assertEqual([call(server, headers=browser(1))[0] for _ in range(3)], [200, 200, 429])
+            self.assertEqual([call(server, headers=browser(2))[0] for _ in range(3)], [200, 200, 429])
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32', 'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:
+            statuses = [call(server, headers=campus(n))[0] for n in range(8)]
+            self.assertEqual(statuses, [200] * 6 + [429] * 2)
+
+    def test_a_flood_of_made_up_browsers_leaves_new_ones_the_shared_allowance(self):
+        controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '2'}, clock=lambda: 0, wall=lambda: 0)
+        # Behind one proxy address, made-up cookies end at the proxy's pool: ten browsers' worth, not one each.
+        statuses = [controls.admit('proxy', 0, hosted=True, visitor=f'{n:032x}')[0] for n in range(30)]
+        self.assertEqual((statuses, len(controls.browsers)), ([200] * 20 + [429] * 10, 20))
+        # No room to count another browser by itself: it counts with those that have no cookie, never refused outright.
+        controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '2'}, clock=lambda: 0, wall=lambda: 0)
+        controls.browsers = {f'{n:032x}': (2, 0) for n in range(controls.MAX_BUCKETS)}
+        self.assertEqual([controls.admit('proxy', 0, hosted=True, visitor='new')[0] for _ in range(3)], [200, 200, 429])
+        self.assertEqual((len(controls.browsers), list(controls.buckets)), (controls.MAX_BUCKETS, ['proxy']))
+        controls = GatewayControls({'AI_IP_DAILY_UNITS': '2'}, clock=lambda: 0, wall=lambda: 0)
+        controls.spent_browsers = {f'{n:032x}': 1 for n in range(controls.MAX_BUCKETS)}
+        self.assertEqual([controls.admit('203.0.113.7', 1, hosted=True, known=True, visitor='new')[0] for _ in range(3)], [200, 200, 429])
+        self.assertEqual((controls.spent_by, controls.browsers), ({'203.0.113.7': 2}, {}))  # Counted one way throughout.
+
+    def test_a_refused_browser_spends_none_of_its_address_and_no_cookie_keeps_its_turn(self):
+        controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '2'}, clock=lambda: 0, wall=lambda: 0)
+        at = lambda visitor=None: controls.admit('203.0.113.7', 0, hosted=True, known=True, visitor=visitor)[0]
+        self.assertEqual([at('one') for _ in range(8)], [200, 200] + [429] * 6)  # A browser that keeps asking...
+        self.assertEqual([at('two'), at('two'), at(), at()], [200] * 4)  # ...leaves the address's other four calls alone,
+        self.assertEqual([at('three'), at()], [429, 429])  # and a client without a cookie had its own two of them.
+        # One address never spends more than half the day's budget, whatever cookies it makes up.
+        controls = GatewayControls({'AI_DAILY_BUDGET': '10', 'AI_IP_DAILY_UNITS': '4'}, clock=lambda: 0, wall=lambda: 0)
+        statuses = [controls.admit('203.0.113.7', 1, hosted=True, known=True, visitor=str(n))[0] for n in range(8)]
+        self.assertEqual((statuses, controls.spent), ([200] * 5 + [429] * 3, 5))
+        self.assertEqual(GatewayControls({'WSP_BROWSERS_PER_ADDRESS': '30'}).address_share, 30)
+        # A browser whose day is spent, and keeps asking, takes no calls out of its address's pool.
+        controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '4', 'AI_IP_DAILY_UNITS': '1', 'WSP_BROWSERS_PER_ADDRESS': '2'}, clock=lambda: 0, wall=lambda: 0)
+        for visitor in ('one', 'two'):
+            statuses = [controls.admit('203.0.113.7', 1, hosted=True, known=True, visitor=visitor)[0] for _ in range(4)]
+            self.assertEqual(statuses, [200, 429, 429, 429])
+        self.assertEqual(controls.pools['203.0.113.7'][0], 6)
+        # Someone who came straight here, where proxies are named and their address isn't one, is one browser
+        # whatever cookies they send, not a proxy with ten browsers behind it.
+        controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '2', 'WSP_TRUSTED_PROXY_CIDRS': '10.0.0.0/8'}, clock=lambda: 0, wall=lambda: 0)
+        statuses = [controls.admit('198.51.100.9', 0, hosted=True, visitor=str(n))[0] for n in range(5)]
+        self.assertEqual(statuses, [200, 200, 429, 429, 429])
+
+    def test_a_new_day_and_ten_idle_minutes_give_browsers_their_counts_back(self):
+        now = [0]
+        controls = GatewayControls({'AI_IP_DAILY_UNITS': '1', 'WSP_BROWSERS_PER_ADDRESS': '2'}, clock=lambda: now[0], wall=lambda: now[0])
+        at = lambda visitor: controls.admit('203.0.113.7', 1, hosted=True, known=True, visitor=visitor)[0]
+        self.assertEqual([at('one'), at('one'), at('two'), at('three')], [200, 429, 200, 429])  # Its own unit, then the address's two.
+        now[0] = 86400
+        self.assertEqual([at('one'), at('one'), at('three'), at('two')], [200, 429, 200, 429])
+        self.assertEqual((controls.spent, controls.spent_browsers, controls.spent_pools), (2, {'one': 1, 'three': 1}, {'203.0.113.7': 2}))
+        # A full table sheds browsers idle for ten minutes, so a new one is counted by itself again.
+        controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '2'}, clock=lambda: now[0], wall=lambda: 0)
+        now[0] = 0
+        controls.browsers = {f'{n:032x}': (0, 0) for n in range(controls.MAX_BUCKETS)}
+        self.assertEqual(controls.admit('proxy', 0, hosted=True, visitor='new')[0], 200)
+        self.assertEqual((len(controls.browsers), list(controls.buckets)), (controls.MAX_BUCKETS, ['proxy']))
+        now[0] = 600
+        self.assertEqual(controls.admit('proxy', 0, hosted=True, visitor='new')[0], 200)
+        self.assertEqual(list(controls.browsers), ['new'])
+
+    def test_the_app_page_gives_a_hosted_browser_its_cookie_once(self):
+        def page(server, cookie=None):
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            try:
+                connection.request('GET', '/', headers={'Host': 'career.example', **({'Cookie': cookie} if cookie else {})})
+                response = connection.getresponse()
+                response.read()
+                return response.status, response.getheader('Set-Cookie') or ''
+            finally:
+                connection.close()
+        with listener() as server:
+            status, cookie = page(server)
+            self.assertEqual(status, 200)
+            self.assertRegex(cookie, r'^wsp_visitor=[0-9a-f]{32}; Path=/; HttpOnly; SameSite=Lax; Secure$')
+            self.assertNotEqual(cookie, page(server)[1])  # Random each time.
+            self.assertEqual(page(server, cookie.partition(';')[0])[1], '')  # A browser that has one keeps it.
+            self.assertIn('wsp_visitor=', page(server, 'wsp_visitor=made-up')[1])
+            # A page the browser already has (304) still brings the cookie: it ended with the last session.
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            connection.request('GET', '/', headers={'Host': 'career.example'})
+            first = connection.getresponse()
+            first.read()
+            connection.request('GET', '/', headers={'Host': 'career.example', 'If-None-Match': first.getheader('ETag')})
+            again = connection.getresponse()
+            again.read()
+            connection.close()
+            self.assertEqual(again.status, 304)
+            self.assertIn('wsp_visitor=', again.getheader('Set-Cookie'))
+        with listener(origin='') as server:  # On the student's own computer nothing is counted, so no cookie.
+            connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+            connection.request('GET', '/')
+            response = connection.getresponse()
+            response.read()
+            connection.close()
+            self.assertEqual((response.status, response.getheader('Set-Cookie')), (200, None))
+
     def test_one_address_cannot_spend_everyones_renders_or_anonymous_reports(self):
         from unittest.mock import Mock
         one, two = {'CF-Connecting-IP': '203.0.113.7'}, {'CF-Connecting-IP': '203.0.113.8'}
+        browser = lambda n: {'Cookie': f'wsp_visitor={n:032x}'}
         with listener({'RENDER': 'true'}, EchoHandler) as server:
             statuses = [call(server, '/api/docs/pdf', b'{}', one)[0] for _ in range(600)]
             self.assertEqual((statuses.count(200), statuses[-1]), (60, 429))
             self.assertEqual(call(server, '/api/docs/pdf', b'{}', two)[0], 200)
+        # Each browser has its own renders, and its address three browsers' worth between them.
+        with listener({'RENDER': 'true'}, EchoHandler) as server:
+            statuses = [call(server, '/api/docs/pdf', b'{}', {**one, **browser(1)})[0] for _ in range(61)]
+            self.assertEqual(statuses, [200] * 60 + [429])
+            statuses = [call(server, '/api/docs/pdf', b'{}', {**one, **browser(100 + n)})[0] for n in range(125)]
+            self.assertEqual(statuses, [200] * 120 + [429] * 5)  # The address's 180, less browser 1's 60: its refused call spent none.
+            self.assertEqual(len(server.windows['render-browser']), 122)  # A refused made-up cookie starts no count (121, and everyone's).
+            self.assertEqual(call(server, '/api/docs/pdf', b'{}', {**two, **browser(1)})[0], 429)  # Browser 1 stays spent elsewhere.
+            self.assertEqual(call(server, '/api/docs/pdf', b'{}', {**two, **browser(2)})[0], 200)
+        # A share the size of a class never lets one address take more than half of everyone's.
+        with listener({'RENDER': 'true', 'WSP_BROWSERS_PER_ADDRESS': '30'}, EchoHandler) as server:
+            refresh = [call(server, '/api/jobs', b'{"refresh":true}', {**one, **browser(n)})[0] for n in range(40)]
+            self.assertEqual(refresh, [200] * 30 + [429] * 10)
+            self.assertEqual(call(server, '/api/jobs', b'{"refresh":true}', {**two, **browser(1)})[0], 200)
+        with listener({}, EchoHandler, origin='') as server:  # On the student's own computer a stray cookie counts for nothing.
+            statuses = [call(server, '/api/docs/pdf', b'{}', {**browser(1), 'Host': f'127.0.0.1:{server.server_port}', 'Origin': f'http://127.0.0.1:{server.server_port}'})[0] for _ in range(61)]
+            self.assertEqual(statuses, [200] * 61)
+        with listener({}, EchoHandler) as server:  # Behind one proxy address the browser's own count still applies.
+            statuses = [call(server, '/api/docs/pdf', b'{}', browser(1))[0] for _ in range(61)]
+            self.assertEqual(statuses, [200] * 60 + [429])
+            self.assertEqual(call(server, '/api/docs/pdf', b'{}', browser(2))[0], 200)
+            refresh = [call(server, '/api/jobs', b'{"refresh":true}', browser(3))[0] for _ in range(7)]
+            self.assertEqual(refresh, [200] * 6 + [429])
+            self.assertEqual(call(server, '/api/jobs', b'{"refresh":true}', browser(4))[0], 200)
+        # Everyone's share still ends, and a browser it refuses starts no count of its own.
+        with listener({}, EchoHandler) as server:
+            refresh = [call(server, '/api/jobs', b'{"refresh":true}', browser(n % 10))[0] for n in range(60)]
+            self.assertEqual(refresh, [200] * 60)
+            self.assertEqual([call(server, '/api/jobs', b'{"refresh":true}', browser(50 + n))[0] for n in range(3)], [429] * 3)
+            self.assertEqual(len(server.windows['jobs-refresh-browser']), 11)  # Ten browsers, and everyone's.
+        # A client without a cookie spends its address's share too.
+        with listener({'RENDER': 'true'}, EchoHandler) as server:
+            statuses = [call(server, '/api/docs/pdf', b'{}', one)[0] for _ in range(61)]
+            self.assertEqual(statuses, [200] * 60 + [429])
+            statuses = [call(server, '/api/docs/pdf', b'{}', {**one, **browser(n)})[0] for n in range(125)]
+            self.assertEqual(statuses, [200] * 120 + [429] * 5)
+        with listener({'RENDER': 'true'}, EchoHandler) as server:
             server.store = Mock()
             server.store.add_report.return_value = ('accepted', 'synthetic-time')
             def report(n):

@@ -2,8 +2,9 @@ import { expect, test, vi } from 'vitest'
 import { CHAPTERS, CURRICULA, ROLES, chaptersFor, type Role } from './curriculum'
 import { QUESTIONS, questionById, questionByNumber, matchesSearch } from './questions'
 import { listQuestions, yourList, topicQuestionsFor } from './relevance'
+import { conceptsOf } from './focus'
 import * as info from './questionIndex'
-import { QUESTION_INFO } from './questionIndex'
+import { QUESTION_INFO } from './questionText'
 import * as bank from './questions'
 import * as progress from './progress'
 import projectedConcepts from 'virtual:wsp-data/concepts'
@@ -43,8 +44,9 @@ test('derived bank reassembles all 1852 effective questions and aliases in sourc
   expect(QUESTIONS).toEqual(original)
   expect(Object.values(QUESTIONS).flat()).toHaveLength(1852)
   for (const [section, questions] of Object.entries(original)) {
-    // The eager metadata never carries the lazy answer side or the key points, which come back
-    // from the rubrics for whatever scores an answer.
+    // With their wording (data/questionIndex.test.ts covers the questions without it), the
+    // questions never carry the lazy answer side or the key points, which come back from the
+    // rubrics for whatever scores an answer.
     const eager = questions.map(
       ({ a: _a, framework: _f, coachTip: _t, keyPoints: _k, ...info }) => info,
     )
@@ -222,7 +224,16 @@ test('concept and tag projections preserve every item, borrowed title, goal and 
   expect(Object.keys(projectedConcepts)).toEqual(Object.keys(expectedConcepts))
   expect(projectedConcepts).toEqual(expectedConcepts)
   expect(projectedGoals).toEqual(Object.assign({}, ...entries.map(([, x]) => syllabus(x, 'goal'))))
-  expect(projectedTags).toEqual(Object.assign({}, ...entries.map(([, x]) => x.tags)))
+  // Each question's tags, stored by position, come back as its file lists them.
+  const tags: Record<string, string[]> = Object.assign({}, ...entries.map(([, x]) => x.tags))
+  expect(Object.keys(tags).sort()).toEqual(
+    Object.values(QUESTION_INFO)
+      .flat()
+      .map((x) => x.number)
+      .sort(),
+  )
+  for (const x of Object.values(QUESTION_INFO).flat()) expect(conceptsOf(x)).toEqual(tags[x.number])
+  expect(new Set(projectedTags.ids)).toEqual(new Set(Object.values(tags).flat()))
   const titles = Object.fromEntries(
     entries.flatMap(([, x]) => x.concepts.map((c) => [c.id, c.title])),
   )

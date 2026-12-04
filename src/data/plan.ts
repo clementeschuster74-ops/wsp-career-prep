@@ -23,7 +23,7 @@ import {
   type PlanStage,
 } from './planSchema'
 import { lastScore, progressWriteGuard, savePlan, type Progress, type StudyPlan } from './progress'
-import { chapterOf, questionByNumber, type QuestionInfo } from './questionIndex'
+import { chapterOf, questionByNumber, wordingOf, type QuestionEntry } from './questionIndex'
 import { bandOf } from './questionMeta'
 import { yourList } from './relevance'
 import { findLesson } from './sessions'
@@ -42,13 +42,13 @@ import { PAGE_PATH } from '@/lib/routes'
 function pathQuestions(role: Role) {
   const technical = technicalChaptersFor(role)
   const list = yourList(role).filter((t) => technical.includes(t.topic))
-  const staged: [QuestionInfo[], PlanStage][] = [
+  const staged: [QuestionEntry[], PlanStage][] = [
     [setQuestions(role, 'story').flatMap((n) => questionByNumber(n) ?? []), 'story'],
     [setQuestions(role, 'stories').flatMap((n) => questionByNumber(n) ?? []), 'stories'],
     [list.flatMap((t) => t.always), 'core'],
     [list.flatMap((t) => t.usually), 'depth'],
   ]
-  const path = new Map<string, { x: QuestionInfo; stage: PlanStage }>()
+  const path = new Map<string, { x: QuestionEntry; stage: PlanStage }>()
   for (const [xs, stage] of staged)
     for (const x of xs) if (!path.has(x.id)) path.set(x.id, { x, stage })
   return [...path.values()]
@@ -85,7 +85,7 @@ export function planRequest(
   const test = progress.placement?.role === role ? progress.placement : undefined
   const items = test ? testItems(test, progress.drills) : []
   const results = new Map(items.map((i) => [i.question.id, i.result]))
-  const todo = (x: QuestionInfo, stage: PlanStage) => {
+  const todo = (x: QuestionEntry, stage: PlanStage) => {
     const score = lastScore(progress.drills[x.id])
     return stage === 'story' || stage === 'stories' ? bandOf(score) !== 'nailed' : (score ?? 0) < 8
   }
@@ -368,7 +368,7 @@ export function unplannedWeek(role: Role, progress: Progress, rows: number): Pla
 // A plan item's name: the question, "Study: lesson", or the mock ("A technical mock").
 export function itemTitle(item: PlanItem) {
   if (item.kind === 'mock') return MOCK_NAME[item.id as PlanMock]
-  if (item.kind === 'question') return questionByNumber(item.id)?.q ?? item.id
+  if (item.kind === 'question') return wordingOf(questionByNumber(item.id)) ?? item.id
   return `Study: ${findLesson(item.id)?.lesson.title ?? item.id}`
 }
 

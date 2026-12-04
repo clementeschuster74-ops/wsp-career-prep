@@ -54,9 +54,10 @@ export function bundleSizes(manifest, read) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
   const sizes = bundleSizes(manifest, (file) => readFileSync(resolve('dist', file)))
-  // Gzip bytes measured by `npm run build` on 2026-12-03. The initial files are what the log-in
+  // Gzip bytes measured by `npm run build` on 2026-12-04. The initial files are what the log-in
   // screen needs; the start files add the app, which is its own file fetched alongside (the two
-  // were one, 293,478); the Home files add what Home needs to show (the question list among them).
+  // were one, 293,478); the Home files add what Home needs to show (the questions without their
+  // wording among them; with it they were 389,534). The target for the Home files is 150,000.
   // A build more than 5% over any of them fails; rebaseline only for an intended growth, with the
   // new measurement.
   assert(sizes.startGzip > sizes.initialGzip, 'Missing the app chunk')
@@ -65,13 +66,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   assert(data, 'Missing the question data chunk')
   for (const page of LIGHT)
     assert(!closure(manifest, page).has(data), `${page} waits for the question data`)
-  const baseline = { initialGzip: 103433, startGzip: 222097, homeGzip: 389534, allGzip: 1174578 }
+  // Home counts and orders questions without their wording, most of the list's bytes.
+  const wording = Object.values(manifest).find((item) => item.name === 'questionText')?.file
+  assert(wording, 'Missing the question wording chunk')
+  assert(!closure(manifest, HOME).has(wording), 'Home waits for the question wording')
+  const baseline = { initialGzip: 103444, startGzip: 222250, homeGzip: 316544, allGzip: 1158656 }
   console.log(
     JSON.stringify({
       ...sizes,
       baseline,
-      initialTarget: 450000,
-      targetMet: sizes.startGzip <= 450000,
+      homeTarget: 150000,
+      targetMet: sizes.homeGzip <= 150000,
     }),
   )
   for (const key of Object.keys(baseline))

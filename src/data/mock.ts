@@ -1,15 +1,8 @@
 import { BEHAVIORAL_CHAPTER, CHAPTERS, type Chapter, type Role } from './curriculum'
 import { conceptsOf, focusAreas } from './focus'
-import { pickWording } from './drill'
-import {
-  lastScore,
-  newConversation,
-  type DrillRecord,
-  type MockInterview,
-  type MockList,
-} from './progress'
+import { lastScore, type DrillRecord, type MockInterview, type MockList } from './progress'
 import { bandOf } from './questionMeta'
-import { questionByNumber, TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
+import { questionByNumber, TOPIC_QUESTIONS, type QuestionEntry as Question } from './questionIndex'
 import { askTierOf, inPrep, type AskTier } from './relevance'
 
 // Mock interviews: what an interview is on, how hard and how long, and which questions it asks.
@@ -175,7 +168,7 @@ function topicsFor(setup: MockSetup): readonly Chapter[] {
   return setup.mix === 'technical' ? chosen.filter((c) => c !== BEHAVIORAL) : chosen
 }
 
-type Lists = { drills: Record<string, DrillRecord>; starred: Record<string, true> }
+export type Lists = { drills: Record<string, DrillRecord>; starred: Record<string, true> }
 
 // The questions a source offers, before any top-up.
 export function sourceQuestions(
@@ -347,62 +340,6 @@ export function roundOpening(m: Pick<MockInterview, 'setup'>, round: number) {
   return rounds > 1
     ? `Hi, thanks for coming in. I'm ${INTERVIEWERS[round]} on the team, and this is round ${round + 1} of ${rounds}. Let's get into it.`
     : `Hi, thanks for coming in. Let's get started.`
-}
-
-// The next question for an interview, or undefined when its round (or the pool) is used up.
-export function nextQuestion(m: MockInterview, role: Role, lists: Lists) {
-  const setup = m.setup as MockSetup
-  const { perRound } = shapeOf(setup)
-  const round = m.rounds.length - 1
-  const slot = m.rounds[round]?.answers.length ?? 0
-  if (slot >= perRound) return undefined
-  // A format asks its script, in order
-  if (setup.format) {
-    const x = questionByNumber(FORMATS[setup.format].script[slot] ?? '')
-    return x && { question: x, asked: x.q }
-  }
-  const { pool, own, toppedUp } = interviewPool(setup, role, lists)
-  const used = new Set(
-    m.rounds.flatMap((r) => r.answers.map((a) => questionByNumber(a.number)?.id ?? '')),
-  )
-  if (m.current) used.add(questionByNumber(m.current.number)?.id ?? '')
-  const x = pickNext({
-    pool,
-    used,
-    role,
-    target: m.target as Target,
-    mix: setup.mix,
-    slot,
-    perRound,
-    preferred: toppedUp && own ? new Set(own.map((q) => q.id)) : undefined,
-  })
-  return x && { question: x, asked: pickWording(x, lists.drills[x.id]?.asked) }
-}
-
-// A new interview: its record, opening on the first question.
-export function startMock(setup: MockSetup, role: Role, lists: Lists): MockInterview {
-  const { id, startedAt } = newConversation()
-  const m: MockInterview = {
-    id,
-    role,
-    setup,
-    startedAt,
-    updatedAt: startedAt,
-    done: false,
-    target: startTarget(setup.difficulty),
-    rounds: [{ turns: [], answers: [] }],
-  }
-  const first = nextQuestion(m, role, lists)
-  const opening = roundOpening(m, 0)
-  m.rounds[0].turns.push({ from: 'coach', text: first ? `${opening} ${first.asked}` : opening })
-  if (first)
-    m.current = {
-      number: first.question.number,
-      asked: first.asked,
-      followUp: false,
-      at: startedAt,
-    }
-  return m
 }
 
 // A mock's average score, and every score on its screens: one decimal, out of 10.

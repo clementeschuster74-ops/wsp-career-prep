@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { DEFAULT_SETUP, startMock } from '@/data/mock'
+import { DEFAULT_SETUP } from '@/data/mock'
+import { startMock } from '@/data/mockRun'
 import { mockById, saveMock } from '@/data/progress'
 import { LiveVoice } from '@/lib/liveVoice'
 import { InterviewRunner } from './InterviewRunner'

@@ -9,7 +9,8 @@ import {
   type MockInterview,
 } from '@/data/progress'
 import { questionByNumber } from '@/data/questions'
-import { DEFAULT_SETUP, setupLine, startMock, type MockSetup } from '@/data/mock'
+import { DEFAULT_SETUP, setupLine, type MockSetup } from '@/data/mock'
+import { startMock } from '@/data/mockRun'
 import { openMockSetup } from '@/lib/coachMode'
 import { mockListUrl } from '@/lib/routes'
 import { setRole, useRole } from '@/lib/role'

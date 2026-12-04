@@ -131,7 +131,7 @@ export default defineConfig(({ mode }) => {
                 name: 'app',
                 test: (id: string) =>
                   shell.has(id) ||
-                  /src[\\/](?:data[\\/]activity|lib[\\/]withLearner)\.ts$/.test(id),
+                  /src[\\/](?:data[\\/]activity|lib[\\/](?:withLearner|wording))\.ts$/.test(id),
                 priority: 1,
               },
               {
