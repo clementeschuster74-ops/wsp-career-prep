@@ -1,10 +1,5 @@
-import orbCss from '@/components/questions/Orb.css?inline'
-import { endNote, LiveVoice, voiceUnavailable } from './liveVoice'
-import { OpenAIRecognition, playLine } from './openaiVoice'
-import { paceOrb } from './orb'
 import { navigate } from './router'
 import { ASK_PATH } from './routes'
-import { startWaveform } from './waveform'
 
 // Hands a request to the embedded Coach (the AI Coach's Ask mode) from elsewhere in the app: the
 // AI Coach start screen, or a question page. CoachWorkspace takes it once the Coach frame is ready.
@@ -55,33 +50,15 @@ export async function addCoachFiles(
   }
 }
 
-// What the Coach frame (same origin, coach/embedded.js) calls in this page: the student's progress
-// summary (./coachContext, loaded on demand: it needs the question data) for each chat request; the
-// app's waveform for its recorder; GPT-Live for its voice button, so the tab keeps one voice
-// session (shared with the AI Coach start) and the audio plays in this page; and the voice orb's
-// look and pace, for the small orb in its pill while voice is on; and the app's dictation (OpenAI
-// transcription, in the browser recognizer's shape) and spoken lines (OpenAI's voice) for the
-// Coach's own mic button and read-aloud.
+// What the Coach frame (same origin, coach/embedded.js) calls in this page for each chat request:
+// the student's progress summary (./coachContext, loaded on demand: it needs the question data).
+// The app's voice, which the frame also calls, is in ./coachVoice.
 declare global {
   interface Window {
     wspCoachContext?: () => Promise<string>
-    wspWaveform?: typeof startWaveform
-    wspLiveVoice?: {
-      LiveVoice: typeof LiveVoice
-      voiceUnavailable: typeof voiceUnavailable
-      endNote: typeof endNote
-    }
-    wspOrb?: { css: string; pace: typeof paceOrb }
-    wspRecognition?: typeof OpenAIRecognition
-    wspSpeak?: typeof playLine
   }
 }
 window.wspCoachContext = () => import('./coachContext').then((m) => m.coachContext())
-window.wspWaveform = startWaveform
-window.wspLiveVoice = { LiveVoice, voiceUnavailable, endNote }
-window.wspOrb = { css: orbCss, pace: paceOrb }
-window.wspRecognition = OpenAIRecognition
-window.wspSpeak = playLine
 
 let pending: CoachRequest | null = null
 const announce = () => window.dispatchEvent(new Event('wsp-coach-request'))

@@ -51,3 +51,8 @@ declare module 'virtual:wsp-data/placement' {
   const value: string[]
   export default value
 }
+// Whether each question is a quick placement item: a 1 or a 0, in the questions' order.
+declare module 'virtual:wsp-data/quick' {
+  const value: Record<string, string>
+  export default value
+}

@@ -21,13 +21,17 @@ export const LANDING =
           ? 'session'
           : page === 'coach'
             ? 'coach'
-            : null
+            : page === 'ask'
+              ? 'ask'
+              : null
 const FILES = {
   bank: () => import('@/App').then(() => import('@/components/questions/QuestionBank')),
   home: () => import('@/components/home/Home'),
   applications: () => import('@/components/applications/Applications'),
   session: () => import('@/components/session/SessionView'),
   coach: () => import('@/components/coach/CoachStart'),
+  // The app's voice, which the Coach's frame waits for (CoachWorkspace).
+  ask: () => import('@/lib/coachVoice'),
 }
 let asked: Promise<unknown> | undefined
 export const landing = () => (asked ??= Promise.allSettled([LANDING && FILES[LANDING]()]))
