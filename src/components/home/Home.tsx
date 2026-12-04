@@ -1,5 +1,6 @@
 import { ArrowRight, MoveRight, Snowflake, Target } from 'lucide-react'
 import {
+  useDeferredValue,
   useEffect,
   useId,
   useLayoutEffect,
@@ -135,6 +136,10 @@ function Overview() {
   // sidebar keeps its right end for it, always in the page), else Home's own top row.
   const bar = usePhone() ? document.getElementById(TOP_BAR_END) : null
   const streak = <PracticeStreak progress={progress} next={nextItem} />
+  // In detail's cards start below the first screen in every window, so Home is drawn without
+  // them and they follow in the background: the first screen is on the glass, and answers a tap,
+  // that much sooner.
+  const detail = useDeferredValue(true, false)
 
   return (
     <div ref={home} className="home @container mx-auto pt-5 pb-16">
@@ -194,10 +199,14 @@ function Overview() {
         {/* Two columns: the trend wide, mock interviews beside it; then every topic and the
             achievements, each the whole width */}
         <div className="mt-3 grid gap-3 @4xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
-          <ScoreTrend progress={progress} />
-          <MockHistory role={role} progress={progress} />
-          <ByTopic topics={r.card.topics} className="@4xl:col-span-2" />
-          <AchievementsCard className="@4xl:col-span-2" />
+          {detail && (
+            <>
+              <ScoreTrend progress={progress} />
+              <MockHistory role={role} progress={progress} />
+              <ByTopic topics={r.card.topics} className="@4xl:col-span-2" />
+              <AchievementsCard className="@4xl:col-span-2" />
+            </>
+          )}
         </div>
       </section>
     </div>
