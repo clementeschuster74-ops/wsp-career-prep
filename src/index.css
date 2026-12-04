@@ -2145,7 +2145,7 @@ select {
     animation-delay: calc((sibling-index() - 1) * 30ms);
   }
   /* An embedded module fades in when ready, and again when shown. */
-  .module-workspace:not([data-loading]) > iframe {
+  .module-workspace:not([data-loading], [inert]) > iframe {
     animation: wsp-enter var(--motion-reveal) var(--motion-ease-out) backwards;
   }
   /* The Coach's panel eases in from the right: its content within its own box beside the card,

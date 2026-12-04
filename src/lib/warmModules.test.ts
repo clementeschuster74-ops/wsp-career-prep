@@ -28,7 +28,7 @@ it('leaves the modules alone on a connection the browser calls metered or slow, 
   ]) {
     connect(connection)
     act(() => {
-      warm.warmModules()
+      warm.warmModules(() => true)
       vi.advanceTimersByTime(60000)
     })
     expect(started.result.current).toBe(0)
@@ -39,7 +39,7 @@ it('starts the Coach at a pause in the input, and the Resume Builder at the next
   connect({ effectiveType: '4g' })
   const started = renderHook(warm.useWarmModules)
   act(() => {
-    warm.warmModules()
+    warm.warmModules(() => true)
     vi.advanceTimersByTime(1900)
   })
   fireEvent.keyDown(window) // still using Home: the two seconds start over
@@ -66,10 +66,25 @@ it('starts the Resume Builder too when the Coach was opened, and ready, before a
   const started = renderHook(warm.useWarmModules)
   warm.coachSettled()
   act(() => {
-    warm.warmModules()
+    warm.warmModules(() => true)
     vi.advanceTimersByTime(2000)
   })
   expect(started.result.current).toBe(1)
   act(() => vi.advanceTimersByTime(2000))
   expect(started.result.current).toBe(2)
+})
+
+it('starts nothing while another page is open, and starts at the first pause once Home is back', () => {
+  connect({ effectiveType: '4g' })
+  const started = renderHook(warm.useWarmModules)
+  let home = false // in a drill, a study session or an interview
+  act(() => {
+    warm.warmModules(() => home)
+    vi.advanceTimersByTime(60000)
+  })
+  expect(started.result.current).toBe(0)
+  home = true
+  fireEvent.pointerDown(window) // the tap that opened Home
+  act(() => vi.advanceTimersByTime(2000))
+  expect(started.result.current).toBe(1)
 })
