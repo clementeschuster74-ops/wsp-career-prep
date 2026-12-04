@@ -268,7 +268,17 @@ async function measure(name, route) {
       rows['from quiet Home'].push(await fromHome(session, route, 'quiet'))
       rows.reopen.push(await reopen(session, route))
       if (other) {
+        // Switched in place, the frame is on screen before it has changed view: wait for that.
         await show(session, other)
+        await session.page.waitForFunction(
+          ({ title, networking }) =>
+            (document.querySelector(`iframe[title="${title}"]`).contentDocument.body.dataset
+              .appSection ===
+              'crm') ===
+            networking,
+          { title: MODULES[other].frame, networking: other === '/networking' },
+          { timeout: WAIT },
+        )
         rows['after its other view'].push(await reopen(session, route))
       }
     })

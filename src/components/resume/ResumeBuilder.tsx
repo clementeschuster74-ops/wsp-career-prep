@@ -58,12 +58,14 @@ export function ResumeBuilder({
   // benchmark. A start that failed unseen is tried again when the module is opened.
   const warming = !active && (status === 'loading' || status === 'retrying')
   useEffect(() => (active ? undefined : keepFocusOut(() => frame.current)), [active])
-  // Opened on the view it isn't showing (Networking, when it started or was left on resumes), the
-  // frame stays unseen until it says it has switched, so the other view never shows first. Two
-  // seconds without an answer and it shows as it is, where the student can finish an open edit.
+  // Opened on a view it may not be showing (Networking, when it started or was left on resumes, or
+  // was still switching when the student left), the frame stays unseen until it answers, so the
+  // other view never shows first. It rests on a view when that is both the one it was last asked
+  // for and the one it last said it shows. Two seconds without an answer and it shows as it is,
+  // where the student can finish an open edit.
+  const [asked, setAsked] = useState<'resume' | 'networking'>('resume')
   const [frameView, setFrameView] = useState<'resume' | 'networking'>('resume')
   const [held, setHeld] = useState(active && view !== 'resume')
-  if (held && frameView === view) setHeld(false)
   useEffect(() => {
     if (!held || status !== 'ready') return
     const timer = window.setTimeout(() => setHeld(false), 2000)
@@ -72,12 +74,13 @@ export function ResumeBuilder({
   const [wasActive, setWasActive] = useState(active)
   if (active !== wasActive) {
     setWasActive(active)
-    setHeld(active && frameView !== view)
+    setHeld(active && (frameView !== view || asked !== view))
     if (active && status === 'unavailable' && origin) {
       setStatus('loading')
       setAttempt((n) => n + 1)
     }
   }
+  if (active && asked !== view) setAsked(view)
   const title = view === 'networking' ? 'Networking' : 'Resume Builder'
   const activeRef = useRef(active)
   const viewRef = useRef(view)
@@ -160,6 +163,7 @@ export function ResumeBuilder({
         pendingRequest.current = null
         stopWatch.current()
         setStatus('ready')
+        setHeld(false)
         if (event.data.view !== viewRef.current)
           navigate(event.data.view === 'networking' ? '/networking' : '/resume-builder', {
             replace: true,
@@ -237,6 +241,11 @@ export function ResumeBuilder({
             </>
           )}
         </div>
+      )}
+      {status === 'ready' && held && (
+        <p className="sr-only" role="status">
+          Opening {title}
+        </p>
       )}
       {resumeUrl && (
         <iframe

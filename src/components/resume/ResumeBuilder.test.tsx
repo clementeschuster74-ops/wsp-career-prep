@@ -66,6 +66,20 @@ it('keeps the frame unseen while it switches to the view it was opened on', () =
     post.mock.calls.findLast(([message]) => message.type === 'wsp-resume-navigate')![0].requestId
   view.rerender(<ResumeBuilder active view="networking" />)
   expect(section).toHaveAttribute('data-held') // started on resumes: they never show first
+  expect(screen.getByRole('status')).toHaveTextContent('Opening Networking')
+  // Left and opened on resumes before it answered: it may be on either view until it answers that.
+  const first = asked()
+  view.rerender(<ResumeBuilder active={false} view="networking" />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).toHaveAttribute('data-held')
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: first })
+  expect(section).toHaveAttribute('data-held')
+  says({ type: 'wsp-resume-view', view: 'resume', requestId: asked() })
+  expect(section).not.toHaveAttribute('data-held')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="networking" />)
+  expect(section).toHaveAttribute('data-held')
   says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() })
   expect(section).not.toHaveAttribute('data-held')
   // Between its two views in place, and back on the view it was left on: nothing to hide.
