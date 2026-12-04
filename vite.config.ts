@@ -203,19 +203,21 @@ export default defineConfig(({ mode }) => {
               // after it in another, rather than one file per shared piece.
               { name: 'boot', test: (id: string) => boot.has(id), priority: 2 },
               { name: 'login', tags: ['$initial'], priority: 1 },
-              // With the frame, the two small modules its lighter pages (a study session,
+              // With the frame, the small modules its lighter pages (a study session,
               // Applications) share with the question data, so those pages never wait for it:
               // scripts/check-bundle.mjs fails the build if they would.
               {
                 name: 'app',
                 test: (id: string) =>
                   shell.has(id) ||
-                  /src[\\/](?:data[\\/]activity|lib[\\/](?:withLearner|wording))\.ts$/.test(id),
+                  /src[\\/](?:data[\\/]activity|lib[\\/](?:ownerFetch|withLearner|wording))\.ts$/.test(
+                    id,
+                  ),
                 priority: 1,
               },
               {
                 name: 'questionIndex',
-                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:index|tags)$/,
+                test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:index|tags|quick)$/,
               },
             ],
           },

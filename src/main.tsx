@@ -10,7 +10,8 @@ import { reloadOnce } from '@/lib/reloadOnce'
 // with it: lib/landing) unless boot.ts already has: the log-in paints without waiting for it, and
 // it is usually here by the time the student is through.
 const App = lazyPage(() => import('./App.tsx').then((m) => m.default))
-void App.preload()
+// A failed request is asked for again, and reported, when the app renders (lib/lazyPage).
+void App.preload().catch(() => {})
 void landing()
 
 // An error nothing catches unmounts the app, which left a blank page. A tab left open across a

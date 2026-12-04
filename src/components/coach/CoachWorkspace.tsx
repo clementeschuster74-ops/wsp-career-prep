@@ -41,6 +41,22 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
   useEffect(() => {
     if (status === 'ready' || status === 'unavailable') coachSettled()
   }, [status])
+  // The frame reads the app's voice as it starts (lib/coachVoice, a file of its own: no other
+  // page needs voice before it is opened), so it mounts once that file is here: at once when it
+  // already is (App fetches it ahead). A file that can't be loaded is a start that failed:
+  // Reconnect, or opening the Coach, asks for it again.
+  const [voice, setVoice] = useState(() => !!window.wspLiveVoice)
+  useEffect(() => {
+    if (!origin || voice) return
+    let live = true
+    import('@/lib/coachVoice').then(
+      () => live && setVoice(true),
+      () => live && failed(),
+    )
+    return () => {
+      live = false
+    }
+  }, [attempt, origin, voice])
   const [wasActive, setWasActive] = useState(active)
   if (active !== wasActive) {
     setWasActive(active)
@@ -86,7 +102,8 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
   // Once 15 seconds pass with nothing new arriving in the frame, it gets the Reconnect screen
   // (whenStalled, lib/workspace). Saying it's ready stops the count.
   const stopWatch = useRef(() => {})
-  // Its own effect: the one below runs again whenever the page or role changes.
+  // Its own effect: the one below runs again whenever the page or role changes. The count starts
+  // over when the frame mounts (the app's voice is here).
   useEffect(() => {
     if (!origin) return
     stopWatch.current = whenStalled(
@@ -94,7 +111,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
       () => setStatus((s) => (s === 'ready' ? s : 'unavailable')),
     )
     return stopWatch.current
-  }, [attempt, origin])
+  }, [attempt, origin, voice])
   useEffect(() => {
     if (!origin) return
     const ready = (event: MessageEvent) => {
@@ -179,7 +196,7 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
           </div>
         )
       )}
-      {origin && (
+      {origin && voice && (
         <iframe
           key={attempt}
           ref={frame}

@@ -82,11 +82,13 @@ const prefetch = () =>
       ]),
     )
     // Last, once those are in, the embedded modules (the Coach, Resume Builder) start in the
-    // background while Home itself is open.
+    // background while Home itself is open: the Coach with the app's voice, which its frame
+    // waits for (CoachWorkspace, which asks again if this request failed).
+    .then(() => import('@/lib/coachVoice').catch(() => {}))
     .then(() => warmModules(() => ['/', PAGE_PATH['report-card']].includes(currentUrl().pathname)))
 // The landing page's file is usually here before this one (lib/landing): at hand, it shows with
 // the frame in one step (lib/lazyPage). A failed request is the page's own to report.
-if (LANDING)
+if (LANDING && LANDING !== 'ask')
   void {
     bank: QuestionBank,
     home: Home,
