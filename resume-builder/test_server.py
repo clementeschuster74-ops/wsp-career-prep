@@ -342,6 +342,52 @@ class GatewayTests(unittest.TestCase):
             backend.server_close()
             thread.join()
 
+    def test_an_ai_reply_reaches_the_browser_as_it_is_written(self):
+        """The Interview API sends a reply's words as lines while the provider is still writing
+        (server/request.ts); each must leave the gateway when it arrives, not when the reply ends."""
+        asked = {}
+        class Backend(BaseHTTPRequestHandler):
+            def do_POST(self):
+                asked['accept'] = self.headers.get('Accept')
+                self.rfile.read(int(self.headers['Content-Length']))
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/x-ndjson')
+                self.end_headers()
+                self.wfile.write(b'{"text":"Good start."}\n')
+                self.wfile.flush()
+                time.sleep(.6)  # The provider is still writing.
+                self.wfile.write(b'{"done":{"reply":"Good start. Lead with net income."}}\n')
+            def log_message(self, *_args):
+                pass
+        backend = ThreadingHTTPServer(('127.0.0.1', 0), Backend)
+        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread.start()
+        class ForwardHandler(Handler):
+            def proxy(self, port=None, path=None):
+                return super().proxy(backend.server_port, path)
+        try:
+            with gateway(handler=ForwardHandler) as port:
+                connection = HTTPConnection('127.0.0.1', port, timeout=3)
+                start = time.monotonic()
+                connection.request('POST', '/api/drill', body=b'{}', headers={
+                    'Content-Type': 'application/json', 'Accept': 'application/x-ndjson, application/json',
+                    'Origin': f'http://127.0.0.1:{port}'})
+                response = connection.getresponse()
+                first = response.readline()
+                waited = time.monotonic() - start
+                rest = response.read()
+                connection.close()
+            self.assertEqual((response.status, response.getheader('Content-Type')), (200, 'application/x-ndjson'))
+            self.assertEqual(asked['accept'], 'application/x-ndjson, application/json')
+            self.assertEqual(first, b'{"text":"Good start."}\n')
+            self.assertLess(waited, .4)  # Before the rest existed.
+            self.assertEqual(json.loads(rest)['done']['reply'], 'Good start. Lead with net income.')
+            self.assertNotIn('Content-Encoding', dict(response.getheaders()))
+        finally:
+            backend.shutdown()
+            backend.server_close()
+            thread.join()
+
     def test_configuration_validation_and_paid_provider_gate(self):
         for value in ('http://career.example', 'https://user:pass@career.example', 'https://career.example/', 'https://career.example?x=1', 'https://career.example#x', 'https://career.example:99999', 'https://career.example\n'):
             with self.subTest(value=value), self.assertRaises(ValueError):

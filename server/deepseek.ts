@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import { aiDisabled, requestContext, readBounded } from './request.js'
+import { aiDisabled, BodyTooLarge, requestContext, readBounded } from './request.js'
 
 // One DeepSeek JSON call, shared by every server AI turn: drills, study sessions, mock interviews,
 // the study plan, the next step and the QA agents.
@@ -12,6 +12,8 @@ const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions'
 // quick structured judging someone is waiting on (drill scoring), expert for teaching and mocks.
 export const DEEPSEEK_MODELS = { flash: 'deepseek-v4-flash', expert: 'deepseek-v4-pro' } as const
 const MAX_REPLY_BYTES = 256 * 1024
+// A streamed reply arrives a token at a time, each in an event of a few hundred bytes.
+const MAX_STREAM_BYTES = 16 * MAX_REPLY_BYTES
 
 export const deepseekConfigured = () => !aiDisabled() && !!process.env.DEEPSEEK_API_KEY
 
@@ -25,14 +27,18 @@ async function call(
   model: string,
   signal: AbortSignal,
 ) {
-  const usage = requestContext.getStore()?.usage
+  const store = requestContext.getStore()
+  const usage = store?.usage
+  // A caller that shows the reply as it is written (request.ts) gets it streamed; every other call
+  // is the one whole reply it always was.
+  const say = store?.say
   if (usage) usage.provider = 'deepseek'
   const response = await fetch(DEEPSEEK_API_URL, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
       'Content-Type': 'application/json',
-      Accept: 'application/json',
+      Accept: say ? 'text/event-stream' : 'application/json',
     },
     body: JSON.stringify({
       model,
@@ -41,7 +47,8 @@ async function call(
         { role: 'user', content: input },
         ...(retry ? [{ role: 'system', content: retry }] : []),
       ],
-      stream: false,
+      stream: !!say,
+      ...(say && { stream_options: { include_usage: true } }),
       temperature: 0,
       thinking: { type: 'disabled' },
       response_format: { type: 'json_object' },
@@ -61,18 +68,136 @@ async function call(
     }
     throw error
   }
-  const body = await readBounded(response.body, MAX_REPLY_BYTES)
-  const parsed = JSON.parse(body)
-  if (usage) {
-    usage.provider = 'deepseek'
-    const count = (value: unknown) =>
-      typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0
-    usage.inputTokens += count(parsed?.usage?.prompt_tokens)
-    usage.outputTokens += count(parsed?.usage?.completion_tokens)
-    usage.cacheTokens += count(parsed?.usage?.prompt_cache_hit_tokens)
+  const count = (value: unknown) =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0
+  const spent = (tokens: Record<string, unknown> | null | undefined) => {
+    if (!usage || !tokens) return
+    usage.inputTokens += count(tokens.prompt_tokens)
+    usage.outputTokens += count(tokens.completion_tokens)
+    usage.cacheTokens += count(tokens.prompt_cache_hit_tokens)
   }
-  const content = parsed?.choices?.[0]?.message?.content
+  let content: unknown
+  // A provider that answers a stream request with one JSON body is read as one.
+  if (say && response.headers.get('content-type')?.startsWith('text/event-stream')) {
+    let written = ''
+    let said = ''
+    let finished = false
+    // The count comes once, at the end; a provider that repeats it is not counted twice.
+    let tokens: Record<string, unknown> | undefined
+    for await (const event of events(response.body, MAX_STREAM_BYTES)) {
+      if (event === '[DONE]') break
+      const chunk = JSON.parse(event)
+      if (chunk?.usage) tokens = chunk.usage
+      const choice = chunk?.choices?.[0]
+      if (typeof choice?.delta?.content === 'string' && choice.delta.content) {
+        written += choice.delta.content
+        if (written.length > MAX_REPLY_BYTES) throw new BodyTooLarge('Body too large.')
+        const text = spokenSoFar(written)
+        if (text.length > said.length && text.startsWith(said)) {
+          say(text.slice(said.length))
+          said = text
+        }
+      }
+      if (choice?.finish_reason) finished = true
+    }
+    // A stream that stops before the model does is half a reply, never a short one.
+    if (!finished) throw new SyntaxError('The reply stopped early.')
+    spent(tokens)
+    content = written
+  } else {
+    const parsed = JSON.parse(await readBounded(response.body, MAX_REPLY_BYTES))
+    spent(parsed?.usage)
+    content = parsed?.choices?.[0]?.message?.content
+  }
   return typeof content === 'string' ? (JSON.parse(content) as unknown) : null
+}
+
+// The data of each server-sent event, bounded like a whole reply.
+async function* events(body: ReadableStream<Uint8Array> | null, limit: number) {
+  if (!body) return
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffered = ''
+  let size = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (value) {
+        size += value.byteLength
+        if (size > limit) throw new BodyTooLarge('Body too large.')
+        buffered += decoder.decode(value, { stream: true })
+      }
+      const lines = buffered.split('\n')
+      buffered = done ? '' : lines.pop()!
+      for (const line of lines) if (line.startsWith('data:')) yield line.slice(5).trim()
+      if (done) return
+    }
+  } finally {
+    await reader.cancel().catch(() => {})
+    reader.releaseLock()
+  }
+}
+
+// What the interviewer or tutor says, as far as it has been written: the text of the reply
+// object's first `reply` or `explanation` string that isn't empty (a mock's `follow_up`, which is
+// said in place of its reply, comes first), read from JSON that may still be arriving.
+// Only whole characters are returned, and nothing when the JSON isn't the object asked for.
+const SPOKEN = new Set(['follow_up', 'reply', 'explanation'])
+export function spokenSoFar(json: string): string {
+  let at = json.search(/\S/) + 1
+  if (json[at - 1] !== '{') return ''
+  const space = () => {
+    while (at < json.length && ' \t\r\n'.includes(json[at])) at++
+  }
+  // A string starting at `at`: its text so far, and whether its closing quote has arrived.
+  const string = () => {
+    let text = ''
+    for (at++; at < json.length; at++) {
+      const c = json[at]
+      if (c === '"') return (at++, { text, whole: true })
+      if (c !== '\\') text += c
+      else if (json[at + 1] === 'u') {
+        const code = json.slice(at + 2, at + 6)
+        if (!/^[\da-f]{4}$/i.test(code)) break
+        text += String.fromCharCode(parseInt(code, 16))
+        at += 5
+      } else if (at + 1 < json.length) {
+        const escaped = '"\\/bfnrt'.indexOf(json[++at])
+        if (escaped < 0) break
+        text += '"\\/\b\f\n\r\t'[escaped]
+      } else break
+    }
+    // Half of a surrogate pair waits for its other half.
+    return { text: /[\ud800-\udbff]$/.test(text) ? text.slice(0, -1) : text, whole: false }
+  }
+  while (true) {
+    space()
+    if (json[at] !== '"') return ''
+    const key = string()
+    space()
+    if (!key.whole || json[at++] !== ':') return ''
+    space()
+    if (json[at] === '"') {
+      const value = string()
+      if (SPOKEN.has(key.text) && (value.text || !value.whole)) return value.text
+      if (!value.whole) return ''
+    } else {
+      // Any other value: skipped to the comma that follows it at this depth.
+      for (let depth = 0; ; at++) {
+        if (at >= json.length) return ''
+        const c = json[at]
+        if (c === '"') {
+          if (!string().whole) return ''
+          at--
+        } else if (c === '{' || c === '[') depth++
+        else if (c === '}' || c === ']') {
+          if (!depth--) return ''
+        } else if (c === ',' && !depth) break
+      }
+    }
+    space()
+    if (json[at++] !== ',') return ''
+  }
 }
 
 class ProviderError extends Error {
@@ -102,6 +227,8 @@ export async function askDeepSeek<T>(
   let reminder: string | null = null
   for (let attempt = 0; attempt < 2; attempt++) {
     signal.throwIfAborted()
+    // What the first try said is being replaced, so a caller showing it starts over.
+    if (attempt) requestContext.getStore()?.say?.(null)
     try {
       const value = await call(system, input, reminder, maxTokens, model, signal)
       const checked = value === null ? null : check(value, attempt)

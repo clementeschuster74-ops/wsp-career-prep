@@ -324,6 +324,19 @@ turn carries.
   once with a reminder, then throws so the caller falls back (`server/deepseek.ts`). Drill,
   study, mock and next-step turns have 28 s; the plan has 75 s. The app, not the AI, controls the
   flow (for example, at most one retry in a drill).
+- **Shown as it is written.** A drill, study session, mock interview or mock setup turn asks with
+  `Accept: application/x-ndjson` (`src/lib/aiTransport.ts` `onText`). The API then asks DeepSeek
+  to stream, reads the words of the reply's `reply`, `explanation` or `follow_up` out of the JSON
+  as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
+  `{"text"}` for each new piece, `{"restart"}` when a rejected reply is being written again, then
+  `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). The words stand in for the
+  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A turn
+  that fails before its first words is the same JSON error as before, and a caller that doesn't
+  send the header (the plan, Up next, a mock's closing assessment, the QA agents) gets the one
+  whole reply. The API's log line carries `firstWords`, the milliseconds until the first words
+  left it. In a drill attempt and a mock answer the scores come before the reply in the JSON, so
+  the words start only once the judging is written. `node scripts/check-api.mjs` fails when any
+  of these turns stops streaming, using `scripts/stand-in-provider.mjs` in place of DeepSeek.
 - **The student model** (`src/data/learner.ts` `learnerModel`, `src/data/learnerSchema.ts`,
   `server/learner.ts`, `src/lib/withLearner.ts`): one compact picture of the student, sent with
   every AI turn: the study tutor and drill coach, the mock interviewer, Up next (`/api/plan/next`)
