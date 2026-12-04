@@ -4,6 +4,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+import pdfplumber
+
 from ats_score import ats_block, ring_score
 from banker_score import ALMOST, NAILED, band, banker_block
 from document_io import audit_with_page_fit
@@ -23,8 +25,9 @@ def run(resume, layout=False):
     audit = audit_with_page_fit(resume, "", keep_pdf=True)
     pdf = audit.pop("pdf", None)
     analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"], as_of=TODAY)
-    run.ats = ats_block(resume, pdf, audit["pageFit"], TODAY)  # the ATS read, for the ring score below
-    result = banker_block(resume, analysis, run.ats, {"bullets": audit["bulletLayouts"], "pdf": pdf} if layout else None)
+    ink = []
+    run.ats = ats_block(resume, pdf, audit["pageFit"], TODAY, ink)  # the ATS read, for the ring score below
+    result = banker_block(resume, analysis, run.ats, {"bullets": audit["bulletLayouts"], "ink": ink} if layout else None)
     assert [c["max"] for c in result["components"]] == [35, 15, 15, 20, 5, 10]
     for c in result["components"]:  # every lost point is one finding's
         assert c["max"] - c["earned"] == sum(f["points"] for f in result["findings"] if f["component"] == c["id"]), (c, result["findings"])
@@ -98,6 +101,13 @@ assert "deterministic" in clean["explanation"] and "guarantee" in clean["explana
 laid_out = run(deepcopy(AVERY), layout=True)
 assert {f["rule"]: f["points"] for f in laid_out["findings"]} == {"half-line": 12, "uneven-roles": 4, "page-fill": 6}, laid_out["findings"]
 assert laid_out["score"] == 78 and "Harrowgate" in finding(laid_out, "uneven-roles")["problem"]
+# /api/analyze reads the exported PDF once, the slowest step of the check: page-fill measures from the ATS read
+# (the bullets' own layouts were measured, and remembered, by the run above).
+opens, pdf_open = [], pdfplumber.open
+pdfplumber.open = lambda *args, **kwargs: opens.append(1) or pdf_open(*args, **kwargs)
+assert run(deepcopy(AVERY), layout=True) == laid_out
+pdfplumber.open = pdf_open
+assert len(opens) == 1, len(opens)
 # The same page full, with full-line bullets, reaches the 90s; the layout rules keep that rare.
 assert ring_score(run.ats, clean)["score"] >= 90 and 78 <= ring_score(run.ats, laid_out)["score"] <= 85
 

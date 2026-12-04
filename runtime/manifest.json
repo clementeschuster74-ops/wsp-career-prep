@@ -30,6 +30,7 @@
     "Resume analysis adds a deterministic banker's score beside the ATS score (resume-banker.patch)",
     "Fit line fills the bullet's current lines from the bullet, its entry, the resume and what the task inherently involves (additions computed from where their words are found; one line fewer only when the user asks): the model cuts the bullet into fixed text and sites of true alternatives; the engine combines them, keeps the exact PDF window (the full-line window for a justified bullet), runs every check, measures the best few in HTML and a proofread call gates them (resume-fit.patch)",
     "A justified bullet whose last line ends near the margin (line_refine POLICY stretchGapPt) is drawn flush in the PDF; its layout reports the natural gap and stretched, and the Review check reads the policy (resume-full-line.patch)",
+    "Resume analysis reads the exported PDF once: the ATS read-back measures where the text ends for the page-fill rule (resume-read-once.patch)",
     "Bounded paid transports, redacted request logs and background Gemini admission",
     "Resume Arial falls back to Liberation Sans where Arial is not installed",
     "Resume dependencies take source-map-js 1.2.2, ws 8.23.1 and Pillow 13.0.0"
@@ -68,7 +69,7 @@
     {
       "path": "resume/document_io.py",
       "sourceSha256": "d7e96189cf577ae8f2476a39da07fc9b2b6e1a93df7a0c3d4f899dca54cc3819",
-      "packagedSha256": "0e84d226031c17724d20051e6e4157fa770bb7595d40da1d3c5ebad8ad557be3"
+      "packagedSha256": "c6def7d9c2daf045a1c3e20452f5580b23a920db178bdc8a5320fbb0714e40f7"
     },
     {
       "path": "resume/gmail_service.py",
@@ -108,7 +109,7 @@
     {
       "path": "resume/server.py",
       "sourceSha256": "0f23443ff41162928de30a43cb11f6220bd98fdf8a20bb8001c65d2914a928d6",
-      "packagedSha256": "3ba07e96d72df88b4f9c0991fce950da907cfbad006dbf5044357a2781171bf3"
+      "packagedSha256": "da53a249aaae5f5f685799664d252da43302763fdf5715819b1ed412671a0d53"
     },
     {
       "path": "resume/tailor_service.py",
@@ -302,8 +303,8 @@
     },
     {
       "path": "resume/ats_score.py",
-      "sourceSha256": "6af9fed611a565790bab0f955245aae8fc97410a1ed094695968940cffaf48a1",
-      "packagedSha256": "6af9fed611a565790bab0f955245aae8fc97410a1ed094695968940cffaf48a1"
+      "sourceSha256": "6c939af9800b79e6b601fe142395117f174e8c0986db6243e39785f87412e9f0",
+      "packagedSha256": "6c939af9800b79e6b601fe142395117f174e8c0986db6243e39785f87412e9f0"
     },
     {
       "path": "resume/resume_import.py",
@@ -322,8 +323,8 @@
     },
     {
       "path": "resume/banker_score.py",
-      "sourceSha256": "2604f782b3445a1fc60b0e46da509e4fc3e8686bc85ff59da74f70647dabf47e",
-      "packagedSha256": "2604f782b3445a1fc60b0e46da509e4fc3e8686bc85ff59da74f70647dabf47e"
+      "sourceSha256": "26a5cb9819eb75b1aae89bc683766bb72ec7c41b3790d2b5db0c472827936df9",
+      "packagedSha256": "26a5cb9819eb75b1aae89bc683766bb72ec7c41b3790d2b5db0c472827936df9"
     },
     {
       "path": "resume/check-margin-fit.py",
