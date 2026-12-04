@@ -97,6 +97,9 @@ it('keeps the frame unseen while it switches to the view it was opened on', () =
   expect(section).not.toHaveAttribute('data-held')
   // The answer given inside the frame is applied as it is given, not when its posted copy arrives:
   // the frame is shown before this call returns, with nothing left to flush.
+  const adapter = frame.contentDocument!.createElement('script')
+  adapter.setAttribute('src', 'embedded.mjs')
+  frame.contentDocument!.head.append(adapter)
   fireEvent.load(frame)
   says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() })
   view.rerender(<ResumeBuilder active={false} view="networking" />)

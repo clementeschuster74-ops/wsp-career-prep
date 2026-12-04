@@ -254,13 +254,15 @@ export function ResumeBuilder({
           title="Resume Builder workspace"
           allow="microphone"
           onLoad={() => {
-            if (!loadedModule(frame.current, 'embedded.mjs')) failed()
             // The frame's answer, heard as it is given and applied at once, so the paint that
             // follows the switch already shows the frame. Its posted copy (above) arrives after
-            // that paint, a tenth of a second later on a phone, and is then an old answer.
-            frame.current?.contentWindow?.addEventListener('wsp-resume-view', (event) =>
-              flushSync(() => answered((event as CustomEvent).detail)),
-            )
+            // that paint, a tenth of a second later on a phone, and is then an old answer. An
+            // error page in the frame is another origin's and can't be listened to.
+            if (loadedModule(frame.current, 'embedded.mjs'))
+              frame.current?.contentWindow?.addEventListener('wsp-resume-view', (event) =>
+                flushSync(() => answered((event as CustomEvent).detail)),
+              )
+            else failed()
             sendTheme()
             sendActive()
             sendView()
