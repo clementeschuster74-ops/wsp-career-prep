@@ -212,7 +212,8 @@ class HeaderTests(unittest.TestCase):
             app.mkdir()
             (app / 'startup.mjs').write_text('const { init } = await import("./app.js");\n')
             (app / 'app.js').write_text('import {\n  a,\n} from "./a.mjs";\nimport \'./gone.mjs\';\nexport * from "./a.mjs";\n'
-                                        'const later = () => import("./later.js");\nconst text = "see ./notes.mjs";\n')
+                                        'const later = () => import("./later.js");\nconst text = "see ./notes.mjs";\n'
+                                        '// import x from "./notes.mjs"\nconst how = `\n  write import "./notes.mjs" first`;\n')
             (app / 'a.mjs').write_text('import fields from "./fields.json" with { type: "json" };\nimport "./app.js";\n')
             for name in ('later.js', 'notes.mjs'):
                 (app / name).write_text('')
@@ -224,6 +225,7 @@ class HeaderTests(unittest.TestCase):
                 (app / 'startup.mjs').unlink()
                 self.assertEqual(server.resume_start_links(), '</api/bootstrap>; rel=preload; as=fetch; crossorigin')
 
+    def test_missing_bundle_is_a_plain_uncached_404(self):
         with gateway() as port:
             for path in ('/assets/ReportCard-00000000.js', '/assets/index-00000000.css'):
                 for method in ('GET', 'HEAD'):

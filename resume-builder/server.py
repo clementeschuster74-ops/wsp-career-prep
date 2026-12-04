@@ -212,8 +212,9 @@ def built_copy(source, folder, suffix):
 # which app.js fetches first (the same request, so the browser hands it that answer). Only what a
 # module imports at its top is followed, and startup.mjs's own import(): what the app loads later
 # (the 433 KB rich text) stays for later. A wrong or missing name only changes when a file downloads.
-RESUME_IMPORT = re.compile(rb"""(?:\bfrom|\bimport)\s*(\(?)\s*["']\./([\w.-]+\.(?:m?js|json))["']""")
-RESUME_IMPORTS = {}  # A module as (name, modified, size): what it imports, and whether at its top.
+RESUME_IMPORT = re.compile(rb"""^[ \t]*(?:import|export)\b[^;'"()]*?["']\./([\w.-]+\.(?:m?js|json))["']""", re.M)
+RESUME_START = re.compile(rb"""\bimport\s*\(\s*["']\./([\w.-]+\.m?js)["']""")
+RESUME_IMPORTS = {}  # A module as (name, modified, size): the files it imports.
 
 
 def resume_start_links():
@@ -223,17 +224,19 @@ def resume_start_links():
             path = ROOT / 'app' / name
             stat = path.stat()
             key = (name, stat.st_mtime_ns, stat.st_size)
-            if key not in RESUME_IMPORTS:
+            imports = RESUME_IMPORTS.get(key)
+            if imports is None:
                 if len(RESUME_IMPORTS) > 512:  # A workspace left running through many builds.
                     RESUME_IMPORTS.clear()
-                found = RESUME_IMPORT.findall(b'' if name.endswith('.json') else path.read_bytes())
-                RESUME_IMPORTS[key] = [(module.decode(), not call) for call, module in found]
+                text = b'' if name.endswith('.json') else path.read_bytes()
+                found = RESUME_IMPORT.findall(text) + (RESUME_START.findall(text) if name == names[0] else [])
+                imports = RESUME_IMPORTS[key] = [module.decode() for module in found]
         except OSError:
             continue
         if name != names[0]:  # The page names startup.mjs itself.
             links.append(f'</resume-builder/{name}>; rel=modulepreload' + ('; as=json' if name.endswith('.json') else ''))
-        for module, top in RESUME_IMPORTS[key]:
-            if (top or name == names[0]) and module not in names:
+        for module in imports:
+            if module not in names:
                 names.append(module)
     return ', '.join(links + ['</api/bootstrap>; rel=preload; as=fetch; crossorigin'])
 

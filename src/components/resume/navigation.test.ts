@@ -11,11 +11,12 @@ it('is packaged as it is written', () => {
   )
 })
 
-it('back from Networking, the editor measures again only when the frame changed size meanwhile', async () => {
+it('back from Networking, the editor measures again: at once when it shows, after the library when that covers it', async () => {
   const { installWorkspaceNavigation } = await import(
     /* @vite-ignore */ `${process.cwd()}/${SOURCE}`
   )
-  document.body.innerHTML = '<dialog id="resume-library-dialog"></dialog>'
+  document.body.innerHTML = '<dialog id="resume-library-dialog" open></dialog>'
+  const library = document.querySelector('dialog')!
   installWorkspaceNavigation({
     docsWorkspace: { navigate: (run: () => unknown) => run() },
     crmWorkspace: {
@@ -40,17 +41,24 @@ it('back from Networking, the editor measures again only when the frame changed 
         new CustomEvent('wsp-resume-navigate', { detail: { view, requestId: ++request } }),
       )
     })
-  await open('networking')
-  await open('resume')
-  expect(measured).not.toHaveBeenCalled()
+  const libraryPainted = () =>
+    new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)))
 
   await open('networking')
-  window.dispatchEvent(new Event('resize')) // the window is resized, or the phone turned
-  measured.mockClear()
   await open('resume')
+  expect(measured).not.toHaveBeenCalled() // the library is answered and shown first
+  await libraryPainted()
   expect(measured).toHaveBeenCalledTimes(1)
 
   await open('networking')
   await open('resume')
+  await open('networking') // gone again before the library was painted: nothing to measure
+  await libraryPainted()
   expect(measured).toHaveBeenCalledTimes(1)
+
+  library.open = false // the editor itself was showing
+  await open('resume')
+  await open('networking')
+  await open('resume')
+  expect(measured).toHaveBeenCalledTimes(2)
 })

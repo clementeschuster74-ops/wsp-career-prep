@@ -799,8 +799,8 @@
     },
     {
       "path": "wsp-navigation.mjs",
-      "bytes": 2508,
-      "sha256": "c5d8000fa577ec01ea9f9bda2a5efb55ff4d75fce3187386223117fbd941a250"
+      "bytes": 2549,
+      "sha256": "4982b61febe972e37a839c08c74e96acfe3e1155029d76ab3f86bb03ebc9071a"
     },
     {
       "path": "wsp-voice.mjs",
