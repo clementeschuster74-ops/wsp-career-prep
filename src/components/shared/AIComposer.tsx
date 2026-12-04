@@ -543,8 +543,23 @@ function ActionsMenu({ actions, disabled }: { actions: Action[]; disabled: boole
 
 // The calm "working on it" mark in every AI conversation: three dots that fade in turn (still
 // under reduced motion). `children` is visible text; otherwise `label` is read to screen readers.
-export function Typing({ label, children }: { label: string; children?: ReactNode }) {
-  return (
+// `soFar` is the reply as far as it has been written: shown as the message it will become, while a
+// screen reader still hears only the label, then the finished message.
+export function Typing({
+  label,
+  soFar,
+  children,
+}: {
+  label: string
+  soFar?: string
+  children?: ReactNode
+}) {
+  return soFar ? (
+    <p role="status" aria-label={label} className="wsp-conversation-message" data-speaker="coach">
+      <span className="sr-only">{label}</span>
+      <span aria-hidden="true">{soFar}</span>
+    </p>
+  ) : (
     <p
       role="status"
       className="enter-fade flex items-center gap-2 py-2 text-[13.5px] text-muted"
