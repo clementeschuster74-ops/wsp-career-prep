@@ -548,8 +548,8 @@ conversation, grows with its input, makes send and stop obvious, and preserves d
 behavior. As in ChatGPT it is a filled pill (Page with 6% Ink) with no box around it: its 1px
 border is transparent, drawn only in forced colors, and focus shows no ring, just the caret in
 the field. The conversation fades out as it scrolls under it (a 24px fade to Page above the
-composer), and nothing shows below it. In the AI Coach chat it is one row at every width (below
-360px its controls and field sit 4px apart, and touch up to 335px, so "Ask Coach" stays on one
+composer), and nothing shows below it. In the AI Coach chat it is one row at every width (up to
+365px its controls and field sit 4px apart, and touch up to 335px, so "Ask Coach" stays on one
 line even where a scrollbar takes room), and its dictation and voice states follow the two
 paragraphs below: the recorder fills the bar with the same Cancel and
 waveform (`coach/embedded.js` adds Cancel in place of "+") and Send sends in one press, and voice

@@ -318,9 +318,16 @@ html[data-embedded-host='coach']
 }
 /* With the voice button back, the narrowest phones keep "Ask Coach" on one line: the 44px controls
    and the field sit 4px apart, as in the Coach's own composer, and the words start at the field's
-   edge (the + icon's own 12px inset still separates them). Up to 335px they touch (the clamp: 0 or
-   4px), which keeps the line where a scrollbar takes 15px of the width (Windows, Linux). */
-@media (max-width: 360px) {
+   edge (the + icon's own 12px inset still separates them). Where a scrollbar takes 15px of the
+   width (a narrow window on Windows or Linux) the line needs more: up to 335px the controls and
+   field touch (the clamp: 0 or 4px), and at phone widths the field keeps no room for a scrollbar
+   of its own. */
+@media (max-width: 480px) {
+  html[data-embedded-host='coach'] .coach-view .coach-session .coach-composer-input {
+    scrollbar-gutter: auto;
+  }
+}
+@media (max-width: 365px) {
   html[data-embedded-host='coach']
     .app-shell
     .coach-view
