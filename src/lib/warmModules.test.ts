@@ -15,6 +15,7 @@ const coachPage = (wait = 0) =>
     vi.fn(async () =>
       wait
         ? {
+            ok: true,
             body: new ReadableStream({
               start: (stream) =>
                 void setTimeout(() => {
@@ -43,7 +44,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('leaves the modules alone where the student saves data, offline, and where the Coach arrives too slowly', async () => {
+it('leaves the modules alone where the student saves data, offline, where the workspace is down, and where the Coach arrives too slowly', async () => {
   const started = renderHook(warm.useWarmModules)
   saveData(true)
   warm.warmModules(() => true)
@@ -56,6 +57,15 @@ it('leaves the modules alone where the student saves data, offline, and where th
   await pass(60000)
   expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/coach\/\?view=coach$/))
   expect(started.result.current).toBe(0)
+
+  vi.resetModules()
+  warm = await import('./warmModules')
+  const down = renderHook(warm.useWarmModules)
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Bad gateway', { status: 502 })))
+  warm.warmModules(() => true)
+  await pass(60000)
+  expect(fetch).toHaveBeenCalled()
+  expect(down.result.current).toBe(0)
 
   vi.resetModules()
   warm = await import('./warmModules')
@@ -74,6 +84,7 @@ it('downloads the Coach at a pause in the input, starts it at the next, and the 
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => ({
+      ok: true,
       body: new ReadableStream({
         pull: (stream) =>
           new Promise<void>((sent) =>
