@@ -40,18 +40,19 @@ const only = check ? 'load' : flag('only', '')
 let seed
 
 // What `--check` holds a build to on the slow 4G phone (medians of the runs): [budget, target].
-// The target is the product's requirement. The budget is what the app does today plus room for
-// a shared CI machine, so a change that makes the app slower fails; it only ever goes down, in
-// the change that makes the app faster, until it is the target. Times in ms, sizes in kB gzip.
+// The target is the product's requirement. The budget is what the app does today on GitHub's
+// runner (the medians its gate printed, plus about 15% for a slower run), so a change that makes
+// the app slower fails; it only ever goes down, in the change that makes the app faster, until it
+// is the target. Times in ms, sizes in kB gzip.
 const BUDGETS = {
-  'log-in, new student': { usable: [1900, 2000], lcp: [2100, 1800] },
+  'log-in, new student': { usable: [1650, 2000], lcp: [1900, 1800] },
   'Home, first visit': {
-    usable: [3700, 2000],
-    lcp: [4100, 1800],
+    usable: [3400, 2000],
+    lcp: [4050, 1800],
     cls: [0.05, 0.05],
     jsKB: [325, 150],
   },
-  'Home, repeat visit': { usable: [1200, 500] },
+  'Home, repeat visit': { usable: [700, 500] },
 }
 
 const kbps = (n) => (n * 1000) / 8

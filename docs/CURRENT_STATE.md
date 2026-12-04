@@ -581,8 +581,8 @@ the ignored `.workspace-runtime/`.
   until the screen is usable, largest paint, layout shift and the compressed JavaScript Home waits
   for. Each budget is listed beside the product's target (Home usable in 2.0 s on a first visit and
   0.5 s on a repeat visit, largest paint 1.8 s, layout shift 0.05, 150 kB of JavaScript). A budget
-  is what the app does today plus room for a shared CI machine, and only goes down: the change
-  that makes the app faster lowers it, until it is the target. The check uses the Resume runtime's
+  is what the app does today on GitHub's runner plus about 15%, and only goes down: the change that
+  makes the app faster lowers it, until it is the target. The check uses the Resume runtime's
   Playwright (`WSP_RESUME_SOURCE`, or a workspace started here once); CI installs it and its
   Chromium apart from the checkout (`.github/workflows/ci.yml`), and a machine without them skips
   the loading budgets with a notice.
