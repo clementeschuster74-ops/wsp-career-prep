@@ -7,9 +7,12 @@
 //   dictation (microphone, recorder, the transcribe route) and GPT-Live's browser side (microphone,
 //   peer connection, the gateway's live session route), in the app page and in the Resume Builder,
 // - an injected script that runs (the policy is only reporting, or gone).
-// The microphone is the browser's test device and every voice reply is made up here: no provider is
-// called. Usage: WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/check-policy.mjs
-import { resolve } from 'node:path'
+// The microphone is the browser's test device playing a sound made here, and every voice reply is
+// made up here: no provider is called.
+// Usage: WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<spare port> node scripts/check-policy.mjs
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 const origin = process.env.WSP_WORKSPACE_ORIGIN
 if (!['localhost', '127.0.0.1', '[::1]'].includes(URL.parse(origin ?? '')?.hostname)) {
@@ -48,9 +51,9 @@ const PAGES = [
 const EMBEDDED = ['/ask', '/resume-builder', '/networking']
 const FAMILIES = ['16px Inter', '800 16px Nunito']
 
-// A tenth of a second of silence, as the spoken-line route would send a sound.
-const wav = (() => {
-  const samples = 800
+// A mono 16-bit sound: `level(seconds)` gives each sample, -1 to 1.
+const sound = (rate, seconds, level = () => 0) => {
+  const samples = Math.round(rate * seconds)
   const bytes = Buffer.alloc(44 + samples * 2)
   bytes.write('RIFF', 0)
   bytes.writeUInt32LE(36 + samples * 2, 4)
@@ -58,14 +61,31 @@ const wav = (() => {
   bytes.writeUInt32LE(16, 16)
   bytes.writeUInt16LE(1, 20)
   bytes.writeUInt16LE(1, 22)
-  bytes.writeUInt32LE(8000, 24)
-  bytes.writeUInt32LE(16000, 28)
+  bytes.writeUInt32LE(rate, 24)
+  bytes.writeUInt32LE(rate * 2, 28)
   bytes.writeUInt16LE(2, 32)
   bytes.writeUInt16LE(16, 34)
   bytes.write('data', 36)
   bytes.writeUInt32LE(samples * 2, 40)
+  for (let i = 0; i < samples; i++)
+    bytes.writeInt16LE(Math.round(32767 * level(i / rate)), 44 + i * 2)
   return bytes
-})()
+}
+// A tenth of a second of silence, as the spoken-line route would send a sound.
+const wav = sound(8000, 0.1)
+// What the test microphone hears, over and over: a steady voice-like sound (a gliding pitch with
+// overtones, rising and falling four times a second). The browser's own test sound is a short beep
+// twice a second, which dictation, listening ten times a second for speech, can miss altogether.
+const voice = join(mkdtempSync(join(tmpdir(), 'wsp-policy-')), 'voice.wav')
+let pitch = 0
+writeFileSync(
+  voice,
+  sound(48000, 3, (t) => {
+    pitch += (2 * Math.PI * (160 + 60 * Math.sin(2 * Math.PI * 3 * t))) / 48000
+    const tone = Math.sin(pitch) + 0.5 * Math.sin(2 * pitch) + 0.3 * Math.sin(3 * pitch)
+    return 0.27 * tone * (0.6 + 0.4 * Math.sin(2 * Math.PI * 4 * t))
+  }),
+)
 const failures = []
 const fail = (message) => {
   failures.push(message)
@@ -76,6 +96,7 @@ const browser = await chromium.launch({
   args: [
     '--use-fake-device-for-media-stream',
     '--use-fake-ui-for-media-stream',
+    `--use-file-for-fake-audio-capture=${voice}`,
     '--autoplay-policy=no-user-gesture-required',
   ],
 })
@@ -218,7 +239,7 @@ try {
       .waitFor({ timeout: 10_000 })
       .then(async () => {
         step = 'dictation could not be stopped'
-        await page.waitForTimeout(2500) // The test microphone beeps; a piece is recorded.
+        await page.waitForTimeout(2500) // The test microphone is heard; a piece is recorded.
         await stop.click({ timeout: 5000 })
         step = 'its words did not arrive'
         await page.waitForFunction(
@@ -267,6 +288,7 @@ try {
   }
 } finally {
   await browser.close()
+  rmSync(resolve(voice, '..'), { recursive: true })
 }
 if (failures.length) {
   console.error(`\n${failures.length} policy check${failures.length === 1 ? '' : 's'} failed`)

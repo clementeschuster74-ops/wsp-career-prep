@@ -103,6 +103,7 @@ export const aiInterviewSummary = (
   role: string,
   answers: { q: string; score: number; takeaway: string; delivery?: 'pass' | 'fail' }[],
   format?: Format,
+  onText?: OnText,
 ) =>
   postTailored<{ overall: string; strengths: string[]; improve: string[] }>(
     {
@@ -112,6 +113,8 @@ export const aiInterviewSummary = (
       ...(format ? { format } : {}),
     },
     (value) => validReply(interviewSummaryReply, value),
+    undefined,
+    onText,
   )
 
 // The setup coordinator: what the student said, as changes to the setup ("unchanged" for the rest).

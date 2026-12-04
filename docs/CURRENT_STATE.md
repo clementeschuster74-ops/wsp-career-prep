@@ -326,16 +326,19 @@ turn carries.
   flow (for example, at most one retry in a drill).
 - **Shown as it is written.** A drill, study session, mock interview or mock setup turn asks with
   `Accept: application/x-ndjson` (`src/lib/aiTransport.ts` `onText`). The API then asks DeepSeek
-  to stream, reads the words of the reply's `reply`, `explanation` or `follow_up` out of the JSON
-  as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
+  to stream, reads the words of the reply's `reply`, `explanation`, `follow_up` or (a mock's
+  closing assessment) `overall` out of the JSON as it arrives (`server/deepseek.ts` `spokenSoFar`) and sends them on, one JSON object a line:
   `{"text"}` for each new piece, `{"restart"}` when a rejected reply is being written again, then
   `{"done": the checked reply}` or `{"error"}` (`server/request.ts`). A mock's `follow_up` is said
   in place of its `reply`, so the reply is never sent ahead of it: what is shown is what is kept,
   in whatever order the model writes its keys. The words stand in for the
-  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A turn
+  typing mark (`src/lib/useWriting.ts`); only the checked reply is scored, saved or spoken. A
+  mock's closing assessment opens the results with its first words and is written out there,
+  where it stays (`InterviewRunner.tsx`); until then the interview, with the interviewer's last
+  line, stays on screen. A turn
   that fails before its first words is the same JSON error as before, and a caller that doesn't
-  send the header (the plan, Up next, a mock's closing assessment, the QA agents) gets the one
-  whole reply. The API's log line carries `firstWords`, the milliseconds until the first words
+  send the header gets the one whole reply: the plan (built in the background behind "Building
+  your plan…"), Up next (the rule-based step shows meanwhile) and the QA agents. The API's log line carries `firstWords`, the milliseconds until the first words
   left it. In a drill attempt and a mock answer the scores come before the reply in the JSON, so
   the words start only once the judging is written. `node scripts/check-api.mjs` fails when any
   of these turns stops streaming, using `scripts/stand-in-provider.mjs` in place of DeepSeek.
@@ -715,11 +718,12 @@ the ignored `.workspace-runtime/`.
   script, connections only to this origin and `api.openai.com`, no plugins, same-origin frames.
   `test_delivery.py` fails when the theme script's hash stops matching. The standalone
   `WSP Interview Prep.html` is one inline script, so there the policy only reports. The Resume
-  Builder and the Coach keep their own enforced policies. After any change to a policy, to
-  `Permissions-Policy`, or to what a page loads, run `scripts/check-policy.mjs` against a workspace
-  on spare ports: it opens every page and embedded tool in a browser and fails on a violation, a
-  tool that does not open, a font that does not load, or a voice step the policy stops (spoken
-  line, dictation, GPT-Live's browser side). No provider is called.
+  Builder and the Coach keep their own enforced policies. `scripts/check-policy.mjs` opens every
+  page and embedded tool in a browser and fails on a violation, a tool that does not open, a font
+  that does not load, or a voice step the policy stops (spoken line, dictation, GPT-Live's browser
+  side). No provider is called. The gate runs it on every change, against the workspace
+  `scripts/check-speed.mjs` starts; to run it alone, point `WSP_WORKSPACE_ORIGIN` at a workspace
+  on spare ports.
 - **Memory**: native document PDF rendering once exceeded 512 MiB on the live instance (2026-10-06).
   Only the live workload proves the budget is safe. What keeps it down: Books data is not shipped;
   native exports and the visual Coach share one browser slot (a busy request gets a retry message
