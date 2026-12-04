@@ -605,10 +605,20 @@ function Results({ m, writing, onNew }: { m: MockInterview; writing?: string; on
         : result.shakyAlways
           ? `Not passed: ${result.shakyAlways} always-asked ${result.shakyAlways === 1 ? 'question' : 'questions'} came back Shaky.`
           : `Not passed: ${result.good} of ${result.answers} answers at Almost There or better; a pass needs ${Math.ceil(PASS.share * result.answers)}.`)
+  // The results replace the interview, taking the answer box (and focus) with it: focus moves to
+  // the title, so the keyboard and a screen reader carry on from here, not from the top of the page.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (document.activeElement === document.body) title.current?.focus({ preventScroll: true })
+  }, [])
   return (
     <div className="mx-auto max-w-[820px] pt-3 pb-16">
       <Breadcrumb mode="mock" current="Results" />
-      <h2 className="mt-6 text-[24px] leading-8 font-semibold tracking-[-0.025em] text-ink-strong">
+      <h2
+        ref={title}
+        tabIndex={-1}
+        className="mt-6 text-[24px] leading-8 font-semibold tracking-[-0.025em] text-ink-strong outline-none"
+      >
         Mock interview results
       </h2>
       <p className="mt-2 text-[13px] text-muted">

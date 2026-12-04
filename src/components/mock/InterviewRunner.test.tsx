@@ -465,6 +465,8 @@ test('the closing assessment opens the results with its first words and is writt
   // The results, already passed, with the assessment as far as it is written.
   const went = within(await screen.findByRole('region', { name: 'How it went' }))
   expect(went.getByRole('status', { name: 'Writing the assessment' })).toHaveTextContent('A steady')
+  // The answer box went with the interview: focus is on the results' title, not lost.
+  expect(screen.getByRole('heading', { name: 'Mock interview results' })).toHaveFocus()
   expect(went.getByText('Passed: this counts as a technical mock passed.')).toBeInTheDocument()
   expect(mockById(m.id)?.done).toBeFalsy()
   write({ text: ' interview.' })
