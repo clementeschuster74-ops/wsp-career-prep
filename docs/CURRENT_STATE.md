@@ -567,6 +567,14 @@ the ignored `.workspace-runtime/`.
   ports and never restarts running services. API latency through the gateway (p50, p95, p99, one at
   a time and in parallel, and bytes per reply): `node scripts/bench-backend.mjs <gateway origin>`,
   against a workspace on spare ports with synthetic data, since it posts usage events.
+- **API time budget**: every non-AI route answers in under 150 ms at p95, one request at a time.
+  `scripts/check-api-speed.mjs` (part of `npm run check`) starts the four services on spare ports
+  with a synthetic Applications feed, a throwaway database and the stand-in AI provider, runs the
+  benchmark with `--budget 150`, and fails the gate when a route is over. Two routes are over and
+  held to their own limits in `scripts/bench-backend.mjs` until fixed: the resume check
+  (`/api/analyze`, about 210 ms: it builds the PDF and reads it back, once) and the Word export
+  (`/api/docx`, about 160 ms). The command center's summary is not in the gate: its time depends on
+  how many events exist.
 - **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
   reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
   Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
