@@ -159,11 +159,52 @@ html:not(:has(> body[data-app-section='crm'])) {
 /* Touch keyboards zoom into fields under 16px, so touch keeps 16px field text, and every control the
    mouse layout draws at 36px keeps upstream's 44px. */
 @media (pointer: coarse) {
-  :root :is(input:not([type='range']), select, textarea) {
+  :root :where(input):is(input:not([type='range']), select, textarea),
+  :root :where(select):is(input:not([type='range']), select, textarea),
+  :root :where(textarea):is(input:not([type='range']), select, textarea) {
     font-size: max(16px, 1em);
   }
   :root
-    :is(
+    :where(button):is(
+      :is(.add-bullet-controls, .add-row) > button,
+      #panel-score
+        :is(
+          #review-with-ai,
+          #review-assess,
+          .check-actions button,
+          .review-detail-tabs button,
+          .ats-read > summary
+        ),
+      .design-segments button
+    ),
+  :root
+    :where(#review-with-ai):is(
+      :is(.add-bullet-controls, .add-row) > button,
+      #panel-score
+        :is(
+          #review-with-ai,
+          #review-assess,
+          .check-actions button,
+          .review-detail-tabs button,
+          .ats-read > summary
+        ),
+      .design-segments button
+    ),
+  :root
+    :where(#review-assess):is(
+      :is(.add-bullet-controls, .add-row) > button,
+      #panel-score
+        :is(
+          #review-with-ai,
+          #review-assess,
+          .check-actions button,
+          .review-detail-tabs button,
+          .ats-read > summary
+        ),
+      .design-segments button
+    ),
+  :root
+    :where(summary):is(
       :is(.add-bullet-controls, .add-row) > button,
       #panel-score
         :is(
@@ -214,11 +255,17 @@ body {
 :root .coach-composer-actions {
   gap: 8px;
 }
-:root .coach-composer :is(#coach-send, #coach-mic, #coach-permission, #coach-live):not([hidden]) {
+:root .coach-composer #coach-send:not([hidden]),
+:root .coach-composer #coach-mic:not([hidden]),
+:root .coach-composer #coach-permission:not([hidden]),
+:root .coach-composer #coach-live:not([hidden]) {
   display: grid;
   place-items: center;
 }
-:root .coach-composer :is(#coach-send, #coach-mic, #coach-permission, #coach-live) {
+:root .coach-composer #coach-send,
+:root .coach-composer #coach-mic,
+:root .coach-composer #coach-permission,
+:root .coach-composer #coach-live {
   position: relative;
   width: 36px;
   min-width: 36px;
@@ -227,13 +274,18 @@ body {
   padding: 0;
   border-radius: 50%;
 }
-:root .coach-composer :is(#coach-send, #coach-mic, #coach-permission, #coach-live)::after {
+:root .coach-composer #coach-send::after,
+:root .coach-composer #coach-mic::after,
+:root .coach-composer #coach-permission::after,
+:root .coach-composer #coach-live::after {
   content: '';
   position: absolute;
   inset: -4px;
 }
 /* Measured from inside the 1px border these three have, so one more to reach 44px. */
-:root .coach-composer :is(#coach-send, #coach-mic, #coach-live)::after {
+:root .coach-composer #coach-send::after,
+:root .coach-composer #coach-mic::after,
+:root .coach-composer #coach-live::after {
   inset: -5px;
 }
 :root .coach-composer #coach-send {
@@ -270,7 +322,8 @@ body {
   filter: brightness(0) invert(0.96);
 }
 /* Chat lists fade out over their own padding instead of slicing a line of text at an invisible edge. */
-:root :is(#coach-messages, #docs-messages) {
+:root #coach-messages,
+:root #docs-messages {
   --fade-top: 20px;
   --fade-bottom: 20px;
   mask-image: linear-gradient(
@@ -442,7 +495,16 @@ body {
 }
 /* While typing, the composer's hairline steps up to Control Border (a 3:1 change, not the focus
    ring); its buttons keep the ring for keyboard focus. */
-:root :is(.coach-composer, #docs-coach-form, .new-resume-composer):focus-within {
+:root
+  :where(.coach-composer):is(.coach-composer, #docs-coach-form, .new-resume-composer):focus-within,
+:root
+  :where(#docs-coach-form):is(.coach-composer, #docs-coach-form, .new-resume-composer):focus-within,
+:root
+  :where(.new-resume-composer):is(
+    .coach-composer,
+    #docs-coach-form,
+    .new-resume-composer
+  ):focus-within {
   border-color: var(--color-control-border);
 }
 :root .coach-composer #coach-input,
@@ -455,7 +517,19 @@ body {
   font-size: 16px;
   line-height: 24px;
 }
-:root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
+:root
+  .copilot-dialog
+  :where(#copilot-instruction):is(
+    #copilot-instruction,
+    #copilot-evidence,
+    .proposal-refine textarea
+  ),
+:root
+  .copilot-dialog
+  :where(#copilot-evidence):is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
+:root
+  .copilot-dialog
+  :where(textarea):is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
 :root #fit-detail {
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -463,7 +537,25 @@ body {
 }
 :root
   .copilot-dialog
-  :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea):focus-visible,
+  :where(#copilot-instruction):is(
+    #copilot-instruction,
+    #copilot-evidence,
+    .proposal-refine textarea
+  ):focus-visible,
+:root
+  .copilot-dialog
+  :where(#copilot-evidence):is(
+    #copilot-instruction,
+    #copilot-evidence,
+    .proposal-refine textarea
+  ):focus-visible,
+:root
+  .copilot-dialog
+  :where(textarea):is(
+    #copilot-instruction,
+    #copilot-evidence,
+    .proposal-refine textarea
+  ):focus-visible,
 :root #fit-detail:focus-visible {
   border-color: var(--color-border);
   outline: 2px solid var(--color-muted-foreground);
@@ -474,7 +566,23 @@ body {
   :root .coach-composer #coach-input,
   :root #docs-coach-input,
   :root .new-resume-composer textarea,
-  :root .copilot-dialog :is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
+  :root
+    .copilot-dialog
+    :where(#copilot-instruction):is(
+      #copilot-instruction,
+      #copilot-evidence,
+      .proposal-refine textarea
+    ),
+  :root
+    .copilot-dialog
+    :where(#copilot-evidence):is(
+      #copilot-instruction,
+      #copilot-evidence,
+      .proposal-refine textarea
+    ),
+  :root
+    .copilot-dialog
+    :where(textarea):is(#copilot-instruction, #copilot-evidence, .proposal-refine textarea),
   :root #fit-detail {
     font-size: 16px;
   }
@@ -782,10 +890,12 @@ body {
 }
 /* New and Paste are 40px to see and 44px to tap, the search 36px to see and 44px to tap (its label
    reaches 4px above and below; the field and its icon stay on top). */
-:root :is(#resume-library-new, #resume-library-dropzone) {
+:root #resume-library-new,
+:root #resume-library-dropzone {
   position: relative;
 }
-:root :is(#resume-library-new, #resume-library-dropzone)::after {
+:root #resume-library-new::after,
+:root #resume-library-dropzone::after {
   content: '';
   position: absolute;
   inset: -3px 0;
@@ -847,7 +957,8 @@ body {
 :root .resume-library-card-open:focus-visible {
   outline: none;
 }
-:is(.resume-library-card-open, .resume-library-thumbnail-frame) {
+.resume-library-card-open,
+.resume-library-thumbnail-frame {
   border-radius: 15px 15px 0 0;
 }
 /* The top of the page, 16px in from the top and sides and cut flush by the bottom edge. A page off
@@ -870,7 +981,8 @@ body {
   border-radius: 2px;
 }
 /* Default and the cached Resume score: Surface pills on a hairline over the thumbnail's corners. */
-:root :is(.library-default, .library-score) {
+:root .library-default,
+:root .library-score {
   position: absolute;
   top: 12px;
   z-index: 1;
@@ -936,7 +1048,9 @@ body {
   font-weight: 600;
   line-height: 1.4;
 }
-:root .resume-library-card-copy :is(.library-target, .library-card-meta, .library-edited) {
+:root .resume-library-card-copy .library-target,
+:root .resume-library-card-copy .library-card-meta,
+:root .resume-library-card-copy .library-edited {
   display: flex;
   overflow: visible;
   -webkit-line-clamp: unset;
@@ -1148,10 +1262,16 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
 .paper-stage {
   background: var(--color-preview);
 }
-:root[data-wsp-theme='dark'] :is(.preview-pane, .pane-resizer, #docs-workspace) {
+:root[data-wsp-theme='dark']
+  :where(.preview-pane):is(.preview-pane, .pane-resizer, #docs-workspace),
+:root[data-wsp-theme='dark']
+  :where(.pane-resizer):is(.preview-pane, .pane-resizer, #docs-workspace),
+:root[data-wsp-theme='dark']
+  :where(#docs-workspace):is(.preview-pane, .pane-resizer, #docs-workspace) {
   --color-preview: var(--color-page);
 }
-:root :is(.editor-pane, .inspector) {
+:root .editor-pane,
+:root .inspector {
   border-inline: 0;
 }
 .pane-resizer {
@@ -1171,12 +1291,14 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
   transition: none;
 }
 /* Pair message ink with its theme surface, including full-document Coach. */
-:root :is(.coach-message.user, .docs-message.is-user) {
+:root .coach-message.user,
+:root .docs-message.is-user {
   background: var(--color-surface-subordinate);
   color: var(--color-foreground);
 }
 /* Dark Row Tint barely parts from the Surface panel, so the student's bubble steps up to Tab. */
-:root[data-wsp-theme='dark'] :is(.coach-message.user, .docs-message.is-user) {
+:root[data-wsp-theme='dark'] .coach-message.user,
+:root[data-wsp-theme='dark'] .docs-message.is-user {
   background: var(--color-tab);
 }
 @media screen and (min-width: 901px) {
@@ -1215,13 +1337,15 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
 :root .preview-score {
   border-radius: 9999px;
 }
-:root :is(#preview-refine, #preview-fit-margin) {
+:root #preview-refine,
+:root #preview-fit-margin {
   position: relative;
   height: 36px;
   min-height: 36px;
   padding-block: 0;
 }
-:root :is(#preview-refine, #preview-fit-margin)::after {
+:root #preview-refine::after,
+:root #preview-fit-margin::after {
   content: '';
   position: absolute;
   inset: -4px 0;
@@ -1283,7 +1407,8 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
 /* Phones, where Preview is a whole tab: 16px each side, and the page carries a hairline. Dark puts
    the stage on the panels' Surface; light keeps its grey canvas so white paper still reads as paper. */
 @media (max-width: 700px) {
-  :root[data-wsp-theme='dark'] :is(.preview-pane, .paper-stage) {
+  :root[data-wsp-theme='dark'] .preview-pane,
+  :root[data-wsp-theme='dark'] .paper-stage {
     background: var(--color-surface);
   }
   :root .preview-pane {
@@ -1372,14 +1497,10 @@ button.primary:is(:hover, :active, [aria-expanded='true']):not(:disabled) {
 /* SuperDoc's More menu mounts on <body>, outside #docs-toolbar, so each toolbar rule names it too:
    44px touch targets (docs-workspace.css gives the row its own), 16px icons, which it leaves without
    a height there, and a font-size box wide enough for its value. */
-body
-  .superdoc-toolbar-overflow
-  :is(
-    .sd-toolbar-button,
-    .sd-toolbar-button__main,
-    .sd-toolbar-button__caret,
-    .sd-font-combobox__caret
-  ) {
+body .superdoc-toolbar-overflow .sd-toolbar-button,
+body .superdoc-toolbar-overflow .sd-toolbar-button__main,
+body .superdoc-toolbar-overflow .sd-toolbar-button__caret,
+body .superdoc-toolbar-overflow .sd-font-combobox__caret {
   min-width: 44px;
   min-height: 44px;
 }
@@ -1394,16 +1515,14 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   width: 88px !important;
 }
 @media (pointer: fine) {
-  :is(#docs-toolbar, .superdoc-toolbar-overflow) {
+  :where(#docs-toolbar):is(#docs-toolbar, .superdoc-toolbar-overflow),
+  :where(.superdoc-toolbar-overflow):is(#docs-toolbar, .superdoc-toolbar-overflow) {
     --sd-ui-radius: 6px;
   }
-  :is(#docs-toolbar, .superdoc-toolbar-overflow)
-    :is(
-      .sd-toolbar-button,
-      .sd-toolbar-button__main,
-      .sd-toolbar-button__caret,
-      .sd-font-combobox__caret
-    ) {
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-toolbar-button,
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-toolbar-button__main,
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-toolbar-button__caret,
+  :is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-font-combobox__caret {
     min-width: 32px;
     min-height: 32px;
   }
@@ -1417,9 +1536,8 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   :is(#docs-toolbar, .superdoc-toolbar-overflow) [data-item='btn-fontSize'] {
     width: 76px !important;
   }
-  body
-    :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox)
-    :is(.toolbar-dropdown-option, .sd-font-combobox__option) {
+  body :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox) .toolbar-dropdown-option,
+  body :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox) .sd-font-combobox__option {
     min-height: 32px;
   }
 }
@@ -1428,7 +1546,8 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
     padding-inline: 8px;
   }
 }
-:is(#docs-toolbar, .superdoc-toolbar-overflow) :is(.sd-toolbar-button, .sd-button-label) {
+:is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-toolbar-button,
+:is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-button-label {
   font-size: 13px;
 }
 :is(#docs-toolbar, .superdoc-toolbar-overflow) .sd-toolbar-item-ctn.sd-disabled {
@@ -1445,7 +1564,8 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   flex-wrap: wrap;
   border-bottom: 1px solid var(--color-card-border);
 }
-#docs-workspace .docs-actions :is(button, label) {
+#docs-workspace .docs-actions button,
+#docs-workspace .docs-actions label {
   min-height: 36px;
   padding: 0 12px;
   font-size: 13px;
@@ -1473,7 +1593,8 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   accent-color: var(--color-brand);
 }
 @media (pointer: coarse) {
-  #docs-workspace .docs-actions :is(button, label) {
+  #docs-workspace .docs-actions button,
+  #docs-workspace .docs-actions label {
     min-height: 44px;
   }
 }
@@ -1579,7 +1700,33 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   color: var(--button-primary-fg);
 }
 :root[data-wsp-theme='dark']
-  :is(.section-editor-row, .design-group, .header-tools-menu, #clone-dialog[data-coach='true']) {
+  :where(.section-editor-row):is(
+    .section-editor-row,
+    .design-group,
+    .header-tools-menu,
+    #clone-dialog[data-coach='true']
+  ),
+:root[data-wsp-theme='dark']
+  :where(.design-group):is(
+    .section-editor-row,
+    .design-group,
+    .header-tools-menu,
+    #clone-dialog[data-coach='true']
+  ),
+:root[data-wsp-theme='dark']
+  :where(.header-tools-menu):is(
+    .section-editor-row,
+    .design-group,
+    .header-tools-menu,
+    #clone-dialog[data-coach='true']
+  ),
+:root[data-wsp-theme='dark']
+  :where(#clone-dialog):is(
+    .section-editor-row,
+    .design-group,
+    .header-tools-menu,
+    #clone-dialog[data-coach='true']
+  ) {
   background: var(--color-surface);
 }
 :root #download-menu .header-menu-action {
@@ -1598,7 +1745,16 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
       0 0 0 0.5px color-mix(in srgb, var(--color-ink-strong) 10%, transparent),
       0 1px 2px rgb(0 0 0 / 30%);
   }
-  :root :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) {
+  :root
+    :where(.workspace-navigation):is(
+      .workspace-navigation,
+      .workspace-bar > .workspace-view-switcher
+    ),
+  :root
+    :where(.workspace-view-switcher):is(
+      .workspace-navigation,
+      .workspace-bar > .workspace-view-switcher
+    ) {
     background: var(--color-row);
     box-shadow: none;
     backdrop-filter: none;
@@ -1675,13 +1831,20 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
     position: absolute;
     inset: -4px 0;
   }
-  :root .workspace-navigation > button > :is(img.figma-icon, .workspace-coach-icon) {
+  :root
+    .workspace-navigation
+    > button
+    > :where(.figma-icon):is(img.figma-icon, .workspace-coach-icon),
+  :root
+    .workspace-navigation
+    > button
+    > :where(.workspace-coach-icon):is(img.figma-icon, .workspace-coach-icon) {
     flex: none;
     width: 18px;
     height: 18px;
   }
   :root
-    :is(
+    :where(button):is(
       .workspace-navigation > button,
       .workspace-bar > .workspace-view-switcher button:not([aria-current='page'])
     ):focus-visible {
@@ -1689,7 +1852,14 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   }
   /* A narrow rail keeps every label whole: the icons go first. */
   @container workspace-tabs (max-width: 335px) {
-    :root .workspace-navigation > button > :is(img.figma-icon, .workspace-coach-icon) {
+    :root
+      .workspace-navigation
+      > button
+      > :where(.figma-icon):is(img.figma-icon, .workspace-coach-icon),
+    :root
+      .workspace-navigation
+      > button
+      > :where(.workspace-coach-icon):is(img.figma-icon, .workspace-coach-icon) {
       display: none;
     }
     :root:root .workspace-navigation > button > span:not(.workspace-coach-icon) {
@@ -1706,7 +1876,19 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
    above and below; icon buttons draw their hover 4px inside); touch keeps upstream's 44px. */
 @media (pointer: fine) and (min-width: 701px) {
   :root
-    :is(
+    :where(#preview-edit):is(
+      .workspace-bar #preview-edit,
+      #toggle-download,
+      :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
+    ),
+  :root
+    :where(#toggle-download):is(
+      .workspace-bar #preview-edit,
+      #toggle-download,
+      :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
+    ),
+  :root
+    :where(button):is(
       .workspace-bar #preview-edit,
       #toggle-download,
       :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
@@ -1717,7 +1899,19 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
     padding-block: 0;
   }
   :root
-    :is(
+    :where(#preview-edit):is(
+      .workspace-bar #preview-edit,
+      #toggle-download,
+      :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
+    )::after,
+  :root
+    :where(#toggle-download):is(
+      .workspace-bar #preview-edit,
+      #toggle-download,
+      :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
+    )::after,
+  :root
+    :where(button):is(
       .workspace-bar #preview-edit,
       #toggle-download,
       :is(.workspace-navigation, .workspace-bar > .workspace-view-switcher) button
@@ -1729,7 +1923,10 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   :root .workspace-navigation {
     min-height: 44px;
   }
-  :root .export-controls :is(.workspace-edit-actions button, #toggle-header-tools) {
+  :root .export-controls :where(button):is(.workspace-edit-actions button, #toggle-header-tools),
+  :root
+    .export-controls
+    :where(#toggle-header-tools):is(.workspace-edit-actions button, #toggle-header-tools) {
     padding: 0;
     border: 4px solid transparent;
     background-clip: padding-box;
@@ -1757,15 +1954,21 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
   > img.figma-icon {
   filter: brightness(0) invert(0.95);
 }
-:root[data-wsp-theme='dark']
-  :is(.paper, .resume-library-thumbnail, .library-preview-paper, .superdoc) {
+:root[data-wsp-theme='dark'] .paper,
+:root[data-wsp-theme='dark'] .resume-library-thumbnail,
+:root[data-wsp-theme='dark'] .library-preview-paper,
+:root[data-wsp-theme='dark'] .superdoc {
   color-scheme: light;
 }
-:root[data-wsp-theme='dark']
-  :is(.resume-library-card, .editor-pane, .inspector-pane, .workspace-bar) {
+:root[data-wsp-theme='dark'] .resume-library-card,
+:root[data-wsp-theme='dark'] .editor-pane,
+:root[data-wsp-theme='dark'] .inspector-pane,
+:root[data-wsp-theme='dark'] .workspace-bar {
   background: var(--color-surface);
 }
-:root[data-wsp-theme='dark'] :is(input, textarea, select) {
+:root[data-wsp-theme='dark'] input,
+:root[data-wsp-theme='dark'] textarea,
+:root[data-wsp-theme='dark'] select {
   caret-color: var(--color-focus);
 }
 ::selection {
@@ -1823,7 +2026,11 @@ summary::marker {
   transform: rotate(180deg);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.editor-disclosure-summary::before, .design-group > summary::after) {
+  :where(.editor-disclosure-summary):is(
+    .editor-disclosure-summary::before,
+    .design-group > summary::after
+  ),
+  :where(summary):is(.editor-disclosure-summary::before, .design-group > summary::after) {
     transition: transform var(--motion-disclosure, 200ms) ease-out;
   }
 }
@@ -1993,7 +2200,8 @@ summary::marker {
    keeps "…" and the chevron on the section row's columns. Upstream boxes a labeled row
    (.detail-editor.draggable) as a white card; :root outranks it in both themes. */
 .entries > .entry-editor.draggable,
-:root :is(.detail-editor.draggable, .detail-editor, .bullet-editor) {
+:root :where(.detail-editor):is(.detail-editor.draggable, .detail-editor, .bullet-editor),
+:root :where(.bullet-editor):is(.detail-editor.draggable, .detail-editor, .bullet-editor) {
   --row-end: var(--card-pad);
   position: relative;
   margin: 0;
@@ -2001,11 +2209,20 @@ summary::marker {
   border-radius: 0;
   background: transparent;
 }
-:root:root .entries > :is(.entry-editor, .detail-editor) {
+:root:root .entries > .entry-editor,
+:root:root .entries > .detail-editor {
   margin-inline: var(--card-pad);
 }
 :root
-  :is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+  :where(.entry-editor):is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+    .entries > :first-child
+  )::before,
+:root
+  :where(.detail-editor):is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+    .entries > :first-child
+  )::before,
+:root
+  :where(.bullet-editor):is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
     .entries > :first-child
   )::before,
 :root
@@ -2021,7 +2238,15 @@ summary::marker {
   pointer-events: none;
 }
 :root
-  :is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+  :where(.entry-editor):is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+    .entries > :first-child
+  )::before,
+:root
+  :where(.detail-editor):is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
+    .entries > :first-child
+  )::before,
+:root
+  :where(.bullet-editor):is(.entries > .entry-editor, .detail-editor, .bullet-editor):not(
     .entries > :first-child
   )::before {
   top: 0;
@@ -2122,7 +2347,8 @@ summary::marker {
 :root .detail-editor > .editor-disclosure > .editor-disclosure-content {
   padding: 4px 0 12px;
 }
-:root .editor-disclosure-content > :is(.bullet-list, .detail-list) {
+:root .editor-disclosure-content > .bullet-list,
+:root .editor-disclosure-content > .detail-list {
   margin: 12px 0 0;
   padding: 0;
   border: 0;
@@ -2131,12 +2357,18 @@ summary::marker {
   .section-editor-row
   > .editor-disclosure
   > .editor-disclosure-content
-  > :is(.add-row, button[data-action='add-detail']) {
+  > :where(.add-row):is(.add-row, button[data-action='add-detail']),
+:root
+  .section-editor-row
+  > .editor-disclosure
+  > .editor-disclosure-content
+  > :where(button):is(.add-row, button[data-action='add-detail']) {
   margin-top: 8px;
   margin-inline-start: calc(var(--title-x) - 10px);
   padding-top: 0;
 }
-:root .add-bullet-controls > :is([data-action='add-bullet'], [data-action='add-transaction']) {
+:root .add-bullet-controls > [data-action='add-bullet'],
+:root .add-bullet-controls > [data-action='add-transaction'] {
   margin-inline-start: -10px;
 }
 /* Add detail has no plus, so its label is what lands on the entry's title edge (its 10px padding
@@ -2168,7 +2400,8 @@ summary::marker {
   }
   /* Role is the long one: it takes the whole row, and Date sits under it in the first column; any
      other field whose value a half row would cut takes the whole row too (embedded.mjs). */
-  :root .field-grid.two > :is(.field:has(> [data-field='role']), .field-wide) {
+  :root .field-grid.two > :where(.field):is(.field:has(> [data-field='role']), .field-wide),
+  :root .field-grid.two > :where(.field-wide):is(.field:has(> [data-field='role']), .field-wide) {
     grid-column: 1 / -1;
   }
 }
@@ -2312,7 +2545,11 @@ summary::marker {
 :root
   [data-selection-node]
   > .item-actions
-  > :is(.section-rename, .item-visibility:not([aria-label^='Show'])) {
+  > :where(.section-rename):is(.section-rename, .item-visibility:not([aria-label^='Show'])),
+:root
+  [data-selection-node]
+  > .item-actions
+  > :where(.item-visibility):is(.section-rename, .item-visibility:not([aria-label^='Show'])) {
   display: none;
 }
 /* "…" (a 44px button around its 36px square) ends 50px from the row's right edge, so its square is
@@ -2321,16 +2558,16 @@ summary::marker {
 :root:root :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor) > .item-actions {
   margin-inline-end: calc(43px - var(--row-end, 0px));
 }
-:root:root
-  :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):not(
-    :has(> .item-actions > .item-visibility[aria-label^='Show'])
-  ) {
+:root:root .section-editor-row:not(:has(> .item-actions > .item-visibility[aria-label^='Show'])),
+:root:root .entry-editor:not(:has(> .item-actions > .item-visibility[aria-label^='Show'])),
+:root:root .detail-editor:not(:has(> .item-actions > .item-visibility[aria-label^='Show'])),
+:root:root .bullet-editor:not(:has(> .item-actions > .item-visibility[aria-label^='Show'])) {
   grid-template-columns: minmax(0, 1fr) calc(87px - var(--row-end, 0px));
 }
-:root:root
-  :is(.section-editor-row, .entry-editor, .detail-editor, .bullet-editor):has(
-    > .item-actions > .item-visibility[aria-label^='Show']
-  ) {
+:root:root .section-editor-row:has(> .item-actions > .item-visibility[aria-label^='Show']),
+:root:root .entry-editor:has(> .item-actions > .item-visibility[aria-label^='Show']),
+:root:root .detail-editor:has(> .item-actions > .item-visibility[aria-label^='Show']),
+:root:root .bullet-editor:has(> .item-actions > .item-visibility[aria-label^='Show']) {
   grid-template-columns: minmax(0, 1fr) calc(131px - var(--row-end, 0px));
 }
 :root:root
@@ -2355,7 +2592,8 @@ summary::marker {
 /* An entry's and a section's add actions (Add bullet, Write with AI, Add transaction experience; Add
    experience, Write with AI; Add detail under a school) share one wrapping row of compact quiet buttons: icon and label in Ink
    Strong, 36px to see and 44px to tap, a Row Tint on hover. Write with AI is not cyan. */
-:root :is(.add-bullet-controls, .add-row) {
+:root .add-bullet-controls,
+:root .add-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2392,7 +2630,11 @@ summary::marker {
   background: var(--color-row);
   color: var(--color-ink-strong);
 }
-:root :is(.add-bullet-controls, .add-row) > button > :is(svg, .workspace-coach-icon) {
+:root :is(.add-bullet-controls, .add-row) > button > :where(svg):is(svg, .workspace-coach-icon),
+:root
+  :is(.add-bullet-controls, .add-row)
+  > button
+  > :where(.workspace-coach-icon):is(svg, .workspace-coach-icon) {
   flex: 0 0 16px;
   width: 16px;
   height: 16px;
@@ -2470,11 +2712,180 @@ summary::marker {
     #workspace-tab-preview,
     #workspace-tab-inspector
   )
-  > :is(img.figma-icon, svg) {
+  > :where(.figma-icon):is(img.figma-icon, svg),
+:root
+  :is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )
+  > :where(svg):is(img.figma-icon, svg) {
   display: none;
 }
 :root
-  :is(
+  :where(.section-rename):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(.item-visibility):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where([data-action='item-options']):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where([data-action='edit-bullet']):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where([data-action='copy-bullet']):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(#undo):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(#redo):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(#toggle-header-tools):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(#preview-edit):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(#toggle-download):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(#workspace-tab-preview):is(
+    .section-rename,
+    .item-visibility,
+    [data-selection-node] > .item-actions > [data-action='item-options'],
+    .bullet-quick-actions > :is([data-action='edit-bullet'], [data-action='copy-bullet']),
+    #undo,
+    #redo,
+    #toggle-header-tools,
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #workspace-tab-preview,
+    #workspace-tab-inspector
+  )::before,
+:root
+  :where(#workspace-tab-inspector):is(
     .section-rename,
     .item-visibility,
     [data-selection-node] > .item-actions > [data-action='item-options'],
@@ -2578,9 +2989,10 @@ summary::marker {
   :root :is(#tab-content, #tab-design) > img {
     display: none;
   }
-  :root
-    .workspace-navigation
-    :is(#tab-content, #tab-design, #workspace-tab-preview, #workspace-tab-inspector)::before {
+  :root .workspace-navigation #tab-content::before,
+  :root .workspace-navigation #tab-design::before,
+  :root .workspace-navigation #workspace-tab-preview::before,
+  :root .workspace-navigation #workspace-tab-inspector::before {
     content: '';
     flex: none;
     width: 22px;
@@ -2665,7 +3077,8 @@ summary::marker {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
-:root :is(.is-dragging, .paper.is-fit-overview .preview-module.is-dragging) {
+:root :where(.is-dragging):is(.is-dragging, .paper.is-fit-overview .preview-module.is-dragging),
+:root :where(.preview-module):is(.is-dragging, .paper.is-fit-overview .preview-module.is-dragging) {
   outline: 0;
 }
 :root #resume-drop-indicator {
@@ -2705,7 +3118,8 @@ summary::marker {
   transform: none;
   rotate: none;
 }
-:is(.design-group select, .design-number) {
+:where(select):is(.design-group select, .design-number),
+:where(.design-number):is(.design-group select, .design-number) {
   border-color: var(--color-control-border);
   background-color: var(--color-surface);
 }
@@ -2777,7 +3191,11 @@ summary::marker {
 /* In a narrow card every setting's label sits over its control (selects and sliders alike), and
    Role style's five options run two to a row so Strikethrough fits whole. */
 @container (max-width: 300px) {
-  :root :is(.design-field:has(> select), .design-field:has(> .design-slider-field)) {
+  :root
+    :where(.design-field):is(
+      .design-field:has(> select),
+      .design-field:has(> .design-slider-field)
+    ) {
     grid-template-columns: minmax(0, 1fr);
   }
   :root:root .design-style-options {
@@ -2790,7 +3208,9 @@ summary::marker {
    no cyan. Four options run in one row when their labels fit, else 2 x 2; six in one row, else 3 x 2;
    Role style's five in one row, else three columns. */
 /* Columns are equal and whole pixels (any leftover pixel stays at the row's end), 8px apart. */
-:root :is(.design-segments, .design-style-options, .design-grouping-options) {
+:root .design-segments,
+:root .design-style-options,
+:root .design-grouping-options {
   --cols: 3;
   display: grid;
   grid-template-columns: repeat(
@@ -2814,7 +3234,8 @@ summary::marker {
   grid-column: auto;
 }
 @container (min-width: 380px) {
-  :root :is(.design-segments-delimiter, .design-segments-bulletStyle) {
+  :root .design-segments-delimiter,
+  :root .design-segments-bulletStyle {
     --cols: 6;
   }
 }
@@ -2893,7 +3314,8 @@ summary::marker {
     outline-offset: 0;
   }
 }
-:root :is(.design-swatch, .design-custom-color) {
+:root .design-swatch,
+:root .design-custom-color {
   position: relative;
   width: var(--swatch-size, 28px);
   min-width: var(--swatch-size, 28px);
@@ -2959,7 +3381,12 @@ summary::marker {
    44px to tap; on touch they keep upstream's 44px. The outer 12px radius draws the visible box with
    the fields' 8px corners. */
 @media (pointer: fine) {
-  :root :is(.preview-zoom select, .design-group select, #panel-score .review-field select) {
+  :root
+    :where(select):is(
+      .preview-zoom select,
+      .design-group select,
+      #panel-score .review-field select
+    ) {
     height: 44px;
     min-height: 44px;
     margin-block: -4px;
@@ -2969,18 +3396,18 @@ summary::marker {
     box-shadow: inset 0 0 0 1px var(--color-control-border);
   }
   :root
-    :is(.preview-zoom select, .design-group select, #panel-score .review-field select):is(
-      :hover,
-      :focus,
-      :open
-    ) {
+    :where(select):is(
+      .preview-zoom select,
+      .design-group select,
+      #panel-score .review-field select
+    ):is(:hover, :focus, :open) {
     border-color: transparent;
   }
   :root .design-group select {
     width: calc(100% + 8px);
     margin: 0 -4px;
   }
-  :root :is(.preview-zoom select, .design-group select):hover {
+  :root :where(select):is(.preview-zoom select, .design-group select):hover {
     box-shadow: inset 0 0 0 1px var(--color-muted);
   }
   :root #panel-score .review-field select {
@@ -3062,7 +3489,534 @@ select:not([multiple]):not([size]),
 /* Titles are 600, never upstream's 650 (its own type scale), so one heading weight runs through the
    app. The size of each title is set where its block is styled. */
 :root
-  :is(
+  :where(strong):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(button):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.action-group-label):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(h3):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.issue-list-heading):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(span):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(legend):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(h2):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.standardize-dropzone-title):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.intake-status):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.template-choice-name):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(h4):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(label):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(dt):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.score-gauge):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.review-score-ring):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.section-title-input):is(
+    .editor-disclosure-summary strong,
+    .inspector-tabs button[aria-selected='true'],
+    .action-group-label,
+    .review-banner h3,
+    .match-line > strong,
+    .match-line h3,
+    .issue-list-heading,
+    .requirement summary span,
+    .coach-tool > legend,
+    .evidence-questions h3,
+    .dialog-shell h2,
+    .library-preview-shell h2,
+    .resume-library-empty strong,
+    .resume-library-drop-overlay strong,
+    .standardize-shell h2,
+    .standardize-dropzone-title,
+    .coach-options-content h2,
+    .intake-status,
+    .template-choice-name,
+    .coach-change-heading h4,
+    .coach-draft-change label,
+    .section-preset-options legend,
+    .section-layout-options legend,
+    .consistency-comparison dt,
+    .score-gauge,
+    .review-score-ring,
+    .section-name-field .section-title-input,
+    .review-report-heading
+  ),
+:root
+  :where(.review-report-heading):is(
     .editor-disclosure-summary strong,
     .inspector-tabs button[aria-selected='true'],
     .action-group-label,
@@ -3094,7 +4048,19 @@ select:not([multiple]):not([size]),
   ) {
   font-weight: 600;
 }
-:root :is(#delete-section-dialog h2, #coach-voice-feedback-title, #selection-refine),
+:root :where(h2):is(#delete-section-dialog h2, #coach-voice-feedback-title, #selection-refine),
+:root
+  :where(#coach-voice-feedback-title):is(
+    #delete-section-dialog h2,
+    #coach-voice-feedback-title,
+    #selection-refine
+  ),
+:root
+  :where(#selection-refine):is(
+    #delete-section-dialog h2,
+    #coach-voice-feedback-title,
+    #selection-refine
+  ),
 #panel-score .issue-list-heading {
   font-weight: 600;
 }
@@ -3144,11 +4110,41 @@ select:not([multiple]):not([size]),
     grid-auto-columns: minmax(104px, 1fr);
   }
 }
-:root .export-controls :is(.workspace-edit-actions button, #toggle-header-tools) {
+:root .export-controls :where(button):is(.workspace-edit-actions button, #toggle-header-tools),
+:root
+  .export-controls
+  :where(#toggle-header-tools):is(.workspace-edit-actions button, #toggle-header-tools) {
   border-radius: 12px;
 }
 /* Text in the bar sizes to whole pixels, so every edge after it lands on a whole pixel too. */
-:root :is(.workspace-bar #preview-edit, #toggle-download, #save-state, .preview-score) {
+:root
+  :where(#preview-edit):is(
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #save-state,
+    .preview-score
+  ),
+:root
+  :where(#toggle-download):is(
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #save-state,
+    .preview-score
+  ),
+:root
+  :where(#save-state):is(
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #save-state,
+    .preview-score
+  ),
+:root
+  :where(.preview-score):is(
+    .workspace-bar #preview-edit,
+    #toggle-download,
+    #save-state,
+    .preview-score
+  ) {
   width: calc-size(auto, round(up, size, 1px));
 }
 /* Short landscape windows: one bar row (the resume title truncates) and an icon-only Download (as on
@@ -3228,13 +4224,15 @@ select:not([multiple]):not([size]),
 }
 button.secondary,
 .tailor-posting-link,
-:is(button.secondary, .tailor-posting-link):hover:not(:disabled) {
+:where(.secondary):is(button.secondary, .tailor-posting-link):hover:not(:disabled),
+:where(.tailor-posting-link):is(button.secondary, .tailor-posting-link):hover:not(:disabled) {
   border-color: var(--color-card-border-hover);
 }
 :is(.tailor-job-filters, .tailor-target-fields) label {
   color: var(--color-muted-foreground);
 }
-#clone-dialog :is(.tailor-footer, .tailor-job-row) {
+#clone-dialog .tailor-footer,
+#clone-dialog .tailor-job-row {
   border-color: var(--color-divider);
 }
 #clone-state[data-state='error'] {
@@ -3431,7 +4429,8 @@ button.secondary,
   padding-inline: 16px;
 }
 @media (max-width: 700px) {
-  :root :is(.coach-header, .coach-composer-dock) {
+  :root .coach-header,
+  :root .coach-composer-dock {
     padding-inline: 12px;
   }
 }
@@ -3471,7 +4470,8 @@ button.secondary,
   font-size: 14px;
   line-height: 22px;
 }
-:root .coach-rich-text :where(ol, ul) {
+:root .coach-rich-text :where(ol):where(ol, ul),
+:root .coach-rich-text :where(ul):where(ol, ul) {
   padding-inline-start: 20px;
 }
 :root .coach-rich-text li {
@@ -3480,7 +4480,8 @@ button.secondary,
 :root .coach-rich-text strong {
   font-weight: 600;
 }
-:root .coach-rich-text :is(h2, h3) {
+:root .coach-rich-text h2,
+:root .coach-rich-text h3 {
   margin-block: 16px 8px;
   color: var(--color-ink-strong);
   font-size: 15px;
@@ -3538,7 +4539,9 @@ button.secondary,
 :root .coach-draft > p {
   margin: 4px 0 8px;
 }
-:root .coach-draft-change :is(p, .coach-draft-text, ul),
+:root .coach-draft-change :where(p):is(p, .coach-draft-text, ul),
+:root .coach-draft-change :where(.coach-draft-text):is(p, .coach-draft-text, ul),
+:root .coach-draft-change :where(ul):is(p, .coach-draft-text, ul),
 :root .coach-field-comparison dd {
   font-size: 14px;
   line-height: 22px;
@@ -3562,13 +4565,21 @@ button.secondary,
   color: var(--color-ink-strong);
   font-size: 14px;
 }
-:root :is(.coach-applied-comparison > summary, .coach-draft-change details > summary)::after,
+:root
+  :where(summary):is(
+    .coach-applied-comparison > summary,
+    .coach-draft-change details > summary
+  )::after,
 :root .coach-applied-actions > [data-undo-coach]::after {
   content: '';
   position: absolute;
   inset: -4px 0;
 }
-:root :is(.coach-applied-comparison > summary, .coach-draft-change details > summary):hover,
+:root
+  :where(summary):is(
+    .coach-applied-comparison > summary,
+    .coach-draft-change details > summary
+  ):hover,
 :root .coach-applied-actions > [data-undo-coach]:hover:not(:disabled) {
   background: none;
   color: var(--color-ink-strong);
@@ -3742,7 +4753,8 @@ button.secondary,
 #panel-score #review-score-note:is([hidden], :empty) {
   display: none;
 }
-#panel-score :is(#review-with-ai, #review-assess) {
+#panel-score #review-with-ai,
+#panel-score #review-assess {
   position: relative;
   width: 100%;
   min-height: 44px;
@@ -3769,7 +4781,9 @@ button.secondary,
 #panel-score #review-with-ai {
   margin-top: 0;
 }
-#panel-score :is(#review-score-caption, #review-assess-help, #review-fix-help) {
+#panel-score #review-score-caption,
+#panel-score #review-assess-help,
+#panel-score #review-fix-help {
   margin: 0;
   color: var(--color-muted);
   font-size: 13px;
@@ -3816,7 +4830,8 @@ button.secondary,
   font-size: 13px;
   font-weight: 400;
 }
-#panel-score :is(.review-field[hidden], [data-score-view='job'] .review-field) {
+#panel-score
+  :where(.review-field):is(.review-field[hidden], [data-score-view='job'] .review-field) {
   display: none;
 }
 #panel-score .review-field select {
@@ -3934,7 +4949,28 @@ button.secondary,
   }
 }
 #panel-score[data-score-view='job']
-  :is(.review-fix-action, .review-detail-tabs, #issue-list, #panel-consistency) {
+  :where(.review-fix-action):is(
+    .review-fix-action,
+    .review-detail-tabs,
+    #issue-list,
+    #panel-consistency
+  ),
+#panel-score[data-score-view='job']
+  :where(.review-detail-tabs):is(
+    .review-fix-action,
+    .review-detail-tabs,
+    #issue-list,
+    #panel-consistency
+  ),
+#panel-score[data-score-view='job']
+  :where(#issue-list):is(.review-fix-action, .review-detail-tabs, #issue-list, #panel-consistency),
+#panel-score[data-score-view='job']
+  :where(#panel-consistency):is(
+    .review-fix-action,
+    .review-detail-tabs,
+    #issue-list,
+    #panel-consistency
+  ) {
   display: none;
 }
 #panel-score:not([data-score-view='job']) #panel-job {
@@ -3958,7 +4994,8 @@ button.secondary,
 #panel-score #panel-job label[hidden] {
   display: none;
 }
-#panel-score #panel-job :is(input, select) {
+#panel-score #panel-job input,
+#panel-score #panel-job select {
   width: 100%;
   height: 40px;
   min-height: 40px;
@@ -4203,7 +5240,8 @@ button.secondary,
   margin: 0;
   overflow-wrap: anywhere;
 }
-#panel-score :is(.check-detail > summary, p.check-title) {
+#panel-score :where(summary):is(.check-detail > summary, p.check-title),
+#panel-score :where(.check-title):is(.check-detail > summary, p.check-title) {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -4420,7 +5458,8 @@ button.secondary,
 }
 /* Count badges: a 20px amber pill (12px/600) on the Checks tab and the Next button; a clean step's
    tab shows a 16px green check instead. */
-#panel-score :is(.review-tab-count, .check-step-count) {
+#panel-score .review-tab-count,
+#panel-score .check-step-count {
   display: inline-grid;
   place-items: center;
   min-width: 20px;
@@ -4502,7 +5541,8 @@ button.secondary,
 #panel-score .check-step-button > span:not(.check-step-count) {
   min-width: 0;
 }
-#panel-score .check-step-button > :is(.check-step-count, svg) {
+#panel-score .check-step-button > :where(.check-step-count):is(.check-step-count, svg),
+#panel-score .check-step-button > :where(svg):is(.check-step-count, svg) {
   flex: none;
 }
 #panel-score .check-step-button > .check-step-count {
@@ -4560,7 +5600,8 @@ button.secondary,
 }
 /* Whole page's two blocks (Across your resume, AI assessment): each opens on a hairline with its
    15px/600 heading; their findings use the same rows. */
-#panel-score :is(#panel-consistency, #review-ai) {
+#panel-score #panel-consistency,
+#panel-score #review-ai {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--color-divider);
@@ -4724,7 +5765,205 @@ button.secondary,
 }
 /* 13px text in the panel sits on 20px lines; the AI block's notes are 13px like the rest. */
 #panel-score
-  :is(
+  :where(.review-field):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(select):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(#review-assess-help):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(#review-fix-help):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(summary):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(button):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(p):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(.ats-note):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(ul):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(.check-group-count):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(#review-ai-status):is(
+    .review-field,
+    .review-field select,
+    #review-assess-help,
+    #review-fix-help,
+    .score-footer summary,
+    .score-footer > button,
+    .score-rubric p,
+    .review-score-parts .ats-read .ats-note,
+    .ats-note,
+    .check-group > ul,
+    .check-group-count,
+    #review-ai-status,
+    .consistency-coverage > summary,
+    .consistency-coverage p,
+    .review-score-parts .ats-points > span
+  ),
+#panel-score
+  :where(span):is(
     .review-field,
     .review-field select,
     #review-assess-help,
@@ -4743,7 +5982,7 @@ button.secondary,
   ) {
   line-height: 20px;
 }
-#panel-score :is(.ats-note, .ats-section > .ats-note) {
+#panel-score :where(.ats-note):is(.ats-note, .ats-section > .ats-note) {
   font-size: 13px;
 }
 /* About these assessments and Check again: quiet 13px; the scroll area keeps the panel's 16px sides. */
@@ -4949,7 +6188,9 @@ button.secondary,
 #crm-workspace[data-phone] {
   padding: 24px 12px 0;
 }
-#crm-workspace > :is(.networking-header, .crm-topbar, .crm-scroll) {
+#crm-workspace > .networking-header,
+#crm-workspace > .crm-topbar,
+#crm-workspace > .crm-scroll {
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
@@ -5145,7 +6386,8 @@ button.secondary,
 }
 
 /* Toolbar: search, filter and sort in one wrapping row, then the count; the list follows. */
-#crm-workspace :is(.crm-heading-row, .crm-heading-title) {
+#crm-workspace .crm-heading-row,
+#crm-workspace .crm-heading-title {
   display: contents;
 }
 #crm-workspace .crm-notice {
@@ -5241,13 +6483,15 @@ button.secondary,
   cursor: pointer;
 }
 /* Filter and sort: a 38px box (the label's ::before) around a 44px-tall transparent select. */
-#crm-workspace :is(.crm-filter, .crm-sort) {
+#crm-workspace .crm-filter,
+#crm-workspace .crm-sort {
   position: relative;
   display: flex;
   flex: 0 1 auto;
   min-width: 0;
 }
-#crm-workspace :is(.crm-filter, .crm-sort)::before {
+#crm-workspace .crm-filter::before,
+#crm-workspace .crm-sort::before {
   content: '';
   position: absolute;
   inset: 3px 0;
@@ -5256,7 +6500,8 @@ button.secondary,
   background: var(--color-surface);
   pointer-events: none;
 }
-#crm-workspace :is(.crm-filter, .crm-sort):has(select:focus-visible)::before {
+#crm-workspace .crm-filter:has(select:focus-visible)::before,
+#crm-workspace .crm-sort:has(select:focus-visible)::before {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
@@ -5330,7 +6575,8 @@ button.secondary,
   overflow: visible;
   border-radius: 0;
 }
-#crm-workspace :is(.crm-list-head, .crm-avatar) {
+#crm-workspace .crm-list-head,
+#crm-workspace .crm-avatar {
   display: none;
 }
 #crm-workspace .crm-record-list {
@@ -5367,7 +6613,12 @@ button.secondary,
 #crm-workspace .crm-record.is-selected {
   background: var(--color-tab);
 }
-#crm-workspace .crm-record :is(.crm-record-identity, .crm-record-identity > span:last-child) {
+#crm-workspace
+  .crm-record
+  :where(.crm-record-identity):is(.crm-record-identity, .crm-record-identity > span:last-child),
+#crm-workspace
+  .crm-record
+  :where(span):is(.crm-record-identity, .crm-record-identity > span:last-child) {
   display: contents;
 }
 #crm-workspace .crm-record strong {
@@ -5381,7 +6632,8 @@ button.secondary,
 #crm-workspace .crm-record small:empty {
   display: none;
 }
-#crm-workspace .crm-record :is(small, .crm-record-meta) {
+#crm-workspace .crm-record :where(small):is(small, .crm-record-meta),
+#crm-workspace .crm-record :where(.crm-record-meta):is(small, .crm-record-meta) {
   min-width: 0;
   margin: 0;
   color: var(--color-muted);
@@ -5450,7 +6702,33 @@ button.secondary,
   flex-direction: column;
 }
 #crm-workspace:has(.crm-results.is-empty)
-  :is(.crm-scroll, .crm-collection, .crm-columns:not(.has-detail), .crm-results.is-empty) {
+  :where(.crm-scroll):is(
+    .crm-scroll,
+    .crm-collection,
+    .crm-columns:not(.has-detail),
+    .crm-results.is-empty
+  ),
+#crm-workspace:has(.crm-results.is-empty)
+  :where(.crm-collection):is(
+    .crm-scroll,
+    .crm-collection,
+    .crm-columns:not(.has-detail),
+    .crm-results.is-empty
+  ),
+#crm-workspace:has(.crm-results.is-empty)
+  :where(.crm-columns):is(
+    .crm-scroll,
+    .crm-collection,
+    .crm-columns:not(.has-detail),
+    .crm-results.is-empty
+  ),
+#crm-workspace:has(.crm-results.is-empty)
+  :where(.crm-results):is(
+    .crm-scroll,
+    .crm-collection,
+    .crm-columns:not(.has-detail),
+    .crm-results.is-empty
+  ) {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -5507,7 +6785,8 @@ button.secondary,
   display: none;
 }
 /* Both pills one size, as Questions' empty states (over the general button rules below) */
-#crm-workspace .crm-empty-actions > :is(button.primary, button.secondary) {
+#crm-workspace .crm-empty-actions > button.primary,
+#crm-workspace .crm-empty-actions > button.secondary {
   flex: none;
   min-height: 40px;
   padding: 0 20px;
@@ -5548,7 +6827,9 @@ button.secondary,
 
 /* Buttons: Ink Strong primary, Surface secondary, transparent quiet; full pills (DESIGN.md), a 44px
    hit area. The dialog's icon-only close keeps its 8px square. */
-#crm-workspace :is(button.primary, button.secondary, button.quiet) {
+#crm-workspace button.primary,
+#crm-workspace button.secondary,
+#crm-workspace button.quiet {
   position: relative;
   min-height: 36px;
   padding: 0 14px;
@@ -5560,7 +6841,9 @@ button.secondary,
   font-weight: 500;
   line-height: 1.3;
 }
-#crm-workspace :is(button.primary, button.secondary, button.quiet)::after {
+#crm-workspace button.primary::after,
+#crm-workspace button.secondary::after,
+#crm-workspace button.quiet::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -5574,12 +6857,16 @@ button.secondary,
   background: var(--color-row);
   color: var(--color-ink-strong);
 }
-#crm-workspace :is(button.secondary, .crm-detail-header > div > button) {
+#crm-workspace :where(.secondary):is(button.secondary, .crm-detail-header > div > button),
+#crm-workspace :where(button):is(button.secondary, .crm-detail-header > div > button) {
   border-color: var(--color-card-border-hover);
   background: var(--color-surface);
   color: var(--color-ink);
 }
-#crm-workspace :is(button.secondary, .crm-detail-header > div > button):hover:not(:disabled) {
+#crm-workspace
+  :where(.secondary):is(button.secondary, .crm-detail-header > div > button):hover:not(:disabled),
+#crm-workspace
+  :where(button):is(button.secondary, .crm-detail-header > div > button):hover:not(:disabled) {
   border-color: var(--color-card-border-hover);
   background: var(--color-row);
   color: var(--color-ink-strong);
@@ -5597,7 +6884,9 @@ button.secondary,
   background: var(--color-ink);
   color: var(--color-on-ink);
 }
-#crm-workspace :is(button.primary, button.secondary, button.quiet):disabled {
+#crm-workspace button.primary:disabled,
+#crm-workspace button.secondary:disabled,
+#crm-workspace button.quiet:disabled {
   border-color: var(--color-card-border);
   background: var(--color-row);
   color: var(--color-muted);
@@ -5690,7 +6979,8 @@ button.secondary,
 #crm-workspace .crm-detail-section {
   margin-top: 20px;
 }
-#crm-workspace .crm-detail-section > :is(header, h4) {
+#crm-workspace .crm-detail-section > header,
+#crm-workspace .crm-detail-section > h4 {
   display: flex;
   align-items: center;
   min-height: 36px;
@@ -5706,17 +6996,21 @@ button.secondary,
 #crm-workspace .crm-detail-body p {
   margin: 12px 0 0;
 }
-#crm-workspace :is(.crm-note, .crm-timeline p) {
+#crm-workspace :where(.crm-note):is(.crm-note, .crm-timeline p),
+#crm-workspace :where(p):is(.crm-note, .crm-timeline p) {
   color: var(--color-ink);
   font-size: 14px;
   line-height: 1.55;
 }
-#crm-workspace :is(.crm-secondary, .crm-form-hint, .crm-data-section p) {
+#crm-workspace :where(.crm-secondary):is(.crm-secondary, .crm-form-hint, .crm-data-section p),
+#crm-workspace :where(.crm-form-hint):is(.crm-secondary, .crm-form-hint, .crm-data-section p),
+#crm-workspace :where(p):is(.crm-secondary, .crm-form-hint, .crm-data-section p) {
   color: var(--color-muted);
   font-size: 13px;
   line-height: 1.5;
 }
-#crm-workspace :is(.crm-task, .crm-timeline li) {
+#crm-workspace :where(.crm-task):is(.crm-task, .crm-timeline li),
+#crm-workspace :where(li):is(.crm-task, .crm-timeline li) {
   padding: 12px 0;
   border-bottom: 1px solid var(--color-card-border);
   border-radius: 0;
@@ -5730,7 +7024,9 @@ button.secondary,
   font-size: 14px;
   font-weight: 500;
 }
-#crm-workspace :is(.crm-task small, .crm-timeline time, .crm-firm-contact > span) {
+#crm-workspace :where(small):is(.crm-task small, .crm-timeline time, .crm-firm-contact > span),
+#crm-workspace :where(time):is(.crm-task small, .crm-timeline time, .crm-firm-contact > span),
+#crm-workspace :where(span):is(.crm-task small, .crm-timeline time, .crm-firm-contact > span) {
   color: var(--color-muted);
   font-size: 13px;
 }
@@ -5810,7 +7106,8 @@ button.secondary,
   border-top: 1px solid var(--color-card-border);
   background: var(--color-surface);
 }
-#crm-workspace .crm-dialog :is(label, .crm-file-label) {
+#crm-workspace .crm-dialog :where(label):is(label, .crm-file-label),
+#crm-workspace .crm-dialog :where(.crm-file-label):is(label, .crm-file-label) {
   color: var(--color-ink-strong);
   font-size: 13px;
   font-weight: 600;
@@ -5818,7 +7115,15 @@ button.secondary,
 #crm-workspace .crm-form-grid label {
   gap: 6px;
 }
-#crm-workspace .crm-dialog :is(input:not([type='checkbox'], [type='file']), select, textarea) {
+#crm-workspace
+  .crm-dialog
+  :where(input):is(input:not([type='checkbox'], [type='file']), select, textarea),
+#crm-workspace
+  .crm-dialog
+  :where(select):is(input:not([type='checkbox'], [type='file']), select, textarea),
+#crm-workspace
+  .crm-dialog
+  :where(textarea):is(input:not([type='checkbox'], [type='file']), select, textarea) {
   border: 1px solid var(--color-control-border);
   border-radius: 8px;
   background-color: var(--color-surface);
@@ -5892,17 +7197,22 @@ button.secondary,
 /* Touch and phone sizing: 44px controls and 16px field text. Phone layout follows the window
    (data-phone, set by embedded.mjs), so a narrow iframe beside the sidebar stays desktop. */
 @media (pointer: coarse) {
-  #crm-workspace
-    :is(button.primary, button.secondary, button.quiet):not(.icon-button, .crm-utilities > *) {
+  #crm-workspace button.primary:not(.icon-button, .crm-utilities > *),
+  #crm-workspace button.secondary:not(.icon-button, .crm-utilities > *),
+  #crm-workspace button.quiet:not(.icon-button, .crm-utilities > *) {
     min-height: 44px;
   }
   #crm-workspace .crm-search {
     height: 44px;
   }
-  #crm-workspace :is(.crm-filter, .crm-sort)::before {
+  #crm-workspace .crm-filter::before,
+  #crm-workspace .crm-sort::before {
     inset: 0;
   }
-  #crm-workspace :is(#crm-search, .crm-dialog :is(input, select, textarea)) {
+  #crm-workspace :where(#crm-search):is(#crm-search, .crm-dialog :is(input, select, textarea)),
+  #crm-workspace :where(input):is(#crm-search, .crm-dialog :is(input, select, textarea)),
+  #crm-workspace :where(select):is(#crm-search, .crm-dialog :is(input, select, textarea)),
+  #crm-workspace :where(textarea):is(#crm-search, .crm-dialog :is(input, select, textarea)) {
     font-size: 16px;
   }
   #crm-workspace select option {
@@ -5914,8 +7224,9 @@ button.secondary,
     min-height: 44px;
   }
 }
-#crm-workspace[data-phone]
-  :is(button.primary, button.secondary, button.quiet):not(.icon-button, .crm-utilities > *) {
+#crm-workspace[data-phone] button.primary:not(.icon-button, .crm-utilities > *),
+#crm-workspace[data-phone] button.secondary:not(.icon-button, .crm-utilities > *),
+#crm-workspace[data-phone] button.quiet:not(.icon-button, .crm-utilities > *) {
   min-height: 44px;
 }
 #crm-workspace[data-phone] .crm-search {
@@ -5923,10 +7234,16 @@ button.secondary,
   max-width: none;
   height: 44px;
 }
-#crm-workspace[data-phone] :is(.crm-filter, .crm-sort)::before {
+#crm-workspace[data-phone] .crm-filter::before,
+#crm-workspace[data-phone] .crm-sort::before {
   inset: 0;
 }
-#crm-workspace[data-phone] :is(#crm-search, .crm-dialog :is(input, select, textarea)) {
+#crm-workspace[data-phone]
+  :where(#crm-search):is(#crm-search, .crm-dialog :is(input, select, textarea)),
+#crm-workspace[data-phone] :where(input):is(#crm-search, .crm-dialog :is(input, select, textarea)),
+#crm-workspace[data-phone] :where(select):is(#crm-search, .crm-dialog :is(input, select, textarea)),
+#crm-workspace[data-phone]
+  :where(textarea):is(#crm-search, .crm-dialog :is(input, select, textarea)) {
   font-size: 16px;
 }
 #crm-workspace[data-phone] select option {
@@ -5937,7 +7254,8 @@ button.secondary,
   align-items: center;
   min-height: 44px;
 }
-#crm-workspace[data-phone] :is(.crm-filter, .crm-sort) {
+#crm-workspace[data-phone] .crm-filter,
+#crm-workspace[data-phone] .crm-sort {
   flex: 1 1 0;
 }
 #crm-workspace[data-phone] :is(.crm-filter, .crm-sort) select {
@@ -5998,7 +7316,8 @@ button.secondary,
   transition: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #crm-workspace :is(button, a) {
+  #crm-workspace button,
+  #crm-workspace a {
     transition:
       color var(--motion-feedback) var(--motion-ease-out),
       background-color var(--motion-feedback) var(--motion-ease-out),
@@ -6051,7 +7370,16 @@ button.secondary,
 .copilot-dialog .copilot-source > summary::-webkit-details-marker {
   display: none;
 }
-.copilot-dialog :is(.copilot-source > summary, .proposal-list::before, .evidence-questions h3) {
+.copilot-dialog
+  :where(summary):is(.copilot-source > summary, .proposal-list::before, .evidence-questions h3),
+.copilot-dialog
+  :where(.proposal-list):is(
+    .copilot-source > summary,
+    .proposal-list::before,
+    .evidence-questions h3
+  ),
+.copilot-dialog
+  :where(h3):is(.copilot-source > summary, .proposal-list::before, .evidence-questions h3) {
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
@@ -6253,7 +7581,8 @@ button.secondary,
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-:root .preview-refine-tools :is(svg, .workspace-coach-icon) {
+:root .preview-refine-tools :where(svg):is(svg, .workspace-coach-icon),
+:root .preview-refine-tools :where(.workspace-coach-icon):is(svg, .workspace-coach-icon) {
   flex: none;
   width: 18px;
   height: 18px;
@@ -6262,7 +7591,11 @@ button.secondary,
 :root .preview-refine-tools .workspace-coach-icon {
   background: var(--color-icon-muted);
 }
-:root .preview-refine-tools button:hover:not(:disabled) :is(svg, .workspace-coach-icon) {
+:root .preview-refine-tools button:hover:not(:disabled) :where(svg):is(svg, .workspace-coach-icon),
+:root
+  .preview-refine-tools
+  button:hover:not(:disabled)
+  :where(.workspace-coach-icon):is(svg, .workspace-coach-icon) {
   color: var(--color-ink-strong);
 }
 :root .preview-refine-tools button:hover:not(:disabled) .workspace-coach-icon {
@@ -6271,12 +7604,16 @@ button.secondary,
 :root .preview-refine-tools:not([data-fit]) {
   gap: 4px;
 }
-:root .preview-refine-tools :is(#selection-refine, #selection-fit, #selection-open-section) {
+:root .preview-refine-tools #selection-refine,
+:root .preview-refine-tools #selection-fit,
+:root .preview-refine-tools #selection-open-section {
   position: relative;
   gap: 8px;
   font-weight: 500;
 }
-:root .preview-refine-tools :is(#selection-refine, #selection-fit, #selection-open-section)::after {
+:root .preview-refine-tools #selection-refine::after,
+:root .preview-refine-tools #selection-fit::after,
+:root .preview-refine-tools #selection-open-section::after {
   content: '';
   position: absolute;
   inset: -4px 0;
@@ -6304,9 +7641,8 @@ button.secondary,
     }
   }
 }
-:root
-  #preview-pane:has(#preview-refine-tools:not([hidden]))
-  :is(#preview-refine, #preview-fit-margin) {
+:root #preview-pane:has(#preview-refine-tools:not([hidden])) #preview-refine,
+:root #preview-pane:has(#preview-refine-tools:not([hidden])) #preview-fit-margin {
   display: none !important;
 }
 /* The selected section or bullet in the preview reads neutral grey (green means passed, cyan is
@@ -6668,13 +8004,117 @@ button.secondary,
 :root
   :is(button, summary, label, [role='tab'], .check-row, .check-steps)
   svg:not(.review-score-ring svg, .score-gauge svg, .ats-meter, .voice-meter svg, .coach-stop-icon)
-  :is(path, circle, line, polyline, polygon, rect, ellipse):not(.check-dot) {
+  path:not(.check-dot),
+:root
+  :is(button, summary, label, [role='tab'], .check-row, .check-steps)
+  svg:not(.review-score-ring svg, .score-gauge svg, .ats-meter, .voice-meter svg, .coach-stop-icon)
+  circle:not(.check-dot),
+:root
+  :is(button, summary, label, [role='tab'], .check-row, .check-steps)
+  svg:not(.review-score-ring svg, .score-gauge svg, .ats-meter, .voice-meter svg, .coach-stop-icon)
+  line:not(.check-dot),
+:root
+  :is(button, summary, label, [role='tab'], .check-row, .check-steps)
+  svg:not(.review-score-ring svg, .score-gauge svg, .ats-meter, .voice-meter svg, .coach-stop-icon)
+  polyline:not(.check-dot),
+:root
+  :is(button, summary, label, [role='tab'], .check-row, .check-steps)
+  svg:not(.review-score-ring svg, .score-gauge svg, .ats-meter, .voice-meter svg, .coach-stop-icon)
+  polygon:not(.check-dot),
+:root
+  :is(button, summary, label, [role='tab'], .check-row, .check-steps)
+  svg:not(.review-score-ring svg, .score-gauge svg, .ats-meter, .voice-meter svg, .coach-stop-icon)
+  rect:not(.check-dot),
+:root
+  :is(button, summary, label, [role='tab'], .check-row, .check-steps)
+  svg:not(.review-score-ring svg, .score-gauge svg, .ats-meter, .voice-meter svg, .coach-stop-icon)
+  ellipse:not(.check-dot) {
   stroke-width: 1.75;
 }
 /* Ink: muted at rest in menus and on icon-only toolbar, row and composer controls; Ink Strong on
    hover, pressed and chosen. Delete keeps its red. */
 :root
-  :is(
+  :where(.header-menu-action):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(button):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(.coach-toolbar-action):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(#coach-mic):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(#coach-live):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(#coach-permission):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(#sidebar-toggle):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(.library-card-more):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more,
+    .resume-library-search
+  ),
+:root
+  :where(.resume-library-search):is(
     .header-menu-action,
     .item-action-menu button,
     .coach-toolbar-action,
@@ -6686,7 +8126,70 @@ button.secondary,
   --icon-ink: var(--color-icon-muted);
 }
 :root
-  :is(
+  :where(.header-menu-action):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more
+  ):is(:hover, [aria-expanded='true'], [aria-pressed='true'], [open] > *),
+:root
+  :where(button):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more
+  ):is(:hover, [aria-expanded='true'], [aria-pressed='true'], [open] > *),
+:root
+  :where(.coach-toolbar-action):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more
+  ):is(:hover, [aria-expanded='true'], [aria-pressed='true'], [open] > *),
+:root
+  :where(#coach-mic):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more
+  ):is(:hover, [aria-expanded='true'], [aria-pressed='true'], [open] > *),
+:root
+  :where(#coach-live):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more
+  ):is(:hover, [aria-expanded='true'], [aria-pressed='true'], [open] > *),
+:root
+  :where(#coach-permission):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more
+  ):is(:hover, [aria-expanded='true'], [aria-pressed='true'], [open] > *),
+:root
+  :where(#sidebar-toggle):is(
+    .header-menu-action,
+    .item-action-menu button,
+    .coach-toolbar-action,
+    .coach-composer :is(#coach-mic, #coach-live, #coach-permission),
+    #sidebar-toggle,
+    .resume-library-card .library-card-more
+  ):is(:hover, [aria-expanded='true'], [aria-pressed='true'], [open] > *),
+:root
+  :where(.library-card-more):is(
     .header-menu-action,
     .item-action-menu button,
     .coach-toolbar-action,
@@ -6709,7 +8212,12 @@ button.secondary,
   > svg {
   color: var(--icon-ink);
 }
-:root :is(.item-action-menu button.danger, [data-library-action='delete']) {
+:root :where(.danger):is(.item-action-menu button.danger, [data-library-action='delete']),
+:root
+  :where([data-library-action='delete']):is(
+    .item-action-menu button.danger,
+    [data-library-action='delete']
+  ) {
   --icon-ink: currentColor;
 }
 :root :is(.item-action-menu button.danger, [data-library-action='delete']) > svg {
@@ -6728,14 +8236,30 @@ button.secondary,
     .add-row > button,
     .resume-library-card [data-library-action]:not(.library-card-more)
   )
-  > :is(img.figma-icon, svg) {
+  > :where(.figma-icon):is(img.figma-icon, svg),
+:root
+  :is(
+    .header-menu-action,
+    .item-action-menu button,
+    #resume-library-new,
+    #resume-library-dropzone,
+    #resume-library-jobs,
+    #design-templates,
+    #review-with-ai,
+    .add-row > button,
+    .resume-library-card [data-library-action]:not(.library-card-more)
+  )
+  > :where(svg):is(img.figma-icon, svg) {
   flex: none;
   width: 18px;
   height: 18px;
 }
 :root
   :is(.resume-library-card .library-card-more, #sidebar-toggle, #template-gallery-close)
-  > :is(img.figma-icon, svg) {
+  > :where(.figma-icon):is(img.figma-icon, svg),
+:root
+  :is(.resume-library-card .library-card-more, #sidebar-toggle, #template-gallery-close)
+  > :where(svg):is(img.figma-icon, svg) {
   flex: none;
   width: 20px;
   height: 20px;
@@ -6746,7 +8270,9 @@ button.secondary,
 }
 /* Icon-only bar controls draw their Lucide masks at 20px; row controls stay 18px, matching the
    chevron (labelled ones stay 18px too). */
-:root :is(#undo, #redo, #toggle-header-tools)::before {
+:root #undo::before,
+:root #redo::before,
+:root #toggle-header-tools::before {
   width: 20px;
   height: 20px;
   mask-size: 20px;
@@ -6763,7 +8289,12 @@ button.secondary,
    to Ink Strong and back, so every frame stays readable); the line is only as wide as its words.
    Under reduced motion: plain Ink words, a still icon. No dot, no spinner, no skeleton, no cyan. */
 :root
-  :is(
+  :where(#ai-state):is(
+    .copilot-dialog #ai-state[data-state='loading'],
+    .preview-refine-tools[data-fit='loading'] #fit-status
+  ),
+:root
+  :where(#fit-status):is(
     .copilot-dialog #ai-state[data-state='loading'],
     .preview-refine-tools[data-fit='loading'] #fit-status
   ) {
@@ -6777,7 +8308,12 @@ button.secondary,
   line-height: 22px;
 }
 :root
-  :is(
+  :where(#ai-state):is(
+    .copilot-dialog #ai-state[data-state='loading'],
+    .preview-refine-tools[data-fit='loading'] #fit-status
+  )::before,
+:root
+  :where(#fit-status):is(
     .copilot-dialog #ai-state[data-state='loading'],
     .preview-refine-tools[data-fit='loading'] #fit-status
   )::before {
@@ -6795,7 +8331,12 @@ button.secondary,
 }
 @media (prefers-reduced-motion: no-preference) {
   :root
-    :is(
+    :where(#ai-state):is(
+      .copilot-dialog #ai-state[data-state='loading'],
+      .preview-refine-tools[data-fit='loading'] #fit-status
+    ),
+  :root
+    :where(#fit-status):is(
       .copilot-dialog #ai-state[data-state='loading'],
       .preview-refine-tools[data-fit='loading'] #fit-status
     ) {
@@ -6812,7 +8353,12 @@ button.secondary,
     animation: ai-working-light 1.8s linear infinite;
   }
   :root
-    :is(
+    :where(#ai-state):is(
+      .copilot-dialog #ai-state[data-state='loading'],
+      .preview-refine-tools[data-fit='loading'] #fit-status
+    )::before,
+  :root
+    :where(#fit-status):is(
       .copilot-dialog #ai-state[data-state='loading'],
       .preview-refine-tools[data-fit='loading'] #fit-status
     )::before {
@@ -6838,7 +8384,12 @@ button.secondary,
 /* A notice: an amber dot and Ink words on an amber tint (the count badges' amber), 12px in, 10px
    corners. */
 :root
-  :is(
+  :where(#ai-state):is(
+    .copilot-dialog #ai-state:is([data-state='error'], [data-state='warn']),
+    .preview-refine-tools[data-fit='failed'] #fit-status
+  )::before,
+:root
+  :where(#fit-status):is(
     .copilot-dialog #ai-state:is([data-state='error'], [data-state='warn']),
     .preview-refine-tools[data-fit='failed'] #fit-status
   )::before {
@@ -6907,10 +8458,8 @@ button.secondary,
 :root .copilot-dialog #copilot-settings {
   margin: 0;
 }
-:root
-  .copilot-dialog
-  .proposal-panel
-  > :is(.proposal-list:empty, .copilot-connection:not(:has(:not(:empty)))) {
+:root .copilot-dialog .proposal-panel > .proposal-list:empty,
+:root .copilot-dialog .proposal-panel > .copilot-connection:not(:has(:not(:empty))) {
   display: none;
 }
 /* Header: 56px, the AI mark (the Coach icon, 18px, Ink, drawn in place of the markup's sparkle) 8px
@@ -6951,7 +8500,8 @@ button.secondary,
   line-height: 24px;
   letter-spacing: 0;
 }
-:root :is(.copilot-dialog #close-proposals, #section-dialog-close) {
+:root :where(#close-proposals):is(.copilot-dialog #close-proposals, #section-dialog-close),
+:root :where(#section-dialog-close):is(.copilot-dialog #close-proposals, #section-dialog-close) {
   width: 44px;
   min-width: 44px;
   height: 44px;
@@ -6964,11 +8514,22 @@ button.secondary,
   background-clip: padding-box;
   color: var(--color-muted);
 }
-:root :is(.copilot-dialog #close-proposals, #section-dialog-close):hover {
+:root :where(#close-proposals):is(.copilot-dialog #close-proposals, #section-dialog-close):hover,
+:root
+  :where(#section-dialog-close):is(.copilot-dialog #close-proposals, #section-dialog-close):hover {
   background-color: var(--color-row);
   color: var(--color-ink);
 }
-:root :is(.copilot-dialog #close-proposals, #section-dialog-close):focus-visible {
+:root
+  :where(#close-proposals):is(
+    .copilot-dialog #close-proposals,
+    #section-dialog-close
+  ):focus-visible,
+:root
+  :where(#section-dialog-close):is(
+    .copilot-dialog #close-proposals,
+    #section-dialog-close
+  ):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
@@ -7039,7 +8600,8 @@ button.secondary,
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-:root .copilot-dialog :is(.proposal-skeleton, .proposal-loading) {
+:root .copilot-dialog .proposal-skeleton,
+:root .copilot-dialog .proposal-loading {
   display: none;
 }
 /* Settings: the margin note (Muted 13/18) opens the group, 8px over the rows; 48px rows with a
@@ -7082,18 +8644,16 @@ button.secondary,
   font-weight: 600;
   line-height: 22px;
 }
-:root
-  .copilot-dialog
-  details:not(.copilot-source)
-  > summary
-  :is(#copilot-facts-hint, #copilot-settings-summary) {
+:root .copilot-dialog details:not(.copilot-source) > summary #copilot-facts-hint,
+:root .copilot-dialog details:not(.copilot-source) > summary #copilot-settings-summary {
   margin: 0;
   color: var(--color-muted);
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
 }
-:root .copilot-dialog :is(#copilot-facts-hint, #copilot-settings-summary):empty {
+:root .copilot-dialog #copilot-facts-hint:empty,
+:root .copilot-dialog #copilot-settings-summary:empty {
   display: none;
 }
 :root .copilot-dialog details:not(.copilot-source) > summary::before {
@@ -7123,7 +8683,8 @@ button.secondary,
 /* The footer: pinned to the sheet's bottom edge (the sheet is its containing block, not the scrolling
    body), 12px over the button and the side padding under it. The body leaves room for it. Its
    Divider shows while text runs on beneath it. */
-:root .copilot-dialog :is(#copilot-settings, #copilot-controls) {
+:root .copilot-dialog #copilot-settings,
+:root .copilot-dialog #copilot-controls {
   position: static;
 }
 :root .copilot-dialog .copilot-run-actions {
@@ -7306,7 +8867,12 @@ button.secondary,
 }
 /* In every state the primary and its alternative lead and More options (or Next with it) ends on
    the card's right edge. */
-:root .preview-refine-tools[data-fit] :is(#fit-next:not([hidden]), #fit-next[hidden] ~ #fit-more) {
+:root
+  .preview-refine-tools[data-fit]
+  :where(#fit-next):is(#fit-next:not([hidden]), #fit-next[hidden] ~ #fit-more),
+:root
+  .preview-refine-tools[data-fit]
+  :where(#fit-more):is(#fit-next:not([hidden]), #fit-next[hidden] ~ #fit-more) {
   margin-inline-start: auto;
 }
 /* Too narrow for all four: Next and More move together to a second row, still on the right. */
@@ -7318,17 +8884,20 @@ button.secondary,
     order: 1;
     flex-basis: 100%;
   }
-  :root .preview-refine-tools[data-fit='review'] :is(#fit-next, #fit-more) {
+  :root .preview-refine-tools[data-fit='review'] #fit-next,
+  :root .preview-refine-tools[data-fit='review'] #fit-more {
     order: 2;
   }
 }
-:root .preview-refine-tools :is(#fit-keep, #fit-detail-go) {
+:root .preview-refine-tools #fit-keep,
+:root .preview-refine-tools #fit-detail-go {
   padding-inline: 16px;
   border-radius: 9999px;
   background: var(--color-ink-strong);
   color: var(--color-on-ink);
 }
-:root .preview-refine-tools :is(#fit-keep, #fit-detail-go):is(:hover, :active):not(:disabled) {
+:root .preview-refine-tools #fit-keep:is(:hover, :active):not(:disabled),
+:root .preview-refine-tools #fit-detail-go:is(:hover, :active):not(:disabled) {
   background: var(--color-ink);
   color: var(--color-on-ink);
 }
@@ -7346,7 +8915,8 @@ button.secondary,
   font-weight: 500;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root #fit-review :is(#fit-text, .fit-actions > button):not([hidden]) {
+  :root #fit-review :where(#fit-text):is(#fit-text, .fit-actions > button):not([hidden]),
+  :root #fit-review :where(button):is(#fit-text, .fit-actions > button):not([hidden]) {
     animation: fit-fade-in 120ms ease-out;
   }
   @keyframes fit-fade-in {
@@ -7633,13 +9203,37 @@ button.secondary,
   --radius-group: 12px;
 }
 /* Fields upstream sets with its own values */
-:root :is(#clone-dialog select, #clone-job-text, .tailor-job-search, .design-number) {
+:root :where(select):is(#clone-dialog select, #clone-job-text, .tailor-job-search, .design-number),
+:root
+  :where(#clone-job-text):is(
+    #clone-dialog select,
+    #clone-job-text,
+    .tailor-job-search,
+    .design-number
+  ),
+:root
+  :where(.tailor-job-search):is(
+    #clone-dialog select,
+    #clone-job-text,
+    .tailor-job-search,
+    .design-number
+  ),
+:root
+  :where(.design-number):is(
+    #clone-dialog select,
+    #clone-job-text,
+    .tailor-job-search,
+    .design-number
+  ) {
   border-radius: 8px;
 }
 /* Without a mouse the bar's Undo, Redo and "…" fill their whole 44px, so 8px; the 36px tint a mouse
    draws keeps its 12px outer radius */
 @media (pointer: coarse), (pointer: none), (max-width: 700px) {
-  :root .export-controls :is(.workspace-edit-actions button, #toggle-header-tools) {
+  :root .export-controls :where(button):is(.workspace-edit-actions button, #toggle-header-tools),
+  :root
+    .export-controls
+    :where(#toggle-header-tools):is(.workspace-edit-actions button, #toggle-header-tools) {
     border-radius: 8px;
   }
 }
@@ -7666,7 +9260,8 @@ button.secondary,
   border-radius: 12px;
 }
 /* SuperDoc's toolbar lists: 12px, their options 8px inside its 4px padding */
-:root body :is(.toolbar-dropdown-menu, .sd-font-combobox__listbox) {
+:root body .toolbar-dropdown-menu,
+:root body .sd-font-combobox__listbox {
   border-radius: 12px;
 }
 /* A select's list is a menu too (Networking sets its own, the same) */
@@ -7690,16 +9285,15 @@ button.secondary,
 }
 /* Every dialog's close button is a 44px icon button: 8px. (The two drawn as a 36px tint inside a 4px
    transparent border keep their 12px outer radius, set with them.) */
-:root
-  dialog
-  header
-  :is(.icon-button, .docs-preview-close):not(#section-dialog-close, #close-proposals) {
+:root dialog header .icon-button:not(#section-dialog-close, #close-proposals),
+:root dialog header .docs-preview-close:not(#section-dialog-close, #close-proposals) {
   border-radius: 8px;
 }
 /* On a phone sheet (16px top corners) that tint sits 10px from the top and, moved 3px in, 10px from
    the side, so 6px: 10px outside */
 @media (max-width: 480px) {
-  :root :is(.copilot-dialog #close-proposals, #section-dialog-close) {
+  :root :where(#close-proposals):is(.copilot-dialog #close-proposals, #section-dialog-close),
+  :root :where(#section-dialog-close):is(.copilot-dialog #close-proposals, #section-dialog-close) {
     margin-right: -10px;
     border-radius: 10px;
   }
