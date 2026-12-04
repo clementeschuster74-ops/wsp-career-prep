@@ -2025,15 +2025,6 @@ summary::marker {
 .design-group[open] > summary::after {
   transform: rotate(180deg);
 }
-@media (prefers-reduced-motion: no-preference) {
-  :where(.editor-disclosure-summary):is(
-    .editor-disclosure-summary::before,
-    .design-group > summary::after
-  ),
-  :where(summary):is(.editor-disclosure-summary::before, .design-group > summary::after) {
-    transition: transform var(--motion-disclosure, 200ms) ease-out;
-  }
-}
 /* The Resume rail: a section is the only card, a 52px line when closed (its kind's icon, a 17px
    title, status, then its actions), 16px apart. Entries, labeled rows and bullets inside it are
    full-width rows on hairlines, not boxes; field pairs share a row. At every level the chevron and
@@ -7373,12 +7364,6 @@ button.secondary,
 .copilot-dialog
   :where(summary):is(.copilot-source > summary, .proposal-list::before, .evidence-questions h3),
 .copilot-dialog
-  :where(.proposal-list):is(
-    .copilot-source > summary,
-    .proposal-list::before,
-    .evidence-questions h3
-  ),
-.copilot-dialog
   :where(h3):is(.copilot-source > summary, .proposal-list::before, .evidence-questions h3) {
   font-size: 13px;
   font-weight: 600;
@@ -8458,8 +8443,17 @@ button.secondary,
 :root .copilot-dialog #copilot-settings {
   margin: 0;
 }
-:root .copilot-dialog .proposal-panel > .proposal-list:empty,
-:root .copilot-dialog .proposal-panel > .copilot-connection:not(:has(:not(:empty))) {
+:root
+  .copilot-dialog
+  .proposal-panel
+  > :where(.proposal-list):is(.proposal-list:empty, .copilot-connection:not(:has(:not(:empty)))),
+:root
+  .copilot-dialog
+  .proposal-panel
+  > :where(.copilot-connection):is(
+    .proposal-list:empty,
+    .copilot-connection:not(:has(:not(:empty)))
+  ) {
   display: none;
 }
 /* Header: 56px, the AI mark (the Coach icon, 18px, Ink, drawn in place of the markup's sparkle) 8px

@@ -109,6 +109,11 @@ it('keeps the frame unseen while it switches to the view it was opened on', () =
   expect(section).toHaveAttribute('data-held')
   answer({ view: 'resume', requestId: asked() })
   expect(section).not.toHaveAttribute('data-held')
+  // A posted copy that arrives late says nothing about the view the frame shows now.
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() - 1 })
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).not.toHaveAttribute('data-held')
 })
 
 it('shows recovery as soon as the editor reports a startup failure', () => {

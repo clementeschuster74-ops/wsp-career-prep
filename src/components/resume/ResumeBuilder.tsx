@@ -122,12 +122,18 @@ export function ResumeBuilder({
   // (whenStalled, lib/workspace). Saying it's ready stops the count.
   const stopWatch = useRef(() => {})
   // The frame says which view it shows: unasked when the student changes it there, or in answer
-  // to the latest request. An answer to an older request is dropped.
+  // to a request. An answer is heard twice, in the frame and then as its posted copy, which is
+  // dropped; so is an answer to a request that is no longer the latest.
+  const answeredRequest = useRef(0)
   const answered = (data?: { view?: unknown; requestId?: unknown } | null) => {
     if (data?.view !== 'resume' && data?.view !== 'networking') return
+    const id = data.requestId
+    if (typeof id === 'number') {
+      if (id <= answeredRequest.current) return
+      answeredRequest.current = id
+    }
     setFrameView(data.view)
     if (!activeRef.current) return
-    const id = data.requestId
     if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current) return
     pendingRequest.current = null
     stopWatch.current()
