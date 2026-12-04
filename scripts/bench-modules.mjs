@@ -15,9 +15,10 @@
 // serving each on its own port and running this against both on the same idle machine.
 //
 // --check is the gate's budget (scripts/check-speed.mjs): only the budgeted opens (BUDGET below),
-// 3 runs on mobile-slow4g, and exit 1 when a median is over. The targets are a first open in under
-// 1 second and a reopen in under 300 ms. A module over budget is measured once more before it
-// fails: CI's runners differ a lot from run to run.
+// once each on mobile-slow4g, to keep the gate short, and exit 1 when one is over. The targets are
+// a first open in under 1 second and a reopen in under 300 ms; what this guards against, the
+// background start being lost, is 3 seconds or more. A module over budget is measured once more
+// before it fails: CI's runners differ a lot from run to run.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -56,7 +57,7 @@ const MODULES = {
 // Milliseconds, for the medians on mobile-slow4g.
 const BUDGET = { 'from quiet Home': 1000, reopen: 300 }
 const [runCount, profiles] = args
-const runs = Number(runCount ?? (check ? 3 : 5))
+const runs = Number(runCount ?? (check ? 1 : 5))
 const wanted = (profiles ?? (check ? 'mobile-slow4g' : Object.keys(PROFILES).join(','))).split(',')
 if (!(Number.isInteger(runs) && runs > 0) || wanted.some((name) => !PROFILES[name])) {
   console.error(

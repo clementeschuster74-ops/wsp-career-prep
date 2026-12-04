@@ -40,21 +40,21 @@ const only = check ? 'load' : flag('only', '')
 let seed
 
 // What `--check` holds a build to on the slow 4G phone (medians of the runs): [budget, target].
-// The target is the product's requirement. The budget is the slowest of GitHub's runners so far
-// (three runs of the gate: Home's first visit took 2.90 to 3.40 s, a repeat visit 0.56 to 0.98 s)
-// plus about 10 to 20%, so a change that makes the app clearly slower fails and a slow runner
-// does not. It only ever goes down, in the change that makes the app faster, until it is the
-// target. The bytes are the same on every machine and are held exactly. Times in ms, sizes in kB
-// gzip.
+// The target is the product's requirement. The budget is what the slowest of GitHub's runners
+// does plus about 10 to 20% (the same build takes up to two thirds longer on one runner than on
+// another), so a change that makes the app clearly slower fails and a slow runner does not. It
+// only ever goes down, in the change that makes the app faster and by as much as that change
+// measured, until it is the target. The bytes are the same on every machine and are held exactly.
+// Times in ms, sizes in kB gzip.
 const BUDGETS = {
   'log-in, new student': { usable: [1900, 2000], lcp: [2100, 1800] },
   'Home, first visit': {
-    usable: [3700, 2000],
-    lcp: [4100, 1800],
+    usable: [3300, 2000],
+    lcp: [3500, 1800],
     cls: [0.05, 0.05],
     jsKB: [325, 150],
   },
-  'Home, repeat visit': { usable: [1200, 500] },
+  'Home, repeat visit': { usable: [1100, 500] },
 }
 
 const kbps = (n) => (n * 1000) / 8
