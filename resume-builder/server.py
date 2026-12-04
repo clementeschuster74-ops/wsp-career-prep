@@ -81,6 +81,23 @@ def question_data_link(target):
     return f'</{file}>; rel=modulepreload; crossorigin' if isinstance(file, str) and re.fullmatch(r'assets/[\w.-]+\.js', file, re.ASCII) else None
 
 
+# API replies are JSON that shrinks to about a fifth. A proxied one is gzipped when it is whole (a
+# Content-Length, so never the Coach's event stream), not already encoded, and 1 KiB to 1 MiB: at
+# most WSP_MAX_REQUESTS of them are held at once. The owner's data is never gzipped: it sets one
+# student's words beside other students' details, and a compressed size can leak what they share.
+GZIP_TYPES = ('application/json', 'text/')
+GZIP_MIN, GZIP_MAX = 1024, 1024 * 1024
+
+
+def accepts_gzip(header):
+    """Whether an Accept-Encoding value lists gzip with a quality above zero."""
+    for part in (header or '').split(','):
+        name, _, weight = part.lower().partition(';')
+        if name.strip() == 'gzip':
+            return re.fullmatch(r'\s*q\s*=\s*0(?:\.0*)?\s*', weight.partition(';')[0]) is None
+    return False
+
+
 def file_cache(path, content_type):
     if HASHED_ASSET.fullmatch(path):
         return 'private, max-age=31536000, immutable'
@@ -98,14 +115,6 @@ try:
 except OSError:
     GZIP_DIR = None
 GZIP_SOURCES = {}  # Each copy's name: the file it was made from, as (path, modified, changed, size).
-
-
-def accepts_gzip(header):
-    for part in (header or '').lower().split(','):
-        coding, _, quality = part.partition(';')
-        if coding.strip() in {'gzip', 'x-gzip'}:
-            return not re.fullmatch(r'\s*q\s*=\s*0(?:\.0*)?\s*', quality.partition(';')[0])
-    return False
 
 
 def drop_stale_copies():
@@ -697,12 +706,13 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return False
 
-    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, packed=None, encoding=None, cache='private, no-cache', cookie=None):
+    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, packed=None, encoding=None, cache='private, no-cache', cookie=None, tag=None):
         # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
         # `encoding` is None for a reply that is never coded, 'identity' for one that could have been
         # (caches then keep the two apart), 'gzip' for a body already gzip-coded. `packed` is the open
-        # gzip copy of `source`, sent in its place under its own ETag.
-        tag = modified = None
+        # gzip copy of `source`, sent in its place under its own ETag. `tag` is the ETag of a body
+        # that isn't a file (the job feed).
+        modified = None
         if packed:
             encoding = 'gzip'
         if source:
@@ -714,6 +724,8 @@ class Handler(BaseHTTPRequestHandler):
                 modified = formatdate(int(stat.st_mtime), usegmt=True)
             if self.unchanged(tag, int(stat.st_mtime)):
                 status = 304
+        elif tag and self.headers.get('If-None-Match') is not None and self.unchanged(tag, 0):
+            status = 304
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         if getattr(self, 'retry_after', 0):
@@ -878,17 +890,28 @@ class Handler(BaseHTTPRequestHandler):
                 watcher = Thread(target=watch_disconnect, daemon=True)
                 watcher.start()
             response = upstream.getresponse()
+            # A reply that can go gzipped says so (Vary) in either form; gzipped, upstream's length and ETag no longer describe it.
+            whole = self.whole_text(response)
+            packed = (gzip.compress(response.read(), 6, mtime=0)  # Cut short upstream, read() raises IncompleteRead: a 503, not half a body.
+                      if whole and self.command != 'HEAD' and accepts_gzip(self.headers.get('Accept-Encoding')) else None)
             self.send_response(response.status)
             for name, value in response.getheaders():
-                if name.lower() not in {'connection', 'transfer-encoding', 'server', 'date', 'x-request-id'}:
+                if name.lower() not in {'connection', 'transfer-encoding', 'server', 'date', 'x-request-id'} and (packed is None or name.lower() not in {'content-length', 'etag'}):
                     if name.lower() == 'cache-control' and response.status == 200 and self.path.startswith('/fonts/'):
                         value = STATIC_CACHE  # Resume fonts are fixed for the process; stop refetching them.
                     self.send_header(name, value)
+            if whole:
+                self.send_header('Vary', 'Accept-Encoding')
+            if packed is not None:
+                self.send_header('Content-Encoding', 'gzip')
+                self.send_header('Content-Length', str(len(packed)))
             self.send_header('Connection', 'close')
             self.end_headers()
             started = True
             self.close_connection = True
-            if self.command != 'HEAD':
+            if packed is not None:
+                self.wfile.write(packed)
+            elif self.command != 'HEAD':
                 while chunk := response.read1(65536):
                     self.wfile.write(chunk)
                     self.wfile.flush()  # Preserve Coach's event stream.
@@ -901,6 +924,13 @@ class Handler(BaseHTTPRequestHandler):
             if watcher is not None:
                 watcher.join(timeout=.3)
             upstream.close()
+
+    def whole_text(self, response):
+        """Whether a proxied reply is one the gateway gzips for a browser that takes it (see GZIP_TYPES)."""
+        length = response.getheader('Content-Length', '')
+        return (response.status == 200 and not response.getheader('Content-Encoding')
+                and length.isdigit() and GZIP_MIN <= int(length) <= GZIP_MAX
+                and response.getheader('Content-Type', '').strip().lower().startswith(GZIP_TYPES))
 
     def client_ip(self):
         if self.server.controls.cloudflare:
@@ -1141,7 +1171,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/tracker':  # The banks' own job boards, kept up to date in the background (tracker_feeds.py).
             if self.command not in {'GET', 'HEAD'}:
                 return self.error(405, 'Method not allowed.')
-            return self.respond(200, tracker_feeds.TRACKER.response())
+            body, packed, tag = tracker_feeds.TRACKER.reply()
+            if accepts_gzip(self.headers.get('Accept-Encoding')):  # Each encoding is its own representation, so its own ETag.
+                return self.respond(200, packed, encoding='gzip', tag=tag[:-1] + '-gzip"')
+            return self.respond(200, body, encoding='identity', tag=tag)
         if path == '/version' and self.command in {'GET', 'HEAD'}:
             return self.proxy(self.server.interview_port)
         if path.startswith('/coach-api/'):
