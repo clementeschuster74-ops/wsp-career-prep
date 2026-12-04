@@ -63,7 +63,7 @@ LUCIDE = [
 # `.fill` twin with the first element filled.
 LUCIDE_FILL = ["play", "square", "star"]
 # Phosphor's regular outline, each with its duotone `.fill` twin: the lesson icons
-# (src/data/chapters/*.ts) and the rest of the web's Phosphor glyphs.
+# (src/data/lessonIcons.ts) and the rest of the web's Phosphor glyphs.
 PHOSPHOR = [
     "ArrowFatDown", "ArrowsClockwise", "ArrowsCounterClockwise", "ArrowsLeftRight", "ArrowsMerge",
     "ArrowsSplit", "Bank", "Barbell", "Bell", "BookOpenUser", "Bridge", "Briefcase", "Broadcast", "Bug",

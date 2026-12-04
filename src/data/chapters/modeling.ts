@@ -1,13 +1,3 @@
-import {
-  ArrowsClockwiseIcon,
-  BugIcon,
-  CheckSquareIcon,
-  GridFourIcon,
-  LinkIcon,
-  MagnifyingGlassIcon,
-  SlidersHorizontalIcon,
-  TreeStructureIcon,
-} from '@phosphor-icons/react'
 import { lessons, type Section } from '../lessons'
 
 // Not a Red Book chapter: how models are built and the Excel reasoning behind them. Timed modeling
@@ -21,22 +11,22 @@ export const MODELING: Section[] = [
       [
         'Linking the Three Statements',
         "We'll trace how each line flows between the statements and why the balance sheet has to balance.",
-        LinkIcon,
+        'Link',
       ],
       [
         'Forecast Drivers & Assumptions',
         "We'll pick drivers for revenue, margins, and working capital, and discuss what makes an assumption defensible.",
-        TreeStructureIcon,
+        'TreeStructure',
       ],
       [
         'Circular References & Interest',
         "We'll see why interest on average debt creates a circularity and the ways models handle it.",
-        ArrowsClockwiseIcon,
+        'ArrowsClockwise',
       ],
       [
         'Why the Balance Sheet Doesn’t Balance',
         "We'll work through the usual culprits and how you'd track down an imbalance in someone else's model.",
-        BugIcon,
+        'Bug',
       ],
     ]),
   },
@@ -48,22 +38,22 @@ export const MODELING: Section[] = [
       [
         'Lookups & References',
         "We'll compare VLOOKUP, INDEX/MATCH, and XLOOKUP, and when relative vs. absolute references matter.",
-        MagnifyingGlassIcon,
+        'MagnifyingGlass',
       ],
       [
         'Sensitivity Tables & Scenarios',
         "We'll set up data tables and scenario toggles, and decide which inputs are worth flexing.",
-        SlidersHorizontalIcon,
+        'SlidersHorizontal',
       ],
       [
         'Model Structure & Formatting',
         "We'll cover separating inputs from calculations, color conventions, and keeping a model easy to audit.",
-        GridFourIcon,
+        'GridFour',
       ],
       [
         'Error Checks & Auditing',
         "We'll build checks that catch mistakes early and talk through how you'd review a model you didn't build.",
-        CheckSquareIcon,
+        'CheckSquare',
       ],
     ]),
   },

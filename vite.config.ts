@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { configDefaults } from 'vitest/config'
@@ -31,7 +33,7 @@ function drillApi(): Plugin {
 // Before drawing one of theirs filled, take its file out of DUOTONE_ONLY.
 const LIGHT = new Set(['BookOpenUser', 'ChatsCircle'])
 const DUOTONE_ONLY =
-  /^(?:data[\\/](?:chapters[\\/][\w-]+|lessons)\.ts|components[\\/]home[\\/](?:HomeTiles|Upcoming)\.tsx)$/
+  /^(?:data[\\/]lessonIcons\.ts|components[\\/]home[\\/](?:HomeTiles|Upcoming)\.tsx)$/
 function phosphorWeights(): Plugin {
   const filled = new Set<string>()
   let src = 'src'
@@ -74,12 +76,72 @@ function phosphorWeights(): Plugin {
   }
 }
 
+// Named imports from the icon packages become imports of each icon's own file. A package's index
+// file imports every icon, so in the module graph a module that names one icon reaches them all:
+// the app's frame (appShell, below) then held every icon that any page draws. Types stay imports
+// from the index, which leave nothing behind. A name with no file of its own stops the build.
+function iconFiles(): Plugin {
+  // Each package's folder of icon files, found the way an import finds the package.
+  let phosphor = ''
+  // Lucide's index, read once: each name (and alias) and the icon's file it is the default of.
+  const lucide = new Map<string, string>()
+  return {
+    name: 'icon-files',
+    apply: 'build',
+    enforce: 'pre',
+    configResolved(config) {
+      const require = createRequire(`${config.root}/`)
+      phosphor = `${dirname(require.resolve('@phosphor-icons/react'))}/csr`
+      const index = readFileSync(
+        `${dirname(require.resolve('lucide-react'))}/../esm/lucide-react.mjs`,
+        'utf8',
+      )
+      for (const [, names, icon] of index.matchAll(
+        /^export \{([^}]*)\} from '\.\/icons\/([\w-]+\.mjs)'/gm,
+      ))
+        for (const [, name] of names.matchAll(/default as (\w+)/g)) lucide.set(name, icon)
+    },
+    transform(code, id) {
+      if (id.includes('node_modules') || !/\.[jt]sx?$/.test(id)) return
+      const out = code.replace(
+        /\b(import|export)\s*\{([^}]*)\}\s*from\s*['"](lucide-react|@phosphor-icons\/react)['"]/g,
+        (all: string, kind: string, names: string, pkg: string) =>
+          names
+            .replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean)
+            .map((spec) => {
+              if (spec.startsWith('type ')) return `${kind} type { ${spec.slice(5)} } from '${pkg}'`
+              const [name, , local = name] = spec.split(/\s+/)
+              if (pkg === 'lucide-react') {
+                const path = `lucide-react/dist/esm/icons/${lucide.get(name)}`
+                if (!lucide.has(name))
+                  this.error(`${id}: lucide-react has no icon file for ${name}`)
+                return kind === 'import'
+                  ? `import ${local} from '${path}'`
+                  : `export { default as ${local} } from '${path}'`
+              }
+              const icon = name.replace(/Icon$/, '')
+              if (!existsSync(`${phosphor}/${icon}.es.js`))
+                this.error(`${id}: @phosphor-icons/react has no icon file for ${name}`)
+              return `${kind} { ${name} as ${local} } from '${pkg}/dist/csr/${icon}'`
+            })
+            .join(';') +
+          // The lines below keep their numbers.
+          '\n'.repeat(all.split('\n').length - 1),
+      )
+      return out === code ? undefined : { code: out, map: null }
+    },
+  }
+}
+
 // The first file to run and the app's frame: everything the page (src/boot.ts) and src/App.tsx
 // import without an import(), each in one file (the 'boot' and 'app' groups below), as '$initial'
 // is for the log-in (src/main.tsx, an entry of its own). Boot stays small and waits for nothing
 // (scripts/check-bundle.mjs holds it to that). The frame
 // loads behind the log-in, and it must not wait for the question data: a module the frame shares
-// with that data (the curriculum, its icons) belongs here.
+// with that data (the curriculum) belongs here.
 const boot = new Set<string>()
 const shell = new Set<string>()
 function appShell(): Plugin {
@@ -180,6 +242,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       questionData(),
       phosphorWeights(),
+      iconFiles(),
       appShell(),
       preloadLogin(),
       react(),
@@ -215,6 +278,8 @@ export default defineConfig(({ mode }) => {
                   ),
                 priority: 1,
               },
+              // The few small icons that pages outside the frame share, in one file and not one each.
+              { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, minShareCount: 2 },
               {
                 name: 'questionIndex',
                 test: /src[\\/]data[\\/](?:(?:questionIndex|questionCatalog|focus|relevance|placement|plan)\.ts$|(?:tiers|placement)[\\/])|virtual:wsp-data\/(?:index|tags|quick)$/,

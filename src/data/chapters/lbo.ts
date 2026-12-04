@@ -1,12 +1,3 @@
-import {
-  BarbellIcon,
-  ChartLineUpIcon,
-  CoinVerticalIcon,
-  GaugeIcon,
-  GearIcon,
-  SignOutIcon,
-  TargetIcon,
-} from '@phosphor-icons/react'
 import { lessons, type Section } from '../lessons'
 
 // Red Book: Leveraged Buyout Questions (pp. 90–110). The LBO modeling tests (p. 110) are left
@@ -20,27 +11,27 @@ export const LBO: Section[] = [
       [
         'LBO Fundamentals',
         "We'll establish what an LBO is, why sponsors use debt, and the main levers that drive returns.",
-        BarbellIcon,
+        'Barbell',
       ],
       [
         'What Makes a Good LBO Candidate',
         "We'll discuss the traits of an attractive target and the diligence questions a sponsor asks before investing.",
-        TargetIcon,
+        'Target',
       ],
       [
         'Debt Capacity',
         "We'll cover how much debt a business can support, how that ties to purchase price, and how the debt is structured.",
-        GaugeIcon,
+        'Gauge',
       ],
       [
         'Exits & Value Creation',
         "We'll compare exit routes and how sponsors create value — EBITDA growth, debt paydown, multiples, and add-ons.",
-        SignOutIcon,
+        'SignOut',
       ],
       [
         'PE Fund Economics',
         "We'll break down 2 and 20, distribution waterfalls, clawbacks, and rollover equity.",
-        CoinVerticalIcon,
+        'CoinVertical',
       ],
     ]),
   },
@@ -52,12 +43,12 @@ export const LBO: Section[] = [
       [
         'Building an LBO Model',
         "We'll walk through the mechanics of an LBO model, from sources & uses to the debt schedule and cash sweep.",
-        GearIcon,
+        'Gear',
       ],
       [
         'IRR, MoM & Returns Analysis',
         "We'll calculate IRR and MoM, see why you need both, and discuss the sensitivities that matter most.",
-        ChartLineUpIcon,
+        'ChartLineUp',
       ],
     ]),
   },

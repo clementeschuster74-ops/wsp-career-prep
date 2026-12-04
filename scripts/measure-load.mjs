@@ -52,7 +52,7 @@ const BUDGETS = {
     usable: [3200, 2000],
     lcp: [3200, 1800],
     cls: [0.05, 0.05],
-    jsKB: [285, 150],
+    jsKB: [272, 150],
   },
   'Home, repeat visit': { usable: [1100, 500] },
 }

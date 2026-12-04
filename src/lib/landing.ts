@@ -17,8 +17,10 @@ export const LANDING =
       ? 'home'
       : page === 'applications'
         ? 'applications'
-        : page === 'coaching' && subpath(path!, 'coaching')
-          ? 'session'
+        : page === 'coaching'
+          ? subpath(path!, 'coaching')
+            ? 'session'
+            : 'library'
           : page === 'coach'
             ? 'coach'
             : page === 'ask'
@@ -29,6 +31,8 @@ const FILES = {
   home: () => import('@/components/home/Home'),
   applications: () => import('@/components/applications/Applications'),
   session: () => import('@/components/session/SessionView'),
+  // The study library's lesson icons (CurriculumSections).
+  library: () => import('@/data/lessonIcons'),
   coach: () => import('@/components/coach/CoachStart'),
   // The app's voice, which the Coach's frame waits for (CoachWorkspace).
   ask: () => import('@/lib/coachVoice'),
