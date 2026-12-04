@@ -712,11 +712,19 @@ if (editorSections) {
     }
     for (const [field, cut] of wide) field.classList.toggle('field-wide', cut)
   }
+  // Not while the module starts or under the library, which both cover the editor: measuring then
+  // was a tenth of a second on a mid-range phone, twice, for fields nobody could see. Fields that
+  // changed under cover are measured as the editor is uncovered, before it is painted.
   let widenFrame = 0
+  let unmeasured = false
   const widenSoon = () => {
     cancelAnimationFrame(widenFrame)
-    widenFrame = requestAnimationFrame(widenFields)
+    unmeasured = appShell.inert || library.open
+    if (!unmeasured) widenFrame = requestAnimationFrame(widenFields)
   }
+  const uncovered = new MutationObserver(() => unmeasured && widenSoon())
+  uncovered.observe(library, { attributes: true, attributeFilter: ['open'] })
+  uncovered.observe(appShell, { attributes: true, attributeFilter: ['inert'] })
   new MutationObserver(() => {
     tagLeadership()
     widenSoon()
