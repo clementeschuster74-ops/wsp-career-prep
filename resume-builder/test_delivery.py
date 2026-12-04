@@ -45,7 +45,8 @@ class HeaderTests(unittest.TestCase):
     def test_text_files_go_gzip_coded_only_to_a_browser_that_accepts_it(self):
         original = (server.PROJECT / 'dist/index.html').read_bytes()
         # No Brotli copies here, as in a workspace whose build never made them: `br` is not offered.
-        with TemporaryDirectory() as none, patch.object(server, 'BROTLI_DIR', Path(none)), gateway() as port:
+        with TemporaryDirectory() as none, patch.object(server, 'BROTLI_DIR', Path(none)), \
+                patch.object(server, 'COACH_FILES', Path(none)), gateway() as port:
             status, plain, body = request(port, '/')
             self.assertEqual((status, body, plain['Vary']), (200, original, 'Accept-Encoding'))
             self.assertNotIn('Content-Encoding', plain)
@@ -77,7 +78,7 @@ class HeaderTests(unittest.TestCase):
         original = (server.PROJECT / 'dist/index.html').read_bytes()
         made = b'made by scripts/brotli-copies.mjs' * 8  # Sent as it is: the gateway never codes Brotli itself.
         with TemporaryDirectory() as copies, patch.object(server, 'BROTLI_DIR', Path(copies)), \
-                patch.dict(server.BROTLI_NAMES, clear=True), gateway() as port:
+                patch.dict(server.BUILT_NAMES, clear=True), gateway() as port:
             copy = Path(copies, sha256(original).hexdigest() + '.br')
             copy.write_bytes(made)
             plain = request(port, '/')[1]
@@ -100,6 +101,30 @@ class HeaderTests(unittest.TestCase):
             status, coded, body = request(port, '/', {'Accept-Encoding': 'gzip, br'})
             self.assertEqual((coded['Content-Encoding'], gzip.decompress(body)), ('gzip', original))
             self.assertEqual(request(port, '/', {'Accept-Encoding': 'br'})[2], original)
+
+    def test_the_coach_page_goes_split_only_when_the_build_split_the_page_it_is_now(self):
+        page = (server.PROJECT / 'coach/index.html').read_bytes()
+        name = sha256(page).hexdigest() + '.html'
+        split = page[:8192] + b'<!-- the rest, split by scripts/split-coach.mjs -->'  # Its head holds its policy.
+        font = b'wOF2 as scripts/split-coach.mjs wrote it'
+        with TemporaryDirectory() as made, patch.object(server, 'COACH_FILES', Path(made)), \
+                patch.object(server, 'BROTLI_DIR', Path(made)), patch.dict(server.BUILT_NAMES, clear=True), gateway() as port:
+            whole = request(port, '/coach/')
+            self.assertEqual(whole[2], page)
+            Path(made, name).write_bytes(split)
+            Path(made, '0123456789abcdef.woff2').write_bytes(font)
+            status, headers, body = request(port, '/coach/')
+            self.assertEqual((status, body), (200, split))
+            self.assertEqual(headers['Content-Security-Policy'], whole[1]['Content-Security-Policy'])
+            self.assertNotEqual(headers['ETag'], whole[1]['ETag'])
+            status, headers, body = request(port, '/coach/files/0123456789abcdef.woff2')
+            self.assertEqual((status, headers['Content-Type'], body), (200, 'font/woff2', font))
+            # Only the fonts and images it made, by their names: not the page, nor anything outside the folder.
+            for path in ('/coach/files/0123456789abcdee.woff2', '/coach/files/' + name, '/coach/files/..%2Findex.html'):
+                self.assertIn(request(port, path)[0], (403, 404), path)
+            # Found by what the Coach's page holds: one split from other bytes is never sent for it.
+            Path(made, name).rename(Path(made, sha256(page + b' ').hexdigest() + '.html'))
+            self.assertEqual(request(port, '/coach/')[2], page)
 
     def test_gzip_copy_follows_the_file_and_falls_back_to_the_file_itself(self):
         with TemporaryDirectory() as root:
