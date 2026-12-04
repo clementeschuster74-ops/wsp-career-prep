@@ -134,10 +134,10 @@ async function open(browser, profile, { seeded, welcomed }) {
   const page = await context.newPage()
   const cdp = await context.newCDPSession(page)
   await cdp.send('Network.enable')
-  const throttle = async (net = profile.net) => {
+  const throttle = async (net = profile.net, offline = false) => {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu })
     await cdp.send('Network.emulateNetworkConditions', {
-      offline: false,
+      offline,
       latency: net?.rtt ?? 0,
       downloadThroughput: net?.down ?? -1,
       uploadThroughput: net?.up ?? -1,
@@ -215,8 +215,9 @@ async function load(browser, profile, spec) {
         await s.page.waitForTimeout(100)
       }
   }
-  await s.throttle()
-  if (spec.offline) await s.context.setOffline(true)
+  // Offline is the page's network gone (after these conditions are set, Playwright's own
+  // setOffline does nothing).
+  await s.throttle(undefined, spec.offline)
   let ready
   try {
     await (spec.warm
