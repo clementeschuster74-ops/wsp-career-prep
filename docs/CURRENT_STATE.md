@@ -495,6 +495,15 @@ faster: they start earlier.
   before they say they are ready, which a frame that isn't laid out never gets, and a module that
   has already measured and painted itself opens in one frame. The same holds for a module the
   student has left for another page.
+- **Networking never shows the Resume Builder first** (2026-12-04): the two are views of one frame,
+  which rests on the view last used. Opened on the other one, or while it may still be switching,
+  the frame stays unseen until it answers the app's request for the view
+  (`src/components/resume/ResumeBuilder.tsx`, `data-held`), two seconds at most; before, the other
+  view showed for the quarter to three quarters of a second the switch takes on a mid-range phone.
+  Switching between the two in place is unchanged. The adapter keeps that switch short: a page
+  miniature in "Your resumes" is laid out only near the screen (`content-visibility`,
+  `resume-builder/embedded.css`), and the editor's paired fields are not measured again when the
+  editor shows at the width they were measured at (`widenFields`, `resume-builder/embedded.mjs`).
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
@@ -538,8 +547,11 @@ faster: they start earlier.
   builds by serving each on its own port on an idle machine. With `--check` it measures only the
   budgeted opens on the slow 4G phone, once (and once more when over, since CI's runners differ a
   lot), and exits 1 when one is over: 700 ms for the first open from Home and 210 ms for a reopen
-  (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met). The gate runs that (`scripts/check-speed.mjs`), so a
-  change that takes the background start away, or makes opening slow again, fails CI.
+  (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met), and 700 ms
+  for the Resume Builder or Networking opened after the other one was used ("after its other
+  view": the frame draws the view anew, so it is budgeted as a first open). The gate runs that
+  (`scripts/check-speed.mjs`), so a change that takes the background start away, or makes opening
+  slow again, fails CI.
 
 Measured 2026-12-04 on the production build in a cloud container: main at `05da0e0` against this
 change, both behind the same local gateway. Median of 5, phone at 390x844 with the CPU slowed 4x on
@@ -619,14 +631,32 @@ to the Coach the text font arrives on its own, on slow 4G 0.4 to 1.3 s before th
 itself (3 runs), so on a much slower link text can show in the system font for a moment; and the
 first answer with math fetches its fonts then.
 
-What remains: a module opened by its address, or before its background start has finished, still
+The view switch counted (2026-12-04, same phone and set-up, median of 5). Until this date the
+times above stopped when the frame was on screen, which for Networking was before Networking was:
+its first open from Home is 330 ms (286 to 340), not the 82 to 138 ms in the tables above. The
+Coach's and the Resume Builder's rows are right as they stand. An open after the other view was
+used, measured for the first time:
+
+| Slow 4G mid-range phone                       | Before | After  | Runs after |
+| --------------------------------------------- | ------ | ------ | ---------- |
+| Resume Builder, after Networking was used     | 779 ms | 539 ms | 469 to 653 |
+| Networking, after the Resume Builder was used | 245 ms | 208 ms | 199 to 323 |
+| Networking, first open from Home              | 340 ms | 330 ms | 286 to 340 |
+
+"Before" has the frame held and timed the same way, without the two adapter changes above. Back to
+the Resume Builder, the library's twenty page miniatures took 161 ms to lay out (now 48 ms) and
+the fields' re-measuring 146 ms (now none), on the phone profile with the network unthrottled. The
+rest is the packaged app saving, closing one view and drawing the other. Opens that need no switch
+are unchanged (Coach 66 and 49 ms, Resume Builder 84 and 51 ms, Networking again 40 ms).
+
+What remains: the Resume Builder opened after Networking was used takes 539 ms, over the 300 ms
+target for an open after the first, inside the packaged app; a module opened by its address, or before its background start has finished, still
 takes its own start-up (3 to 4 s with its files cached) or its download; the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
 be a file of its own only by changing that script and its hash in the page's policy; the Resume Builder's
 download and start-up still come together, so its start-up can run under a page the student left
 Home for; Safari and Firefox are covered by the code path but were not run (only Chromium is
-installed where this was measured); switching between the Resume Builder and Networking inside the
-frame takes 330 to 430 ms on the phone, inside the packaged app.
+installed where this was measured).
 
 ## Repository layout and generated files
 
