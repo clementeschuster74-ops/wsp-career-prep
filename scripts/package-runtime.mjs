@@ -256,7 +256,9 @@ execFileSync('git', ['apply', '--directory=runtime/coach', 'scripts/coach-provid
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-fonts.patch'], {
   cwd: root,
 })
-// source-map-js 1.2.2 fixes GHSA-68fv-2mgg-jv7q (high); the Dockerfile installs this lockfile.
+// Dependencies with known advisories take their fixed versions; the Dockerfile installs both files.
+// source-map-js 1.2.2 (GHSA-68fv-2mgg-jv7q, high), ws 8.23.1 (high) and Pillow 13.0.0 (42 advisories in
+// 12.3.0, the version that reads uploaded resumes). `npm audit` and pip-audit in scripts/check.sh gate them.
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-lockfile.patch'], {
   cwd: root,
 })
@@ -344,7 +346,7 @@ await writeFile(
         'A justified bullet whose last line ends near the margin (line_refine POLICY stretchGapPt) is drawn flush in the PDF; its layout reports the natural gap and stretched, and the Review check reads the policy (resume-full-line.patch)',
         'Bounded paid transports, redacted request logs and background Gemini admission',
         'Resume Arial falls back to Liberation Sans where Arial is not installed',
-        'Resume lockfile takes source-map-js 1.2.2',
+        'Resume dependencies take source-map-js 1.2.2, ws 8.23.1 and Pillow 13.0.0',
       ],
       files: inventory,
     },
