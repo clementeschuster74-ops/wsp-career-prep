@@ -548,6 +548,21 @@ test('From your coach says no note has come; Your progress shows three parts; In
   expect(within(detail).getByRole('region', { name: 'Achievements' })).toBeInTheDocument()
 })
 
+test("In detail's cards are drawn after Home's first screen, not with it", () => {
+  setRole(IB)
+  window.history.replaceState(null, '', '/home')
+  const seen = new MutationObserver(() => {})
+  seen.observe(document.body, { childList: true, subtree: true })
+  render(<Home />)
+  const detail = screen.getByRole('region', { name: 'In detail' })
+  // Drawn with the first screen, they would arrive inside Home's one insertion
+  const later = seen.takeRecords().filter((r) => r.target.parentElement === detail)
+  expect(later.flatMap((r) => [...r.addedNodes])).toContain(
+    within(detail).getByRole('region', { name: 'By topic' }),
+  )
+  seen.disconnect()
+})
+
 // Chrome 155 returns a promise from scrollTo; an effect that returns it breaks React on unmount,
 // and every click after that does nothing until a reload.
 test('Home unmounts cleanly where scrollTo returns a promise', () => {
