@@ -818,7 +818,8 @@ select {
   height: 100%;
   border: 0;
 }
-.module-workspace[data-loading] > iframe {
+.module-workspace[data-loading] > iframe,
+.resume-workspace[data-held] > iframe {
   visibility: hidden;
 }
 /* A module that isn't open, whether starting in the background (lib/warmModules) or left for

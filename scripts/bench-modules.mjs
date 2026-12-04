@@ -49,10 +49,15 @@ const PROFILES = {
 // frame. Networking is a view of the Resume Builder's frame.
 const MODULES = {
   '/ask': { ready: ['wsp-coach-ready'], frame: 'Coach workspace' },
-  '/resume-builder': { ready: ['wsp-resume-ready'], frame: 'Resume Builder workspace' },
+  '/resume-builder': {
+    ready: ['wsp-resume-ready'],
+    frame: 'Resume Builder workspace',
+    other: '/networking',
+  },
   '/networking': {
     ready: ['wsp-resume-ready', 'wsp-resume-view networking'],
     frame: 'Resume Builder workspace',
+    other: '/resume-builder',
   },
 }
 // Milliseconds, for the medians on mobile-slow4g.
@@ -244,6 +249,8 @@ const summary = (rows) => ({
 // One module on one profile: every row, or under --check only the budgeted ones.
 async function measure(name, route) {
   const rows = { 'from quiet Home': [], reopen: [] }
+  const { other } = MODULES[route]
+  if (other) rows['after its other view'] = []
   if (!check) Object.assign(rows, { cold: [], warm: [], 'from Home +3 s': [] })
   for (let run = 0; run < runs; run++) {
     if (!check)
@@ -254,6 +261,10 @@ async function measure(name, route) {
     await withSession(PROFILES[name], async (session) => {
       rows['from quiet Home'].push(await fromHome(session, route, 'quiet'))
       rows.reopen.push(await reopen(session, route))
+      if (other) {
+        await show(session, other)
+        rows['after its other view'].push(await reopen(session, route))
+      }
     })
     if (!check)
       await withSession(PROFILES[name], async (session) =>

@@ -58,9 +58,21 @@ export function ResumeBuilder({
   // benchmark. A start that failed unseen is tried again when the module is opened.
   const warming = !active && (status === 'loading' || status === 'retrying')
   useEffect(() => (active ? undefined : keepFocusOut(() => frame.current)), [active])
+  // Opened on the view it isn't showing (Networking, when it started or was left on resumes), the
+  // frame stays unseen until it says it has switched, so the other view never shows first. Two
+  // seconds without an answer and it shows as it is, where the student can finish an open edit.
+  const [frameView, setFrameView] = useState<'resume' | 'networking'>('resume')
+  const [held, setHeld] = useState(active && view !== 'resume')
+  if (held && frameView === view) setHeld(false)
+  useEffect(() => {
+    if (!held || status !== 'ready') return
+    const timer = window.setTimeout(() => setHeld(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [held, status])
   const [wasActive, setWasActive] = useState(active)
   if (active !== wasActive) {
     setWasActive(active)
+    setHeld(active && frameView !== view)
     if (active && status === 'unavailable' && origin) {
       setStatus('loading')
       setAttempt((n) => n + 1)
@@ -138,9 +150,10 @@ export function ResumeBuilder({
         failed()
       } else if (
         event.data?.type === 'wsp-resume-view' &&
-        activeRef.current &&
         ['resume', 'networking'].includes(event.data.view)
       ) {
+        setFrameView(event.data.view)
+        if (!activeRef.current) return
         const id = event.data.requestId
         if (id === undefined ? pendingRequest.current !== null : id !== pendingRequest.current)
           return
@@ -168,6 +181,7 @@ export function ResumeBuilder({
     <section
       inert={!active}
       data-warming={warming || undefined}
+      data-held={held || undefined}
       aria-label={title}
       className="resume-workspace"
     >

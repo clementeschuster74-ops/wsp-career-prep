@@ -46,6 +46,43 @@ it('keeps the editor mounted between sections, trusts only its own ready message
   expect(reconnected.closest('section')).not.toHaveAttribute('inert')
 })
 
+it('keeps the frame unseen while it switches to the view it was opened on', () => {
+  vi.useFakeTimers()
+  const view = render(<ResumeBuilder active={false} />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  const section = frame.closest('section')!
+  const says = (data: object) =>
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        source: frame.contentWindow,
+        data,
+      }),
+    )
+  says({ type: 'wsp-resume-ready' })
+  const post = vi.spyOn(frame.contentWindow!, 'postMessage')
+  const asked = () =>
+    post.mock.calls.findLast(([message]) => message.type === 'wsp-resume-navigate')![0].requestId
+  view.rerender(<ResumeBuilder active view="networking" />)
+  expect(section).toHaveAttribute('data-held') // started on resumes: they never show first
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() })
+  expect(section).not.toHaveAttribute('data-held')
+  // Between its two views in place, and back on the view it was left on: nothing to hide.
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).not.toHaveAttribute('data-held')
+  says({ type: 'wsp-resume-view', view: 'resume', requestId: asked() })
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).not.toHaveAttribute('data-held')
+  // An editor that never answers shows as it is after two seconds.
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="networking" />)
+  expect(section).toHaveAttribute('data-held')
+  act(() => vi.advanceTimersByTime(2000))
+  expect(section).not.toHaveAttribute('data-held')
+})
+
 it('shows recovery as soon as the editor reports a startup failure', () => {
   render(<ResumeBuilder active />)
   const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
