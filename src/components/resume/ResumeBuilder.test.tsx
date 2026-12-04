@@ -192,3 +192,27 @@ it("waits while the editor's files keep arriving after its page has loaded, and 
   act(() => vi.advanceTimersByTime(15000)) // nothing more came in
   expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
 })
+
+it('starts unseen in the background and is shown at once when opened', () => {
+  const root = render(<ResumeBuilder active={false} />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  const section = frame.closest('section')!
+  // Laid out so its start-up can measure and paint, but out of sight and reach (data-warming).
+  expect(section).not.toHaveAttribute('hidden')
+  expect(section).toHaveAttribute('data-warming')
+  expect(section).toHaveAttribute('inert')
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      source: frame.contentWindow,
+      data: { type: 'wsp-resume-ready' },
+    }),
+  )
+  expect(section).toHaveAttribute('hidden')
+  root.rerender(<ResumeBuilder active />)
+  expect(screen.getByTitle('Resume Builder workspace')).toBe(frame)
+  expect(section).not.toHaveAttribute('hidden')
+  expect(section).not.toHaveAttribute('inert')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})

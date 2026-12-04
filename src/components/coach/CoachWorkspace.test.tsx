@@ -186,3 +186,36 @@ it('waits for a page still arriving on a slow connection, and offers Reconnect o
   act(() => vi.advanceTimersByTime(15000)) // nothing more came in
   expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
 })
+
+it('starts unseen in the background, is shown at once when opened, and tries again if that start failed', () => {
+  vi.useFakeTimers()
+  const root = render(<CoachWorkspace active={false} />)
+  const frame = screen.getByTitle('Coach workspace') as HTMLIFrameElement
+  const section = frame.closest('section')!
+  // Laid out so its start-up can paint, but out of sight and reach (data-warming, index.css).
+  expect(section).not.toHaveAttribute('hidden')
+  expect(section).toHaveAttribute('data-warming')
+  expect(section).toHaveAttribute('inert')
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      origin: window.location.origin,
+      source: frame.contentWindow,
+      data: { type: 'wsp-coach-ready' },
+    }),
+  )
+  expect(section).toHaveAttribute('hidden')
+  expect(section).not.toHaveAttribute('data-warming')
+  root.rerender(<CoachWorkspace />)
+  expect(screen.getByTitle('Coach workspace')).toBe(frame) // the same, started frame
+  expect(frame).toBeVisible()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  root.unmount()
+
+  const again = render(<CoachWorkspace active={false} />)
+  act(() => vi.advanceTimersByTime(15000)) // never ready
+  expect(screen.getByTitle('Coach workspace').closest('section')).toHaveAttribute('hidden')
+  again.rerender(<CoachWorkspace />)
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
+  expect(screen.queryByRole('button', { name: 'Reconnect' })).not.toBeInTheDocument()
+})

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '@/lib/router'
-import { loadedModule, loadProgress, workspaceOrigin } from '@/lib/workspace'
-import { yieldPrefetch } from '@/lib/prefetchModules'
+import { keepFocusOut, loadedModule, loadProgress, workspaceOrigin } from '@/lib/workspace'
 import { currentGoals, daysUntil, MAX_BANK, type Goals } from '@/lib/goals'
 import { currentRole } from '@/lib/role'
 import { currentProgress } from '@/data/progress'
@@ -53,9 +52,20 @@ export function ResumeBuilder({
     setStatus('retrying')
     setAttempt((n) => n + 1)
   }
+  // Not open, but still starting (ahead of its first visit, lib/warmModules, or left mid-load): it
+  // stays laid out, unseen, because its start-up measures and paints itself before it says it's
+  // ready. A start that failed unseen is tried again when the module is opened.
+  const warming = !active && (status === 'loading' || status === 'retrying')
+  useEffect(() => (active ? undefined : keepFocusOut(() => frame.current)), [active])
+  const [wasActive, setWasActive] = useState(active)
+  if (active !== wasActive) {
+    setWasActive(active)
+    if (active && status === 'unavailable' && origin) {
+      setStatus('loading')
+      setAttempt((n) => n + 1)
+    }
+  }
   const title = view === 'networking' ? 'Networking' : 'Resume Builder'
-  // Opening takes the connection from any background download of the modules (lib/prefetchModules).
-  useEffect(yieldPrefetch, [])
   const activeRef = useRef(active)
   const viewRef = useRef(view)
   const requestSequence = useRef(0)
@@ -160,7 +170,13 @@ export function ResumeBuilder({
   }, [attempt, origin])
 
   return (
-    <section hidden={!active} aria-label={title} className="resume-workspace">
+    <section
+      hidden={!active && !warming}
+      inert={!active}
+      data-warming={warming || undefined}
+      aria-label={title}
+      className="resume-workspace"
+    >
       {status !== 'ready' && (
         <div
           className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-page px-10 text-center"
