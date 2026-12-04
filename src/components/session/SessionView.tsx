@@ -24,6 +24,7 @@ import {
 import { TOO_LARGE, tooLarge, type CoachFile } from '@/lib/coachBridge'
 import { smooth } from '@/lib/motion'
 import { aiSession } from '@/lib/sessionAI'
+import { followWriting, useWriting } from '@/lib/useWriting'
 import { cn, midSentence } from '@/lib/utils'
 import { useComposerDraft } from '@/lib/composerDraft'
 import { useSpeech } from '@/lib/speech'
@@ -156,6 +157,7 @@ export function SessionView({
   const [opened] = useState(() => new Set(messages.map((m) => m.id)))
   const arrived = (id: string) => !opened.has(id) && 'enter-message'
   const [typing, setTyping] = useState(opensWithTutor)
+  const writing = useWriting()
   const busy = useRef(false)
   const lifetime = useRef<AbortController | null>(null)
   useEffect(() => {
@@ -203,6 +205,9 @@ export function SessionView({
     }
     endRef.current?.scrollIntoView?.({ behavior: smooth(), block: 'end' })
   }, [messages, typing])
+  useEffect(() => {
+    if (writing.soFar) followWriting(endRef.current)
+  }, [writing.soFar])
 
   // What the student's drills say about this session's concepts (and the drill it came from),
   // worked out once when it opens. The questions load on demand, as they do for the Question Bank.
@@ -271,6 +276,7 @@ export function SessionView({
         files: files?.length ? files.map(({ name, content }) => ({ name, content })) : undefined,
       },
       signal,
+      writing.onText,
     )
     if (!reply || signal?.aborted || !valid()) return null
     onCurrent.current = !fresh && reply.current === current ? onCurrent.current + 1 : 0
@@ -334,6 +340,7 @@ export function SessionView({
         setMessages(reply ? [message('coach', reply)] : initial)
     } finally {
       busy.current = false
+      writing.end()
       if (!lifetime.current?.signal.aborted) setTyping(false)
     }
   })
@@ -381,6 +388,7 @@ export function SessionView({
       return reply
     } finally {
       busy.current = false
+      writing.end()
       if (!lifetime.current?.signal.aborted) setTyping(false)
     }
   }
@@ -461,7 +469,7 @@ export function SessionView({
                     data-speaker="coach"
                     className={cn(
                       'wsp-conversation-message',
-                      arrived(m.id),
+                      !writing.wrote(m.text) && arrived(m.id),
                       i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
                     )}
                   >
@@ -484,7 +492,7 @@ export function SessionView({
                   </div>
                 ),
               )}
-              {typing && <Typing label="Coach is typing" />}
+              {typing && <Typing label="Coach is typing" soFar={writing.soFar} />}
             </div>
             <div ref={endRef} />
           </div>

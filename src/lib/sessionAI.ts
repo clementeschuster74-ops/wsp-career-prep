@@ -32,6 +32,7 @@ export async function aiSession(
     files?: { name: string; content: string }[]
   },
   signal?: AbortSignal,
+  onText?: (soFar: string) => void,
 ): Promise<SessionReply | null> {
   const ids = [...body.syllabus.map((item) => item.id), ...(body.focus ? [body.focus.id] : [])]
   return aiPost<SessionReply>(
@@ -40,5 +41,6 @@ export async function aiSession(
     30_000,
     (value) => validReply(sessionReply(ids), value),
     signal,
+    onText,
   )
 }
