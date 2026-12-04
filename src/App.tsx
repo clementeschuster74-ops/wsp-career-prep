@@ -1,4 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
+import heroArt from '@/assets/home/hero-character.webp'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
 import { SESSION_STATUSES } from '@/data/sessionStatus'
@@ -24,6 +26,7 @@ import { findLesson, type SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
+import { fileMode } from '@/lib/currentUrl'
 import { landing, LANDING } from '@/lib/landing'
 import { loadLessonIcons } from '@/lib/lessonIcons'
 import { lazyPage } from '@/lib/lazyPage'
@@ -32,6 +35,7 @@ import { startView } from '@/lib/analytics'
 import { currentUrl, navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { welcomeDue } from '@/lib/welcomeDue'
 
 // Each of these pages is a file of its own (lib/lazyPage): they read the ~2,000 questions, which
 // load apart from the app's frame.
@@ -107,6 +111,19 @@ if (typeof window !== 'undefined') {
   const whenIdle = () => (window.requestIdleCallback ?? setTimeout)(prefetch)
   if (document.readyState === 'complete') whenIdle()
   else window.addEventListener('load', whenIdle)
+  // Home's largest paint is its next step's picture, which was asked for when its card was drawn:
+  // a third of a second of a phone's work after the last of the app's files arrived, the line
+  // idle, and so painted after everything else. Asked for as this file runs, it is in Home's
+  // first paint. Only where Home's first screen shows next (behind the log-in a browser warns
+  // that it went unused), and not in the one-file build, where the picture is part of the page.
+  const { pathname } = currentUrl()
+  if (
+    !fileMode() &&
+    !welcomeDue() &&
+    pageOf(pathname) === 'report-card' &&
+    !subpath(pathname, 'report-card')
+  )
+    preload(heroArt, { as: 'image', fetchPriority: 'high' })
 }
 
 // "Build your own session" is switched off for now. Its pieces are still in the repo
