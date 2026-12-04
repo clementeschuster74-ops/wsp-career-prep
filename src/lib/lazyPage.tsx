@@ -22,8 +22,13 @@ import { welcomeDue } from './welcomeDue'
 // `preload` asks for the file ahead of the first render (a failed request can be asked for again).
 // A file that can't be loaded throws from the page's render, as a failed React.lazy does, so
 // main.tsx's handler takes it: reload once for a replaced build, else the Crashed screen.
+// An `optional` piece of a page (a card below the first screen) is left out instead, and its next
+// mount asks again: the page around it works without it.
 let landed = typeof window !== 'undefined' && welcomeDue()
-export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>) {
+export function lazyPage<P extends object>(
+  load: () => Promise<ComponentType<P>>,
+  optional = false,
+) {
   let Loaded: ComponentType<P> | undefined
   let loading: Promise<ComponentType<P>> | undefined
   let shown = false
@@ -59,7 +64,10 @@ export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>
         live = false
       }
     }, [])
-    if ('error' in state) throw state.error
+    if ('error' in state) {
+      if (optional) return null
+      throw state.error
+    }
     return state.Page ? <state.Page {...props} /> : null
   }
   return Object.assign(Page, { preload })
