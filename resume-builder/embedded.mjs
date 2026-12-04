@@ -362,6 +362,8 @@ new MutationObserver(() => {
 
 // Fetch the document editor's two large modules before "Edit document" is pressed: on pointer or
 // keyboard intent, or once the browser is idle after a resume opens (unless the user saves data).
+// A resume is open when nothing covers the editor: not the module's start, the library or
+// Networking, which closes the library too (it used to start this download).
 // modulepreload shares the module map with docs-editor.mjs's import, so nothing downloads twice and
 // nothing runs early.
 let superdocPrefetched = false
@@ -382,14 +384,20 @@ editDocument.addEventListener('pointerenter', prefetchSuperdoc, { once: true })
 editDocument.addEventListener('focus', prefetchSuperdoc, { once: true })
 const appShell = document.getElementById('app-shell'),
   library = document.getElementById('resume-library-dialog')
+const covered = () => appShell.inert || library.open || document.body.dataset.appSection === 'crm'
+const uncovering = (act) => {
+  const watch = new MutationObserver(act)
+  watch.observe(library, { attributes: true, attributeFilter: ['open'] })
+  watch.observe(appShell, { attributes: true, attributeFilter: ['inert'] })
+  watch.observe(document.body, { attributes: true, attributeFilter: ['data-app-section'] })
+  return watch
+}
 const prefetchWhenIdle = () => {
-  if (superdocPrefetched || navigator.connection?.saveData || appShell.inert || library.open) return
+  if (superdocPrefetched || navigator.connection?.saveData || covered()) return
   idleWatch.disconnect()
   ;(window.requestIdleCallback || setTimeout)(prefetchSuperdoc)
 }
-const idleWatch = new MutationObserver(prefetchWhenIdle)
-idleWatch.observe(library, { attributes: true, attributeFilter: ['open'] })
-idleWatch.observe(appShell, { attributes: true, attributeFilter: ['inert'] })
+const idleWatch = uncovering(prefetchWhenIdle)
 prefetchWhenIdle()
 
 // Networking page chrome (styled in embedded.css). The CRM renders into #crm-workspace after this
@@ -712,19 +720,17 @@ if (editorSections) {
     }
     for (const [field, cut] of wide) field.classList.toggle('field-wide', cut)
   }
-  // Not while the module starts or under the library, which both cover the editor: measuring then
-  // was a tenth of a second on a mid-range phone, twice, for fields nobody could see. Fields that
-  // changed under cover are measured as the editor is uncovered, before it is painted.
+  // Not while the editor is covered: measuring then was a tenth of a second on a mid-range phone,
+  // twice as the module started, for fields nobody could see. Fields that changed under cover are
+  // measured as the editor is uncovered, before it is painted.
   let widenFrame = 0
   let unmeasured = false
   const widenSoon = () => {
     cancelAnimationFrame(widenFrame)
-    unmeasured = appShell.inert || library.open
+    unmeasured = covered()
     if (!unmeasured) widenFrame = requestAnimationFrame(widenFields)
   }
-  const uncovered = new MutationObserver(() => unmeasured && widenSoon())
-  uncovered.observe(library, { attributes: true, attributeFilter: ['open'] })
-  uncovered.observe(appShell, { attributes: true, attributeFilter: ['inert'] })
+  uncovering(() => unmeasured && widenSoon())
   new MutationObserver(() => {
     tagLeadership()
     widenSoon()

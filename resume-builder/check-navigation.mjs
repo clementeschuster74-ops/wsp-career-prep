@@ -18,6 +18,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 850 } })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  const editorFiles = []
+  page.on('request', (r) => r.url().includes('/assets/superdoc/') && editorFiles.push(r.url()))
   await page.route('**/navigation-check', (route) =>
     route.fulfill({
       contentType: 'text/html',
@@ -58,6 +60,10 @@ try {
   assert.equal(await frame.locator('.crm-library-nav').isVisible(), false)
   await send('resume', 2)
   await reply(2, 'resume')
+  // Networking closes the library, but no resume is open yet: the document editor's large files
+  // are fetched ahead only once one is (embedded.mjs prefetchWhenIdle).
+  await page.waitForTimeout(1500)
+  assert.deepEqual(editorFiles, [], 'No document editor files under Networking or the library')
   await frame.locator('[data-library-open]').first().click()
   // A paired field whose value half a row would cut takes the whole row (embedded.mjs widenFields).
   // The same fields after Networking and back, where nothing is measured again; one whose value
