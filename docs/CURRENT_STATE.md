@@ -1101,7 +1101,7 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   cold-cache runs. To compare two builds, run it against each on the same idle machine, in
   alternation: single medians of five differ by up to a quarter between runs. `--check` holds the
   build to the loading budgets (see Loading budgets above). The gateway sends text files
-  coded itself, as Brotli where the build made the copies and as gzip otherwise (`brotli_copy`,
+  coded itself, as Brotli where the build made the copies and as gzip otherwise (`built_copy`,
   `gzip_copy` in `resume-builder/server.py`; see "Compression" under Module loading), so the
   numbers hold without a compressing proxy in front. `npm run build` fails if the files the log-in, the app's frame or
   Home need grow more than 5% (`scripts/check-bundle.mjs`).
