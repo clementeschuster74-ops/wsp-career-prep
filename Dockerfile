@@ -6,7 +6,8 @@ RUN npm ci --include=dev
 COPY . .
 # The demo-progress menu is for reviewing the prototype, not for students.
 ENV VITE_HIDE_DEMO=true
-RUN npm run build && npm run build:single && npm run build:api
+# Then the Brotli copies of the app's and the modules' text files: made here, never while serving.
+RUN npm run build && npm run build:single && npm run build:api && node scripts/brotli-copies.mjs
 
 FROM python:3.12-slim-bookworm
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
@@ -25,6 +26,7 @@ COPY . .
 COPY --from=frontend-build /app/dist/ ./dist/
 COPY --from=frontend-build /app/dist-api/ ./dist-api/
 COPY --from=frontend-build ["/app/WSP Interview Prep.html", "/app/WSP Interview Prep.html"]
+COPY --from=frontend-build /app/.brotli/ ./.brotli/
 # The one public frontend snapshot also supplies the private renderer's assets.
 COPY resume-builder/app/ ./runtime/resume/
 COPY resume-builder/embedded.css resume-builder/embedded.mjs ./runtime/resume/
