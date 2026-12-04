@@ -47,3 +47,27 @@ test('a file that fails to load throws from the render, and can be asked for aga
   })
   expect(caught.mock.calls[0][0]).toBe(failure)
 })
+
+test('a visit that goes straight in shows a page already here in one step; after it, or after the log-in, a page opens in two', async () => {
+  const fresh = async () => {
+    vi.resetModules()
+    const { lazyPage } = await import('./lazyPage')
+    const pages = [lazyPage(() => Promise.resolve(Hello)), lazyPage(() => Promise.resolve(Hello))]
+    await Promise.all(pages.map((page) => page.preload()))
+    return pages
+  }
+  // No act(): only what the first render itself draws. This tab opens on the log-in.
+  const [Behind] = await fresh()
+  expect(renderToString(<Behind name="Ada" />)).toBe('')
+  sessionStorage.setItem('welcomed', '1')
+  const [Inner, Later] = await fresh()
+  sessionStorage.clear()
+  expect(renderToString(<Inner name="Ada" />)).toContain('Ada')
+  const first = render(<Inner name="Ada" />)
+  expect(screen.getByText('Hello Ada')).toBeInTheDocument()
+  first.unmount()
+  // Something has shown: the next page's first render is empty, so a tap paints at once.
+  expect(renderToString(<Later name="Grace" />)).toBe('')
+  await act(async () => void render(<Later name="Grace" />))
+  expect(screen.getByText('Hello Grace')).toBeInTheDocument()
+})
