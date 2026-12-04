@@ -55,6 +55,8 @@ await Promise.all(
     const text = readFileSync(file)
     if (text.length < 1024) return
     const name = `${createHash('sha256').update(text).digest('hex')}.br`
+    // The Coach's page where its split page goes in its place: that one is coded, in `.coach`.
+    if (existsSync(join(root, '.coach', name.replace(/br$/, 'html')))) return
     if (kept.has(name) || (kept.add(name), have.has(name))) return // made already, now or before
     const coded = await compress(text, {
       params: {
