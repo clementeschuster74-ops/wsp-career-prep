@@ -396,10 +396,17 @@ const uncovering = (act) => {
 // the editor five times over under the library, each a layout of a page nobody can see: a quarter
 // of the Resume Builder's start on a mid-range phone. Set here, so nothing is hidden if this file
 // fails. Uncovered, the editor measures again, as it does on the way back from Networking
-// (navigation.mjs).
+// (navigation.mjs). The paper's fonts, which laying it out used to ask for, are asked for once the
+// app has started (the library's miniatures only ever use Garamond), so the resume last edited
+// still opens with its text showing.
 document.documentElement.dataset.wspEditorUnseen = ''
 const editorSeen = uncovering(() => {
-  if (covered()) return
+  if (covered()) {
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--document-font')
+    if (paper)
+      for (const face of ['', 'bold ', 'italic ']) void document.fonts.load(`${face}16px ${paper}`)
+    return
+  }
   editorSeen.disconnect()
   delete document.documentElement.dataset.wspEditorUnseen
   window.dispatchEvent(new Event('resize'))

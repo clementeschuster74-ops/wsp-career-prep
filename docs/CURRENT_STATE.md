@@ -588,13 +588,16 @@ faster: they start earlier.
   itself on the way back from Networking, so everything is measured before it is painted. Compared
   with the build before, step by step at 1280, 390 and 320 px in light and dark (the library, its
   preview, a resume opened by tap and by keyboard, every tab and pane, back to the library,
-  another resume, typing, the recovery notice, both landing pages): every screenshot is identical,
-  and so are the measured state and the focus. The same fonts load at start (the library's
-  miniatures use the paper's). What it costs: the first resume opened in a visit takes 0.43 s on
-  the slow phone where it took 0.33 s, once; and while the library is open the page's fit reads as
-  not yet checked, which only the downloads read, and they cannot be reached under the library.
-  `scripts/check-policy.mjs` (in the gate) fails when the editor is laid out under the library, and
-  when an opened resume's fit is not measured.
+  another resume, typing, the recovery notice, both landing pages): the measured state and the
+  focus are the same, and every screenshot is identical but the library at 320 px in light, where
+  up to 15 pixels on curved edges differ by a few shades (not visible at ten times the size). Laying
+  the paper out is what asked for its fonts, and the library's miniatures only ever use Garamond,
+  so the adapter asks for the paper's own (regular, bold, italic) once the app has started: a
+  resume in another font still opens with its text showing. What it costs: the first resume opened
+  in a visit takes 0.43 s on the slow phone where it took 0.33 s, once; and while the library is
+  open the page's fit reads as not yet checked, which only the downloads read, and they cannot be
+  reached under the library. `scripts/check-policy.mjs` (in the gate) fails when the editor is laid
+  out under the library, and when the fit of a resume's page is not measured once it is opened.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,

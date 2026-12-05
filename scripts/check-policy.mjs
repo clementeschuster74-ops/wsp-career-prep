@@ -281,16 +281,20 @@ try {
 
     // The Resume Builder's editor has no boxes while its library covers it (a quarter of the
     // module's start went on laying it out there, resume-builder/embedded.mjs), and once a resume
-    // is opened it is laid out and its page's fit measured, which the downloads wait for.
+    // is opened it is laid out and the fit of its page measured: what the app says of the fit is
+    // no longer what it said of a page it could not measure.
     const laidOut = () =>
       frame.evaluate(() => document.querySelector('main.workspace').getClientRects().length > 0)
     await frame.locator('#resume-library-dialog[open]').waitFor()
     if (await laidOut()) fail(`${label}: the Resume Builder's editor is laid out under its library`)
+    const unmeasured = await frame.locator('#fit-state').textContent()
     await frame.locator('[data-library-open]').first().click()
     await frame
-      .waitForFunction(() => !document.getElementById('download-pdf').disabled, null, {
-        timeout: 10000,
-      })
+      .waitForFunction(
+        (unmeasured) => document.getElementById('fit-state').textContent !== unmeasured,
+        unmeasured,
+        { timeout: 10000 },
+      )
       .catch(() => fail(`${label}: an opened resume's page fit was not measured`))
     if (!(await laidOut())) fail(`${label}: the Resume Builder's editor stayed hidden once opened`)
 
