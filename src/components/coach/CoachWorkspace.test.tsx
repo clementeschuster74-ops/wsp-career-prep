@@ -191,7 +191,7 @@ it('explains direct-file mode instead of mounting a cross-origin Coach frame', (
   root.unmount()
 })
 
-it('waits for a page still arriving on a slow connection, and offers Reconnect once it stops', () => {
+it('waits for a page still arriving on a slow connection, and offers Reconnect once it stops', async () => {
   vi.useFakeTimers()
   const root = render(<CoachWorkspace />)
   const page = (screen.getByTitle('Coach workspace') as HTMLIFrameElement).contentDocument!
@@ -201,10 +201,31 @@ it('waits for a page still arriving on a slow connection, and offers Reconnect o
     act(() => vi.advanceTimersByTime(15000))
     expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
   }
+  // Its script, a file of its own, shows nothing until it is whole: while the page is still
+  // loading and the workspace answers, that is a slow download too.
+  Object.defineProperty(page, 'readyState', { value: 'interactive', configurable: true })
+  const asked = vi.fn().mockResolvedValue({ ok: true })
+  vi.stubGlobal('fetch', asked)
+  await act(() => vi.advanceTimersByTimeAsync(15000))
+  expect(asked).toHaveBeenCalledWith(page.URL, expect.objectContaining({ method: 'HEAD' }))
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
   // Leaving and returning doesn't start the wait over.
   root.rerender(<CoachWorkspace active={false} />)
   root.rerender(<CoachWorkspace />)
-  act(() => vi.advanceTimersByTime(15000)) // nothing more came in
+  asked.mockRejectedValue(new TypeError('offline'))
+  await act(() => vi.advanceTimersByTimeAsync(15000)) // nothing more came in, and no answer
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
+  vi.unstubAllGlobals()
+})
+
+it('offers Reconnect when a page that has loaded never says it is ready', () => {
+  vi.useFakeTimers()
+  render(<CoachWorkspace />)
+  const page = (screen.getByTitle('Coach workspace') as HTMLIFrameElement).contentDocument!
+  page.appendChild(page.createElement('html')).textContent = 'all of it'
+  Object.defineProperty(page, 'readyState', { value: 'complete' })
+  act(() => vi.advanceTimersByTime(5000)) // seen
+  act(() => vi.advanceTimersByTime(15000))
   expect(screen.getByRole('button', { name: 'Reconnect' })).toBeInTheDocument()
 })
 

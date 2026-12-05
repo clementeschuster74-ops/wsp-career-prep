@@ -44,12 +44,15 @@ const out = join(root, '.coach')
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const kept = new Set()
 // Whole on disk before it takes its name: the gateway may be serving while this runs. A font,
-// image or script already there is left as it is; the page is always written, so a page an
-// earlier version of this script made never stays.
-const write = (name, bytes, again = false) => {
-  if (kept.has(name) || (kept.add(name), !again && existsSync(join(out, name)))) return
-  writeFileSync(join(out, `${name}.part`), bytes)
-  renameSync(join(out, `${name}.part`), join(out, name))
+// image or script already there is left as it is; the page is written again when it would differ,
+// so a page an earlier version of this script made never stays.
+const write = (name, bytes, page = false) => {
+  const file = join(out, name)
+  if (kept.has(name)) return
+  kept.add(name)
+  if (existsSync(file) && (!page || bytes.equals(readFileSync(file)))) return
+  writeFileSync(`${file}.part`, bytes)
+  renameSync(`${file}.part`, file)
 }
 
 mkdirSync(out, { recursive: true })
@@ -68,7 +71,7 @@ const split = whole
     // A page turns a carriage return into a line feed and drops nothing else of a script; a
     // comment opener could hide the script's end from it.
     assert.ok(
-      !/\r|\0|<!--/.test(code),
+      !/\r|\0|<!--/.test(code) && whole.includes(`<script type="module">${code}</script>`),
       "The Coach page's script would not read the same from a file.",
     )
     const bytes = Buffer.from(code, 'latin1')

@@ -196,7 +196,7 @@ try {
           .catch(() => null)
         if (!opened) fail(`${label} ${path}: the embedded tool did not finish opening`)
         // The Coach's fonts wait for its script (scripts/split-coach.mjs): they must not wait forever.
-        const coach = page.frames().find((frame) => new URL(frame.url()).pathname === '/coach/')
+        const coach = page.frames().find((frame) => frame.url().startsWith(`${origin}/coach/`))
         const text = await coach?.evaluate(() =>
           document.fonts.load('16px InterVariable').then(
             (faces) => faces.some((face) => face.status === 'loaded'),

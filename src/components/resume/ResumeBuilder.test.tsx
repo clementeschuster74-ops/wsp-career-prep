@@ -257,6 +257,7 @@ it("waits while the editor's files keep arriving after its page has loaded, and 
     Array.from({ length: files + requests }, (_, i) => ({
       initiatorType: i < files ? 'script' : 'fetch',
     })) as unknown as PerformanceEntryList
+  Object.defineProperty(page, 'readyState', { value: 'complete' })
   act(() => frame.dispatchEvent(new Event('load')))
   // Measured on slow 4G: the page has loaded at 15 seconds, its code is all in at 30.
   for (files of [48, 61, 80]) {

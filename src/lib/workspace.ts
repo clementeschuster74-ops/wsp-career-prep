@@ -29,26 +29,46 @@ function loadProgress(frame: HTMLIFrameElement | null): number {
 }
 
 // Calls `stalled` once 15 seconds pass with nothing new arriving in a module's frame, looked at
-// every 5. More arriving is a slow connection, not a failure: the 9 MB Coach takes over a minute on
+// every 5. More arriving is a slow connection, not a failure: the Coach takes over a minute on
 // slow 4G, and the Resume Builder's code is still coming in 15 seconds after its page's `load`
-// (measured). The frame stops this when it says it's ready. Returns the stop.
+// (measured). One large file shows nothing until it is whole (the Coach's script, where the build
+// made it a file: 1.5 MB as sent), so while the page is still loading the workspace is asked for
+// the page's headers first: an answer is a slow download, and the wait starts over. The frame
+// stops this when it says it's ready. Returns the stop.
 export function whenStalled(
   frame: () => HTMLIFrameElement | null,
   stalled: () => void,
 ): () => void {
   let seen = 0
   let still = 0
+  let on = true
+  const stop = () => {
+    on = false
+    window.clearInterval(timer)
+  }
+  // Not once stopped: an answer may come after the frame said it was ready.
+  const failed = () => {
+    if (!on) return
+    stop()
+    stalled()
+  }
   const timer = window.setInterval(() => {
     const arrived = loadProgress(frame())
     if (arrived > seen) {
       seen = arrived
       still = 0
     } else if (++still === 3) {
-      window.clearInterval(timer)
-      stalled()
+      still = 0
+      const page = frame()?.contentDocument
+      if (!arrived || !page || page.readyState === 'complete') return failed()
+      fetch(page.URL, {
+        method: 'HEAD',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10000),
+      }).then((answer) => answer.ok || failed(), failed)
     }
   }, 5000)
-  return () => window.clearInterval(timer)
+  return stop
 }
 
 // Keeps the keyboard out of a module that isn't open. The Resume Builder focuses its library as it
