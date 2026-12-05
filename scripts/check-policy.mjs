@@ -279,6 +279,21 @@ try {
         fail(`${label}: GPT-Live in ${where}: ${JSON.stringify(live)}`)
     }
 
+    // The Resume Builder's editor has no boxes while its library covers it (a quarter of the
+    // module's start went on laying it out there, resume-builder/embedded.mjs), and once a resume
+    // is opened it is laid out and its page's fit measured, which the downloads wait for.
+    const laidOut = () =>
+      frame.evaluate(() => document.querySelector('main.workspace').getClientRects().length > 0)
+    await frame.locator('#resume-library-dialog[open]').waitFor()
+    if (await laidOut()) fail(`${label}: the Resume Builder's editor is laid out under its library`)
+    await frame.locator('[data-library-open]').first().click()
+    await frame
+      .waitForFunction(() => !document.getElementById('download-pdf').disabled, null, {
+        timeout: 10000,
+      })
+      .catch(() => fail(`${label}: an opened resume's page fit was not measured`))
+    if (!(await laidOut())) fail(`${label}: the Resume Builder's editor stayed hidden once opened`)
+
     for (const violation of violations) fail(`${label}: policy violation ${violation}`)
 
     // Last, the policy is enforced: an injected script does not run, and the browser says so.

@@ -9423,3 +9423,8 @@ button.secondary,
       0 24px 60px rgb(13 21 48 / 0.14);
   }
 }
+
+/* The editor has no boxes until it is first uncovered (embedded.mjs). */
+:root[data-wsp-editor-unseen] main.workspace {
+  display: none;
+}

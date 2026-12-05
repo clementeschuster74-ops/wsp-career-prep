@@ -255,11 +255,12 @@ class HeaderTests(unittest.TestCase):
                 version = server.resume_version()[0]
                 page, passed = f'/resume-builder/v/{version}/', '/resume-builder/v/0123456789abcdef/'
                 # The plain address, and the page of a version that has passed, lead to the page as it is now.
+                # A browser may remember where the plain address led; a passed version's page is asked for every time.
                 for path in ('/resume-builder/', '/resume-builder/index.html', passed, passed + 'index.html'):
                     for method in ('GET', 'HEAD'):
                         status, headers, body = request(port, path + '?theme=dark', method=method)
                         self.assertEqual((status, headers['Location'], headers['Cache-Control'], body),
-                                         (307, page + '?theme=dark', 'no-store', b''), path)
+                                         (307, page + '?theme=dark', 'no-store' if path.startswith(passed) else 'private, max-age=604800', b''), path)
                 self.assertEqual(request(port, '/resume-builder/')[1]['Location'], page)
                 # The page is asked about every time, so a new version is found in one round trip, and
                 # carries the policy; what it loads is kept for a year and never asked about.

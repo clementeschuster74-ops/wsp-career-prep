@@ -392,6 +392,18 @@ const uncovering = (act) => {
   watch.observe(document.body, { attributes: true, attributeFilter: ['data-app-section'] })
   return watch
 }
+// Until the editor is first uncovered it has no boxes (embedded.css). As it starts, app.js measures
+// the editor five times over under the library, each a layout of a page nobody can see: a quarter
+// of the Resume Builder's start on a mid-range phone. Set here, so nothing is hidden if this file
+// fails. Uncovered, the editor measures again, as it does on the way back from Networking
+// (navigation.mjs).
+document.documentElement.dataset.wspEditorUnseen = ''
+const editorSeen = uncovering(() => {
+  if (covered()) return
+  editorSeen.disconnect()
+  delete document.documentElement.dataset.wspEditorUnseen
+  window.dispatchEvent(new Event('resize'))
+})
 const prefetchWhenIdle = () => {
   if (superdocPrefetched || navigator.connection?.saveData || covered()) return
   idleWatch.disconnect()

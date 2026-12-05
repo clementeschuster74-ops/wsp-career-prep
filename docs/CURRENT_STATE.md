@@ -542,8 +542,12 @@ faster: they start earlier.
   replaced since belongs to the next version and revalidates. While a build is replacing the files
   the page answers 404 as a missing build does, and files are served as before. The plain
   address `/resume-builder/` answers with a redirect there, and so does the page of a version that
-  has passed, so one round trip finds a new build and no page mixes two builds; the page itself
-  still revalidates, so its headers (the security policy) are always the gateway's current ones.
+  has passed, so no page mixes two builds; the page itself still revalidates, which is the one
+  round trip that finds a new build, and its headers (the security policy) are always the
+  gateway's current ones. A browser remembers the plain address's redirect for a week (it cost a
+  round trip of its own on every open, 0.12 s of 1.86 s on the slow phone), and after a new build
+  is led on from the old page's address, which is never remembered; so the versioned address has
+  to keep answering for as long as browsers remember.
   A file asked for under a passed version (a page left open through a new build) or under the
   plain address is served as it is now and revalidates, as every file did before. No page or
   policy changes. What it costs: after a build that changes any of the Resume Builder's files,
@@ -573,6 +577,24 @@ faster: they start earlier.
   `src/lib/workspace.ts`, which listens from the app's start, since a module can say so before
   the fetch is due; `prefetch`, `src/App.tsx`). The app opened as a file has no modules and does
   not wait; a workspace that does not answer is waited for until the limit.
+- **The editor has no boxes until it is first uncovered** (2026-12-05): as it starts, the packaged
+  app measures its editor five times over (the selected line, the Coach's input, the paper's
+  scale, opening the library, the fit of the page), each a layout of a whole page that the library
+  covers: a quarter of the Resume Builder's start on a mid-range phone. The adapter marks the page
+  as it loads (`data-wsp-editor-unseen`, `resume-builder/embedded.mjs`; set there, so nothing is
+  hidden if the adapter fails) and its stylesheet gives `main.workspace` no boxes while the mark
+  is there. The first time nothing covers the editor (a resume is opened, or the recovery notice
+  shows with no library) the mark comes off for good and the app is sent the `resize` it sends
+  itself on the way back from Networking, so everything is measured before it is painted. Compared
+  with the build before, step by step at 1280, 390 and 320 px in light and dark (the library, its
+  preview, a resume opened by tap and by keyboard, every tab and pane, back to the library,
+  another resume, typing, the recovery notice, both landing pages): every screenshot is identical,
+  and so are the measured state and the focus. The same fonts load at start (the library's
+  miniatures use the paper's). What it costs: the first resume opened in a visit takes 0.43 s on
+  the slow phone where it took 0.33 s, once; and while the library is open the page's fit reads as
+  not yet checked, which only the downloads read, and they cannot be reached under the library.
+  `scripts/check-policy.mjs` (in the gate) fails when the editor is laid out under the library, and
+  when an opened resume's fit is not measured.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,

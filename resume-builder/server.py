@@ -246,9 +246,11 @@ def resume_start_links():
 # is now answered at an address that names what all its files hold, /resume-builder/v/<version>/, and
 # a browser keeps what it fetches under that address for a year without asking again; everything the
 # page loads is relative to it. The plain address redirects there, and so does the page of a version
-# that has passed, so one round trip finds a new build and no page mixes two. A file asked for under
-# a passed version (a page left open through a new build) is served as it is now and revalidates, as
-# every file did before.
+# that has passed, so no page mixes two builds; the page itself is asked about every time, which is the
+# one round trip that finds a new build (a browser remembers the plain address's redirect, and after a
+# new build is led on from the old page's address). A file asked for under a passed version (a page left
+# open through a new build) is served as it is now and revalidates, as every file did before. The
+# versioned address has to keep answering for as long as browsers remember that redirect.
 RESUME_VERSIONED = re.compile(r'/resume-builder/v/([0-9a-f]{16})/(.*)')
 RESUME_VERSION = [None, '']  # The files as they were when last read, and their version.
 RESUME_VERSION_LOCK = Lock()
@@ -899,7 +901,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Vary', 'Accept-Encoding')
             if encoding != 'identity':
                 self.send_header('Content-Encoding', encoding)
-        self.send_header('Cache-Control', cache if tag else 'no-store')
+        self.send_header('Cache-Control', cache if tag or location else 'no-store')
         if tag:
             self.send_header('ETag', tag)
         if modified:
@@ -1430,8 +1432,11 @@ class Handler(BaseHTTPRequestHandler):
                 kept = bool(versioned) and versioned[1] == version
                 if page and not kept:
                     query = urlsplit(self.path).query
+                    # A browser may remember for a week where the plain address led, and so asks once, for the
+                    # page there. The page of a version that has passed is asked for every time, and leads on.
                     return self.respond(307, b'', 'text/plain; charset=utf-8', embedded=True,
-                                        location=f'/resume-builder/v/{version}/' + (f'?{query}' if query else ''))
+                                        location=f'/resume-builder/v/{version}/' + (f'?{query}' if query else ''),
+                                        cache='no-store' if versioned else 'private, max-age=604800')
         if coach:
             base, name = PROJECT / 'coach', path.removeprefix('/coach/') or 'index.html'
             if file := COACH_FILE.fullmatch(name):
