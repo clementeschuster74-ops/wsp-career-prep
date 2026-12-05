@@ -598,6 +598,14 @@ faster: they start earlier.
   open the page's fit reads as not yet checked, which only the downloads read, and they cannot be
   reached under the library. `scripts/check-policy.mjs` (in the gate) fails when the editor is laid
   out under the library, and when the fit of a resume's page is not measured once it is opened.
+- **A resume's fonts go out compressed** (2026-12-05): the Resume engine serves the paper's fonts
+  as TrueType (`/fonts/*.ttf`), which the gateway passed on as they came: three faces of Garamond,
+  0.52 MB, on every first visit, and the Resume Builder does not say it is ready until every font
+  in use has arrived (`startup.mjs` waits for `document.fonts.ready`). TrueType shrinks by a
+  third, so the gateway now gzips a `font/ttf` reply like its JSON (`GZIP_TYPES`,
+  `resume-builder/server.py`; about 10 ms a face, once a day per browser): 0.36 MB. The bytes
+  unpacked are the same, and the app is identical step by step. A Brotli copy would save 34 kB
+  more and needs the engine's font files hashed at build time; not done.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,

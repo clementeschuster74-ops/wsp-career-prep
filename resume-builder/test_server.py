@@ -298,6 +298,8 @@ class GatewayTests(unittest.TestCase):
         big = json.dumps({'resume': ['Led the diligence workstream'] * 200}).encode()
         replies = {'/api/bootstrap': ('application/json; charset=utf-8', big, True),
                    '/api/pdf': ('application/pdf', big, True),  # Not text: as it comes.
+                   '/fonts/garamond-regular.ttf': ('font/ttf', big, True),  # TrueType shrinks; a resume's three faces are 0.5 MB.
+                   '/fonts/garamond-regular.woff2': ('font/woff2', big, True),  # Compressed already: as it comes.
                    '/api/firm-directory': ('application/json', b'{"firms":[]}', True),  # Too small to gain.
                    '/api/jobs': ('application/json', big, False),  # No length, as a stream has none.
                    '/api/analyze': ('application/json', big[:-9], 'short')}  # Cut off upstream.
@@ -329,12 +331,15 @@ class GatewayTests(unittest.TestCase):
                 self.assertLess(len(body), len(big) // 5)
                 self.assertEqual(gzip.decompress(body), big)
                 self.assertNotIn('ETag', headers)  # Upstream's tag names the bytes it sent, not these.
+                status, headers, body = request(port, '/fonts/garamond-regular.ttf', {'Accept-Encoding': 'gzip, br'})
+                self.assertEqual((status, headers['Content-Encoding'], headers['Content-Type'], gzip.decompress(body)), (200, 'gzip', 'font/ttf', big))
                 for path, accept in (('/api/bootstrap', ''), ('/api/bootstrap', 'gzip;Q=0, identity'), ('/api/bootstrap', 'gzip; q=0.0;x=1'),
-                                     ('/api/pdf', 'gzip'), ('/api/firm-directory', 'gzip'), ('/api/jobs', 'gzip')):
+                                     ('/api/pdf', 'gzip'), ('/api/firm-directory', 'gzip'), ('/api/jobs', 'gzip'),
+                                     ('/fonts/garamond-regular.ttf', 'br'), ('/fonts/garamond-regular.woff2', 'gzip')):
                     status, headers, body = request(port, path, {'Accept-Encoding': accept})
                     self.assertEqual((status, body, headers['ETag']), (200, replies[path][1], '"upstream"'), (path, accept))
                     self.assertNotIn('Content-Encoding', headers, (path, accept))
-                    self.assertEqual(headers.get('Vary'), 'Accept-Encoding' if path == '/api/bootstrap' else None, (path, accept))
+                    self.assertEqual(headers.get('Vary'), 'Accept-Encoding' if path in ('/api/bootstrap', '/fonts/garamond-regular.ttf') else None, (path, accept))
                 status, headers, body = request(port, '/api/bootstrap', {'Accept-Encoding': 'gzip'}, 'HEAD')
                 self.assertEqual((status, body, headers['Content-Length'], headers['Vary']), (200, b'', str(len(big)), 'Accept-Encoding'))
                 self.assertEqual(request(port, '/api/analyze', {'Accept-Encoding': 'gzip'})[0], 503)  # Never half a reply.

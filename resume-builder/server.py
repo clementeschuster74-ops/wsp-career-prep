@@ -85,7 +85,9 @@ def question_data_link(target):
 # Content-Length, so never the Coach's event stream), not already encoded, and 1 KiB to 1 MiB: at
 # most WSP_MAX_REQUESTS of them are held at once. The owner's data is never gzipped: it sets one
 # student's words beside other students' details, and a compressed size can leak what they share.
-GZIP_TYPES = ('application/json', 'text/')
+# The Resume engine's fonts are TrueType, which shrinks by a third (WOFF2 would not): the three
+# faces of a resume's font are 0.5 MB of a first visit's download.
+GZIP_TYPES = ('application/json', 'text/', 'font/ttf')
 GZIP_MIN, GZIP_MAX = 1024, 1024 * 1024
 
 
