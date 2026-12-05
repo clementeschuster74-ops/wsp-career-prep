@@ -886,11 +886,41 @@ by up to 40% between two sittings: Coach 67 and 67 ms, again 51 and 49 ms; Resum
 Networking 341 and 344 ms; Networking 265 and 260 ms, again 40 and 36 ms, after the Resume Builder
 177 and 186 ms.
 
-What remains: the Resume Builder opened after Networking was used takes 355 ms, over the 300 ms
-target for an open after the first; most of it is the packaged app drawing its library again on
+The Resume Builder by its address once its redirect is remembered and its editor has no boxes
+under the library (2026-12-05, same phone and set-up, median of 5, the build before and the build
+after measured one after the other):
+
+| Slow 4G mid-range phone                           | Before | After  | Runs after     |
+| ------------------------------------------------- | ------ | ------ | -------------- |
+| Resume Builder, by its address, files cached      | 2.27 s | 1.50 s | 1.39 to 1.59 s |
+| Resume Builder, by its address, first visit       | 9.4 s  | 9.2 s  | 9.2 to 9.3 s   |
+| Networking, by its address, files cached          | 2.49 s | 1.77 s | 1.54 to 2.23 s |
+| Networking, by its address, first visit           | 9.7 s  | 9.6 s  | 9.3 to 9.9 s   |
+| Resume Builder, 3 s after Home, first visit       | 10.1 s | 9.8 s  | 9.8 to 10.0 s  |
+| Networking, 3 s after Home, first visit           | 10.3 s | 10.4 s | 10.0 to 10.8 s |
+| Coach, by its address, files cached (not changed) | 3.70 s | 3.38 s | 3.27 to 3.57 s |
+| Coach, by its address, first visit (not changed)  | 13.6 s | 13.1 s | 13.1 to 13.4 s |
+
+Nothing of the Coach changed, so its rows show how much faster the machine read during the second
+run (4 to 9%). Old against new in turn, five pairs, the Resume Builder by its address with its
+files cached went from 1.81 to 1.41 s: 0.12 s is the round trip the remembered redirect saves, the
+rest the five layouts of an editor nobody can see. Networking by its address gains the same, being
+the Resume Builder's start followed by a switch of view.
+
+The opens from Home, old against new in turn, nine runs each (the machine read slower in this
+sitting than in the five-run one): Resume Builder 127 and 97 ms, again 83 and 76 ms, after
+Networking 451 and 321 ms (403 and 251 ms in the five-run sitting); Networking 359 and 263 ms,
+again 44 and 45 ms, after the Resume Builder 221 and 186 ms; Coach, which did not change, 82 and
+86 ms, again 61 and 81 ms. The switches gain because the editor is not laid out under the library
+or under Networking until a resume has been opened; once one has been, the editor has its boxes
+as before (that case was not timed on its own).
+
+What remains: the Resume Builder opened after Networking was used takes 250 to 320 ms (355 ms
+before the editor went unseen, which is what a visit that has opened a resume should still take),
+around the 300 ms target for an open after the first; most of it is the packaged app drawing its library again on
 every return (`openResumeLibrary` in upstream's `app.js`, which changes only through
 `scripts/resume-app.patch` and a rebuild); a module opened by its address, or before its background start has finished, still
-takes its own start-up (2.0 to 3.7 s with its files cached) or its download, and the Coach's part
+takes its own start-up (1.5 to 3.4 s with its files cached) or its download, and the Coach's part
 of that is in its frozen bundle (building its search index on first use needs its source, which is
 not in this repository); the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
