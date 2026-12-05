@@ -578,7 +578,7 @@ faster: they start earlier.
   (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met), and 700 ms
   for the Resume Builder or Networking opened after the other one was used ("after its other
   view": the frame draws the view anew, so it is budgeted as a first open; the Resume Builder's
-  376 ms is over the 300 ms target, and in the gate's own workspace it took 346 and 560 ms, so this budget
+  355 ms is over the 300 ms target, and in the gate's own workspace it took 311 to 560 ms, so this budget
   only guards against the 735 ms and more it took before). The gate runs that
   (`scripts/check-speed.mjs`), so a change that takes the background start away, or makes opening
   slow again, fails CI.
@@ -701,9 +701,41 @@ a fifth (while it starts on that phone: 975 to 1,197 ms before, 807 to 834 ms af
 each), for 1.7 KB more as sent. Opens that need no switch are unchanged (Coach 68 and 59 ms, Resume
 Builder 89 and 57 ms, Networking again 39 ms).
 
-What remains: the Resume Builder opened after Networking was used takes 376 ms, over the 300 ms
-target for an open after the first, nearly all of it inside the packaged app; a module opened by its address, or before its background start has finished, still
-takes its own start-up (3 to 4 s with its files cached) or its download; the Coach's page still
+A module opened by its address, and the editor measured only when seen (2026-12-04, same phone and
+set-up, median of 5; "before" is the build of the table above):
+
+| Slow 4G mid-range phone                           | Before | After  | Runs after      |
+| ------------------------------------------------- | ------ | ------ | --------------- |
+| Resume Builder, by its address, files cached      | 3.33 s | 2.40 s | 2.29 to 2.50 s  |
+| Networking, by its address, files cached          | 3.58 s | 2.48 s | 2.37 to 2.55 s  |
+| Resume Builder, by its address, first visit       | 14.0 s | 11.7 s | 11.6 to 11.7 s  |
+| Networking, by its address, first visit           | 14.1 s | 12.0 s | 11.9 to 12.1 s  |
+| Resume Builder, 3 s after Home loads, first visit | 10.5 s | 9.86 s | 9.82 to 9.88 s  |
+| Networking, 3 s after Home loads, first visit     | 10.7 s | 10.0 s | 9.99 to 10.03 s |
+| Networking, first open from Home                  | 296 ms | 239 ms | 230 to 257 ms   |
+| Networking, after the Resume Builder was used     | 166 ms | 150 ms | 133 to 185 ms   |
+| Resume Builder, after Networking was used         | 376 ms | 355 ms | 304 to 404 ms   |
+
+A first visit to Networking by its address downloads 2.5 MB where it downloaded 5.2 MB: the rest
+was the document editor, fetched because Networking closed the library. With the files cached, a
+direct open still revalidates about 30 files, now in five batches of six connections instead of
+one file after another; the frame's own start-up work is about 0.9 s of what is left. The switch
+back to the Resume Builder gains little: 21 ms on the median, inside the spread, and in a direct
+comparison of the one change (seven switches, twice, alternating) 397 and 372 ms with the editor
+measured before the library is shown, 356 and 350 ms after. In a trace of that open the app takes
+about 25 ms; hiding Networking forces a style and layout pass (about 60 ms); `openResumeLibrary()`
+draws the library again and `showModal()` forces another (about 105 ms); then style, layout and
+paint (about 90 ms). Opens that need no switch are unchanged (Coach 64 and 47 ms, Resume Builder 86
+and 51 ms, Networking again 38 ms; the Coach by its address 4.13 s cached and 17.9 s on a first
+visit, untouched).
+
+What remains: the Resume Builder opened after Networking was used takes 355 ms, over the 300 ms
+target for an open after the first; most of it is the packaged app drawing its library again on
+every return (`openResumeLibrary` in upstream's `app.js`, which changes only through
+`scripts/resume-app.patch` and a rebuild); a module opened by its address, or before its background start has finished, still
+takes its own start-up (2.4 to 4.1 s with its files cached) or its download; the Resume Builder's
+30 revalidations on a direct open could go only with addresses that change with a file's content
+(an import map, which rewrites its page and adds to its policy; not done); the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
 be a file of its own only by changing that script and its hash in the page's policy; the Resume Builder's
 download and start-up still come together, so its start-up can run under a page the student left
