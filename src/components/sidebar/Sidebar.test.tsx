@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Sidebar } from './Sidebar'
@@ -67,13 +67,22 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(screen.getByRole('button', { name: 'Demo progress' })).toHaveFocus()
   await user.keyboard('{Tab}')
   expect(toggle).toHaveFocus()
-  await user.keyboard('{Escape}')
+  // Closed over the same page: the page comes back once the close has started, not in the key
+  // that closes it.
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
   expect(toggle).toHaveFocus()
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
-  expect(document.querySelector<HTMLElement>('main')!.inert).toBe(false)
+  expect(main.inert).toBe(true)
+  await waitFor(() => expect(main.inert).toBe(false))
   expect(document.body.matches(LOCKED)).toBe(false)
+  // A page picked from the menu is drawn in the same update: nothing waits.
+  const here = location.href
+  navigate.mockImplementationOnce(() => history.pushState(null, '', '/elsewhere'))
   await user.click(toggle)
-  await user.click(screen.getByRole('button', { name: 'Resume Builder' }))
+  await waitFor(() => expect(main.inert).toBe(true))
+  fireEvent.click(screen.getByRole('button', { name: 'Resume Builder' }))
+  expect(main.inert).toBe(false)
+  history.replaceState(null, '', here)
   expect(navigate).toHaveBeenCalledWith('resume-builder')
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(toggle).toHaveFocus()

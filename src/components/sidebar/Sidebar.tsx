@@ -408,13 +408,17 @@ export function Sidebar({
     media?.addEventListener?.('change', changed)
     return () => media?.removeEventListener?.('change', changed)
   }, [])
+  // The lift of `inert` still to come, once the menu has closed over the page it opened on.
+  const lift = useRef(0)
   // A layout effect: picking a page closes the menu in the same update that draws the page, and
   // its cleanup must lift `inert` before that page is first styled. Lifted after (a plain effect),
   // every element of the new page was styled a second time, 160 ms on a slow phone.
   useLayoutEffect(() => {
     if (!mobile || collapsed) return
     const main = document.querySelector<HTMLElement>('main.app-workspace')
-    const wasInert = main?.inert ?? false
+    const openedOn = location.href
+    // Opened again before that lift: the page stays set aside.
+    cancelAnimationFrame(lift.current)
     // Once the menu has opened over the page (180 ms, index.css), not in the tap that opens it:
     // `inert` restyles every element of the page, 80 ms for a long list on a slow phone, before
     // the menu could show. Until then the menu covers the page and holds Tab, as after.
@@ -444,7 +448,13 @@ export function Sidebar({
     document.addEventListener('keydown', keydown)
     return () => {
       clearTimeout(aside)
-      if (main) main.inert = wasInert
+      const free = () => main && (main.inert = false)
+      // Closed over the page it opened on (the toggle, Escape, Search): lifting restyles every
+      // element of that page, 100 ms for a long list on a slow phone, so it waits for the frame
+      // that starts the close. A tap that lands meanwhile is handled after it.
+      if (location.href === openedOn)
+        lift.current = requestAnimationFrame(() => (lift.current = requestAnimationFrame(free)))
+      else free()
       document.removeEventListener('keydown', keydown)
     }
   }, [mobile, collapsed])

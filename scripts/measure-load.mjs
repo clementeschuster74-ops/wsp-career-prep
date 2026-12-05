@@ -64,9 +64,12 @@ const BUDGETS = {
 // here and 300 ms typed fast; budgets with room for a runner twice as slow as where they read
 // 32 and 64 ms, to come down to what GitHub's runners read.
 // Opening the phone's menu read 96 to 104 ms while the tap also set the page behind it aside
-// (restyling all of it), and 56 to 64 ms once that waits for the menu to have opened.
+// (restyling all of it), and 56 to 64 ms once that waits for the menu to have opened. Closing it
+// over the question list read 168 to 250 ms while the tap brought the page back, and 80 to 104 ms
+// once that waits for the close to have started.
 const TAP_BUDGETS = {
   'open the menu': [120, 100],
+  'close the menu': [130, 100],
   'search all questions, per key': [80, 50],
   'search all questions, typed fast': [160, 100],
 }
@@ -430,6 +433,18 @@ async function interact(browser, profile, out, fps) {
     },
     out,
   )
+  // Closed again over the longest page, with nothing picked: the page comes back whole.
+  if (mobile) {
+    await page.click('button[aria-label="Menu"]')
+    await page.waitForTimeout(600)
+    await act(
+      page,
+      'close the menu',
+      () => page.click('button[aria-label="Close navigation"]'),
+      { selector: 'button[aria-label="Menu"]' },
+      out,
+    )
+  }
   await nav('Applications', { selector: 'main h1', text: 'Applications' })
   await nav('Home', HOME)
   if (!mobile) {

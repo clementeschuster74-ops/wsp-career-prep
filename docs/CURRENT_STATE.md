@@ -768,7 +768,9 @@ the ignored `.workspace-runtime/`.
   also opens the phone's menu (target 100 ms a tap): the page behind the menu becomes `inert` a
   quarter of a second after the menu opens, not in the tap, because `inert` restyles every element
   of the page (`src/components/sidebar/Sidebar.tsx`); the menu is a modal dialog and holds Tab from
-  the tap on. Opening a page is not budgeted yet: a question or Home reads 150 to 170 ms, the
+  the tap on. Closed over the page it opened on (the toggle, Escape), the page comes back one
+  frame after the close starts, for the same reason; a page picked from the menu is drawn in the
+  same update and is never set aside. Opening a page is not budgeted yet: a question or Home reads 150 to 170 ms, the
   page's whole render inside the tap. Weak areas and readiness are kept for the progress they were
   worked out from (`src/data/focus.ts`, `src/data/readiness.ts`), and the achievements are checked
   when progress is saved, not on each page opened (`src/components/home/BadgeWatcher.tsx`).
