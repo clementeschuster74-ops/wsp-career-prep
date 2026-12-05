@@ -479,7 +479,10 @@ faster: they start earlier.
   module that is already running. A frame shares the app's thread, and a module's start-up runs
   tasks of up to 0.8 s there on a mid-range phone, so each step begins only while Home itself is
   open (never under a drill, a study session or an interview), at a 2-second pause in the student's
-  input, and one at a time.
+  input, and one at a time. On a Home nobody has touched since the app started, the first step
+  waits 10 seconds instead (2026-12-05): before a first input a pause says nothing, a first tap is
+  likeliest in the seconds after Home shows, and a page that is only loaded and measured stays
+  quiet.
 - **The Coach's page is downloaded first**, by the app, into the browser's cache where the Coach's
   frame then finds it (the frame's request is answered 304; checked in Chromium). A download takes
   none of the app's thread, so the Coach's start-up begins at a pause of its own on Home, not
@@ -728,6 +731,25 @@ draws the library again and `showModal()` forces another (about 105 ms); then st
 paint (about 90 ms). Opens that need no switch are unchanged (Coach 64 and 47 ms, Resume Builder 86
 and 51 ms, Networking again 38 ms; the Coach by its address 4.13 s cached and 17.9 s on a first
 visit, untouched).
+
+An untouched Home (2026-12-05, this build before and after the 10-second wait). Lighthouse mobile
+(performance, defaults, headless Chromium, run from a scratch folder; five runs each) on
+`/home?plan` as a new student, with `/api/plan/next` blocked because without an AI key the browser
+kept that request open for 30 seconds and the recording with it (fixed by the frontend's change
+to `src/data/nextStep.ts`): 79 to 83 before, 85 to 90 after, 87 to 91 with the background start
+off, so the modules no longer fall inside the recording and what is left is Home's own (blocking
+time 300 to 450 ms, largest paint 2.5 s simulated). The unattributed long task that ended the
+Coach page's download in such recordings (about 300 ms simulated) is the inspector's: it decodes
+its own copy of the 8.9 MB page when the Network domain is on. Over bare CDP without that domain
+the download ends with no long task, as for a student. What the wait costs, on the slow 4G phone
+with nobody touching Home (three runs each, ms after the navigation): the Coach is ready at 32.2 s
+instead of 24.4 s on a first visit and at 17.6 s instead of 9.7 s with its files cached; the Resume
+Builder at 41.6 s instead of 33.9 s and at 21.8 s instead of 13.7 s. After a tap, a key or a scroll
+on Home the first step comes 2 seconds later, as before (the Coach's page was asked for 2.1 s after
+a key). The module bench presses a key on Home once the app is up, so its rows measure a student
+who has touched the page; none moved (median of 5: Coach 61 and 46 ms, Resume Builder 74 and 52 ms,
+Networking 273 and 36 ms; after the other view 333 and 173 ms; 3 seconds after Home loads 14.6 s,
+9.83 s and 10.0 s).
 
 What remains: the Resume Builder opened after Networking was used takes 355 ms, over the 300 ms
 target for an open after the first; most of it is the packaged app drawing its library again on

@@ -70,7 +70,7 @@ it('leaves the modules alone where the student saves data, offline, where the wo
   vi.resetModules()
   warm = await import('./warmModules')
   const slow = renderHook(warm.useWarmModules)
-  coachPage(10000 + 4001)
+  coachPage(4001)
   warm.warmModules(() => true)
   await pass(60000)
   expect(fetch).toHaveBeenCalled()
@@ -137,6 +137,16 @@ it('starts the Resume Builder too when the Coach was opened, and ready, before a
   expect(started.result.current).toBe(1)
   await pass(2000)
   expect(started.result.current).toBe(2)
+})
+
+it('counts an input from before its steps were armed: two seconds, not ten', async () => {
+  fireEvent.touchMove(window) // Home scrolled while the app's other pages were still loading
+  await pass(5000)
+  warm.warmModules(() => true)
+  await pass(1999)
+  expect(fetch).not.toHaveBeenCalled()
+  await pass(1)
+  expect(fetch).toHaveBeenCalled()
 })
 
 it('does nothing while another page is open, and begins at the first pause once Home is back', async () => {

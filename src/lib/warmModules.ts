@@ -40,7 +40,15 @@ const QUIET = 2000
 // that is only loaded and measured (Lighthouse stops a few seconds after the last request) stays
 // quiet: with the modules starting inside its recording it scored 82, without them 87.
 const UNTOUCHED = 10000
-let touched = false
+// Back and Forward change the page with none of the others.
+const INPUTS = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'popstate']
+let touched = false // from the app's start: the steps are only armed once its own pages are in
+for (const input of INPUTS)
+  window.addEventListener(input, () => (touched = true), {
+    capture: true,
+    passive: true,
+    once: true,
+  })
 let coachPage = '' // set once: where the steps may run at all
 let onHome = () => false
 let step = 0 // taken so far: 1 the Coach's page, 2 the Coach's start, 3 the Resume Builder's
@@ -52,11 +60,9 @@ function next() {
   if (waiting || step === 3) return
   waiting = true
   let timer = 0
-  // Back and Forward change the page with none of the others.
-  const inputs = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'popstate']
   const start = () => {
     if (!onHome()) return // on another page: the input that brings Home back starts the wait again
-    for (const input of inputs) window.removeEventListener(input, wait, true)
+    for (const input of INPUTS) window.removeEventListener(input, wait, true)
     waiting = false
     if (++step === 1)
       // Offline, or the download broke: like too slow, the Coach starts when it is opened.
@@ -67,12 +73,11 @@ function next() {
     for (const listener of listeners) listener()
     if (settled) next()
   }
-  const wait = (input?: Event) => {
-    if (input) touched = true
+  const wait = () => {
     window.clearTimeout(timer)
     timer = window.setTimeout(start, step || touched ? QUIET : UNTOUCHED)
   }
-  for (const input of inputs) window.addEventListener(input, wait, { capture: true, passive: true })
+  for (const input of INPUTS) window.addEventListener(input, wait, { capture: true, passive: true })
   wait()
 }
 

@@ -134,9 +134,9 @@ async function open(profile) {
   cdp.on('Network.loadingFinished', (event) => {
     if (fetched.has(event.requestId)) net.bytes += event.encodedDataLength
   })
-  // Quiet is 12 seconds on Home, 4 on a module's own page, with nothing in flight in any frame and
-  // no module starting in the background (on a Home nobody has touched the first step waits 10
-  // seconds, the others start 2 seconds apart, lib/warmModules). Playwright's own "networkidle" can
+  // Quiet is 4 seconds with nothing in flight in any frame and no module starting in the
+  // background (they start 2 seconds apart once Home has been touched, lib/warmModules, which
+  // fromHome does). Playwright's own "networkidle" can
   // wait for good: an error reply the page never reads (/api/plan/next with no AI key) never
   // finishes.
   const flying = new Set()
@@ -152,8 +152,8 @@ async function open(profile) {
   page.on('requestfinished', landed)
   page.on('requestfailed', landed)
   page.on('response', (response) => response.status() >= 400 && landed(response.request()))
-  const quiet = async (ms = 12000) => {
-    for (let calm = Date.now(); Date.now() - calm < ms;) {
+  const quiet = async () => {
+    for (let calm = Date.now(); Date.now() - calm < 4000;) {
       await page.waitForTimeout(250)
       const warming = await page.evaluate(() => !!document.querySelector('[data-warming]'))
       if (flying.size || last > calm || warming) calm = Date.now()
@@ -190,7 +190,7 @@ async function direct(session, route) {
   await session.page.goto(origin + route, { waitUntil: 'commit', timeout: WAIT })
   const ms = Math.round(await session.ready(route))
   const failed = await session.page.evaluate(() => window.__failed)
-  await session.quiet(4000)
+  await session.quiet()
   return { ms, kB: Math.round(session.net.bytes / 1024), failed }
 }
 
@@ -219,9 +219,13 @@ const show = (session, path) =>
     { path, title: MODULES[path]?.frame },
   )
 
-// Opened from Home, `after` Home went quiet or a few ms past its load.
+// Opened from Home, `after` Home went quiet or a few ms past its load. The student has touched
+// Home (a key that does nothing): on a Home nobody touches, the modules' first step waits 10
+// seconds, not 2 (lib/warmModules).
 async function fromHome(session, route, after) {
   await session.page.goto(`${origin}/home`, { waitUntil: 'load', timeout: WAIT })
+  await session.page.waitForSelector('#main', { state: 'attached', timeout: WAIT }) // the app is up
+  await session.page.keyboard.press('Shift')
   if (after === 'quiet') await session.quiet()
   else await session.page.waitForTimeout(after)
   session.net.bytes = 0
