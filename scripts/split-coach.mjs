@@ -51,9 +51,9 @@ const write = (name, bytes) => {
 }
 
 mkdirSync(out, { recursive: true })
-const page = readFileSync(join(root, 'coach/index.html'))
+const source = readFileSync(join(root, 'coach/index.html'))
 // latin1 keeps every byte as it is through the replace.
-const whole = page.toString('latin1')
+const whole = source.toString('latin1')
 const MODULE = /<script type="module">([\s\S]*?)<\/script>/
 const split = whole
   .replace(/url\(data:(font\/woff2|image\/png);base64,([A-Za-z0-9+/=]+)\)/g, (_, type, data) => {
@@ -74,25 +74,38 @@ const split = whole
     write(name, bytes)
     return `<script type="module" src="/coach/files/${name}"></script>`
   })
+// The page is now read long before its script is here, and the text font it shows (346 kB) would
+// download beside the script and slow it: a first visit on a slow link took a second longer.
+// The fonts' rules go into a stylesheet of their own that applies to nothing until the adapter
+// (coach/embedded.js) says the script has arrived, so the font downloads while the Coach starts,
+// as it did when the script was in the page.
+let fonts = ''
+const page = split
+  .replace(
+    /@font-face\{[^{}]*url\(\/coach\/files\/[0-9a-f]{16}\.woff2\)[^{}]*\}/g,
+    (rule) => ((fonts += rule), ''),
+  )
+  .replace('</style>', () => `</style><style media="not all" data-wsp-fonts>${fonts}</style>`)
+const held = split.includes('<script type="module" src=') && fonts ? page : split
 const scripts = (html) =>
   html
     .replace(MODULE, '')
     .match(/<script\b[\s\S]*?<\/script>/g)
     .join('')
 assert.ok(
-  scripts(split.replace(/<script type="module" src="[^"]+"><\/script>/, '')) === scripts(whole),
+  scripts(held.replace(/<script type="module" src="[^"]+"><\/script>/, '')) === scripts(whole),
   'Another script of the Coach page would change.',
 )
 // The gateway names the script in the page's reply from the page's first 32 KiB.
 assert.ok(
-  split.search(/<script type="module" src=|$/) < 32768,
+  held.search(/<script type="module" src=|$/) < 32768,
   "The Coach page's script is past where the gateway looks.",
 )
 const files = kept.size
-if (files) write(`${sha(page)}.html`, Buffer.from(split, 'latin1'))
+if (files) write(`${sha(source)}.html`, Buffer.from(held, 'latin1'))
 for (const name of readdirSync(out)) if (!kept.has(name)) rmSync(join(out, name), { force: true })
 console.log(
   files
-    ? `The Coach's page: ${page.length} bytes as ${split.length}, and ${files} files`
+    ? `The Coach's page: ${source.length} bytes as ${held.length}, and ${files} files`
     : 'The Coach page has no script or fonts to move out: it goes whole.',
 )
