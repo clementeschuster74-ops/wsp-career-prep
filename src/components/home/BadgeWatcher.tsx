@@ -21,11 +21,13 @@ export function BadgeWatcher() {
   const { path } = useLocation()
   // The toast's text, and the badge when it's just one (its emblem shows)
   const [toast, setToast] = useState<{ text: string; badge?: Badge } | null>(null)
+  // A running mock saves each answer as a drill; a badge then would give away a score the mock
+  // shows only at the end, so they wait for its results (or for the student to leave). Only that
+  // is read from the address: the checks pass over every drill, and ran on each page opened.
+  const mock = `${PAGE_PATH['mock-interviews']}/`
+  const held = path.startsWith(mock) && progress.mocks[path.slice(mock.length)]?.done === false
   useEffect(() => {
-    // A running mock saves each answer as a drill; a badge then would give away a score the mock
-    // shows only at the end, so they wait for its results (or for the student to leave).
-    const mock = `${PAGE_PATH['mock-interviews']}/`
-    if (path.startsWith(mock) && progress.mocks[path.slice(mock.length)]?.done === false) return
+    if (held) return
     let live = true
     void import('@/data/badges').then(({ newlyEarned, badgesFor }) => {
       if (!live) return
@@ -42,7 +44,7 @@ export function BadgeWatcher() {
     return () => {
       live = false
     }
-  }, [progress, role, path])
+  }, [progress, role, held])
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 6000)

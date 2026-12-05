@@ -63,7 +63,10 @@ const BUDGETS = {
 // for a word typed fast its slowest key. Before a key showed ahead of its list, a key read 128 ms
 // here and 300 ms typed fast; budgets with room for a runner twice as slow as where they read
 // 32 and 64 ms, to come down to what GitHub's runners read.
+// Opening the phone's menu read 96 to 104 ms while the tap also set the page behind it aside
+// (restyling all of it), and 56 to 64 ms once that waits for the menu to have opened.
 const TAP_BUDGETS = {
+  'open the menu': [120, 100],
   'search all questions, per key': [80, 50],
   'search all questions, typed fast': [160, 100],
 }

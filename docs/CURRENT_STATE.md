@@ -764,7 +764,14 @@ the ignored `.workspace-runtime/`.
   (`TAP_BUDGETS`): a key, and the slowest key of a word typed fast, from the key to the next paint
   (the product's target is 50 ms a key). A letter shows before its list is told
   (`src/components/shared/ListSearch.tsx`), a row that stays is not drawn again, and a changed
-  list draws its new rows a screen at a time (`src/components/questions/QuestionBank.tsx`).
+  list draws its new rows a screen at a time (`src/components/questions/QuestionBank.tsx`). It
+  also opens the phone's menu (target 100 ms a tap): the page behind the menu becomes `inert` a
+  quarter of a second after the menu opens, not in the tap, because `inert` restyles every element
+  of the page (`src/components/sidebar/Sidebar.tsx`); the menu is a modal dialog and holds Tab from
+  the tap on. Opening a page is not budgeted yet: a question or Home reads 150 to 170 ms, the
+  page's whole render inside the tap. Weak areas and readiness are kept for the progress they were
+  worked out from (`src/data/focus.ts`, `src/data/readiness.ts`), and the achievements are checked
+  when progress is saved, not on each page opened (`src/components/home/BadgeWatcher.tsx`).
 - **Offline and repeat visits**: a served build has a service worker (`public/sw.js`, registered
   by `src/lib/offline.ts` once the first screen and the background fetch of the other pages are
   done; not in development, not the one-file build). It keeps the app's page and its built files

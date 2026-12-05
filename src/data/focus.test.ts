@@ -38,6 +38,14 @@ test('one miss is a question to practice; the same concept missed in two questio
     {},
   )
   expect(twice.concepts.map((c) => c.concept.title)).toEqual(["Depreciation's tax shield"])
+  // The same drills asked about again (Home asks many times as it opens) are not worked out
+  // again; drills saved since are, as saving replaces them.
+  const drills = history(drill('ACC-5', 'depreciation-tax-shield'))
+  const before = focusAreas(drills, {}).concepts
+  expect(focusAreas(drills, { added: 1 }).concepts).toBe(before)
+  const after = { ...drills, ...history(drill('ACC-6', 'depreciation-tax-shield')) }
+  expect(focusAreas(after, {}).concepts).toHaveLength(1)
+  expect(before).toEqual([])
   expect(twice.concepts[0].missedIn.map((x) => x.number)).toEqual(['ACC-6', 'ACC-5'])
   // Questions that fell short because of the weak concept show under it, not as practice
   expect(twice.questions).toEqual([])

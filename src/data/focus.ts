@@ -244,11 +244,17 @@ function diagnosis(x: Question, a: Attempt) {
   return { why, learn: concept ? { lesson: concept.lessons[0], concept: concept.id } : null }
 }
 
-export function focusAreas(
-  drills: Record<string, DrillRecord>,
-  focus: Record<string, number>,
-  sessions: Record<string, Record<string, { status: 'understood' | 'shaky'; at: number }>> = {},
-): { concepts: WeakConcept[]; questions: PracticeQuestion[] } {
+type Sessions = Record<string, Record<string, { status: 'understood' | 'shaky'; at: number }>>
+const NO_SESSIONS: Sessions = {}
+// The weak concepts of the same drills and study results are worked out once (saved progress is
+// replaced, never changed in place): as Home opens, its cards, every interview it suggests, the
+// student model and the plan each ask, and each answer is a pass over every drill.
+const weakOf = new WeakMap<object, WeakMap<Sessions, readonly WeakConcept[]>>()
+function weakConcepts(drills: Record<string, DrillRecord>, sessions: Sessions) {
+  let bySessions = weakOf.get(drills)
+  if (!bySessions) weakOf.set(drills, (bySessions = new WeakMap()))
+  const known = bySessions.get(sessions)
+  if (known) return known
   const study = latestStudy(sessions)
   const some = practiced(drills, study)
   const concepts: WeakConcept[] = []
@@ -267,6 +273,16 @@ export function focusAreas(
     })
   }
   concepts.sort((a, b) => b.missedIn.length - a.missedIn.length)
+  bySessions.set(sessions, concepts)
+  return concepts
+}
+
+export function focusAreas(
+  drills: Record<string, DrillRecord>,
+  focus: Record<string, number>,
+  sessions: Sessions = NO_SESSIONS,
+): { concepts: readonly WeakConcept[]; questions: PracticeQuestion[] } {
+  const concepts = weakConcepts(drills, sessions)
   const weakIds = new Set(concepts.map((c) => c.concept.id))
 
   // A question to practice: its latest drill fell short, but not because of a weak concept (those

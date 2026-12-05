@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Sidebar } from './Sidebar'
@@ -58,7 +58,10 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
     'Meta+K',
   )
   expect(menu.queryByRole('button', { name: 'New conversation' })).not.toBeInTheDocument()
-  expect(document.querySelector<HTMLElement>('main')!.inert).toBe(true)
+  // The page behind it is set aside once the menu has opened, not in the tap that opens it.
+  const main = document.querySelector<HTMLElement>('main')!
+  expect(main.inert).toBeFalsy()
+  await waitFor(() => expect(main.inert).toBe(true))
   expect(document.body.matches(LOCKED)).toBe(true)
   await user.keyboard('{Shift>}{Tab}{/Shift}')
   expect(screen.getByRole('button', { name: 'Demo progress' })).toHaveFocus()

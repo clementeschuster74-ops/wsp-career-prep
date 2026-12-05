@@ -415,7 +415,10 @@ export function Sidebar({
     if (!mobile || collapsed) return
     const main = document.querySelector<HTMLElement>('main.app-workspace')
     const wasInert = main?.inert ?? false
-    if (main) main.inert = true
+    // Once the menu has opened over the page (180 ms, index.css), not in the tap that opens it:
+    // `inert` restyles every element of the page, 80 ms for a long list on a slow phone, before
+    // the menu could show. Until then the menu covers the page and holds Tab, as after.
+    const aside = setTimeout(() => main && (main.inert = true), 250)
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -440,6 +443,7 @@ export function Sidebar({
     }
     document.addEventListener('keydown', keydown)
     return () => {
+      clearTimeout(aside)
       if (main) main.inert = wasInert
       document.removeEventListener('keydown', keydown)
     }
