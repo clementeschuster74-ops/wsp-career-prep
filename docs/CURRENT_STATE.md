@@ -469,7 +469,7 @@ dictation were removed; Gemini live voice before them.
 
 The Coach and the Resume Builder (with Networking, a view of the same frame) are same-origin frames
 that say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB page (1.6 MB
-as sent, split into a page, a script and its fonts, Brotli-coded; 2.5 MB whole; 3.3 MB whole and gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
+as sent, split into a page, a script and its fonts, Brotli-coded; 2.5 MB whole; 3.3 MB whole and gzipped); the Resume Builder's page waits for about 30 files and 0.7 MB of fonts (0.87 MB before a resume's fonts went out compressed). Each also needs 3
 to 4 seconds of its own start-up work on a mid-range phone, inside bundles this repo does not build
 (`coach/index.html` is frozen, `resume-builder/app/` is generated). So they are not made to start
 faster: they start earlier.
@@ -603,9 +603,13 @@ faster: they start earlier.
   0.52 MB, on every first visit, and the Resume Builder does not say it is ready until every font
   in use has arrived (`startup.mjs` waits for `document.fonts.ready`). TrueType shrinks by a
   third, so the gateway now gzips a `font/ttf` reply like its JSON (`GZIP_TYPES`,
-  `resume-builder/server.py`; about 10 ms a face, once a day per browser): 0.36 MB. The bytes
-  unpacked are the same, and the app is identical step by step. A Brotli copy would save 34 kB
-  more and needs the engine's font files hashed at build time; not done.
+  `resume-builder/server.py`): Garamond's three faces are 0.36 MB. The other fonts the engine
+  offers come from the machine's own fonts folder, so their sizes differ by machine (Arial here
+  is 411 kB, 211 kB as sent); one over 1 MiB goes out as it comes, like any reply that large. A
+  font is fixed while the engine runs and a request for one is not held back per visitor, so each
+  is compressed once (10 ms for a Garamond face, 22 ms for Arial) and kept by the hash of its
+  bytes. The bytes unpacked are the same, and the app is identical step by step. A Brotli copy
+  would save 34 kB more and needs the engine's font files hashed at build time; not done.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
@@ -923,6 +927,26 @@ again 44 and 45 ms, after the Resume Builder 221 and 186 ms; Coach, which did no
 or under Networking until a resume has been opened. Once one has been, the way back from Networking
 shows the editor and not the library, and takes 230 ms (211 to 312, five runs, against 364 ms
 with the library in the same sitting, in turn).
+
+A resume's fonts compressed (2026-12-05, same phone and set-up, median of 5, the build before and
+the build after measured one after the other; the files-cached rows did not change and read 1.66
+to 1.80 s for the Resume Builder in this sitting, noisier than the one above):
+
+| Slow 4G mid-range phone                          | Before  | After   | Runs after       |
+| ------------------------------------------------ | ------- | ------- | ---------------- |
+| Resume Builder, by its address, first visit      | 9.24 s  | 8.44 s  | 8.35 to 8.61 s   |
+| Networking, by its address, first visit          | 9.47 s  | 8.63 s  | 8.57 to 8.80 s   |
+| Resume Builder, 3 s after Home, first visit      | 9.97 s  | 9.37 s  | 8.99 to 9.52 s   |
+| Networking, 3 s after Home, first visit          | 10.29 s | 9.51 s  | 9.28 to 9.81 s   |
+| Coach, by its address, first visit (not changed) | 13.49 s | 13.57 s | 13.15 to 13.68 s |
+
+A first visit to the Resume Builder downloads 2,356 kB where it downloaded 2,520 kB. On slow 4G
+the line carries about 200 kB a second and is never idle before the module is ready, so a first
+visit is what is downloaded before then: the packaged app's own text font (346 kB, the whole of
+Inter, preloaded by its page; the app shell uses a 73 kB Latin subset of the same family), the
+paper's fonts (355 kB), the packaged app's code and styles (about 400 kB), the app shell (about 290 kB) and the first data (about 45 kB). The bench's files-cached row goes to the module's address from the same
+page, which waits for the old page's frame to go: from a blank page the same open is about 0.1 s
+shorter (1.43 against 1.52 s, six pairs in turn).
 
 What remains: the Resume Builder opened after Networking was used takes 250 to 360 ms from one
 sitting to the next while no resume has been opened in the visit (230 ms once one has), around the

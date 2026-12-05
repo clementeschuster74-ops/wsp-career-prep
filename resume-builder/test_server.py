@@ -333,6 +333,9 @@ class GatewayTests(unittest.TestCase):
                 self.assertNotIn('ETag', headers)  # Upstream's tag names the bytes it sent, not these.
                 status, headers, body = request(port, '/fonts/garamond-regular.ttf', {'Accept-Encoding': 'gzip, br'})
                 self.assertEqual((status, headers['Content-Encoding'], headers['Content-Type'], gzip.decompress(body)), (200, 'gzip', 'font/ttf', big))
+                with patch('server.gzip.compress', side_effect=AssertionError('a font is compressed once')):
+                    again = request(port, '/fonts/garamond-regular.ttf', {'Accept-Encoding': 'gzip'})
+                self.assertEqual((again[0], again[2]), (200, body))
                 for path, accept in (('/api/bootstrap', ''), ('/api/bootstrap', 'gzip;Q=0, identity'), ('/api/bootstrap', 'gzip; q=0.0;x=1'),
                                      ('/api/pdf', 'gzip'), ('/api/firm-directory', 'gzip'), ('/api/jobs', 'gzip'),
                                      ('/fonts/garamond-regular.ttf', 'br'), ('/fonts/garamond-regular.woff2', 'gzip')):

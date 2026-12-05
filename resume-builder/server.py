@@ -86,9 +86,23 @@ def question_data_link(target):
 # most WSP_MAX_REQUESTS of them are held at once. The owner's data is never gzipped: it sets one
 # student's words beside other students' details, and a compressed size can leak what they share.
 # The Resume engine's fonts are TrueType, which shrinks by a third (WOFF2 would not): the three
-# faces of a resume's font are 0.5 MB of a first visit's download.
+# faces of a resume's font are 0.5 MB of a first visit's download. A font is fixed for the process
+# and a request for one is not held back per visitor, so each is compressed once and kept by the
+# hash of its bytes (the engine serves at most four faces of six fonts).
 GZIP_TYPES = ('application/json', 'text/', 'font/ttf')
 GZIP_MIN, GZIP_MAX = 1024, 1024 * 1024
+FONT_GZIP = {}
+
+
+def gzipped(body, font):
+    if not font:
+        return gzip.compress(body, 6, mtime=0)
+    key = sha256(body).digest()
+    if key not in FONT_GZIP:
+        if len(FONT_GZIP) >= 32:  # Never more than the engine can serve.
+            FONT_GZIP.clear()
+        FONT_GZIP[key] = gzip.compress(body, 6, mtime=0)
+    return FONT_GZIP[key]
 
 
 def accepts_gzip(header, coding='gzip'):
@@ -1083,7 +1097,7 @@ class Handler(BaseHTTPRequestHandler):
             response = upstream.getresponse()
             # A reply that can go gzipped says so (Vary) in either form; gzipped, upstream's length and ETag no longer describe it.
             whole = self.whole_text(response)
-            packed = (gzip.compress(response.read(), 6, mtime=0)  # Cut short upstream, read() raises IncompleteRead: a 503, not half a body.
+            packed = (gzipped(response.read(), response.getheader('Content-Type', '').startswith('font/'))  # Cut short upstream, read() raises IncompleteRead: a 503, not half a body.
                       if whole and self.command != 'HEAD' and accepts_gzip(self.headers.get('Accept-Encoding')) else None)
             self.send_response(response.status)
             for name, value in response.getheaders():
