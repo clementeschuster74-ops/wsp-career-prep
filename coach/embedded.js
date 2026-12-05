@@ -18,15 +18,18 @@
   let scriptHere = false
   const fonts = () =>
     scriptHere && document.querySelector('style[data-wsp-fonts]')?.removeAttribute('media')
-  new PerformanceObserver((list, observer) => {
-    if (!list.getEntries().some((entry) => /\/coach\/files\/[0-9a-f]{16}\.js$/.test(entry.name)))
-      return
-    observer.disconnect()
+  const arrivals = new PerformanceObserver((list) => {
+    if (list.getEntries().some((entry) => /\/coach\/files\/[0-9a-f]{16}\.js$/.test(entry.name)))
+      arrived()
+  })
+  const arrived = () => {
+    arrivals.disconnect()
     scriptHere = true
     fonts()
-  }).observe({ type: 'resource', buffered: true })
-  document.addEventListener('readystatechange', fonts)
-  document.addEventListener('DOMContentLoaded', () => fonts((scriptHere = true)))
+  }
+  arrivals.observe({ type: 'resource', buffered: true })
+  document.addEventListener('readystatechange', fonts) // read: the stylesheet is in the page
+  document.addEventListener('DOMContentLoaded', arrived) // the script has run, wherever it was
   let revealPending = false
   let hostActive = true
   // `now`: the page is going away, so voice releases at once instead of closing gracefully.

@@ -469,7 +469,7 @@ dictation were removed; Gemini live voice before them.
 
 The Coach and the Resume Builder (with Networking, a view of the same frame) are same-origin frames
 that say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB page (1.6 MB
-as sent, split and Brotli-coded; 2.5 MB whole; 3.3 MB whole and gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
+as sent, split into a page, a script and its fonts, Brotli-coded; 2.5 MB whole; 3.3 MB whole and gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
 to 4 seconds of its own start-up work on a mid-range phone, inside bundles this repo does not build
 (`coach/index.html` is frozen, `resume-builder/app/` is generated). So they are not made to start
 faster: they start earlier.
@@ -483,16 +483,18 @@ faster: they start earlier.
   waits 10 seconds instead (2026-12-05): before a first input a pause says nothing, a first tap is
   likeliest in the seconds after Home shows, and a page that is only loaded and measured stays
   quiet.
-- **The Coach's page is downloaded first**, by the app, into the browser's cache where the Coach's
-  frame then finds it (the frame's request is answered 304; checked in Chromium). A download takes
-  none of the app's thread, so the Coach's start-up begins at a pause of its own on Home, not
-  whenever its 1.6 MB arrive, wherever the student is by then. The download is also the speed
-  check, in every browser: the page's first megabyte (0.23 MB on the wire Brotli-coded, 0.32 MB
-  gzipped) not in within four seconds is a link under about 0.5 Mbps (0.6 gzipped), where the page
-  would take half a minute or more, and the rest is left for when the student opens the Coach; so
-  is everything when the workspace answers with an error or the browser says the student is saving
-  data (Save-Data, Chromium only). The Resume Builder's roughly 30 files are found only by running
-  its page, so its download and start-up still come together, in its frame.
+- **The Coach's page and script are downloaded first**, by the app, into the browser's cache where
+  the Coach's frame then finds them (the page's reply names the script in its `Link` header; the
+  frame's request for the page is answered 304 and the script comes from the cache; checked in
+  Chromium). A download takes none of the app's thread, so the Coach's start-up begins at a pause
+  of its own on Home, not whenever its 1.6 MB arrive, wherever the student is by then. The
+  download is also the speed check, in every browser: the script's first megabyte (0.23 MB on the
+  wire Brotli-coded; the whole page's 0.32 MB gzipped where the build split nothing) not in within
+  four seconds is a link under about 0.5 Mbps (0.6 gzipped), where the Coach would take half a
+  minute or more, and the rest is left for when the student opens the Coach; so is everything
+  when the workspace answers with an error or the browser says the student is saving data
+  (Save-Data, Chromium only). The Resume Builder's roughly 30 files are found only by running its
+  page, so its download and start-up still come together, in its frame.
 - **Unopened, a module stays laid out**: its section is `inert` and `visibility: hidden` at the
   size it opens at (`src/index.css`), not `display: none`. Both modules wait for an animation frame
   before they say they are ready, which a frame that isn't laid out never gets, and a module that
@@ -559,16 +561,23 @@ faster: they start earlier.
   `br`) goes gzip-coded or plain as before. Brotli is never made while serving: at that quality
   the 118 copies take 24 s on four cores and 464 MB, and the hosted instance has neither to spare.
 - **The Coach's page is split** when the app is built (`node scripts/split-coach.mjs`, before the
-  Brotli copies): its stylesheet embeds 21 fonts and 3 images as base64 (1.3 MB of the page, and
-  0.9 MB of the 2.5 MB it was sent as, since no compression shrinks them). The step writes them to
-  `.coach/` as files, served at `/coach/files/<start of its SHA-256>.woff2|png`, with a page that
-  points at them, `.coach/<SHA-256 of coach/index.html>.html`, which the gateway sends in the
-  page's place. `coach/index.html` itself is not changed, and only `url(data:…)` in its stylesheet
-  is replaced: no script is touched, so the page's own security policy, which pins its scripts by
-  hash, holds as it is. A plain open then fetches the text font (346 kB) and one icon image
-  (31 kB) beside the page; the 20 math fonts (260 kB) and the other images load when something
-  uses them. Where the step never ran, or `coach/index.html` has changed since, the page goes
-  whole as before.
+  Brotli copies). Its stylesheet embeds 21 fonts and 3 images as base64 (1.3 MB of the page, and
+  0.9 MB of the 2.5 MB it was sent as, since no compression shrinks them), and 6.8 MB of the page
+  is one module script written into it, which a browser reads and compiles on the page's thread
+  on every visit. The step writes the fonts, the images and the script to `.coach/` as files,
+  served at `/coach/files/<start of its SHA-256>.woff2|png|js` and kept by a browser for a year,
+  with a page that points at them, `.coach/<SHA-256 of coach/index.html>.html` (0.5 MB, 70 kB as
+  sent), which the gateway sends in the page's place. `coach/index.html` itself is not changed.
+  The script's bytes are the same and no other script is touched; the page's own security policy
+  already lets it run scripts from this origin. The page's reply names the script and the
+  adapter's stylesheet in a `Link` header: the page links that stylesheet last, and its script
+  may not run before it is in. A plain open then fetches the text font (346 kB) and one icon
+  image (31 kB) beside the page; the 20 math fonts (260 kB) and the other images load when
+  something uses them. The fonts' rules sit in a stylesheet of their own that applies to nothing
+  (`<style media="not all" data-wsp-fonts>`) until the adapter (`coach/embedded.js`) sees that the
+  script has arrived, so the text font downloads while the Coach starts and not beside its
+  script; the gate's policy check fails if that font never loads. Where the step never ran, or
+  `coach/index.html` has changed since, the page goes whole as before.
 - **Resume scores**: the adapter draws a library card's score from the saved one for that version
   instead of asking `/api/analyze` (local, no AI) again when the list is redrawn mid-run
   (`resume-builder/embedded.mjs` `scoreLibrary`).

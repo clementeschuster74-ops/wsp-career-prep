@@ -11,7 +11,7 @@
 // on the page's thread and compiles it there on every visit; a script in a file of its own is
 // compiled beside the page as it arrives, and a browser keeps what it compiled for the next
 // visit. On a mid-range phone that already has the Coach, opened by its address it was ready in
-// 3.9 s with the script in the page and in 2.9 s with it in a file. The script's bytes are the
+// 3.9 s with the script in the page and in 2.9 s with it in a file (from the third visit on). The script's bytes are the
 // same (it has nothing a page reads differently from a file: checked below). What it resolves
 // against its own address (a voice worklet it also carries inline) moves from /coach/ to
 // /coach/files/, and neither folder serves such a file.
@@ -22,9 +22,9 @@
 // `<start of its SHA-256>.js`, served at /coach/files/, and the page that points at them as
 // `<SHA-256 of coach/index.html>.html`, which the gateway (resume-builder/server.py) sends in place
 // of the page it was made from. Named by content like the Brotli copies, so a page made from
-// another coach/index.html is never sent, and a file already there is left as it is (a browser
-// holding it keeps it): delete `.coach` after changing this script. Where this never ran, or the
-// page has neither, the page goes whole as before. No other script changes (checked below), and
+// another coach/index.html is never sent, and a font, image or script already there is left as
+// it is (a browser holding it keeps it). Where this never ran, or the page has neither, the page
+// goes whole as before. No other script changes (checked below), and
 // the page's own security policy already lets it run scripts from this origin.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -43,9 +43,11 @@ const root = resolve(import.meta.dirname, '..')
 const out = join(root, '.coach')
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const kept = new Set()
-// Whole on disk before it takes its name: the gateway may be serving while this runs.
-const write = (name, bytes) => {
-  if (kept.has(name) || (kept.add(name), existsSync(join(out, name)))) return
+// Whole on disk before it takes its name: the gateway may be serving while this runs. A font,
+// image or script already there is left as it is; the page is always written, so a page an
+// earlier version of this script made never stays.
+const write = (name, bytes, again = false) => {
+  if (kept.has(name) || (kept.add(name), !again && existsSync(join(out, name)))) return
   writeFileSync(join(out, `${name}.part`), bytes)
   renameSync(join(out, `${name}.part`), join(out, name))
 }
@@ -98,11 +100,11 @@ assert.ok(
 )
 // The gateway names the script in the page's reply from the page's first 32 KiB.
 assert.ok(
-  held.search(/<script type="module" src=|$/) < 32768,
+  held.indexOf('<script type="module" src=') < 32768,
   "The Coach page's script is past where the gateway looks.",
 )
 const files = kept.size
-if (files) write(`${sha(source)}.html`, Buffer.from(held, 'latin1'))
+if (files) write(`${sha(source)}.html`, Buffer.from(held, 'latin1'), true)
 for (const name of readdirSync(out)) if (!kept.has(name)) rmSync(join(out, name), { force: true })
 console.log(
   files
