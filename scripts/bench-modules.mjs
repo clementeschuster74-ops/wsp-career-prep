@@ -134,8 +134,9 @@ async function open(profile) {
   cdp.on('Network.loadingFinished', (event) => {
     if (fetched.has(event.requestId)) net.bytes += event.encodedDataLength
   })
-  // Quiet is 4 seconds with nothing in flight in any frame and no module starting in the
-  // background (they start 2 seconds apart, lib/warmModules). Playwright's own "networkidle" can
+  // Quiet is 12 seconds on Home, 4 on a module's own page, with nothing in flight in any frame and
+  // no module starting in the background (on a Home nobody has touched the first step waits 10
+  // seconds, the others start 2 seconds apart, lib/warmModules). Playwright's own "networkidle" can
   // wait for good: an error reply the page never reads (/api/plan/next with no AI key) never
   // finishes.
   const flying = new Set()
@@ -151,8 +152,8 @@ async function open(profile) {
   page.on('requestfinished', landed)
   page.on('requestfailed', landed)
   page.on('response', (response) => response.status() >= 400 && landed(response.request()))
-  const quiet = async () => {
-    for (let calm = Date.now(); Date.now() - calm < 4000;) {
+  const quiet = async (ms = 12000) => {
+    for (let calm = Date.now(); Date.now() - calm < ms;) {
       await page.waitForTimeout(250)
       const warming = await page.evaluate(() => !!document.querySelector('[data-warming]'))
       if (flying.size || last > calm || warming) calm = Date.now()
@@ -189,7 +190,7 @@ async function direct(session, route) {
   await session.page.goto(origin + route, { waitUntil: 'commit', timeout: WAIT })
   const ms = Math.round(await session.ready(route))
   const failed = await session.page.evaluate(() => window.__failed)
-  await session.quiet()
+  await session.quiet(4000)
   return { ms, kB: Math.round(session.net.bytes / 1024), failed }
 }
 

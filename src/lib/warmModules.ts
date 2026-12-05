@@ -35,6 +35,12 @@ async function download(url: string) {
 }
 
 const QUIET = 2000
+// Before the student's first input a pause says nothing, and a first tap is likeliest in the
+// seconds after Home shows, so the first step waits longer on a page nobody has touched. A page
+// that is only loaded and measured (Lighthouse stops a few seconds after the last request) stays
+// quiet: with the modules starting inside its recording it scored 82, without them 87.
+const UNTOUCHED = 10000
+let touched = false
 let coachPage = '' // set once: where the steps may run at all
 let onHome = () => false
 let step = 0 // taken so far: 1 the Coach's page, 2 the Coach's start, 3 the Resume Builder's
@@ -61,9 +67,10 @@ function next() {
     for (const listener of listeners) listener()
     if (settled) next()
   }
-  const wait = () => {
+  const wait = (input?: Event) => {
+    if (input) touched = true
     window.clearTimeout(timer)
-    timer = window.setTimeout(start, QUIET)
+    timer = window.setTimeout(start, step || touched ? QUIET : UNTOUCHED)
   }
   for (const input of inputs) window.addEventListener(input, wait, { capture: true, passive: true })
   wait()

@@ -70,7 +70,7 @@ it('leaves the modules alone where the student saves data, offline, where the wo
   vi.resetModules()
   warm = await import('./warmModules')
   const slow = renderHook(warm.useWarmModules)
-  coachPage(2000 + 4001)
+  coachPage(10000 + 4001)
   warm.warmModules(() => true)
   await pass(60000)
   expect(fetch).toHaveBeenCalled()
@@ -97,8 +97,11 @@ it('downloads the Coach at a pause in the input, starts it at the next, and the 
     })),
   )
   warm.warmModules(() => true)
+  await pass(9900) // nobody has touched Home yet: ten seconds, not two
+  expect(fetch).not.toHaveBeenCalled()
+  fireEvent.keyDown(window) // using Home: two seconds from here
   await pass(1900)
-  fireEvent.keyDown(window) // still using Home: the two seconds start over
+  fireEvent.keyDown(window) // still using it: the two seconds start over
   await pass(1900)
   expect(fetch).not.toHaveBeenCalled()
   await pass(100)
@@ -126,7 +129,11 @@ it('starts the Resume Builder too when the Coach was opened, and ready, before a
   const started = renderHook(warm.useWarmModules)
   warm.coachSettled()
   warm.warmModules(() => true)
-  await pass(4000)
+  await pass(9999)
+  expect(fetch).not.toHaveBeenCalled()
+  await pass(1) // an untouched Home: the first step after ten seconds, the others two apart
+  expect(fetch).toHaveBeenCalled()
+  await pass(2000)
   expect(started.result.current).toBe(1)
   await pass(2000)
   expect(started.result.current).toBe(2)
