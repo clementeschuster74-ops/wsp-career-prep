@@ -912,12 +912,13 @@ sitting than in the five-run one): Resume Builder 127 and 97 ms, again 83 and 76
 Networking 451 and 321 ms (403 and 251 ms in the five-run sitting); Networking 359 and 263 ms,
 again 44 and 45 ms, after the Resume Builder 221 and 186 ms; Coach, which did not change, 82 and
 86 ms, again 61 and 81 ms. The switches gain because the editor is not laid out under the library
-or under Networking until a resume has been opened; once one has been, the editor has its boxes
-as before (that case was not timed on its own).
+or under Networking until a resume has been opened. Once one has been, the way back from Networking
+shows the editor and not the library, and takes 230 ms (211 to 312, five runs, against 364 ms
+with the library in the same sitting, in turn).
 
-What remains: the Resume Builder opened after Networking was used takes 250 to 320 ms (355 ms
-before the editor went unseen, which is what a visit that has opened a resume should still take),
-around the 300 ms target for an open after the first; most of it is the packaged app drawing its library again on
+What remains: the Resume Builder opened after Networking was used takes 250 to 360 ms from one
+sitting to the next while no resume has been opened in the visit (230 ms once one has), around the
+300 ms target for an open after the first; most of it is the packaged app drawing its library again on
 every return (`openResumeLibrary` in upstream's `app.js`, which changes only through
 `scripts/resume-app.patch` and a rebuild); a module opened by its address, or before its background start has finished, still
 takes its own start-up (1.5 to 3.4 s with its files cached) or its download, and the Coach's part
