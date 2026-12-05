@@ -2,28 +2,31 @@ export function workspaceOrigin(location: Pick<Location, 'origin' | 'protocol'>)
   return location.protocol === 'file:' ? null : location.origin
 }
 
-// Settles when a module's frame says it is showing (the Coach that it is ready, the Resume
+// Settles once a module's frame has said it is showing (the Coach that it is ready, the Resume
 // Builder's frame which of its two views it shows, which it says after it is ready and again after
-// a switch to Networking), or after `limit` ms. A module starts on the app's own thread (its frame
-// is same-origin) and downloads on the app's line, so on a visit that lands on a module's page
-// whatever can wait (the other pages' files, App.tsx) waits for this.
+// a switch to Networking) or that it failed, or after `limit` ms; at once where there is no
+// workspace to start one. A module starts on the app's own thread (its frame is same-origin) and
+// downloads on the app's line, so on a visit that lands on a module's page whatever can wait (the
+// other pages' files, App.tsx) waits for this. Listened for from the start: a module can say so
+// before anyone asks. A workspace that does not answer is waited for until the limit.
+const moduleSaid = new Promise<void>((resolve) => {
+  const said = (event: MessageEvent) => {
+    if (
+      event.origin !== window.location.origin ||
+      !['wsp-coach-ready', 'wsp-resume-view', 'wsp-resume-failed'].includes(event.data?.type)
+    )
+      return
+    window.removeEventListener('message', said)
+    resolve()
+  }
+  window.addEventListener('message', said)
+})
 export function moduleReady(limit = 30000): Promise<void> {
-  return new Promise((resolve) => {
-    const done = () => {
-      window.removeEventListener('message', ready)
-      window.clearTimeout(timer)
-      resolve()
-    }
-    const ready = (event: MessageEvent) => {
-      if (
-        event.origin === window.location.origin &&
-        ['wsp-coach-ready', 'wsp-resume-view'].includes(event.data?.type)
-      )
-        done()
-    }
-    const timer = window.setTimeout(done, limit)
-    window.addEventListener('message', ready)
-  })
+  if (!workspaceOrigin(window.location)) return Promise.resolve()
+  return Promise.race([
+    moduleSaid,
+    new Promise<void>((resolve) => window.setTimeout(resolve, limit)),
+  ])
 }
 
 // Whether a module's frame loaded the module itself, marked by its adapter script, rather than an

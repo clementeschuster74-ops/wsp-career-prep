@@ -251,27 +251,34 @@ def resume_start_links():
 # every file did before.
 RESUME_VERSIONED = re.compile(r'/resume-builder/v/([0-9a-f]{16})/(.*)')
 RESUME_VERSION = [None, '']  # The files as they were when last read, and their version.
+RESUME_VERSION_LOCK = Lock()
+
+
+def file_stamp(stat):
+    return stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size
 
 
 def resume_files(folder):
     for entry in os.scandir(folder):
         if entry.is_dir():
             yield from resume_files(entry.path)
-        else:
-            stat = entry.stat()
-            yield entry.path, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size
+        elif not entry.name.startswith('.'):  # Not what a file browser or an editor leaves behind.
+            yield entry.path, file_stamp(entry.stat())
 
 
 def resume_version():
-    # Every file the page can load: the packaged app and the adapter beside it. Read again only when one changed.
-    stamp = sorted(resume_files(ROOT / 'app')) + [(str(path), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
-                                                  for path in (ROOT / 'embedded.css', ROOT / 'embedded.mjs') for stat in [path.stat()]]
-    if RESUME_VERSION[0] != stamp:
-        digest = sha256()
-        for path, *_ in stamp:
-            digest.update(os.path.relpath(path, ROOT).encode() + b'\0' + sha256(Path(path).read_bytes()).digest())
-        RESUME_VERSION[:] = stamp, digest.hexdigest()[:16]
-    return RESUME_VERSION[1]
+    """The version of the Resume Builder's files, and each file as it was when the version was read."""
+    # Every file the page can load: the packaged app and the adapter beside it. Read again only when one changed,
+    # by one thread at a time.
+    with RESUME_VERSION_LOCK:
+        stamp = dict(resume_files(ROOT / 'app'))
+        stamp.update((str(path), file_stamp(path.stat())) for path in (ROOT / 'embedded.css', ROOT / 'embedded.mjs'))
+        if RESUME_VERSION[0] != stamp:
+            digest = sha256()
+            for path in sorted(stamp):
+                digest.update(os.path.relpath(path, ROOT).encode() + b'\0' + sha256(Path(path).read_bytes()).digest())
+            RESUME_VERSION[:] = stamp, digest.hexdigest()[:16]
+        return RESUME_VERSION[1], stamp
 
 
 def public_origin(value):
@@ -1415,9 +1422,11 @@ class Handler(BaseHTTPRequestHandler):
             page = path in {'/resume-builder/', '/resume-builder/index.html'}
             if versioned or page:
                 try:
-                    version = resume_version()
-                except OSError:  # A build is replacing the files.
-                    return self.error(404, 'Build the Wall Street Prep app and Resume Builder assets before opening this page.')
+                    version, stamp = resume_version()
+                except OSError:  # A build is replacing the files: no page yet, and a file as any file is served.
+                    if page:
+                        return self.error(404, 'Build the Wall Street Prep app and Resume Builder assets before opening this page.')
+                    version, stamp = None, {}
                 kept = bool(versioned) and versioned[1] == version
                 if page and not kept:
                     query = urlsplit(self.path).query
@@ -1451,13 +1460,15 @@ class Handler(BaseHTTPRequestHandler):
         with target.open('rb') as source, ExitStack() as opened:
             if coach and name == 'index.html' and (split := built_copy(source, COACH_FILES, '.html')):
                 source = opened.enter_context(split)
+            # Kept for a year only as the file the version was read from: one replaced since belongs to the next.
+            kept = kept and mime != 'text/html' and stamp.get(str(target)) == file_stamp(os.fstat(source.fileno()))
             accepted = self.headers.get('Accept-Encoding')
             brotli = compressible and accepts_gzip(accepted, 'br') and built_copy(source, BROTLI_DIR, '.br')
             packed = brotli or compressible and accepts_gzip(accepted) and gzip_copy(source)
             self.respond(200, None, mime, embedded=embedded, coach=coach, source=source,
                          packed=opened.enter_context(packed) if packed else None,
                          encoding='br' if brotli else 'identity' if compressible else None,
-                         cache='private, max-age=31536000, immutable' if kept and mime != 'text/html' else file_cache(path, mime))
+                         cache='private, max-age=31536000, immutable' if kept else file_cache(path, mime))
 
     do_GET = dispatch
     do_POST = dispatch

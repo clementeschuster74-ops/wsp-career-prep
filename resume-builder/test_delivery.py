@@ -213,7 +213,7 @@ class HeaderTests(unittest.TestCase):
         self.assertEqual([bool(link[2]) for link in named], [name.endswith('.json') for name in names])
         self.assertEqual(links[-1], '</api/bootstrap>; rel=preload; as=fetch; crossorigin')
         with gateway() as port:
-            page = f'/resume-builder/v/{server.resume_version()}/'
+            page = f'/resume-builder/v/{server.resume_version()[0]}/'
             status, headers, _ = request(port, page)
             self.assertEqual((status, headers['Link']), (200, ', '.join(links)))
             self.assertEqual(request(port, page, {'If-None-Match': headers['ETag']})[1]['Link'], headers['Link'])
@@ -241,6 +241,7 @@ class HeaderTests(unittest.TestCase):
 
     def test_resume_builder_is_served_under_an_address_that_names_its_files(self):
         with TemporaryDirectory() as root:
+            root = Path(root).resolve()  # As the gateway's own folder is.
             app = Path(root, 'app')
             (app / 'assets').mkdir(parents=True)
             (app / 'index.html').write_text('<script type="module" src="startup.mjs"></script>')
@@ -250,8 +251,8 @@ class HeaderTests(unittest.TestCase):
             for name in ('embedded.css', 'embedded.mjs'):
                 Path(root, name).write_text('')
             year = 'private, max-age=31536000, immutable'
-            with patch.object(server, 'ROOT', Path(root)), gateway() as port:
-                version = server.resume_version()
+            with patch.object(server, 'ROOT', root), gateway() as port:
+                version = server.resume_version()[0]
                 page, passed = f'/resume-builder/v/{version}/', '/resume-builder/v/0123456789abcdef/'
                 # The plain address, and the page of a version that has passed, lead to the page as it is now.
                 for path in ('/resume-builder/', '/resume-builder/index.html', passed, passed + 'index.html'):
@@ -280,13 +281,28 @@ class HeaderTests(unittest.TestCase):
                     self.assertIn(request(port, path)[0], (403, 404), path)
                 # A changed file is a new version: the old page leads to the new one, and nothing more is kept under the old address.
                 (app / 'app.js').write_text('export const changed = true\n')
-                new = f'/resume-builder/v/{server.resume_version()}/'
+                new = f'/resume-builder/v/{server.resume_version()[0]}/'
                 self.assertNotEqual(new, page)
                 self.assertEqual(request(port, page)[1]['Location'], new)
                 self.assertEqual(request(port, page + 'app.js')[1]['Cache-Control'], 'private, no-cache')
                 self.assertEqual(request(port, new + 'app.js')[1]['Cache-Control'], year)
                 Path(root, 'embedded.css').write_text('a {}')  # The adapter counts too.
-                self.assertNotEqual(f'/resume-builder/v/{server.resume_version()}/', new)
+                version, stamp = server.resume_version()
+                self.assertNotEqual(f'/resume-builder/v/{version}/', new)
+                (app / '.DS_Store').write_text('')  # What a file browser leaves behind does not.
+                self.assertEqual(server.resume_version()[0], version)
+                new = f'/resume-builder/v/{version}/'
+                # A file replaced after the version was read belongs to the next version: not kept under this one.
+                stale = {**stamp, str(app / 'app.js'): (0, 0, 0)}
+                with patch.object(server, 'resume_version', lambda: (version, stale)):
+                    self.assertEqual(request(port, new + 'app.js')[1]['Cache-Control'], 'private, no-cache')
+                    self.assertEqual(request(port, new + 'startup.mjs')[1]['Cache-Control'], year)
+                # While a build replaces the files the page waits for it; a file that is there is served, and not kept.
+                with patch.object(server, 'resume_version', side_effect=FileNotFoundError):
+                    self.assertEqual(request(port, new)[0], 404)
+                    self.assertEqual(request(port, '/resume-builder/')[0], 404)
+                    status, headers, body = request(port, new + 'app.js')
+                    self.assertEqual((status, headers['Cache-Control'], body), (200, 'private, no-cache', (app / 'app.js').read_bytes()))
 
     def test_missing_bundle_is_a_plain_uncached_404(self):
         with gateway() as port:
@@ -301,7 +317,7 @@ class HeaderTests(unittest.TestCase):
 
     def test_embedded_policies_are_preserved_and_no_main_policy_on_json_or_script(self):
         with gateway() as port:
-            for path in (f'/resume-builder/v/{server.resume_version()}/', '/coach/'):
+            for path in (f'/resume-builder/v/{server.resume_version()[0]}/', '/coach/'):
                 status, headers, _ = request(port, path)
                 self.assertEqual(status, 200)
                 self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])

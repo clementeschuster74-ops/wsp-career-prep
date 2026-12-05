@@ -122,8 +122,8 @@ class GatewayTests(unittest.TestCase):
                 ('/resume-builder/assets/figma/job-refresh.svg', 'private, max-age=86400'),
                 ('/resume-builder/assets/fonts/InterVariable.woff2', 'private, max-age=86400'),
                 ('/resume-builder/app.js', 'private, no-cache'),
-                (f'/resume-builder/v/{resume_version()}/', 'private, no-cache'),
-                (f'/resume-builder/v/{resume_version()}/app.js', 'private, max-age=31536000, immutable'),
+                (f'/resume-builder/v/{resume_version()[0]}/', 'private, no-cache'),
+                (f'/resume-builder/v/{resume_version()[0]}/app.js', 'private, max-age=31536000, immutable'),
             ]:
                 status, headers, _ = request(port, path)
                 self.assertEqual((status, headers['Cache-Control']), (200, policy), path)

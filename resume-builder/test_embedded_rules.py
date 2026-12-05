@@ -67,7 +67,10 @@ def filed(selector):
 
 
 def bare_tag_after_has(selector):
-    """The tag a selector ends in, when that is all its last compound names and a `:has()` sits on an ancestor."""
+    """The tag a selector ends in, when that is all its last compound names and a `:has()` sits on an ancestor.
+
+    Not looked for inside `:is()`, `:where()` or `:not()` (`:is(label:has(:checked) span)`): the adapter has none.
+    """
     *before, last = split(selector, " >+~")
     sibling = selector[: len(selector) - len(last)].rstrip().endswith(("+", "~"))  # Only its siblings are restyled.
     if sibling or not any(":has(" in compound for compound in before):
