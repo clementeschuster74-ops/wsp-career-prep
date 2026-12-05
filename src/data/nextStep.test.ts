@@ -51,11 +51,14 @@ test('the AI’s pick is kept only if it names an offered step, and is cached', 
   // A failed request (no key/503, offline, slow) is no pick and is not remembered, so it is asked again
   const third = requestBody(offered, { role: ROLE, more: 2 })
   const saved = localStorage.getItem('next-step-ai')
-  const down = vi.fn(async () => ({ ok: false }))
+  const cancel = vi.fn()
+  const down = vi.fn(async () => ({ ok: false, body: { cancel } }))
   vi.stubGlobal('fetch', down)
   expect(await askNextStep(third)).toBeNull()
   expect(await askNextStep(third)).toBeNull()
   expect(down).toHaveBeenCalledTimes(2)
+  // Its unread body is let go, so the request ends there
+  expect(cancel).toHaveBeenCalledTimes(2)
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => Promise.reject(new Error('offline'))),
