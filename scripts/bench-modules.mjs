@@ -224,10 +224,11 @@ const show = (session, path) =>
 // seconds, not 2 (lib/warmModules).
 async function fromHome(session, route, after) {
   await session.page.goto(`${origin}/home`, { waitUntil: 'load', timeout: WAIT })
+  const loaded = Date.now()
   await session.page.waitForSelector('#main', { state: 'attached', timeout: WAIT }) // the app is up
   await session.page.keyboard.press('Shift')
   if (after === 'quiet') await session.quiet()
-  else await session.page.waitForTimeout(after)
+  else await session.page.waitForTimeout(Math.max(0, loaded + after - Date.now()))
   session.net.bytes = 0
   const ms = await show(session, route)
   await session.ready(route)

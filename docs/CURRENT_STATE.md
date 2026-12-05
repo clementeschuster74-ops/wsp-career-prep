@@ -747,9 +747,10 @@ instead of 24.4 s on a first visit and at 17.6 s instead of 9.7 s with its files
 Builder at 41.6 s instead of 33.9 s and at 21.8 s instead of 13.7 s. After a tap, a key or a scroll
 on Home the first step comes 2 seconds later, as before (the Coach's page was asked for 2.1 s after
 a key). The module bench presses a key on Home once the app is up, so its rows measure a student
-who has touched the page; none moved (median of 5: Coach 61 and 46 ms, Resume Builder 74 and 52 ms,
-Networking 273 and 36 ms; after the other view 333 and 173 ms; 3 seconds after Home loads 14.6 s,
-9.83 s and 10.0 s).
+who has touched the page; none moved beyond the spread between runs (median of 5: Coach 57 and
+43 ms, Resume Builder 80 and 50 ms, Networking 250 and 36 ms; after the other view 311 and 165 ms;
+3 seconds after Home loads 14.3 s, 9.83 s and 9.98 s). Lighthouse on the final build, five more
+runs: 88 to 92.
 
 What remains: the Resume Builder opened after Networking was used takes 355 ms, over the 300 ms
 target for an open after the first; most of it is the packaged app drawing its library again on
