@@ -547,7 +547,12 @@ faster: they start earlier.
   in a module's frame, looked at every 5 (`whenStalled`, `src/lib/workspace.ts`: its page's text,
   or a file the page finished loading; the module's own `fetch` calls don't count), not 15 seconds
   after it was opened. A slow download isn't called a failure, a stalled one still is, and a page
-  that loads but never says it is ready gets the screen after 15 to 20 seconds. A start that failed
+  that loads but never says it is ready gets the screen after 15 to 20 seconds. One large file
+  shows nothing until it is whole (the Coach's script, 1.5 MB as sent), so while the frame's page
+  is still loading 15 quiet seconds bring one `HEAD` request for that page instead of the screen:
+  an answer within 10 seconds means the workspace is there and the wait goes on, none brings the
+  screen. At 0.5 Mbps the Coach was ready at 45 s after one such request; with the gateway frozen
+  the screen came 10 s after it. A start that failed
   in the background is tried again when the module is opened. At 750 kbps the Coach still opens
   (148 s); the Resume Builder there fails at 48 s through its own 20-second start limit
   (`resume-builder/app/startup.mjs`, generated from upstream), and Reconnect then carries on from
@@ -761,15 +766,44 @@ who has touched the page; none moved beyond the spread between runs (median of 5
 3 seconds after Home loads 14.3 s, 9.83 s and 9.98 s). Lighthouse on the final build, five more
 runs: 88 to 92.
 
+The Coach's script as a file (2026-12-05, same phone and set-up, median of 5; "before" is the
+build before this change measured again the same day, since the machine read 3 to 25% slower than
+the day before):
+
+| Slow 4G mid-range phone                      | Before | After  | Runs after     |
+| -------------------------------------------- | ------ | ------ | -------------- |
+| Coach, by its address, files cached          | 5.11 s | 3.51 s | 3.41 to 3.76 s |
+| Coach, by its address, first visit           | 18.4 s | 17.1 s | 17.1 to 17.4 s |
+| Coach, 3 s after Home loads, first visit     | 15.4 s | 13.8 s | 13.7 to 13.9 s |
+| Coach, first open from Home once it is quiet | 73 ms  | 72 ms  | 62 to 96 ms    |
+| Coach, opened again later in the visit       | 62 ms  | 60 ms  | 45 to 72 ms    |
+
+"Files cached" is a second visit. A browser keeps a script's compiled code only from its second
+use, so from the third visit on the Coach opens by its address in 2.8 to 2.9 s (four runs; 3.9 to
+4.0 s when the script was part of the page, which is compiled anew every time). With the script a
+file and the fonts not held, first visits were slower than before (18.9 s by its address): the
+page was read early and its text font downloaded beside the script. Holding the fonts' rules
+until the script has arrived gives the first-visit rows above. The other modules' rows moved
+within the spread between runs (Resume Builder 90 and 51 ms, after Networking 346 ms; Networking
+375 ms on a first open, runs 238 to 459, then 45 ms, after the Resume Builder 193 ms). Because the
+machine drifts, the opens from Home were also compared old against new in turn, nine runs each:
+Coach 62 and 68 ms, again 52 and 50 ms; Resume Builder 86 and 81 ms, again 56 and 49 ms, after
+Networking 352 and 390 ms; Networking 279 and 256 ms, again 41 and 39 ms, after the Resume Builder
+194 and 193 ms. Of what is left of a direct open with the files cached, about 2 s on that phone is
+the Coach's own start-up, and about 0.55 s of that is `buildCompleteSnapshot`, which verifies the
+question bank and builds the search index before anything is shown.
+
 What remains: the Resume Builder opened after Networking was used takes 355 ms, over the 300 ms
 target for an open after the first; most of it is the packaged app drawing its library again on
 every return (`openResumeLibrary` in upstream's `app.js`, which changes only through
 `scripts/resume-app.patch` and a rebuild); a module opened by its address, or before its background start has finished, still
-takes its own start-up (2.4 to 4.1 s with its files cached) or its download; the Resume Builder's
+takes its own start-up (2.5 to 3.5 s with its files cached) or its download, and the Coach's part
+of that is in its frozen bundle (building its search index on first use needs its source, which is
+not in this repository); the Resume Builder's
 30 revalidations on a direct open could go only with addresses that change with a file's content
 (an import map, which rewrites its page and adds to its policy; not done); the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
-be a file of its own only by changing that script and its hash in the page's policy; the Resume Builder's
+be a file of its own only by changing that script; the Resume Builder's
 download and start-up still come together, so its start-up can run under a page the student left
 Home for; Safari and Firefox are covered by the code path but were not run (only Chromium is
 installed where this was measured).
