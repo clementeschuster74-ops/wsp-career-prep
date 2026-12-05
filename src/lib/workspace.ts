@@ -2,6 +2,30 @@ export function workspaceOrigin(location: Pick<Location, 'origin' | 'protocol'>)
   return location.protocol === 'file:' ? null : location.origin
 }
 
+// Settles when a module's frame says it is showing (the Coach that it is ready, the Resume
+// Builder's frame which of its two views it shows, which it says after it is ready and again after
+// a switch to Networking), or after `limit` ms. A module starts on the app's own thread (its frame
+// is same-origin) and downloads on the app's line, so on a visit that lands on a module's page
+// whatever can wait (the other pages' files, App.tsx) waits for this.
+export function moduleReady(limit = 30000): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      window.removeEventListener('message', ready)
+      window.clearTimeout(timer)
+      resolve()
+    }
+    const ready = (event: MessageEvent) => {
+      if (
+        event.origin === window.location.origin &&
+        ['wsp-coach-ready', 'wsp-resume-view'].includes(event.data?.type)
+      )
+        done()
+    }
+    const timer = window.setTimeout(done, limit)
+    window.addEventListener('message', ready)
+  })
+}
+
 // Whether a module's frame loaded the module itself, marked by its adapter script, rather than an
 // error page because the local workspace isn't running. Lets the frame say so at once instead of
 // after the 15-second wait.

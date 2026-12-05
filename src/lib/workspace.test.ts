@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { keepFocusOut } from './workspace'
+import { keepFocusOut, moduleReady } from './workspace'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
@@ -28,4 +28,24 @@ it('gives focus taken by an unopened module back to the control in use, or to th
   undo()
   taken()
   expect(document.activeElement).toBe(frame)
+})
+
+it('waits for a module to say it is showing, and no longer than the limit', async () => {
+  const said = (type: string, origin = window.location.origin) =>
+    window.dispatchEvent(new MessageEvent('message', { data: { type }, origin }))
+  for (const type of ['wsp-coach-ready', 'wsp-resume-view']) {
+    let settled = false
+    void moduleReady().then(() => (settled = true))
+    said('wsp-resume-ready') // ready, but Networking is still to be drawn
+    said(type, 'https://elsewhere.example')
+    await vi.advanceTimersByTimeAsync(29000)
+    expect(settled).toBe(false)
+    said(type)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(settled).toBe(true)
+  }
+  let settled = false
+  void moduleReady(5000).then(() => (settled = true)) // a module that never starts holds nothing for good
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(settled).toBe(true)
 })

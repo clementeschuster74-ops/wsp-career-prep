@@ -6803,7 +6803,7 @@ button.secondary,
   .crm-form-content
   > .crm-form-hint:first-child,
 #crm-workspace .crm-dialog .crm-field-hint,
-#crm-workspace .crm-data-section:not(:has(#crm-restore-file)) > p {
+#crm-workspace .crm-data-section > p:not(:has(~ * #crm-restore-file)) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -9082,7 +9082,10 @@ button.secondary,
   background: var(--color-row);
   color: var(--color-ink-strong);
 }
-:root #section-form .section-preset-grid > label:has(:checked) span {
+/* Not `label:has(:checked) span`: after a :has() on an ancestor, a rule that ends in a bare tag has
+   the browser restyle every such tag in the page whenever anything in it changes (the app's own
+   `body:has()` rule makes the body such an ancestor). See test_embedded_rules.py. */
+:root #section-form .section-preset-grid > label > :checked + span {
   font-weight: 600;
 }
 :root #section-form :is(.section-preset-grid, .section-layout-options) > label:has(:focus-visible) {
@@ -9147,7 +9150,7 @@ button.secondary,
   font-size: 14px;
   line-height: 20px;
 }
-:root #section-form .section-layout-options > label:has(:checked) small {
+:root #section-form .section-layout-options > label > :checked + :where(span) > small {
   color: var(--color-ink);
 }
 @container section-form (min-width: 480px) {

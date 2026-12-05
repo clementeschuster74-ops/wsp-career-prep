@@ -234,11 +234,44 @@ def resume_start_links():
         except OSError:
             continue
         if name != names[0]:  # The page names startup.mjs itself.
-            links.append(f'</resume-builder/{name}>; rel=modulepreload' + ('; as=json' if name.endswith('.json') else ''))
+            links.append(f'<{name}>; rel=modulepreload' + ('; as=json' if name.endswith('.json') else ''))
         for module in imports:
             if module not in names:
                 names.append(module)
     return ', '.join(links + ['</api/bootstrap>; rel=preload; as=fetch; crossorigin'])
+
+
+# Code revalidates, so the Resume Builder opened with every file already in the browser still asked
+# about some thirty of them, six at a time: five rounds of round trips before it could start. Its page
+# is now answered at an address that names what all its files hold, /resume-builder/v/<version>/, and
+# a browser keeps what it fetches under that address for a year without asking again; everything the
+# page loads is relative to it. The plain address redirects there, and so does the page of a version
+# that has passed, so one round trip finds a new build and no page mixes two. A file asked for under
+# a passed version (a page left open through a new build) is served as it is now and revalidates, as
+# every file did before.
+RESUME_VERSIONED = re.compile(r'/resume-builder/v/([0-9a-f]{16})/(.*)')
+RESUME_VERSION = [None, '']  # The files as they were when last read, and their version.
+
+
+def resume_files(folder):
+    for entry in os.scandir(folder):
+        if entry.is_dir():
+            yield from resume_files(entry.path)
+        else:
+            stat = entry.stat()
+            yield entry.path, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size
+
+
+def resume_version():
+    # Every file the page can load: the packaged app and the adapter beside it. Read again only when one changed.
+    stamp = sorted(resume_files(ROOT / 'app')) + [(str(path), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
+                                                  for path in (ROOT / 'embedded.css', ROOT / 'embedded.mjs') for stat in [path.stat()]]
+    if RESUME_VERSION[0] != stamp:
+        digest = sha256()
+        for path, *_ in stamp:
+            digest.update(os.path.relpath(path, ROOT).encode() + b'\0' + sha256(Path(path).read_bytes()).digest())
+        RESUME_VERSION[:] = stamp, digest.hexdigest()[:16]
+    return RESUME_VERSION[1]
 
 
 def public_origin(value):
@@ -830,7 +863,7 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return False
 
-    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, packed=None, encoding=None, cache='private, no-cache', cookie=None, tag=None):
+    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, packed=None, encoding=None, cache='private, no-cache', cookie=None, tag=None, location=None):
         # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
         # `encoding` is None for a reply that is never coded, 'identity' for one that could have been
         # (caches then keep the two apart), 'gzip' for a body already gzip-coded. `packed` is the open
@@ -870,6 +903,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('WWW-Authenticate', 'Basic realm="Wall Street Prep Career Prep", charset="UTF-8"')
         if cookie is not None:
             self.send_header('Set-Cookie', cookie)
+        if location:
+            self.send_header('Location', location)
         if embedded:
             self.send_header('Content-Security-Policy', RESUME_CSP)
             if content_type == 'text/html' and source and Path(source.name).name == 'index.html' and (link := resume_start_links()):
@@ -1373,6 +1408,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, json.dumps(health).encode())
         embedded = path.startswith('/resume-builder/')
         coach = path.startswith('/coach/')
+        kept = False  # Asked for under the address of the Resume Builder's files as they are now.
+        if embedded:
+            if versioned := RESUME_VERSIONED.fullmatch(path):
+                path = '/resume-builder/' + versioned[2]
+            page = path in {'/resume-builder/', '/resume-builder/index.html'}
+            if versioned or page:
+                try:
+                    version = resume_version()
+                except OSError:  # A build is replacing the files.
+                    return self.error(404, 'Build the Wall Street Prep app and Resume Builder assets before opening this page.')
+                kept = bool(versioned) and versioned[1] == version
+                if page and not kept:
+                    query = urlsplit(self.path).query
+                    return self.respond(307, b'', 'text/plain; charset=utf-8', embedded=True,
+                                        location=f'/resume-builder/v/{version}/' + (f'?{query}' if query else ''))
         if coach:
             base, name = PROJECT / 'coach', path.removeprefix('/coach/') or 'index.html'
             if file := COACH_FILE.fullmatch(name):
@@ -1406,7 +1456,8 @@ class Handler(BaseHTTPRequestHandler):
             packed = brotli or compressible and accepts_gzip(accepted) and gzip_copy(source)
             self.respond(200, None, mime, embedded=embedded, coach=coach, source=source,
                          packed=opened.enter_context(packed) if packed else None,
-                         encoding='br' if brotli else 'identity' if compressible else None, cache=file_cache(path, mime))
+                         encoding='br' if brotli else 'identity' if compressible else None,
+                         cache='private, max-age=31536000, immutable' if kept and mime != 'text/html' else file_cache(path, mime))
 
     do_GET = dispatch
     do_POST = dispatch

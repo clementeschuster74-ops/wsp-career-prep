@@ -201,7 +201,7 @@ class HeaderTests(unittest.TestCase):
 
     def test_resume_page_names_what_it_starts_with(self):
         links = server.resume_start_links().split(', ')
-        named = [re.fullmatch(r'</resume-builder/([\w.-]+)>; rel=modulepreload(; as=json)?', link) for link in links[:-1]]
+        named = [re.fullmatch(r'<([\w.-]+)>; rel=modulepreload(; as=json)?', link) for link in links[:-1]]  # Beside the page.
         self.assertTrue(all(named), links)
         names = [link[1] for link in named]
         # What startup.mjs imports and what that imports, all the way down: not startup.mjs itself (the
@@ -213,10 +213,11 @@ class HeaderTests(unittest.TestCase):
         self.assertEqual([bool(link[2]) for link in named], [name.endswith('.json') for name in names])
         self.assertEqual(links[-1], '</api/bootstrap>; rel=preload; as=fetch; crossorigin')
         with gateway() as port:
-            status, headers, _ = request(port, '/resume-builder/')
+            page = f'/resume-builder/v/{server.resume_version()}/'
+            status, headers, _ = request(port, page)
             self.assertEqual((status, headers['Link']), (200, ', '.join(links)))
-            self.assertEqual(request(port, '/resume-builder/', {'If-None-Match': headers['ETag']})[1]['Link'], headers['Link'])
-            for path in ('/resume-builder/docs-render.html', '/resume-builder/app.js', '/resume-builder'):
+            self.assertEqual(request(port, page, {'If-None-Match': headers['ETag']})[1]['Link'], headers['Link'])
+            for path in ('/resume-builder/docs-render.html', '/resume-builder/app.js', '/resume-builder', page + 'app.js', '/resume-builder/'):
                 self.assertNotIn('Link', request(port, path)[1])
 
     def test_resume_page_names_only_files_that_are_there_and_imported_at_the_top(self):
@@ -233,10 +234,59 @@ class HeaderTests(unittest.TestCase):
             (app / 'fields.json').write_text('{"from": "./later.js"}')
             with patch.object(server, 'ROOT', Path(root)):
                 self.assertEqual(server.resume_start_links(),
-                                 '</resume-builder/app.js>; rel=modulepreload, </resume-builder/a.mjs>; rel=modulepreload, '
-                                 '</resume-builder/fields.json>; rel=modulepreload; as=json, </api/bootstrap>; rel=preload; as=fetch; crossorigin')
+                                 '<app.js>; rel=modulepreload, <a.mjs>; rel=modulepreload, '
+                                 '<fields.json>; rel=modulepreload; as=json, </api/bootstrap>; rel=preload; as=fetch; crossorigin')
                 (app / 'startup.mjs').unlink()
                 self.assertEqual(server.resume_start_links(), '</api/bootstrap>; rel=preload; as=fetch; crossorigin')
+
+    def test_resume_builder_is_served_under_an_address_that_names_its_files(self):
+        with TemporaryDirectory() as root:
+            app = Path(root, 'app')
+            (app / 'assets').mkdir(parents=True)
+            (app / 'index.html').write_text('<script type="module" src="startup.mjs"></script>')
+            (app / 'startup.mjs').write_text('await import("./app.js");\n')
+            (app / 'app.js').write_text('export {}\n')
+            (app / 'assets/mark.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+            for name in ('embedded.css', 'embedded.mjs'):
+                Path(root, name).write_text('')
+            year = 'private, max-age=31536000, immutable'
+            with patch.object(server, 'ROOT', Path(root)), gateway() as port:
+                version = server.resume_version()
+                page, passed = f'/resume-builder/v/{version}/', '/resume-builder/v/0123456789abcdef/'
+                # The plain address, and the page of a version that has passed, lead to the page as it is now.
+                for path in ('/resume-builder/', '/resume-builder/index.html', passed, passed + 'index.html'):
+                    for method in ('GET', 'HEAD'):
+                        status, headers, body = request(port, path + '?theme=dark', method=method)
+                        self.assertEqual((status, headers['Location'], headers['Cache-Control'], body),
+                                         (307, page + '?theme=dark', 'no-store', b''), path)
+                self.assertEqual(request(port, '/resume-builder/')[1]['Location'], page)
+                # The page is asked about every time, so a new version is found in one round trip, and
+                # carries the policy; what it loads is kept for a year and never asked about.
+                for path in (page, page + 'index.html'):
+                    status, headers, body = request(port, path)
+                    self.assertEqual((status, headers['Cache-Control'], headers['Link'], body),
+                                     (200, 'private, no-cache', '<app.js>; rel=modulepreload, </api/bootstrap>; rel=preload; as=fetch; crossorigin',
+                                      (app / 'index.html').read_bytes()), path)
+                    self.assertEqual(headers['Content-Security-Policy'], server.RESUME_CSP)
+                for name in ('app.js', 'startup.mjs', 'embedded.css', 'embedded.mjs', 'assets/mark.svg'):
+                    status, headers, body = request(port, page + name)
+                    self.assertEqual((status, headers['Cache-Control'], headers['Content-Security-Policy']), (200, year, server.RESUME_CSP), name)
+                    # Under a version that has passed (a page left open through a new build), and under
+                    # the plain address, a file is served as it is now and revalidates as before.
+                    for old in (passed, '/resume-builder/'):
+                        self.assertEqual(request(port, old + name)[::2], (200, body), old + name)
+                        self.assertNotEqual(request(port, old + name)[1]['Cache-Control'], year, old + name)
+                for path in (page + 'missing.js', page + '%2e%2e/embedded.css', '/resume-builder/v/' + version, f'/resume-builder/v/{version.upper()}x/app.js'):
+                    self.assertIn(request(port, path)[0], (403, 404), path)
+                # A changed file is a new version: the old page leads to the new one, and nothing more is kept under the old address.
+                (app / 'app.js').write_text('export const changed = true\n')
+                new = f'/resume-builder/v/{server.resume_version()}/'
+                self.assertNotEqual(new, page)
+                self.assertEqual(request(port, page)[1]['Location'], new)
+                self.assertEqual(request(port, page + 'app.js')[1]['Cache-Control'], 'private, no-cache')
+                self.assertEqual(request(port, new + 'app.js')[1]['Cache-Control'], year)
+                Path(root, 'embedded.css').write_text('a {}')  # The adapter counts too.
+                self.assertNotEqual(f'/resume-builder/v/{server.resume_version()}/', new)
 
     def test_missing_bundle_is_a_plain_uncached_404(self):
         with gateway() as port:
@@ -251,7 +301,7 @@ class HeaderTests(unittest.TestCase):
 
     def test_embedded_policies_are_preserved_and_no_main_policy_on_json_or_script(self):
         with gateway() as port:
-            for path in ('/resume-builder/', '/coach/'):
+            for path in (f'/resume-builder/v/{server.resume_version()}/', '/coach/'):
                 status, headers, _ = request(port, path)
                 self.assertEqual(status, 200)
                 self.assertIn("frame-ancestors 'self'", headers['Content-Security-Policy'])

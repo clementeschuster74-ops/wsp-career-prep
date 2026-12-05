@@ -5,6 +5,13 @@ has. A last compound that is only `:is(.a, .b)` names nothing, so the rule is tr
 of every style pass: 156 such rules were a fifth of the Resume Builder's style work (2026-12-04).
 Write `.a, .b` instead, or, where the arguments differ in weight or have combinators, put a
 one-argument `:where()` in front, once per argument: `:where(.a):is(.a, #b), :where(#b):is(.a, #b)`.
+
+And no rule may end in a bare tag after a `:has()` on an ancestor. The packaged app's own
+`body:has(#resume-library-dialog[open]) ...` rule makes the body such an ancestor, so on every change
+anywhere in the page the browser restyles whatever the last compounds of all such rules name:
+`label:has(:checked) span` meant every span, some 150 elements on each of a dozen style passes as
+the Resume Builder starts and on every key typed (2026-12-05). Put the `:has()` on the element
+styled (`p:not(:has(~ * #x))`), use a sibling (`:checked + span`), or end in a class or id.
 """
 import re
 import unittest
@@ -26,6 +33,8 @@ ALLOWED = {
     ":root .copilot-dialog .proposal-panel > *",
     ":root #fit-review > *",
 }
+# Tags the packaged app's own rules already name after a `:has()`: one more rule adds no element.
+RESTYLED_ANYWAY = {"summary", "strong"}
 FILED = re.compile(r"[a-zA-Z#.\[]|:(?:root|focus|focus-visible|link|visited|any-link)(?![\w-])")
 
 
@@ -57,13 +66,39 @@ def filed(selector):
     return False
 
 
+def bare_tag_after_has(selector):
+    """The tag a selector ends in, when that is all its last compound names and a `:has()` sits on an ancestor."""
+    *before, last = split(selector, " >+~")
+    sibling = selector[: len(selector) - len(last)].rstrip().endswith(("+", "~"))  # Only its siblings are restyled.
+    if sibling or not any(":has(" in compound for compound in before):
+        return None
+    named = re.sub(r"\(.*\)", "", last, flags=re.S)  # Without what its pseudo-classes hold.
+    tag = re.match(r"[a-zA-Z][\w-]*|\*", named)
+    return tag.group() if tag and not re.search(r"[#.\[]", named) else None
+
+
+def selectors():
+    css = re.sub(r"\s+", " ", re.sub(r"/\*.*?\*/", "", CSS.read_text(), flags=re.S))
+    preludes = [p.strip() for p in re.findall(r"(?:^|[{};])([^{};]+)\{", css)]
+    rules = [p for p in preludes if not p.startswith("@") and not p.endswith("%")]  # not keyframes
+    return {s.strip() for p in rules for s in split(p, ",")}
+
+
 class EmbeddedRulesTest(unittest.TestCase):
     def test_rules_name_something_to_file_them_under(self):
-        css = re.sub(r"\s+", " ", re.sub(r"/\*.*?\*/", "", CSS.read_text(), flags=re.S))
-        preludes = [p.strip() for p in re.findall(r"(?:^|[{};])([^{};]+)\{", css)]
-        rules = [p for p in preludes if not p.startswith("@") and not p.endswith("%")]  # not keyframes
-        loose = {s.strip() for p in rules for s in split(p, ",") if not filed(s.strip())}
+        loose = {s for s in selectors() if not filed(s)}
         self.assertEqual(loose - ALLOWED, set(), "tried on every element")
+
+    def test_no_rule_ends_in_a_bare_tag_after_has_on_an_ancestor(self):
+        wide = {s: tag for s in selectors() if (tag := bare_tag_after_has(s)) and tag not in RESTYLED_ANYWAY}
+        self.assertEqual(wide, {}, "restyles every such tag in the page on every change")
+
+    def test_reads_a_bare_tag_after_has(self):
+        for selector in ("label:has(:checked) span", ".a:not(:has(#b)) > p", "x:has(y) z:hover", ".a:has(.b) *"):
+            self.assertTrue(bare_tag_after_has(selector), selector)
+        for selector in ("label > :checked + span", "p:not(:has(~ * #b))", ".a:has(.b) .c", ".a:has(.b) img.c",
+                         ".a:has(.b) + *", "a:has(b)", ".a:has(.b) :where(.c):is(.c, #d)", ".a:has(.b) #c"):
+            self.assertIsNone(bare_tag_after_has(selector), selector)
 
     def test_reads_a_last_compound(self):
         for selector in ("a:hover", ".a:is(.b, .c)", ":where(.a):is(.a, #b)", ":is(.a > b)::after", "[data-x]", ":root"):

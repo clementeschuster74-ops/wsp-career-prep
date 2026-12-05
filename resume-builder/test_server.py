@@ -19,7 +19,7 @@ import time
 import unittest
 from email.utils import formatdate
 
-from server import Handler, WorkspaceHTTPServer, credentials, public_origin
+from server import Handler, WorkspaceHTTPServer, credentials, public_origin, resume_version
 
 spec = importlib.util.spec_from_file_location('start_workspace', Path(__file__).resolve().parents[1] / 'scripts/start-workspace.py')
 supervisor = importlib.util.module_from_spec(spec)
@@ -122,7 +122,8 @@ class GatewayTests(unittest.TestCase):
                 ('/resume-builder/assets/figma/job-refresh.svg', 'private, max-age=86400'),
                 ('/resume-builder/assets/fonts/InterVariable.woff2', 'private, max-age=86400'),
                 ('/resume-builder/app.js', 'private, no-cache'),
-                ('/resume-builder/', 'private, no-cache'),
+                (f'/resume-builder/v/{resume_version()}/', 'private, no-cache'),
+                (f'/resume-builder/v/{resume_version()}/app.js', 'private, max-age=31536000, immutable'),
             ]:
                 status, headers, _ = request(port, path)
                 self.assertEqual((status, headers['Cache-Control']), (200, policy), path)

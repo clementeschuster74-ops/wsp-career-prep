@@ -530,13 +530,44 @@ faster: they start earlier.
   list kept by hand), and the browser asks for them at once. What the app loads later (the rich
   text bundle, the document editor) is not named. Checked in Chromium: each file is requested
   once and the console is quiet. Safari and Firefox were not run; a browser that ignores a hint
-  asks as before.
+  asks as before. The names are relative to the page, so they follow its address (next).
+- **The Resume Builder's files have an address that names them** (2026-12-05): code is asked
+  about on every load, so with everything cached the page still asked about some thirty files,
+  six at a time: five rounds of round trips (0.9 s on slow 4G) before it could start. The page is
+  now served at `/resume-builder/v/<version>/`, where the version is a hash of every file it can
+  load (the packaged app and the adapter; `resume_version`, `resume-builder/server.py`, read again
+  only when a file changes), and everything the page loads is relative to it. A file under the
+  current version's address is kept by the browser for a year and never asked about. The plain
+  address `/resume-builder/` answers with a redirect there, and so does the page of a version that
+  has passed, so one round trip finds a new build and no page mixes two builds; the page itself
+  still revalidates, so its headers (the security policy) are always the gateway's current ones.
+  A file asked for under a passed version (a page left open through a new build) or under the
+  plain address is served as it is now and revalidates, as every file did before. No page or
+  policy changes. What it costs: after a build that changes any of the Resume Builder's files,
+  a browser downloads what it uses of them again under the new address (83 files and 0.7 MB as
+  sent to open the library, half of it the text font; the document editor's 2.6 MB when it is next
+  used), where before only changed files came again.
 - **Rules the browser can index** (2026-12-04): no selector in `resume-builder/embedded.css` ends
   in a bare `:is(...)` list, which a browser tries on every element of every style pass. Lists
   whose arguments weigh the same are written out; others carry a one-argument `:where()` in front,
   once per argument (`:where(.a):is(.a, #b)`), which adds no weight and keeps `:is()` forgiving.
   `resume-builder/test_embedded_rules.py` (in the gate) fails when one comes back. The packaged
   `app/styles.css` still has such rules and cannot be edited here.
+- **No bare tag after `:has()` on an ancestor** (2026-12-05): the packaged app's own rule
+  `body:has(#resume-library-dialog[open]) ...` makes the body an element whose `:has()` may have
+  changed whenever anything in the page changes, and the browser then restyles every element that
+  the last compound of any rule with `:has()` on an ancestor names. Three of the adapter's rules
+  ended in `span`, `small` and `p` there (`label:has(:checked) span`), so every span in the page,
+  some 150 elements, was restyled on each of a dozen style passes as the Resume Builder starts,
+  and on every key typed in the editor. They are written with a sibling (`:checked + span`) or
+  with the `:has()` on the element styled, and give the same computed styles. The same test file
+  fails when one comes back. The packaged app's own rules still name `summary` and `strong` this
+  way.
+- **A module the visit lands on goes first** (2026-12-05): the app fetches its other pages' files
+  once its first screen is up. A module's frame runs on the app's own thread and downloads on the
+  same line, so on a visit that lands on a module's page that fetch now waits until the module
+  says it is showing, 30 seconds at most (`moduleReady`, `src/lib/workspace.ts`; `prefetch`,
+  `src/App.tsx`).
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
@@ -799,9 +830,7 @@ every return (`openResumeLibrary` in upstream's `app.js`, which changes only thr
 `scripts/resume-app.patch` and a rebuild); a module opened by its address, or before its background start has finished, still
 takes its own start-up (2.5 to 3.5 s with its files cached) or its download, and the Coach's part
 of that is in its frozen bundle (building its search index on first use needs its source, which is
-not in this repository); the Resume Builder's
-30 revalidations on a direct open could go only with addresses that change with a file's content
-(an import map, which rewrites its page and adds to its policy; not done); the Coach's page still
+not in this repository); the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
 be a file of its own only by changing that script; the Resume Builder's
 download and start-up still come together, so its start-up can run under a page the student left
