@@ -944,9 +944,13 @@ A first visit to the Resume Builder downloads 2,356 kB where it downloaded 2,520
 the line carries about 200 kB a second and is never idle before the module is ready, so a first
 visit is what is downloaded before then: the packaged app's own text font (346 kB, the whole of
 Inter, preloaded by its page; the app shell uses a 73 kB Latin subset of the same family), the
-paper's fonts (355 kB), the packaged app's code and styles (about 400 kB), the app shell (about 290 kB) and the first data (about 45 kB). The bench's files-cached row goes to the module's address from the same
-page, which waits for the old page's frame to go: from a blank page the same open is about 0.1 s
-shorter (1.43 against 1.52 s, six pairs in turn).
+paper's fonts (355 kB), the packaged app's code and styles (about 400 kB), the app shell (about 290 kB) and the first data (about 45 kB). Until 2026-12-05 the bench's files-cached row went to the module's address from the module's own
+page; it now starts from a blank page, as a link or a bookmark does. For the Resume Builder that
+reads about 0.1 s shorter than the rows above, since the navigation no longer waits for the old
+page's frame to go (1.43 against 1.52 s, six pairs in turn; three runs of the bench: 1.51 s, and
+1.81 s for Networking). For the Coach it reads longer, 4.22 s (4.09 to 4.45, three runs) against
+3.7 to 3.8 s in the two benches before it the same afternoon: a reload still has the Coach's
+compiled script in memory, and a visit from elsewhere does not.
 
 What remains: the Resume Builder opened after Networking was used takes 250 to 360 ms from one
 sitting to the next while no resume has been opened in the visit (230 ms once one has), around the

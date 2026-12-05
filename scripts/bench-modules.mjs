@@ -184,8 +184,12 @@ async function open(profile) {
   }
 }
 
-// A direct open of the module's address; ms counts from the navigation.
+// A direct open of the module's address, from a blank page as a link or a bookmark opens it (from
+// the module's own page the navigation first waits for the old page's frame to go, about 0.1 s on
+// the slow phone); ms counts from the navigation.
 async function direct(session, route) {
+  await session.page.goto('about:blank')
+  await session.page.waitForTimeout(1500) // the old page's frames are gone
   session.net.bytes = 0
   await session.page.goto(origin + route, { waitUntil: 'commit', timeout: WAIT })
   const ms = Math.round(await session.ready(route))
