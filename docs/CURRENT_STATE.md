@@ -535,9 +535,12 @@ faster: they start earlier.
   about on every load, so with everything cached the page still asked about some thirty files,
   six at a time: five rounds of round trips (0.9 s on slow 4G) before it could start. The page is
   now served at `/resume-builder/v/<version>/`, where the version is a hash of every file it can
-  load (the packaged app and the adapter; `resume_version`, `resume-builder/server.py`, read again
-  only when a file changes), and everything the page loads is relative to it. A file under the
-  current version's address is kept by the browser for a year and never asked about. The plain
+  load (the packaged app and the adapter, dotfiles left out; `resume_version`,
+  `resume-builder/server.py`, read again only when a file changes), and everything the page loads
+  is relative to it. A file under the current version's address is kept by the browser for a year
+  and never asked about, as long as the file sent is the one the version was read from: one
+  replaced since belongs to the next version and revalidates. While a build is replacing the files
+  the page answers 404 as a missing build does, and files are served as before. The plain
   address `/resume-builder/` answers with a redirect there, and so does the page of a version that
   has passed, so one round trip finds a new build and no page mixes two builds; the page itself
   still revalidates, so its headers (the security policy) are always the gateway's current ones.
@@ -566,8 +569,10 @@ faster: they start earlier.
 - **A module the visit lands on goes first** (2026-12-05): the app fetches its other pages' files
   once its first screen is up. A module's frame runs on the app's own thread and downloads on the
   same line, so on a visit that lands on a module's page that fetch now waits until the module
-  says it is showing, 30 seconds at most (`moduleReady`, `src/lib/workspace.ts`; `prefetch`,
-  `src/App.tsx`).
+  says it is showing or that it failed, 30 seconds at most (`moduleReady`,
+  `src/lib/workspace.ts`, which listens from the app's start, since a module can say so before
+  the fetch is due; `prefetch`, `src/App.tsx`). The app opened as a file has no modules and does
+  not wait; a workspace that does not answer is waited for until the limit.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
@@ -824,11 +829,43 @@ Networking 352 and 390 ms; Networking 279 and 256 ms, again 41 and 39 ms, after 
 the Coach's own start-up, and about 0.55 s of that is `buildCompleteSnapshot`, which verifies the
 question bank and builds the search index before anything is shown.
 
+The Resume Builder by its address (2026-12-05, same phone and set-up, median of 5, the build
+before and the build after measured one after the other):
+
+| Slow 4G mid-range phone                      | Before | After  | Runs after     |
+| -------------------------------------------- | ------ | ------ | -------------- |
+| Resume Builder, by its address, files cached | 2.55 s | 1.99 s | 1.87 to 2.08 s |
+| Resume Builder, by its address, first visit  | 11.9 s | 9.4 s  | 9.3 to 9.5 s   |
+| Networking, by its address, files cached     | 2.57 s | 2.43 s | 2.31 to 2.62 s |
+| Networking, by its address, first visit      | 12.1 s | 9.6 s  | 9.5 to 9.6 s   |
+| Coach, by its address, files cached          | 3.78 s | 3.70 s | 3.49 to 4.16 s |
+| Coach, by its address, first visit           | 17.3 s | 13.6 s | 13.2 to 14.3 s |
+| Resume Builder, 3 s after Home, first visit  | 10.1 s | 10.1 s | 10.1 to 10.3 s |
+| Networking, 3 s after Home, first visit      | 10.2 s | 10.3 s | 10.2 to 10.4 s |
+| Coach, 3 s after Home, first visit           | 14.1 s | 14.4 s | 14.3 to 15.0 s |
+
+The first visits by an address gained the most, and all of it from the wait: the other pages'
+files no longer share the line with the module the visit came for, and come after it. With the
+files cached, the Resume Builder's gain is the thirty round trips it no longer makes and the spans
+no longer restyled (0.34 s together, old against new in turn) and the wait (0.3 s more: the other
+pages' code is no longer read on the thread while the module starts). Networking gains less
+because it is the Resume Builder's start followed by a switch of view. Of the 2 s left, about 1 s
+is the packaged app's own start-up (drawing everything, then opening its library, with a dozen
+style passes over the whole page that its own code asks for) and about 0.6 s passes before the
+module's first line runs (the app's page, the app's start, then the module's page, each asked
+about).
+
+The opens from Home were compared old against new in turn, eighteen runs each, since they differ
+by up to 40% between two sittings: Coach 67 and 67 ms, again 51 and 49 ms; Resume Builder 79 and
+86 ms (slower by some 7 ms in five rounds of six, cause not found), again 50 and 49 ms, after
+Networking 341 and 344 ms; Networking 265 and 260 ms, again 40 and 36 ms, after the Resume Builder
+177 and 186 ms.
+
 What remains: the Resume Builder opened after Networking was used takes 355 ms, over the 300 ms
 target for an open after the first; most of it is the packaged app drawing its library again on
 every return (`openResumeLibrary` in upstream's `app.js`, which changes only through
 `scripts/resume-app.patch` and a rebuild); a module opened by its address, or before its background start has finished, still
-takes its own start-up (2.5 to 3.5 s with its files cached) or its download, and the Coach's part
+takes its own start-up (2.0 to 3.7 s with its files cached) or its download, and the Coach's part
 of that is in its frozen bundle (building its search index on first use needs its source, which is
 not in this repository); the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
