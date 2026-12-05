@@ -105,22 +105,35 @@ class HeaderTests(unittest.TestCase):
     def test_the_coach_page_goes_split_only_when_the_build_split_the_page_it_is_now(self):
         page = (server.PROJECT / 'coach/index.html').read_bytes()
         name = sha256(page).hexdigest() + '.html'
-        split = page[:8192] + b'<!-- the rest, split by scripts/split-coach.mjs -->'  # Its head holds its policy.
+        script = b'<script type="module" src="/coach/files/0123456789abcdef.js"></script>'
+        split = page[:8192] + script + b'<!-- the rest, split by scripts/split-coach.mjs -->'  # Its head holds its policy.
         font = b'wOF2 as scripts/split-coach.mjs wrote it'
         with TemporaryDirectory() as made, patch.object(server, 'COACH_FILES', Path(made)), \
                 patch.object(server, 'BROTLI_DIR', Path(made)), patch.dict(server.BUILT_NAMES, clear=True), gateway() as port:
             whole = request(port, '/coach/')
             self.assertEqual(whole[2], page)
+            # The stylesheet the page links last is named with it, to be asked for as the page arrives.
+            self.assertIn(b'<link rel="stylesheet" href="/coach/embedded.css"></head>', page[-40000:])
+            self.assertEqual(whole[1]['Link'], '</coach/embedded.css>; rel=preload; as=style')
+            self.assertEqual(request(port, '/coach/', {'If-None-Match': whole[1]['ETag']})[1]['Link'], whole[1]['Link'])
+            for path in ('/coach/embedded.js', '/coach/embedded.css'):
+                self.assertNotIn('Link', request(port, path)[1])
             Path(made, name).write_bytes(split)
             Path(made, '0123456789abcdef.woff2').write_bytes(font)
+            Path(made, '0123456789abcdef.js').write_bytes(b'var e=Object.create')
             status, headers, body = request(port, '/coach/')
             self.assertEqual((status, body), (200, split))
             self.assertEqual(headers['Content-Security-Policy'], whole[1]['Content-Security-Policy'])
             self.assertNotEqual(headers['ETag'], whole[1]['ETag'])
+            # Its script, now a file, is named first: the app downloads it with the page (warmModules).
+            self.assertEqual(headers['Link'], '</coach/files/0123456789abcdef.js>; rel=modulepreload, ' + whole[1]['Link'])
             status, headers, body = request(port, '/coach/files/0123456789abcdef.woff2')
             self.assertEqual((status, headers['Content-Type'], body), (200, 'font/woff2', font))
-            # Only the fonts and images it made, by their names: not the page, nor anything outside the folder.
-            for path in ('/coach/files/0123456789abcdee.woff2', '/coach/files/' + name, '/coach/files/..%2Findex.html'):
+            status, headers, body = request(port, '/coach/files/0123456789abcdef.js')
+            self.assertEqual((status, headers['Content-Type'], headers['Cache-Control'], body),
+                             (200, 'text/javascript', 'private, max-age=31536000, immutable', b'var e=Object.create'))
+            # Only the files it made, by their names: not the page, nor anything outside the folder.
+            for path in ('/coach/files/0123456789abcdee.woff2', '/coach/files/0123456789abcdee.js', '/coach/files/' + name, '/coach/files/..%2Findex.html'):
                 self.assertIn(request(port, path)[0], (403, 404), path)
             # Found by what the Coach's page holds: one split from other bytes is never sent for it.
             Path(made, name).rename(Path(made, sha256(page + b' ').hexdigest() + '.html'))

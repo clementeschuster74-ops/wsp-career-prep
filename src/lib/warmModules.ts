@@ -13,25 +13,28 @@ import { workspaceOrigin } from './workspace'
 // an interview with its voice and streamed replies; it waits there for a pause in the student's
 // input; and the modules start one at a time: a tap can only land on one module's start-up.
 //
-// The first step is the Coach's page alone, 1.6 MB as sent (3.3 MB where the build made neither
-// its split page nor a Brotli copy), downloaded into the browser's cache where its frame then
-// finds it. A download takes none of the app's thread, so the Coach's start-up begins at a pause
-// of its own, not whenever the download ends. It is also the speed check, in every browser: the
-// page's first megabyte not in within four seconds is a link under about 0.5 Mbps (0.6 where the
-// page goes gzipped), where the page would take half a minute or more, and the rest is left for
-// when the student opens the Coach.
+// The first step is the Coach's download alone: its page and, where the build moved the page's
+// script into a file of its own (scripts/split-coach.mjs), that file, which the page's reply names.
+// 1.6 MB as sent (3.3 MB where the build made neither), into the browser's cache where the
+// Coach's frame then finds both. A download takes none of the app's thread, so the Coach's
+// start-up begins at a pause of its own, not whenever the download ends. It is also the speed
+// check, in every browser: a file's first megabyte not in within four seconds is a link under
+// about 0.5 Mbps (0.6 where it goes gzipped), where the Coach would take half a minute or more,
+// and the rest is left for when the student opens the Coach.
 export const COACH_PAGE = '/coach/?view=coach'
-async function download(url: string) {
+async function download(url: string): Promise<true | void> {
   const slow = Date.now() + 4000
   const response = await fetch(url)
   if (!response.ok) return // the workspace is not serving it: nothing to start
   const reader = response.body!.getReader()
   for (let bytes = 0; ;) {
     const { done, value } = await reader.read()
-    if (done) return true
+    if (done) break
     bytes += value.length
     if (bytes < 1e6 && Date.now() > slow) return void reader.cancel()
   }
+  const script = /<(\/coach\/files\/[0-9a-f]{16}\.js)>/.exec(response.headers.get('Link') ?? '')
+  return script ? download(new URL(script[1], url).href) : true
 }
 
 const QUIET = 2000

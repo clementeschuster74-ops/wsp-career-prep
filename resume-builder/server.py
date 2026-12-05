@@ -52,7 +52,7 @@ MAIN_CSP = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwM
 # Content-hashed bundles (Vite's /assets/name-<hash>.js, SuperDoc's chunks) never change under a name;
 # images and fonts may be a day old; code and HTML revalidate on every load, so a deploy is never mixed.
 HASHED_ASSET = re.compile(r'/(?:assets|resume-builder/assets/superdoc)/(?:.*/)?[^/]*-[\w-]{8}\.(?:js|css|woff2)'
-                          r'|/coach/files/[0-9a-f]{16}\.(?:woff2|png)')
+                          r'|/coach/files/[0-9a-f]{16}\.(?:woff2|png|js)')
 STATIC_CACHE = 'private, max-age=86400'
 
 
@@ -176,11 +176,11 @@ def gzip_copy(source):
 # changed. Where the step never ran (a local workspace), every file goes as before.
 #
 # The Coach's page is made the same way (scripts/split-coach.mjs): `.coach/<its SHA-256>.html` is that
-# page without the fonts and images its stylesheet embeds, which are beside it and served at
-# /coach/files/. It goes in the page's place, and has a Brotli copy of its own.
+# page without its own script and the fonts and images its stylesheet embeds, which are beside it
+# and served at /coach/files/. It goes in the page's place, and has a Brotli copy of its own.
 BROTLI_DIR = PROJECT / '.brotli'
 COACH_FILES = PROJECT / '.coach'
-COACH_FILE = re.compile(r'files/([0-9a-f]{16}\.(?:woff2|png))')
+COACH_FILE = re.compile(r'files/([0-9a-f]{16}\.(?:woff2|png|js))')
 BUILT_NAMES = {}  # A file as (path, modified, changed, size): its SHA-256, hashed once.
 
 
@@ -876,11 +876,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Link', link)
         elif coach and content_type == 'text/html':
             if source:
-                body = source.read(8192)
+                body = source.read(32768)  # Its policy, and its script where the build made that a file.
                 source.seek(0)
             policy = re.search(rb'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', body)
             if policy:
                 self.send_header('Content-Security-Policy', policy[1].decode() + "; frame-ancestors 'self'")
+            # The page links the adapter's stylesheet last, after megabytes of its own, and its script
+            # may not run before that stylesheet is in: asked for only then, it held the Coach's start
+            # by a round trip. Named here, the browser asks while the page is still arriving. The
+            # page's script is named where the build made it a file (scripts/split-coach.mjs): the app
+            # reads the name to download it before the Coach starts in the background (warmModules).
+            script = re.search(rb'<script type="module" src="(/coach/files/[0-9a-f]{16}\.js)">', body)
+            self.send_header('Link', (f'<{script[1].decode()}>; rel=modulepreload, ' if script else '')
+                             + '</coach/embedded.css>; rel=preload; as=style')
         elif content_type == 'text/html':
             if link := question_data_link(self.path):
                 self.send_header('Link', link)
