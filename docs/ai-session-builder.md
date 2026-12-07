@@ -1,7 +1,7 @@
 # AI session builder: design
 
-Status: proposed, not built. Owner: clemente. Read against commit `b07ac88`, PR 41 (backend) and
-PR 43 (web).
+Status: session shape approved by clemente on 2026-12-07 (approach C); not built. Read against
+commit `b07ac88`, PR 41 (backend, since merged) and PR 43 (web).
 
 ## What it is
 
@@ -23,7 +23,7 @@ builder does not reuse it.
 | B     | Questions only, in an AI study set   | Drillable, but no teaching and no place on the Study page                      |
 | **C** | **Concepts, each with one question** | One AI call more output; reuses tutor, drill, own questions and sets unchanged |
 
-C is recommended: it is what the panel promises and adds one endpoint and one stored record.
+C is chosen: it is what the panel promises and adds one endpoint and one stored record.
 
 ## Flow
 
@@ -108,7 +108,7 @@ Nothing is saved unless a complete, valid session arrives; there is never a stoc
 
 ## Who changes what
 
-**Backend (PR 41):** new `server/build.ts` (prompt, checks); `checkBuild` in
+**Backend (a new PR; PR 41 is merged):** new `server/build.ts` (prompt, checks); `checkBuild` in
 `server/validation.ts`; the route in `server/http.ts`; `builtSessionReply` in
 `src/data/aiReplies.ts`; in `resume-builder/server.py` the `PAID_ROUTES` entry, the two path
 patterns (`body_limit`, the interview proxy) and the visitor limit; tests in
@@ -134,6 +134,5 @@ Unchanged: the Coach bundle, `runtime/`, `/api/session`, `/api/drill`, question 
 
 ## Decisions for the owner
 
-1. Session shape C, or A or B.
-2. The daily build allowance (25 a browser at current defaults).
-3. AI questions stay out of readiness and the path (recommended).
+1. The daily build allowance (25 a browser at current defaults).
+2. AI questions stay out of readiness and the path (recommended).
