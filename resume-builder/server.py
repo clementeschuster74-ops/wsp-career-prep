@@ -296,7 +296,7 @@ def owner_store(environment):
     reports say they weren't sent rather than land in files a restart erases."""
     if environment.get('DATABASE_URL'):
         return Store(environment['DATABASE_URL'])
-    if environment.get('WSP_PUBLIC_ORIGIN') or environment.get('RENDER_EXTERNAL_URL'):
+    if environment.get('WSP_PUBLIC_ORIGIN'):
         return None
     return Store(str(PROJECT / '.private' / 'workspace.db'))
 
@@ -386,9 +386,6 @@ class GatewayControls:
                                          environment.get('WSP_TRUSTED_PROXY_CIDRS', '').split(',') if value.strip())
         except ValueError:
             raise ValueError('Trusted proxy configuration is invalid.') from None
-        # Render puts Cloudflare in front of every service and Cloudflare sets CF-Connecting-IP itself, while
-        # Render only appends to X-Forwarded-For, so a visitor could write that header's earlier entries.
-        self.cloudflare = environment.get('RENDER') == 'true' and not self.trusted_proxies
         self.client_daily = setting(environment, 'AI_IP_DAILY_UNITS', 300, minimum=0)
         self.client_slots = setting(environment, 'WSP_MAX_REQUESTS_PER_CLIENT', 6, maximum=64)
         self.lock = Lock()
@@ -782,7 +779,7 @@ class Handler(BaseHTTPRequestHandler):
         return hmac.compare_digest(self.cookie('wsp_known').encode(), made.encode())
 
     def unchanged(self, tag, mtime):
-        # Proxies that compress (Render's Cloudflare) weaken ETags, so match weakly, in a list or *;
+        # Proxies that compress (Cloudflare) weaken ETags, so match weakly, in a list or *;
         # If-Modified-Since counts only without If-None-Match, as RFC 9110 says, and only when it is
         # exactly the file's time: a file replaced by an older copy (cp -p, rsync -a) is not unchanged.
         match = self.headers.get('If-None-Match')
@@ -1032,13 +1029,6 @@ class Handler(BaseHTTPRequestHandler):
                 and response.getheader('Content-Type', '').strip().lower().startswith(GZIP_TYPES))
 
     def client_ip(self):
-        if self.server.controls.cloudflare:
-            values = self.headers.get_all('CF-Connecting-IP', [])
-            if len(values) == 1:
-                try:
-                    return address_block(trusted_ip(values[0], '', ()))
-                except ValueError:
-                    pass
         # Several header lines are one list in order (RFC 9110), so a line the visitor sent ahead of the proxy's counts for nothing.
         forwarded = ','.join(self.headers.get_all('X-Forwarded-For', []))
         return address_block(trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies))
@@ -1187,7 +1177,7 @@ class Handler(BaseHTTPRequestHandler):
         """Counts `weight` more (0 only checks) for this key (a browser, or for sign-in an address); True
         past its share or everyone's share of the last 10 minutes. Only a call within its key's share
         counts toward everyone's, so one key past its own cap can't use up the overall one. Usage and
-        reports go by browser, not IP: on Render every student arrives from the proxy's address. Each
+        reports go by browser, not IP: behind an unnamed proxy every student arrives from its address. Each
         kind keeps its own counts, and a full table sheds only expired ones, so a flood of made-up
         browsers never resets anyone's count."""
         moment = time.monotonic()
@@ -1376,7 +1366,7 @@ if __name__ == '__main__':
     parser.add_argument('--interview-port', type=int, default=18896)
     args = parser.parse_args()
     try:
-        origin = public_origin(os.environ.get('WSP_PUBLIC_ORIGIN') or os.environ.get('RENDER_EXTERNAL_URL', ''))
+        origin = public_origin(os.environ.get('WSP_PUBLIC_ORIGIN', ''))
         auth = credentials(os.environ)
     except ValueError as error:
         parser.error(str(error))

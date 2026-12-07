@@ -35,7 +35,7 @@ export const routes = new Map<string, [string, Route]>([
   ],
   ['/api/plan/next', ['POST', ai(checkNextRequest, nextStepTurn)]],
 ])
-const buildSHA = process.env.WSP_BUILD_SHA || process.env.RENDER_GIT_COMMIT || ''
+const buildSHA = process.env.WSP_BUILD_SHA || ''
 export const version = {
   sha: /^[a-f\d]{40}$/i.test(buildSHA) ? buildSHA : 'development',
   builtAt: process.env.WSP_BUILD_TIME || null,

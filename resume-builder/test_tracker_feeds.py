@@ -710,7 +710,6 @@ class RegistryTests(unittest.TestCase):
     def test_where_the_history_lives(self):
         self.assertEqual(tf.state_directory({'WSP_TRACKER_DIR': '/data/t'}), Path('/data/t'))
         self.assertEqual(tf.state_directory({'WSP_PUBLIC_ORIGIN': 'https://x.example'}), Path('/tmp/wsp-tracker'))
-        self.assertEqual(tf.state_directory({'RENDER_EXTERNAL_URL': 'https://x.example'}), Path('/tmp/wsp-tracker'))
         self.assertEqual(tf.state_directory({}), Path(tf.__file__).resolve().parent.parent / '.private' / 'tracker')
 
 

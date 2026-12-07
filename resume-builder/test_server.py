@@ -243,7 +243,7 @@ class GatewayTests(unittest.TestCase):
                     self.assertEqual(request(port, path)[0], 403)
 
     def test_explicit_public_access_removes_challenge_but_keeps_origin_checks(self):
-        environment = {'RENDER_EXTERNAL_URL': 'https://career.example', 'PORT': '10000',
+        environment = {'WSP_PUBLIC_ORIGIN': 'https://career.example', 'PORT': '10000',
                        'WORKSPACE_PUBLIC_ACCESS': 'true', 'GEMINI_API_KEY': 'test-only',
                        'WORKSPACE_USERNAME': 'test', 'WORKSPACE_PASSWORD': 'test'}
         self.assertIsNone(credentials(environment))
@@ -398,7 +398,7 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             credentials({'WORKSPACE_PASSWORD': 'test'})
         self.assertEqual(credentials({}), None)
-        environment = {'RENDER_EXTERNAL_URL': 'https://career.example', 'PORT': '10000'}
+        environment = {'WSP_PUBLIC_ORIGIN': 'https://career.example', 'PORT': '10000'}
         self.assertEqual(supervisor.configuration(environment), ('https://career.example', 10000))
         with self.assertRaises(ValueError):
             supervisor.configuration(dict(environment, GEMINI_API_KEY='test-only'))
