@@ -17,10 +17,10 @@ builder does not reuse it.
 
 ## Approaches
 
-| | A built session is | Trade-off |
-| --- | --- | --- |
-| A | Concepts only, taught by the tutor | Cheapest; no questions to keep or drill, so not "a session of questions" |
-| B | Questions only, in an AI study set | Drillable, but no teaching and no place on the Study page |
+|       | A built session is                   | Trade-off                                                                      |
+| ----- | ------------------------------------ | ------------------------------------------------------------------------------ |
+| A     | Concepts only, taught by the tutor   | Cheapest; no questions to keep or drill, so not "a session of questions"       |
+| B     | Questions only, in an AI study set   | Drillable, but no teaching and no place on the Study page                      |
 | **C** | **Concepts, each with one question** | One AI call more output; reuses tutor, drill, own questions and sets unchanged |
 
 C is recommended: it is what the panel promises and adds one endpoint and one stored record.
@@ -41,7 +41,7 @@ C is recommended: it is what the panel promises and adds one endpoint and one st
    the answer; plain text; "Wall Street Prep" in full. The student model only tunes difficulty and
    emphasis.
 4. **Reply.** `{ scope: 'finance' | 'off_topic', title, intro, concepts: [{ title, goal, question:
-   { q, a, keyPoints, difficulty } }] }`. The server assigns concept ids (`c1`…); the model never
+{ q, a, keyPoints, difficulty } }] }`. The server assigns concept ids (`c1`…); the model never
    chooses ids.
 5. **Save and open** `/sessions/own-<n>`.
 
@@ -69,7 +69,7 @@ All in `localStorage` through `src/data/progress.ts`, saved in one update so a f
 nothing half-written:
 
 - `built: Record<id, { id: 'own-<n>', topic, title, intro, concepts: [{ id, title, goal }], setId,
-  at }>`, added to the entity fields, the reader and the backup.
+at }>`, added to the entity fields, the reader and the backup.
 - The questions are saved as the student's own questions (`mine`, with a new `by: 'ai'`) inside an
   AI study set named after the session. They then appear in Questions, drills, sets and mocks with
   no new screens, and stay out of readiness, the path and the session count, as own questions
@@ -98,13 +98,13 @@ nothing half-written:
 
 Nothing is saved unless a complete, valid session arrives; there is never a stock or stub session.
 
-| Case | What the student sees |
-| --- | --- |
-| 429 | "You've built several sessions. Try again in N minutes." (from `Retry-After`) |
-| 502, 503, timeout, invalid reply | The topic stays in the box, a plain "couldn't build it" line, and the closest curriculum sessions to start instead |
-| `off_topic` | "Sessions cover finance interview topics", with the box still filled |
-| Storage full, or progress reset mid-build | The existing save error; `progressWriteGuard` drops a build that outlived a reset |
-| No AI key (`/api/drill/status`) | The panel is not offered |
+| Case                                      | What the student sees                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 429                                       | "You've built several sessions. Try again in N minutes." (from `Retry-After`)                                      |
+| 502, 503, timeout, invalid reply          | The topic stays in the box, a plain "couldn't build it" line, and the closest curriculum sessions to start instead |
+| `off_topic`                               | "Sessions cover finance interview topics", with the box still filled                                               |
+| Storage full, or progress reset mid-build | The existing save error; `progressWriteGuard` drops a build that outlived a reset                                  |
+| No AI key (`/api/drill/status`)           | The panel is not offered                                                                                           |
 
 ## Who changes what
 
