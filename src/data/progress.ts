@@ -13,7 +13,8 @@ import {
   type ScoreBand,
   type Tag,
 } from './questionMeta'
-import type { SessionStatus } from './syllabus'
+import type { BuiltReply } from './builtSchema'
+import type { SessionStatus, SyllabusItem } from './syllabus'
 import merged from './merged.json'
 
 // The student's own Question Bank data: stars and tags, questions they added to Focus Areas
@@ -106,9 +107,21 @@ export type MyQuestion = {
   difficulty: Difficulty
   // Also listed in this topic, when they chose one.
   topic?: Chapter
+  // Written by the AI for a session the student built (saveBuilt), not typed by them.
+  by?: 'ai'
   at: number
 }
-type StudySet = { id: string; name: string; items: string[]; at: number; by?: 'ai' }
+// A session the student built from a topic ("Build your own session"): the set is the session, its
+// name the title and its items the AI's questions; this is what the tutor teaches from.
+export type BuiltSession = { topic: string; intro: string; concepts: SyllabusItem[] }
+export type StudySet = {
+  id: string
+  name: string
+  items: string[]
+  at: number
+  by?: 'ai'
+  session?: BuiltSession
+}
 
 // What a note, a question and a set may hold.
 export const LIMITS = { note: 2000, prompt: 500, answer: 8000, keyPoints: 5, point: 200, name: 60 }
@@ -236,6 +249,7 @@ function readMine(x: unknown): Record<string, MyQuestion> {
         .slice(0, LIMITS.keyPoints),
       difficulty,
       ...(CHAPTERS.includes(m.topic as Chapter) ? { topic: m.topic as Chapter } : {}),
+      ...(m.by === 'ai' ? { by: 'ai' as const } : {}),
       at: Number(m.at) || 0,
     }
   }
@@ -257,9 +271,31 @@ function readSets(x: unknown): Record<string, StudySet> {
     const name = text(s.name, LIMITS.name).trim()
     if (s.id !== id || !name || !Array.isArray(s.items)) continue
     const items = [...new Set(s.items.filter((i): i is string => typeof i === 'string'))]
-    out[id] = { id, name, items, at: Number(s.at) || 0, ...(s.by === 'ai' ? { by: 'ai' } : {}) }
+    const session = readSession(s.session)
+    out[id] = {
+      id,
+      name,
+      items,
+      at: Number(s.at) || 0,
+      ...(s.by === 'ai' ? { by: 'ai' } : {}),
+      ...(session ? { session } : {}),
+    }
   }
   return out
+}
+// A built session's teaching plan, keeping only well-formed concepts; none at all is no session.
+function readSession(x: unknown): BuiltSession | null {
+  const s = record(x)
+  const concepts = (Array.isArray(s.concepts) ? s.concepts : [])
+    .map((raw) => {
+      const c = record(raw)
+      return { id: text(c.id, 100), title: text(c.title, 200).trim(), goal: text(c.goal, 1000) }
+    })
+    .filter((c) => c.id && c.title)
+    .slice(0, 12)
+  return concepts.length
+    ? { topic: text(s.topic, 200), intro: text(s.intro, 1000), concepts }
+    : null
 }
 const KEEP_LOG = 500
 function readLog(x: unknown): Activity[] {
@@ -1251,6 +1287,74 @@ export function toggleInSet(setId: string, questionId: string) {
     sets: { ...progress.sets, [setId]: { ...set, items } },
     ...logged(had ? 'set-remove' : 'set-add', questionId, setId),
   })
+}
+// Saves a session the AI built (data/builtSchema), all in one write: its questions as own questions
+// marked as the AI's, and the set that is the session. Nothing is kept if the write fails.
+export function saveBuilt(
+  topic: string,
+  built: Extract<BuiltReply, { scope: 'finance' }>,
+): Promise<StudySet> {
+  const { id } = newConversation()
+  const at = Date.now()
+  let saved: StudySet | undefined
+  const change: Change = {
+    base: basis.sync.revision,
+    afterReset: lastReset,
+    apply: (latest) => {
+      const first = Math.max(0, ...Object.keys(latest.mine).map((k) => Number(k.slice(3)))) + 1
+      const mine = readMine(
+        Object.fromEntries(
+          built.concepts.map((c, i) => [
+            `my-${first + i}`,
+            { ...c.question, id: `my-${first + i}`, by: 'ai', at },
+          ]),
+        ),
+      )
+      saved = readSets({
+        [id]: {
+          id,
+          name: built.title,
+          items: Object.keys(mine),
+          at,
+          by: 'ai',
+          session: {
+            topic,
+            intro: built.intro,
+            concepts: built.concepts.map((c, i) => ({
+              id: `own-c${i + 1}`,
+              title: c.title,
+              goal: c.goal,
+            })),
+          },
+        },
+      })[id]
+      if (!saved) return latest
+      return { ...latest, mine: { ...latest.mine, ...mine }, sets: { ...latest.sets, [id]: saved } }
+    },
+    mustSave: true,
+  }
+  return transact(change, false).then(() => {
+    if (change.dropped || !saved)
+      throw new Error(
+        'This session couldn’t be saved: this browser’s storage is full. Download a backup, free some space and try again.',
+      )
+    return saved
+  })
+}
+// Deletes a built session: the set, its conversations, and the questions the AI wrote for it.
+export function deleteBuilt(id: string) {
+  const set = progress.sets[id]
+  if (!set?.session) return
+  const { [id]: _gone, ...sets } = progress.sets
+  update({
+    ...progress,
+    sets,
+    conversations: Object.fromEntries(
+      Object.entries(progress.conversations).filter(([, c]) => c.lessonId !== id),
+    ),
+    ...logged('set-delete', id),
+  })
+  for (const item of set.items) if (progress.mine[item]?.by === 'ai') deleteMine(item)
 }
 // Sets, newest first.
 export const setsByDate = (p: Progress) => Object.values(p.sets).sort((a, b) => b.at - a.at)

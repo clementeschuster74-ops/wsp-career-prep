@@ -2,7 +2,9 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { randomUUID } from 'node:crypto'
+import { checkBuild } from '../src/data/builtSchema.js'
 import { checkRequest } from '../src/data/planSchema.js'
+import { buildTurn } from './build.js'
 import { deepseekConfigured } from './deepseek.js'
 import { drillTurn } from './drill.js'
 import { interviewTurn } from './interview.js'
@@ -21,7 +23,19 @@ export const routes = new Map<string, [string, Route]>([
   ['/api/drill', ['POST', ai(checkDrill, drillTurn)]],
   // Whether AI is set up (a DeepSeek key in the environment).
   ['/api/drill/status', ['GET', () => json(200, { ai: deepseekConfigured() })]],
-  ['/api/session', ['POST', ai(checkSession, sessionTurn)]],
+  // A tutor's turn, or building a session for a topic the student typed ({ kind: 'build' }): one
+  // path, so every list of the API's paths (the gateway's, the browser's, the Resume bundle's)
+  // stays as it is. The gateway weighs a build as the heavier call it is (paid_route).
+  [
+    '/api/session',
+    [
+      'POST',
+      ai(
+        (value) => checkSession(value) ?? checkBuild(value),
+        (req) => ('kind' in req ? buildTurn(req) : sessionTurn(req)),
+      ),
+    ],
+  ],
   ['/api/interview', ['POST', ai(checkInterview, interviewTurn)]],
   [
     '/api/plan',

@@ -43,15 +43,18 @@ export function findLesson(
   return null
 }
 
-export function openSession(ref: SessionRef): { title: string; messages: Message[] } {
-  const found = findLesson(ref.lessonId)
-  if (!found) return { title: '', messages: [] }
+// `title` is given for a session the student built, which the curriculum doesn't hold (data/built).
+export function openSession(
+  ref: SessionRef,
+  title = findLesson(ref.lessonId)?.lesson.title ?? '',
+): { title: string; messages: Message[] } {
+  if (!title) return { title: '', messages: [] }
   return {
-    title: found.lesson.title,
+    title,
     messages: [
       message(
         'coach',
-        `Hey there! Let's dive into ${found.lesson.title}. Before we get into it, what do you already know about this topic, and which part feels least clear?`,
+        `Hey there! Let's dive into ${title}. Before we get into it, what do you already know about this topic, and which part feels least clear?`,
       ),
     ],
   }

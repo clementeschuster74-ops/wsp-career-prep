@@ -1,10 +1,16 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '@/App'
-import { recordSessionConcept, resetProgress, saveConversation } from '@/data/progress'
+import {
+  currentProgress,
+  recordSessionConcept,
+  resetProgress,
+  saveConversation,
+} from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
 import { findLesson } from '@/data/sessions'
+import { navigate } from '@/lib/router'
 import { library, main, openQuestionBank, shownCount } from '@/test/app'
 
 test('the study library: the topics first (All, where it opens, then each), an overview, then a topic’s Red Book sections', async () => {
@@ -58,18 +64,125 @@ test('the study library: the topics first (All, where it opens, then each), an o
   expect(window.location.search).toBe('?topic=accounting')
 }, 15_000)
 
-test('Build your own session opens the Coach’s set maker, which picks from the bank', async () => {
+// What the AI returns for a build (server/build.ts): four concepts, each with one question.
+const builtReply = {
+  scope: 'finance',
+  title: 'Sale-Leaseback Accounting',
+  intro: 'How a sale-leaseback moves through the three statements.',
+  concepts: [1, 2, 3, 4].map((n) => ({
+    title: `Leaseback concept ${n}`,
+    goal: `Explain leaseback concept ${n} in your own words.`,
+    question: {
+      q: `How would you walk me through leaseback concept ${n}?`,
+      a: `A clear answer about concept ${n}.`,
+      keyPoints: ['First point', 'Second point', 'Third point'],
+      difficulty: 'medium',
+    },
+  })),
+}
+// The build answers as given; the tutor's own turns find no AI, as in the other tests.
+const answerBuild = (status: number, body: unknown, headers?: Record<string, string>) =>
+  vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (_url, init) =>
+      String(init?.body).includes('"kind":"build"')
+        ? new Response(JSON.stringify(body), { status, headers })
+        : new Response('{}', { status: 503 }),
+    )
+const buildDialog = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: 'Build your own session' }))
+  return within(
+    await screen.findByRole('dialog', { name: 'Build your own session' }, { timeout: 10_000 }),
+  )
+}
+
+test('Build your own session: the AI’s session is saved with its questions, opens, and is listed under Your sessions', async () => {
   const user = userEvent.setup()
+  resetProgress()
+  const fetch = answerBuild(200, builtReply)
   library()
   render(<App />)
-  await user.click(screen.getByRole('button', { name: 'Build your own session' }))
-  const dialog = within(
-    await screen.findByRole('dialog', { name: 'Make a set with AI' }, { timeout: 10_000 }),
+  expect(screen.queryByRole('heading', { name: 'Your sessions' })).not.toBeInTheDocument()
+  const dialog = await buildDialog(user)
+  await user.type(dialog.getByLabelText('What would you like a session on?'), 'sale leasebacks')
+  await user.click(dialog.getByRole('button', { name: 'Build session' }))
+  // It opens as a study session of its own, marked as the AI's, with its questions to practice
+  await waitFor(() => expect(window.location.pathname).toMatch(/^\/sessions\/[\w-]+$/), {
+    timeout: 10_000,
+  })
+  expect(await screen.findByText('Written by AI')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Practice 4/ })).toBeInTheDocument()
+  // Only the topic, the role and the student model were sent
+  const sent = JSON.parse(
+    String(fetch.mock.calls.find(([, i]) => String(i?.body).includes('"kind":"build"'))![1]!.body),
   )
-  expect(dialog.getByLabelText('What do you want to practice?')).toBeInTheDocument()
-  await user.click(dialog.getByRole('button', { name: 'Cancel' }))
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-}, 15_000)
+  expect(Object.keys(sent).sort()).toEqual(['kind', 'learner', 'role', 'topic'])
+  expect(sent.topic).toBe('sale leasebacks')
+  // Saved as the student's own questions, the AI's, in a set that is the session
+  const saved = currentProgress()
+  const set = Object.values(saved.sets)[0]
+  expect(set).toMatchObject({ name: 'Sale-Leaseback Accounting', by: 'ai' })
+  expect(set.session!.concepts.map((c) => c.id)).toEqual(['own-c1', 'own-c2', 'own-c3', 'own-c4'])
+  expect(set.items.map((id) => saved.mine[id])).toMatchObject(
+    builtReply.concepts.map((c) => ({ q: c.question.q, by: 'ai' })),
+  )
+
+  // Back in the library it is listed, and the same topic reopens it without another build
+  act(() => navigate('/sessions?topic=accounting'))
+  const yours = within(await screen.findByRole('region', { name: 'Your sessions' }))
+  expect(yours.getByRole('button', { name: 'Sale-Leaseback Accounting' })).toBeInTheDocument()
+  const again = await buildDialog(user)
+  await user.type(again.getByLabelText('What would you like a session on?'), 'Leasebacks, sale')
+  expect(again.getByText('You already built this:')).toBeInTheDocument()
+  await user.click(again.getByRole('button', { name: 'Cancel' }))
+
+  // Deleting asks first, then takes the session and its questions
+  await user.click(yours.getByRole('button', { name: 'Delete Sale-Leaseback Accounting' }))
+  await user.click(
+    within(screen.getByRole('dialog', { name: /^Delete/ })).getByRole('button', { name: 'Delete' }),
+  )
+  await waitFor(() =>
+    expect(screen.queryByRole('heading', { name: 'Your sessions' })).not.toBeInTheDocument(),
+  )
+  expect(currentProgress().sets).toEqual({})
+  expect(currentProgress().mine).toEqual({})
+  expect(
+    fetch.mock.calls.filter(([, i]) => String(i?.body).includes('"kind":"build"')),
+  ).toHaveLength(1)
+  resetProgress()
+}, 30_000)
+
+test('Build your own session saves nothing and says why when the AI fails, is busy, or the topic is off', async () => {
+  const user = userEvent.setup()
+  resetProgress()
+  library()
+  render(<App />)
+  const dialog = await buildDialog(user)
+  const topic = dialog.getByLabelText('What would you like a session on?')
+  await user.type(topic, 'sale leasebacks')
+  for (const [status, body, headers, message] of [
+    [502, { error: 'ai_unavailable' }, undefined, /couldn’t build this session/],
+    // A reply that breaks the session's rules is no session
+    [
+      200,
+      { ...builtReply, concepts: builtReply.concepts.slice(0, 2) },
+      undefined,
+      /couldn’t build/,
+    ],
+    [429, { error: 'rate_limited' }, { 'Retry-After': '120' }, /Try again in 2 minutes/],
+    [200, { scope: 'off_topic' }, undefined, /finance interview topics/],
+  ] as const) {
+    const fetch = answerBuild(status, body, headers)
+    await user.click(dialog.getByRole('button', { name: 'Build session' }))
+    expect(await dialog.findByRole('alert')).toHaveTextContent(message)
+    // The topic stays in the box
+    expect(topic).toHaveValue('sale leasebacks')
+    fetch.mockRestore()
+  }
+  expect(currentProgress().sets).toEqual({})
+  expect(currentProgress().mine).toEqual({})
+  expect(window.location.pathname).toBe('/sessions')
+}, 30_000)
 
 test('each section shows its completion count and a card per session, from real progress', () => {
   resetProgress()

@@ -1,3 +1,4 @@
+import { builtLesson, builtSessions } from './built'
 import { CHAPTERS, CURRICULA } from './curriculum'
 import { average, outOf, shapeOf, type MockSetup } from './mock'
 import { mocksByDate, mockTitle, type Progress } from './progress'
@@ -38,7 +39,7 @@ export const LESSON_COUNT = LESSONS.length
 export function sessionItems(progress: Progress, role: string) {
   const inProgress: SessionItem[] = []
   const finished: FinishedItem[] = []
-  for (const lesson of LESSONS) {
+  for (const lesson of [...LESSONS, ...builtSessions(progress).map(builtLesson)]) {
     const status = sessionStatus(lesson, progress)
     if (status === 'not-started') continue
     const p = sessionProgress(lesson.id, progress)
