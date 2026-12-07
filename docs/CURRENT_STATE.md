@@ -1106,7 +1106,8 @@ For counsel. Facts are tagged V; rules and provider practices R; the decision C.
 
 ## Checks
 
-- **`npm run check`** runs the whole CI gate locally (`scripts/check.sh`; CI calls it): type check,
+- **`npm run check`** runs the whole CI gate locally (`scripts/check.sh`). CI runs the same script
+  as three parallel jobs, one per stage (`bash scripts/check.sh web|backend|speed`): type check,
   lint, unit tests, the builds and bundle budget, the runtime manifest hashes, the API check, the
   question-data lock, whitespace, the gateway tests, the Coach patch checks, the Resume runtime's
   offline tests, `npm audit` (the root app's production dependencies and, as the image installs
@@ -1120,10 +1121,6 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   Playwright in `.workspace-runtime/resume`, so start the workspace once first, and point them at
   it with `WSP_WORKSPACE_ORIGIN=http://127.0.0.1:<port from .workspace-port>`. They use isolated
   synthetic browser storage and reject non-local origins.
-- Mobile: `node scripts/check-mobile.mjs` (both themes, seven viewport sizes) and
-  `node scripts/check-mobile-workflows.mjs` (touch, persistence, short-screen forms);
-  `node scripts/check-draft-retention.mjs` checks unsent Study, practice and mock setup drafts.
-  Screenshots go to `output/mobile/`.
 - Speed: `node scripts/measure-load.mjs http://127.0.0.1:<port>` times how the app opens (the
   log-in, Home on a first and a repeat visit, a link straight to Questions) and responds (taps,
   each key of a search, scrolling and the menu's animation in frames per second) on a slow 4G
