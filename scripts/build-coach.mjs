@@ -299,9 +299,7 @@ for (const [before, after] of [
 }
 // Only revision metadata survives for the existing no-match protocol: no PDFs,
 // passages, notes, retrieval index, or claims that Books are available.
-const knowledgeBytes = await readFile(
-  resolve(root, 'runtime/coach/src/data/bookKnowledge.generated.json'),
-)
+const knowledgeBytes = await readFile(resolve(source, 'src/data/bookKnowledge.generated.json'))
 assert.equal(
   sha256(knowledgeBytes),
   'a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac',
