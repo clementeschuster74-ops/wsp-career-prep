@@ -32,7 +32,7 @@ def gateway(origin='', credentials=None, handler=Handler):
     server.public_origin = origin
     server.credentials = credentials
     server.backend_port, server.coach_port, server.interview_port = 1, 2, 3  # Never a real service.
-    thread = Thread(target=server.serve_forever, daemon=True)
+    thread = Thread(target=server.serve_forever, args=(.01,), daemon=True)
     thread.start()
     try:
         yield server.server_port
@@ -183,7 +183,7 @@ class GatewayTests(unittest.TestCase):
                 except TimeoutError:
                     pass
         backend = ThreadingHTTPServer(('127.0.0.1', 0), WaitingBackend)
-        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread = Thread(target=backend.serve_forever, args=(.01,), daemon=True)
         thread.start()
         class ForwardHandler(Handler):
             def proxy(self, port=None, path=None):
@@ -243,7 +243,7 @@ class GatewayTests(unittest.TestCase):
                     self.assertEqual(request(port, path)[0], 403)
 
     def test_explicit_public_access_removes_challenge_but_keeps_origin_checks(self):
-        environment = {'RENDER_EXTERNAL_URL': 'https://career.example', 'PORT': '10000',
+        environment = {'WSP_PUBLIC_ORIGIN': 'https://career.example', 'PORT': '10000',
                        'WORKSPACE_PUBLIC_ACCESS': 'true', 'GEMINI_API_KEY': 'test-only',
                        'WORKSPACE_USERNAME': 'test', 'WORKSPACE_PASSWORD': 'test'}
         self.assertIsNone(credentials(environment))
@@ -315,7 +315,7 @@ class GatewayTests(unittest.TestCase):
             def log_message(self, *_args):
                 pass
         backend = ThreadingHTTPServer(('127.0.0.1', 0), Backend)
-        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread = Thread(target=backend.serve_forever, args=(.01,), daemon=True)
         thread.start()
         class ForwardHandler(Handler):
             def proxy(self, port=None, path=None):
@@ -360,7 +360,7 @@ class GatewayTests(unittest.TestCase):
             def log_message(self, *_args):
                 pass
         backend = ThreadingHTTPServer(('127.0.0.1', 0), Backend)
-        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread = Thread(target=backend.serve_forever, args=(.01,), daemon=True)
         thread.start()
         class ForwardHandler(Handler):
             def proxy(self, port=None, path=None):
@@ -398,7 +398,7 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             credentials({'WORKSPACE_PASSWORD': 'test'})
         self.assertEqual(credentials({}), None)
-        environment = {'RENDER_EXTERNAL_URL': 'https://career.example', 'PORT': '10000'}
+        environment = {'WSP_PUBLIC_ORIGIN': 'https://career.example', 'PORT': '10000'}
         self.assertEqual(supervisor.configuration(environment), ('https://career.example', 10000))
         with self.assertRaises(ValueError):
             supervisor.configuration(dict(environment, GEMINI_API_KEY='test-only'))
