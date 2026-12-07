@@ -33,6 +33,9 @@ for (const file of new Set(files)) {
 for (const folder of ['figma', 'fonts', 'katex-0.16.47', 'superdoc']) {
   await cp(resolve(source, 'assets', folder), resolve(target, 'assets', folder), {
     recursive: true,
+    // SuperDoc's 10 MB collaboration worker starts only for a shared document, which the Resume
+    // Builder never opens (assets/superdoc/runtime.json names the two workers it uses).
+    filter: (file) => !file.includes('collaboration-worker-entry'),
   })
 }
 await cp(resolve(source, 'THIRD_PARTY_LICENSES.txt'), resolve(target, 'THIRD_PARTY_LICENSES.txt'))

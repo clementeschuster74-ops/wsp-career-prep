@@ -59,3 +59,8 @@ qa/reports/
 # Claude Code agent worktrees (temporary checkouts) and this machine's preview servers
 .claude/worktrees/
 .claude/launch.json
+
+# Built, not tracked (`node scripts/build-embedded.mjs`): the SuperDoc engine from the Resume
+# runtime's npm package, and the Coach server's copy of the Question Bank.
+resume-builder/app/assets/superdoc/engine/
+runtime/coach/src/data/questions.json

@@ -3,11 +3,10 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { bookKnowledgeAuthority } from '../src/features/books/bookKnowledgeRuntime.js';
 import { createDeepSeekCoachHandler, resolveAutomaticBookGrounding } from './deepseek-coach.mjs';
 import { loadQuestionBankRetrieval } from './question-bank-retrieval.mjs';
 
-const authority = bookKnowledgeAuthority(JSON.parse(await readFile(new URL('../src/data/bookKnowledge.generated.json', import.meta.url))));
+const authority = JSON.parse(await readFile(new URL('../../../coach/book-authority.json', import.meta.url)));
 const noBooks = { schemaVersion: 1, status: 'no_match', authority, primaryNotes: [], passages: [] };
 assert.deepEqual(resolveAutomaticBookGrounding({ bookGrounding: noBooks }, new Map(), null), noBooks,
   'Ordinary Coach requests must work without a loaded Books corpus');
