@@ -47,7 +47,7 @@ export const drillUrl = (topic: Chapter, lessonId: string, number: string, from?
   drillSetUrl({ kind: 'lesson', topic, lesson: lessonId }, number, from)
 
 // A category's two sets: Core, its always-asked questions, and Depth, its often-asked.
-export type SetTier = 'always' | 'usually'
+type SetTier = 'always' | 'usually'
 export const SET_TIERS: SetTier[] = ['always', 'usually']
 const SET_KIND = { always: 'core', usually: 'depth' } as const
 const SET_WORD = { core: 'Core', depth: 'Depth' } as const

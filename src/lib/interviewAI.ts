@@ -118,7 +118,7 @@ export const aiInterviewSummary = (
   )
 
 // The setup coordinator: what the student said, as changes to the setup ("unchanged" for the rest).
-export type CoordinatorReply = {
+type CoordinatorReply = {
   role: string
   mix: string
   topics_changed: boolean

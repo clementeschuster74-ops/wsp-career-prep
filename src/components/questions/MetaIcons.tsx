@@ -311,11 +311,6 @@ export function ScoreDot({ band, className }: { band: ScoreBand; className?: str
 
 const DIFFICULTY_LABEL = Object.fromEntries(DIFFICULTIES.map((d) => [d.id, d.label]))
 
-// A thin divider between metadata items.
-export const MetaPipe = () => (
-  <span aria-hidden="true" className="h-3 w-px shrink-0 bg-card-border-hover" />
-)
-
 // A meta glyph on its own: the icon alone, its words in a tooltip on hover and as hidden text for
 // screen readers. It isn't focusable, so a row gains no tab stops.
 export function MetaIcon({ label, children }: { label: string; children: ReactNode }) {

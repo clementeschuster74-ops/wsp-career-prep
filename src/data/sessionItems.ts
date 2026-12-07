@@ -18,7 +18,7 @@ export type SessionItem = {
   at: number
   to: string
 }
-export type FinishedItem = {
+type FinishedItem = {
   kind: 'study' | 'mock'
   id: string
   title: string

@@ -13,7 +13,7 @@ import ratings from 'virtual:wsp-data/tiers'
 
 export type AskTier = ListTier | 'never'
 // A question's tier for the role, or other when it's never asked or isn't rated.
-export type Tier = ListTier | 'other'
+type Tier = ListTier | 'other'
 
 // Each question's ratings as they're stored: a letter per role, in the roles' order.
 const LETTERS = new Map(

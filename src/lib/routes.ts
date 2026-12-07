@@ -187,7 +187,7 @@ const appPath = (raw: string | null) =>
   raw && /^\/(?![/\\])/.test(raw) && !/[\t\n\r]/.test(raw) ? raw : null
 
 // Where Brain Teasers is: a week of games, or one game on one day (see components/games).
-export type TeasersView = { game?: 'group-it' | 'order-up'; day?: string; week?: string }
+type TeasersView = { game?: 'group-it' | 'order-up'; day?: string; week?: string }
 const GAME_IDS = ['group-it', 'order-up']
 
 // The options of a filter that are named, in their usual order. Options within a filter add up.

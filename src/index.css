@@ -644,15 +644,6 @@ select {
     );
   }
 }
-/* Upcoming dates' countdown: a soft cyan pill, amber within a week */
-.date-pill {
-  border-radius: 999px;
-  padding: 2px 9px;
-  font-size: 12.5px;
-  font-weight: 600;
-  background: var(--color-brand-soft);
-  color: var(--color-brand);
-}
 /* A practiced day in the streak's details: the fire's warm tint with a hairline of it, the date in
    deep orange (6.5:1 on the tint; light orange on the navy) */
 .streak-day {
@@ -664,13 +655,6 @@ select {
   background: rgb(249 115 22 / 0.2);
   box-shadow: inset 0 0 0 1px rgb(249 115 22 / 0.45);
   color: #fdba74;
-}
-.date-pill-soon {
-  background: rgb(245 158 11 / 0.16);
-  color: #b45309;
-}
-.dark .date-pill-soon {
-  color: #fbbf24;
 }
 /* A pressable 3D button: bright cyan on a darker lip that it sinks into when pressed */
 .button-3d {
@@ -2126,10 +2110,6 @@ select {
     }
   }
   .app-shell :is([role='menu'], .wsp-popover, .chat-flyout)[data-closing] {
-    animation: wsp-exit var(--motion-feedback) ease-out forwards;
-  }
-  /* A card's contents about to change (Upcoming's list and form, see swap there) fade out first. */
-  .app-shell .fade-swap[data-closing] {
     animation: wsp-exit var(--motion-feedback) ease-out forwards;
   }
   /* The composer's menus (+, Sessions' type) open upward from it, so they rise into place. */

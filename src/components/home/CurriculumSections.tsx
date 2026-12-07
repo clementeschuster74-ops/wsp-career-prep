@@ -204,7 +204,7 @@ export function LessonIcon({ icon }: { icon: IconName }) {
   )
 }
 
-export function LessonCard({
+function LessonCard({
   icon,
   title,
   status,

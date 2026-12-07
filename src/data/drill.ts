@@ -46,7 +46,7 @@ const words = (text: string) =>
     .filter((w) => w.length > 2 && !STOP.has(w))
 
 // The words a key point expects the answer to contain (the trap prefix doesn't count).
-export const keywordsOf = (point: string) => [...new Set(words(point.replace(WATCH_OUT, '')))]
+const keywordsOf = (point: string) => [...new Set(words(point.replace(WATCH_OUT, '')))]
 
 export function scorePoint(point: string, answer: string): PointResult {
   const want = keywordsOf(point)
@@ -128,7 +128,7 @@ export function verdictOf(points: { result: PointResult }[]): Verdict {
   return share >= 0.85 ? 'ready' : share >= 0.5 ? 'almost' : 'needs-work'
 }
 
-export type Quality = 'strong' | 'partial' | 'wrong' | 'non_answer'
+type Quality = 'strong' | 'partial' | 'wrong' | 'non_answer'
 
 // The rule-based stand-in for the AI's read on an answer.
 export const qualityOf = (score: DrillScore, text: string): Quality =>
@@ -157,7 +157,7 @@ export function relevance(question: Question, text: string) {
 
 export const wantsRetry = (text: string) => /\b(again|retry|redo|one more|another go)\b/i.test(text)
 
-export type CoachTurn =
+type CoachTurn =
   | { kind: 'explain'; text: string }
   | { kind: 'redirect'; text: string }
   | { kind: 'handoff'; text: string }

@@ -18,7 +18,7 @@ import { resultLine, resultTag, weekday, weekRange } from './gameText'
 // Where it is (the week on show, or a game and its day) is `view`. Pass `view` and `onView` to keep
 // it in the URL or elsewhere; without them it keeps its own. A day not open yet, or an unknown
 // game or week, falls back to today and this week.
-export type BrainTeasersView = { game?: GameId; day?: string; week?: string }
+type BrainTeasersView = { game?: GameId; day?: string; week?: string }
 
 export function BrainTeasers({
   role,
