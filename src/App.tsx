@@ -109,9 +109,9 @@ if (typeof window !== 'undefined') {
   else window.addEventListener('load', whenIdle)
 }
 
-// "Build your own session", the role picker's topic priority line and the How coaching works
-// popover are switched off. Their components left the repo after commit b07ac88 (git has them);
-// custom sessions in data/sessions.ts and ROLES and priorityFor in data/curriculum.ts remain.
+// "Build your own session" (BuildSessionPanel, StartSessionButton, data/matching.ts), the role
+// picker's topic priority line (RolePriority) and the How coaching works popover (HowCoachingWorks)
+// are not shown on any page yet. Their components stay in the repo.
 
 // How many study sessions a topic has
 const sessionCount = (c: Chapter) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)
