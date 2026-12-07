@@ -2,24 +2,40 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { randomUUID } from 'node:crypto'
-import { POST as drill } from '../api/drill/index.js'
-import { GET as drillStatus } from '../api/drill/status.js'
-import { POST as session } from '../api/session.js'
-import { POST as interview } from '../api/interview.js'
-import { POST as plan } from '../api/plan.js'
-import { POST as planNext } from '../api/plan/next.js'
+import { checkRequest } from '../src/data/planSchema.js'
+import { deepseekConfigured } from './deepseek.js'
+import { drillTurn } from './drill.js'
+import { interviewTurn } from './interview.js'
+import { checkNextRequest, nextStepTurn } from './nextStep.js'
+import { offersOnlyReal, planConfigured, planTurn } from './plan.js'
+import { endpoint, json } from './request.js'
+import { sessionTurn } from './session.js'
+import { checkDrill, checkInterview, checkSession } from './validation.js'
 
-export const routes = new Map<string, [string, (request: Request) => Response | Promise<Response>]>(
+type Route = (request: Request) => Response | Promise<Response>
+const ai =
+  <T>(check: (value: unknown) => T | null, turn: (value: T) => Promise<unknown>): Route =>
+  (request) =>
+    endpoint(request, deepseekConfigured, check, turn)
+export const routes = new Map<string, [string, Route]>([
+  ['/api/drill', ['POST', ai(checkDrill, drillTurn)]],
+  // Whether AI is set up (a DeepSeek key in the environment).
+  ['/api/drill/status', ['GET', () => json(200, { ai: deepseekConfigured() })]],
+  ['/api/session', ['POST', ai(checkSession, sessionTurn)]],
+  ['/api/interview', ['POST', ai(checkInterview, interviewTurn)]],
   [
-    ['/api/drill', ['POST', drill]],
-    ['/api/drill/status', ['GET', drillStatus]],
-    ['/api/session', ['POST', session]],
-    ['/api/interview', ['POST', interview]],
-    ['/api/plan', ['POST', plan]],
-    ['/api/plan/next', ['POST', planNext]],
+    '/api/plan',
+    [
+      'POST',
+      (request) =>
+        endpoint(request, planConfigured, checkRequest, async (req) =>
+          (await offersOnlyReal(req)) ? planTurn(req) : json(400, { error: 'bad_request' }),
+        ),
+    ],
   ],
-)
-const buildSHA = process.env.WSP_BUILD_SHA || process.env.RENDER_GIT_COMMIT || ''
+  ['/api/plan/next', ['POST', ai(checkNextRequest, nextStepTurn)]],
+])
+const buildSHA = process.env.WSP_BUILD_SHA || ''
 export const version = {
   sha: /^[a-f\d]{40}$/i.test(buildSHA) ? buildSHA : 'development',
   builtAt: process.env.WSP_BUILD_TIME || null,

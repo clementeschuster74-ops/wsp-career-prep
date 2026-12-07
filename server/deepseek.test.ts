@@ -1,16 +1,17 @@
 // The shared DeepSeek call: strict JSON, schema-checked, retried once; no key means 503 and the
 // browser falls back to its scripted / rule-based turn. No provider requests are made.
 import { afterEach, expect, test, vi } from 'vitest'
-import { POST as drill } from '../api/drill/index.ts'
-import { GET as drillStatus } from '../api/drill/status.ts'
-import { POST as interview } from '../api/interview.ts'
-import { POST as session } from '../api/session.ts'
 import { askDeepSeekJson, deepseekConfigured, matches } from './deepseek.ts'
 import { drillTurn, type DrillRequest } from './drill.ts'
 import { interviewTurn } from './interview.ts'
 import { sessionTurn, type SessionRequest } from './session.ts'
 import { planTurn } from './plan.ts'
 import type { PlanRequest } from '../src/data/planSchema.ts'
+import { routes } from './http.ts'
+const drill = routes.get('/api/drill')![1]
+const drillStatus = routes.get('/api/drill/status')![1]
+const interview = routes.get('/api/interview')![1]
+const session = routes.get('/api/session')![1]
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -482,7 +483,7 @@ test('without a DeepSeek key, drill, study and mock turns answer 503 and make no
     expect(response.status).toBe(503)
     expect(await response.json()).toMatchObject({ error: 'ai_unavailable' })
   }
-  expect(await drillStatus().json()).toEqual({ ai: false })
+  expect(await (await drillStatus(new Request('http://x'))).json()).toEqual({ ai: false })
   expect(fetch).not.toHaveBeenCalled()
 })
 
