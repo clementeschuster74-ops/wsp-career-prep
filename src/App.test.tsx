@@ -58,6 +58,19 @@ test('the study library: the topics first (All, where it opens, then each), an o
   expect(window.location.search).toBe('?topic=accounting')
 }, 15_000)
 
+test('Build your own session opens the Coach’s set maker, which picks from the bank', async () => {
+  const user = userEvent.setup()
+  library()
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Build your own session' }))
+  const dialog = within(
+    await screen.findByRole('dialog', { name: 'Make a set with AI' }, { timeout: 10_000 }),
+  )
+  expect(dialog.getByLabelText('What do you want to practice?')).toBeInTheDocument()
+  await user.click(dialog.getByRole('button', { name: 'Cancel' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+}, 15_000)
+
 test('each section shows its completion count and a card per session, from real progress', () => {
   resetProgress()
   // Every concept in one session understood makes it complete

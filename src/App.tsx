@@ -11,6 +11,7 @@ import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
 import { secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
+import { StartSessionButton } from '@/components/home/StartSessionButton'
 import { SaveNotice } from '@/components/shared/SaveNotice'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { useWarmModules, warmModules } from '@/lib/warmModules'
@@ -60,6 +61,10 @@ const Applications = lazyPage(() =>
 const Home = lazyPage(() => import('@/components/home/Home').then((m) => m.Home))
 // The Coach's start page brings the composer and voice with it, which no other part of the frame
 // needs.
+// Study's "Build your own session": the Coach's set maker, in the Question Bank's file.
+const AISetDialog = lazyPage(() =>
+  import('@/components/questions/StudySets').then((m) => m.AISetDialog),
+)
 const CoachStart = lazyPage(() => import('@/components/coach/CoachStart').then((m) => m.CoachStart))
 // Once the first screen is up, fetch the other big pages in the background so they open at once:
 // after the page this visit landed on (its file started with the app's: lib/landing) and the
@@ -109,9 +114,9 @@ if (typeof window !== 'undefined') {
   else window.addEventListener('load', whenIdle)
 }
 
-// "Build your own session" (BuildSessionPanel, StartSessionButton, data/matching.ts), the role
-// picker's topic priority line (RolePriority) and the How coaching works popover (HowCoachingWorks)
-// are not shown on any page yet. Their components stay in the repo.
+// Study's "Build your own session" button opens the Coach's set maker (AISetDialog). The typed
+// panel it once opened (BuildSessionPanel, data/matching.ts), the role picker's topic priority line
+// (RolePriority) and the How coaching works popover (HowCoachingWorks) are not shown on any page.
 
 // How many study sessions a topic has
 const sessionCount = (c: Chapter) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)
@@ -182,6 +187,7 @@ export default function App() {
   const setQuery = (q: string) => navigate(libraryUrl(chapter, statusFilter, q), { replace: true })
   // Search across the student's history: the sidebar's Search, or ⌘K / Ctrl+K anywhere.
   const [searching, setSearching] = useState(false)
+  const [building, setBuilding] = useState(false)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -287,6 +293,7 @@ export default function App() {
       <BadgeWatcher />
       <SaveNotice />
       <p ref={announcer} aria-live="polite" className="sr-only" />
+      {building && <AISetDialog onClose={() => setBuilding(false)} />}
       {searching && (
         <SearchDialog
           onClose={() => setSearching(false)}
@@ -391,6 +398,9 @@ export default function App() {
                 topics. */}
             <div className="study-library-toolbar mt-6 flex flex-wrap items-center gap-2 max-[700px]:relative max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:flex-[1_1_240px]">
               <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
+              {/* The Coach picks questions from the bank for what the student describes, and the
+                  set opens under Questions. */}
+              <StartSessionButton onClick={() => setBuilding(true)} />
               <FilterMenu
                 facets={[
                   {

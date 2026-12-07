@@ -452,7 +452,7 @@ async function generateSet(
   return { name: body.title, items }
 }
 
-function AISetDialog({ onClose }: { onClose: () => void }) {
+export function AISetDialog({ onClose }: { onClose: () => void }) {
   const [description, setDescription] = useState('')
   const [count, setCount] = useState(SIZES[0])
   const [mix, setMix] = useState<Mix>('technical')
