@@ -4,11 +4,10 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { bookKnowledgeAuthority } from '../src/features/books/bookKnowledgeRuntime.js';
 import { createDeepSeekCoachHandler } from './deepseek-coach.mjs';
 import { loadQuestionBankRetrieval } from './question-bank-retrieval.mjs';
 
-const authority = bookKnowledgeAuthority(JSON.parse(await readFile(new URL('../src/data/bookKnowledge.generated.json', import.meta.url))));
+const authority = JSON.parse(await readFile(new URL('../../../coach/book-authority.json', import.meta.url)));
 const questionBankRetrieval = await loadQuestionBankRetrieval();
 const [question] = questionBankRetrieval.createContexts([{ questionId: 'ACC-1' }], { answerAccess: 'hidden' });
 const request = userMessage => ({ protocolVersion: 2, requestId: 'search-check', threadId: 'search-thread',

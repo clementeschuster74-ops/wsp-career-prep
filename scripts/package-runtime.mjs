@@ -68,7 +68,6 @@ const coachFiles = [
   'src/features/coach/coachTitleContract.js',
   'src/services/bankQuestionRetriever.js',
   'src/services/financeQueryNormalization.js',
-  'src/data/bookKnowledge.generated.json',
   'package.json',
   'package-lock.json',
 ]

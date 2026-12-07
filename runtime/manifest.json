@@ -232,11 +232,6 @@
       "packagedSha256": "50ec400e6cb3c1803a283122b0e04aa4406986301925f269babebaf61011d93a"
     },
     {
-      "path": "coach/src/data/bookKnowledge.generated.json",
-      "sourceSha256": "a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac",
-      "packagedSha256": "a77ae225fda8c6d8c2a06f4fac27487124d873ad17ad02b6c6f1d16084f0e3ac"
-    },
-    {
       "path": "coach/src/data/questions.json",
       "sourceSha256": "cd10e3acce4ce2c941197e644f615518fa8850f4248c030aef76289c3356809d",
       "packagedSha256": "cd10e3acce4ce2c941197e644f615518fa8850f4248c030aef76289c3356809d"
