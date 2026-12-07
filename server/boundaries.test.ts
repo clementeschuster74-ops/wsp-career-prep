@@ -1,10 +1,11 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { POST as drill } from '../api/drill/index.ts'
-import { POST as session } from '../api/session.ts'
-import { POST as interview } from '../api/interview.ts'
-import { POST as plan } from '../api/plan.ts'
-import { POST as planNext } from '../api/plan/next.ts'
 import { askDeepSeek, matches } from './deepseek.ts'
+import { routes } from './http.ts'
+const drill = routes.get('/api/drill')![1]
+const session = routes.get('/api/session')![1]
+const interview = routes.get('/api/interview')![1]
+const plan = routes.get('/api/plan')![1]
+const planNext = routes.get('/api/plan/next')![1]
 
 const request = (body: unknown, signal?: AbortSignal) =>
   new Request('http://local/api/drill', {

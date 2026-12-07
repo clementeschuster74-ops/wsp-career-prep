@@ -27,7 +27,7 @@ def listener(environment=None, handler=Handler, origin='https://career.example')
     server = WorkspaceHTTPServer(('127.0.0.1', 0), handler, environment=environment or {})
     server.public_origin, server.credentials = origin, None
     server.backend_port = server.coach_port = server.interview_port = 1  # Never a real service.
-    thread = Thread(target=server.serve_forever, daemon=True)
+    thread = Thread(target=server.serve_forever, args=(.01,), daemon=True)
     thread.start()
     try:
         yield server
@@ -733,6 +733,8 @@ class AdmissionTests(unittest.TestCase):
             finally:
                 connection.close()
         with listener({'WSP_MAX_REQUESTS': '1'}, Waiting, origin='') as server, ThreadPoolExecutor(max_workers=1) as worker:
+            wait = server.slots.acquire  # The gateway waits a second for a slot; here a moment says the same.
+            server.slots.acquire = lambda timeout=None: wait(timeout=.05)
             idle = [socket.create_connection(('127.0.0.1', server.server_port)) for _ in range(3)]
             try:
                 self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)  # Idle sockets hold no slot.
@@ -900,7 +902,7 @@ class AdmissionTests(unittest.TestCase):
         # arrives during the drain must be refused now, not held in the listen backlog until the drain ends.
         class Slow(BaseHTTPRequestHandler):
             def do_GET(self):
-                time.sleep(1.5)
+                time.sleep(1)
                 self.send_response(200)
                 self.send_header('Content-Length', '2')
                 self.end_headers()
@@ -908,7 +910,7 @@ class AdmissionTests(unittest.TestCase):
             def log_message(self, *_):
                 pass
         upstream = ThreadingHTTPServer(('127.0.0.1', 0), Slow)
-        Thread(target=upstream.serve_forever, daemon=True).start()
+        Thread(target=upstream.serve_forever, args=(.01,), daemon=True).start()
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', 0))
             port = probe.getsockname()[1]

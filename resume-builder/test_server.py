@@ -32,7 +32,7 @@ def gateway(origin='', credentials=None, handler=Handler):
     server.public_origin = origin
     server.credentials = credentials
     server.backend_port, server.coach_port, server.interview_port = 1, 2, 3  # Never a real service.
-    thread = Thread(target=server.serve_forever, daemon=True)
+    thread = Thread(target=server.serve_forever, args=(.01,), daemon=True)
     thread.start()
     try:
         yield server.server_port
@@ -183,7 +183,7 @@ class GatewayTests(unittest.TestCase):
                 except TimeoutError:
                     pass
         backend = ThreadingHTTPServer(('127.0.0.1', 0), WaitingBackend)
-        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread = Thread(target=backend.serve_forever, args=(.01,), daemon=True)
         thread.start()
         class ForwardHandler(Handler):
             def proxy(self, port=None, path=None):
@@ -315,7 +315,7 @@ class GatewayTests(unittest.TestCase):
             def log_message(self, *_args):
                 pass
         backend = ThreadingHTTPServer(('127.0.0.1', 0), Backend)
-        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread = Thread(target=backend.serve_forever, args=(.01,), daemon=True)
         thread.start()
         class ForwardHandler(Handler):
             def proxy(self, port=None, path=None):
@@ -360,7 +360,7 @@ class GatewayTests(unittest.TestCase):
             def log_message(self, *_args):
                 pass
         backend = ThreadingHTTPServer(('127.0.0.1', 0), Backend)
-        thread = Thread(target=backend.serve_forever, daemon=True)
+        thread = Thread(target=backend.serve_forever, args=(.01,), daemon=True)
         thread.start()
         class ForwardHandler(Handler):
             def proxy(self, port=None, path=None):
