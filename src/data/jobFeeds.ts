@@ -30,14 +30,14 @@ export type FeedPosting = {
   closes: string | null
   closed: boolean
 }
-export type FeedState = {
+type FeedState = {
   status: 'loading' | 'ready' | 'unavailable'
   updatedAt: number
   firms: ReadonlySet<string>
   postings: readonly FeedPosting[]
 }
 type Feeds = Pick<FeedState, 'updatedAt' | 'firms' | 'postings'>
-export type JobFeedSnapshot = FeedState & {
+type JobFeedSnapshot = FeedState & {
   /** True whenever an API refresh is running, including with cached data shown. */
   isRefreshing: boolean
   /** A refresh can fail while the last good feed remains available. */

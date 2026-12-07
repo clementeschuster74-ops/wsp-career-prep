@@ -10,12 +10,12 @@ import { ownerFetch } from './ownerFetch'
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import type { OrbState } from '@/lib/orb'
 
-export type LiveVoiceStatus =
+type LiveVoiceStatus =
   'idle' | 'connecting' | 'listening' | 'speaking' | 'thinking' | 'closing' | 'ended' | 'error'
-export type LiveVoiceErrorCode =
+type LiveVoiceErrorCode =
   'microphone' | 'not-configured' | 'busy' | 'network' | 'provider' | 'audio'
-export type LiveVoiceEndReason = 'user' | 'idle' | 'limit' | 'hidden' | 'replaced'
-export interface LiveTurn {
+type LiveVoiceEndReason = 'user' | 'idle' | 'limit' | 'hidden' | 'replaced'
+interface LiveTurn {
   role: 'user' | 'assistant'
   text: string
 }
@@ -32,9 +32,9 @@ export interface LiveVoiceSnapshot {
   usageSeconds: number | null
   closeReason: string | null
 }
-export type LiveVoiceMode = 'chat' | 'study' | 'mock' | 'resume'
+type LiveVoiceMode = 'chat' | 'study' | 'mock' | 'resume'
 type Delegate = (said: string) => Promise<string>
-export interface LiveVoiceOptions {
+interface LiveVoiceOptions {
   base?: string
   mode?: LiveVoiceMode
   maxSeconds?: number

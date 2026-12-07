@@ -48,7 +48,7 @@ export function voiceReady() {
   return ready
 }
 // A spoken line that failed: ask again before the next one.
-export const recheckVoice = () => {
+const recheckVoice = () => {
   ready = null
 }
 
@@ -59,7 +59,7 @@ const PIECE_MS = 60_000 // a piece never runs longer (a noisy room never pauses)
 const TOTAL_MS = 120_000 // one dictation, as the gateway's two-minute cap
 const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']
 
-export const recordingSupported = () =>
+const recordingSupported = () =>
   typeof MediaRecorder !== 'undefined' &&
   typeof AudioContext !== 'undefined' &&
   !!navigator.mediaDevices?.getUserMedia
@@ -287,7 +287,7 @@ export class OpenAIRecognition extends EventTarget {
 // One line in the app's voice. `done` says how it went: played, held back by the browser (no
 // recent tap), stopped, or failed (the server has no voice, or the call failed: the caller falls
 // back to the browser's voice). Also the Coach frame's read-aloud (coachBridge).
-export type LinePlayback = 'played' | 'blocked' | 'stopped' | 'failed'
+type LinePlayback = 'played' | 'blocked' | 'stopped' | 'failed'
 export function playLine(text: string) {
   const abort = new AbortController()
   let audio: HTMLAudioElement | undefined

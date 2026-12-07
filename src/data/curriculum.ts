@@ -57,7 +57,7 @@ export const ICON_FILLS = [
 ]
 
 // How much each chapter matters for each role (the roles themselves are in ./names).
-export type Priority = 'high' | 'medium' | 'low' | 'varies'
+type Priority = 'high' | 'medium' | 'low' | 'varies'
 
 type RoleChapter = Exclude<Chapter, 'Industry / Deal Judgment'>
 const P: Record<Role, Record<RoleChapter, Priority>> = {

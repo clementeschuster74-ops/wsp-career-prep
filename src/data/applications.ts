@@ -71,7 +71,7 @@ export type Application = {
   // When it last changed (ms).
   updated: number
 }
-export type ApplicationDraft = Omit<Application, 'id' | 'updated'> & { id?: string }
+type ApplicationDraft = Omit<Application, 'id' | 'updated'> & { id?: string }
 
 // A firm's entry with nothing written yet.
 export const blankApplication = (firm: string, program: ProgramId): ApplicationDraft => ({
@@ -168,7 +168,7 @@ function readItem(x: unknown): Application | null {
 // Whether applications are open today, by the dates the student has: open from its opening day
 // through its closing day, upcoming before it opens, closed after it closes; unknown without an
 // opening day (a closing day alone doesn't say it has opened).
-export type OpenStatus = 'open' | 'upcoming' | 'closed' | 'unknown'
+type OpenStatus = 'open' | 'upcoming' | 'closed' | 'unknown'
 export function openStatus(
   { opens, closes }: Pick<Application, 'opens' | 'closes'>,
   today = dayKey(Date.now()),
@@ -207,7 +207,7 @@ export const placesOf = (locations: string) =>
     .filter(Boolean)
 
 // Saved as { v: 2, items } (v: 1 before programs); an id seen twice keeps its first entry.
-export function readApplications(saved: unknown): Application[] {
+function readApplications(saved: unknown): Application[] {
   const list = (saved as { items?: unknown } | null)?.items
   if (!Array.isArray(list)) return []
   const seen = new Set<string>()

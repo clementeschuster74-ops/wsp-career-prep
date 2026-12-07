@@ -77,7 +77,7 @@ export function FilterButtons({
   )
 }
 
-export type FilterChip = { key: string; label: string; icon?: ReactNode; remove?: () => void }
+type FilterChip = { key: string; label: string; icon?: ReactNode; remove?: () => void }
 
 // A filter that's on, as its glyph alone (the same one its rows show), filled like a pressed toggle;
 // the words are its tooltip and name. With `remove` it's a button that takes the filter off; without,

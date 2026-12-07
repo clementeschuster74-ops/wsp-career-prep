@@ -5,7 +5,7 @@
 export type SessionStatus = 'understood' | 'shaky'
 // A session's concept, and with what the student should understand by the end of it (the goals
 // load apart, with the session: data/goals).
-export type SyllabusConcept = { id: string; title: string }
+type SyllabusConcept = { id: string; title: string }
 export type SyllabusItem = SyllabusConcept & { goal: string }
 
 import files from 'virtual:wsp-data/concepts'

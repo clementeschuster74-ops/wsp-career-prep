@@ -115,7 +115,7 @@ export type Bank = {
 
 // A sealed drill has none of that: the question is limited to its set (`list`, in the order it
 // started in), named here, with Back to where it was opened and a Finish after the last question.
-export type Sealed = {
+type Sealed = {
   name: string
   // Where Back and Finish return to ("Drills", "Progress")
   back: string

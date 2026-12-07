@@ -5,7 +5,7 @@ import { useDismiss } from '@/lib/dismiss'
 import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-export type MenuAction = { icon: LucideIcon; label: string; onSelect: () => void }
+type MenuAction = { icon: LucideIcon; label: string; onSelect: () => void }
 
 // A "…" button with a menu of tertiary actions (the question card's, Progress's). A menu in the
 // ARIA sense: arrows move, Escape closes back to the button, Tab leaves. Choosing an item leaves

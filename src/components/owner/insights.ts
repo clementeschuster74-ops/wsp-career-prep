@@ -96,7 +96,7 @@ export function studentsCsv(summary: Summary) {
 }
 
 // What each part of the export means, so a reader (or a model) needs nothing else.
-export const DEFINITIONS = {
+const DEFINITIONS = {
   student: 'One browser: a random ID, with the name the student gave if any.',
   active: 'Any recorded use in the period: a page or question viewed, or anything below.',
   practicing:

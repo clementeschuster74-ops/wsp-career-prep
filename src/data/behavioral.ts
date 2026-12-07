@@ -44,7 +44,7 @@ const FOR_ROLE: Record<Role, { why: string; piece: { name: string; number: strin
   },
 }
 // The stories every interview draws on; all four nailed.
-export const STORY_QUESTIONS = [
+const STORY_QUESTIONS = [
   { name: 'A leadership story', number: 'BEH-56' },
   { name: 'A teamwork story', number: 'BEH-8' },
   { name: 'A failure story', number: 'BEH-70' },
@@ -94,7 +94,7 @@ export function storyQuestions(role: Role): string[] {
 
 // The question sets a Home stage drills, one after another: your story's questions, and the four
 // stories with the signature piece. Each item of the stage opens its set at that question.
-export const QUESTION_SETS = { story: 'Your Story', stories: 'Behavioral Stories' } as const
+const QUESTION_SETS = { story: 'Your Story', stories: 'Behavioral Stories' } as const
 export type QuestionSet = keyof typeof QUESTION_SETS
 export const setQuestions = (role: Role, set: QuestionSet): string[] =>
   set === 'story' ? storyQuestions(role) : [...STORIES, FOR_ROLE[role].piece.number]
@@ -197,7 +197,6 @@ export function mockProgress(role: Role, progress: Progress, kind: MockKind) {
           : `Best ${best.good} of ${best.answers}${best.shakyAlways ? ` · ${best.shakyAlways} shaky` : ''}`,
   }
 }
-export type MockProgress = ReturnType<typeof mockProgress>
 
 function mockMilestone(role: Role, progress: Progress, kind: MockKind): Milestone {
   const { passed, detail } = mockProgress(role, progress, kind)

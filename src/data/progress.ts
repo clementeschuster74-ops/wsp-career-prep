@@ -81,7 +81,7 @@ export type GameResult = { at: number; solved: boolean; mistakes: number }
 // One logged action on a question (or a set, for set-delete): stars, tags, notes, answers read,
 // set changes and deleted own questions. Drills, study, mocks, the test, the plan, own questions
 // and sets already carry their own times, so they aren't logged again.
-export const ACTIVITY = [
+const ACTIVITY = [
   'star',
   'unstar',
   'mastered',
@@ -94,7 +94,7 @@ export const ACTIVITY = [
   'set-delete',
   'mine-delete',
 ] as const
-export type Activity = { at: number; type: (typeof ACTIVITY)[number]; id: string; set?: string }
+type Activity = { at: number; type: (typeof ACTIVITY)[number]; id: string; set?: string }
 
 // A question the student added: shown and practiced like a bank question, kept out of readiness.
 export type MyQuestion = {
@@ -108,7 +108,7 @@ export type MyQuestion = {
   topic?: Chapter
   at: number
 }
-export type StudySet = { id: string; name: string; items: string[]; at: number; by?: 'ai' }
+type StudySet = { id: string; name: string; items: string[]; at: number; by?: 'ai' }
 
 // What a note, a question and a set may hold.
 export const LIMITS = { note: 2000, prompt: 500, answer: 8000, keyPoints: 5, point: 200, name: 60 }
@@ -137,7 +137,7 @@ export type StudyPlan = PlanReply & {
 
 // One mock interview: its setup, the transcript and scored answers of each round, and the
 // end-of-interview assessment once it's done.
-export type MockAnswer = {
+type MockAnswer = {
   number: string
   asked: string
   score: number
