@@ -260,7 +260,7 @@ you need in your report. Live voice (GPT-Live) is deferred.
   (screen, web file:line, size, reference shot, what breaks on the web, what native does
   instead). Taste is not breakage. The
   integrator copies every fix into `Apple/docs/web-fixes.md`, which the owner reads.
-- **Reference shots:** `/mnt/project-files/web-reference/` (README maps each shot to its route):
+- **Reference shots:** `web-reference/` at commit `b07ac88` (removed from main on 2026-12-07; README maps each shot to its route):
   `mobile/` is the web at 375 px, `laptop-l/` at 1440 × 900, each light and dark. Match them.
 - **Checks:** reviewers check every view against the React file and `src/index.css`; the Mac
   thread compares running screens with the web side by side and reports mismatches and web

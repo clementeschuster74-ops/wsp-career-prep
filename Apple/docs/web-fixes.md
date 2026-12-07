@@ -30,7 +30,7 @@ Anything that looks different for any other reason is a bug.
 | Composer and fields, placeholder text | src/index.css:18; AIComposer.css:42 | Any size | n/a | Placeholder (#657269) is 4.34:1 on the composer pill and 4.22:1 on Tab, under 4.5:1. | One step darker in light, #5f6c63: 4.5:1 or more on the pill, Row, Tab and Brand Soft. Dark is unchanged. | Apple/Shared/Design/Tokens.swift:30 |
 | Voice, error line | src/components/shared/VoiceView.tsx:88 | Any size | n/a | The error is drawn in Level Hard, a chart colour: 3.38:1 light and 4.26:1 dark, under 4.5:1. | The error is Weak, the web's own error red (StudySets.tsx:481), 6.3:1 or better in both themes. | Apple/Shared/Components/VoiceView.swift:197 |
 
-Reference shots are in `/mnt/project-files/web-reference/` (`*` is `light` or `dark`). They were
+Reference shots are in `web-reference/` at commit `b07ac88` (removed from main on 2026-12-07) (`*` is `light` or `dark`). They were
 taken for a new student with no progress, so a shot shows the screen, not always the broken state.
 
 Not listed: buttons, selects and inputs that the web's touch rule (`src/index.css:2251-2262`)
