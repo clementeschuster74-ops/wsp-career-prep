@@ -255,6 +255,9 @@ def body_field(body, name):
 
 
 def paid_route(path, body):
+    # Building a study session (server/build.ts) is one long generation, weighed as the Coach's set maker is.
+    if path == '/api/session' and body_field(body, 'kind') == 'build':
+        return (12, 'deepseek')
     if path in {'/api/import', '/api/job-watch'}:
         try:
             data = json.loads(body)
@@ -1296,6 +1299,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error(404, 'Unknown Coach endpoint.')
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
+            # A visitor builds at most 5 sessions in 10 minutes, and all visitors together 100.
+            if (path == '/api/session' and self.command == 'POST' and body_field(self.request_body, 'kind') == 'build'
+                    and self.visitor_limited('session-build', 5, 100)):
+                return self.admission_error(429, 60)
             return self.proxy(self.server.interview_port)
         if path in DOC_RENDERS and self.visitor_limited('render', 60, 600):
             return self.admission_error(429, 60)

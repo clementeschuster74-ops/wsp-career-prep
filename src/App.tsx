@@ -21,7 +21,8 @@ import { Sidebar } from '@/components/sidebar/Sidebar'
 import { BadgeWatcher } from '@/components/home/BadgeWatcher'
 import { CHAPTERS, CURRICULA, type Chapter } from '@/data/curriculum'
 import { isAIPage, PAGES } from '@/data/nav'
-import { findLesson, type SessionRef } from '@/data/sessions'
+import { findSession } from '@/data/built'
+import type { SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
@@ -61,9 +62,13 @@ const Applications = lazyPage(() =>
 const Home = lazyPage(() => import('@/components/home/Home').then((m) => m.Home))
 // The Coach's start page brings the composer and voice with it, which no other part of the frame
 // needs.
-// Study's "Build your own session": the Coach's set maker, in the Question Bank's file.
-const AISetDialog = lazyPage(() =>
-  import('@/components/questions/StudySets').then((m) => m.AISetDialog),
+// Study's "Build your own session" and the sessions built with it: a file of their own, fetched
+// with the study library.
+const BuildSessionDialog = lazyPage(() =>
+  import('@/components/home/BuildSession').then((m) => m.BuildSessionDialog),
+)
+const BuiltSessions = lazyPage(() =>
+  import('@/components/home/BuildSession').then((m) => m.BuiltSessions),
 )
 const CoachStart = lazyPage(() => import('@/components/coach/CoachStart').then((m) => m.CoachStart))
 // Once the first screen is up, fetch the other big pages in the background so they open at once:
@@ -114,8 +119,9 @@ if (typeof window !== 'undefined') {
   else window.addEventListener('load', whenIdle)
 }
 
-// Study's "Build your own session" button opens the Coach's set maker (AISetDialog). The typed
-// panel it once opened (BuildSessionPanel, data/matching.ts), the role picker's topic priority line
+// Study's "Build your own session" button opens BuildSessionDialog, where the AI writes a session
+// for a typed topic (docs/ai-session-builder.md). The panel it once opened (BuildSessionPanel), the
+// role picker's topic priority line
 // (RolePriority) and the How coaching works popover (HowCoachingWorks) are not shown on any page.
 
 // How many study sessions a topic has
@@ -162,7 +168,7 @@ export default function App() {
   const chapter: Chapter | null = topic && topic !== 'all' ? topic : null
   const lessonId = page === 'coaching' ? subpath(path, 'coaching') : null
   const session: SessionRef | null =
-    lessonId && findLesson(lessonId) ? { kind: 'lesson', lessonId } : null
+    lessonId && findSession(lessonId) ? { kind: 'lesson', lessonId } : null
   // The search, Study's or the library's, kept in the URL like the Question Bank's.
   const query = page === 'coaching' ? (params.get('q') ?? '') : ''
   // `sessionKey` remounts the chat each time a session is opened, so reopening starts it fresh.
@@ -293,7 +299,7 @@ export default function App() {
       <BadgeWatcher />
       <SaveNotice />
       <p ref={announcer} aria-live="polite" className="sr-only" />
-      {building && <AISetDialog onClose={() => setBuilding(false)} />}
+      {building && <BuildSessionDialog onClose={() => setBuilding(false)} onOpen={openLesson} />}
       {searching && (
         <SearchDialog
           onClose={() => setSearching(false)}
@@ -398,8 +404,7 @@ export default function App() {
                 topics. */}
             <div className="study-library-toolbar mt-6 flex flex-wrap items-center gap-2 max-[700px]:relative max-[700px]:[&_.relative:has(>[data-level=root])]:static [&>:last-child]:contents min-[701px]:[&>label]:flex-[1_1_240px]">
               <ListSearch value={query} onChange={setQuery} label="Search all sessions" />
-              {/* The Coach picks questions from the bank for what the student describes, and the
-                  set opens under Questions. */}
+              {/* The AI writes a session on the topic the student types. */}
               <StartSessionButton onClick={() => setBuilding(true)} />
               <FilterMenu
                 facets={[
@@ -447,6 +452,9 @@ export default function App() {
                 library. */}
             {!query.trim() && !statusFilter && (
               <div>
+                <Suspense fallback={null}>
+                  <BuiltSessions onOpen={openLesson} />
+                </Suspense>
                 <Suspense fallback={null}>
                   <SessionsOverview onOpenLesson={openLesson} />
                 </Suspense>

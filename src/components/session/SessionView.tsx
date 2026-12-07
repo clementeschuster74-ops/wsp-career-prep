@@ -13,14 +13,10 @@ import {
 } from '@/data/progress'
 import { currentUrl, historyState, navigate } from '@/lib/router'
 import { conceptItem, syllabusWithGoals } from '@/data/goals'
-import {
-  TUTOR_OFFLINE,
-  findLesson,
-  message,
-  openSession,
-  type Message,
-  type SessionRef,
-} from '@/data/sessions'
+import { findSession } from '@/data/built'
+import { setsUrl } from '@/lib/routes'
+import { secondaryButton } from '@/components/shared/buttons'
+import { TUTOR_OFFLINE, message, openSession, type Message, type SessionRef } from '@/data/sessions'
 import { TOO_LARGE, tooLarge, type CoachFile } from '@/lib/coachBridge'
 import { smooth } from '@/lib/motion'
 import { aiSession } from '@/lib/sessionAI'
@@ -79,11 +75,12 @@ export function SessionView({
   at?: number
   onOpenConversation?: (id: string) => void
 }) {
-  const [{ title, messages: opening }] = useState(() => openSession(session))
   const lessonId = session.lessonId
-  const found = lessonId ? findLesson(lessonId) : null
+  // A curriculum session, or one the student built: it carries its own concepts (data/built).
+  const found = lessonId ? findSession(lessonId) : null
   const lesson = found?.lesson
-  const syllabus = lessonId ? syllabusWithGoals(lessonId) : []
+  const [{ title, messages: opening }] = useState(() => openSession(session, lesson?.title))
+  const syllabus = found?.built?.session.concepts ?? (lessonId ? syllabusWithGoals(lessonId) : [])
   // From Focus Areas, `focus` is a concept id (older links carried its title).
   const focusItem = focus ? conceptItem(focus) : null
   const focusTitle = focusItem?.title ?? focus
@@ -446,10 +443,28 @@ export function SessionView({
   return (
     <div className="study-session flex h-[100dvh] flex-col pt-3">
       <Breadcrumb mode="study" current={title}>
-        {found && (
+        {found?.chapter && (
           <Suspense fallback={null}>
             <DrillAction chapter={found.chapter} lessonId={found.lesson.id} />
           </Suspense>
+        )}
+        {/* A built session's own questions are its study set, under Questions. */}
+        {found?.built && (
+          <>
+            <span className="text-[12px] whitespace-nowrap text-card-body max-[430px]:sr-only">
+              Written by AI
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate(setsUrl(found.built!.id))}
+              className={secondaryButton}
+            >
+              Practice {found.built.items.length}{' '}
+              <span className="max-[430px]:sr-only">
+                {found.built.items.length === 1 ? 'Question' : 'Questions'}
+              </span>
+            </button>
+          </>
         )}
         {rail && <SessionSheetButton {...rail} />}
       </Breadcrumb>

@@ -165,6 +165,12 @@ How the practice works:
   understood or shaky with a quick check. Conversations are saved and can be resumed. When the AI
   can't be reached the tutor says so (`TUTOR_OFFLINE`, `src/data/sessions.ts`); there are no canned
   stock replies.
+- **Build your own session** (Study): the student types a topic and the AI writes a session of 4
+  to 6 concepts, each with one question (`server/build.ts`, a `kind: 'build'` turn on
+  `/api/session`; `docs/ai-session-builder.md`). Only the topic, the role and the student model
+  are sent, never question bank content. It is saved as an AI study set carrying its teaching plan,
+  its questions as own questions marked as the AI's; it is listed under Your sessions, taught by
+  the same tutor, and kept out of readiness.
 - **Mock interview**: a coordinator sets it up (question mix, topics, length, difficulty, source;
   `src/data/mock.ts`); the interviewer asks without coaching; results come at the end and every
   answer counts like a drill. The per-role catalog is `src/data/mockCatalog.ts`.

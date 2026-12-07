@@ -172,6 +172,18 @@ class AdmissionTests(unittest.TestCase):
         self.assertGreaterEqual(body_limit('/api/docs/coach'), 21 * 1024 * 1024)
         self.assertGreaterEqual(body_limit('/api/voice/transcribe'), 6 * 1024 * 1024)
         self.assertEqual(body_limit('/api/drill'), 1024 * 1024)
+        # Building a study session is the same path as a tutor's turn, weighed as the heavier call it is.
+        self.assertEqual(paid_route('/api/session', b'{"kind":"build","topic":"LBO debt"}'), (12, 'deepseek'))
+        self.assertEqual(paid_route('/api/session', b'{"text":"build"}'), (4, 'deepseek'))
+        self.assertEqual(paid_route('/api/session', b'not json'), (4, 'deepseek'))
+
+    def test_a_browser_builds_five_sessions_in_ten_minutes_and_tutor_turns_are_not_counted(self):
+        browser = lambda n: {'Cookie': f'wsp_visitor={n:032x}'}
+        with listener({'AI_IP_DAILY_UNITS': '10000', 'AI_DAILY_BUDGET': '10000'}, EchoHandler) as server:
+            build = [call(server, '/api/session', b'{"kind":"build","topic":"LBO debt"}', browser(1))[0] for _ in range(6)]
+            self.assertEqual(build, [200] * 5 + [429])
+            self.assertEqual(call(server, '/api/session', b'{"text":"hello"}', browser(1))[0], 200)
+            self.assertEqual(call(server, '/api/session', b'{"kind":"build","topic":"LBO debt"}', browser(2))[0], 200)
 
     def test_burst_owner_kill_request_id_and_redacted_log(self):
         output = io.StringIO()

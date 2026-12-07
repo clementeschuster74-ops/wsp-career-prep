@@ -353,11 +353,15 @@ export function QuestionMeta({
           <CircleOff aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
         </MetaIcon>
       )}
-      {isOwn(x) && (
-        <MetaIcon label="Yours">
-          <PenLine aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
-        </MetaIcon>
-      )}
+      {isOwn(x) &&
+        // One the AI wrote for a session the student built says so, in words.
+        ((x as { by?: string }).by === 'ai' ? (
+          <span className="whitespace-nowrap">Written by AI</span>
+        ) : (
+          <MetaIcon label="Yours">
+            <PenLine aria-hidden="true" className="size-4 text-icon-muted" strokeWidth={2} />
+          </MetaIcon>
+        ))}
       <MetaIcon label={DIFFICULTY_LABEL[x.difficulty]}>
         <DifficultyIcon level={x.difficulty} className="size-4" />
       </MetaIcon>

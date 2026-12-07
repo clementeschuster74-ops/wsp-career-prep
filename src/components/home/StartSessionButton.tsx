@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 
-// Opens the "Build your own session" panel for a custom (off-curriculum) coaching session.
+// Opens "Build your own session" (BuildSessionDialog) for a session on a topic of the student's.
 // With a topic, the label names it so the student's search becomes the session topic.
 export function StartSessionButton({
   topic,

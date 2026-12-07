@@ -1,7 +1,30 @@
 # AI session builder: design
 
-Status: session shape approved by clemente on 2026-12-07 (approach C); not built. Read against
-commit `b07ac88`, PR 41 (backend, since merged) and PR 43 (web).
+Status: built (phases 1 and 2). Session shape approved by clemente on 2026-12-07 (approach C); the
+remaining choices were left to Claude's judgment and are recorded under "As built".
+
+## As built
+
+The design below stands, with these simplifications found while building:
+
+- **One path.** A build is `POST /api/session` with `{ kind: 'build', topic, role, learner? }`, not
+  a new `/api/session/build`. Every list of the API's paths (the gateway's two patterns, the
+  browser's owner header, the Resume bundle's copy) stays as it is. The gateway reads `kind` to
+  weigh a build at 12 and to apply the 5-per-10-minutes visitor limit.
+- **No new stored record.** A built session is an AI study set that carries its teaching plan
+  (`StudySet.session` in `src/data/progress.ts`): the set's name is the title, its items the AI's
+  questions (own questions marked `by: 'ai'`). It opens at `/sessions/<set id>`; concept ids are
+  `own-c1`… and are assigned in the browser when it saves. Deleting it takes its questions and
+  conversations.
+- **A dialog, not the inline panel.** "Build your own session" opens `BuildSessionDialog`
+  (`src/components/home/BuildSession.tsx`), which also holds "Your sessions".
+- **The contract is one file**, `src/data/builtSchema.ts`, run by the server on the model's reply
+  and again by the browser before saving.
+- **Defaults taken:** 25 builds a day per browser (weight 12 of `AI_IP_DAILY_UNITS` 300), 5 in 10
+  minutes, 30 sessions kept; AI questions stay out of readiness and the path, as own questions do.
+- **Not done:** the QA set (`qa/build.qa.ts`, `npm run qa`) needs a DeepSeek key and has not been
+  run; the owner should read its report before relying on the sessions' finance. Phase 3 is
+  untouched.
 
 ## What it is
 
@@ -131,8 +154,3 @@ Unchanged: the Coach bundle, `runtime/`, `/api/session`, `/api/drill`, question 
 3. **By evidence only.** A verifying pass; swapping in the bank's own question when a generated one
    nearly duplicates it (compared in the browser, so bank text stays local); rebuilding one
    question; the Apple app.
-
-## Decisions for the owner
-
-1. The daily build allowance (25 a browser at current defaults).
-2. AI questions stay out of readiness and the path (recommended).

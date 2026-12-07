@@ -8,8 +8,12 @@ import { syllabusFor } from './syllabus'
 // conversation), otherwise the lesson's own status.
 type Progress = ReturnType<typeof useProgress>
 
+// A session's concepts: the curriculum's, or a built session's own (data/built).
+const conceptsOf = (id: string, progress: Progress) =>
+  progress.sets[id]?.session?.concepts ?? syllabusFor(id)
+
 export function sessionStatus(lesson: Lesson, progress: Progress): LessonStatus {
-  const items = syllabusFor(lesson.id)
+  const items = conceptsOf(lesson.id, progress)
   const marks = progress.sessions[lesson.id] ?? {}
   const understood = items.filter((i) => marks[i.id]?.status === 'understood').length
   if (items.length && understood === items.length) return 'complete'
@@ -22,7 +26,7 @@ export function sessionStatus(lesson: Lesson, progress: Progress): LessonStatus 
 // it's on (the latest conversation's, else the first not yet understood), and when they last
 // studied it.
 export function sessionProgress(lessonId: string, progress: Progress) {
-  const syllabus = syllabusFor(lessonId)
+  const syllabus = conceptsOf(lessonId, progress)
   const marks = progress.sessions[lessonId] ?? {}
   const conversations = conversationsFor(progress, lessonId)
   const count = (status: string) => syllabus.filter((i) => marks[i.id]?.status === status).length
