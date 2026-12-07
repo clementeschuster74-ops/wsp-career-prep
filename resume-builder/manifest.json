@@ -493,11 +493,6 @@
       "sha256": "c8bb98ed6dac9ec30496b0030bf735bbd63457eeb34db1e15b0b94f00b3ee336"
     },
     {
-      "path": "assets/superdoc/engine/assets/collaboration-worker-entry-BFoMg_Zo.js",
-      "bytes": 10416068,
-      "sha256": "4c125447edc8bbca2a07a22d378887f9fb65fe8b57cd87b969a5634e5278400c"
-    },
-    {
       "path": "assets/superdoc/engine/assets/review-index-worker-entry-B-MDAFnP.js",
       "bytes": 603510,
       "sha256": "d2795aeca79a0f6373fa2e759a208c31daef7891f37ba6cf96883fd50182c815"

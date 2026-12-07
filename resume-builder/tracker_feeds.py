@@ -675,7 +675,7 @@ def state_directory(environment=None):
     environment = os.environ if environment is None else environment
     if environment.get('WSP_TRACKER_DIR'):
         return Path(environment['WSP_TRACKER_DIR'])
-    if environment.get('WSP_PUBLIC_ORIGIN') or environment.get('RENDER_EXTERNAL_URL'):
+    if environment.get('WSP_PUBLIC_ORIGIN'):
         return Path('/tmp/wsp-tracker')
     return Path(__file__).resolve().parent.parent / '.private' / 'tracker'
 

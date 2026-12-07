@@ -4,10 +4,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { bookKnowledgeAuthority } from '../src/features/books/bookKnowledgeRuntime.js';
 import { createDeepSeekCoachHandler } from './deepseek-coach.mjs';
 
-const authority = bookKnowledgeAuthority(JSON.parse(await readFile(new URL('../src/data/bookKnowledge.generated.json', import.meta.url))));
+const authority = JSON.parse(await readFile(new URL('../../../coach/book-authority.json', import.meta.url)));
 const { catalogVersion } = JSON.parse(await readFile(new URL('../src/data/questionBankManifest.generated.json', import.meta.url)));
 const request = extra => ({ protocolVersion: 2, requestId: 'context-check', threadId: 'context-thread',
   clientMessageId: 'context-client', attemptId: 'context-attempt', mode: 'general', modelTier: 'flash', thinkingEnabled: false,

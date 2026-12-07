@@ -2,9 +2,10 @@
 // a bad request or a bad reply is an error the browser answers with its rule-based step. The
 // model call is mocked; no provider requests are made.
 import { afterEach, expect, test, vi } from 'vitest'
-import { POST } from '../api/plan/next.ts'
 import { askDeepSeekJson } from './deepseek.ts'
 import { checkNextRequest, nextStepTurn } from './nextStep.ts'
+import { routes } from './http.ts'
+const POST = routes.get('/api/plan/next')![1]
 
 vi.mock('./deepseek.ts', () => ({
   askDeepSeekJson: vi.fn(),

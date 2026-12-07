@@ -27,7 +27,7 @@ def listener(environment=None, handler=Handler, origin='https://career.example')
     server = WorkspaceHTTPServer(('127.0.0.1', 0), handler, environment=environment or {})
     server.public_origin, server.credentials = origin, None
     server.backend_port = server.coach_port = server.interview_port = 1  # Never a real service.
-    thread = Thread(target=server.serve_forever, daemon=True)
+    thread = Thread(target=server.serve_forever, args=(.01,), daemon=True)
     thread.start()
     try:
         yield server
@@ -148,20 +148,6 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(post(server, ['[2001:db8:1:2::4]:51234']), 429)
             self.assertEqual(post(server, ['2001:db8:1:3::1']), 200)
 
-    def test_render_counts_each_visitor_by_cloudflare_address_which_forwarding_cannot_change(self):
-        with listener({'RENDER': 'true', 'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:
-            one = {'CF-Connecting-IP': '203.0.113.7'}
-            self.assertEqual([call(server, headers=one)[0] for _ in range(2)], [200, 200])
-            self.assertEqual(call(server, headers={**one, 'X-Forwarded-For': '198.51.100.9'})[0], 429)
-            self.assertEqual(call(server, headers={'CF-Connecting-IP': '203.0.113.8'})[0], 200)
-            # Addresses in one IPv6 /64 are one visitor.
-            six = [call(server, headers={'CF-Connecting-IP': f'2001:db8::{n}'})[0] for n in range(1, 4)]
-            self.assertEqual(six, [200, 200, 429])
-            # Without Cloudflare's address everyone shares the proxy's, so no per-visitor cap applies.
-            self.assertEqual([call(server)[0] for _ in range(3)], [200] * 3)
-        with listener({'AI_IP_DAILY_UNITS': '2'}, EchoHandler) as server:  # Off Render the header is anyone's.
-            self.assertEqual([call(server, headers=one)[0] for _ in range(3)], [200] * 3)
-
     def test_bucket_memory_is_bounded_without_refilling_evicted_abusers(self):
         controls = GatewayControls({'AI_IP_CALLS_PER_10MIN': '1'}, clock=lambda: 0, wall=lambda: 0)
         for i in range(controls.MAX_BUCKETS):
@@ -223,11 +209,11 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(call(server, path, body, dict(headers, **{'Content-Length': '1025'}))[0], 413)
 
     def test_job_refreshes_are_limited_per_visitor_and_the_shared_watch_is_read_only_hosted(self):
-        with listener({'RENDER': 'true'}, EchoHandler) as server:
-            one, refresh = {'CF-Connecting-IP': '203.0.113.7'}, b'{"refresh":true}'
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
+            one, refresh = {'X-Forwarded-For': '203.0.113.7'}, b'{"refresh":true}'
             self.assertEqual([call(server, '/api/jobs', refresh, one)[0] for _ in range(7)], [200] * 6 + [429])
             self.assertEqual(call(server, '/api/jobs', b'{"refresh":false}', one)[0], 200)  # Reading the cache stays free.
-            self.assertEqual(call(server, '/api/jobs', refresh, {'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            self.assertEqual(call(server, '/api/jobs', refresh, {'X-Forwarded-For': '203.0.113.8'})[0], 200)
             self.assertEqual(call(server, '/api/job-watch', b'{"action":"status"}', one)[0], 200)
             for action in (b'{"action":"acknowledge"}', b'{"action":"configure","enabled":false}', b'not json'):
                 self.assertEqual(call(server, '/api/job-watch', action, one)[0], 403)
@@ -238,8 +224,8 @@ class AdmissionTests(unittest.TestCase):
         response = upstream.getresponse.return_value
         response.status, response.getheaders.return_value = 200, [('Content-Type', 'application/json')]
         response.read1.side_effect = [b'{}', b'', b'{}', b'']
-        with listener({'RENDER': 'true'}) as server, patch('server.HTTPConnection', return_value=upstream):
-            call(server, '/api/coach-run/cancel', headers={'CF-Connecting-IP': '203.0.113.7', 'X-WSP-Visitor': 'f' * 32})
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}) as server, patch('server.HTTPConnection', return_value=upstream):
+            call(server, '/api/coach-run/cancel', headers={'X-Forwarded-For': '203.0.113.7', 'X-WSP-Visitor': 'f' * 32})
             sent = upstream.request.call_args.kwargs['headers']
             self.assertRegex(sent['X-WSP-Visitor'], r'^[0-9a-f]{32}$')
             self.assertNotEqual(sent['X-WSP-Visitor'], 'f' * 32)
@@ -249,7 +235,7 @@ class AdmissionTests(unittest.TestCase):
             # An address stays one visitor there whatever cookies it sends, so made-up ones can't each hold run
             # slots; only without an address is the browser's cookie the visitor, and it is never sent on.
             sent = []
-            for n, address in ((1, {'CF-Connecting-IP': '203.0.113.7'}), (2, {'CF-Connecting-IP': '203.0.113.7'}), (1, {}), (2, {})):
+            for n, address in ((1, {'X-Forwarded-For': '203.0.113.7'}), (2, {'X-Forwarded-For': '203.0.113.7'}), (1, {}), (2, {})):
                 response.read1.side_effect = [b'{}', b'']
                 call(server, '/api/coach-run/cancel', headers={**address, 'Cookie': f'theme=dark; wsp_visitor={n:032x}'})
                 sent.append(upstream.request.call_args.kwargs['headers']['X-WSP-Visitor'])
@@ -327,8 +313,8 @@ class AdmissionTests(unittest.TestCase):
     def test_only_the_api_takes_large_bodies(self):
         self.assertEqual(body_limit('/resume-builder/anything'), 1024 * 1024)
         self.assertEqual(body_limit('/api/validate-backup'), 32 * 1024 * 1024)
-        with listener({'RENDER': 'true'}, EchoHandler) as server:
-            large = {'Content-Length': str(1024 * 1024 + 1), 'CF-Connecting-IP': '203.0.113.7'}
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
+            large = {'Content-Length': str(1024 * 1024 + 1), 'X-Forwarded-For': '203.0.113.7'}
             self.assertEqual(call(server, '/resume-builder/anything', headers=large)[0], 413)
             self.assertEqual(server.windows.get('upload-seconds'), None)  # Refused before the budget or the slot.
             self.assert_upload_slot_free(server)
@@ -337,7 +323,7 @@ class AdmissionTests(unittest.TestCase):
         """Sends a large body to /api/validate-backup a part every 0.1 s; the gateway's status line."""
         with socket.create_connection(('127.0.0.1', server.server_port), timeout=3) as slow:
             slow.sendall(b'POST /api/validate-backup HTTP/1.1\r\nHost: career.example\r\nOrigin: https://career.example\r\n'
-                         b'CF-Connecting-IP: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n'
+                         b'X-Forwarded-For: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n'
                          % (address.encode(), length or sum(map(len, parts))))
             try:
                 for part in parts:
@@ -349,9 +335,9 @@ class AdmissionTests(unittest.TestCase):
 
     def test_quick_large_uploads_fit_the_time_budget(self):
         body = b'{"backup":"' + b'x' * (1024 * 1024) + b'"}'
-        with listener({'RENDER': 'true'}, EchoHandler) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
             for _ in range(8):  # A DOCX with a photo goes with every render and check.
-                self.assertEqual(call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '203.0.113.7'})[0], 200)
+                self.assertEqual(call(server, '/api/validate-backup', body, {'X-Forwarded-For': '203.0.113.7'})[0], 200)
                 self.assert_upload_slot_free(server)
             charged = server.windows['upload-seconds']['203.0.113.7'][1]
             self.assertGreater(charged, 0)  # Each hold of the slot is charged, and quick ones cost next to nothing.
@@ -363,8 +349,8 @@ class AdmissionTests(unittest.TestCase):
                 time.sleep(.5)  # The Resume engine rendering while the slot is held.
                 self.respond(200, b'{"ok":true}')
         body = b'{"backup":"' + b'x' * (1024 * 1024) + b'"}'
-        one = {'CF-Connecting-IP': '203.0.113.7'}
-        with patch('server.UPLOAD_SECONDS', .25), listener({'RENDER': 'true'}, SlowEngine) as server:
+        one = {'X-Forwarded-For': '203.0.113.7'}
+        with patch('server.UPLOAD_SECONDS', .25), listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, SlowEngine) as server:
             self.assertEqual(call(server, '/api/validate-backup', body, one)[0], 200)  # A quick body, a slow upstream.
             self.assert_upload_slot_free(server)
             self.assertGreaterEqual(server.windows['upload-seconds']['203.0.113.7'][1], .5)
@@ -373,24 +359,24 @@ class AdmissionTests(unittest.TestCase):
     def test_an_address_that_held_the_slot_its_seconds_waits(self):
         body = b'{"backup":"' + b'x' * (2 * 1024 * 1024 - 14) + b'"}'
         refused = {'Content-Length': str(len(body))}  # Refused before the body is read, so only its length is declared.
-        with patch('server.UPLOAD_SECONDS', .25), listener({'RENDER': 'true'}, EchoHandler) as server:
+        with patch('server.UPLOAD_SECONDS', .25), listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
             # A complete upload whose body took longer than the budget to send.
             parts = [body[:1024], body[1024:2048], body[2048:3072], body[3072:]]
             self.assertIn(b' 200 ', self.slow_upload(server, '203.0.113.7', parts))
             self.assert_upload_slot_free(server)
-            self.assertEqual(call(server, '/api/validate-backup', headers={**refused, 'CF-Connecting-IP': '203.0.113.7'})[0], 429)
+            self.assertEqual(call(server, '/api/validate-backup', headers={**refused, 'X-Forwarded-For': '203.0.113.7'})[0], 429)
             # One that arrived too slowly is charged its hold the same.
             with patch('server.BODY_GRACE', .3), patch('server.BODY_RATE', 10 ** 9):
                 self.assertIn(b' 408 ', self.slow_upload(server, '203.0.113.9', [b' '] * 8, 2 * 1024 * 1024))
             self.assert_upload_slot_free(server)
-            self.assertEqual(call(server, '/api/validate-backup', headers={**refused, 'CF-Connecting-IP': '203.0.113.9'})[0], 429)
-            self.assertEqual(call(server, '/api/validate-backup', body, {'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            self.assertEqual(call(server, '/api/validate-backup', headers={**refused, 'X-Forwarded-For': '203.0.113.9'})[0], 429)
+            self.assertEqual(call(server, '/api/validate-backup', body, {'X-Forwarded-For': '203.0.113.8'})[0], 200)
             self.assert_upload_slot_free(server)
 
     def test_a_large_request_that_meets_a_busy_slot_spends_nothing(self):
         body = b'{"backup":"' + b'x' * (1024 * 1024) + b'"}'
-        one = {'CF-Connecting-IP': '203.0.113.7'}
-        with patch('server.UPLOAD_SECONDS', 1e-9), listener({'RENDER': 'true'}, EchoHandler) as server:
+        one = {'X-Forwarded-For': '203.0.113.7'}
+        with patch('server.UPLOAD_SECONDS', 1e-9), listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
             self.assertTrue(server.controls.upload_slot.acquire(blocking=False))
             try:  # A student retrying while someone else's upload runs.
                 for _ in range(6):
@@ -403,12 +389,12 @@ class AdmissionTests(unittest.TestCase):
 
     def test_one_address_cannot_lock_everyone_out_of_sign_in(self):
         password = 'synthetic-owner-password'
-        with listener({'RENDER': 'true', 'WSP_OWNER_PASSWORD': password}, EchoHandler) as server:
-            wrong, one = b'{"password":"wrong"}', {'CF-Connecting-IP': '203.0.113.7'}
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32', 'WSP_OWNER_PASSWORD': password}, EchoHandler) as server:
+            wrong, one = b'{"password":"wrong"}', {'X-Forwarded-For': '203.0.113.7'}
             statuses = [call(server, '/api/owner/sign-in', wrong, one)[0] for _ in range(100)]
             self.assertEqual(statuses, [401] * 5 + [429] * 95)  # The 6th try on is refused.
             right = json.dumps({'password': password}).encode()
-            self.assertEqual(call(server, '/api/owner/sign-in', right, {'CF-Connecting-IP': '203.0.113.8'})[0], 200)
+            self.assertEqual(call(server, '/api/owner/sign-in', right, {'X-Forwarded-For': '203.0.113.8'})[0], 200)
             self.assertEqual(call(server, '/api/owner/sign-in', right, one)[0], 429)
 
     def test_wrong_workspace_passwords_are_throttled_by_address(self):
@@ -417,7 +403,7 @@ class AdmissionTests(unittest.TestCase):
         def page(server, authorization=None, address='203.0.113.7', path='/', cookie=None, cookies=False):
             connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
             try:
-                connection.request('GET', path, headers={'Host': 'career.example', 'CF-Connecting-IP': address,
+                connection.request('GET', path, headers={'Host': 'career.example', 'X-Forwarded-For': address,
                                                          **({'Authorization': authorization} if authorization else {}),
                                                          **({'Cookie': cookie} if cookie else {})})
                 response = connection.getresponse()
@@ -425,7 +411,7 @@ class AdmissionTests(unittest.TestCase):
                 return '; '.join(value.partition(';')[0] for value in response.headers.get_all('Set-Cookie', [])) if cookies else response.status
             finally:
                 connection.close()
-        with listener({'RENDER': 'true'}) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}) as server:
             server.credentials = secret
             self.assertEqual(page(server, basic(secret)), 200)
             self.assertEqual(server.windows.get('workspace-login', {}), {})  # A right password leaves no record of its address.
@@ -433,7 +419,7 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(statuses, [401] * 30 + [429] * 2)  # The 31st wrong password on is refused.
             self.assertEqual(page(server, basic(secret)), 429)  # So is a right guess, until the 10 minutes pass.
             connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
-            connection.request('GET', '/', headers={'Host': 'career.example', 'CF-Connecting-IP': '203.0.113.7', 'Authorization': basic(secret)})
+            connection.request('GET', '/', headers={'Host': 'career.example', 'X-Forwarded-For': '203.0.113.7', 'Authorization': basic(secret)})
             refusal = connection.getresponse()
             self.assertEqual((refusal.getheader('Retry-After'), json.loads(refusal.read())['error']['code']), ('600', 'LOGIN_LOCKED'))
             connection.close()
@@ -445,7 +431,7 @@ class AdmissionTests(unittest.TestCase):
             server.windows['workspace-login'] = {key: (start - 601, count) for key, (start, count) in server.windows['workspace-login'].items()}
             self.assertEqual(page(server, basic(secret)), 200)
         # Only new sign-ins wait out a lock: a browser that signed in before it, from that address or any, carries on.
-        with listener({'RENDER': 'true'}) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}) as server:
             server.credentials = secret
             self.assertEqual(page(server, basic(b'test-user:wrong'), cookies=True), '')  # A wrong password earns no cookie.
             known = page(server, basic(secret), cookies=True)
@@ -456,24 +442,24 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(page(server, basic(secret), cookie=known), 200)
             self.assertEqual(page(server, basic(b'test-user:wrong'), cookie=known), 429)  # Still only with the right password.
             self.assertEqual(page(server, basic(secret), cookie='wsp_known=' + 'a' * 64), 429)  # Not one this gateway made.
-            with listener({'RENDER': 'true'}) as other:  # Nor one another process made (a restart ends them).
+            with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}) as other:  # Nor one another process made (a restart ends them).
                 other.credentials = secret
                 other.windows['workspace-login'] = {'203.0.113.7': (time.monotonic(), 31)}
                 self.assertEqual(page(other, basic(secret), cookie=known), 429)
         # The same wrong password again (a saved one that is out of date) tells a guesser nothing: it counts once.
-        with listener({'RENDER': 'true'}) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}) as server:
             server.credentials = secret
             self.assertEqual([page(server, basic(b'test-user:old')) for _ in range(40)], [401] * 40)
             self.assertEqual(page(server, basic(secret)), 200)
             self.assertEqual(server.windows['workspace-login']['203.0.113.7'][1], 1)
         # Tries sent at the same moment are counted one by one: never more than thirty answers.
-        with listener({'RENDER': 'true'}) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}) as server:
             server.credentials = secret
             with ThreadPoolExecutor(max_workers=16) as workers:
                 statuses = list(workers.map(lambda n: page(server, basic(b'test-user:wrong%d' % n)), range(64)))
             self.assertEqual((statuses.count(401), statuses.count(429)), (30, 34))
         # A flood of addresses with wrong passwords fills the table; someone new with the right one still gets in.
-        with listener({'RENDER': 'true'}) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}) as server:
             server.credentials = secret
             server.windows['workspace-login'] = {f'198.51.100.{n}': (time.monotonic(), 1) for n in range(20000)}
             self.assertEqual(page(server, basic(secret)), 200)
@@ -609,14 +595,14 @@ class AdmissionTests(unittest.TestCase):
 
     def test_one_address_cannot_spend_everyones_renders_or_anonymous_reports(self):
         from unittest.mock import Mock
-        one, two = {'CF-Connecting-IP': '203.0.113.7'}, {'CF-Connecting-IP': '203.0.113.8'}
+        one, two = {'X-Forwarded-For': '203.0.113.7'}, {'X-Forwarded-For': '203.0.113.8'}
         browser = lambda n: {'Cookie': f'wsp_visitor={n:032x}'}
-        with listener({'RENDER': 'true'}, EchoHandler) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
             statuses = [call(server, '/api/docs/pdf', b'{}', one)[0] for _ in range(600)]
             self.assertEqual((statuses.count(200), statuses[-1]), (60, 429))
             self.assertEqual(call(server, '/api/docs/pdf', b'{}', two)[0], 200)
         # Each browser has its own renders, and its address three browsers' worth between them.
-        with listener({'RENDER': 'true'}, EchoHandler) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
             statuses = [call(server, '/api/docs/pdf', b'{}', {**one, **browser(1)})[0] for _ in range(61)]
             self.assertEqual(statuses, [200] * 60 + [429])
             statuses = [call(server, '/api/docs/pdf', b'{}', {**one, **browser(100 + n)})[0] for n in range(125)]
@@ -625,7 +611,7 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(call(server, '/api/docs/pdf', b'{}', {**two, **browser(1)})[0], 429)  # Browser 1 stays spent elsewhere.
             self.assertEqual(call(server, '/api/docs/pdf', b'{}', {**two, **browser(2)})[0], 200)
         # A share the size of a class never lets one address take more than half of everyone's.
-        with listener({'RENDER': 'true', 'WSP_BROWSERS_PER_ADDRESS': '30'}, EchoHandler) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32', 'WSP_BROWSERS_PER_ADDRESS': '30'}, EchoHandler) as server:
             refresh = [call(server, '/api/jobs', b'{"refresh":true}', {**one, **browser(n)})[0] for n in range(40)]
             self.assertEqual(refresh, [200] * 30 + [429] * 10)
             self.assertEqual(call(server, '/api/jobs', b'{"refresh":true}', {**two, **browser(1)})[0], 200)
@@ -646,12 +632,12 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual([call(server, '/api/jobs', b'{"refresh":true}', browser(50 + n))[0] for n in range(3)], [429] * 3)
             self.assertEqual(len(server.windows['jobs-refresh-browser']), 11)  # Ten browsers, and everyone's.
         # A client without a cookie spends its address's share too.
-        with listener({'RENDER': 'true'}, EchoHandler) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
             statuses = [call(server, '/api/docs/pdf', b'{}', one)[0] for _ in range(61)]
             self.assertEqual(statuses, [200] * 60 + [429])
             statuses = [call(server, '/api/docs/pdf', b'{}', {**one, **browser(n)})[0] for n in range(125)]
             self.assertEqual(statuses, [200] * 120 + [429] * 5)
-        with listener({'RENDER': 'true'}, EchoHandler) as server:
+        with listener({'WSP_TRUSTED_PROXY_CIDRS': '127.0.0.1/32'}, EchoHandler) as server:
             server.store = Mock()
             server.store.add_report.return_value = ('accepted', 'synthetic-time')
             def report(n):
@@ -733,6 +719,8 @@ class AdmissionTests(unittest.TestCase):
             finally:
                 connection.close()
         with listener({'WSP_MAX_REQUESTS': '1'}, Waiting, origin='') as server, ThreadPoolExecutor(max_workers=1) as worker:
+            wait = server.slots.acquire  # The gateway waits a second for a slot; here a moment says the same.
+            server.slots.acquire = lambda timeout=None: wait(timeout=.05)
             idle = [socket.create_connection(('127.0.0.1', server.server_port)) for _ in range(3)]
             try:
                 self.assertEqual(get(server, '/assets/not-a-deployed-chunk.js')[0], 404)  # Idle sockets hold no slot.
@@ -900,7 +888,7 @@ class AdmissionTests(unittest.TestCase):
         # arrives during the drain must be refused now, not held in the listen backlog until the drain ends.
         class Slow(BaseHTTPRequestHandler):
             def do_GET(self):
-                time.sleep(1.5)
+                time.sleep(1)
                 self.send_response(200)
                 self.send_header('Content-Length', '2')
                 self.end_headers()
@@ -908,7 +896,7 @@ class AdmissionTests(unittest.TestCase):
             def log_message(self, *_):
                 pass
         upstream = ThreadingHTTPServer(('127.0.0.1', 0), Slow)
-        Thread(target=upstream.serve_forever, daemon=True).start()
+        Thread(target=upstream.serve_forever, args=(.01,), daemon=True).start()
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', 0))
             port = probe.getsockname()[1]
