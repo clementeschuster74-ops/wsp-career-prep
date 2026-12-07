@@ -84,7 +84,7 @@ colors and words.
 - The bundled catalog, exported from `src/data/` at build time: 2,104 questions, 107 lessons,
   per-role tiers and concepts.
 - The website itself, which is the spec, and its reference screenshots at 375 px and Laptop L,
-  light and dark (`web-reference/`, removed from main on 2026-12-07; still in Git at commit `b07ac88`).
+  light and dark (`web-reference/`, removed from main on 2026-12-07; still in Git at commit `46ba9d5b`).
 - No real users, testimonials, outcome data or pass rates exist. Never claim interview readiness
   or invent metrics.
 

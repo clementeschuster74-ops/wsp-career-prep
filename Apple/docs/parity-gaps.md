@@ -3,8 +3,8 @@
 The React app as served on port 5241 (`home-v20`, 7b704d94 plus its uncommitted Home edits) is the
 reference. iPhone is compared against the web at 375×812. Web shots: `web-reference-2026-11-21/`.
 Native shots before any change: `native-shots-2026-11-21/before/` (same file names).
-Both folders were removed from main on 2026-12-07 and are still in Git at commit `b07ac88`
-(`git show b07ac88:<path>`, or `git checkout b07ac88 -- web-reference-2026-11-21` for a set).
+Both folders were removed from main on 2026-12-07 and are still in Git at commit `46ba9d5b`
+(`git show 46ba9d5b:<path>`, or `git checkout 46ba9d5b -- web-reference-2026-11-21` for a set).
 Ranked by how visible the difference is. "Keep" marks a native adaptation that stays.
 
 ## Home (iPhone), first
