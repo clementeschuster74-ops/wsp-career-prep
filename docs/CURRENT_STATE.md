@@ -435,7 +435,7 @@ dictation were removed; Gemini live voice before them.
   reply as written), and returns only the session ID and SDP answer. The key never reaches the
   browser. Locally the gateway gets `OPENAI_API_KEY` from the environment, else the project's `.env`
   (`resume-builder/launch.py:88-99`); only the `.env` value is gateway-only, a key set in the
-  environment reaches every local child; on Render it is a service environment variable.
+  environment reaches every local child.
 - **Delegation in a study session, mock interview or the Resume Coach**: the engine takes what the
   candidate said since the last turn and runs the screen's own typed turn with it (`/api/session`,
   `/api/interview` or the Resume Coach's message, which can propose resume edits), so spoken and
@@ -783,8 +783,11 @@ the ignored `.workspace-runtime/`.
   Outside the image, `check-packaged.mjs` takes `RESUME_PYTHON` and `RESUME_TEST_NODE_MODULES`
   (`runtime/resume/check-packaged.mjs:19-23`).
   `scripts/package-runtime.mjs` is not run in the image; `runtime/` is its committed output. V
+  Two generated parts are built, not tracked: the SuperDoc engine and the Coach's question file
+  (`scripts/build-embedded.mjs`, run by the Dockerfile, the launcher and the gate; each must match
+  the hash its manifest pins). V
 - **Start**: `CMD python scripts/start-workspace.py` on port 10000 (`Dockerfile:41-42`). The
-  supervisor exits 1 without `WSP_PUBLIC_ORIGIN` or `RENDER_EXTERNAL_URL`, and refuses any
+  supervisor exits 1 without `WSP_PUBLIC_ORIGIN`, and refuses any
   `*_API_KEY` without a login or `WORKSPACE_PUBLIC_ACCESS=true`
   (`scripts/start-workspace.py:18-28`). It starts the gateway first
   (`scripts/start-workspace.py:108-113`), then the Resume engine (18895), Coach (4194, 64 MiB
@@ -797,10 +800,9 @@ the ignored `.workspace-runtime/`.
   calls wait up to `WSP_READY_TIMEOUT` for their child (`resume-builder/server.py:289-291`). V
 - **`GET /version`** is proxied to the Interview API (`resume-builder/server.py:660-661`,
   `server/http.ts:74`) and returns `{sha, builtAt}`. Both are baked in when the API is built
-  (`scripts/build-api.mjs:3-20`): the SHA from `RENDER_GIT_COMMIT` or `git rev-parse HEAD`, else the
-  runtime `RENDER_GIT_COMMIT`, else `development` (`server/http.ts:26-30`). V The image excludes
-  `.git` (`.dockerignore:1`) and declares no build `ARG`, so on Render the SHA probably comes from
-  the runtime `RENDER_GIT_COMMIT`. R
+  (`scripts/build-api.mjs`): the SHA from `git rev-parse HEAD`, else `development`
+  (`server/http.ts`, `version`). V The image excludes `.git` (`.dockerignore:1`) and declares no
+  build `ARG`, so an image built from the Dockerfile reports `development`. V
 - **Shutdown**: on SIGTERM the gateway stops admitting and drains for `WSP_DRAIN_TIMEOUT`
   (`resume-builder/server.py:293-303`); hosted, new connections get 503 while it drains
   (`resume-builder/server.py:245-275`), and `server.py`'s own entry point (the local launcher)
@@ -823,11 +825,9 @@ the ignored `.workspace-runtime/`.
    (`resume-builder/server.py:128`, `resume-builder/server.py:200-202`,
    `resume-builder/server.py:215-221`). V
 5. **Restart needed**: the gateway reads its limits once, when it starts
-   (`resume-builder/server.py:229-234`), so any environment change needs a restart. V On Render,
-   saving an environment change restarts or redeploys the service. R An out-of-range or non-integer
-   limit makes startup fail with "Workspace startup failed" and exit 1
-   (`resume-builder/server.py:165-172`, `scripts/start-workspace.py:132-134`). V Whether Render
-   then keeps the previous deploy serving is not known. R
+   (`resume-builder/server.py:229-234`), so any environment change needs a restart. V An
+   out-of-range or non-integer limit makes startup fail with "Workspace startup failed" and exit 1
+   (`resume-builder/server.py:165-172`, `scripts/start-workspace.py:132-134`). V
 
 ### Environment variables
 
@@ -849,7 +849,7 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `AI_MAX_INFLIGHT`                                             | `server/request.ts:82-83`                                                                                                                                                                                                                                                                      | 8                                                                                        | Node API AI calls at once; read per request                                                                                                                                                                                                                      | no                                  |
 | `WSP_INTERNAL_AI_TOKEN`                                       | `resume-builder/server.py:184`; `runtime/resume/job_web_search.py:138`                                                                                                                                                                                                                         | random per start (`scripts/start-workspace.py:99`)                                       | Authenticates the Resume engine's background admission (`resume-builder/server.py:367-388`)                                                                                                                                                                      | yes                                 |
 | `WSP_INTERNAL_GATEWAY_ORIGIN`                                 | `runtime/resume/job_web_search.py:139`                                                                                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:118`)                                 | Where background admission is requested                                                                                                                                                                                                                          | no                                  |
-| `WSP_PUBLIC_ORIGIN`, `RENDER_EXTERNAL_URL`                    | `scripts/start-workspace.py:19`; `resume-builder/server.py:721`                                                                                                                                                                                                                                | none; required hosted                                                                    | Canonical HTTPS origin; when set, hosted limits apply (`resume-builder/server.py:655`)                                                                                                                                                                           | no                                  |
+| `WSP_PUBLIC_ORIGIN`                                           | `scripts/start-workspace.py:19`; `resume-builder/server.py:721`                                                                                                                                                                                                                                | none; required hosted                                                                    | Canonical HTTPS origin; when set, hosted limits apply (`resume-builder/server.py:655`)                                                                                                                                                                           | no                                  |
 | `WORKSPACE_PUBLIC_ACCESS`                                     | `resume-builder/server.py:91`; `scripts/start-workspace.py:23`                                                                                                                                                                                                                                 | unset                                                                                    | `true` turns off the login                                                                                                                                                                                                                                       | no                                  |
 | `WORKSPACE_USERNAME`, `WORKSPACE_PASSWORD`                    | `resume-builder/server.py:88`                                                                                                                                                                                                                                                                  | empty                                                                                    | Optional Basic login, constant-time compare (`resume-builder/server.py:451`); removed from children                                                                                                                                                              | password: yes                       |
 | `PORT`                                                        | `scripts/start-workspace.py:25`; `resume-builder/server.py:715`; `scripts/serve-api.mjs:6`; `runtime/resume/deployment.py:7`                                                                                                                                                                   | 10000 hosted, 18897 local gateway, 18896 API                                             | Listener port                                                                                                                                                                                                                                                    | no                                  |
@@ -862,7 +862,6 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `WSP_QUESTION_REPORTS_UPSTREAM`                               | `runtime/coach/scripts/serve-dist.mjs:118`, only for the Coach run on its own: the workspace gateway keeps reports itself                                                                                                                                                                      | unset: reports get 503 (`runtime/coach/scripts/serve-dist.mjs:271-275`)                  | HTTPS `.../functions/v1/question-reports` URL                                                                                                                                                                                                                    | treat as private                    |
 | `DATABASE_URL`                                                | `resume-builder/server.py:140` (`owner_store`)                                                                                                                                                                                                                                                 | locally a SQLite file, `.private/workspace.db`; hosted, unset: reports and usage get 503 | a Postgres URL (Render: the database's Internal Database URL)                                                                                                                                                                                                    | secret: holds the database password |
 | `WSP_OWNER_PASSWORD`                                          | `resume-builder/server.py` (`signed_in`, `sign_in`)                                                                                                                                                                                                                                            | empty: the command center is open locally, closed hosted                                 | 15+ characters; the command center sign-in                                                                                                                                                                                                                       | secret                              |
-| `RENDER_GIT_COMMIT`                                           | `scripts/build-api.mjs:3`; `server/http.ts:26`                                                                                                                                                                                                                                                 | none                                                                                     | `/version` SHA                                                                                                                                                                                                                                                   | no                                  |
 | `RENDER`                                                      | `runtime/resume/deployment.py:17`; `runtime/resume/job_web_search.py:140`                                                                                                                                                                                                                      | unset                                                                                    | Resume engine treats the process as hosted                                                                                                                                                                                                                       | no                                  |
 | `RESUME_APP_PORT`, `RESUME_BIND_HOST`, `RESUME_PUBLIC_ORIGIN` | `runtime/resume/deployment.py:7`; `runtime/resume/deployment.py:29`; `runtime/resume/deployment.py:14`                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:117`)                                 | Resume engine listener                                                                                                                                                                                                                                           | no                                  |
 | `VITE_HIDE_DEMO` (build time)                                 | `src/components/sidebar/DemoMenu.tsx:10`                                                                                                                                                                                                                                                       | unset: the demo menu shows                                                               | Not set by the `Dockerfile` (see U8)                                                                                                                                                                                                                             | no                                  |
@@ -1002,11 +1001,10 @@ cap, and where, is R:
   (`resume-builder/server.py:192`, `resume-builder/server.py:215-217`). V
 - **Per instance.** Each instance keeps its own counters, so more instances multiply the limits.
   One instance is assumed. R
-- **Per visitor on Render.** On Render (`RENDER=true`) the client address is Cloudflare's
-  `CF-Connecting-IP`; `X-Forwarded-For` is not trusted there because Render appends to what the
-  visitor sent. Each address also gets `AI_IP_DAILY_UNITS` (300) of the daily budget,
+- **Per visitor behind a proxy.** The client address is taken from `X-Forwarded-For` only past
+  the proxies named in `WSP_TRUSTED_PROXY_CIDRS`. Each address also gets `AI_IP_DAILY_UNITS` (300) of the daily budget,
   `WSP_MAX_REQUESTS_PER_CLIENT` (6) request slots, and per-address caps on usage events,
-  reports and document renders. Without that header everyone shares the proxy's address and only
+  reports and document renders. Without a named proxy everyone shares the proxy's address and only
   the overall caps apply (`resume-builder/server.py`, `client_ip`/`client_key`). R
 - **Per browser.** Students often share one address (a campus network, or a host's proxy), so
   where the workspace is hosted the app page gives each browser a random cookie, `wsp_visitor`,
@@ -1062,7 +1060,7 @@ labels; the visitor row keeps the name the student gave, their role and device c
 is stored. See Owner data (`DATABASE_URL`).
 
 Server logs: one JSON line per API request (id, route, status, ms, provider), never bodies,
-queries or documents (`resume-builder/server.py:414-422`). Render's log retention: R.
+queries or documents (`resume-builder/server.py:414-422`).
 
 ### Compliance register (not legal advice)
 
