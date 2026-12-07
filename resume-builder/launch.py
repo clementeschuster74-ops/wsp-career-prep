@@ -57,6 +57,15 @@ def prepare_resume():
     ], RESUME)
 
 
+def build_embedded():
+    """The SuperDoc engine and the Coach's question file are built, not tracked (scripts/build-embedded.mjs)."""
+    if not (RESUME / 'node_modules').is_dir():  # 18895 was someone else's engine: ours was never installed
+        prepare_resume()
+    subprocess.run([tool('node'), 'scripts/build-embedded.mjs'], cwd=ROOT.parent, check=True,
+                   env=dict(os.environ, WSP_RESUME_SOURCE=str(RESUME)))
+    copytree(ROOT / 'app/assets/superdoc/engine', RESUME / 'assets/superdoc/engine', dirs_exist_ok=True)
+
+
 def coach_environment(environment):
     result = dict(environment)
     result.pop('OPENAI_API_KEY', None)  # The gateway alone holds the voice key.
@@ -165,6 +174,7 @@ if __name__ == '__main__':
         node = tool('node')
         if not healthy(18895, '/api/bootstrap', 'canonicalResume'):
             prepare_resume()
+        build_embedded()
         start_if_missing(18895, '/api/bootstrap', 'canonicalResume', [str(PYTHON), 'server.py'], RESUME,
                          resume_environment(keyed))
         # The Coach runs from its packaged page; the built one fills it in when it's missing

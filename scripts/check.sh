@@ -17,6 +17,9 @@ node_modules/.bin/vitest run --maxWorkers=1
 npm run build # includes the bundle budget
 npm run build:api
 npm run build:single # the Dockerfile builds it too
+# The SuperDoc engine and the Coach's question file are built, not tracked: each must come out with
+# the hash its manifest pins.
+node scripts/build-embedded.mjs
 # Runtime manifest hashes match the packaged files.
 node -e "const {createHash} = require('node:crypto'), {readFileSync} = require('node:fs');
 const stale = require('./runtime/manifest.json').files.filter((f) => createHash('sha256').update(readFileSync('runtime/' + f.path)).digest('hex') !== f.packagedSha256);
