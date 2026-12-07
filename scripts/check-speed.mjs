@@ -28,8 +28,16 @@ const root = path.resolve(import.meta.dirname, '..')
 const resume = path.resolve(process.argv[2] ?? '')
 const temp = mkdtempSync(path.join(tmpdir(), 'wsp-speed-'))
 const [gateway, engine, coach, api] = [28910, 28911, 28912, 28913]
-// Children get this environment only, never inherited provider keys.
-const environment = { PATH: process.env.PATH, HOME: process.env.HOME }
+// Children get this environment only, never inherited provider keys. The browser's folder goes
+// with it: without it the Resume engine cannot find Chromium where one is installed outside HOME,
+// and every /api/bootstrap pays for a failed look.
+const environment = {
+  PATH: process.env.PATH,
+  HOME: process.env.HOME,
+  ...(process.env.PLAYWRIGHT_BROWSERS_PATH && {
+    PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
+  }),
+}
 
 // The Applications feed, as if every board had just been read: no board is fetched.
 const sources = JSON.parse(readFileSync(path.join(root, 'resume-builder/tracker_sources.json')))
@@ -167,12 +175,7 @@ try {
     path.join(root, '.workspace-runtime/resume'),
   ].find((source) => source && existsSync(path.join(source, 'node_modules/playwright/index.mjs')))
   if (status === 0 && playwright) {
-    const browser = {
-      WSP_RESUME_SOURCE: playwright,
-      ...(process.env.PLAYWRIGHT_BROWSERS_PATH && {
-        PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
-      }),
-    }
+    const browser = { WSP_RESUME_SOURCE: playwright }
     status =
       (await run('scripts/measure-load.mjs', ['--check'], browser)) ||
       (await run('scripts/bench-modules.mjs', ['--check'], browser)) ||
