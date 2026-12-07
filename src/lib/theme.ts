@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { reducedMotion } from './motion'
 
-export type Theme = 'light' | 'dark'
+type Theme = 'light' | 'dark'
 
 // The theme lives as a `dark` class on <html> (set before first paint by the script in
 // index.html) and in localStorage, so it survives reloads.

@@ -79,7 +79,7 @@ const resultFor = (x: Question, a: Attempt, conceptId: string): PointResult | nu
   return a.helped ? 'missed' : (a.points[i] ?? null)
 }
 
-export type Evidence = { question: Question; at: number; result: PointResult; helped: boolean }
+type Evidence = { question: Question; at: number; result: PointResult; helped: boolean }
 
 // A concept is weak when it fell short in two or more different questions (one miss is just that
 // answer, a question to practice), or when they needed it taught. Two hits in a row clear it, which
@@ -158,7 +158,7 @@ export type WeakConcept = {
   // The concept's questions, for practice: the ones it was missed in first.
   questions: Question[]
 }
-export type PracticeQuestion = {
+type PracticeQuestion = {
   question: Question
   source: 'drill' | 'you'
   at: number

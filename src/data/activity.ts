@@ -68,8 +68,8 @@ export function practiceDays(p: Progress, byDay = activityByDay(p)) {
 // FREEZE_MAX held), and a missed day spends one, so the run carries on over it (that day adds
 // nothing to it). All of it is worked out from the practice days, so nothing more is saved and
 // every place that shows a streak agrees. `freeze` false counts plain runs (the daily puzzle).
-export const FREEZE_EVERY = 7
-export const FREEZE_MAX = 2
+const FREEZE_EVERY = 7
+const FREEZE_MAX = 2
 // The streak's fire builds with the run: stage 1, an ember, from the first day, then one stage up
 // every ten days in a row until the eleventh at a hundred; 0 with no run. Home draws them.
 export const flameStage = (run: number) => (run < 1 ? 0 : Math.min(1 + Math.floor(run / 10), 11))

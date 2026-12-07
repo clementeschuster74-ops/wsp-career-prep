@@ -222,4 +222,3 @@ export function learnerModel(role: Role, progress: Progress, goals: Goals, now =
   }
   return model
 }
-export type LearnerModel = ReturnType<typeof learnerModel>

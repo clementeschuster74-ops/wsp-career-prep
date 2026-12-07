@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 // skipped the question (so the welcome screen asks just once). The welcome screen greets them
 // with it, and usage batches carry it to Wall Street Prep's owner page (lib/analytics), as the
 // name step tells them.
-export type Learner = { name: string; declined: boolean }
+type Learner = { name: string; declined: boolean }
 
 const KEY = 'learner'
 const listeners = new Set<() => void>()

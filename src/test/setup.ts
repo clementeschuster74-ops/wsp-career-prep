@@ -10,7 +10,7 @@ globalThis.ResizeObserver ??= class {
 }
 window.scrollTo = () => {}
 Element.prototype.scrollIntoView = () => {}
-// jsdom has no top layer. Real modality/focus is exercised by check-modal-focus.mjs.
+// jsdom has no top layer, so a dialog here is only open or closed.
 HTMLDialogElement.prototype.showModal ??= function () {
   this.open = true
 }

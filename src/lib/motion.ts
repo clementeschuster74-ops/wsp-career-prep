@@ -93,29 +93,3 @@ export function useIndicator<T extends HTMLElement>(key: unknown, selector = SEL
     [selector],
   )
 }
-
-// Eases a box's height when its content is swapped (`key` changes), from the height it had to the
-// new content's, and fades the new content in. Instant where motion is reduced.
-export function useHeightShift<T extends HTMLElement>(key: unknown) {
-  const ref = useRef<T>(null)
-  const height = useRef(0)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const observer = new ResizeObserver(() => (height.current = el.offsetHeight))
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-  useLayoutEffect(() => {
-    const el = ref.current
-    const from = height.current
-    if (!el?.animate || !from || reducedMotion()) return
-    for (const a of el.getAnimations()) a.cancel()
-    const to = el.offsetHeight
-    if (to === from) return
-    const frame = (h: number) => ({ height: `${h}px`, overflow: 'clip' })
-    play(el, [frame(from), frame(to)], 'disclosure')
-    play(el, [{ opacity: 0 }, { opacity: 1 }])
-  }, [key])
-  return ref
-}

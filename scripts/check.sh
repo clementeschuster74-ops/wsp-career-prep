@@ -33,6 +33,9 @@ node scripts/check-bundle.mjs # the bundle budget
 [[ $stage == web ]] && exit 0
 
 npm run build:api
+# The SuperDoc engine and the Coach's question file are built, not tracked: each must come out with
+# the hash its manifest pins. The engine comes from the Resume runtime's packages (WSP_RESUME_SOURCE).
+node scripts/build-embedded.mjs
 # Assemble the Resume runtime as the Dockerfile does, in a throwaway folder so the checkout stays
 # clean.
 resume=$(mktemp -d)

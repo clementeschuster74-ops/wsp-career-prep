@@ -72,7 +72,7 @@ export function shuffle<T>(items: T[], seed: number) {
 
 // ---- Group It
 export type Group = { label: string; words: string[]; why: string }
-export type GroupItPuzzle = { groups: Group[] }
+type GroupItPuzzle = { groups: Group[] }
 // Five puzzles for now, so they loop every five days; about 365 are needed for a year (upstream's
 // plan for the content is in the merge plan, M7).
 const PUZZLES = groupItPuzzles as GroupItPuzzle[]

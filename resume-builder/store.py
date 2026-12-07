@@ -194,7 +194,7 @@ def connect(url):
         return lambda sql, params: db.execute(sql, params).fetchall(), db.close
     import pg8000.native  # Only hosted; the local launcher's Python needn't have it.
     parts = urlsplit(url)
-    # Render's internal host (no dots) and this computer talk in the clear; anything else needs TLS.
+    # A private-network host (no dots) and this computer talk in the clear; anything else needs TLS.
     local = '.' not in (parts.hostname or '') or parts.hostname in {'localhost', '127.0.0.1'} or 'sslmode=disable' in parts.query
     db = pg8000.native.Connection(unquote(parts.username or ''), host=parts.hostname, port=parts.port or 5432,
                                   database=parts.path.lstrip('/') or None, password=unquote(parts.password or '') or None,

@@ -11,7 +11,6 @@
 !server/
 !server/**
 !api/
-!api/**
 !scripts/
 !scripts/**
 !runtime/

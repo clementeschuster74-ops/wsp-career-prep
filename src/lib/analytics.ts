@@ -11,7 +11,7 @@ import { currentRole, setRole } from '@/lib/role'
 // command center, or holding the owner key), so the owner's checks never count as a student's.
 // The reply can carry the owner's change to the student's name or role, which this browser takes.
 
-export type UsageEvent = {
+type UsageEvent = {
   name: 'view' | 'reveal' | 'mark' | 'drill' | 'concept' | 'ai' | 'session' | 'mock'
   page?: string
   target?: string

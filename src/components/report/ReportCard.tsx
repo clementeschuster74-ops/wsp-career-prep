@@ -7,7 +7,7 @@ import { ALL, topicAction } from '@/data/nextStep'
 import { useProgress } from '@/data/progress'
 import { questionsUrl } from '@/lib/routes'
 import { Bar, Panel } from './Dashboard'
-import { LEVELS, type TopicGrade } from '@/data/readiness'
+import type { TopicGrade } from '@/data/readiness'
 import { bandLabel, bandOf } from '@/data/questionMeta'
 import { ScoreDot, Tooltip } from '@/components/questions/MetaIcons'
 import { navigateFromHome } from '@/lib/router'
@@ -286,46 +286,5 @@ export function HowItWorks({ role }: { role: Role }) {
           rootRef.current!.closest('.app-shell') ?? document.body,
         )}
     </div>
-  )
-}
-
-// The four levels in a row, the current one marked and filled as far as they've come toward the
-// next.
-export function Ladder({
-  index,
-  progress,
-  className,
-}: {
-  index: number
-  progress: number
-  className?: string
-}) {
-  return (
-    <ol aria-label="Levels" className={cn('grid grid-cols-4 gap-1.5', className)}>
-      {LEVELS.map((l, i) => (
-        <li key={l} aria-current={i === index ? 'step' : undefined}>
-          <span className="block h-1.5 overflow-hidden rounded-full bg-ink/10">
-            {/* Filled one rung after another */}
-            <span
-              className="meter-fill block h-full rounded-full bg-progress"
-              style={
-                {
-                  '--i': i,
-                  width: `${i < index ? 100 : i === index ? Math.max(4, Math.round(progress * 100)) : 0}%`,
-                } as React.CSSProperties
-              }
-            />
-          </span>
-          <span
-            className={cn(
-              'mt-1.5 block text-[11.5px]',
-              i === index ? 'font-medium text-ink-strong' : 'text-muted',
-            )}
-          >
-            {l}
-          </span>
-        </li>
-      ))}
-    </ol>
   )
 }

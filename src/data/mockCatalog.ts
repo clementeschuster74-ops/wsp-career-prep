@@ -7,7 +7,7 @@ import type { MockSetup } from './mock'
 // questions from the Question Bank's topics underneath. The first few are the headline set; the
 // rest sit under "More interviews".
 
-export type CatalogInterview = {
+type CatalogInterview = {
   id: string
   title: string
   // How long it runs, as the card shows it ("25–30 min").

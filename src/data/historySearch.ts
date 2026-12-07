@@ -23,7 +23,7 @@ const LESSONS = CHAPTERS.flatMap((chapter) =>
 export const chapterOf = (lessonId: string) =>
   LESSONS.find((l) => l.lesson.id === lessonId)?.chapter
 
-export type HistoryItem = { id: string; title: string; status: LessonStatus; at: number }
+type HistoryItem = { id: string; title: string; status: LessonStatus; at: number }
 const newest = (a: { at: number }, b: { at: number }) => b.at - a.at
 
 // Study sessions the student has started, by when they last studied them (a concept checked or a
@@ -45,13 +45,13 @@ export const mockHistory = (p: Progress): HistoryItem[] =>
     at: m.updatedAt,
   }))
 
-export type ConversationHit = {
+type ConversationHit = {
   conversation: Conversation
   // The message the match is in, and the text around it, split so the match can be highlighted.
   at: number
   snippet: [before: string, match: string, after: string]
 }
-export type SessionHit = {
+type SessionHit = {
   lesson: Lesson
   chapter: Chapter
   titleMatch: boolean
@@ -115,7 +115,7 @@ export function searchHistory(
 }
 
 // Mock interviews whose transcripts match, most recent first, each with a snippet.
-export type MockHit = {
+type MockHit = {
   mock: MockInterview
   round: number
   at: number
