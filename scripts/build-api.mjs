@@ -1,15 +1,13 @@
 import { build } from 'vite'
 import { execFileSync } from 'node:child_process'
-let sha = process.env.RENDER_GIT_COMMIT || ''
-if (!sha) {
-  try {
-    sha = execFileSync('git', ['rev-parse', 'HEAD'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim()
-  } catch {
-    /* Source archives may omit Git metadata. */
-  }
+let sha = ''
+try {
+  sha = execFileSync('git', ['rev-parse', 'HEAD'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim()
+} catch {
+  /* Source archives may omit Git metadata. */
 }
 await build({
   configFile: false,

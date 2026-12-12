@@ -16,10 +16,10 @@ from server import credentials, public_origin, Handler, WorkspaceHTTPServer
 
 
 def configuration(environment):
-    origin = public_origin(environment.get('WSP_PUBLIC_ORIGIN') or environment.get('RENDER_EXTERNAL_URL', ''))
+    origin = public_origin(environment.get('WSP_PUBLIC_ORIGIN', ''))
     auth = credentials(environment)
     if not origin:
-        raise ValueError('Set WSP_PUBLIC_ORIGIN or RENDER_EXTERNAL_URL to the hosted HTTPS origin.')
+        raise ValueError('Set WSP_PUBLIC_ORIGIN to the hosted HTTPS origin.')
     if not auth and environment.get('WORKSPACE_PUBLIC_ACCESS') != 'true' and any(value for name, value in environment.items() if name.endswith('_API_KEY')):
         raise ValueError('Provider credentials require workspace login or explicit WORKSPACE_PUBLIC_ACCESS=true before hosting.')
     # The login's wrong-password limit counts by address, and behind a proxy that isn't named there is none,
