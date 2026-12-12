@@ -16,7 +16,7 @@ dist-ssr
 dist-api/
 # Brotli copies of the built text files (`node scripts/brotli-copies.mjs`), read by the gateway.
 .brotli/
-# The Coach's page without its embedded fonts and images, and those files (`node scripts/split-coach.mjs`).
+# The Coach's page without its script and embedded fonts and images, and those files (`node scripts/split-coach.mjs`).
 .coach/
 *.local
 __pycache__/

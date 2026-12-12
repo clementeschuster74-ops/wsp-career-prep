@@ -52,7 +52,7 @@ MAIN_CSP = "default-src 'self'; script-src 'self' 'sha256-HitUpkXFGh7db5sigltFwM
 # Content-hashed bundles (Vite's /assets/name-<hash>.js, SuperDoc's chunks) never change under a name;
 # images and fonts may be a day old; code and HTML revalidate on every load, so a deploy is never mixed.
 HASHED_ASSET = re.compile(r'/(?:assets|resume-builder/assets/superdoc)/(?:.*/)?[^/]*-[\w-]{8}\.(?:js|css|woff2)'
-                          r'|/coach/files/[0-9a-f]{16}\.(?:woff2|png)')
+                          r'|/coach/files/[0-9a-f]{16}\.(?:woff2|png|js)')
 STATIC_CACHE = 'private, max-age=86400'
 
 
@@ -85,8 +85,24 @@ def question_data_link(target):
 # Content-Length, so never the Coach's event stream), not already encoded, and 1 KiB to 1 MiB: at
 # most WSP_MAX_REQUESTS of them are held at once. The owner's data is never gzipped: it sets one
 # student's words beside other students' details, and a compressed size can leak what they share.
-GZIP_TYPES = ('application/json', 'text/')
+# The Resume engine's fonts are TrueType, which shrinks by a third (WOFF2 would not): the three
+# faces of a resume's font are 0.5 MB of a first visit's download. A font is fixed for the process
+# and a request for one is not held back per visitor, so each is compressed once and kept by the
+# hash of its bytes (the engine serves at most four faces of six fonts).
+GZIP_TYPES = ('application/json', 'text/', 'font/ttf')
 GZIP_MIN, GZIP_MAX = 1024, 1024 * 1024
+FONT_GZIP = {}
+
+
+def gzipped(body, font):
+    if not font:
+        return gzip.compress(body, 6, mtime=0)
+    key = sha256(body).digest()
+    if key not in FONT_GZIP:
+        if len(FONT_GZIP) >= 32:  # Never more than the engine can serve.
+            FONT_GZIP.clear()
+        FONT_GZIP[key] = gzip.compress(body, 6, mtime=0)
+    return FONT_GZIP[key]
 
 
 def accepts_gzip(header, coding='gzip'):
@@ -176,11 +192,11 @@ def gzip_copy(source):
 # changed. Where the step never ran (a local workspace), every file goes as before.
 #
 # The Coach's page is made the same way (scripts/split-coach.mjs): `.coach/<its SHA-256>.html` is that
-# page without the fonts and images its stylesheet embeds, which are beside it and served at
-# /coach/files/. It goes in the page's place, and has a Brotli copy of its own.
+# page without its own script and the fonts and images its stylesheet embeds, which are beside it
+# and served at /coach/files/. It goes in the page's place, and has a Brotli copy of its own.
 BROTLI_DIR = PROJECT / '.brotli'
 COACH_FILES = PROJECT / '.coach'
-COACH_FILE = re.compile(r'files/([0-9a-f]{16}\.(?:woff2|png))')
+COACH_FILE = re.compile(r'files/([0-9a-f]{16}\.(?:woff2|png|js))')
 BUILT_NAMES = {}  # A file as (path, modified, changed, size): its SHA-256, hashed once.
 
 
@@ -203,6 +219,84 @@ def built_copy(source, folder, suffix):
         return (folder / (name + suffix)).open('rb')
     except OSError:
         return None
+
+
+# The Resume Builder asks for what it starts with one thing after another: its page for startup.mjs,
+# that for app.js, that for fifteen modules, those for eight more files, and then for its first data,
+# each a round trip even when the browser already has the file (code revalidates). The page's reply
+# names them all, so the browser asks at once: every file startup.mjs reaches, and /api/bootstrap,
+# which app.js fetches first (the same request, so the browser hands it that answer). Only what a
+# module imports at its top is followed, and startup.mjs's own import(): what the app loads later
+# (the 433 KB rich text) stays for later. A wrong or missing name only changes when a file downloads.
+RESUME_IMPORT = re.compile(rb"""^[ \t]*(?:import|export)\b[^;'"()]*?["']\./([\w.-]+\.(?:m?js|json))["']""", re.M)
+RESUME_START = re.compile(rb"""\bimport\s*\(\s*["']\./([\w.-]+\.m?js)["']""")
+RESUME_IMPORTS = {}  # A module as (name, modified, size): the files it imports.
+
+
+def resume_start_links():
+    names, links = ['startup.mjs'], []
+    for name in names:  # Grows as it is read.
+        try:
+            path = ROOT / 'app' / name
+            stat = path.stat()
+            key = (name, stat.st_mtime_ns, stat.st_size)
+            imports = RESUME_IMPORTS.get(key)
+            if imports is None:
+                if len(RESUME_IMPORTS) > 512:  # A workspace left running through many builds.
+                    RESUME_IMPORTS.clear()
+                text = b'' if name.endswith('.json') else path.read_bytes()
+                found = RESUME_IMPORT.findall(text) + (RESUME_START.findall(text) if name == names[0] else [])
+                imports = RESUME_IMPORTS[key] = [module.decode() for module in found]
+        except OSError:
+            continue
+        if name != names[0]:  # The page names startup.mjs itself.
+            links.append(f'<{name}>; rel=modulepreload' + ('; as=json' if name.endswith('.json') else ''))
+        for module in imports:
+            if module not in names:
+                names.append(module)
+    return ', '.join(links + ['</api/bootstrap>; rel=preload; as=fetch; crossorigin'])
+
+
+# Code revalidates, so the Resume Builder opened with every file already in the browser still asked
+# about some thirty of them, six at a time: five rounds of round trips before it could start. Its page
+# is now answered at an address that names what all its files hold, /resume-builder/v/<version>/, and
+# a browser keeps what it fetches under that address for a year without asking again; everything the
+# page loads is relative to it. The plain address redirects there, and so does the page of a version
+# that has passed, so no page mixes two builds; the page itself is asked about every time, which is the
+# one round trip that finds a new build (a browser remembers the plain address's redirect, and after a
+# new build is led on from the old page's address). A file asked for under a passed version (a page left
+# open through a new build) is served as it is now and revalidates, as every file did before. The
+# versioned address has to keep answering for as long as browsers remember that redirect.
+RESUME_VERSIONED = re.compile(r'/resume-builder/v/([0-9a-f]{16})/(.*)')
+RESUME_VERSION = [None, '']  # The files as they were when last read, and their version.
+RESUME_VERSION_LOCK = Lock()
+
+
+def file_stamp(stat):
+    return stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size
+
+
+def resume_files(folder):
+    for entry in os.scandir(folder):
+        if entry.is_dir():
+            yield from resume_files(entry.path)
+        elif not entry.name.startswith('.'):  # Not what a file browser or an editor leaves behind.
+            yield entry.path, file_stamp(entry.stat())
+
+
+def resume_version():
+    """The version of the Resume Builder's files, and each file as it was when the version was read."""
+    # Every file the page can load: the packaged app and the adapter beside it. Read again only when one changed,
+    # by one thread at a time.
+    with RESUME_VERSION_LOCK:
+        stamp = dict(resume_files(ROOT / 'app'))
+        stamp.update((str(path), file_stamp(path.stat())) for path in (ROOT / 'embedded.css', ROOT / 'embedded.mjs'))
+        if RESUME_VERSION[0] != stamp:
+            digest = sha256()
+            for path in sorted(stamp):
+                digest.update(os.path.relpath(path, ROOT).encode() + b'\0' + sha256(Path(path).read_bytes()).digest())
+            RESUME_VERSION[:] = stamp, digest.hexdigest()[:16]
+        return RESUME_VERSION[1], stamp
 
 
 def public_origin(value):
@@ -794,7 +888,7 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return False
 
-    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, packed=None, encoding=None, cache='private, no-cache', cookie=None, tag=None):
+    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, packed=None, encoding=None, cache='private, no-cache', cookie=None, tag=None, location=None):
         # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
         # `encoding` is None for a reply that is never coded, 'identity' for one that could have been
         # (caches then keep the two apart), 'gzip' for a body already gzip-coded. `packed` is the open
@@ -823,7 +917,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Vary', 'Accept-Encoding')
             if encoding != 'identity':
                 self.send_header('Content-Encoding', encoding)
-        self.send_header('Cache-Control', cache if tag else 'no-store')
+        self.send_header('Cache-Control', cache if tag or location else 'no-store')
         if tag:
             self.send_header('ETag', tag)
         if modified:
@@ -834,15 +928,27 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('WWW-Authenticate', 'Basic realm="Wall Street Prep Career Prep", charset="UTF-8"')
         if cookie is not None:
             self.send_header('Set-Cookie', cookie)
+        if location:
+            self.send_header('Location', location)
         if embedded:
             self.send_header('Content-Security-Policy', RESUME_CSP)
+            if content_type == 'text/html' and source and Path(source.name).name == 'index.html' and (link := resume_start_links()):
+                self.send_header('Link', link)
         elif coach and content_type == 'text/html':
             if source:
-                body = source.read(8192)
+                body = source.read(32768)  # Its policy, and its script where the build made that a file.
                 source.seek(0)
             policy = re.search(rb'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', body)
             if policy:
                 self.send_header('Content-Security-Policy', policy[1].decode() + "; frame-ancestors 'self'")
+            # The page links the adapter's stylesheet last, after megabytes of its own, and its script
+            # may not run before that stylesheet is in: asked for only then, it held the Coach's start
+            # by a round trip. Named here, the browser asks while the page is still arriving. The
+            # page's script is named where the build made it a file (scripts/split-coach.mjs): the app
+            # reads the name to download it before the Coach starts in the background (warmModules).
+            script = re.search(rb'<script type="module" src="(/coach/files/[0-9a-f]{16}\.js)">', body)
+            self.send_header('Link', (f'<{script[1].decode()}>; rel=modulepreload, ' if script else '')
+                             + '</coach/embedded.css>; rel=preload; as=style')
         elif content_type == 'text/html':
             if link := question_data_link(self.path):
                 self.send_header('Link', link)
@@ -991,7 +1097,7 @@ class Handler(BaseHTTPRequestHandler):
             response = upstream.getresponse()
             # A reply that can go gzipped says so (Vary) in either form; gzipped, upstream's length and ETag no longer describe it.
             whole = self.whole_text(response)
-            packed = (gzip.compress(response.read(), 6, mtime=0)  # Cut short upstream, read() raises IncompleteRead: a 503, not half a body.
+            packed = (gzipped(response.read(), response.getheader('Content-Type', '').startswith('font/'))  # Cut short upstream, read() raises IncompleteRead: a 503, not half a body.
                       if whole and self.command != 'HEAD' and accepts_gzip(self.headers.get('Accept-Encoding')) else None)
             self.send_response(response.status)
             for name, value in response.getheaders():
@@ -1324,6 +1430,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, json.dumps(health).encode())
         embedded = path.startswith('/resume-builder/')
         coach = path.startswith('/coach/')
+        kept = False  # Asked for under the address of the Resume Builder's files as they are now.
+        if embedded:
+            if versioned := RESUME_VERSIONED.fullmatch(path):
+                path = '/resume-builder/' + versioned[2]
+            page = path in {'/resume-builder/', '/resume-builder/index.html'}
+            if versioned or page:
+                try:
+                    version, stamp = resume_version()
+                except OSError:  # A build is replacing the files: no page yet, and a file as any file is served.
+                    if page:
+                        return self.error(404, 'Build the Wall Street Prep app and Resume Builder assets before opening this page.')
+                    version, stamp = None, {}
+                kept = bool(versioned) and versioned[1] == version
+                if page and not kept:
+                    query = urlsplit(self.path).query
+                    # A browser may remember for a week where the plain address led, and so asks once, for the
+                    # page there. The page of a version that has passed is asked for every time, and leads on.
+                    return self.respond(307, b'', 'text/plain; charset=utf-8', embedded=True,
+                                        location=f'/resume-builder/v/{version}/' + (f'?{query}' if query else ''),
+                                        cache='no-store' if versioned else 'private, max-age=604800')
         if coach:
             base, name = PROJECT / 'coach', path.removeprefix('/coach/') or 'index.html'
             if file := COACH_FILE.fullmatch(name):
@@ -1352,12 +1478,15 @@ class Handler(BaseHTTPRequestHandler):
         with target.open('rb') as source, ExitStack() as opened:
             if coach and name == 'index.html' and (split := built_copy(source, COACH_FILES, '.html')):
                 source = opened.enter_context(split)
+            # Kept for a year only as the file the version was read from: one replaced since belongs to the next.
+            kept = kept and mime != 'text/html' and stamp.get(str(target)) == file_stamp(os.fstat(source.fileno()))
             accepted = self.headers.get('Accept-Encoding')
             brotli = compressible and accepts_gzip(accepted, 'br') and built_copy(source, BROTLI_DIR, '.br')
             packed = brotli or compressible and accepts_gzip(accepted) and gzip_copy(source)
             self.respond(200, None, mime, embedded=embedded, coach=coach, source=source,
                          packed=opened.enter_context(packed) if packed else None,
-                         encoding='br' if brotli else 'identity' if compressible else None, cache=file_cache(path, mime))
+                         encoding='br' if brotli else 'identity' if compressible else None,
+                         cache='private, max-age=31536000, immutable' if kept else file_cache(path, mime))
 
     do_GET = dispatch
     do_POST = dispatch

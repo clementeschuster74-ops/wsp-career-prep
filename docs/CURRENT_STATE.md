@@ -475,7 +475,7 @@ dictation were removed; Gemini live voice before them.
 
 The Coach and the Resume Builder (with Networking, a view of the same frame) are same-origin frames
 that say `wsp-coach-ready` / `wsp-resume-ready` once usable. The Coach is one 8.9 MB page (1.6 MB
-as sent, split and Brotli-coded; 2.5 MB whole; 3.3 MB whole and gzipped); the Resume Builder's page waits for about 30 files and 870 kB of fonts. Each also needs 3
+as sent, split into a page, a script and its fonts, Brotli-coded; 2.5 MB whole; 3.3 MB whole and gzipped); the Resume Builder's page waits for about 30 files and 0.7 MB of fonts (0.87 MB before a resume's fonts went out compressed). Each also needs 3
 to 4 seconds of its own start-up work on a mid-range phone, inside bundles this repo does not build
 (`coach/index.html` is frozen, `resume-builder/app/` is generated). So they are not made to start
 faster: they start earlier.
@@ -485,22 +485,137 @@ faster: they start earlier.
   module that is already running. A frame shares the app's thread, and a module's start-up runs
   tasks of up to 0.8 s there on a mid-range phone, so each step begins only while Home itself is
   open (never under a drill, a study session or an interview), at a 2-second pause in the student's
-  input, and one at a time.
-- **The Coach's page is downloaded first**, by the app, into the browser's cache where the Coach's
-  frame then finds it (the frame's request is answered 304; checked in Chromium). A download takes
-  none of the app's thread, so the Coach's start-up begins at a pause of its own on Home, not
-  whenever its 1.6 MB arrive, wherever the student is by then. The download is also the speed
-  check, in every browser: the page's first megabyte (0.23 MB on the wire Brotli-coded, 0.32 MB
-  gzipped) not in within four seconds is a link under about 0.5 Mbps (0.6 gzipped), where the page
-  would take half a minute or more, and the rest is left for when the student opens the Coach; so
-  is everything when the workspace answers with an error or the browser says the student is saving
-  data (Save-Data, Chromium only). The Resume Builder's roughly 30 files are found only by running
-  its page, so its download and start-up still come together, in its frame.
+  input, and one at a time. On a Home nobody has touched since the app started, the first step
+  waits 10 seconds instead (2026-12-05): before a first input a pause says nothing, a first tap is
+  likeliest in the seconds after Home shows, and a page that is only loaded and measured stays
+  quiet.
+- **The Coach's page and script are downloaded first**, by the app, into the browser's cache where
+  the Coach's frame then finds them (the page's reply names the script in its `Link` header; the
+  frame's request for the page is answered 304 and the script comes from the cache; checked in
+  Chromium). A download takes none of the app's thread, so the Coach's start-up begins at a pause
+  of its own on Home, not whenever its 1.6 MB arrive, wherever the student is by then. The
+  download is also the speed check, in every browser: the script's first megabyte (0.23 MB on the
+  wire Brotli-coded; the whole page's 0.32 MB gzipped where the build split nothing) not in within
+  four seconds is a link under about 0.5 Mbps (0.6 gzipped), where the Coach would take half a
+  minute or more, and the rest is left for when the student opens the Coach; so is everything
+  when the workspace answers with an error or the browser says the student is saving data
+  (Save-Data, Chromium only). The Resume Builder's roughly 30 files are found only by running its
+  page, so its download and start-up still come together, in its frame.
 - **Unopened, a module stays laid out**: its section is `inert` and `visibility: hidden` at the
   size it opens at (`src/index.css`), not `display: none`. Both modules wait for an animation frame
   before they say they are ready, which a frame that isn't laid out never gets, and a module that
   has already measured and painted itself opens in one frame. The same holds for a module the
   student has left for another page.
+- **Networking never shows the Resume Builder first** (2026-12-04): the two are views of one frame,
+  which rests on the view last used. Opened on the other one, or while it may still be switching,
+  the frame stays unseen until it answers the app's request for the view
+  (`src/components/resume/ResumeBuilder.tsx`, `data-held`), two seconds at most; before, the other
+  view showed for the quarter to three quarters of a second the switch takes on a mid-range phone.
+  Switching between the two in place is unchanged. The adapter keeps that switch short: a page
+  miniature in "Your resumes" is laid out only near the screen (`content-visibility`,
+  `resume-builder/embedded.css`), and the editor's paired fields are not measured again when the
+  editor shows at the width they were measured at (`widenFields`, `resume-builder/embedded.mjs`).
+  The app hears the frame's answer inside the frame, in the task that switched the view, and
+  applies it at once (`flushSync`), so the next paint shows the frame; the answer's posted copy
+  arrives after that paint and is dropped as already heard.
+- **The editor is measured only when it can be seen** (2026-12-04): under the library, Networking
+  or the start-up screen the adapter does not measure the paired fields and does not fetch the
+  document editor's files (`covered`, `resume-builder/embedded.mjs`); both happen once the editor
+  is uncovered. Before, opening Networking closed the library, which started a download of the
+  document editor (megabytes) for nobody. Back from Networking the packaged app measures the editor
+  again every time (what it measured under Networking can be wrong, and a fit check on a hidden
+  paper blocks downloads); when the library covers the editor, the library is painted first
+  (`resume-builder/navigation.mjs`, packaged by a copy as `app/wsp-navigation.mjs`;
+  `src/components/resume/navigation.test.ts` holds the two equal).
+- **The Resume Builder's page names what it starts with** (2026-12-04): opened by its address, the
+  page asked for `startup.mjs`, that for `app.js`, that for fifteen modules, those for more, and
+  then for `/api/bootstrap`, each a round trip even with every file cached (code is revalidated on
+  every load). The page's reply now carries a `Link` header naming every module `startup.mjs`
+  reaches through imports at the top of a file, and the first data request
+  (`resume_start_links`, `resume-builder/server.py`; read from the files, so a rebuild needs no
+  list kept by hand), and the browser asks for them at once. What the app loads later (the rich
+  text bundle, the document editor) is not named. Checked in Chromium: each file is requested
+  once and the console is quiet. Safari and Firefox were not run; a browser that ignores a hint
+  asks as before. The names are relative to the page, so they follow its address (next).
+- **The Resume Builder's files have an address that names them** (2026-12-05): code is asked
+  about on every load, so with everything cached the page still asked about some thirty files,
+  six at a time: five rounds of round trips (0.9 s on slow 4G) before it could start. The page is
+  now served at `/resume-builder/v/<version>/`, where the version is a hash of every file it can
+  load (the packaged app and the adapter, dotfiles left out; `resume_version`,
+  `resume-builder/server.py`, read again only when a file changes), and everything the page loads
+  is relative to it. A file under the current version's address is kept by the browser for a year
+  and never asked about, as long as the file sent is the one the version was read from: one
+  replaced since belongs to the next version and revalidates. While a build is replacing the files
+  the page answers 404 as a missing build does, and files are served as before. The plain
+  address `/resume-builder/` answers with a redirect there, and so does the page of a version that
+  has passed, so no page mixes two builds; the page itself still revalidates, which is the one
+  round trip that finds a new build, and its headers (the security policy) are always the
+  gateway's current ones. A browser remembers the plain address's redirect for a week (it cost a
+  round trip of its own on every open, 0.12 s of 1.86 s on the slow phone), and after a new build
+  is led on from the old page's address, which is never remembered; so the versioned address has
+  to keep answering for as long as browsers remember.
+  A file asked for under a passed version (a page left open through a new build) or under the
+  plain address is served as it is now and revalidates, as every file did before. No page or
+  policy changes. What it costs: after a build that changes any of the Resume Builder's files,
+  a browser downloads what it uses of them again under the new address (83 files and 0.7 MB as
+  sent to open the library, half of it the text font; the document editor's 2.6 MB when it is next
+  used), where before only changed files came again.
+- **Rules the browser can index** (2026-12-04): no selector in `resume-builder/embedded.css` ends
+  in a bare `:is(...)` list, which a browser tries on every element of every style pass. Lists
+  whose arguments weigh the same are written out; others carry a one-argument `:where()` in front,
+  once per argument (`:where(.a):is(.a, #b)`), which adds no weight and keeps `:is()` forgiving.
+  `resume-builder/test_embedded_rules.py` (in the gate) fails when one comes back. The packaged
+  `app/styles.css` still has such rules and cannot be edited here.
+- **No bare tag after `:has()` on an ancestor** (2026-12-05): the packaged app's own rule
+  `body:has(#resume-library-dialog[open]) ...` makes the body an element whose `:has()` may have
+  changed whenever anything in the page changes, and the browser then restyles every element that
+  the last compound of any rule with `:has()` on an ancestor names. Three of the adapter's rules
+  ended in `span`, `small` and `p` there (`label:has(:checked) span`), so every span in the page,
+  some 150 elements, was restyled on each of a dozen style passes as the Resume Builder starts,
+  and on every key typed in the editor. They are written with a sibling (`:checked + span`) or
+  with the `:has()` on the element styled, and give the same computed styles. The same test file
+  fails when one comes back. The packaged app's own rules still name `summary` and `strong` this
+  way.
+- **A module the visit lands on goes first** (2026-12-05): the app fetches its other pages' files
+  once its first screen is up. A module's frame runs on the app's own thread and downloads on the
+  same line, so on a visit that lands on a module's page that fetch now waits until the module
+  says it is showing or that it failed, 30 seconds at most (`moduleReady`,
+  `src/lib/workspace.ts`, which listens from the app's start, since a module can say so before
+  the fetch is due; `prefetch`, `src/App.tsx`). The app opened as a file has no modules and does
+  not wait; a workspace that does not answer is waited for until the limit.
+- **The editor has no boxes until it is first uncovered** (2026-12-05): as it starts, the packaged
+  app measures its editor five times over (the selected line, the Coach's input, the paper's
+  scale, opening the library, the fit of the page), each a layout of a whole page that the library
+  covers: a quarter of the Resume Builder's start on a mid-range phone. The adapter marks the page
+  as it loads (`data-wsp-editor-unseen`, `resume-builder/embedded.mjs`; set there, so nothing is
+  hidden if the adapter fails) and its stylesheet gives `main.workspace` no boxes while the mark
+  is there. The first time nothing covers the editor (a resume is opened, or the recovery notice
+  shows with no library) the mark comes off for good and the app is sent the `resize` it sends
+  itself on the way back from Networking, so everything is measured before it is painted. Compared
+  with the build before, step by step at 1280, 390 and 320 px in light and dark (the library, its
+  preview, a resume opened by tap and by keyboard, every tab and pane, back to the library,
+  another resume, typing, the recovery notice, both landing pages): the measured state and the
+  focus are the same, and every screenshot is identical but the library at 320 px in light, where
+  up to 15 pixels on curved edges differ by a few shades (not visible at ten times the size). Laying
+  the paper out is what asked for its fonts, and the library's miniatures only ever use Garamond,
+  so the adapter asks for the paper's own (regular, bold, italic) once the app has started: a
+  resume in another font still opens with its text showing. What it costs: the first resume opened
+  in a visit takes 0.43 s on the slow phone where it took 0.33 s, once; and while the library is
+  open the page's fit reads as not yet checked, which only the downloads read, and they cannot be
+  reached under the library. `scripts/check-policy.mjs` (in the gate) fails when the editor is laid
+  out under the library, and when the fit of a resume's page is not measured once it is opened.
+- **A resume's fonts go out compressed** (2026-12-05): the Resume engine serves the paper's fonts
+  as TrueType (`/fonts/*.ttf`), which the gateway passed on as they came: three faces of Garamond,
+  0.52 MB, on every first visit, and the Resume Builder does not say it is ready until every font
+  in use has arrived (`startup.mjs` waits for `document.fonts.ready`). TrueType shrinks by a
+  third, so the gateway now gzips a `font/ttf` reply like its JSON (`GZIP_TYPES`,
+  `resume-builder/server.py`): Garamond's three faces are 0.36 MB. The other fonts the engine
+  offers come from the machine's own fonts folder, so their sizes differ by machine (Arial here
+  is 411 kB, 211 kB as sent); one over 1 MiB goes out as it comes, like any reply that large. A
+  font is fixed while the engine runs and a request for one is not held back per visitor, so each
+  is compressed once (10 ms for a Garamond face, 22 ms for Arial) and kept by the hash of its
+  bytes. The bytes unpacked are the same, and the app is identical step by step. A Brotli copy
+  would save 34 kB more and needs the engine's font files hashed at build time; not done.
 - **The keyboard stays with the page**: the Resume Builder opens and focuses its library as it
   starts, which would take the keyboard from whatever the student is using even though the frame is
   inert. While its frame is closed its adapter takes no focus and hands a dialog's straight back,
@@ -511,7 +626,12 @@ faster: they start earlier.
   in a module's frame, looked at every 5 (`whenStalled`, `src/lib/workspace.ts`: its page's text,
   or a file the page finished loading; the module's own `fetch` calls don't count), not 15 seconds
   after it was opened. A slow download isn't called a failure, a stalled one still is, and a page
-  that loads but never says it is ready gets the screen after 15 to 20 seconds. A start that failed
+  that loads but never says it is ready gets the screen after 15 to 20 seconds. One large file
+  shows nothing until it is whole (the Coach's script, 1.5 MB as sent), so while the frame's page
+  is still loading 15 quiet seconds bring one `HEAD` request for that page instead of the screen:
+  an answer within 10 seconds means the workspace is there and the wait goes on, none brings the
+  screen. At 0.5 Mbps the Coach was ready at 45 s after one such request; with the gateway frozen
+  the screen came 10 s after it. A start that failed
   in the background is tried again when the module is opened. At 750 kbps the Coach still opens
   (148 s); the Resume Builder there fails at 48 s through its own 20-second start limit
   (`resume-builder/app/startup.mjs`, generated from upstream), and Reconnect then carries on from
@@ -525,16 +645,23 @@ faster: they start earlier.
   `br`) goes gzip-coded or plain as before. Brotli is never made while serving: at that quality
   the 118 copies take 24 s on four cores and 464 MB, and the hosted instance has neither to spare.
 - **The Coach's page is split** when the app is built (`node scripts/split-coach.mjs`, before the
-  Brotli copies): its stylesheet embeds 21 fonts and 3 images as base64 (1.3 MB of the page, and
-  0.9 MB of the 2.5 MB it was sent as, since no compression shrinks them). The step writes them to
-  `.coach/` as files, served at `/coach/files/<start of its SHA-256>.woff2|png`, with a page that
-  points at them, `.coach/<SHA-256 of coach/index.html>.html`, which the gateway sends in the
-  page's place. `coach/index.html` itself is not changed, and only `url(data:…)` in its stylesheet
-  is replaced: no script is touched, so the page's own security policy, which pins its scripts by
-  hash, holds as it is. A plain open then fetches the text font (346 kB) and one icon image
-  (31 kB) beside the page; the 20 math fonts (260 kB) and the other images load when something
-  uses them. Where the step never ran, or `coach/index.html` has changed since, the page goes
-  whole as before.
+  Brotli copies). Its stylesheet embeds 21 fonts and 3 images as base64 (1.3 MB of the page, and
+  0.9 MB of the 2.5 MB it was sent as, since no compression shrinks them), and 6.8 MB of the page
+  is one module script written into it, which a browser reads and compiles on the page's thread
+  on every visit. The step writes the fonts, the images and the script to `.coach/` as files,
+  served at `/coach/files/<start of its SHA-256>.woff2|png|js` and kept by a browser for a year,
+  with a page that points at them, `.coach/<SHA-256 of coach/index.html>.html` (0.5 MB, 70 kB as
+  sent), which the gateway sends in the page's place. `coach/index.html` itself is not changed.
+  The script's bytes are the same and no other script is touched; the page's own security policy
+  already lets it run scripts from this origin. The page's reply names the script and the
+  adapter's stylesheet in a `Link` header: the page links that stylesheet last, and its script
+  may not run before it is in. A plain open then fetches the text font (346 kB) and one icon
+  image (31 kB) beside the page; the 20 math fonts (260 kB) and the other images load when
+  something uses them. The fonts' rules sit in a stylesheet of their own that applies to nothing
+  (`<style media="not all" data-wsp-fonts>`) until the adapter (`coach/embedded.js`) sees that the
+  script has arrived, so the text font downloads while the Coach starts and not beside its
+  script; the gate's policy check fails if that font never loads. Where the step never ran, or
+  `coach/index.html` has changed since, the page goes whole as before.
 - **Resume scores**: the adapter draws a library card's score from the saved one for that version
   instead of asking `/api/analyze` (local, no AI) again when the list is redrawn mid-run
   (`resume-builder/embedded.mjs` `scoreLibrary`).
@@ -544,8 +671,13 @@ faster: they start earlier.
   builds by serving each on its own port on an idle machine. With `--check` it measures only the
   budgeted opens on the slow 4G phone, once (and once more when over, since CI's runners differ a
   lot), and exits 1 when one is over: 700 ms for the first open from Home and 210 ms for a reopen
-  (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met). The gate runs that (`scripts/check-speed.mjs`), so a
-  change that takes the background start away, or makes opening slow again, fails CI.
+  (the targets of 1 second and 300 ms, tightened 30% on 2026-12-04 once they were met), and 700 ms
+  for the Resume Builder or Networking opened after the other one was used ("after its other
+  view": the frame draws the view anew, so it is budgeted as a first open; the Resume Builder's
+  355 ms is over the 300 ms target, and in the gate's own workspace it took 311 to 560 ms, so this budget
+  only guards against the 735 ms and more it took before). The gate runs that
+  (`scripts/check-speed.mjs`), so a change that takes the background start away, or makes opening
+  slow again, fails CI.
 
 Measured 2026-12-04 on the production build in a cloud container: main at `05da0e0` against this
 change, both behind the same local gateway. Median of 5, phone at 390x844 with the CPU slowed 4x on
@@ -625,14 +757,220 @@ to the Coach the text font arrives on its own, on slow 4G 0.4 to 1.3 s before th
 itself (3 runs), so on a much slower link text can show in the system font for a moment; and the
 first answer with math fetches its fonts then.
 
-What remains: a module opened by its address, or before its background start has finished, still
-takes its own start-up (3 to 4 s with its files cached) or its download; the Coach's page still
+The view switch counted (2026-12-04, same phone and set-up, median of 5). Until this date the
+times above stopped when the frame was on screen, which for Networking was before Networking was:
+its first open from Home is 330 ms (286 to 340), not the 82 to 138 ms in the tables above. The
+Coach's and the Resume Builder's rows are right as they stand. An open after the other view was
+used, measured for the first time:
+
+| Slow 4G mid-range phone                       | Before | After  | Runs after |
+| --------------------------------------------- | ------ | ------ | ---------- |
+| Resume Builder, after Networking was used     | 779 ms | 539 ms | 469 to 653 |
+| Networking, after the Resume Builder was used | 245 ms | 208 ms | 199 to 323 |
+| Networking, first open from Home              | 340 ms | 330 ms | 286 to 340 |
+
+"Before" has the frame held and timed the same way, without the two adapter changes above. Back to
+the Resume Builder, the library's twenty page miniatures took 161 ms to lay out (now 48 ms) and
+the fields' re-measuring 146 ms (now none), on the phone profile with the network unthrottled. The
+rest is the packaged app saving, closing one view and drawing the other. Opens that need no switch
+are unchanged (Coach 66 and 49 ms, Resume Builder 84 and 51 ms, Networking again 40 ms).
+
+The frame shown with its answer, and indexed rules (2026-12-04, same phone and set-up, median of
+5; "before" is the table above):
+
+| Slow 4G mid-range phone                       | Before | After  | Runs after |
+| --------------------------------------------- | ------ | ------ | ---------- |
+| Resume Builder, after Networking was used     | 539 ms | 376 ms | 359 to 516 |
+| Networking, after the Resume Builder was used | 208 ms | 166 ms | 161 to 224 |
+| Networking, first open from Home              | 330 ms | 296 ms | 267 to 355 |
+
+The two slowest Resume Builder runs (516 and 440 ms) had tests running beside them; two more
+single runs on an idle machine gave 329 and 382 ms. The gate's own workspace is less steady for this
+open (634 ms before; 560 and 346 ms after, single runs), so the budget stays at 700 ms and the app's part
+is guarded by `ResumeBuilder.test.tsx`, which fails when the answer is not applied at once. In a
+trace of that open on the 4x-slowed phone
+the app takes about 40 ms, the packaged app's switch 240 ms (it hides Networking, draws the library
+again and runs its resize handlers, forcing three style-and-layout passes), and the paint that
+shows the frame follows; before, another 150 ms passed waiting for the posted answer. The rewritten
+rules change that open little; they cut the style work of every pass in the Resume Builder by about
+a fifth (while it starts on that phone: 975 to 1,197 ms before, 807 to 834 ms after, three runs
+each), for 1.7 KB more as sent. Opens that need no switch are unchanged (Coach 68 and 59 ms, Resume
+Builder 89 and 57 ms, Networking again 39 ms).
+
+A module opened by its address, and the editor measured only when seen (2026-12-04, same phone and
+set-up, median of 5; "before" is the build of the table above):
+
+| Slow 4G mid-range phone                           | Before | After  | Runs after      |
+| ------------------------------------------------- | ------ | ------ | --------------- |
+| Resume Builder, by its address, files cached      | 3.33 s | 2.40 s | 2.29 to 2.50 s  |
+| Networking, by its address, files cached          | 3.58 s | 2.48 s | 2.37 to 2.55 s  |
+| Resume Builder, by its address, first visit       | 14.0 s | 11.7 s | 11.6 to 11.7 s  |
+| Networking, by its address, first visit           | 14.1 s | 12.0 s | 11.9 to 12.1 s  |
+| Resume Builder, 3 s after Home loads, first visit | 10.5 s | 9.86 s | 9.82 to 9.88 s  |
+| Networking, 3 s after Home loads, first visit     | 10.7 s | 10.0 s | 9.99 to 10.03 s |
+| Networking, first open from Home                  | 296 ms | 239 ms | 230 to 257 ms   |
+| Networking, after the Resume Builder was used     | 166 ms | 150 ms | 133 to 185 ms   |
+| Resume Builder, after Networking was used         | 376 ms | 355 ms | 304 to 404 ms   |
+
+A first visit to Networking by its address downloads 2.5 MB where it downloaded 5.2 MB: the rest
+was the document editor, fetched because Networking closed the library. With the files cached, a
+direct open still revalidates about 30 files, now in five batches of six connections instead of
+one file after another; the frame's own start-up work is about 0.9 s of what is left. The switch
+back to the Resume Builder gains little: 21 ms on the median, inside the spread, and in a direct
+comparison of the one change (seven switches, twice, alternating) 397 and 372 ms with the editor
+measured before the library is shown, 356 and 350 ms after. In a trace of that open the app takes
+about 25 ms; hiding Networking forces a style and layout pass (about 60 ms); `openResumeLibrary()`
+draws the library again and `showModal()` forces another (about 105 ms); then style, layout and
+paint (about 90 ms). Opens that need no switch are unchanged (Coach 64 and 47 ms, Resume Builder 86
+and 51 ms, Networking again 38 ms; the Coach by its address 4.13 s cached and 17.9 s on a first
+visit, untouched).
+
+An untouched Home (2026-12-05, this build before and after the 10-second wait). Lighthouse mobile
+(performance, defaults, headless Chromium, run from a scratch folder; five runs each) on
+`/home?plan` as a new student, with `/api/plan/next` blocked because without an AI key the browser
+kept that request open for 30 seconds and the recording with it (fixed by the frontend's change
+to `src/data/nextStep.ts`): 79 to 83 before, 85 to 90 after, 87 to 91 with the background start
+off, so the modules no longer fall inside the recording and what is left is Home's own (blocking
+time 300 to 450 ms, largest paint 2.5 s simulated). The unattributed long task that ended the
+Coach page's download in such recordings (about 300 ms simulated) is the inspector's: it decodes
+its own copy of the 8.9 MB page when the Network domain is on. Over bare CDP without that domain
+the download ends with no long task, as for a student. What the wait costs, on the slow 4G phone
+with nobody touching Home (three runs each, ms after the navigation): the Coach is ready at 32.2 s
+instead of 24.4 s on a first visit and at 17.6 s instead of 9.7 s with its files cached; the Resume
+Builder at 41.6 s instead of 33.9 s and at 21.8 s instead of 13.7 s. After a tap, a key or a scroll
+on Home the first step comes 2 seconds later, as before (the Coach's page was asked for 2.1 s after
+a key). The module bench presses a key on Home once the app is up, so its rows measure a student
+who has touched the page; none moved beyond the spread between runs (median of 5: Coach 57 and
+43 ms, Resume Builder 80 and 50 ms, Networking 250 and 36 ms; after the other view 311 and 165 ms;
+3 seconds after Home loads 14.3 s, 9.83 s and 9.98 s). Lighthouse on the final build, five more
+runs: 88 to 92.
+
+The Coach's script as a file (2026-12-05, same phone and set-up, median of 5; "before" is the
+build before this change measured again the same day, since the machine read 3 to 25% slower than
+the day before):
+
+| Slow 4G mid-range phone                      | Before | After  | Runs after     |
+| -------------------------------------------- | ------ | ------ | -------------- |
+| Coach, by its address, files cached          | 5.11 s | 3.51 s | 3.41 to 3.76 s |
+| Coach, by its address, first visit           | 18.4 s | 17.1 s | 17.1 to 17.4 s |
+| Coach, 3 s after Home loads, first visit     | 15.4 s | 13.8 s | 13.7 to 13.9 s |
+| Coach, first open from Home once it is quiet | 73 ms  | 72 ms  | 62 to 96 ms    |
+| Coach, opened again later in the visit       | 62 ms  | 60 ms  | 45 to 72 ms    |
+
+"Files cached" is a second visit. A browser keeps a script's compiled code only from its second
+use, so from the third visit on the Coach opens by its address in 2.8 to 2.9 s (four runs; 3.9 to
+4.0 s when the script was part of the page, which is compiled anew every time). With the script a
+file and the fonts not held, first visits were slower than before (18.9 s by its address): the
+page was read early and its text font downloaded beside the script. Holding the fonts' rules
+until the script has arrived gives the first-visit rows above. The other modules' rows moved
+within the spread between runs (Resume Builder 90 and 51 ms, after Networking 346 ms; Networking
+375 ms on a first open, runs 238 to 459, then 45 ms, after the Resume Builder 193 ms). Because the
+machine drifts, the opens from Home were also compared old against new in turn, nine runs each:
+Coach 62 and 68 ms, again 52 and 50 ms; Resume Builder 86 and 81 ms, again 56 and 49 ms, after
+Networking 352 and 390 ms; Networking 279 and 256 ms, again 41 and 39 ms, after the Resume Builder
+194 and 193 ms. Of what is left of a direct open with the files cached, about 2 s on that phone is
+the Coach's own start-up, and about 0.55 s of that is `buildCompleteSnapshot`, which verifies the
+question bank and builds the search index before anything is shown.
+
+The Resume Builder by its address (2026-12-05, same phone and set-up, median of 5, the build
+before and the build after measured one after the other):
+
+| Slow 4G mid-range phone                      | Before | After  | Runs after     |
+| -------------------------------------------- | ------ | ------ | -------------- |
+| Resume Builder, by its address, files cached | 2.55 s | 1.99 s | 1.87 to 2.08 s |
+| Resume Builder, by its address, first visit  | 11.9 s | 9.4 s  | 9.3 to 9.5 s   |
+| Networking, by its address, files cached     | 2.57 s | 2.43 s | 2.31 to 2.62 s |
+| Networking, by its address, first visit      | 12.1 s | 9.6 s  | 9.5 to 9.6 s   |
+| Coach, by its address, files cached          | 3.78 s | 3.70 s | 3.49 to 4.16 s |
+| Coach, by its address, first visit           | 17.3 s | 13.6 s | 13.2 to 14.3 s |
+| Resume Builder, 3 s after Home, first visit  | 10.1 s | 10.1 s | 10.1 to 10.3 s |
+| Networking, 3 s after Home, first visit      | 10.2 s | 10.3 s | 10.2 to 10.4 s |
+| Coach, 3 s after Home, first visit           | 14.1 s | 14.4 s | 14.3 to 15.0 s |
+
+The first visits by an address gained the most, and all of it from the wait: the other pages'
+files no longer share the line with the module the visit came for, and come after it. With the
+files cached, the Resume Builder's gain is the thirty round trips it no longer makes and the spans
+no longer restyled (0.34 s together, old against new in turn) and the wait (0.3 s more: the other
+pages' code is no longer read on the thread while the module starts). Networking gains less
+because it is the Resume Builder's start followed by a switch of view. Of the 2 s left, about 1 s
+is the packaged app's own start-up (drawing everything, then opening its library, with a dozen
+style passes over the whole page that its own code asks for) and about 0.6 s passes before the
+module's first line runs (the app's page, the app's start, then the module's page, each asked
+about).
+
+The opens from Home were compared old against new in turn, eighteen runs each, since they differ
+by up to 40% between two sittings: Coach 67 and 67 ms, again 51 and 49 ms; Resume Builder 79 and
+86 ms (slower by some 7 ms in five rounds of six, cause not found), again 50 and 49 ms, after
+Networking 341 and 344 ms; Networking 265 and 260 ms, again 40 and 36 ms, after the Resume Builder
+177 and 186 ms.
+
+The Resume Builder by its address once its redirect is remembered and its editor has no boxes
+under the library (2026-12-05, same phone and set-up, median of 5, the build before and the build
+after measured one after the other):
+
+| Slow 4G mid-range phone                           | Before | After  | Runs after     |
+| ------------------------------------------------- | ------ | ------ | -------------- |
+| Resume Builder, by its address, files cached      | 2.27 s | 1.50 s | 1.39 to 1.59 s |
+| Resume Builder, by its address, first visit       | 9.4 s  | 9.2 s  | 9.2 to 9.3 s   |
+| Networking, by its address, files cached          | 2.49 s | 1.77 s | 1.54 to 2.23 s |
+| Networking, by its address, first visit           | 9.7 s  | 9.6 s  | 9.3 to 9.9 s   |
+| Resume Builder, 3 s after Home, first visit       | 10.1 s | 9.8 s  | 9.8 to 10.0 s  |
+| Networking, 3 s after Home, first visit           | 10.3 s | 10.4 s | 10.0 to 10.8 s |
+| Coach, by its address, files cached (not changed) | 3.70 s | 3.38 s | 3.27 to 3.57 s |
+| Coach, by its address, first visit (not changed)  | 13.6 s | 13.1 s | 13.1 to 13.4 s |
+
+Nothing of the Coach changed, so its rows show how much faster the machine read during the second
+run (4 to 9%). Old against new in turn, five pairs, the Resume Builder by its address with its
+files cached went from 1.81 to 1.41 s: 0.12 s is the round trip the remembered redirect saves, the
+rest the five layouts of an editor nobody can see. Networking by its address gains the same, being
+the Resume Builder's start followed by a switch of view.
+
+The opens from Home, old against new in turn, nine runs each (the machine read slower in this
+sitting than in the five-run one): Resume Builder 127 and 97 ms, again 83 and 76 ms, after
+Networking 451 and 321 ms (403 and 251 ms in the five-run sitting); Networking 359 and 263 ms,
+again 44 and 45 ms, after the Resume Builder 221 and 186 ms; Coach, which did not change, 82 and
+86 ms, again 61 and 81 ms. The switches gain because the editor is not laid out under the library
+or under Networking until a resume has been opened. Once one has been, the way back from Networking
+shows the editor and not the library, and takes 230 ms (211 to 312, five runs, against 364 ms
+with the library in the same sitting, in turn).
+
+A resume's fonts compressed (2026-12-05, same phone and set-up, median of 5, the build before and
+the build after measured one after the other; the files-cached rows did not change and read 1.66
+to 1.80 s for the Resume Builder in this sitting, noisier than the one above):
+
+| Slow 4G mid-range phone                          | Before  | After   | Runs after       |
+| ------------------------------------------------ | ------- | ------- | ---------------- |
+| Resume Builder, by its address, first visit      | 9.24 s  | 8.44 s  | 8.35 to 8.61 s   |
+| Networking, by its address, first visit          | 9.47 s  | 8.63 s  | 8.57 to 8.80 s   |
+| Resume Builder, 3 s after Home, first visit      | 9.97 s  | 9.37 s  | 8.99 to 9.52 s   |
+| Networking, 3 s after Home, first visit          | 10.29 s | 9.51 s  | 9.28 to 9.81 s   |
+| Coach, by its address, first visit (not changed) | 13.49 s | 13.57 s | 13.15 to 13.68 s |
+
+A first visit to the Resume Builder downloads 2,356 kB where it downloaded 2,520 kB. On slow 4G
+the line carries about 200 kB a second and is never idle before the module is ready, so a first
+visit is what is downloaded before then: the packaged app's own text font (346 kB, the whole of
+Inter, preloaded by its page; the app shell uses a 73 kB Latin subset of the same family), the
+paper's fonts (355 kB), the packaged app's code and styles (about 400 kB), the app shell (about 290 kB) and the first data (about 45 kB). Until 2026-12-05 the bench's files-cached row went to the module's address from the module's own
+page; it now starts from a blank page, as a link or a bookmark does, so the navigation no longer
+waits for the old page's frame to go. For the Resume Builder that reads about 0.1 s shorter than
+the rows above (1.43 against 1.52 s, six pairs in turn). Two three-run benches the new way, the
+same afternoon: Resume Builder 1.51 and 1.30 s, Networking 1.81 and 1.65 s, Coach 4.22 and 3.49 s
+(the first began in a slow spell; timed apart, the Coach read the same from a blank page as by
+reload, 3.35 s on a second visit and 2.9 to 3.1 s from the third).
+
+What remains: the Resume Builder opened after Networking was used takes 250 to 360 ms from one
+sitting to the next while no resume has been opened in the visit (230 ms once one has), around the
+300 ms target for an open after the first; most of it is the packaged app drawing its library again on
+every return (`openResumeLibrary` in upstream's `app.js`, which changes only through
+`scripts/resume-app.patch` and a rebuild); a module opened by its address, or before its background start has finished, still
+takes its own start-up (1.5 to 3.4 s with its files cached) or its download, and the Coach's part
+of that is in its frozen bundle (building its search index on first use needs its source, which is
+not in this repository); the Coach's page still
 embeds its PDF reader's worker (1.4 MB of base64 in its script, about 0.35 MB as sent), which could
-be a file of its own only by changing that script and its hash in the page's policy; the Resume Builder's
+be a file of its own only by changing that script; the Resume Builder's
 download and start-up still come together, so its start-up can run under a page the student left
 Home for; Safari and Firefox are covered by the code path but were not run (only Chromium is
-installed where this was measured); switching between the Resume Builder and Networking inside the
-frame takes 330 to 430 ms on the phone, inside the packaged app.
+installed where this was measured).
 
 ## Repository layout and generated files
 

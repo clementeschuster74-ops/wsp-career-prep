@@ -12,6 +12,11 @@ export function installWorkspaceNavigation({
   let pending = Promise.resolve()
   let returnToLibrary = true
   const currentView = () => (document.body.dataset.appSection === 'crm' ? 'networking' : 'resume')
+  // What the editor measured while Networking covered it is wrong (the paper's fit, every full
+  // line, where its tools sit), so it measures again on the way back.
+  const measure = () => {
+    if (currentView() === 'resume') window.dispatchEvent(new Event('resize'))
+  }
   window.addEventListener('wsp-resume-navigate', (event) => {
     const { view, requestId } = event.detail || {}
     if (!['resume', 'networking'].includes(view) || !Number.isSafeInteger(requestId)) return
@@ -38,8 +43,12 @@ export function installWorkspaceNavigation({
             })
           } else {
             crmWorkspace.hide()
-            if (returnToLibrary) openResumeLibrary()
-            window.dispatchEvent(new Event('resize'))
+            if (returnToLibrary) {
+              // The library covers the editor, so the library is shown first: measuring was a fifth
+              // of the switch on a mid-range phone.
+              openResumeLibrary()
+              requestAnimationFrame(() => setTimeout(measure))
+            } else measure()
           }
         }
       } catch (error) {

@@ -11,6 +11,25 @@
   let restoreHostFocus = null
   let responseMenu = null
   document.documentElement.dataset.embeddedHost = hostView
+  // Where the build made the Coach's script a file, it also holds the page's fonts in a stylesheet
+  // that applies to nothing (scripts/split-coach.mjs): the page is read long before the script is
+  // here, and the text font would download beside the script and slow it. The fonts apply once
+  // the script has arrived and the page is read, so the font downloads while the Coach starts.
+  let scriptHere = false
+  const fonts = () =>
+    scriptHere && document.querySelector('style[data-wsp-fonts]')?.removeAttribute('media')
+  const arrivals = new PerformanceObserver((list) => {
+    if (list.getEntries().some((entry) => /\/coach\/files\/[0-9a-f]{16}\.js$/.test(entry.name)))
+      arrived()
+  })
+  const arrived = () => {
+    arrivals.disconnect()
+    scriptHere = true
+    fonts()
+  }
+  arrivals.observe({ type: 'resource', buffered: true })
+  document.addEventListener('readystatechange', fonts) // read: the stylesheet is in the page
+  document.addEventListener('DOMContentLoaded', arrived) // the script has run, wherever it was
   let revealPending = false
   let hostActive = true
   // `now`: the page is going away, so voice releases at once instead of closing gracefully.

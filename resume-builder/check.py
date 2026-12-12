@@ -23,7 +23,9 @@ def request(path, headers=None):
 
 
 if __name__ == '__main__':
-    status, headers, html = request('/resume-builder/')
+    status, headers, _ = request('/resume-builder/')
+    assert status == 307  # To the address that names the files as they are now.
+    status, headers, html = request(headers['Location'])
     assert status == 200 and b'embedded.mjs' in html
     assert "frame-ancestors 'self'" in headers['Content-Security-Policy']
     assert request('/resume-builder/embedded.mjs')[0] == 200

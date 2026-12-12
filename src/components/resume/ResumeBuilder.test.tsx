@@ -46,6 +46,76 @@ it('keeps the editor mounted between sections, trusts only its own ready message
   expect(reconnected.closest('section')).not.toHaveAttribute('inert')
 })
 
+it('keeps the frame unseen while it switches to the view it was opened on', () => {
+  vi.useFakeTimers()
+  const view = render(<ResumeBuilder active={false} />)
+  const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
+  const section = frame.closest('section')!
+  const says = (data: object) =>
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        source: frame.contentWindow,
+        data,
+      }),
+    )
+  says({ type: 'wsp-resume-ready' })
+  const post = vi.spyOn(frame.contentWindow!, 'postMessage')
+  const asked = () =>
+    post.mock.calls.findLast(([message]) => message.type === 'wsp-resume-navigate')![0].requestId
+  view.rerender(<ResumeBuilder active view="networking" />)
+  expect(section).toHaveAttribute('data-held') // started on resumes: they never show first
+  expect(screen.getByRole('status')).toHaveTextContent('Opening Networking')
+  // Left and opened on resumes before it answered: it may be on either view until it answers that.
+  const first = asked()
+  view.rerender(<ResumeBuilder active={false} view="networking" />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).toHaveAttribute('data-held')
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: first })
+  expect(section).toHaveAttribute('data-held')
+  says({ type: 'wsp-resume-view', view: 'resume', requestId: asked() })
+  expect(section).not.toHaveAttribute('data-held')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="networking" />)
+  expect(section).toHaveAttribute('data-held')
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() })
+  expect(section).not.toHaveAttribute('data-held')
+  // Between its two views in place, and back on the view it was left on: nothing to hide.
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).not.toHaveAttribute('data-held')
+  says({ type: 'wsp-resume-view', view: 'resume', requestId: asked() })
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).not.toHaveAttribute('data-held')
+  // An editor that never answers shows as it is after two seconds.
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="networking" />)
+  expect(section).toHaveAttribute('data-held')
+  act(() => vi.advanceTimersByTime(2000))
+  expect(section).not.toHaveAttribute('data-held')
+  // The answer given inside the frame is applied as it is given, not when its posted copy arrives:
+  // the frame is shown before this call returns, with nothing left to flush.
+  frame.contentDocument!.write('<script src="embedded.mjs"></script>') // the module's page
+  fireEvent.load(frame)
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() })
+  view.rerender(<ResumeBuilder active={false} view="networking" />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).toHaveAttribute('data-held')
+  const answer = (detail: object) =>
+    frame.contentWindow!.dispatchEvent(new CustomEvent('wsp-resume-view', { detail }))
+  answer({ view: 'resume', requestId: asked() - 1 }) // an older request's answer
+  expect(section).toHaveAttribute('data-held')
+  answer({ view: 'resume', requestId: asked() })
+  expect(section).not.toHaveAttribute('data-held')
+  // A posted copy that arrives late says nothing about the view the frame shows now.
+  says({ type: 'wsp-resume-view', view: 'networking', requestId: asked() - 1 })
+  view.rerender(<ResumeBuilder active={false} />)
+  view.rerender(<ResumeBuilder active view="resume" />)
+  expect(section).not.toHaveAttribute('data-held')
+})
+
 it('shows recovery as soon as the editor reports a startup failure', () => {
   render(<ResumeBuilder active />)
   const frame = screen.getByTitle('Resume Builder workspace') as HTMLIFrameElement
@@ -187,6 +257,7 @@ it("waits while the editor's files keep arriving after its page has loaded, and 
     Array.from({ length: files + requests }, (_, i) => ({
       initiatorType: i < files ? 'script' : 'fetch',
     })) as unknown as PerformanceEntryList
+  Object.defineProperty(page, 'readyState', { value: 'complete' })
   act(() => frame.dispatchEvent(new Event('load')))
   // Measured on slow 4G: the page has loaded at 15 seconds, its code is all in at 30.
   for (files of [48, 61, 80]) {

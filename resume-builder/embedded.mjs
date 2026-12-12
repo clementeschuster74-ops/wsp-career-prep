@@ -362,6 +362,8 @@ new MutationObserver(() => {
 
 // Fetch the document editor's two large modules before "Edit document" is pressed: on pointer or
 // keyboard intent, or once the browser is idle after a resume opens (unless the user saves data).
+// A resume is open when nothing covers the editor: not the module's start, the library or
+// Networking, which closes the library too (it used to start this download).
 // modulepreload shares the module map with docs-editor.mjs's import, so nothing downloads twice and
 // nothing runs early.
 let superdocPrefetched = false
@@ -382,14 +384,39 @@ editDocument.addEventListener('pointerenter', prefetchSuperdoc, { once: true })
 editDocument.addEventListener('focus', prefetchSuperdoc, { once: true })
 const appShell = document.getElementById('app-shell'),
   library = document.getElementById('resume-library-dialog')
+const covered = () => appShell.inert || library.open || document.body.dataset.appSection === 'crm'
+const uncovering = (act) => {
+  const watch = new MutationObserver(act)
+  watch.observe(library, { attributes: true, attributeFilter: ['open'] })
+  watch.observe(appShell, { attributes: true, attributeFilter: ['inert'] })
+  watch.observe(document.body, { attributes: true, attributeFilter: ['data-app-section'] })
+  return watch
+}
+// Until the editor is first uncovered it has no boxes (embedded.css). As it starts, app.js measures
+// the editor five times over under the library, each a layout of a page nobody can see: a quarter
+// of the Resume Builder's start on a mid-range phone. Set here, so nothing is hidden if this file
+// fails. Uncovered, the editor measures again, as it does on the way back from Networking
+// (navigation.mjs). The paper's fonts, which laying it out used to ask for, are asked for once the
+// app has started (the library's miniatures only ever use Garamond), so the resume last edited
+// still opens with its text showing.
+document.documentElement.dataset.wspEditorUnseen = ''
+const editorSeen = uncovering(() => {
+  if (covered()) {
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--document-font')
+    if (paper)
+      for (const face of ['', 'bold ', 'italic ']) void document.fonts.load(`${face}16px ${paper}`)
+    return
+  }
+  editorSeen.disconnect()
+  delete document.documentElement.dataset.wspEditorUnseen
+  window.dispatchEvent(new Event('resize'))
+})
 const prefetchWhenIdle = () => {
-  if (superdocPrefetched || navigator.connection?.saveData || appShell.inert || library.open) return
+  if (superdocPrefetched || navigator.connection?.saveData || covered()) return
   idleWatch.disconnect()
   ;(window.requestIdleCallback || setTimeout)(prefetchSuperdoc)
 }
-const idleWatch = new MutationObserver(prefetchWhenIdle)
-idleWatch.observe(library, { attributes: true, attributeFilter: ['open'] })
-idleWatch.observe(appShell, { attributes: true, attributeFilter: ['inert'] })
+const idleWatch = uncovering(prefetchWhenIdle)
 prefetchWhenIdle()
 
 // Networking page chrome (styled in embedded.css). The CRM renders into #crm-workspace after this
@@ -688,7 +715,12 @@ if (editorSections) {
   // embedded.css). Measured against the narrower half-row column, never its current width, so a
   // field can't flip back and forth; DOM and tab order stay as they are.
   const measure = document.createElement('canvas').getContext('2d')
+  // Every field is measured before any is changed: a class set between two measurements makes the
+  // page lay itself out again for each field (0.15 s on a mid-range phone).
+  let measuredAt = 0 // the rail's width then; 0 when they changed while the rail was not shown
   const widenFields = () => {
+    measuredAt = editorSections.clientWidth
+    const wide = new Map()
     for (const grid of editorSections.querySelectorAll('.field-grid.two')) {
       if (grid.closest('.personal-editor') || !grid.clientWidth) continue
       const gap = parseFloat(getComputedStyle(grid).columnGap) || 0
@@ -702,23 +734,31 @@ if (editorSections) {
           parseFloat(style.paddingRight) -
           parseFloat(style.borderLeftWidth) -
           parseFloat(style.borderRightWidth)
-        input.parentElement.classList.toggle(
-          'field-wide',
-          measure.measureText(input.value).width > room,
-        )
+        wide.set(input.parentElement, measure.measureText(input.value).width > room)
       }
     }
+    for (const [field, cut] of wide) field.classList.toggle('field-wide', cut)
   }
+  // Not while the editor is covered: measuring then was a tenth of a second on a mid-range phone,
+  // twice as the module started, for fields nobody could see. Fields that changed under cover are
+  // measured as the editor is uncovered, before it is painted.
   let widenFrame = 0
+  let unmeasured = false
   const widenSoon = () => {
     cancelAnimationFrame(widenFrame)
-    widenFrame = requestAnimationFrame(widenFields)
+    unmeasured = covered()
+    if (!unmeasured) widenFrame = requestAnimationFrame(widenFields)
   }
+  uncovering(() => unmeasured && widenSoon())
   new MutationObserver(() => {
     tagLeadership()
     widenSoon()
   }).observe(editorSections, { childList: true, subtree: true, characterData: true })
-  new ResizeObserver(widenSoon).observe(editorSections)
+  // Shown again at the width its fields were measured at (back from Networking), nothing has changed.
+  new ResizeObserver(() => {
+    const width = editorSections.clientWidth
+    if (width && width !== measuredAt) widenSoon()
+  }).observe(editorSections)
   editorSections.addEventListener('input', widenSoon)
   editorSections.addEventListener('toggle', widenSoon, true)
   tagLeadership()

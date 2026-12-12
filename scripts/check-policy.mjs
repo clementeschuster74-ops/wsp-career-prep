@@ -195,6 +195,15 @@ try {
           )
           .catch(() => null)
         if (!opened) fail(`${label} ${path}: the embedded tool did not finish opening`)
+        // The Coach's fonts wait for its script (scripts/split-coach.mjs): they must not wait forever.
+        const coach = page.frames().find((frame) => frame.url().startsWith(`${origin}/coach/`))
+        const text = await coach?.evaluate(() =>
+          document.fonts.load('16px InterVariable').then(
+            (faces) => faces.some((face) => face.status === 'loaded'),
+            () => false,
+          ),
+        )
+        if (text === false) fail(`${label} ${path}: the Coach's text font did not load`)
       }
       await page.waitForTimeout(1500)
     }
@@ -269,6 +278,25 @@ try {
       if (live.error || !live.offer || typeof live.session !== 'number')
         fail(`${label}: GPT-Live in ${where}: ${JSON.stringify(live)}`)
     }
+
+    // The Resume Builder's editor has no boxes while its library covers it (a quarter of the
+    // module's start went on laying it out there, resume-builder/embedded.mjs), and once a resume
+    // is opened it is laid out and the fit of its page measured: what the app says of the fit is
+    // no longer what it said of a page it could not measure.
+    const laidOut = () =>
+      frame.evaluate(() => document.querySelector('main.workspace').getClientRects().length > 0)
+    await frame.locator('#resume-library-dialog[open]').waitFor()
+    if (await laidOut()) fail(`${label}: the Resume Builder's editor is laid out under its library`)
+    const unmeasured = await frame.locator('#fit-state').textContent()
+    await frame.locator('[data-library-open]').first().click()
+    await frame
+      .waitForFunction(
+        (unmeasured) => document.getElementById('fit-state').textContent !== unmeasured,
+        unmeasured,
+        { timeout: 10000 },
+      )
+      .catch(() => fail(`${label}: an opened resume's page fit was not measured`))
+    if (!(await laidOut())) fail(`${label}: the Resume Builder's editor stayed hidden once opened`)
 
     for (const violation of violations) fail(`${label}: policy violation ${violation}`)
 

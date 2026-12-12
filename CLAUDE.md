@@ -22,8 +22,9 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
   carries the student model (`src/data/learner.ts`, added by `src/lib/withLearner.ts`): bands and
   counts, never scores; it tailors replies and never changes scoring.
 - `resume-builder/` (frontend + gateway `server.py`), `coach/` (frozen bundle `index.html`, adapted
-  only via `embedded.js`/`embedded.css`; a build serves it without the fonts and images its
-  stylesheet embeds, `scripts/split-coach.mjs`), `runtime/` (Resume and Coach engines).
+  only via `embedded.js`/`embedded.css`; a build serves its script and the fonts and images its
+  stylesheet embeds as files of their own, `scripts/split-coach.mjs`), `runtime/` (Resume and Coach
+  engines).
 - `runtime/` is built by `scripts/package-runtime.mjs` from pinned upstream + `scripts/*.patch`;
   change it through a patch and update `runtime/manifest.json`.
 - Generated, never hand-edit: `WSP Interview Prep.html` (`npm run build:single`), `dist/`,

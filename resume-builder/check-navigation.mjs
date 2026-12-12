@@ -18,6 +18,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 850 } })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  const editorFiles = []
+  page.on('request', (r) => r.url().includes('/assets/superdoc/') && editorFiles.push(r.url()))
   await page.route('**/navigation-check', (route) =>
     route.fulfill({
       contentType: 'text/html',
@@ -58,7 +60,56 @@ try {
   assert.equal(await frame.locator('.crm-library-nav').isVisible(), false)
   await send('resume', 2)
   await reply(2, 'resume')
+  // Networking closes the library, but no resume is open yet: the document editor's large files
+  // are fetched ahead only once one is (embedded.mjs prefetchWhenIdle).
+  await page.waitForTimeout(1500)
+  assert.deepEqual(editorFiles, [], 'No document editor files under Networking or the library')
   await frame.locator('[data-library-open]').first().click()
+  // A paired field whose value half a row would cut takes the whole row (embedded.mjs widenFields).
+  // The same fields after Networking and back, where nothing is measured again; one whose value
+  // grew meanwhile, unseen, is measured when the editor shows again.
+  const fields = frame.locator('#editor-sections .field-grid.two:not(.personal-editor *) > .field')
+  const wide = () => fields.evaluateAll((all) => all.map((field) => field.matches('.field-wide')))
+  const type = (index, value) =>
+    fields.nth(index).evaluate((field, value) => {
+      const input = field.querySelector('input')
+      const was = input.value
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return was
+    }, value)
+  await frame.locator('#editor-sections').waitFor()
+  const wideBefore = await wide()
+  const narrow = wideBefore.indexOf(false)
+  assert.ok(wideBefore.includes(true) && narrow >= 0, 'Some paired fields are wide, some are not')
+  await send('networking', 40)
+  await reply(40, 'networking')
+  const was = await type(narrow, 'A value far too long for half a row of the editor to hold')
+  await send('resume', 41)
+  await reply(41, 'resume')
+  await page.waitForFunction(
+    (index) =>
+      document
+        .querySelector('iframe')
+        .contentDocument.querySelectorAll(
+          '#editor-sections .field-grid.two:not(.personal-editor *) > .field',
+        )
+        [index].matches('.field-wide'),
+    narrow,
+  )
+  assert.deepEqual(await wide(), wideBefore.with(narrow, true), 'Only the grown field changed')
+  await type(narrow, was)
+  await page.waitForFunction(
+    (index) =>
+      !document
+        .querySelector('iframe')
+        .contentDocument.querySelectorAll(
+          '#editor-sections .field-grid.two:not(.personal-editor *) > .field',
+        )
+        [index].matches('.field-wide'),
+    narrow,
+  )
+  assert.deepEqual(await wide(), wideBefore, 'And back as they were')
   await frame.locator('#preview-edit').click()
   await frame.locator('#docs-host .superdoc-page').first().waitFor({ timeout: 60000 })
   await frame.locator('#docs-loading').waitFor({ state: 'hidden', timeout: 60000 })
@@ -119,7 +170,7 @@ try {
   assert.equal(await frame.locator('#crm-dialog').isVisible(), true)
   assert.deepEqual(errors, [])
   console.log(
-    'PASS: early Networking navigation, request IDs/latest intent, hidden duplicate tabs, native editor identity and immediate edit retained, open CRM draft blocks navigation without loss. Isolated storage.',
+    'PASS: early Networking navigation, request IDs/latest intent, hidden duplicate tabs, native editor identity and immediate edit retained, wide fields kept and measured again after Networking, open CRM draft blocks navigation without loss. Isolated storage.',
   )
 } finally {
   await browser.close()

@@ -15,6 +15,7 @@ import { StartSessionButton } from '@/components/home/StartSessionButton'
 import { SaveNotice } from '@/components/shared/SaveNotice'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { useWarmModules, warmModules } from '@/lib/warmModules'
+import { moduleReady } from '@/lib/workspace'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
 import { Sidebar } from '@/components/sidebar/Sidebar'
@@ -74,8 +75,15 @@ const CoachStart = lazyPage(() => import('@/components/coach/CoachStart').then((
 // Once the first screen is up, fetch the other big pages in the background so they open at once:
 // after the page this visit landed on (its file started with the app's: lib/landing) and the
 // question data every page shares, so neither is slowed down.
+// A visit that landed on a module's page gives the module the thread and the line first.
 const prefetch = () =>
-  Promise.allSettled([landing(), import('@/data/focus'), import('@/data/questionIndex')])
+  (['ask', 'resume-builder', 'networking'].includes(pageOf(currentUrl().pathname))
+    ? moduleReady()
+    : Promise.resolve()
+  )
+    .then(() =>
+      Promise.allSettled([landing(), import('@/data/focus'), import('@/data/questionIndex')]),
+    )
     .then(() =>
       Promise.allSettled([
         import('@/data/demo'),
