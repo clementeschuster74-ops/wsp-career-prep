@@ -116,7 +116,9 @@ const children = [
       api,
     ],
     root,
-    { WSP_TRACKER_DIR: path.join(temp, 'tracker'), DATABASE_URL: path.join(temp, 'workspace.db') },
+    // The database is kept in memory: a write is then timed for our own work, not for how long
+    // this machine's disk takes to flush it (a slow runner once took 200 ms a write, and failed).
+    { WSP_TRACKER_DIR: path.join(temp, 'tracker'), DATABASE_URL: ':memory:' },
   ],
 ].map(([command, args, cwd, extra]) => {
   const child = spawn(command, args.map(String), {
