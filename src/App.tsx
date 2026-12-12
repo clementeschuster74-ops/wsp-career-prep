@@ -1,4 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
+import heroArt from '@/assets/home/hero-character.webp'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { CurriculumSections, SessionSearchResults } from '@/components/home/CurriculumSections'
 import { SESSION_STATUSES } from '@/data/sessionStatus'
@@ -26,7 +28,9 @@ import type { SessionRef } from '@/data/sessions'
 import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
+import { fileMode } from '@/lib/currentUrl'
 import { landing, LANDING } from '@/lib/landing'
+import { keepOffline } from '@/lib/offline'
 import { loadLessonIcons } from '@/lib/lessonIcons'
 import { lazyPage } from '@/lib/lazyPage'
 import { play } from '@/lib/motion'
@@ -34,6 +38,7 @@ import { startView } from '@/lib/analytics'
 import { currentUrl, navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { welcomeDue } from '@/lib/welcomeDue'
 
 // Each of these pages is a file of its own (lib/lazyPage): they read the ~2,000 questions, which
 // load apart from the app's frame.
@@ -98,6 +103,23 @@ const prefetch = () =>
     // waits for (CoachWorkspace, which asks again if this request failed).
     .then(() => import('@/lib/coachVoice').catch(() => {}))
     .then(() => warmModules(() => ['/', PAGE_PATH['report-card']].includes(currentUrl().pathname)))
+    // And with all of that in the browser's cache, the service worker keeps it for the next visit.
+    .finally(keepOffline)
+// It starts a second after the app itself first shows (App, below), in the browser's next idle
+// moment once the page's load event has been. Not when this file arrives: behind the log-in that
+// put three megabytes on the line of a visitor who had not logged in yet, and their work on the
+// phone under the student's typing; behind the log-in only the app and Home load (main.tsx). And
+// not as the app mounts: asking for some forty files then is work in the middle of the first
+// screen's own render (after a quick log-in, Home showed 50 ms later on a mid-range phone).
+const prefetchSoon = () => {
+  const whenIdle = () => (window.requestIdleCallback ?? setTimeout)(prefetch)
+  const timer = setTimeout(() => {
+    // The load event has usually been by now, and never comes again.
+    if (document.readyState === 'complete') whenIdle()
+    else window.addEventListener('load', whenIdle, { once: true })
+  }, 1000)
+  return () => clearTimeout(timer)
+}
 // The landing page's file is usually here before this one (lib/landing): at hand, it shows with
 // the frame in one step (lib/lazyPage). A failed request is the page's own to report.
 // The study library has no page file, only its lesson icons; the Coach's voice is its frame's to
@@ -111,12 +133,20 @@ else if (LANDING && LANDING !== 'ask')
     session: SessionView,
     coach: CoachStart,
   }[LANDING].preload().catch(() => {})
-// This file can arrive after the page's load event (it loads behind the log-in), which then never
-// comes again.
 if (typeof window !== 'undefined') {
-  const whenIdle = () => (window.requestIdleCallback ?? setTimeout)(prefetch)
-  if (document.readyState === 'complete') whenIdle()
-  else window.addEventListener('load', whenIdle)
+  // Home's largest paint is its next step's picture, which was asked for when its card was drawn:
+  // a third of a second of a phone's work after the last of the app's files arrived, the line
+  // idle, and so painted after everything else. Asked for as this file runs, it is in Home's
+  // first paint. Only where Home's first screen shows next (behind the log-in a browser warns
+  // that it went unused), and not in the one-file build, where the picture is part of the page.
+  const { pathname } = currentUrl()
+  if (
+    !fileMode() &&
+    !welcomeDue() &&
+    pageOf(pathname) === 'report-card' &&
+    !subpath(pathname, 'report-card')
+  )
+    preload(heroArt, { as: 'image', fetchPriority: 'high' })
 }
 
 // Study's "Build your own session" button opens BuildSessionDialog, where the AI writes a session
@@ -128,6 +158,7 @@ if (typeof window !== 'undefined') {
 const sessionCount = (c: Chapter) => CURRICULA[c].reduce((n, sec) => n + sec.lessons.length, 0)
 
 export default function App() {
+  useEffect(prefetchSoon, [])
   // The URL decides the page, the Study Sessions topic tab, and any open session (see lib/routes).
   const { path, params } = useLocation()
   const page = pageOf(path)

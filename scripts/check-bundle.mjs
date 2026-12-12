@@ -51,6 +51,7 @@ export function bundleSizes(manifest, read) {
     initialGzip: gzip(initial),
     startGzip: gzip(start),
     homeGzip: gzip(files),
+    homeFiles: js(files).length,
     allGzip: gzip(Object.values(manifest).map((item) => item.file)),
     initialFiles: js(initial).sort(),
   }
@@ -79,7 +80,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const wording = Object.values(manifest).find((item) => item.name === 'questionText')?.file
   assert(wording, 'Missing the question wording chunk')
   assert(!closure(manifest, HOME).has(wording), 'Home waits for the question wording')
-  const baseline = { initialGzip: 104284, startGzip: 174819, homeGzip: 254496, allGzip: 1152180 }
+  // A browser makes six requests at a time, and each costs a round trip: past these few, Home's
+  // files queue and the last arrives after everything else (vite.config.ts, 'homeShared'). A new
+  // small file Home shares with another page belongs in one of the files it already asks for.
+  assert(sizes.homeFiles <= 14, `Home needs ${sizes.homeFiles} files, over 14`)
+  const baseline = { initialGzip: 104173, startGzip: 174727, homeGzip: 252385, allGzip: 1149970 }
   console.log(
     JSON.stringify({
       ...sizes,

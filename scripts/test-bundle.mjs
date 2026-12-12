@@ -32,6 +32,7 @@ test('counts shared and cyclic static imports once and excludes deferred code fr
   assert.equal(sizes.initialGzip, bytes(['entry.js', 'shared.js']))
   assert.equal(sizes.startGzip, bytes(['entry.js', 'shared.js', 'app.js', 'part.js']))
   assert.equal(sizes.homeGzip, bytes(Object.keys(files)))
+  assert.equal(sizes.homeFiles, 6)
   assert.deepEqual([...closure(manifest, 'lazy')].sort(), ['entry.js', 'lazy.js', 'shared.js'])
   assert.equal(sizes.allGzip, bytes(Object.keys(files)))
   assert.throws(() =>

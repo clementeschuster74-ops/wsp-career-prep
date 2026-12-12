@@ -132,6 +132,8 @@ export async function askNextStep(body: string, cache = CACHE): Promise<Pick> {
       body,
       signal: AbortSignal.timeout(30_000),
     })
+    // A refusal's body is let go: unread, the browser holds the request open until the timeout.
+    if (!res.ok) void res.body?.cancel()
     const reply = res.ok ? ((await res.json()) as { id?: unknown; reason?: unknown }) : null
     answered = reply !== null
     const reason = typeof reply?.reason === 'string' ? reply.reason.trim().slice(0, 300) : ''

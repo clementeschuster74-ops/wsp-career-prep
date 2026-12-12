@@ -1,5 +1,6 @@
 import './index.css'
 import { landing } from './lib/landing'
+import { followNewBuild } from './lib/offline'
 import { reloadOnce } from './lib/reloadOnce'
 import { welcomeDue } from './lib/welcomeDue'
 
@@ -9,6 +10,7 @@ import { welcomeDue } from './lib/welcomeDue'
 // wait until React had arrived. A visit that opens on the log-in gets the log-in's files alone
 // first, and main.tsx asks for the rest behind it. The styles are imported here so the page
 // links them itself, and vite.config.ts has it preload the log-in's file and React the same way.
+followNewBuild()
 if (!welcomeDue()) {
   void landing()
   // A failed request is asked for again, and reported, when the app renders (lib/lazyPage).

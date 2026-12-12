@@ -1,5 +1,5 @@
 import { ChevronRight, MessagesSquare, NotebookPen } from 'lucide-react'
-import { Fragment, useId, useRef, useState } from 'react'
+import { Fragment, memo, useId, useRef, useState } from 'react'
 import { lastScore, scoreBandOf, toggleStar, toggleTag, type DrillRecord } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
 import { TAGS, bandLabel, type ListTier, type Tag } from '@/data/questionMeta'
@@ -18,8 +18,9 @@ import { AnswerText } from './AnswerText'
 
 // The whole row shows its answer inline (open, row and answer are one card); its wordings open under the question.
 // The crown and triangle tag it Mastered or Weak (the student's call; its score, shown read-only,
-// comes only from drills), the star saves it and the arrow opens the question's page.
-export function QuestionRow({
+// comes only from drills), the star saves it and the arrow opens the question's page. A row whose
+// question and marks are the same isn't drawn again when its list is (a key typed in the search).
+export const QuestionRow = memo(function QuestionRow({
   question: x,
   tier,
   notAsked,
@@ -42,8 +43,9 @@ export function QuestionRow({
   // The student's private note on it, shown with its answer.
   note?: string
   quickOpen: boolean
-  onQuickToggle: (open: boolean) => void
-  onOpen: () => void
+  // Shows this question's answer in the list (its id), or none (null).
+  onQuickToggle: (id: string | null) => void
+  onOpen: (x: Question) => void
 }) {
   const panelId = useId()
   const wordingsId = useId()
@@ -53,7 +55,7 @@ export function QuestionRow({
   const [waysReady, setWaysReady] = useState(false)
   const rowRef = useRef<HTMLButtonElement>(null)
   const closeAnswer = () => {
-    onQuickToggle(false)
+    onQuickToggle(null)
     rowRef.current?.focus()
   }
   const score = lastScore(drill)
@@ -88,7 +90,7 @@ export function QuestionRow({
             type="button"
             aria-expanded={quickOpen}
             aria-controls={panelId}
-            onClick={() => onQuickToggle(!quickOpen)}
+            onClick={() => onQuickToggle(quickOpen ? null : x.id)}
             className={cn(
               'flex w-full items-start gap-3 text-left after:absolute after:inset-0',
               quickOpen ? 'after:rounded-card' : 'after:rounded-lg',
@@ -108,7 +110,7 @@ export function QuestionRow({
             // The icons' tooltips sit above the row's stretched button, so a click on one still
             // opens the answer (the keyboard has the row's own button)
             onClick={(e) => {
-              if (!(e.target as Element).closest('button')) onQuickToggle(!quickOpen)
+              if (!(e.target as Element).closest('button')) onQuickToggle(quickOpen ? null : x.id)
             }}
             // Every item is as tall as the wordings chip, so the line sits the same distance under
             // the question whether or not the chip shares it.
@@ -196,7 +198,7 @@ export function QuestionRow({
             <button
               type="button"
               aria-label={`Open question ${numberOf(x)}`}
-              onClick={onOpen}
+              onClick={() => onOpen(x)}
               className={cn(icon, 'text-icon-muted hover:text-ink-strong')}
             >
               <ChevronRight aria-hidden="true" className="mark-icon size-6" strokeWidth={1.75} />
@@ -233,4 +235,4 @@ export function QuestionRow({
       </div>
     </li>
   )
-}
+})

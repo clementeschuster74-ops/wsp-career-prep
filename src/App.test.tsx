@@ -296,8 +296,9 @@ test('clicking a card opens its coaching session, and back returns to the page',
   // Back goes to the AI Coach start screen, on Sessions with Study picked
   await user.click(screen.getByRole('button', { name: 'Back to Study' }))
   expect(window.location.pathname).toBe('/coach')
+  // Its file may still be on its way (the app asks for the other pages a second after it shows).
   expect(
-    screen.getByRole('heading', { level: 2, name: 'What do you want to learn?' }),
+    await screen.findByRole('heading', { level: 2, name: 'What do you want to learn?' }),
   ).toBeInTheDocument()
 })
 

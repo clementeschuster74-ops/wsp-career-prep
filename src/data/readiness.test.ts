@@ -172,4 +172,7 @@ test('readiness is Technical plus the Behavioral milestones, ready only with bot
   const ready = readiness(ib, { ...blank, drills, mocks })
   expect(ready.mocks.final.passed).toBe(true)
   expect(ready.ready).toBe(true)
+  // Asked again about the same progress (Home, the student model and the achievements each ask),
+  // it is the answer already worked out; progress saved since is measured anew, as above.
+  expect(readiness(ib, blank)).toBe(readiness(ib, blank))
 })

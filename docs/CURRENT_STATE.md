@@ -766,7 +766,43 @@ the ignored `.workspace-runtime/`.
   change that makes the app faster lowers it, until it is the target. The check uses the Resume runtime's
   Playwright (`WSP_RESUME_SOURCE`, or a workspace started here once); CI installs it and its
   Chromium apart from the checkout (`.github/workflows/ci.yml`), and a machine without them skips
-  the loading budgets with a notice.
+  the loading budgets with a notice. The same run then types in the question search on that phone
+  (`TAP_BUDGETS`): a key, and the slowest key of a word typed fast, from the key to the next paint
+  (the product's target is 50 ms a key). A letter shows before its list is told
+  (`src/components/shared/ListSearch.tsx`), a row that stays is not drawn again, and a changed
+  list draws its new rows a screen at a time (`src/components/questions/QuestionBank.tsx`). It
+  also opens the phone's menu (target 100 ms a tap): the page behind the menu becomes `inert` a
+  quarter of a second after the menu opens, not in the tap, because `inert` restyles every element
+  of the page (`src/components/sidebar/Sidebar.tsx`); the menu is a modal dialog and holds Tab from
+  the tap on. Closed over the page it opened on (the toggle, Escape), the page comes back one
+  frame after the close starts, for the same reason; a page picked from the menu is drawn in the
+  same update and is never set aside. Opening a page is not budgeted yet: a question or Home reads 150 to 170 ms, the
+  page's whole render inside the tap. Weak areas and readiness are kept for the progress they were
+  worked out from (`src/data/focus.ts`, `src/data/readiness.ts`), and the achievements are checked
+  when progress is saved, not on each page opened (`src/components/home/BadgeWatcher.tsx`).
+- **Offline and repeat visits**: a served build has a service worker (`public/sw.js`, registered
+  by `src/lib/offline.ts` once the first screen and the background fetch of the other pages are
+  done; not in development, not the one-file build). It keeps the app's page and its built files
+  (`/assets/`) in the browser, and nothing else: no API reply, no module file, nothing a student
+  writes. A later visit opens from that copy at once, with or without a network, while the
+  server's page is asked for behind it. A new build (or the same page under a new security
+  policy) replaces the copy whole: the files its page links, each kept file the build replaced in
+  its new version (found by name in `/.vite/manifest.json`) and what those import are fetched,
+  then the page is kept, then the old files go, so what is kept can always open offline. A page
+  nobody has touched yet then reloads into the new build (once per build,
+  `src/lib/reloadOnce.ts`); a page in use, or one whose keyboard is in a module's frame, is left
+  alone and has it on its next visit. A tab left open across a new build that asks for a file the
+  build replaced: the kept page goes before the tab hears of the miss, so its one reload reaches
+  the server and keeps the new build. Where the workspace asks for its password again (a 401 for
+  the page) the worker removes itself and what it kept, and the open pages reload into the
+  browser's own prompt; the kept app shows for a moment first, with no data from the server.
+  Where the address stops serving a build listing (another project on the same local port) the
+  worker removes itself too. The embedded modules, the AI and anything else from the API need
+  the network, and pictures are kept as they are seen. Working on the app: after a rebuild, the
+  first load of an open tab shows the build it kept and then reloads itself; a tab already
+  clicked in needs one more reload. The speed check opens Home with the network off
+  (`Home, offline` in `BUDGETS`), and `src/lib/offline.test.ts` runs the worker against a
+  stand-in server and cache.
 - **API reply sizes**: the gateway gzips a proxied reply for a browser that accepts it when the
   reply is whole JSON or text of 1 KiB to 1 MiB (`whole_text` in `resume-builder/server.py`; the
   Resume Builder's `/api/bootstrap` goes from 98 KB to 21 KB), never a stream, and never the
@@ -1143,8 +1179,12 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
   budgeted rows, once, and fails over budget; the gate runs it (`scripts/check-speed.mjs`).
 - How the app's files load: the page's one script is `src/boot.ts`, a few kB that waits for
   nothing. A visit that opens on the log-in gets the log-in's file (`src/main.tsx`) and React
-  first, and the app's frame and the landing page behind them. A visit that goes straight in (a
-  reload, a deep link) has boot ask for the frame and the landing page at once, alongside the
+  first, and the app's frame and the landing page behind them. Nothing else loads behind the
+  log-in: the app's other pages, the modules' background start and the service worker begin once
+  the app itself shows (`src/App.tsx`), and the log-in's form is in the page's first paint, with no
+  fade. Lighthouse mobile on the log-in reads performance 99 to 100 and accessibility 100; with
+  the fade, and the rest of the app loading behind the log-in, it read 58. A visit that goes
+  straight in (a reload, a deep link) has boot ask for the frame and the landing page at once, alongside the
   log-in's file and React, and shows its first screen in one step (`src/lib/lazyPage.tsx`).
   The build fails if boot grows past 8,000 bytes gzip, which it would if it imported React.
 - Module checks are listed in `coach/README.md` and `resume-builder/README.md`.

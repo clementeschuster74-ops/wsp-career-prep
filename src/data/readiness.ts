@@ -167,7 +167,15 @@ export function reportCard(role: Role, drills: Record<string, DrillRecord>) {
 // A role's readiness (decided in docs/unified-version-plan.md, N3): Technical, the level students
 // see (Managing Director is ready), plus the Behavioral milestones and the three mocks to pass.
 // Ready means Technical at the top and every milestone done.
-export function readiness(role: Role, progress: Progress) {
+export function readiness(role: Role, progress: Progress): Readiness {
+  if (last?.role !== role || last.progress !== progress)
+    last = { role, progress, is: measureReadiness(role, progress) }
+  return last.is
+}
+// The last answer, kept: Home, the student model and the achievements each ask as Home opens, and
+// saved progress is replaced, never changed in place.
+let last: { role: Role; progress: Progress; is: Readiness } | undefined
+function measureReadiness(role: Role, progress: Progress) {
   const card = reportCard(role, progress.drills)
   const list = milestones(role, progress)
   const behavioral = {
@@ -187,4 +195,4 @@ export function readiness(role: Role, progress: Progress) {
     ready: card.overall.done && behavioral.done === behavioral.total,
   }
 }
-export type Readiness = ReturnType<typeof readiness>
+export type Readiness = ReturnType<typeof measureReadiness>
