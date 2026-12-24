@@ -162,6 +162,8 @@ class Watching(Base):
         save(self.data, PUBLIC, state)
         self.run_(T.format(1, 6), a=[row(1, opened='2024-08-15'), row(2, 'Other 2028 Summer Analyst', opened='2026-09-25')])
         self.assertNotIn('Opened on', self.programs()[0]['values'])
+        self.run_(T.format(1, 12), a=[row(1, opened='2024-08-15'), row(2, 'Other 2028 Summer Analyst', opened='2026-09-25')])
+        self.assertEqual([(x['old'], x['value']) for x in self.store.view()['activity'] if x['field'] == 'Opened on'], [('2024-08-15', '')])
 
     def pages(self, text, title='2028 Investment Banking Summer Analyst'):
         """Reads one board whose only posting has this page."""
@@ -191,6 +193,7 @@ class Watching(Base):
         for at, text in ((T.format(2, 0), 'Bachelor’s degree from a four-year institution, required.'), (T.format(2, 6), 'not read again today')):
             v = go(at, text)
             self.assertEqual((v['Cycle'], v['Program type'], v['Status'], len(self.programs())), ('Full-time 2027', 'Full-time analyst', 'Opened', 1))
+        self.assertEqual([(x['old'], x['value']) for x in self.store.view()['activity'] if x['field'] == 'Cycle'], [('Summer 2027', 'Full-time 2027')])
         self.assertFalse(boards.hires('2027 Summer Analyst', 'Bachelor’s degree required.'))
         self.assertFalse(boards.hires(title, 'Pursuing a bachelor’s degree, required. A 10-week program.'))
 

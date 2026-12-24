@@ -182,7 +182,9 @@ class Book:
                 continue
             for r in self.programs if row['kind'] == 'Full-time analyst' else ():  # saved as a summer program before its page was read
                 if r['values']['Cycle'] == row['cycle'].replace('Full-time', 'Summer') and any(p['link'] == row['link'] and p.get('title') == row['title'] for p in r['postings']):
-                    r['values'].update({'Cycle': row['cycle'], 'Program type': row['kind']})
+                    for field, value in (('Cycle', row['cycle']), ('Program type', row['kind'])):
+                        self.note(r, field, r['values'].get(field, ''), value, row['link'], 'Its page describes a full-time job that starts that summer.')
+                        r['values'][field] = value
             r, p = self.place(firm, row, sid)
             day, words = row.pop('past', None) or ('', '')
             if day and p and day in p.get('dues', {}).values():  # the last day we saved is over, and the page still gives it
@@ -245,6 +247,7 @@ class Book:
 
     def settle(self, r):
         """A program's own values, worked out from its postings."""
+        began = r['values'].get('Opened on', '')
         for x in (*r['postings'], r['values']):  # a firm that uses one posting again and again: its first day is from another season
             name = 'Opened on' if x is r['values'] else 'opened'
             if x.get(name) and x[name] < boards.first_day(r['values']['Cycle']):
@@ -278,6 +281,8 @@ class Book:
             r['values']['Opened on'] = min(days, default=self.today)
         elif old.get('Opened on'):
             want.pop('Opened on', '')
+        if began and not fresh and up and not r['values'].get('Opened on') and not want.get('Opened on'):
+            self.note(r, 'Opened on', began, '', best['link'], 'That was the day a form to register interest went up.' if form else 'That day is from an earlier season. The firm uses one posting again and again.')
         for field, value in want.items():
             if old.get(field, '') == value or not value and field != 'Deadline':
                 continue
