@@ -24,6 +24,7 @@ import boards  # noqa: E402
 import intake  # noqa: E402
 import people  # noqa: E402
 import server  # noqa: E402
+import store  # noqa: E402
 import watch  # noqa: E402
 from intake import Refused  # noqa: E402
 from store import PUBLIC, SOURCES, Store, load, save  # noqa: E402
@@ -439,6 +440,10 @@ class People(Base):
             self.store.undo(next(a['id'] for a in self.store.view()['activity'] if a['record'] == 'PRG-0001' and a['field'] == field and not a['undone']))
         self.run_(T.format(3, 0), a=[said('Case by case')])
         self.assertEqual(self.programs(), [])
+        own = load(self.private, 'own.json')  # and also while the edit itself still stands
+        for x in own['activity']:
+            x.pop('undone', None)
+        self.assertNotIn('PRG-0001', [r['id'] for r in store.view(load(self.store.data, PUBLIC), own)['records']])
 
     def test_what_the_workbooks_brought_is_kept_from_ask(self):
         add = lambda by, *items: self.store.add([dict(x, by=by) for x in items], approve=True)
@@ -449,7 +454,8 @@ class People(Base):
         self.assertEqual(self.store.view()['records'][-1]['values']['HQ'], 'Oslo')
         seen = self.store.for_ask()
         self.assertNotRegex(json.dumps(seen), 'Hidden|hidden|Secret|Oslo|XLSX')
-        self.assertEqual((next(r['values']['Division'] for r in seen['records'] if r['id'] == 'PRG-0001'), seen['held']), ('Mergers', 2))
+        self.assertEqual(seen['held'], 2)
+        self.assertNotIn('Mergers', json.dumps(seen))  # written over a kept value, so part of it may still be there
 
     def test_no_trace_of_the_workbooks_in_what_people_add_around_them(self):
         add = lambda by, item, approve=True: self.store.add([dict(item, by=by)], approve=approve)[0]['result']
@@ -470,9 +476,43 @@ class People(Base):
         seen = self.store.for_ask()
         self.assertNotRegex(json.dumps(seen), 'Hidden|hidden|Secret|XLSX')
         text = json.dumps(seen)
-        for kept in ('Typed', name, 'Boston, MA', 'Why this firm?', 'Typed Program', 'Waiting Program', 'Pell River'):
+        for kept in (name, 'Boston, MA', 'Why this firm?', 'Typed Program', 'Waiting Program', 'Pell River'):
             self.assertIn(kept, text)
         self.assertEqual(next(r['values']['Firm'] for r in seen['records'] if r['values'].get('Question') == 'And at Pell?'), 'Pell River')
+
+    def test_nothing_carried_over_from_the_workbooks_reaches_ask(self):
+        """A workbook program the board lists later, prefilled pages, small corrections, and choices that nobody signed."""
+        before = self.store.for_ask()
+        add = lambda by, item, approve=True: self.store.add([dict(item, by=by)], approve=approve)[0]['result']
+        n = iter(range(99))
+        change = lambda field, old, value, record='PRG-0002', source='': dict(id=f'z{next(n)}', kind='change', type='program', record=record, label='SECRET label', field=field, old=old, value=value, source=source, at=self.at, note='SECRET note', quote='SECRET quote')
+        with mock.patch.dict(intake.SCHEMA['lists'], copy.deepcopy(intake.SCHEMA['lists'])):
+            self.store.alter({'list': 'Track', 'term': 'SECRET track'})
+            self.store.alter({'list': 'Track', 'term': 'Shipping', 'by': 'CS'})
+            self.assertEqual(add('XLSX', self.item('program', {'Program name': '2028 Tech Summer Analyst', 'Firm': 'Pell River', 'Cycle': 'Summer 2028', 'Region': 'US', 'Status': 'Opened', 'Application link': 'https://secret.example/1', 'Division': 'SECRETDIV', 'Location': 'SECRETTOWN', 'Deadline': '2027-03-03', 'Track': 'SECRET track'}, source='https://secret.example/x')), 'saved')
+            self.run_(T.format(3, 0), a=[row(1), row(2, '2028 Tech Summer Analyst')])
+            self.at = T.format(3, 1)
+            self.assertEqual(self.programs()[1]['values']['Division'], 'SECRETDIV')
+            said = [add('ED', change('Division', 'SECRETDIV', 'SECRETDIV and more', source='https://secret.example/x')), add('ED', change('Location', 'SECRETTOWN', 'Boston, MA', source='https://secret.example/1')),
+                    add('ED', change('Deadline', '2027-03-03', '2027-03-09')), add('ED', change('Division', 'SECRETDIV and more', 'SECRETDIV again')), add('ED', change('Track', 'SECRET track', 'Shipping')),
+                    add('ED', change('Visa sponsorship', '', 'Yes', source='https://www.secret.example/x/')), add('ED', change('Location', 'Boston, MA', 'SECRETTOWN too'), False),
+                    add('ED', self.item('question', {'Question': 'What is new?', 'Program': 'Pell River, SECRETPROG'}), False)]
+            self.assertEqual(said, ['saved'] * 6 + ['added'] * 2)
+            seen = self.store.for_ask()
+            text = json.dumps(seen)
+            self.assertNotRegex(text, '(?i)secret|2027-03-03|XLSX')
+            with tempfile.TemporaryDirectory() as folder:
+                ask.snapshot(Path(folder), seen, {'threads': []})
+                self.assertNotRegex(''.join(f.read_text() for f in Path(folder).iterdir()), '(?i)secret|2027-03-03|XLSX')
+        values = next(r['values'] for r in seen['records'] if r['id'] == 'PRG-0002')
+        self.assertEqual([values.get(k) for k in ('Deadline', 'Track', 'Visa sponsorship', 'Location')], ['2027-03-09', 'Shipping', 'Yes', 'New York, NY'])
+        self.assertIn('What is new?', text)
+        first = lambda page: [r for r in page['records'] if r['id'] != 'PRG-0002']
+        self.assertEqual(first(seen), first(before))  # everything else is as it was
+
+    def test_ask_can_be_switched_off(self):
+        with mock.patch.dict(os.environ, CRM_ASK='off'), mock.patch.object(ask, 'codex', side_effect=AssertionError):
+            self.assertRaisesRegex(Refused, 'switched off', ask.answer, self.store, {'text': 'What closes next?'}, lambda _: None)
 
     def test_a_firm_and_its_program_together(self):
         firm = self.item('firm', {'Firm': 'Harbor Field', 'Website domain': 'harbor.example'}, id='f1', source='https://harbor.example')

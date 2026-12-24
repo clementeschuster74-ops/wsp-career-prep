@@ -10,6 +10,7 @@ Nothing here opens a file other than the schema: store.py is the only writer.
 `records` is [{id, type, values}], the same list the page is built from.
 """
 import base64
+import copy
 import datetime as dt
 import hashlib
 import json
@@ -21,6 +22,7 @@ from urllib.parse import unquote_plus, urlsplit
 
 HERE = Path(__file__).resolve().parent
 SCHEMA = json.loads((HERE.parent / 'schema.json').read_text(encoding='utf-8'))
+SHIPPED = copy.deepcopy(SCHEMA)  # as it came, before anyone here added fields or choices
 TYPES = SCHEMA['types']
 MOST = 2_000_000  # bytes a message may unpack to
 LONG = 10_000  # characters in an answer or a summary

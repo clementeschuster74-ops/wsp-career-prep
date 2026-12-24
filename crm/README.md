@@ -60,6 +60,7 @@ running and hand it over. These settings go in `server.env`:
 | `CRM_ISSUER`                         | Only for Microsoft: `https://login.microsoftonline.com/TENANT-ID/v2.0`                                                                                               |
 | `CODEX_API_KEY`                      | An OpenAI key for Ask. Set a monthly limit for it at OpenAI                                                                                                          |
 | `CRM_KEPT_FROM_ASK`                  | Letters whose additions Ask never reads, so they never go to OpenAI. `XLSX`, the load of the original workbooks, unless set. Set it empty to let Ask read everything |
+| `CRM_ASK`                            | `off` switches Ask off, and says so when someone asks. Nothing goes to OpenAI                                                                                        |
 | `CRM_MODEL`, `CRM_ASKS_A_DAY`        | If wanted: the model Codex uses, and questions a day for each person (60)                                                                                            |
 
 There are no passwords. An owner keeps the list on the People page: _adder_ (additions wait in Updates), _editor_ (saves,
